@@ -114,6 +114,8 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* ── Avisos no canto (nunca janela que trava) ── */
 .toasts { position: fixed; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; max-width: 360px; }
 .toast { background: #171022f0; border: 2px solid var(--line-hi); padding: 6px 10px; border-radius: var(--r); display: flex; gap: 8px; align-items: center; justify-content: space-between; animation: rise 0.25s ease-out; font-size: 0.9em; }
+.toasts, .toast { pointer-events: none; } /* a pilha e o aviso não engolem o clique do que está embaixo (cobria "Equipar melhorias" e controles no celular) */
+.toast button, .toast a { pointer-events: auto; }
 .toast-good { border-color: var(--gold); box-shadow: 0 0 10px #ffd84a55; }
 .toast-warn { border-color: var(--danger); }
 .toast-tip { border-color: var(--cyan); }

@@ -581,6 +581,7 @@
   "toast.advance": "Avançando para conteúdo mais difícil",
   "toast.lairFailed": "O Arauto venceu desta vez. O Coração foi consumido.",
   "toast.gotInsignia": "Você recebeu: {id}",
+  "toast.gotInsigniaGift": "Presente pela 1ª vitória em {zone}: {id}. Encaixe na skill principal em Skills (T) para ela bater mais forte.",
   "toast.saved": "Jogo salvo",
   "tip.start": "Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão no canto de baixo.",
   "tip.skills": "Aba Skills liberada: escolha 4 skills, a ordem da IA e engaste Insígnias.",

@@ -109,6 +109,7 @@ function toastParams(x: Toast): Record<string, string | number> {
   if (typeof p.killer === 'string') p.killer = names.mon(p.killer);
   if (typeof p.tab === 'string') p.tab = t(`tab.${p.tab}`);
   if (typeof p.id === 'string') p.id = names.ins(p.id);
+  if (typeof p.zone === 'string') p.zone = names.zone(p.zone);
   return p;
 }
 

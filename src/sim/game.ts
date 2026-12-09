@@ -12,7 +12,7 @@ import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTi
 import { rollEvents } from './events';
 import { activeStep, automationUnlocked, bump, onboardingTabs, refreshOnboarding, skipOnboarding, type OnboardingHost } from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
-import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
 import {
   EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
@@ -471,7 +471,7 @@ export class Game {
       this.s.pendingLair = false;
     } else if (content.circle === 0 && hadBoss && !c.progress.cleared.includes(content.zone.id)) {
       firstClear = true;
-      if (content.zone.firstClearInsignia) this.grantInsignia('firstClear');
+      if (content.zone.firstClearInsignia) this.grantInsignia('firstClear', content.zone.id);
       c.progress.cleared.push(content.zone.id);
       for (const tab of content.zone.unlocks) {
         if (tab === 'circles') {
@@ -953,15 +953,13 @@ export class Game {
     return { ok: true };
   }
 
-  /** Insígnia de presente (1ª vitória no Salão): uma que caiba na skill principal, para ensinar o encaixe. */
-  private grantInsignia(source: string): void {
+  /** Insígnia de presente (1ª vitória no Salão): uma que caiba na skill principal e aumente o DPS dela, para ensinar o encaixe. */
+  private grantInsignia(source: string, zone: string): void {
     const c = this.needChar();
     const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
-    const main = c.loadout[0] ? skillDef(c.loadout[0]) : null;
-    const fits = main ? DATA.insignias.insignias.filter((i) => insigniaFits(i, main)) : [];
-    const ins = rng.pick(fits.length ? fits : DATA.insignias.insignias);
-    this.eco.grant(`ins:${ins.id}`, 1, source);
-    this.toast('toast.gotInsignia', 'good', { id: ins.id });
+    const id = giftInsignia(c, computeStats(c), rng.next());
+    this.eco.grant(`ins:${id}`, 1, source);
+    this.toast('toast.gotInsigniaGift', 'good', { id, zone });
   }
 
   private buy(id: 'polish' | 'reforge' | 'ascension' | 'insignia'): CommandResult {

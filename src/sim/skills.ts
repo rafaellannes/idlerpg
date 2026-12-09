@@ -215,3 +215,22 @@ export function mainDps(stats: HeroStats, s: ResolvedSkill | null): number {
   const bleed = s.bleed * hit;
   return (hit + bleed) / attackTime(stats, s);
 }
+
+/**
+ * Insígnia de presente para a skill principal: sorteada por `roll` (0–1) entre as que cabem nela e aumentam o DPS dela
+ * em pelo menos 5% agora (a primeira Insígnia tem de mostrar efeito; as de conversão reduziam o dano físico do
+ * começo). Sem nenhuma assim, a de maior ganho.
+ */
+export function giftInsignia(c: Character, stats: HeroStats, roll: number): string {
+  const all = DATA.insignias.insignias;
+  const sid = c.loadout[0];
+  if (!sid) return all[Math.min(all.length - 1, Math.floor(roll * all.length))]!.id;
+  const def = skillDef(sid);
+  const rank = Math.max(1, c.tree[sid] ?? 1);
+  const base = mainDps(stats, resolveSkill(def, rank, [null, null]));
+  const scored = all.filter((i) => insigniaFits(i, def))
+    .map((i) => ({ id: i.id, gain: base > 0 ? mainDps(stats, resolveSkill(def, rank, [i.id, null])) / base - 1 : 0 }));
+  const good = scored.filter((s) => s.gain >= 0.05);
+  if (good.length) return good[Math.min(good.length - 1, Math.floor(roll * good.length))]!.id;
+  return scored.toSorted((a, b) => b.gain - a.gain)[0]?.id ?? all[0]!.id;
+}
