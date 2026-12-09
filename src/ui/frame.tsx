@@ -14,6 +14,7 @@ import { Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
 import { useAct, useRuntime } from './runtime';
+import { touchKey } from './touch';
 
 /**
  * HUD sobre o mundo em tela cheia (ver docs/ux-hud.md e o mockup art/raw/mockup2/v4.html):
@@ -52,7 +53,7 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
   return (
     <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': `${(3 - col) * 60 + 21}px` }}>
       <b>{t(`onb.${g.id}.title`)}</b>
-      <p>{t(`onb.${g.id}`, { key: KEY_OF[g.target] })}</p>
+      <p>{t(touchKey(`onb.${g.id}`, g.id === 'equip'), { key: KEY_OF[g.target] })}</p>
       {g.first ? <button type="button" class="guia-pular" onClick={() => void act({ type: 'skipOnboarding' })}>{t('onb.skip')}</button> : null}
     </section>
   );
@@ -100,6 +101,10 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
       <div>
         <div class="nome">{c.name}</div>
         <div class="classe">{t(`char.class.${c.classId}`)} · <b class="nivel-txt">{t('hud.level', { level: c.level })}</b></div>
+        {/* Celular em pé: os globos não cabem, a vida vem aqui. */}
+        <div class="heroi-vida" role="meter" aria-label={t('hud.life')} aria-valuemin={0} aria-valuemax={Math.round(client.hud.value?.hero.maxHp ?? 1)} aria-valuenow={Math.round(client.hud.value?.hero.hp ?? 0)}>
+          <i style={{ width: `${Math.round(100 * Math.max(0, Math.min(1, (client.hud.value?.hero.hp ?? 0) / Math.max(1, client.hud.value?.hero.maxHp ?? 1))))}%` }} />
+        </div>
         {state.stats ? (
           <div class="heroi-stats num">
             <span>{t('hud.dps')} <b>{fmt(state.stats.dps)}</b></span>

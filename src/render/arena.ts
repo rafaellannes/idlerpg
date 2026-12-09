@@ -17,7 +17,8 @@ import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit, type RoomKitData } from './room';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
-import { fitViewport, roomRect } from './viewport';
+import { fitViewport, panOffset, roomRect } from './viewport';
+import { isPortrait } from '../ui/layout';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
@@ -193,6 +194,8 @@ export class Arena {
   private ox = 0; private oy = 0; private lw: number = ARENA_W; private lh: number = ARENA_H;
   /** Resolução do canvas (escala × devicePixelRatio) e px de arte por px lógico da sala atual (1 ou 4). */
   private res = 1; private roomHd = 1;
+  /** Celular em pé: a sala é mais larga que a tela e a câmera segue a heroína. */
+  private pan = false;
   private readonly monsters = new Map<number, MonsterView>();
   private corpses: Corpse[] = [];
   private readonly monsterArt: Record<string, MonsterArt>;
@@ -318,7 +321,8 @@ export class Arena {
     const w = this.host.clientWidth || ARENA_W;
     const h = this.host.clientHeight || ARENA_H;
     const dpr = window.devicePixelRatio || 1;
-    const v = fitViewport(w, h, ARENA_W, ARENA_H, this.roomHd / dpr);
+    this.pan = isPortrait(window.innerWidth, window.innerHeight);
+    const v = fitViewport(w, h, ARENA_W, ARENA_H, this.roomHd / dpr, this.pan ? 'pan' : 'contain');
     const res = v.scale * dpr;
     this.app.renderer.resize(v.logicalW, v.logicalH, res);
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
@@ -328,13 +332,14 @@ export class Arena {
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
-    this.ox = v.offsetX; this.oy = v.offsetY; this.lw = v.logicalW; this.lh = v.logicalH;
+    this.ox = this.pan ? panOffset(this.hx * TILE, v.logicalW, ARENA_W) : v.offsetX;
+    this.oy = v.offsetY; this.lw = v.logicalW; this.lh = v.logicalH;
     this.world.position.set(this.ox, this.oy);
     this.fade.width = this.lw;
     this.fade.height = this.lh;
     this.layoutBackdrop();
-    // A vinheta (CSS, .arena-host::after) parte das quinas da sala.
-    const r = roomRect(v, ARENA_W, ARENA_H);
+    // A vinheta (CSS, .arena-host::after) parte das quinas da sala (com a câmera, a sala cobre a tela: sem vinheta).
+    const r = this.pan ? { x: 0, y: 0, w: w * 2, h: h * 2 } : roomRect(v, ARENA_W, ARENA_H);
     this.host.style.setProperty('--sala-cx', `${r.x + r.w / 2}px`);
     this.host.style.setProperty('--sala-cy', `${r.y + r.h / 2}px`);
     this.host.style.setProperty('--sala-w', `${r.w}px`);
@@ -1067,6 +1072,12 @@ export class Arena {
     this.hero.position.set(Math.round(hx), Math.round(hy + 3));
     this.hero.zIndex = hy;
     this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
+    if (this.pan) {
+      // Câmera suave atrás da heroína; o fundo de rocha acompanha para não descolar da sala.
+      const target = panOffset(hx, this.lw, ARENA_W);
+      this.ox = this.opts.testMode ? target : this.ox + (target - this.ox) * Math.min(1, dt * 5);
+      this.backdrop.tilePosition.set(Math.round(this.ox), this.oy);
+    }
     this.heroShadow.visible = !dead;
     this.heroLight.position.set(Math.round(hx), Math.round(hy - 8));
     // A heroína carrega luz própria (heroLight): piso alto para continuar sendo a primeira coisa que se vê.
@@ -1098,10 +1109,10 @@ export class Arena {
     // Câmera: tremida (desligada em "reduzir efeitos")
     if (this.shake > 0 && !this.opts.reduceFx() && !this.opts.testMode) {
       this.shake -= dt;
-      this.world.position.set(this.ox + Math.round((this.rng.next() - 0.5) * 3), this.oy + Math.round((this.rng.next() - 0.5) * 3));
+      this.world.position.set(Math.round(this.ox) + Math.round((this.rng.next() - 0.5) * 3), this.oy + Math.round((this.rng.next() - 0.5) * 3));
     } else {
       this.shake = 0;
-      this.world.position.set(this.ox, this.oy);
+      this.world.position.set(Math.round(this.ox), this.oy);
     }
 
     // Transições de sala, morte e fim de mapa

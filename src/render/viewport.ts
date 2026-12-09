@@ -19,10 +19,19 @@ export interface Viewport {
  * kit de 64 px e devicePixelRatio 1). Usa o maior múltiplo dela que caiba, se não encolher a sala para menos de
  * 80% do tamanho possível; senão fica a escala maior (a arena suaviza a arte nesse caso).
  */
-export function fitViewport(hostW: number, hostH: number, roomW: number, roomH: number, crispStep = 1): Viewport {
+/** Fração mínima da largura da sala que a câmera mostra no celular em pé (abaixo disso perde-se a leitura da luta). */
+export const PAN_MIN_VIEW = 0.55;
+
+/**
+ * `mode` 'pan' (celular em pé): escala pela altura, a sala fica mais larga que a tela e a câmera segue a heroína
+ * (`panOffset`); limitada para mostrar ao menos 55% da sala. 'contain' (padrão): a sala inteira cabe.
+ */
+export function fitViewport(hostW: number, hostH: number, roomW: number, roomH: number, crispStep = 1, mode: 'contain' | 'pan' = 'contain'): Viewport {
   const w = Math.max(1, hostW);
   const h = Math.max(1, hostH);
-  const fit = Math.max(1, Math.floor(Math.min(w / roomW, h / roomH)));
+  const fit = mode === 'pan'
+    ? Math.max(1, Math.min(Math.floor(h / roomH), Math.floor(w / (roomW * PAN_MIN_VIEW))))
+    : Math.max(1, Math.floor(Math.min(w / roomW, h / roomH)));
   const crisp = crispStep > 1 && Number.isInteger(crispStep) ? Math.floor(fit / crispStep) * crispStep : fit;
   const scale = crisp >= 1 && crisp >= fit * 0.8 ? crisp : fit;
   const logicalW = w / scale;
@@ -32,6 +41,15 @@ export function fitViewport(hostW: number, hostH: number, roomW: number, roomH: 
     offsetX: Math.max(0, Math.round((logicalW - roomW) / 2)),
     offsetY: Math.max(0, Math.round((logicalH - roomH) / 2)),
   };
+}
+
+/**
+ * Deslocamento horizontal da sala (pixels lógicos) com a câmera centrada na heroína, sem mostrar fora da sala.
+ * Se a sala cabe inteira, fica centrada.
+ */
+export function panOffset(heroX: number, viewW: number, roomW: number): number {
+  if (viewW >= roomW) return Math.round((viewW - roomW) / 2);
+  return Math.min(0, Math.max(viewW - roomW, Math.round(viewW / 2 - heroX)));
 }
 
 /** Retângulo da sala em pixels da janela (para a vinheta do CSS escurecer só o que fica fora dela). */

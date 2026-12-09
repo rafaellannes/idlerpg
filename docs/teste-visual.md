@@ -13,10 +13,10 @@ node scripts/playtest/visual.mjs
 
 - **O que faz:** um herói novo joga sozinho no modo de teste (`?test=1`, seed fixa, nada gravado) e o roteiro
   captura 13 momentos (início, primeiro segundo, combate, primeiro drop, inventário, dica do item, subida de nível,
-  Personagem, Skills, chefe, fim do mapa, Mapas, Opções) em desktop 1920×1080, notebook 1366×768 e celular
-  390×844.
+  Personagem, Skills, chefe, fim do mapa, Mapas, Opções) em desktop 1920×1080, notebook 1366×768, celular em pé
+  390×844 e celular deitado 844×390.
 - **Saída:** abrir `art/raw/playtest/visual/index.html`. A pasta não vai para o git.
-- **Uma tela só:** `--so desktop`, `--so notebook` ou `--so celular`.
+- **Uma tela só:** `--so desktop`, `--so notebook`, `--so celular` ou `--so celular-deitado`.
 - **Quando rodar:** depois de qualquer mudança de arte, efeito ou interface, junto com as personas da jornada
   (`docs/jornada-progressiva.md`).
 
@@ -55,8 +55,16 @@ node scripts/playtest/visual.mjs
 
 ### Para fazer (ordem sugerida)
 
-1. **Celular quebrado:** a arena praticamente some. O HUD se espreme numa faixa no topo e o resto da tela fica
-   preto. As janelas viram folha de baixo, mas a arena não aparece. (interface)
+1. [x] **Celular quebrado** (feito em 2026-12-09): a arena praticamente sumia, porque o HUD se espremia numa faixa
+   no meio. Agora, em pé:
+   - arena no topo (46% da altura), com câmera que segue a heroína (sala em dobro, ~60% da largura à vista);
+   - zona e trilha das salas logo abaixo;
+   - barra de skills e menu como barra de navegação (alvos de 44 px);
+   - vida no cartão;
+   - janela como folha de baixo;
+   - balão no alto e avisos acima da barra;
+   - textos de toque ("toque no item e em Equipar").
+   Deitado, a janela aberta usa a altura toda.
 2. **Efeito do Redemoinho:** é um anel branco grosso, feito em código, que cobre a heroína. Precisa de efeito
    desenhado, com cor da skill e transparência. (efeitos; roteiro item 3)
 3. **Números de dano:**

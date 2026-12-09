@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { fitViewport, roomRect } from '../../src/render/viewport';
+import { fitViewport, panOffset, roomRect } from '../../src/render/viewport';
 
 describe('fitViewport', () => {
   it('deve usar escala 5 e centralizar a sala numa tela 1920×1080', () => {
@@ -99,5 +99,55 @@ describe('fitViewport com arte HD', () => {
       expect(v.scale).toBeLessThanOrEqual(fit);
       expect(v.scale).toBeGreaterThanOrEqual(fit * 0.8);
     }));
+  });
+});
+
+describe('fitViewport em modo câmera (celular em pé)', () => {
+  it('deve escalar pela altura e deixar a sala mais larga que a tela, para a câmera seguir a heroína', () => {
+    // Act
+    const v = fitViewport(390, 422, 320, 192, 1, 'pan');
+
+    // Assert
+    expect(v.scale).toBe(2);
+    expect(v.logicalW).toBeLessThan(320);
+    expect(v.offsetY).toBe(10);
+  });
+
+  it('não deve ampliar tanto que mostre menos de 55% da largura da sala', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 200, max: 1200 }), fc.integer({ min: 200, max: 3000 }), (w, h) => {
+      // Act
+      const v = fitViewport(w, h, 320, 192, 1, 'pan');
+
+      // Assert
+      expect(v.scale === 1 || v.logicalW >= 320 * 0.55 - 1e-9).toBe(true);
+    }));
+  });
+});
+
+describe('panOffset', () => {
+  it('deve encostar na borda esquerda quando a heroína está no começo da sala', () => {
+    // Act + Assert
+    expect(panOffset(10, 195, 320)).toBe(0);
+  });
+
+  it('deve encostar na borda direita quando a heroína está no fim da sala', () => {
+    // Act + Assert
+    expect(panOffset(310, 195, 320)).toBe(195 - 320);
+  });
+
+  it('deve sempre cobrir a tela com a sala (nunca mostrar fora dela)', async () => {
+    await fc.assert(fc.property(fc.double({ min: -50, max: 400, noNaN: true }), fc.integer({ min: 100, max: 319 }), (heroX, view) => {
+      // Act
+      const off = panOffset(heroX, view, 320);
+
+      // Assert
+      expect(off).toBeLessThanOrEqual(0);
+      expect(off + 320).toBeGreaterThanOrEqual(view);
+    }));
+  });
+
+  it('deve centralizar quando a sala cabe inteira', () => {
+    // Act + Assert
+    expect(panOffset(50, 384, 320)).toBe(32);
   });
 });

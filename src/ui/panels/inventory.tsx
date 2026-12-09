@@ -6,6 +6,7 @@ import { Button, ItemCard, ItemSlot, MaterialList } from '../kit';
 import { itemTitle } from '../format';
 import { useAct } from '../runtime';
 import { selectTab } from '../nav';
+import { touchKey } from '../touch';
 
 /**
  * Boneco no arranjo do corpo, como no Path of Exile: elmo no alto, peito no centro, arma e escudo altos dos lados,
@@ -140,7 +141,7 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
               <ItemActions item={sel} equippedSlot={equippedSlotOf(state, sel.id)} inChest={inChest.has(sel.id)} chestTab={chestTab} onDone={() => setSelected(null)} />
             </div>
           ) : null}
-          <p class="inv-dica-atalho">{t('inv.hint.rightClick')}</p>
+          <p class="inv-dica-atalho">{t(touchKey('inv.hint.rightClick', true))}</p>
         </aside>
       ) : null}
     </div>

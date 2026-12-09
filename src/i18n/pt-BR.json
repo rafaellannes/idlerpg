@@ -671,6 +671,7 @@
   "hud.trail.time": "{t} no mapa",
   "hud.trail.exit": "Saída",
   "onb.equip.title": "Item novo",
+  "onb.equip.touch": "Caiu um item melhor que o seu. Abra a bolsa (mochila no menu), toque nele e depois em Equipar.",
   "onb.equip": "Caiu um item melhor que o seu. Abra a bolsa ({key}) e clique com o botão direito nele para equipar.",
   "onb.attrs.title": "Pontos de atributo",
   "onb.attrs": "Você subiu de nível. Abra Personagem ({key}) e distribua os pontos: cada atributo mostra o que dá.",
@@ -719,6 +720,7 @@
   "inv.bag": "Bolsa {n} de {max}",
   "inv.closeHint": "Fechar detalhes",
   "inv.hint.rightClick": "Clique direito numa peça: equipar ou desequipar",
+  "inv.hint.rightClick.touch": "Toque numa peça para ver e use os botões acima",
   "maps.soon": "Em breve: fora desta versão",
   "maps.circlesSoon": "Os Círculos Infernais chegam numa próxima versão. Nesta, a campanha vai até o Salão da Geada.",
   "err.soon": "Este conteúdo ainda não está nesta versão."

@@ -6,7 +6,7 @@ import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
 import { DeathCard, MapReportCard, SaveWarning, Toasts, pushToasts } from './hud';
-import { hudBox, hudScale } from './layout';
+import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
@@ -123,11 +123,14 @@ function ArenaView() {
 function useHudBox(): void {
   useEffect(() => {
     const apply = () => {
-      const b = hudBox(innerWidth, innerHeight);
+      // Celular em pé: HUD na tela inteira, em outro arranjo (classe .retrato; regras no fim de styles.css).
+      const portrait = isPortrait(innerWidth, innerHeight);
+      document.documentElement.classList.toggle('retrato', portrait);
+      const b = portrait ? { width: innerWidth, height: innerHeight } : hudBox(innerWidth, innerHeight);
       const st = document.documentElement.style;
       st.setProperty('--box-w', `${b.width}px`);
       st.setProperty('--box-h', `${b.height}px`);
-      st.setProperty('--k', String(hudScale(innerWidth, innerHeight)));
+      st.setProperty('--k', String(portrait ? portraitScale(innerWidth) : hudScale(innerWidth, innerHeight)));
     };
     apply();
     addEventListener('resize', apply);

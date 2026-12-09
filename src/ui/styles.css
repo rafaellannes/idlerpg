@@ -419,19 +419,37 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .hud-raiz .save-warning { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); }
 
 /* celular: o HUD encolhe e a janela vira folha de baixo */
-@media (max-width: 760px) {
-  :root { --k: 0.5; }
-  /* no celular o menu volta a ser uma fileira no topo (a barra de habilidades ocupa o pé da tela) */
-  .dock { left: 0; right: 0; top: 0; bottom: auto; display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; transform: none;
-    background: linear-gradient(180deg, #0b090ee6, #0b090e99 70%, transparent); }
-  .menu { grid-template-columns: repeat(8, 40px); overflow-x: auto; }
-  .menu button { width: 40px; height: 40px; border-width: 7px; }
-  .menu button img { max-width: 26px; max-height: 26px; }
-  .heroi, .direita { top: 52px; }
-  .zona { top: 56px; }
-  .cronica, .heroi-stats { display: none; }
-  .janela { left: 0; right: 0; top: auto; bottom: 0; width: 100%; height: 70vh; }
-}
+/* ══════════════════ celular em pé (classe .retrato no <html>, ui/layout.ts isPortrait) ══════════════════
+   Arena no topo (52% da altura, câmera seguindo a heroína), logo abaixo a zona e a trilha das salas, embaixo a barra
+   de skills e o menu como barra de navegação (polegar). A vida vai para o cartão (os globos não cabem na largura). */
+.retrato { --arena-h: 46vh; --nav-h: 64px; }
+.retrato .mundo { bottom: auto; height: var(--arena-h); }
+.retrato .zona { top: calc(var(--arena-h) - 6px); }
+.retrato .direita { left: 8px; right: 8px; top: calc(var(--arena-h) + 40px); width: auto; transform: none; }
+.retrato .cronica, .retrato .heroi-stats, .retrato .globo { display: none; }
+.retrato .heroi-vida { display: block; }
+.retrato .heroi { left: 8px; top: 8px; transform: scale(calc(var(--k) * 1.4)); }
+.retrato .bloco { bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom)); }
+.retrato .xp { left: 0; right: 0; }
+.retrato .dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 3px 6px calc(4px + env(safe-area-inset-bottom)); background: #0b090ef0; box-shadow: 0 -1px 0 #3a3038; }
+.retrato .moedas { font-size: 12px; gap: 12px; }
+.retrato .menu { grid-template-columns: repeat(8, 44px); gap: 2px; }
+.retrato .menu button { width: 44px; height: 44px; border-width: 7px; }
+.retrato .menu button img { max-width: 28px; max-height: 28px; }
+.retrato .menu kbd { display: none; }
+.retrato .janela { left: 0; right: 0; top: auto; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); width: 100%; height: 76vh; }
+/* balão no alto (abaixo do cartão); os avisos ficam embaixo, acima da barra: um não cobre o outro */
+.retrato .guia-balao { left: 8px; right: 8px; width: auto; top: 96px; bottom: auto; transform: none; }
+.retrato .guia-balao::after { display: none; }
+/* com uma janela aberta (folha de baixo), o balão sobe para o topo para não cobrir a bolsa */
+.retrato .hud-raiz:has(.janela) .guia-balao { top: 8px; bottom: auto; }
+.retrato .toasts { left: 8px; right: 8px; max-width: none; top: auto; bottom: calc(var(--nav-h) + 16px + 192px * var(--k)); }
+.retrato:has(.janela) .toasts { bottom: calc(var(--nav-h) + 8px); }
+.retrato .toasts .toast:nth-last-child(n+3) { display: none; }
+.retrato .hud-raiz .report-card { top: auto; bottom: calc(var(--nav-h) + 16px + 192px * var(--k)); left: 8px; right: 8px; transform: none; max-width: none; }
+.heroi-vida { display: none; position: relative; height: 8px; margin-top: 4px; background: #140c0e; box-shadow: 0 0 0 1px #000; }
+.heroi-vida i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ff6a5a, #a8222e); }
 @media (prefers-reduced-motion: reduce) { .liquido i, .chefe i, .furia i { transition: none; } }
 
 /* ══════════════════ Refino: molduras de pixel art, HUD mais compacto, inventário de ARPG ══════════════════ */
@@ -621,3 +639,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
   .guia-skills .node-available, .guia-bench .recipe .btn-primary, .guia-filter .preset, .guia-insignia .insignias select { animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
+/* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
+@media (max-height: 520px) and (orientation: landscape) {
+  html:not(.retrato) .janela { top: 6px; bottom: 6px; }
+}

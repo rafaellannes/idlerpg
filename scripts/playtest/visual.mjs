@@ -21,6 +21,7 @@ const TELAS = [
   { id: 'desktop', w: 1920, h: 1080 },
   { id: 'notebook', w: 1366, h: 768 },
   { id: 'celular', w: 390, h: 844 },
+  { id: 'celular-deitado', w: 844, h: 390 },
 ].filter((t) => !args.so || t.id === args.so);
 
 /**

@@ -11,6 +11,19 @@ export function hudBox(w: number, h: number): { width: number; height: number } 
   return { width, height: Math.min(h, (width * 3) / 4) };
 }
 
+/**
+ * Celular em pé: tela estreita e alta. O HUD troca de arranjo (arena no topo com câmera, controles embaixo, menu como
+ * barra de navegação). A janela alta do desktop continua no arranjo de paisagem.
+ */
+export function isPortrait(w: number, h: number): boolean {
+  return w <= 900 && w / h < 0.8;
+}
+
+/** Escala do HUD no celular em pé: pela largura, entre 0,5 e 0,8 (fonte e botões pequenos são a queixa nº 1 no celular). */
+export function portraitScale(w: number): number {
+  return Math.max(0.5, Math.min(0.8, w / 700));
+}
+
 /** Escala dos grupos do HUD: um pouco maior que a proporção pura em telas menores, para o texto continuar legível. */
 export function hudScale(w: number, h: number): number {
   const box = hudBox(w, h);

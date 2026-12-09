@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { hudBox, hudScale } from '../../src/ui/layout';
+import { hudBox, hudScale, isPortrait, portraitScale } from '../../src/ui/layout';
 
 describe('hudBox', () => {
   it('deve ocupar a tela inteira num monitor 16:9', () => {
@@ -59,6 +59,26 @@ describe('hudScale', () => {
       // Assert
       expect(k).toBeGreaterThanOrEqual(0.55);
       expect(k).toBeLessThanOrEqual(1);
+    }));
+  });
+});
+
+describe('isPortrait', () => {
+  it('deve tratar o celular em pé como retrato e o monitor e a janela alta do desktop como paisagem', () => {
+    // Act + Assert
+    expect([isPortrait(390, 844), isPortrait(1920, 1080), isPortrait(1179, 1264), isPortrait(844, 390)]).toEqual([true, false, false, false]);
+  });
+});
+
+describe('portraitScale', () => {
+  it('deve deixar o HUD do celular legível (nem minúsculo nem maior que o desktop)', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 240, max: 900 }), (w) => {
+      // Act
+      const k = portraitScale(w);
+
+      // Assert
+      expect(k).toBeGreaterThanOrEqual(0.5);
+      expect(k).toBeLessThanOrEqual(0.8);
     }));
   });
 });
