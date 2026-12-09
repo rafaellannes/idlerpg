@@ -238,6 +238,50 @@ inteiro:
   - raio choca: +% de dano recebido;
   - físico sangra.
 
+### 2.4 Feito em 2026-12-09 (com a wiki do Hero Siege)
+
+- **Assinatura por espaço**, com teste de dados que exige que ela pese mais naquele espaço:
+
+  | Espaço | Assinatura |
+  | --- | --- |
+  | botas | movimento |
+  | luvas | velocidade de ataque, afixo próprio de peso 90 |
+  | escudo | bloqueio |
+  | cinto | cura da poção |
+  | arma | +rank da skill principal |
+  | amuleto | +rank em todas |
+  | elmo | +rank nas skills de área |
+
+  As luvas perderam mana, Inteligência, % físico, achado e roubo de vida.
+- **"+rank"** passa do teto de rank do nível, até 10 + 3, e só vale em skill aprendida.
+- **Famílias novas, cada uma com efeito no combate e teste:**
+  - % de fogo, de frio e de raio;
+  - chance de sangrar, queimar, chocar e congelar;
+  - dano contra chefes;
+  - % de dano recebido a menos (com teto de 40%; entra na vida efetiva);
+  - vida a cada abate;
+  - espinhos;
+  - cura e cargas da poção;
+  - velocidade de uso das skills que não são ataque (stat sem afixo por enquanto: entra com a classe conjuradora).
+- **Ideias da wiki do Hero Siege aproveitadas:**
+  - penetração por elemento (ignora a resistência do monstro);
+  - dano contra inimigos com doença ("dano extra em monstros queimando");
+  - % de experiência.
+- **Do Hero Siege, para um passo próprio:**
+  - **gatilhos**: "chance ao golpear, ao matar, ao ser atingido ou ao usar skill: lança X", que no idle é ótimo de ver;
+  - **atributo especial** sorteado nas raridades altas e trocável por um item próprio (o Unholy Stat);
+  - **runas** em engastes;
+  - **conjuntos** de itens;
+  - **custos em troca de bônus** no mesmo item (como os amuletos com desvantagem);
+  - **raio de luz** (combina com as salas escuras);
+  - golpe mortal e golpe esmagador (% da vida atual).
+- **Fontes:**
+  - [Hero Siege wiki: atributo especial](https://herosiege.wiki.gg/wiki/Unholy_Stat)
+  - [Hero Siege wiki: amuletos](https://herosiege.wiki.gg/wiki/Charms)
+  - [Hero Siege wiki: relíquias](https://herosiege.wiki.gg/wiki/Relics)
+  - [Hero Siege wiki: anéis](https://herosiege.wiki.gg/wiki/Rings)
+  - [Hero Siege wiki: engastáveis](https://herosiege.wiki.gg/wiki/Socketables)
+
 ## 3. As skills, uma a uma
 
 Hoje cada skill tem rank 1–10, ganha ~7–10% por rank e muda de comportamento no rank 5 e no 10. O teto de rank
@@ -344,7 +388,7 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 
 1. [x] Pontos por nível e movimento (feito em 2026-12-09; simulador dentro das metas antes e depois).
 2. [x] Doenças por elemento, resistência dos monstros e conversão que soma (feito em 2026-12-09; afixos de chance e de % por elemento ficam para o passo 3).
-3. Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam.
+3. [x] Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam (feito em 2026-12-09, ver 2.4).
 4. Subárvore por skill (4 nós, com escolha) e a tela de Skills nova com ícones, ligações e Insígnias explicadas.
 5. Efeitos que seguem a build (elemento, rank e escolha) e efeitos dos monstros (golpe, projétil, aviso, raro).
 6. Árvore da Brasa em 3 ramos com notáveis e Votos.

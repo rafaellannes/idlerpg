@@ -240,7 +240,7 @@ export class Game {
     const diff = Math.abs(c.level - info.level);
     const L = DATA.progression.levelDiff;
     const mult = diff <= L.freeRange ? 1 : Math.max(L.minMult, 1 - (diff - L.freeRange) * L.penaltyPerLevel);
-    const xp = info.xp * mult;
+    const xp = info.xp * mult * run.stats.xpMult;
     run.xpGained += xp;
     this.addXp(c, xp);
     const loot = rollKillLoot(this.lootCtx(run), info.tier, info.level);

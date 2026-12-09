@@ -114,7 +114,7 @@ export class MapRun {
     this.events = events;
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
-      potions: DATA.config.potion.maxCharges, potionCd: 0, killCounter: 0,
+      potions: stats.potionCharges, potionCd: 0, killCounter: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, target: -1,
       channel: null, hurtT: 0, moving: false, lastHit: null,
     };
@@ -267,7 +267,7 @@ export class MapRun {
     h.fury = Math.min(s.furyMax, h.fury);
     const P = DATA.config.potion;
     if (h.hp > 0 && h.hp / s.life < this.ai.potionAt && h.potions > 0 && h.potionCd <= 0) {
-      const heal = s.life * P.healPct;
+      const heal = s.life * s.potionHeal;
       h.hp = Math.min(s.life, h.hp + heal);
       h.potions--;
       h.potionCd = P.cooldown;
@@ -551,8 +551,10 @@ export class MapRun {
     const crit = canCrit && this.rng.chance(st.critChance / 100);
     const low = m.hp[i] / m.maxHp[i] < (s?.executeMoreBelow ?? 0);
     // Armadura só no físico, resistência por elemento; depois crítico, execução, choque e variação (regra 3).
-    const dealt = mitigate(pk, m.dr[i], { fire: m.resFire[i], cold: m.resCold[i], light: m.resLight[i] });
-    const k = (crit ? st.critMulti / 100 : 1) * (low && s?.executeMore ? 1 + s.executeMore : 1) * takenMult(m, i) * (0.85 + this.rng.next() * 0.3);
+    const dealt = mitigate(pk, m.dr[i], { fire: m.resFire[i] - st.pen.fire, cold: m.resCold[i] - st.pen.cold, light: m.resLight[i] - st.pen.light });
+    const ailing = m.bleedT[i] > 0 || m.burnT[i] > 0 || m.chillStacks[i] > 0 || m.shockStacks[i] > 0 || m.freezeT[i] > 0;
+    const k = (crit ? st.critMulti / 100 : 1) * (low && s?.executeMore ? 1 + s.executeMore : 1) * takenMult(m, i) * (0.85 + this.rng.next() * 0.3)
+      * (m.tier[i] === 3 ? st.bossDamageMult : 1) * (ailing ? st.ailingDamageMult : 1);
     for (const t of ['phys', 'fire', 'cold', 'light'] as const) dealt[t] *= k;
     let dmg = packetTotal(dealt);
     if (dmg < 0.1) dmg = 0.1;
@@ -587,10 +589,11 @@ export class MapRun {
     const tier = TIER_CODES[m.tier[i]] ?? 'normal';
     this.pushFx({ t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
     const h = this.hero;
+    if (this.stats.lifeOnKill > 0 && h.hp > 0) h.hp = Math.min(this.stats.life, h.hp + this.stats.lifeOnKill);
     h.killCounter++;
     if (h.killCounter >= DATA.config.potion.killsPerCharge) {
       h.killCounter = 0;
-      h.potions = Math.min(DATA.config.potion.maxCharges, h.potions + 1);
+      h.potions = Math.min(this.stats.potionCharges, h.potions + 1);
     }
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
@@ -754,8 +757,9 @@ export class MapRun {
     let dmg = raw;
     if (type === 'phys') dmg *= 1 - armorReduction(st.armor, this.level);
     else dmg *= 1 - effectiveRes(st, type, this.plan.content.resPenalty) / 100;
-    dmg = Math.max(0, dmg);
+    dmg = Math.max(0, dmg * (1 - st.damageTakenRed));
     h.hp -= dmg;
+    if (st.thorns > 0 && src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5) this.hitMonster(src, { phys: st.thorns, fire: 0, cold: 0, light: 0 }, null, false);
     h.hurtT = 0.2;
     h.lastHit = { killer: kind, tier, dmgType: type, amount: Math.round(dmg) };
     this.pushFx({ t: 'hit', x: h.x, y: h.y, v: Math.round(dmg), crit: false, dt: type, who: 'h' });

@@ -3,6 +3,7 @@ import type { DmgType, InsigniaDef, SkillDef } from '../data/schemas';
 import { classOf, rankSets, skillDef, type HeroStats } from './stats';
 import type { Character } from './state';
 import type { AilmentChances } from './ailments';
+import { affixValue, resolveAffix } from './items';
 
 export type DmgPacket = Record<DmgType, number>;
 
@@ -162,12 +163,32 @@ export function skillRankCap(c: Character): number {
 
 /** Skills equipadas e resolvidas (null quando o slot está vazio ou a skill não tem rank). */
 export function loadoutSkills(c: Character): (ResolvedSkill | null)[] {
-  return c.loadout.map((sid) => {
+  const bonus = itemSkillRanks(c);
+  const cap = classOf(c).skillRankCap;
+  return c.loadout.map((sid, slot) => {
     if (!sid) return null;
     const rank = c.tree[sid] ?? 0;
     if (rank <= 0) return null;
-    return resolveSkill(skillDef(sid), rank, c.insignias[sid] ?? [null, null]);
+    const def = skillDef(sid);
+    // "+rank" de item só vale em skill aprendida e passa do teto do nível, até max + itemBonusMax (como "+skills").
+    const extra = bonus.all + (slot === 0 ? bonus.main : 0) + (def.kind === 'area' ? bonus.area : 0);
+    return resolveSkill(def, Math.min(cap.max + cap.itemBonusMax, rank + extra), c.insignias[sid] ?? [null, null]);
   });
+}
+
+/** Ranks somados pelo equipamento: em todas as skills, na principal e nas de área. */
+export function itemSkillRanks(c: Character): { all: number; main: number; area: number } {
+  const out = { all: 0, main: 0, area: 0 };
+  for (const it of Object.values(c.equipment)) {
+    if (!it) continue;
+    for (const a of [...it.implicits, ...it.affixes]) {
+      const { stat } = resolveAffix(a, it);
+      if (stat === 'rankAll') out.all += affixValue(a, it);
+      else if (stat === 'rankMain') out.main += affixValue(a, it);
+      else if (stat === 'rankArea') out.area += affixValue(a, it);
+    }
+  }
+  return { all: Math.round(out.all), main: Math.round(out.main), area: Math.round(out.area) };
 }
 
 export interface HitContext {
@@ -232,7 +253,7 @@ export function critFactor(stats: HeroStats): number {
 
 /** Tempo de um uso da skill em segundos. */
 export function attackTime(stats: HeroStats, s: ResolvedSkill): number {
-  if (!s.def.tags.includes('attack')) return 0.5;
+  if (!s.def.tags.includes('attack')) return 0.5 / stats.castSpeedMult;
   return (s.attackTimeMult / (stats.weapon.aps * stats.attackSpeedMult * (1 + s.speedMore)));
 }
 

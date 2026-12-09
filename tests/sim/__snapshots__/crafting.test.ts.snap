@@ -6,22 +6,22 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
-        "id": "attackSpeed",
+        "id": "dex",
         "roll": 0.274,
         "tier": 5,
       },
       {
-        "id": "resCold",
+        "id": "resLight",
         "roll": 0.697,
         "tier": 5,
       },
       {
-        "id": "vit",
+        "id": "igniteChance",
         "roll": 0.621,
         "tier": 5,
       },
       {
-        "id": "physAdd",
+        "id": "lightAdd",
         "roll": 0.834,
         "tier": 4,
       },
@@ -40,17 +40,17 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
-        "id": "attackSpeed",
+        "id": "dex",
         "roll": 0.109,
         "tier": 5,
       },
       {
-        "id": "resCold",
+        "id": "resLight",
         "roll": 0.548,
         "tier": 5,
       },
       {
-        "id": "vit",
+        "id": "igniteChance",
         "roll": 0.537,
         "tier": 5,
       },
@@ -74,7 +74,7 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
         "tier": 4,
       },
       {
-        "id": "dex",
+        "id": "goldFind",
         "roll": 0.317,
         "tier": 5,
       },
@@ -93,17 +93,17 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
-        "id": "attackSpeed",
+        "id": "dex",
         "roll": 0.274,
         "tier": 5,
       },
       {
-        "id": "resCold",
+        "id": "resLight",
         "roll": 0.697,
         "tier": 5,
       },
       {
-        "id": "vit",
+        "id": "igniteChance",
         "roll": 0.621,
         "tier": 5,
       },

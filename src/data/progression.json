@@ -9,7 +9,7 @@
     "vit": { "life": 25, "lifeRegen": 0.25 }
   },
   "resetCost": { "perLevel": 12, "cheapUntil": 60, "expensiveMult": 5 },
-  "caps": { "res": 75, "evade": 50, "block": 50, "crit": 75, "armorReduction": 0.75, "cdr": 40 },
+  "caps": { "res": 75, "evade": 50, "block": 50, "crit": 75, "armorReduction": 0.75, "cdr": 40, "damageTakenRed": 40 },
   "armorConstant": 25,
   "ailments": {
     "bleed": { "baseChance": 0, "dotFrac": 0.6, "duration": 3, "maxStacks": 5 },

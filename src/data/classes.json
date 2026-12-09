@@ -12,7 +12,7 @@
       "startAttrs": { "str": 3, "dex": 2, "int": 1, "vit": 2 },
       "startSkills": { "cleave": 1 },
       "startLoadout": ["cleave", null, null, null],
-      "skillRankCap": { "base": 1, "perLevels": 4, "max": 10 },
+      "skillRankCap": { "base": 1, "perLevels": 4, "max": 10, "itemBonusMax": 3 },
       "slotKinds": ["main", "area", "buff", "ultimate"],
       "skills": [
         { "id": "cleave", "kind": "main", "shape": "melee", "role": "single", "tier": 0,

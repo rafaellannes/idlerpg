@@ -46,6 +46,23 @@ export interface HeroStats {
   furyMax: number;
   furyDecay: number;
   reflect: number;
+  /** Uso de skills que não são ataque (gritos, buffs, supremas): multiplica a velocidade. */
+  castSpeedMult: number;
+  /** Multiplicador de dano contra chefes. */
+  bossDamageMult: number;
+  /** Fração do dano recebido que some (com teto). */
+  damageTakenRed: number;
+  lifeOnKill: number;
+  /** Dano físico devolvido a quem bate corpo a corpo. */
+  thorns: number;
+  /** Fração da vida que a poção cura e cargas máximas. */
+  potionHeal: number;
+  potionCharges: number;
+  /** Resistência ignorada por elemento (fração). */
+  pen: { fire: number; cold: number; light: number };
+  /** Multiplicador de dano contra monstro com doença (sangrando, queimando, lento, congelado ou chocado). */
+  ailingDamageMult: number;
+  xpMult: number;
 }
 
 export function classOf(c: Character): ClassDef {
@@ -173,6 +190,16 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     furyMax: cls.base.furyMax + mods.furyMax,
     furyDecay: cls.base.furyDecay,
     reflect,
+    castSpeedMult: 1 + mods.castSpeedInc / 100,
+    bossDamageMult: 1 + mods.bossDamageInc / 100,
+    damageTakenRed: Math.min(P.caps.damageTakenRed, mods.damageTakenRed) / 100,
+    lifeOnKill: mods.lifeOnKill,
+    thorns: mods.thorns,
+    potionHeal: DATA.config.potion.healPct * (1 + mods.potionHealInc / 100),
+    potionCharges: DATA.config.potion.maxCharges + Math.round(mods.potionCharges),
+    pen: { fire: mods.firePen / 100, cold: mods.coldPen / 100, light: mods.lightPen / 100 },
+    ailingDamageMult: 1 + mods.ailingDamageInc / 100,
+    xpMult: 1 + mods.xpGainInc / 100,
   };
 }
 
@@ -198,12 +225,14 @@ export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: n
   const l = taken('light');
   // Metade físico, metade elemental; o elemental pesa o pior elemento (o furo que mata).
   const ele = 0.5 * Math.max(f, c, l) + 0.5 * ((f + c + l) / 3);
-  const avg = physTaken * 0.5 + ele * 0.5;
+  // O dano reduzido vale para todo tipo (vem depois da armadura e da resistência, como no combate).
+  const keep = 1 - stats.damageTakenRed;
+  const avg = (physTaken * 0.5 + ele * 0.5) * keep;
   return {
     total: Math.round(stats.life / avg),
-    phys: Math.round(stats.life / physTaken),
-    fire: Math.round(stats.life / f),
-    cold: Math.round(stats.life / c),
-    light: Math.round(stats.life / l),
+    phys: Math.round(stats.life / (physTaken * keep)),
+    fire: Math.round(stats.life / (f * keep)),
+    cold: Math.round(stats.life / (c * keep)),
+    light: Math.round(stats.life / (l * keep)),
   };
 }

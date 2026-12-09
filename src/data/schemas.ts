@@ -7,6 +7,8 @@ export const STAT_KEYS = [
   'physAdd', 'fireAdd', 'coldAdd', 'lightAdd',
   'physInc', 'eleInc', 'fireInc', 'coldInc', 'lightInc', 'damageInc', 'furyDamageInc', 'attackSpeedInc', 'critChanceInc', 'critMulti',
   'bleedChance', 'igniteChance', 'shockChance', 'freezeChance',
+  'rankAll', 'rankMain', 'rankArea', 'castSpeedInc', 'bossDamageInc', 'damageTakenRed', 'lifeOnKill', 'thorns',
+  'potionHealInc', 'potionCharges', 'firePen', 'coldPen', 'lightPen', 'ailingDamageInc', 'xpGainInc',
   'str', 'dex', 'int', 'vit',
   'moveSpeedInc', 'itemFind', 'goldFind', 'cdr', 'areaInc', 'furyOnHit', 'furyMax',
 ] as const;
@@ -72,6 +74,7 @@ export const progressionSchema = z.object({
   resetCost: z.object({ perLevel: z.number(), cheapUntil: z.number(), expensiveMult: z.number() }),
   caps: z.object({
     res: z.number(), evade: z.number(), block: z.number(), crit: z.number(), armorReduction: z.number(), cdr: z.number(),
+    damageTakenRed: z.number(),
   }),
   armorConstant: z.number(),
   baseCritMulti: z.number(),
@@ -184,7 +187,8 @@ const classDef = z.object({
   startAttrs: z.object({ str: z.number(), dex: z.number(), int: z.number(), vit: z.number() }),
   startSkills: z.record(z.string(), z.number().int()),
   startLoadout: z.array(z.string().nullable()).length(4),
-  skillRankCap: z.object({ base: z.number(), perLevels: z.number(), max: z.number() }),
+  /** Teto de rank por pontos (base + nível/perLevels, até max); "+rank" de item passa do teto até max + itemBonusMax. */
+  skillRankCap: z.object({ base: z.number(), perLevels: z.number(), max: z.number(), itemBonusMax: z.number().int().min(0) }),
   slotKinds: z.array(z.enum(['main', 'area', 'buff', 'ultimate'])).length(4),
   skills: z.array(skillDef),
   nodes: z.array(nodeDef),

@@ -30,6 +30,35 @@ describe('dados de balanceamento', () => {
     }
   });
 
+  it('cada espaço tem um afixo de assinatura que só ele tem ou que pesa mais nele (docs/analise-sistemas.md, 2.3)', () => {
+    // Arrange: assinatura de cada espaço
+    const sig: Record<string, string> = {
+      boots: 'moveSpeedInc', gloves: 'attackSpeedInc', shield: 'block', belt: 'potionHealInc',
+      weapon: 'rankMain', amulet: 'rankAll', helm: 'rankArea',
+    };
+
+    // Act
+    const weightIn = (stat: string, slot: string) => DATA.affixes.affixes.filter((a) => a.stat === stat && a.slots.includes(slot as never)).reduce((s, a) => s + a.weight, 0);
+
+    // Assert
+    for (const [slot, stat] of Object.entries(sig)) {
+      const here = weightIn(stat, slot);
+      const elsewhere = Math.max(0, ...Object.keys(DATA.items.slotWeights).filter((x) => x !== slot).map((x) => weightIn(stat, x)));
+      expect(here, `${slot}: ${stat}`).toBeGreaterThan(elsewhere);
+    }
+  });
+
+  it('todo stat que sai em afixo tem texto na interface', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+
+    // Act
+    const missing = [...new Set([...DATA.affixes.affixes, ...DATA.affixes.implicits].map((a) => a.stat))].filter((st) => !pt[`stat.${st}`]);
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
   it('cada slot tem afixos suficientes para um Primoroso (5)', () => {
     for (const slot of Object.keys(DATA.items.slotWeights)) {
       const stats = new Set(DATA.affixes.affixes.filter((a) => a.slots.includes(slot as never)).map((a) => a.stat));
