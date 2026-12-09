@@ -17,41 +17,25 @@ o modo automático para no Salão. A Bancada passou a destravar na zona 2, para 
 simulador de balanceamento continua medindo a campanha inteira (`new Game(state, { zoneLimit: Infinity })`). Tudo
 abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
 
-### Prioridades de mecânica (análise de 2026-12-09, depois do teste jogando)
+### Prioridade: jornada progressiva (análise de 2026-12-09, refeita a pedido do usuário)
 
-Pedido do usuário: "focar nas mecânicas do jogo em si"; o balanceamento pode ser mexido agora só no que abrir mais
-opções de teste. Medido contra os pilares do design ("caçar loot que muda a build", "poucas decisões de build, cada
-uma com impacto visível", "progresso sempre"), nesta ordem:
+"De início tem que ser progressivo para o jogador entender como equipar, como melhorar, distribuir os pontos; a
+mecânica pode ficar numa área intermediária." Análise com medição por persona e pesquisa de primeira experiência:
+`docs/jornada-progressiva.md`.
 
-1. **Espaço de progressão na fatia** (pilar 3; pré-requisito para testar todo o resto):
-   - Hoje a versão acaba em 15 min: os monstros e os itens param no nível 4 e só cai Espada Curta.
-   - Os Círculos Infernais existem nos dados, mas são só 3 e começam no nível 22.
-   - Abrir Círculos I–X nas zonas 1 e 2 com níveis em degraus (do nível 4 da zona até ~40) e checks visíveis.
-   - Ajustar o começo (mapa de 2 a 4 min, chefe com 20 a 75 s) e o nível do Arauto da Ruptura para caber na fatia.
-2. **Estados elementais com marca no monstro** (pilar 2):
-   - Hoje só existem lentidão (frio) e sangramento, sem marca visual.
-   - Fogo e raio não deixam estado, e os monstros não têm resistência por elemento. Por isso converter dano
-     (Insígnias de fogo, frio e raio) é quase só um número.
-   - Fazer queimadura, choque, congelamento e sangramento, com marca e duração legíveis.
-   - Dar resistências por família de monstro (o diabrete resiste a fogo, o espectro a frio...).
-   - Depois, as skills que reagem ao estado.
-3. **Loot que muda a build** (pilar 1):
-   - Hoje os 39 afixos são todos números (vida, dano, resistência) e não há item único.
-   - Criar afixos que mexem na skill (+rank, "Fissura deixa queimadura", golpes que encadeiam) e os primeiros
-     itens de identidade.
-   - Fazer as 7 bases de arma caírem ao longo dos Círculos.
-4. **Insígnias que se veem e se usam:**
-   - o preset encaixa as Insígnias sozinho e o jogador troca na tela de Skills;
-   - cada Insígnia tem efeito visível (área maior desenha maior, o encadear mostra o salto);
-   - entram as de projétil (extras, perfuração, retorno).
-5. **Inimigos com identidade:**
-   - raros com placa de nome, afixos visíveis e mecânica própria (o ardente deixa chão em chamas, o veloz avança);
-   - grupos de raros;
-   - cada chefe com uma mecânica-assinatura. Hoje os 6 usam o mesmo par: pancada em área e invocação.
-6. **Modificadores de mapa:** hoje zero. O design conta com eles como um dos 5 eixos de variedade. São 6 a 8
-   modificadores que pedem equipamento diferente.
-7. **3 builds por classe**, que dependem de 2 a 4. Depois a revisão das telas de Skills e Insígnias acompanha
-   cada mecânica nova; o kit comum já está planejado.
+**Achado principal:** hoje oito sistemas chegam em 7 minutos. O Pátio cai em 1 mapa (0,9 min) e o Salão em 5,9 min.
+Equipar e distribuir pontos vêm automáticos desde o minuto 1, então o jogador não aprende nada fazendo. Com a
+automação desligada, um novato morre 16 vezes em 1 h sem que o jogo diga o que fazer.
+
+**Ordem:**
+1. As zonas 1 e 2 viram "Fundamentos", com um sistema por vez:
+   - um motor de passos guiados (`src/data/onboarding.json`; o worker decide, a interface destaca);
+   - ritmo e escada de raridade por dados;
+   - automação que se conquista depois de 2 ou 3 ações à mão;
+   - Bancada e Filtro abertos por gatilho.
+2. As telas na ordem dos passos: inventário e dica, Personagem, Skills, Bancada.
+3. **Área intermediária** (zona 3 em diante): estados elementais, raros com placa, Ruptura, modificadores de mapa,
+   efeitos das Insígnias, loot que mexe na skill. Os Círculos ficam para depois da campanha.
 
 1. [x] **Heroína com mais detalhe e identidade** (2026-12-09): conceito A1 escolhido pelo usuário entre três (trança
    cinza-cinza, aço escuro com bronze, marca do juramento em brasa no peito e na capa, montante com runas); atlas por

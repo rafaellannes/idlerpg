@@ -78,6 +78,17 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - [ ] **Re-tema barato ao avançar**: segunda camada de decoração trocando o clima (mais brasa, mais ossos) a cada
       Círculo Infernal, para o jogador sentir território novo sem um kit novo por Círculo.
 
+### Primeira hora: jornada progressiva (2026-12-09)
+
+- [ ] **Um sistema por vez, ensinado fazendo:** ação guiada com destaque no alvo, e não parágrafo. A recompensa vem
+      ligada ao sistema que acabou de ser ensinado. Detalhes e fontes em `docs/jornada-progressiva.md`.
+- [ ] **Automação conquistada:** libera depois de 2 ou 3 repetições à mão (regra do design). É um marco que o
+      jogador sente, e não um padrão que apaga o aprendizado.
+- [ ] **Lembrar sem repetir:** o passo já feito não volta. O selo do menu lembra o que está pendente, e quem
+      volta de uma pausa recebe uma dica curta sobre o sistema pendente (fonte: Meta, sobre recordar o aprendido).
+- Contrato ético: nada de tutorial que trava o jogo nem de pressa artificial; pular passos é sempre possível
+  (opção "já conheço ARPG").
+
 ### Telas de informação (etapa da revisão das telas, 2026-12-09)
 
 - [ ] **Selo de "algo a fazer" com o tipo**: ponto livre, Insígnia sem uso, item melhor na bolsa. Um ponto vermelho
