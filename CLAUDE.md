@@ -11,6 +11,7 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 4. `docs/design.md` — documento de design original (fonte da verdade do jogo). A seção "O prompt" define a Fase 1.
 5. `docs/retencao.md` — técnicas de recompensa/retenção com contrato ético. **A cada etapa do projeto**, pesquisar
    novas referências adequadas àquela etapa e atualizar este arquivo (pedido do usuário).
+6. `docs/arte.md` — referências visuais, packs de arte candidatos e licenças. Ler antes de mexer em arte ou UI.
 
 ## Regras do projeto
 
@@ -34,7 +35,8 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 
 Carregue a skill antes de mexer na área: `pixijs` (arena, `src/render`), `preact-ui` (`src/ui`, Preact 11 + signals),
 `browser-platform` (worker, save, trava de aba, PWA, empacotamento), `zod-v4` (schemas), `vite`, `vitest`,
-`javascript-testing-expert` (testes e fast-check), `arpg-balance` (qualquer número em `src/data`).
+`javascript-testing-expert` (testes e fast-check), `arpg-balance` (qualquer número em `src/data`),
+`frontend-design` (qualquer mudança visual da UI ou mockup).
 Origem e licença de cada uma: `.claude/skills/SOURCES.md`. Skills só no projeto, nunca globais; skill de terceiros só
 depois de ler o conteúdo e conferir a licença.
 

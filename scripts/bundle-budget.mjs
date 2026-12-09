@@ -25,7 +25,7 @@ const rows = files.map((f) => {
   raw += buf.length;
   gz += g;
   return { file: relative(DIST, f), raw: buf.length, gz: g };
-}).sort((a, b) => b.raw - a.raw);
+}).toSorted((a, b) => b.raw - a.raw);
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 for (const r of rows) console.log(`${r.file.padEnd(48)} ${kb(r.raw).padStart(10)}  gzip ${kb(r.gz).padStart(9)}`);

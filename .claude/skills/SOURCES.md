@@ -11,6 +11,7 @@ ler `SKILL.md` e anexos, conferir licença, scripts, hooks e permissões. Nenhum
 | `vite` | https://github.com/antfu/skills (Anthony Fu, time do Vite/Vitest), gerada de vitejs/vite | `cc6da2c` / 2026-12-09 | MIT © Anthony Fu | Vite 8 (Rolldown/Oxc), config, worker, build |
 | `vitest` | https://github.com/antfu/skills, gerada de vitest-dev/vitest | `cc6da2c` / 2026-12-09 | MIT © Anthony Fu | Vitest 5: API, mocks, snapshots, cobertura |
 | `javascript-testing-expert` | https://github.com/dubzzz/fast-check (autor do fast-check), `skills/javascript-testing-expert` | `bd681d0` / 2026-12-09 | MIT © Nicolas Dubien | Testes por propriedade com fast-check |
+| `frontend-design` | https://github.com/anthropics/skills (oficial da Anthropic), `skills/frontend-design` | `c82f95b` / 2026-12-09 | Apache-2.0 © Anthropic (LICENSE.txt na pasta) | Direção visual da UI: tipografia, paleta, evitar cara de template |
 
 Para atualizar: clonar de novo a origem numa pasta temporária, ler o diff e copiar a pasta da skill.
 
