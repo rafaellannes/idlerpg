@@ -17,6 +17,42 @@ o modo automático para no Salão. A Bancada passou a destravar na zona 2, para 
 simulador de balanceamento continua medindo a campanha inteira (`new Game(state, { zoneLimit: Infinity })`). Tudo
 abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
 
+### Prioridades de mecânica (análise de 2026-12-09, depois do teste jogando)
+
+Pedido do usuário: "focar nas mecânicas do jogo em si"; o balanceamento pode ser mexido agora só no que abrir mais
+opções de teste. Medido contra os pilares do design ("caçar loot que muda a build", "poucas decisões de build, cada
+uma com impacto visível", "progresso sempre"), nesta ordem:
+
+1. **Espaço de progressão na fatia** (pilar 3; pré-requisito para testar todo o resto):
+   - Hoje a versão acaba em 15 min: os monstros e os itens param no nível 4 e só cai Espada Curta.
+   - Os Círculos Infernais existem nos dados, mas são só 3 e começam no nível 22.
+   - Abrir Círculos I–X nas zonas 1 e 2 com níveis em degraus (do nível 4 da zona até ~40) e checks visíveis.
+   - Ajustar o começo (mapa de 2 a 4 min, chefe com 20 a 75 s) e o nível do Arauto da Ruptura para caber na fatia.
+2. **Estados elementais com marca no monstro** (pilar 2):
+   - Hoje só existem lentidão (frio) e sangramento, sem marca visual.
+   - Fogo e raio não deixam estado, e os monstros não têm resistência por elemento. Por isso converter dano
+     (Insígnias de fogo, frio e raio) é quase só um número.
+   - Fazer queimadura, choque, congelamento e sangramento, com marca e duração legíveis.
+   - Dar resistências por família de monstro (o diabrete resiste a fogo, o espectro a frio...).
+   - Depois, as skills que reagem ao estado.
+3. **Loot que muda a build** (pilar 1):
+   - Hoje os 39 afixos são todos números (vida, dano, resistência) e não há item único.
+   - Criar afixos que mexem na skill (+rank, "Fissura deixa queimadura", golpes que encadeiam) e os primeiros
+     itens de identidade.
+   - Fazer as 7 bases de arma caírem ao longo dos Círculos.
+4. **Insígnias que se veem e se usam:**
+   - o preset encaixa as Insígnias sozinho e o jogador troca na tela de Skills;
+   - cada Insígnia tem efeito visível (área maior desenha maior, o encadear mostra o salto);
+   - entram as de projétil (extras, perfuração, retorno).
+5. **Inimigos com identidade:**
+   - raros com placa de nome, afixos visíveis e mecânica própria (o ardente deixa chão em chamas, o veloz avança);
+   - grupos de raros;
+   - cada chefe com uma mecânica-assinatura. Hoje os 6 usam o mesmo par: pancada em área e invocação.
+6. **Modificadores de mapa:** hoje zero. O design conta com eles como um dos 5 eixos de variedade. São 6 a 8
+   modificadores que pedem equipamento diferente.
+7. **3 builds por classe**, que dependem de 2 a 4. Depois a revisão das telas de Skills e Insígnias acompanha
+   cada mecânica nova; o kit comum já está planejado.
+
 1. [x] **Heroína com mais detalhe e identidade** (2026-12-09): conceito A1 escolhido pelo usuário entre três (trança
    cinza-cinza, aço escuro com bronze, marca do juramento em brasa no peito e na capa, montante com runas); atlas por
    `art/prompts/heroina.json`, retrato do cartão recortado de novo.
@@ -25,7 +61,8 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
 3. **Sensação de impacto (efeitos)**: efeitos das skills (hoje traços e círculos simples; bolas de fogo do diabrete
    são círculos laranja), números de dano (tamanho, cor por elemento, crítico com destaque), subida de nível
    (coluna de luz, som), mortes com queda pela direção do golpe. Ver `docs/retencao.md` (itens abertos da Fase 1).
-4. **Balanceamento**: a build inicial está forte demais no começo (sensação do usuário). Medir com
+4. **Balanceamento** (fino fica para depois, decisão do usuário em 2026-12-09; agora só o que abre espaço de teste,
+   item 1 das prioridades de mecânica): a build inicial está forte demais no começo (sensação do usuário). Medir com
    `npm run balance` e a skill `arpg-balance` (tempo para matar, tempo por mapa, mortes) antes de mexer em números;
    ajustar em `src/data`, nunca no código.
 5. **Telas de informação, revisão completa** (pedido do usuário em 2026-12-09): inventário e o fluxo de equipar
