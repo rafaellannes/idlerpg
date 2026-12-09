@@ -9,6 +9,8 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 2. `docs/DECISOES.md` — decisões tomadas durante a implementação (e por quê). Adicione uma linha a cada decisão nova.
 3. `docs/ARQUITETURA.md` — pastas, fluxo simulação → render, formato do save, comandos.
 4. `docs/design.md` — documento de design original (fonte da verdade do jogo). A seção "O prompt" define a Fase 1.
+5. `docs/retencao.md` — técnicas de recompensa/retenção com contrato ético. **A cada etapa do projeto**, pesquisar
+   novas referências adequadas àquela etapa e atualizar este arquivo (pedido do usuário).
 
 ## Regras do projeto
 

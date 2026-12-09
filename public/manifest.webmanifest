@@ -1,0 +1,12 @@
+{
+  "name": "Ashbound",
+  "short_name": "Ashbound",
+  "description": "Idle ARPG de Eras no navegador.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0710",
+  "theme_color": "#0b0710",
+  "lang": "pt-BR",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

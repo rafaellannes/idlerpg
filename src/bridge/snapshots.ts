@@ -33,7 +33,8 @@ export interface FrameSnapshot {
   map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null };
 }
 
-export interface RoomView { biome: string; palette: string; tiles: string[]; ambient: number; seed: number }
+/** Enviado só quando a sala muda. `kinds` traduz o índice de tipo de monstro dos arrays de frame. */
+export interface RoomView { biome: string; palette: string; tiles: string[]; ambient: number; seed: number; kinds: string[] }
 
 export interface AffixView { id: string; stat: StatKey; tier: number; value: number; min: number; max: number; fixed: boolean }
 

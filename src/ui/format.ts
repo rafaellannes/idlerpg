@@ -1,0 +1,51 @@
+import type { AffixView, ItemView } from '../bridge/snapshots';
+import { fmt, names, t, tList } from '../i18n';
+
+/** Formas por raridade (acessibilidade: cor + forma). */
+export const RARITY_SHAPE = ['■', '◆', '★'] as const;
+
+export function itemTitle(it: Pick<ItemView, 'rarity' | 'baseId' | 'name' | 'affixes'>): string {
+  const base = names.base(it.baseId);
+  if (it.rarity === 2 && it.name) {
+    const a = tList('exq1')[it.name[0]] ?? '';
+    const b = tList('exq2')[it.name[1]] ?? '';
+    return `${a} ${b}`.trim();
+  }
+  if (it.rarity === 1) {
+    const first = it.affixes[0];
+    return first ? `${base} ${t(`enchName.${first.stat}`)}` : base;
+  }
+  return base;
+}
+
+/** Subtítulo: a base do item (só aparece quando o título é um nome próprio). */
+export function itemSubtitle(it: Pick<ItemView, 'rarity' | 'baseId'>): string | null {
+  return it.rarity === 2 ? names.base(it.baseId) : null;
+}
+
+function num(v: number): string {
+  return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+}
+
+export function affixText(a: AffixView): string {
+  return t(`stat.${a.stat}`, { v: num(a.value) });
+}
+
+export function affixRange(a: AffixView): string {
+  return t('item.range', { min: num(a.min), max: num(a.max) });
+}
+
+export function signedPct(v: number): string {
+  const p = Math.round(v * 1000) / 10;
+  if (Math.abs(p) < 0.1) return '±0%';
+  return `${p > 0 ? '+' : ''}${String(p).replace('.', ',')}%`;
+}
+
+export function costText(costs: readonly { kind: string; amount: number }[]): string {
+  return costs.map((c) => `${fmt(c.amount)} ${names.mat(c.kind)}`).join(' + ');
+}
+
+export function seconds(s: number): string {
+  if (s < 60) return `${s}s`;
+  return `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}`;
+}

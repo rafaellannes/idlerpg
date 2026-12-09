@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -8,8 +13,19 @@
   "rules": {
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "off",
-    "eqeqeq": ["error", "always"],
-    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "eqeqeq": [
+      "error",
+      "always"
+    ],
+    "no-console": [
+      "error",
+      {
+        "allow": [
+          "warn",
+          "error"
+        ]
+      }
+    ],
     "no-var": "error",
     "prefer-const": "error",
     "import/no-cycle": "error",
@@ -18,23 +34,63 @@
     "unicorn/require-post-message-target-origin": "off",
     "unicorn/consistent-function-scoping": "off",
     "import/no-named-as-default-member": "off",
-    "no-restricted-globals": ["error", "event"]
+    "no-restricted-globals": [
+      "error",
+      "event"
+    ],
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": [
+          "**/*.css"
+        ]
+      }
+    ],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "__TEST__"
+        ]
+      }
+    ]
   },
   "overrides": [
     {
-      "files": ["src/sim/**"],
+      "files": [
+        "src/sim/**"
+      ],
       "rules": {
         "no-restricted-properties": [
           "error",
-          { "object": "Math", "property": "random", "message": "Use sim/rng.ts (simulação determinística)." },
-          { "object": "Date", "property": "now", "message": "A simulação só conhece ticks; tempo real entra pelo driver." }
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Use sim/rng.ts (simulação determinística)."
+          },
+          {
+            "object": "Date",
+            "property": "now",
+            "message": "A simulação só conhece ticks; tempo real entra pelo driver."
+          }
         ]
       }
     },
     {
-      "files": ["scripts/**", "tests/**"],
-      "rules": { "no-console": "off", "no-shadow": "off" }
+      "files": [
+        "scripts/**",
+        "tests/**"
+      ],
+      "rules": {
+        "no-console": "off",
+        "no-shadow": "off"
+      }
     }
   ],
-  "ignorePatterns": ["dist/**", "coverage/**", "node_modules/**", ".claude/**"]
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    "node_modules/**",
+    ".claude/**"
+  ]
 }

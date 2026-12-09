@@ -1,0 +1,73 @@
+import { render } from 'preact';
+import './ui/styles.css';
+import { SimClient } from './bridge/client';
+import type { Command, CommandResult } from './bridge/protocol';
+import type { FrameSnapshot, StateSnapshot } from './bridge/snapshots';
+import { Sfx } from './audio/sfx';
+import { t } from './i18n';
+import { acquireTabLock } from './persist/lock';
+import { App } from './ui/App';
+import { prefs } from './ui/prefs';
+import { RuntimeProvider } from './ui/runtime';
+
+/** Ganchos do modo de teste (`?test=1`): seed fixa, tempo congelado, avanço manual de ticks. */
+interface TestHooks {
+  ready: () => boolean;
+  advance: (ticks: number) => void;
+  state: () => StateSnapshot | null;
+  frame: () => FrameSnapshot | null;
+  send: (cmd: Command) => Promise<CommandResult>;
+}
+declare global {
+  interface Window { __TEST__?: TestHooks }
+}
+
+async function boot(): Promise<void> {
+  const root = document.getElementById('app');
+  if (!root) throw new Error('#app ausente');
+  const params = new URLSearchParams(location.search);
+  const testMode = params.get('test') === '1';
+
+  if (!testMode) {
+    const lock = await acquireTabLock();
+    if (lock === 'busy') {
+      render(
+        <div class="splash lock-screen" role="alert">
+          <h1 class="title">{t('lock.title')}</h1>
+          <p>{t('lock.body')}</p>
+        </div>,
+        root,
+      );
+      return;
+    }
+    // Pede ao navegador para não apagar o save sob pressão de espaço (PWA não garante persistência).
+    void navigator.storage?.persist?.();
+  }
+
+  const seed = testMode ? Number(params.get('seed') ?? 12345) : (crypto.getRandomValues(new Uint32Array(1))[0] ?? 1);
+  const client = new SimClient(testMode, seed);
+  const sfx = new Sfx(() => prefs.value.volumes);
+
+  document.addEventListener('visibilitychange', () => client.setHidden(document.hidden));
+  addEventListener('pagehide', () => client.save());
+
+  if (testMode) {
+    window.__TEST__ = {
+      ready: () => client.ready.value && client.state.value !== null,
+      advance: (ticks) => client.advance(ticks),
+      state: () => client.state.value,
+      frame: () => client.hud.value,
+      send: (cmd) => client.send(cmd),
+    };
+    document.documentElement.classList.add('test-mode');
+  }
+
+  render(
+    <RuntimeProvider value={{ client, sfx }}>
+      <App />
+    </RuntimeProvider>,
+    root,
+  );
+}
+
+void boot();

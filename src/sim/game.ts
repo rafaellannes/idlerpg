@@ -36,7 +36,12 @@ export interface DeathSummary {
   failed: CheckResult[];
 }
 
-export interface MapReport { content: string; ticks: number; kills: number; xp: number; gold: number; items: number; rewards: { key: string; amount: number }[] }
+export interface MapReport {
+  content: string; ticks: number; kills: number; xp: number; gold: number; items: number;
+  rewards: { key: string; amount: number }[];
+  /** Melhor item guardado no mapa (destaque no resumo). */
+  best: { id: string; baseId: string; rarity: Rarity; name: [number, number] | null; better: boolean } | null;
+}
 
 export function xpToNext(level: number): number {
   const c = DATA.progression.xpCurve;
@@ -95,6 +100,7 @@ export class Game {
   private lootRng: Rng | null = null;
   private dropped = new Set<string>();
   private mapItems = 0;
+  private mapBest: { item: Item; better: boolean } | null = null;
   private statsCache: { key: number; stats: HeroStats } | null = null;
 
   constructor(state: GameStateData) {
@@ -170,6 +176,7 @@ export class Game {
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
     this.dropped.clear();
     this.mapItems = 0;
+    this.mapBest = null;
     this.run = new MapRun(plan, this.stats(), loadoutSkills(c), c.ai, this.hooks, events);
   }
 
@@ -272,6 +279,9 @@ export class Game {
     if (action === 'keep') {
       c.inventory.push(item);
       this.mapItems++;
+      if (!this.mapBest || itemRank(item) + (better ? 500 : 0) > itemRank(this.mapBest.item) + (this.mapBest.better ? 500 : 0)) {
+        this.mapBest = { item, better };
+      }
       run?.pushFx({ t: 'drop', x, y, r: item.rarity, label: item.baseId, better });
     } else {
       this.destroyItem(item, action);
@@ -418,6 +428,10 @@ export class Game {
     this.lastReport = {
       content: content.key, ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained,
       items: this.mapItems, rewards: run.events.flatMap((e) => e.rewards()),
+      best: this.mapBest ? {
+        id: this.mapBest.item.id, baseId: this.mapBest.item.baseId, rarity: this.mapBest.item.rarity,
+        name: this.mapBest.item.name, better: this.mapBest.better,
+      } : null,
     };
     for (const k of PITY_KEYS) this.s.pity[k] = this.dropped.has(k) ? 0 : (this.s.pity[k] ?? 0) + 1;
     c.fails = 0;

@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from './protocol';
-import type { FrameSnapshot, StateSnapshot, UiMessage, WorkerMessage } from './snapshots';
+import type { FrameSnapshot, RoomView, StateSnapshot, UiMessage, WorkerMessage } from './snapshots';
 
 /** Lado da UI da ponte: manda comandos, recebe snapshots. A UI nunca muda estado de jogo diretamente. */
 export class SimClient {
@@ -11,6 +11,8 @@ export class SimClient {
   readonly lastSaved = signal<number | null>(null);
   /** Última falha de gravação (null depois de um save bem-sucedido): a UI mostra aviso enquanto houver. */
   readonly saveError = signal<string | null>(null);
+  /** Última sala recebida: a arena pode abrir no meio de uma sala (a sala só vem no 1º frame dela). */
+  lastRoom: { key: string; view: RoomView } | null = null;
   private nextId = 1;
   private reportWaiters: ((text: string) => void)[] = [];
   private pending = new Map<number, (r: CommandResult) => void>();
@@ -37,6 +39,7 @@ export class SimClient {
     switch (m.type) {
       case 'ready': this.ready.value = true; break;
       case 'frame':
+        if (m.frame.room) this.lastRoom = { key: m.frame.roomKey, view: m.frame.room };
         this.hud.value = m.frame;
         for (const l of this.frameListeners) l(m.frame);
         break;

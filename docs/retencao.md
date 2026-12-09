@@ -1,0 +1,74 @@
+# Retenção e "efeitos de dopamina" — o que fazer e o que nunca fazer
+
+Pesquisa feita em 2026-12-09 a pedido do usuário. Objetivo: o jogador sentir prazer, curiosidade e progresso,
+sem usar padrões enganosos. Regra-mãe: **recompensar o tempo jogado, nunca punir a ausência nem vender sorte**.
+
+## O que a evidência sustenta
+
+| Princípio | O que diz | Implicação no Ashbound |
+| --- | --- | --- |
+| Erro de previsão de recompensa (Schultz) | Dopamina responde à diferença entre esperado e recebido; recompensa 100% prevista não gera sinal; pistas de possível recompensa disparam resposta antes do resultado | Drops imprevisíveis + **antecipação visível** (o feixe "carrega" antes de revelar o Primoroso); surpresas boas raras (T1, Anel da Ruptura) |
+| Reforço em razão variável | Recompensas variáveis seguram mais que fixas (drops, críticos) | Já é o núcleo do loot; o freio ético é a **proteção contra azar** (pity) e chances visíveis |
+| Juice / game feel | Retorno multissensorial (imagem, som, peso); hit stop curto; tremida 0,1–0,3 s; excesso atrapalha a leitura | Números de dano, faíscas, tremida curta, hit stop em crítico grande e morte de chefe; som por raridade; opção "reduzir efeitos" |
+| Gradiente de meta + progresso dotado | Motivação cresce perto do fim; começar com algum avanço aumenta a persistência; barras segmentadas funcionam melhor | Barra de XP em segmentos com brilho perto do fim; objetivo atual sempre visível com barra (Lascas 63/100) |
+| Zeigarnik (tarefas inacabadas) | Lembramos mais do que ficou pela metade; fácil de abusar | Só de forma honesta: "próximo objetivo" à vista; **sem** contagem regressiva para gerar ansiedade |
+| Autodeterminação (autonomia, competência, vínculo) | Lente da pesquisa para separar engajamento saudável de manipulação | Decisões fortes de build (autonomia), checks que explicam o que falta (competência), Era com outros jogadores na Fase 3 (vínculo) |
+
+## Contrato ético (vale para toda fase, inclusive monetização)
+
+1. **Nunca vender aleatoriedade** (caixa de loot, roleta, gacha) nem poder, QoL ou classe. Só cosmético, sem sorte.
+2. **Nunca punir ausência**: sem sequência diária que zera, sem recurso que apodrece, sem "volte em 2 h ou perde".
+   Progresso offline rende menos que jogar (75%), mas nunca zero. Bônus diários, se existirem, **acumulam** (até 3).
+3. **Chances visíveis**: a bancada já mostra pool de afixos e chance por tier; o Journal mostrará chance de drop.
+4. **Proteção contra azar** em todo drop raro que importa (já existe para Pedra, Martelo e Primoroso).
+5. **Sem FOMO artificial**: a zona bônus gira a cada 30 min, mas o jogo não avisa "corra"; a Era dura 8–12 semanas
+   e tudo vai para a Crônica.
+6. **Notificações**: no máximo 2 por dia, desligadas por padrão, só de coisa útil (inventário cheio, chefe vencido).
+7. **Bom ponto de parada**: o resumo de fim de mapa e o relatório de retorno dizem o que aconteceu e o que dá para
+   fazer — não empurram para "só mais um".
+8. **Acessibilidade**: tremida, flash e som com controle; raridade com cor + forma + som.
+
+## Lista priorizada
+
+### Fase 1 (agora, arena e UI)
+
+- [ ] **Revelação do Primoroso com antecipação**: faíscas convergem por ~0,3 s, depois o feixe explode + som próprio.
+      Encantado: feixe azul + som curto. Comum: discreto. Afixo T1/T2 no drop → estrela extra.
+- [ ] **Som sintetizado (WebAudio)**: acerto (tom varia), crítico, abate, drop por raridade, subida de nível,
+      desbloqueio, Renome. Volume por categoria (geral, efeitos, loot) e mudo.
+- [ ] **Hit stop** de ~70 ms em morte de chefe e drop Primoroso; tremida curta em crítico. Desligável.
+- [ ] **Contador de abates em sequência** ("x12") sobre o herói durante limpezas rápidas; some em 2 s.
+- [ ] **Números escalonados**: crítico maior e com "pulo"; golpe que tira muita vida em dourado.
+- [ ] **XP em segmentos** com brilho acima de 90%; subida de nível com coluna de luz e fanfarra.
+- [ ] **Objetivo sempre visível com barra** (zona/chefe atual, Lascas x/100, próximo Círculo).
+- [ ] **Resumo de fim de mapa** não bloqueante: abates, XP, ouro, itens e o **melhor drop** em destaque.
+- [ ] **"Equipar melhorias"** com selo de quantas há e o DPS/vida efetiva subindo animado ao equipar.
+- [ ] **Revelação na bancada**: afixos novos da Reforja/Ascensão aparecem um a um com a cor do tier; T1 brilha.
+- [ ] **Primeira vitória contra chefe (Renome)**: aviso dourado no canto, nunca janela que trava.
+
+### Fase 2
+
+- [ ] Relatório de retorno (progresso offline) como "abrir o saque": itens revelados do melhor para o pior.
+- [ ] Coleção/descobertas: primeira vez que cai cada base, cada afixo T1, cada chefe (Journal).
+- [ ] Desafios da Era opcionais com recompensa cosmética; tarefas que acumulam (nunca expiram no dia).
+- [ ] Telemetria local de "seca": tempo entre Primorosos e entre itens que melhoram a build; o simulador falha se
+      a maior seca passar do limite.
+
+### Fase 3
+
+- [ ] Vínculo: grupo, mercado, ranking da Espiral — com as mesmas regras éticas.
+
+## Fontes
+
+- Schultz, sinal de erro de previsão de recompensa: https://pmc.ncbi.nlm.nih.gov/articles/PMC4826767 e
+  https://www.pdn.cam.ac.uk/system/files/documents/2015-schultz-physiolrev.pdf
+- Preferência por recompensa variável em jogos (MIT): https://people.csail.mit.edu/dkao/pdf/kao2012rewardpreference.pdf
+- Lewis-Evans, GDC 2017, psicologia de recompensas: https://shacknews.com/article/99219/gdc-2017-epic-games-ben-lewis-evans-on-player-psychology-and-rewards
+- Juice e legibilidade (arXiv): https://arxiv.org/pdf/2011.09201 ; impacto, hit stop e som (U. Washington):
+  https://faculty.washington.edu/zkwen/articles/lin22features.pdf
+- Som de drop raro no Diablo original: https://mein-mmo.de/en/fathers-of-diablo-explain-how-they-invented-loot-in-video-games-that-makes-us-addicted,670631
+- Progresso dotado (Nunes e Drèze, 2006): https://msbfile03.usc.edu/digitalmeasures/jnunes/intellcont/Endowed%20Progress%20Effect-1.pdf
+- Ética em idle games e retenção: https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game ,
+  https://par.nsf.gov/servlets/purl/10174274
+- Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
+  https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739

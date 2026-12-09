@@ -1,0 +1,839 @@
+import { Application, Container, Sprite, Texture, TextureStyle, type Ticker } from 'pixi.js';
+import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
+import type { FrameFx } from '../sim/combat';
+import { Rng } from '../sim/rng';
+import { GLYPH_ADVANCE, glyph, shortNumber } from './font';
+import { buildFxTextures, type FxTextures } from './fxtex';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, hexNum, type Light } from './room';
+import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
+
+/**
+ * Arena de combate (PixiJS v8). Só desenha snapshots: nunca decide regra de jogo.
+ * Resolução lógica 320x192 (sala 20x12 tiles de 16 px), escala inteira via CSS, filtro nearest.
+ * Posições interpoladas entre frames (10/s); efeitos são sprites pré-desenhados reaproveitados em pool.
+ */
+export const ARENA_W = 320;
+export const ARENA_H = 192;
+const FRAME_MS = 100;
+const ELEMENTS = ['phys', 'fire', 'cold', 'light'] as const;
+const ELEMENT_HEX: Record<(typeof ELEMENTS)[number], string> = { phys: '#f2ead8', fire: '#ff8a3a', cold: '#7ad8ff', light: '#ffe866' };
+const KIND_PARTICLE: Record<string, number> = {
+  skeleton: 0xc4b896, imp: 0xc8382a, knight: 0x6a6378, wraith: 0xa8dcff, gargoyle: 0x8a869c, rupture_spawn: 0xc07af0,
+  coffer_guard: 0xe8b84a, jailer: 0xb0b0c8, frost_lady: 0xa8dcff, elder_gargoyle: 0x8a869c, forge_master: 0xf07a24,
+  ember_lord: 0xffc04a, rupture_herald: 0xc07af0,
+};
+const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
+const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
+
+export interface ArenaOptions {
+  reduceFx: () => boolean;
+  testMode: boolean;
+}
+
+type HeroDirKey = 'down' | 'up' | 'left' | 'right';
+
+interface MonsterView {
+  root: Container;
+  body: Sprite;
+  flash: Sprite;
+  hpBg: Sprite;
+  hpFill: Sprite;
+  shadow: Sprite;
+  aura: Sprite | null;
+  stun: Sprite;
+  skin: MonsterSkin;
+  px: number; py: number; x: number; y: number;
+  tier: number; size: number; seen: number;
+}
+
+interface Effect {
+  obj: Container | null;
+  t: number;
+  life: number;
+  step: (k: number, dt: number) => void;
+  done?: () => void;
+}
+
+class Pool<T extends Container> {
+  private readonly free: T[] = [];
+  constructor(private readonly parent: Container, private readonly make: () => T) {}
+  take(): T {
+    const o = this.free.pop() ?? this.make();
+    if (o.parent !== this.parent) this.parent.addChild(o);
+    o.visible = true;
+    o.alpha = 1;
+    o.rotation = 0;
+    o.scale.set(1);
+    return o;
+  }
+  give(o: T): void {
+    o.visible = false;
+    this.free.push(o);
+  }
+}
+
+function dirOf(a: number): HeroDirKey {
+  const d = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  if (d < Math.PI / 4 || d >= (7 * Math.PI) / 4) return 'right';
+  if (d < (3 * Math.PI) / 4) return 'down';
+  if (d < (5 * Math.PI) / 4) return 'left';
+  return 'up';
+}
+
+export class Arena {
+  private readonly app: Application;
+  private readonly atlas: Atlas;
+  private readonly fx: FxTextures;
+  private readonly world = new Container();
+  private readonly floor = new Sprite();
+  private readonly decor = new Container();
+  private readonly ground = new Container();
+  private readonly shadows = new Container();
+  private readonly entities = new Container();
+  private readonly shots = new Container();
+  private readonly dark = new Sprite();
+  private readonly lightAdd = new Container();
+  private readonly roomGlow = new Sprite();
+  private readonly fxAdd = new Container();
+  private readonly numbers = new Container();
+  private readonly fade = new Sprite(Texture.WHITE);
+  private readonly monsters = new Map<number, MonsterView>();
+  private readonly effects: Effect[] = [];
+  private readonly sparkPool: Pool<Sprite>;
+  private readonly addPool: Pool<Sprite>;
+  private readonly groundPool: Pool<Sprite>;
+  private readonly numberPool: Pool<Container>;
+  private readonly shotPool: Pool<Sprite>;
+  private shotsInUse: Sprite[] = [];
+  private groundInUse: Sprite[] = [];
+  private readonly hero = new Container();
+  private readonly heroBody = new Sprite();
+  private readonly heroBlade: Sprite;
+  private readonly heroShadow: Sprite;
+  private readonly heroLight: Sprite;
+  private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
+  private cur: FrameSnapshot | null = null;
+  private frameAt = 0;
+  private frameStamp = 0;
+  private kinds: string[] = [];
+  private roomKey = '';
+  private roomTextures: Texture[] = [];
+  private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number }[] = [];
+  private shake = 0;
+  /** Congela a arena por um instante (peso do golpe): morte de chefe, drop Primoroso. */
+  private hitStop = 0;
+  /** Abates em sequência (janela curta) para o contador "x12" sobre o herói. */
+  private streak = 0;
+  private streakT = 0;
+  private streakShown = 0;
+  private readonly streakLabel = new Container();
+  private time = 0;
+  private readonly rng: Rng;
+  private readonly observer: ResizeObserver;
+
+  private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions) {
+    this.app = app;
+    this.rng = new Rng(opts.testMode ? 7 : (Date.now() & 0xffffffff));
+    this.atlas = buildAtlas();
+    this.fx = buildFxTextures();
+    for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
+    this.world.addChild(this.floor, this.decor, this.ground, this.shadows, this.entities, this.shots, this.dark, this.lightAdd, this.fxAdd, this.numbers, this.streakLabel);
+    this.lightAdd.addChild(this.roomGlow);
+    this.fade.tint = 0x050208;
+    this.fade.width = ARENA_W;
+    this.fade.height = ARENA_H;
+    this.fade.alpha = 0;
+    app.stage.addChild(this.world, this.fade);
+
+    this.sparkPool = new Pool(this.fxAdd, () => new Sprite(this.fx.spark));
+    this.addPool = new Pool(this.fxAdd, () => new Sprite());
+    this.groundPool = new Pool(this.ground, () => new Sprite());
+    this.shotPool = new Pool(this.shots, () => new Sprite());
+    this.numberPool = new Pool(this.numbers, () => new Container());
+
+    this.heroShadow = new Sprite(this.atlas.shadow);
+    this.heroShadow.anchor.set(0.5);
+    this.shadows.addChild(this.heroShadow);
+    this.heroBody.anchor.set(0.5, 1);
+    this.heroBlade = new Sprite(this.atlas.blade);
+    this.heroBlade.anchor.set(0.5, 0.88);
+    this.hero.addChild(this.heroBlade, this.heroBody);
+    this.entities.addChild(this.hero);
+    this.heroLight = new Sprite(this.atlas.glow);
+    this.heroLight.anchor.set(0.5);
+    this.heroLight.tint = 0x6fd8ff;
+    this.heroLight.alpha = 0.35;
+    this.heroLight.scale.set(2.2);
+    this.lightAdd.addChild(this.heroLight);
+
+    host.appendChild(app.canvas);
+    app.canvas.classList.add('arena-canvas');
+    app.canvas.setAttribute('aria-hidden', 'true');
+    this.observer = new ResizeObserver(() => this.fit());
+    this.observer.observe(host);
+    this.fit();
+    app.ticker.add(this.update, this);
+  }
+
+  static async create(host: HTMLElement, opts: ArenaOptions): Promise<Arena> {
+    TextureStyle.defaultOptions.scaleMode = 'nearest';
+    const app = new Application();
+    await app.init({
+      width: ARENA_W, height: ARENA_H, background: '#07040b', antialias: false, resolution: 1, roundPixels: true,
+      preference: 'webgl',
+    });
+    return new Arena(app, host, opts);
+  }
+
+  /** Escala inteira que cabe no host (pixel art sem escala fracionada). */
+  private fit(): void {
+    const w = this.host.clientWidth || ARENA_W;
+    const h = this.host.clientHeight || ARENA_H;
+    const s = Math.max(1, Math.floor(Math.min(w / ARENA_W, h / ARENA_H)));
+    this.app.canvas.style.width = `${ARENA_W * s}px`;
+    this.app.canvas.style.height = `${ARENA_H * s}px`;
+  }
+
+  destroy(): void {
+    this.observer.disconnect();
+    this.app.ticker.remove(this.update, this);
+    for (const t of this.roomTextures) t.destroy(true);
+    this.app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
+  }
+
+  // ─────────────────────────────── entrada ───────────────────────────────
+
+  onFrame(f: FrameSnapshot): void {
+    if (f.room) {
+      this.setRoom(f.room);
+      this.roomKey = f.roomKey;
+    } else if (f.roomKey !== this.roomKey) return; // espera o frame com a sala
+    this.frameStamp++;
+    // Herói
+    this.hpx = this.cur ? this.hx : f.hero.x;
+    this.hpy = this.cur ? this.hy : f.hero.y;
+    if (f.room) { this.hpx = f.hero.x; this.hpy = f.hero.y; }
+    this.hx = f.hero.x;
+    this.hy = f.hero.y;
+    // Monstros
+    const m = f.mons;
+    for (let i = 0; i + 8 < m.length + 1; i += 9) {
+      const id = m[i]!;
+      const kind = this.kinds[m[i + 1]!] ?? 'skeleton';
+      let v = this.monsters.get(id);
+      if (!v) {
+        v = this.makeMonster(kind, m[i + 2]!, m[i + 7]!);
+        v.px = m[i + 3]!; v.py = m[i + 4]!;
+        this.monsters.set(id, v);
+      } else {
+        v.px = v.x; v.py = v.y;
+      }
+      v.x = m[i + 3]!; v.y = m[i + 4]!;
+      v.seen = this.frameStamp;
+      const flags = m[i + 6]!;
+      v.flash.alpha = flags & 4 ? 0.85 : 0;
+      v.body.tint = flags & 8 ? 0xa8dcff : 0xffffff;
+      v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
+      v.stun.visible = (flags & 1) !== 0;
+      const frac = m[i + 5]!;
+      if (v.tier >= 1 && v.tier < 3) {
+        v.hpBg.visible = true;
+        v.hpFill.visible = true;
+        v.hpFill.width = Math.max(0, 12 * frac);
+      }
+    }
+    for (const [id, v] of this.monsters) {
+      if (v.seen !== this.frameStamp) this.removeMonster(id, v);
+    }
+    this.syncShots(f);
+    this.syncGround(f);
+    for (const e of f.fx) this.spawnFx(e, f);
+    this.cur = f;
+    this.frameAt = performance.now();
+  }
+
+  private makeMonster(kind: string, tier: number, size: number): MonsterView {
+    const skin = this.atlas.monsters[kind] ?? this.atlas.monsters.skeleton!;
+    const root = new Container();
+    const body = new Sprite(tier === 1 ? skin.elite : tier === 2 ? skin.rare : skin.normal);
+    body.anchor.set(0.5, 1);
+    const flash = new Sprite(skin.flash);
+    flash.anchor.set(0.5, 1);
+    flash.alpha = 0;
+    const hpBg = new Sprite(Texture.WHITE);
+    hpBg.tint = 0x1a0a12;
+    hpBg.width = 14; hpBg.height = 3;
+    hpBg.anchor.set(0.5, 0);
+    hpBg.y = -skin.h - 3;
+    const hpFill = new Sprite(Texture.WHITE);
+    hpFill.tint = tier === 2 ? 0xffd84a : 0x5a8cff;
+    hpFill.height = 1;
+    hpFill.x = -6; hpFill.y = -skin.h - 2;
+    hpBg.visible = false; hpFill.visible = false;
+    const stun = new Sprite(this.fx.star);
+    stun.anchor.set(0.5);
+    stun.tint = 0xffe866;
+    stun.y = -skin.h - 5;
+    stun.visible = false;
+    root.addChild(body, flash, hpBg, hpFill, stun);
+    // Raro e elite ficam 1,2–1,3x maiores (a escala vem do sim); chefes já vêm com escala inteira na textura.
+    const scale = tier === 3 ? 1 : Math.max(1, Math.min(1.35, size));
+    body.scale.set(scale);
+    flash.scale.set(scale);
+    this.entities.addChild(root);
+    const shadow = new Sprite(this.atlas.shadow);
+    shadow.anchor.set(0.5);
+    shadow.scale.set(Math.max(0.8, skin.w / 14));
+    this.shadows.addChild(shadow);
+    let aura: Sprite | null = null;
+    const auraColor = AURA[tier];
+    if (auraColor !== undefined) {
+      aura = new Sprite(this.fx.disc);
+      aura.anchor.set(0.5);
+      aura.tint = auraColor;
+      aura.alpha = 0.35;
+      aura.scale.set(skin.w / 40, skin.w / 80);
+      this.ground.addChild(aura);
+    }
+    return { root, body, flash, hpBg, hpFill, shadow, aura, stun, skin, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0 };
+  }
+
+  private removeMonster(id: number, v: MonsterView): void {
+    v.root.destroy({ children: true });
+    v.shadow.destroy();
+    v.aura?.destroy();
+    this.monsters.delete(id);
+  }
+
+  private setRoom(view: RoomView): void {
+    this.roomKey = '';
+    this.kinds = view.kinds;
+    for (const [id, v] of this.monsters) this.removeMonster(id, v);
+    for (const t of this.roomTextures) t.destroy(true);
+    for (const l of this.lights) { l.glow.destroy(); l.flame?.destroy(); }
+    this.lights = [];
+    const built = buildRoom(view);
+    const floor = Texture.from(built.floor);
+    const dark = Texture.from(built.dark);
+    const glow = Texture.from(built.glow);
+    this.roomTextures = [floor, dark, glow];
+    this.floor.texture = floor;
+    this.dark.texture = dark;
+    this.roomGlow.texture = glow;
+    for (const light of built.lights) {
+      const g = new Sprite(this.atlas.glow);
+      g.anchor.set(0.5);
+      g.tint = hexNum(light.color);
+      g.scale.set((light.r * 1.1) / 24);
+      g.alpha = 0.18;
+      this.lightAdd.addChild(g);
+      g.position.set(light.x, light.y);
+      let flame: Sprite | null = null;
+      if (light.kind === 'torch' || light.kind === 'candle') {
+        flame = new Sprite(this.fx.flame[0]);
+        flame.anchor.set(0.5, 1);
+        flame.position.set(light.x, light.kind === 'torch' ? light.y - 9 : light.y + 2);
+        if (light.kind === 'candle') flame.scale.set(0.5);
+        this.decor.addChild(flame);
+      }
+      this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10 });
+    }
+    this.fade.alpha = 1;
+    this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
+    this.cur = null;
+  }
+
+  // ─────────────────────────────── efeitos ───────────────────────────────
+
+  private addEffect(obj: Container | null, life: number, step: (k: number, dt: number) => void, done?: () => void): void {
+    this.effects.push({ obj, t: 0, life, step, done });
+  }
+
+  private spark(x: number, y: number, color: number, vx: number, vy: number, life: number, gravity = 30): void {
+    const s = this.sparkPool.take();
+    s.tint = color;
+    s.position.set(x, y);
+    let px = x; let py = y; let pvy = vy;
+    this.addEffect(s, life, (k, dt) => {
+      px += vx * dt; pvy += gravity * dt; py += pvy * dt;
+      s.position.set(Math.round(px), Math.round(py));
+      s.alpha = 1 - k * k;
+    }, () => this.sparkPool.give(s));
+  }
+
+  private burst(x: number, y: number, color: number, n: number, speed: number): void {
+    if (this.opts.reduceFx()) n = Math.ceil(n / 2);
+    for (let i = 0; i < n; i++) {
+      const a = this.rng.next() * Math.PI * 2;
+      const sp = speed * (0.4 + this.rng.next() * 0.8);
+      this.spark(x, y, color, Math.cos(a) * sp, Math.sin(a) * sp - speed * 0.4, 0.35 + this.rng.next() * 0.3);
+    }
+  }
+
+  private addSprite(tex: Texture, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
+    const s = this.addPool.take();
+    s.texture = tex;
+    s.anchor.set(0.5);
+    s.tint = tint;
+    s.position.set(x, y);
+    step(s, 0);
+    this.addEffect(s, life, (k) => step(s, k), () => this.addPool.give(s));
+  }
+
+  private number(text: string, x: number, y: number, color: string, big: boolean): void {
+    const c = this.numberPool.take();
+    c.removeChildren();
+    let ox = 0;
+    for (const ch of text) {
+      const g = new Sprite(glyph(ch, color));
+      g.x = ox;
+      c.addChild(g);
+      ox += GLYPH_ADVANCE;
+    }
+    c.pivot.set(Math.round(ox / 2), 7);
+    const base = big ? 2 : 1;
+    c.scale.set(base);
+    const sx = x + (this.rng.next() - 0.5) * 6;
+    c.position.set(Math.round(sx), Math.round(y));
+    this.addEffect(c, big ? 0.9 : 0.7, (k) => {
+      c.y = Math.round(y - 10 * Math.sqrt(k));
+      c.alpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
+      if (big) c.scale.set(k < 0.15 ? base + 1 - k / 0.15 : base);
+    }, () => {
+      for (const ch of c.removeChildren()) ch.destroy();
+      this.numberPool.give(c);
+    });
+  }
+
+  private spawnFx(e: FrameFx, f: FrameSnapshot): void {
+    const reduce = this.opts.reduceFx();
+    switch (e.t) {
+      case 'hit': {
+        const px = e.x * TILE;
+        const py = e.y * TILE - 14;
+        if (e.who === 'h') this.number(shortNumber(e.v), px, py, '#ff5a4a', false);
+        else this.number(shortNumber(e.v), px, py, ELEMENT_HEX[e.dt], e.crit);
+        if (e.crit && !reduce) this.shake = Math.max(this.shake, 0.12);
+        if (e.who === 'm') {
+          const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
+          for (let i = 0; i < 3; i++) this.spark(px, py + 8, col, (this.rng.next() - 0.5) * 60, -20 - this.rng.next() * 30, 0.25);
+        }
+        break;
+      }
+      case 'miss':
+        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', e.x * TILE, e.y * TILE - 16, '#dcd6f0', false);
+        break;
+      case 'heal':
+        this.number(`+${shortNumber(e.v)}`, e.x * TILE, e.y * TILE - 18, '#7cf08a', false);
+        break;
+      case 'cast':
+        this.castFx(e, f);
+        break;
+      case 'die': {
+        const color = e.tier < 0 ? 0xc07af0 : KIND_PARTICLE[e.kind] ?? 0xffffff;
+        this.burst(e.x * TILE, e.y * TILE - 6, color, e.tier === 3 ? 28 : e.tier >= 1 ? 14 : 8, e.tier === 3 ? 70 : 45);
+        if (e.tier === 3) {
+          this.hitStop = Math.max(this.hitStop, 0.09);
+          if (!reduce) this.shake = Math.max(this.shake, 0.35);
+        }
+        if (e.tier >= 0) {
+          this.streak++;
+          this.streakT = 1.6;
+        }
+        break;
+      }
+      case 'drop':
+        this.dropFx(e.x * TILE, e.y * TILE, e.r, e.label, e.better);
+        break;
+      case 'slam': {
+        const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
+        this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.35, (s, k) => {
+          s.scale.set(((e.r * TILE * 2) / 64) * (0.6 + k * 0.5));
+          s.alpha = 1 - k;
+        });
+        this.burst(e.x * TILE, e.y * TILE, col, 12, 60);
+        if (!reduce) this.shake = Math.max(this.shake, 0.25);
+        break;
+      }
+      case 'spawn':
+        this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
+        break;
+      case 'event': {
+        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : 0x9ff3ff;
+        this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.6, (s, k) => {
+          s.scale.set(0.3 + k * 1.6);
+          s.alpha = 1 - k;
+        });
+        this.burst(e.x * TILE, e.y * TILE, col, 16, 55);
+        break;
+      }
+      case 'level': {
+        const hx = this.hx * TILE;
+        const hy = this.hy * TILE;
+        for (let i = 0; i < 18; i++) this.spark(hx + (this.rng.next() - 0.5) * 16, hy, 0xffd84a, 0, -40 - this.rng.next() * 60, 0.9, -10);
+        this.number('NV', hx, hy - 26, '#ffd84a', true);
+        break;
+      }
+      case 'pickup':
+        break;
+    }
+  }
+
+  private castFx(e: Extract<FrameFx, { t: 'cast' }>, f: FrameSnapshot): void {
+    const x = e.x * TILE;
+    const y = e.y * TILE - 8;
+    const cyan = 0x7ff0ff;
+    switch (e.skill) {
+      case 'cleave':
+      case 'heavy': {
+        const big = e.skill === 'heavy';
+        this.addSprite(this.fx.arc, x, y, big ? 0xffe0a0 : cyan, big ? 0.22 : 0.16, (s, k) => {
+          s.rotation = e.a - 0.6 + k * 1.2;
+          s.scale.set(((e.r + 0.3) * TILE) / 14 * (big ? 1.25 : 1));
+          s.alpha = 1 - k;
+        });
+        if (e.w > 0) {
+          this.addSprite(this.fx.ring, x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, 0xffb060, 0.25, (s, k) => {
+            s.scale.set(((e.w * TILE * 2) / 64) * (0.5 + k * 0.5));
+            s.alpha = 1 - k;
+          });
+        }
+        break;
+      }
+      case 'whirlwind': {
+        const life = Math.max(0.3, e.len);
+        this.addSprite(this.fx.arc, x, y, cyan, life, (s, k) => {
+          s.position.set(this.hx * TILE, this.hy * TILE - 8);
+          s.rotation = k * Math.PI * 2 * 3;
+          s.scale.set((e.r * TILE) / 14);
+          s.alpha = 0.9 - k * 0.5;
+        });
+        this.addSprite(this.fx.ringThin, x, y, cyan, life, (s, k) => {
+          s.position.set(this.hx * TILE, this.hy * TILE - 6);
+          s.scale.set((e.r * TILE * 2) / 64, (e.r * TILE) / 64);
+          s.alpha = 0.6 * (1 - k);
+        });
+        break;
+      }
+      case 'seismic': {
+        const n = Math.max(4, Math.round(e.len * 2));
+        for (let i = 0; i < n; i++) {
+          const d = ((i + 1) / n) * e.len * TILE;
+          const px = x + Math.cos(e.a) * d;
+          const py = y + 8 + Math.sin(e.a) * d;
+          const delay = i / n;
+          this.addSprite(this.fx.disc, px, py, 0xffb060, 0.45, (s, k) => {
+            const kk = Math.max(0, (k - delay * 0.5) / (1 - delay * 0.5));
+            s.scale.set(((e.w * TILE * 1.2) / 64) * (0.4 + kk * 0.6));
+            s.alpha = kk <= 0 ? 0 : 0.8 * (1 - kk);
+          });
+        }
+        break;
+      }
+      case 'unleash': {
+        this.addSprite(this.fx.ring, x, y + 8, 0xff7a3a, 0.45, (s, k) => {
+          s.scale.set(((e.r * TILE * 2) / 64) * (0.3 + k * 0.8));
+          s.alpha = 1 - k;
+        });
+        this.addSprite(this.fx.disc, x, y + 8, 0xffc04a, 0.3, (s, k) => {
+          s.scale.set(((e.r * TILE * 2) / 64) * (0.5 + k * 0.5));
+          s.alpha = 0.7 * (1 - k);
+        });
+        this.burst(x, y + 8, 0xffc04a, 20, 80);
+        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.3);
+        break;
+      }
+      case 'blades':
+        this.burst(x, y, cyan, 8, 40);
+        break;
+      case 'warcry':
+        this.addSprite(this.fx.ring, this.hx * TILE, this.hy * TILE - 6, 0xffd84a, 0.5, (s, k) => {
+          s.scale.set(0.3 + k * 1.4);
+          s.alpha = 1 - k;
+        });
+        break;
+      default:
+        break;
+    }
+    void f;
+  }
+
+  private dropFx(x: number, y: number, rarity: number, label: string, better: boolean): void {
+    if (rarity < 0) {
+      const color = label.startsWith('ins:') ? 0xc07af0 : MATERIAL_COLOR[label] ?? 0xffffff;
+      for (let i = 0; i < 6; i++) this.spark(x + (this.rng.next() - 0.5) * 8, y - 2, color, 0, -25 - this.rng.next() * 25, 0.6, 10);
+      return;
+    }
+    if (rarity === 2) {
+      // Antecipação: a luz se junta por um instante antes de revelar o Primoroso.
+      const gather = 0.32;
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const sx = x + Math.cos(a) * 18;
+        const sy = y - 8 + Math.sin(a) * 12;
+        this.addSprite(this.fx.spark, sx, sy, 0xffd84a, gather, (s, k) => {
+          s.position.set(Math.round(sx + (x - sx) * k), Math.round(sy + (y - 8 - sy) * k));
+          s.alpha = 0.4 + k * 0.6;
+        });
+      }
+      this.addEffect(null, gather, () => undefined, () => {
+        this.hitStop = Math.max(this.hitStop, 0.06);
+        this.burst(x, y - 8, 0xffd84a, 14, 60);
+        this.revealDrop(x, y, rarity, better);
+      });
+      return;
+    }
+    this.revealDrop(x, y, rarity, better);
+  }
+
+  private revealDrop(x: number, y: number, rarity: number, better: boolean): void {
+    const color = RARITY_COLOR[rarity] ?? 0xe8e8e8;
+    // Feixe de luz por raridade + forma (acessibilidade: cor e forma).
+    this.addSprite(this.fx.beam, x, y, color, 1.6, (s, k) => {
+      s.anchor.set(0.5, 1);
+      s.scale.set(rarity === 2 ? 1.6 : rarity === 1 ? 1.2 : 0.8, rarity === 2 ? 1.6 : 1);
+      s.alpha = (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9) * (rarity === 0 ? 0.5 : 0.95);
+    });
+    const iconTex = rarity === 2 ? this.fx.star : this.fx.spark;
+    this.addSprite(iconTex, x, y - 2, color, 1.6, (s, k) => {
+      s.rotation = rarity === 1 ? Math.PI / 4 : 0;
+      s.scale.set(rarity === 2 ? 1.4 : 1.5);
+      s.alpha = 1 - k * k;
+    });
+    if (better) {
+      this.addSprite(this.fx.chevron, x, y - 30, 0x7cf08a, 1.6, (s, k) => {
+        s.y = Math.round(y - 30 - Math.sin(k * Math.PI * 4) * 1.5);
+        s.alpha = 1 - k * k;
+      });
+    }
+  }
+
+  private syncShots(f: FrameSnapshot): void {
+    for (const s of this.shotsInUse) this.shotPool.give(s);
+    this.shotsInUse = [];
+    for (let i = 0; i + 3 < f.proj.length + 1; i += 4) {
+      const s = this.shotPool.take();
+      s.texture = this.fx.bladeProj;
+      s.anchor.set(0.5);
+      s.tint = 0x9ff3ff;
+      s.rotation = Math.atan2(f.proj[i + 3]!, f.proj[i + 2]!);
+      s.position.set(f.proj[i]! * TILE, f.proj[i + 1]! * TILE - 8);
+      s.label = `p:${f.proj[i + 2]}:${f.proj[i + 3]}`;
+      this.shotsInUse.push(s);
+    }
+    for (let i = 0; i + 2 < f.mproj.length + 1; i += 3) {
+      const s = this.shotPool.take();
+      s.texture = this.fx.orb;
+      s.anchor.set(0.5);
+      s.tint = ELEMENT_COLOR[ELEMENTS[f.mproj[i + 2]!] ?? 'phys'] ?? 0xffffff;
+      s.position.set(f.mproj[i]! * TILE, f.mproj[i + 1]! * TILE - 8);
+      s.label = '';
+      this.shotsInUse.push(s);
+    }
+  }
+
+  private syncGround(f: FrameSnapshot): void {
+    for (const s of this.groundInUse) this.groundPool.give(s);
+    this.groundInUse = [];
+    const t = f.tele;
+    for (let i = 0; i + 5 < t.length + 1; i += 6) {
+      const x = t[i]! * TILE;
+      const y = t[i + 1]! * TILE;
+      const r = t[i + 2]! * TILE;
+      const frac = t[i + 3]!;
+      const col = t[i + 5] ? 0xffb060 : ELEMENT_COLOR[ELEMENTS[t[i + 4]!] ?? 'phys'] ?? 0xff4a3a;
+      const zone = this.groundPool.take();
+      zone.texture = this.fx.disc;
+      zone.anchor.set(0.5);
+      zone.tint = t[i + 5] ? col : 0xff3a2a;
+      zone.alpha = 0.22;
+      zone.scale.set((r * 2) / 64, (r * 2) / 64 * 0.75);
+      zone.position.set(x, y);
+      const fill = this.groundPool.take();
+      fill.texture = this.fx.ring;
+      fill.anchor.set(0.5);
+      fill.tint = col;
+      fill.alpha = 0.85;
+      fill.scale.set(((r * 2) / 64) * frac, ((r * 2) / 64) * frac * 0.75);
+      fill.position.set(x, y);
+      this.groundInUse.push(zone, fill);
+    }
+    const g = f.ground;
+    for (let i = 0; i + 4 < g.length + 1; i += 5) {
+      const x1 = g[i]! * TILE; const y1 = g[i + 1]! * TILE;
+      const x2 = g[i + 2]! * TILE; const y2 = g[i + 3]! * TILE;
+      const s = this.groundPool.take();
+      s.texture = Texture.WHITE;
+      s.anchor.set(0, 0.5);
+      s.tint = 0xff7a2a;
+      s.alpha = 0.55;
+      s.position.set(x1, y1);
+      s.rotation = Math.atan2(y2 - y1, x2 - x1);
+      s.width = Math.hypot(x2 - x1, y2 - y1);
+      s.height = Math.max(2, g[i + 4]! * TILE * 0.5);
+      this.groundInUse.push(s);
+    }
+    for (const ev of f.events) {
+      const x = ev.x * TILE;
+      const y = ev.y * TILE;
+      if (ev.id === 'rupture') {
+        if (ev.state === 'open') {
+          const disc = this.groundPool.take();
+          disc.texture = this.fx.disc;
+          disc.anchor.set(0.5);
+          disc.tint = 0x8a34b8;
+          disc.alpha = 0.18;
+          disc.scale.set((ev.r * TILE * 2) / 64, (ev.r * TILE * 2) / 64 * 0.7);
+          disc.position.set(x, y);
+          const ring = this.groundPool.take();
+          ring.texture = this.fx.ring;
+          ring.anchor.set(0.5);
+          ring.tint = 0xc07af0;
+          ring.scale.set((ev.r * TILE * 2) / 64, (ev.r * TILE * 2) / 64 * 0.7);
+          ring.position.set(x, y);
+          this.groundInUse.push(disc, ring);
+        }
+        if (ev.state !== 'ignored') {
+          const hand = this.groundPool.take();
+          hand.texture = this.fx.hand;
+          hand.anchor.set(0.5, 1);
+          hand.tint = 0xc07af0;
+          hand.position.set(x, y + 4);
+          hand.alpha = ev.state === 'open' ? 1 : 0.85;
+          this.groundInUse.push(hand);
+        }
+      } else if (ev.id === 'shrine') {
+        const pillar = this.groundPool.take();
+        pillar.texture = this.fx.pillar;
+        pillar.anchor.set(0.5, 1);
+        pillar.tint = 0xffffff;
+        pillar.position.set(x, y + 4);
+        const crystal = this.groundPool.take();
+        crystal.texture = this.fx.crystal;
+        crystal.anchor.set(0.5, 1);
+        crystal.tint = ev.state === 'used' ? 0x5e5a70 : ev.state === 'fury' ? 0xff5a4a : ev.state === 'haste' ? 0xffe866 : 0x7ad8ff;
+        crystal.position.set(x, y - 14);
+        this.groundInUse.push(pillar, crystal);
+      } else if (ev.id === 'coffer' && ev.state !== 'open') {
+        const chest = this.groundPool.take();
+        chest.texture = this.atlas.chest;
+        chest.anchor.set(0.5, 1);
+        chest.tint = 0xffffff;
+        chest.position.set(x, y + 4);
+        this.groundInUse.push(chest);
+      }
+    }
+  }
+
+  // ─────────────────────────────── por frame ───────────────────────────────
+
+  private update(ticker: Ticker): void {
+    const dt = Math.min(0.1, ticker.deltaMS / 1000);
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      if (!this.opts.reduceFx() && !this.opts.testMode) return; // congela tudo por um instante
+    }
+    this.time += dt;
+    const f = this.cur;
+    const k = this.opts.testMode ? 1 : Math.min(1, (performance.now() - this.frameAt) / FRAME_MS);
+
+    // Efeitos
+    for (let i = this.effects.length - 1; i >= 0; i--) {
+      const e = this.effects[i]!;
+      e.t += dt;
+      const kk = Math.min(1, e.t / e.life);
+      e.step(kk, dt);
+      if (kk >= 1) {
+        e.done?.();
+        this.effects.splice(i, 1);
+      }
+    }
+
+    // Luzes: chamas e tremulação em degraus
+    for (const l of this.lights) {
+      const flick = Math.sin(this.time * 9 + l.seed) * 0.5 + Math.sin(this.time * 23 + l.seed * 3) * 0.5;
+      l.glow.alpha = 0.16 + Math.round(flick * 2) * 0.03;
+      if (l.flame) l.flame.texture = this.fx.flame[Math.floor(this.time * 8 + l.seed) % 3] ?? this.fx.flame[0]!;
+    }
+
+    if (!f) return;
+
+    // Monstros
+    for (const v of this.monsters.values()) {
+      const x = (v.px + (v.x - v.px) * k) * TILE;
+      const y = (v.py + (v.y - v.py) * k) * TILE;
+      const moving = Math.abs(v.x - v.px) + Math.abs(v.y - v.py) > 0.01;
+      const bob = this.opts.testMode ? 0 : moving ? Math.round(Math.sin(this.time * 14 + v.x) * 0.8) : 0;
+      v.root.position.set(Math.round(x), Math.round(y + 3 + bob));
+      v.root.zIndex = y;
+      v.shadow.position.set(Math.round(x), Math.round(y + 3));
+      if (v.aura) {
+        v.aura.position.set(Math.round(x), Math.round(y + 2));
+        v.aura.alpha = 0.28 + Math.sin(this.time * 4 + v.x) * 0.08;
+      }
+      if (v.stun.visible) v.stun.rotation = this.time * 6;
+    }
+
+    // Herói
+    const h = f.hero;
+    const hx = (this.hpx + (this.hx - this.hpx) * k) * TILE;
+    const hy = (this.hpy + (this.hy - this.hpy) * k) * TILE;
+    const dir = dirOf(h.face);
+    const walk = h.moving && !this.opts.testMode ? (Math.floor(this.time * 7) % 2 === 0 ? 'a' : 'b') : 'stand';
+    const frames = this.atlas.hero[dir];
+    this.heroBody.texture = dir === 'up' || dir === 'down' ? (walk === 'stand' ? frames.stand : walk === 'a' ? frames.a : frames.stand) : frames[walk];
+    this.hero.position.set(Math.round(hx), Math.round(hy + 3));
+    this.hero.zIndex = hy;
+    this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
+    this.heroLight.position.set(Math.round(hx), Math.round(hy - 8));
+    this.heroBody.tint = h.hurt ? 0xff8a8a : 0xffffff;
+    const dead = f.phase === 'dead';
+    this.hero.rotation = dead ? Math.PI / 2 : 0;
+    this.hero.alpha = dead ? 0.6 : 1;
+    // Lâmina: atrás do corpo quando o herói olha para cima.
+    this.hero.setChildIndex(this.heroBlade, dir === 'up' ? 0 : 1);
+    const hand = { right: [4, -9], left: [-4, -9], down: [5, -8], up: [-5, -9] }[dir];
+    this.heroBlade.position.set(hand[0] ?? 0, hand[1] ?? 0);
+    const base = h.face + Math.PI / 2;
+    this.heroBlade.rotation = h.cast && h.castFrac > 0
+      ? base - 1.6 + Math.min(1, h.castFrac * 1.3) * 2.8
+      : (dir === 'left' ? -0.5 : 0.5);
+
+    // Contador de abates em sequência (só a partir de 5, para não virar ruído)
+    this.streakT -= dt;
+    if (this.streakT <= 0) this.streak = 0;
+    const show = this.streak >= 5 ? this.streak : 0;
+    if (show !== this.streakShown) {
+      this.streakShown = show;
+      for (const ch of this.streakLabel.removeChildren()) ch.destroy();
+      if (show > 0) {
+        const color = show >= 25 ? '#ff8a3a' : show >= 10 ? '#ffd84a' : '#e8e8e8';
+        let ox = 0;
+        for (const ch of `x${show}`) {
+          const g = new Sprite(glyph(ch, color));
+          g.x = ox;
+          this.streakLabel.addChild(g);
+          ox += GLYPH_ADVANCE;
+        }
+        this.streakLabel.pivot.set(Math.round(ox / 2), 7);
+        this.streakLabel.scale.set(show >= 10 ? 2 : 1);
+      }
+    }
+    this.streakLabel.position.set(Math.round(hx), Math.round(hy - 30));
+    this.streakLabel.alpha = Math.min(1, this.streakT / 0.4);
+
+    // Câmera: tremida (desligada em "reduzir efeitos")
+    if (this.shake > 0 && !this.opts.reduceFx() && !this.opts.testMode) {
+      this.shake -= dt;
+      this.world.position.set(Math.round((this.rng.next() - 0.5) * 3), Math.round((this.rng.next() - 0.5) * 3));
+    } else {
+      this.shake = 0;
+      this.world.position.set(0, 0);
+    }
+
+    // Transições de sala, morte e fim de mapa
+    if (f.phase === 'transition') this.fade.alpha = Math.min(1, f.phaseFrac * 1.2);
+    else if (f.phase === 'dead') this.fade.alpha = 0.45;
+    else if (this.effects.every((e) => e.obj !== this.fade)) this.fade.alpha = 0;
+  }
+}

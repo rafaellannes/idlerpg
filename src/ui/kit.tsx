@@ -1,0 +1,212 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ItemView } from '../bridge/snapshots';
+import { fmt, names, t } from '../i18n';
+import { RARITY_SHAPE, affixRange, affixText, itemSubtitle, itemTitle, signedPct } from './format';
+
+/** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
+
+export function Button(p: {
+  onClick?: () => void; primary?: boolean; small?: boolean; danger?: boolean; disabled?: boolean;
+  title?: string; badge?: string | number | null; children: ComponentChildren; type?: 'button' | 'submit';
+}) {
+  const cls = ['btn', p.primary ? 'btn-primary' : '', p.small ? 'btn-small' : '', p.danger ? 'btn-danger' : ''].filter(Boolean).join(' ');
+  return (
+    <button type={p.type ?? 'button'} class={cls} onClick={p.onClick} disabled={p.disabled} title={p.title}>
+      {p.children}
+      {p.badge !== undefined && p.badge !== null && p.badge !== 0 ? <span class="btn-badge">{p.badge}</span> : null}
+    </button>
+  );
+}
+
+export function Panel(p: { title?: ComponentChildren; children: ComponentChildren; class?: string; actions?: ComponentChildren }) {
+  return (
+    <section class={`panel ${p.class ?? ''}`}>
+      {p.title || p.actions ? (
+        <header class="panel-head">
+          {p.title ? <h2>{p.title}</h2> : <span />}
+          {p.actions ? <div class="panel-actions">{p.actions}</div> : null}
+        </header>
+      ) : null}
+      <div class="panel-body">{p.children}</div>
+    </section>
+  );
+}
+
+/** Barra com segmentos (progresso perto do fim brilha: efeito de gradiente de meta). */
+export function Bar(p: { value: number; max: number; color: string; segments?: number; label?: ComponentChildren; glowAt?: number; slim?: boolean }) {
+  const frac = p.max > 0 ? Math.max(0, Math.min(1, p.value / p.max)) : 0;
+  const glow = p.glowAt !== undefined && frac >= p.glowAt;
+  return (
+    <div class={`bar ${glow ? 'bar-glow' : ''} ${p.slim ? 'bar-slim' : ''}`} role="progressbar" aria-valuenow={Math.round(frac * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <div class="bar-fill" style={{ width: `${(frac * 100).toFixed(1)}%`, background: p.color }} />
+      {p.segments ? (
+        <div class="bar-segs">{Array.from({ length: p.segments - 1 }, (_, i) => <span key={i} style={{ left: `${((i + 1) / p.segments!) * 100}%` }} />)}</div>
+      ) : null}
+      {p.label !== undefined ? <div class="bar-label">{p.label}</div> : null}
+    </div>
+  );
+}
+
+export function Orb(p: { value: number; max: number; color: string; label: string }) {
+  const frac = p.max > 0 ? Math.max(0, Math.min(1, p.value / p.max)) : 0;
+  return (
+    <div class="orb" title={p.label} aria-label={`${p.label} ${Math.round(p.value)}/${Math.round(p.max)}`}>
+      <div class="orb-fill" style={{ height: `${(frac * 100).toFixed(1)}%`, background: p.color }} />
+      <div class="orb-text">{fmt(p.value)}<small>/{fmt(p.max)}</small></div>
+    </div>
+  );
+}
+
+export function TierBadge({ tier }: { tier: number }) {
+  return <span class={`tier tier-${tier}`}>T{tier}</span>;
+}
+
+/** Número que rola até o novo valor (DPS/vida subindo depois de "Equipar melhorias"). */
+export function Num({ value, format = fmt }: { value: number; format?: (v: number) => string }) {
+  const [shown, setShown] = useState(value);
+  const [dir, setDir] = useState<'up' | 'down' | ''>('');
+  const from = useRef(value);
+  useEffect(() => {
+    if (value === from.current) return;
+    const start = from.current;
+    const t0 = performance.now();
+    setDir(value > start ? 'up' : 'down');
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / 450);
+      setShown(start + (value - start) * (1 - (1 - k) * (1 - k)));
+      if (k < 1) raf = requestAnimationFrame(step);
+      else { from.current = value; setTimeout(() => setDir(''), 600); }
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = value; };
+  }, [value]);
+  return <span class={`num ${dir ? `num-${dir}` : ''}`}>{format(shown)}</span>;
+}
+
+export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [p.onClose]);
+  return (
+    <div class="modal-backdrop" onClick={p.onClose}>
+      <div class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+        <h2>{p.title}</h2>
+        <div class="modal-body">{p.children}</div>
+        {p.actions ? <div class="modal-actions">{p.actions}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void }) {
+  const it = p.item;
+  if (!it) {
+    return (
+      <button type="button" class="slot slot-empty" onClick={p.onClick} aria-label={p.label ?? t('inv.empty')}>
+        {p.label ? <span class="slot-label">{p.label}</span> : null}
+      </button>
+    );
+  }
+  const better = it.cmp?.better;
+  return (
+    <button
+      type="button"
+      class={`slot rarity-${it.rarity} ${p.selected ? 'slot-selected' : ''}`}
+      onClick={p.onClick}
+      onMouseEnter={() => p.onHover?.(it)}
+      onMouseLeave={() => p.onHover?.(null)}
+      onFocus={() => p.onHover?.(it)}
+      onBlur={() => p.onHover?.(null)}
+      aria-label={`${itemTitle(it)} (${t(`rarity.${it.rarity}`)})`}
+    >
+      <span class="slot-shape">{RARITY_SHAPE[it.rarity]}</span>
+      <span class="slot-kind">{t(`slot.${it.slot}`).slice(0, 3)}</span>
+      <span class="slot-ilvl">{it.ilvl}</span>
+      {it.temper > 0 ? <span class="slot-temper">+{it.temper}</span> : null}
+      {better ? <span class="slot-better" title={t('item.better')}>▲</span> : null}
+      {it.locked ? <span class="slot-lock" title={t('item.locked')}>🔒</span> : null}
+    </button>
+  );
+}
+
+/** Tooltip/cartão de item: nome na cor da raridade, tier e faixa de cada afixo, diferença contra o equipado. */
+export function ItemCard({ item, compact, equipped }: { item: ItemView; compact?: boolean; equipped?: boolean }) {
+  const sub = itemSubtitle(item);
+  const b = item.base;
+  return (
+    <div class={`item-card rarity-${item.rarity} ${compact ? 'item-card-compact' : ''}`}>
+      <div class="item-name">
+        <span class="slot-shape">{RARITY_SHAPE[item.rarity]}</span> {itemTitle(item)}
+        {item.temper > 0 ? <span class="item-temper"> {t('item.temper', { n: item.temper })}</span> : null}
+      </div>
+      {sub ? <div class="item-sub">{sub}</div> : null}
+      <div class="item-meta">
+        {t(`rarity.${item.rarity}`)} · {t(`slot.${item.slot}`)} · {t('item.ilvl', { ilvl: item.ilvl })} · {t('item.tierCap', { tier: item.bestTier })}
+        {equipped ? <> · <b>{t('item.equipped')}</b></> : null}
+      </div>
+      <div class="item-base">
+        {b.dmg ? <div>{t('item.damage', { lo: b.dmg[0], hi: b.dmg[1] })} · {t('item.aps', { v: String(b.aps ?? 0).replace('.', ',') })} · {t('item.crit', { v: String(b.crit ?? 0).replace('.', ',') })}</div> : null}
+        {b.armor ? <div>{t('item.armor', { v: b.armor })}</div> : null}
+        {b.block ? <div>{t('item.block', { v: b.block })}</div> : null}
+        {b.life ? <div>{t('item.lifeBase', { v: b.life })}</div> : null}
+      </div>
+      {item.implicits.length ? (
+        <ul class="affixes implicits">
+          {item.implicits.map((a) => (
+            <li key={a.id}>
+              {a.fixed ? <span class="tier tier-fx">★</span> : <TierBadge tier={a.tier} />} {affixText(a)} <span class="range">{affixRange(a)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {item.affixes.length ? (
+        <ul class="affixes">
+          {item.affixes.map((a, i) => (
+            <li key={`${a.id}-${a.tier}-${a.value}`} class="affix-new" style={{ animationDelay: `${i * 110}ms` }}>
+              <TierBadge tier={a.tier} /> {affixText(a)} <span class="range">{affixRange(a)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {item.cmp ? (
+        <div class={`item-cmp ${item.cmp.better ? 'cmp-better' : ''}`}>
+          {item.cmp.better ? <b>▲ {t('item.better')} · </b> : null}
+          <span class={item.cmp.dps >= 0 ? 'pos' : 'neg'}>{t('item.cmpDps', { v: signedPct(item.cmp.dps) })}</span>
+          {' · '}
+          <span class={item.cmp.ehp >= 0 ? 'pos' : 'neg'}>{t('item.cmpEhp', { v: signedPct(item.cmp.ehp) })}</span>
+          {' '}<small>({t(`slot.${item.cmp.slot}`)})</small>
+        </div>
+      ) : null}
+      {!compact ? (
+        <div class="item-foot">
+          {t('item.sell', { v: fmt(item.sell) })} · {t('item.ash', { v: fmt(item.ash) })}
+          {item.reforgeCount > 0 ? <> · {t('item.reforged', { n: item.reforgeCount })}</> : null}
+          {item.locked ? <> · {t('item.locked')}</> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function MaterialList({ wallet }: { wallet: Record<string, number> }) {
+  const keys = Object.keys(wallet).filter((k) => (wallet[k] ?? 0) > 0).toSorted((a, b) => order(a) - order(b) || a.localeCompare(b));
+  if (keys.length === 0) return <p class="muted">{t('ui.empty')}</p>;
+  return (
+    <ul class="materials">
+      {keys.map((k) => (
+        <li key={k} class={`mat mat-${k.startsWith('ins:') ? 'ins' : k}`}>
+          <span class="mat-name">{names.mat(k)}</span>
+          <b>{fmt(wallet[k] ?? 0)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function order(k: string): number {
+  return ['gold', 'ash', 'ascension', 'reforge', 'polish', 'shard', 'heart'].indexOf(k) + (k.startsWith('ins:') ? 100 : 0);
+}
