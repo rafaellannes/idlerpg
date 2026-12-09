@@ -1,0 +1,13 @@
+{
+  "styles": {
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols",
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, no text, no letters"
+  },
+  "items": [
+    { "id": "golpe-cortante", "style": "skill", "w": 512, "h": 512, "seed": 801, "prompt": "a heavy greatsword cutting a bright diagonal slash arc of light from top right to bottom left" },
+    { "id": "redemoinho", "style": "skill", "w": 512, "h": 512, "seed": 802, "prompt": "a greatsword spinning in a circular whirlwind of steel streaks and swirling ash" },
+    { "id": "golpe-sismico", "style": "skill", "w": 512, "h": 512, "seed": 803, "prompt": "a greatsword slammed into the ground, the earth cracking with glowing ember fissures and flying rocks" },
+    { "id": "grito-de-guerra", "style": "skill", "w": 512, "h": 512, "seed": 804, "prompt": "a roaring warrior silhouette with shockwave rings of orange fire bursting outward" },
+    { "id": "pocao", "style": "item", "w": 512, "h": 512, "seed": 805, "prompt": "a small round glass flask of glowing crimson healing potion with a cork stopper and a leather strap" }
+  ]
+}

@@ -45,7 +45,8 @@ src/
   render/       arena.ts (Pixi), heroAnim.ts (quadro da heroína HD), sprites.ts (pixel art gerada por código),
                 room.ts (sala e luz), font.ts, fxtex.ts
   assets/       sprites/*.png + *.json (atlas dos personagens HD, gerados por scripts/art/atlas.mjs)
-  ui/           App.tsx, kit/, panels/, hooks/, styles.css
+  ui/           App.tsx, frame.tsx (HUD sobre o mundo), chronicle.ts (Crônica e drops recentes), nav.ts (janelas),
+                portrait.ts (retrato do atlas), hud.tsx (cartões e avisos), kit.tsx, panels/, styles.css
   data/         *.json + schemas.ts
   i18n/         pt-BR.json, en.json, index.ts
 scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas)

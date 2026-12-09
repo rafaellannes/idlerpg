@@ -15,10 +15,18 @@ pedir revisão antes da Fase 2.
 - [x] Canvas renderiza na escala da tela (× devicePixelRatio); personagens HD a 1/4 (4 px do sprite por px lógico).
 - [x] Personagens acima da escuridão pontilhada, iluminados por tinta contínua (`lightLevel`/`shadeFor` em
       `render/room.ts`, testados em `tests/render/room.test.ts`).
+- [x] **HUD sobre o mundo** (`src/ui/frame.tsx`, análise em `docs/ux-hud.md`, mockup `art/raw/mockup2/v4.html`):
+      arena em tela cheia; faixa do topo (moedas e janelas com atalho), cartão da heroína (retrato do atlas, DPS,
+      vida efetiva, efeitos), zona e chefe com nome na barra, trilha das salas, Caçada (tempo, abates, XP e ouro
+      por hora, últimos drops), objetivo, Crônica (`src/ui/chronicle.ts`) e o bloco de baixo (vida, barra de ferro
+      com habilidades, poção e fúria, mana, XP, "Equipar melhorias"). Abas viraram janelas presas à direita
+      (`src/ui/nav.ts`: a mesma tecla abre e fecha, Esc fecha). Testes em `tests/ui/`.
+- [ ] Refinos do HUD pedidos pelo usuário ("vários refinos para ficar menos genérico"): moldura de pixel art no
+      cartão, na Caçada e na Crônica (hoje véus em CSS), ícones das habilidades que faltam, globos com líquido em
+      pixel art, painéis internos das janelas no estilo novo (ainda são os do layout antigo).
 - [ ] Monstros no PixelLab (Preso de Cinza, Diabrete, Carcereiro e os demais), mesmo fluxo da heroína.
 - [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
-- [ ] Altura da arena: o layout limita a 600 px (escala 3, heroína a 0,75 com suavização); escala 4 mostra o
-      sprite pixel a pixel. Resolver no redesenho do HUD.
+- [x] Altura da arena: com o HUD sobre o mundo a arena ocupa a tela (escala 5 em 1080p).
 - [ ] Sala e chão ainda são os desenhados por código (16 px); trocar por mapa montado com peças.
 
 ## Checklist da Fase 1
@@ -60,6 +68,11 @@ Ver checklist acima, de cima para baixo.
 
 ## Backlog para as próximas implementações (pedidos do usuário)
 
+- **Minimapa e modos de exploração** (pedido em 2026-12-09, depois do mockup de HUD): mapas maiores que a tela, com
+  câmera que segue o herói e minimapa no canto superior direito (hoje o HUD mostra só a trilha das salas). Com isso,
+  estratégias do idle: **correr** direto ao chefe ou **vasculhar** o mapa atrás de baús, Cofres e eventos, trocando
+  tempo por recompensa. Depende da decisão sobre câmera e tamanho de mapa (ver `docs/arte.md`, mockup 2). Fora da
+  Fase 1.
 - **Bolsa de transbordo limitada** (pedido em 2026-12-09): quando o inventário de 60 enche, os itens guardados pelo
   filtro vão para uma bolsa extra com limite (ex.: 20–30 slots) em vez de serem vendidos na hora. Ao abrir o jogo,
   o jogador revisa a bolsa. Hoje (Fase 1) a regra provisória é: inventário cheio → se o item novo for melhor que o

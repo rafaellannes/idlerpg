@@ -3,8 +3,10 @@ import type { StateSnapshot } from '../bridge/snapshots';
 import { t } from '../i18n';
 import { Arena } from '../render/arena';
 import { Button, Modal, Panel } from './kit';
-import { DeathCard, Hud, MapBar, MapReportCard, SaveWarning, StatLine, Toasts, pushToasts } from './hud';
-import { SHORTCUTS, TAB_ORDER, activeTab, selectTab, type TabId } from './nav';
+import { feedChronicle, feedDrops } from './chronicle';
+import { BottomBlock, Chronicle, HeroCard, RightColumn, TopStrip, WindowHost, ZoneBoss } from './frame';
+import { DeathCard, MapReportCard, SaveWarning, Toasts, pushToasts } from './hud';
+import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel } from './panels/bench';
@@ -39,6 +41,8 @@ export function App() {
   useEffect(() => {
     let wasDead = false;
     return client.onFrame((f) => {
+      feedChronicle(f);
+      feedDrops(f);
       for (const e of f.fx) {
         switch (e.t) {
           case 'hit': if (e.who === 'm') sfx?.play(e.crit ? 'crit' : 'hit'); break;
@@ -61,8 +65,9 @@ export function App() {
       sfx?.unlock();
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') { closeWindow(); return; }
       const tab = SHORTCUTS[e.key.toLowerCase()];
-      if (tab && state && (state.tabs.includes(TAB_UNLOCK[tab]) || tab === 'settings')) selectTab(tab);
+      if (tab && state && (state.tabs.includes(TAB_UNLOCK[tab]) || tab === 'settings')) toggleWindow(tab);
     };
     const unlock = () => sfx?.unlock();
     addEventListener('keydown', onKey);
@@ -113,40 +118,28 @@ function ArenaView() {
 }
 
 function GameScreen({ state }: { state: StateSnapshot }) {
-  const tab = activeTab.value;
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
-  const current = visibleTabs.includes(tab) ? tab : 'inventory';
+  const dots: Partial<Record<TabId, 'dot' | 'good'>> = {};
+  if ((state.tree?.attrPoints ?? 0) > 0) dots.character = 'dot';
+  if ((state.tree?.points ?? 0) > 0) dots.skills = 'dot';
+  if (state.upgrades > 0) dots.inventory = 'good';
   return (
-    <div class="game">
-      <header class="topbar">
-        <h1 class="title">{t('game.title')}</h1>
-        <StatLine state={state} />
-      </header>
-      <main class="stage">
-        <section class="arena-wrap" aria-label="Arena">
-          <ArenaView />
-          <MapBar />
-          <DeathCard state={state} />
-          <MapReportCard state={state} />
-        </section>
-        <Hud state={state} />
+    <div class="jogo">
+      <section class="mundo" aria-label="Arena">
+        <ArenaView />
+      </section>
+      <div class="hud-raiz">
+        <TopStrip state={state} tabs={visibleTabs} dots={dots} />
+        <HeroCard state={state} />
+        <ZoneBoss />
+        <RightColumn state={state} />
+        <Chronicle />
+        <BottomBlock state={state} />
+        <WindowHost>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</WindowHost>
+        <DeathCard state={state} />
+        <MapReportCard state={state} />
         <SaveWarning />
-      </main>
-      <aside class="side">
-        <nav class="tabs" role="tablist">
-          {visibleTabs.map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={id === current} class={`tab ${id === current ? 'tab-on' : ''}`} onClick={() => selectTab(id)}>
-              {t(`tab.${id}`)}
-              {id === 'character' && (state.tree?.attrPoints ?? 0) > 0 ? <span class="dot" /> : null}
-              {id === 'skills' && (state.tree?.points ?? 0) > 0 ? <span class="dot" /> : null}
-              {id === 'inventory' && state.upgrades > 0 ? <span class="dot dot-good" /> : null}
-            </button>
-          ))}
-        </nav>
-        <div class="tab-body" role="tabpanel">
-          <TabContent tab={current} state={state} />
-        </div>
-      </aside>
+      </div>
       <Toasts />
       <ConfirmHost />
     </div>

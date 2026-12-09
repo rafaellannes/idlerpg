@@ -6,8 +6,22 @@ export type TabId = (typeof TAB_ORDER)[number];
 /** Atalhos do design: I inventário, C personagem, T árvore, M mapas (+ F filtro, B bancada, R Ruptura, O opções). */
 export const SHORTCUTS: Record<string, TabId> = { i: 'inventory', c: 'character', t: 'skills', m: 'maps', f: 'filter', b: 'bench', r: 'league', o: 'settings' };
 
-export const activeTab = signal<TabId>('inventory');
+/** Tecla de cada janela (o inverso de SHORTCUTS), para mostrar no menu. */
+export const KEY_OF: Record<TabId, string> = Object.fromEntries(Object.entries(SHORTCUTS).map(([k, v]) => [v, k.toUpperCase()])) as Record<TabId, string>;
 
+/** Janela aberta sobre o mundo (no máximo uma, presa à direita). null = só o HUD. */
+export const openWindow = signal<TabId | null>(null);
+
+/** Abre uma janela (ex.: "levar à Bancada" a partir do inventário). */
 export function selectTab(tab: TabId): void {
-  activeTab.value = tab;
+  openWindow.value = tab;
+}
+
+/** Menu e atalho: a mesma tecla abre e fecha. */
+export function toggleWindow(tab: TabId): void {
+  openWindow.value = openWindow.value === tab ? null : tab;
+}
+
+export function closeWindow(): void {
+  openWindow.value = null;
 }

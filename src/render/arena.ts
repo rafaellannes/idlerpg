@@ -193,9 +193,10 @@ export class Arena {
     this.entities.addChild(this.hero);
     this.heroLight = new Sprite(this.atlas.glow);
     this.heroLight.anchor.set(0.5);
-    this.heroLight.tint = 0x6fd8ff;
-    this.heroLight.alpha = 0.35;
-    this.heroLight.scale.set(2.2);
+    // Luz que a heroína carrega: quente e discreta, como tocha (o azul forte de antes parecia uma aura mágica).
+    this.heroLight.tint = 0xffb46a;
+    this.heroLight.alpha = 0.14;
+    this.heroLight.scale.set(1.8);
     this.lightAdd.addChild(this.heroLight);
 
     host.appendChild(app.canvas);
