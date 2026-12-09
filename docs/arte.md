@@ -74,7 +74,26 @@ e não casa com a grade 16×16 do Time Elements; se for Time Elements, usar os t
 
 Alternativa sem pack: contratar pixel artist para herói, 6–8 monstros e 2 chefes com andar/atacar/dano/morte.
 
+## Rodada 3 (2026-12-09): geração gratuita com IA
+
+O usuário não quer gastar antes de validar o jogo. Testei geração gratuita:
+
+- **FLUX.1 [schnell]** (Black Forest Labs, licença **Apache-2.0**: saída pode ser usada comercialmente), pelo Space
+  público `black-forest-labs/FLUX.1-schnell` no Hugging Face, via API Gradio, sem conta. Herói, monstros e cenário
+  saíram com o nível de detalhe pedido (estilo JRPG 16-bit / pintado). Limites: cota anônima acabou depois de 3
+  imagens; pedidos em paralelo são recusados; é arte "em estilo pixel", precisa ser reduzida para a grade e a paleta.
+  Script de teste: `scratchpad/mockup-tools/gen.sh` (fora do repo).
+- Pollinations.ai: grátis sem conta, mas qualidade baixa e marca d'água. Descartado.
+- PC do usuário: GTX 1080 Ti 11 GB, roda FLUX schnell (quantizado) ou SDXL localmente, sem custo e sem limite
+  (~1 min/imagem), com img2img e referência de personagem para manter o mesmo herói entre poses.
+
+Cuidados: Steam exige declarar conteúdo gerado por IA; arte só de IA tem proteção autoral fraca; evitar designs que
+lembrem personagens existentes (o 1º teste, cabelo espetado + cachecol, ficou parecido demais com um herói famoso).
+Animação: gerar uma pose detalhada por personagem e animar no código (respiração, avanço, clarão de dano,
+dissolver na morte) no início; quadros extras depois com img2img local.
+
 ## Decisão pendente
 
-Escolher entre comprar a linha Time Elements (mínimo: Core Set + Action RPG Monsters, US$ 70) ou contratar artista.
-Os arquivos pagos ficam em `art/licensed/` (no `.gitignore`), nunca no repositório.
+Caminho grátis: (a) conta gratuita no Hugging Face + token para mais cota, sem instalar nada; ou (b) instalar ComfyUI
+e o modelo na GTX 1080 Ti (downloads grandes, ~15–20 GB). Pagos (Time Elements, artista) ficam para quando o jogo
+se provar. Arquivos pagos, se houver, em `art/licensed/` (no `.gitignore`).
