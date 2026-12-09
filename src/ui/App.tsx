@@ -108,6 +108,7 @@ function ArenaView() {
     void Arena.create(el, { reduceFx: () => prefs.value.reduceFx, testMode: client.testMode }).then((a) => {
       if (cancelled) { a.destroy(); return; }
       arena = a;
+      if (client.testMode && window.__TEST__) window.__TEST__.arena = () => a.debugInfo();
       const last = client.hud.value;
       const room = client.lastRoom;
       if (last) a.onFrame(!last.room && room && room.key === last.roomKey ? { ...last, room: room.view } : last);

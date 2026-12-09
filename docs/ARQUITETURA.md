@@ -40,12 +40,14 @@ src/
     game.ts       GameState, aplica comandos, tick, gera snapshots
     telemetry.ts  kills/h, tempo por mapa, mortes
   bridge/       protocol.ts (Commands zod, tipos de snapshot), client.ts (lado UI)
-  worker/       sim.worker.ts (driver de tempo, autosave, modo teste)
+  worker/       sim.worker.ts (driver de tempo, autosave, modo teste), roomSender.ts (quando o quadro leva a sala)
   persist/      save.ts (IndexedDB, backup), migrations.ts, schema.ts (zod), lock.ts
   render/       arena.ts (Pixi), heroAnim.ts (quadro da heroína HD), sprites.ts (pixel art gerada por código),
                 room.ts (sala por código ou por kit HD, rocha em volta e luz), roomKit.ts (montagem das salas com
-                as peças de canto do kit), viewport.ts (enquadramento da sala na janela), font.ts, fxtex.ts
-  assets/       sprites/*.png + *.json (atlas dos personagens HD, gerados por scripts/art/atlas.mjs),
+                as peças de canto do kit), monsterAnim.ts (quadro dos monstros HD), viewport.ts (enquadramento da sala na
+                janela), font.ts, fxtex.ts
+  assets/       sprites/*.png + *.json (atlas dos personagens HD: heroína por scripts/art/atlas.mjs, monstros por
+                scripts/art/personagem.mjs a partir de art/prompts/monstro-*.json),
                 rooms/<zona>.{png,json} (kit da zona, gerado por scripts/art/roomkit.mjs a partir de
                 art/prompts/sala-<zona>.json), ui/ (molduras e peças do HUD), items/<base>.png e skills/<id>.png (ícones com o id do dado,
                 juntados por import.meta.glob em ui/icons.ts; gerados por scripts/art/icons.mjs)

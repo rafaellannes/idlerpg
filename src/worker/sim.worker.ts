@@ -4,6 +4,7 @@ import type { UiMessage, WorkerMessage } from '../bridge/snapshots';
 import { DATA } from '../sim/data';
 import { Game, newGameState } from '../sim/game';
 import { buildFrame, buildState, roomView } from '../sim/snapshot';
+import { RoomSender } from './roomSender';
 import { loadGame, saveGame, wipeSaves } from '../persist/save';
 import { buildReport } from './report';
 
@@ -22,7 +23,7 @@ let testMode = false;
 let hidden = false;
 let lastReal = 0;
 let acc = 0;
-let lastRoomKey = '';
+const rooms = new RoomSender();
 let lastStateRev = -1;
 let lastStateAt = 0;
 let lastSaveAt = 0;
@@ -55,10 +56,8 @@ function sendFrame(force = false): void {
   const frame = buildFrame(game);
   ticksSinceFrame = 0;
   if (!frame) return;
-  if (frame.roomKey !== lastRoomKey || force) {
-    frame.room = roomView(game);
-    lastRoomKey = frame.roomKey;
-  }
+  const g = game;
+  rooms.attach(frame, () => roomView(g));
   post({ type: 'frame', frame });
 }
 
@@ -179,7 +178,7 @@ ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
       if (loop) clearInterval(loop);
       void wipeSaves().then(() => {
         game = new Game(newGameState(crypto.getRandomValues(new Uint32Array(1))[0] ?? 1));
-        lastRoomKey = '';
+        rooms.reset();
         lastReal = performance.now();
         sendState(true);
         if (!testMode) loop = setInterval(frameLoop, 50);

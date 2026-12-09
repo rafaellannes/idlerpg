@@ -5,6 +5,8 @@
 //        [--js arquivo.js] [--clip x,y,w,h] [--zoom 2]
 //
 // --js: código rodado na página antes da captura (pode usar await). --zoom amplia o recorte sem suavizar.
+// --seq N --step passo.js: depois do --js, roda o passo e captura N vezes (out-00.png, out-01.png...), para
+// revisar animação (golpe, morte) avançando a simulação aos poucos.
 // CHROME no ambiente troca o executável.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -48,6 +50,8 @@ let ws;
 let seq = 0;
 const pending = new Map();
 const waiters = [];
+/** Erros e avisos do console da página, mostrados no fim (sem repetir). */
+const problems = new Map();
 function send(method, params = {}) {
   const id = ++seq;
   ws.send(JSON.stringify({ id, method, params }));
@@ -66,13 +70,22 @@ try {
       const p = pending.get(msg.id);
       pending.delete(msg.id);
       if (msg.error) p.reject(new Error(msg.error.message)); else p.resolve(msg.result);
-    } else if (msg.method) {
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      const d = msg.params.exceptionDetails;
+      const text = `exceção: ${d.exception?.description ?? d.text}`.split(String.fromCharCode(10)).slice(0, 4).join(' | ');
+      problems.set(text, (problems.get(text) ?? 0) + 1);
+    } else if (msg.method === 'Runtime.consoleAPICalled' && (msg.params.type === 'error' || msg.params.type === 'warning')) {
+      const text = `${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description ?? '').join(' ')}`.slice(0, 300);
+      problems.set(text, (problems.get(text) ?? 0) + 1);
+    }
+    if (msg.method) {
       for (let i = waiters.length - 1; i >= 0; i--) {
         if (waiters[i].method === msg.method) waiters.splice(i, 1)[0].resolve(msg.params);
       }
     }
   });
   await send('Page.enable');
+  await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   const loaded = once('Page.loadEventFired');
   await send('Page.navigate', { url });
@@ -89,10 +102,19 @@ try {
     const [x, y, cw, ch] = args.clip.split(',').map(Number);
     params.clip = { x, y, width: cw, height: ch, scale: zoom };
   }
-  const shot = await send('Page.captureScreenshot', params);
   mkdirSync(dirname(out), { recursive: true });
+  if (args.seq) {
+    const step = readFileSync(args.step, 'utf8');
+    for (let i = 0; i < Number(args.seq); i++) {
+      await send('Runtime.evaluate', { expression: `(async () => { ${step} })()`, awaitPromise: true });
+      const s = await send('Page.captureScreenshot', params);
+      writeFileSync(out.replace(/\.png$/, `-${String(i).padStart(2, '0')}.png`), Buffer.from(s.data, 'base64'));
+    }
+  }
+  const shot = await send('Page.captureScreenshot', params);
   writeFileSync(out, Buffer.from(shot.data, 'base64'));
   console.log(`${out} (${w}×${h}${args.clip ? `, recorte ${args.clip} ×${zoom}` : ''})`);
+  for (const [text, n] of problems) console.log(`  ${n}× ${text}`);
 } finally {
   ws?.close();
   proc.kill();

@@ -1,0 +1,30 @@
+{
+  "personagem": "Carcereiro Ossudo (chefe) (PixelLab adafb9f7-52b2-4332-8ec9-dfd1e852ce7c, estilo da heroína).",
+  "saida": "src/assets/sprites/carcereiro",
+  "tela": 320,
+  "pe": [
+    160,
+    292
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/carcereiro/andar/south",
+      "south-east": "art/raw/pl/monstros/carcereiro/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/carcereiro/andar-east/east",
+      "north-east": "art/raw/pl/monstros/carcereiro/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/carcereiro/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/carcereiro/ataque/south",
+      "south-east": "art/raw/pl/monstros/carcereiro/ataque/south-east",
+      "east": "art/raw/pl/monstros/carcereiro/ataque/east",
+      "north-east": "art/raw/pl/monstros/carcereiro/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/carcereiro/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/carcereiro/morte/south",
+      "east": "art/raw/pl/monstros/carcereiro/morte/east",
+      "north": "art/raw/pl/monstros/carcereiro/morte/north"
+    }
+  }
+}

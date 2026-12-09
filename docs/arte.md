@@ -347,3 +347,16 @@ Fluxo, todo pelo `scripts/art/pixellab.mjs` (Tier 1 aceita 8 trabalhos ao mesmo 
 5. `node scripts/art/roomkit.mjs art/prompts/sala-patio.json` → atlas com paleta em `src/assets/rooms/`.
 
 Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/raw/pl/salas/patio/`.
+
+## Monstros do Pátio (2026-12-09)
+
+1. `char-pro --desc ... --size 128 --style <heroína>` (25 gerações): Esqueleto 128, Diabrete 112, Carcereiro 168.
+2. `anim-char`: andar com `--taction walking` (sem `--loop`: o modelo já fecha o ciclo; às vezes devolve menos
+   direções, então pedir uma por chamada), golpe com `--action` em 8 quadros (pixminimax de frente/diagonal/lado,
+   v3 de costas), morte no v3 em 8 quadros só de frente, lado e costas. v3 aceita quadros pares de 4 a 16;
+   pixminimax, múltiplos de 4.
+3. Revisão quadro a quadro (grade por direção). Reprovados e refeitos: golpe de frente do Esqueleto (virava de
+   lado no meio, refeito no v3) e golpe de costas do Diabrete (o corpo mudava de cor por três quadros).
+4. `node scripts/art/personagem.mjs art/prompts/monstro-<nome>.json` → atlas com paleta (Esqueleto 158 KB,
+   Diabrete 158 KB, Carcereiro 318 KB). O mapa ajusta cor (osso dessaturado) e apaga a sombra chapada que o
+   gerador pôs nos pés da vista de costas.

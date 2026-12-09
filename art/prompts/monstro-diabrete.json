@@ -1,0 +1,30 @@
+{
+  "personagem": "Diabrete (PixelLab b5d4d0cb-1583-46c8-b109-950c2ac8cda6, estilo da heroína).",
+  "saida": "src/assets/sprites/diabrete",
+  "tela": 160,
+  "pe": [
+    80,
+    146
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/diabrete/andar/south",
+      "south-east": "art/raw/pl/monstros/diabrete/andar/south-east",
+      "east": "art/raw/pl/monstros/diabrete/andar/east",
+      "north-east": "art/raw/pl/monstros/diabrete/andar/north-east",
+      "north": "art/raw/pl/monstros/diabrete/andar-n/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/diabrete/ataque/south",
+      "south-east": "art/raw/pl/monstros/diabrete/ataque/south-east",
+      "east": "art/raw/pl/monstros/diabrete/ataque/east",
+      "north-east": "art/raw/pl/monstros/diabrete/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/diabrete/ataque-n/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/diabrete/morte/south",
+      "east": "art/raw/pl/monstros/diabrete/morte/east",
+      "north": "art/raw/pl/monstros/diabrete/morte/north"
+    }
+  }
+}

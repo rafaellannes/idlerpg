@@ -38,10 +38,21 @@ pedir revisão antes da Fase 2.
       `tests/ui/icons.test.ts` garante que todo arquivo corresponde a um id dos dados. Sem ícone, mostra a sigla.
 - [ ] Ícones que faltam ou foram reprovados na revisão (machadinha, maça e machado do carrasco refeitos no
       lote 10); ícones das habilidades novas (heavy, ironskin, unleash, blades).
-- [x] Escurecimento longo depois de `advance(420)` no modo de teste: é a fila de 420 quadros (com 4 trocas de sala
-      e o escurecimento de cada uma) sendo processada na tela; no jogo normal chegam 10 quadros por segundo. Para
-      capturas, avançar menos ou esperar ~15 s.
-- [ ] Monstros no PixelLab (Preso de Cinza, Diabrete, Carcereiro e os demais), mesmo fluxo da heroína.
+- [x] Escurecimento longo nas capturas: era o bug do reenvio da sala (o roteiro clicava em "Entendi" logo antes da
+      captura), não a fila de quadros.
+- [x] **Monstros do Pátio em HD** (Esqueleto, Diabrete, Carcereiro Ossudo): criados no PixelLab no estilo da
+      heroína (`create-character-pro` com `style_character_id`), andar/golpe/morte nas direções desenhadas (as outras
+      espelhadas ou trocadas pela vizinha), atlas em `src/assets/sprites/` por `scripts/art/personagem.mjs`.
+      Na arena: olha para onde anda e, na preparação do golpe, para a heroína; o golpe começa com a preparação;
+      a morte toca no corpo e some (`src/render/monsterAnim.ts`, testado). Elite e raro com toque de cor.
+- [ ] Monstros das outras zonas (cavaleiro, espectro, gárgula, filhote da ruptura, guarda do cofre e os chefes).
+- [x] Bug: cada comando da interface (dispensar dica, equipar, vender) reenviava a sala e a arena a reconstruía,
+      recriava os monstros e escurecia a tela. Agora a sala só vai quando muda (`src/worker/roomSender.ts`,
+      testado) e a arena ignora sala repetida.
+- [ ] **Heroína (e futuras classes) com mais detalhe e identidade** (pedido em 2026-12-09, depois das salas HD):
+      na arena nítida (escala 4) ela ficou pequena e genérica, "perdeu bastante a identidade". Rever silhueta,
+      cores próprias (capa, brasão do Juramento), arma legível e tamanho na tela; comparar lado a lado com as
+      referências (Hero Siege, PoE 2) e com os monstros novos. Fazer depois dos monstros do Pátio.
 - [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
 - [x] Altura da arena: com o HUD sobre o mundo a arena ocupa a tela (escala 5 em 1080p).
 - [x] **Salas do Pátio em Cinzas com arte HD** (`src/render/roomKit.ts`, `buildRoomHD` em `render/room.ts`, atlas
@@ -51,7 +62,7 @@ pedir revisão antes da Fase 2.
       objetos por caractere (pilar, entulho, mato, runa de brasa, velas, tocheiro, estandarte, fenda de lava) e
       rocha HD em volta e no miolo da muralha. Pixel inteiro em 1080p (escala 4); escuridão lisa nas salas HD.
 - [ ] Kits das outras zonas (salão, cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-patio.json`).
-- [ ] Ícone "fúria liberada" perde a silhueta em 48 px; cinto de placa refeito no lote 13 (aguardando revisão).
+- [ ] Ícone "fúria liberada" perde a silhueta em 48 px. (Os 35 ícones de item estão completos.)
 
 ## Checklist da Fase 1
 
@@ -111,6 +122,13 @@ Ver checklist acima, de cima para baixo.
   Juramento que combinem, e itens que puxem para cada uma. Validar no simulador (`npm run balance`) que as 3 chegam
   ao fim do conteúdo em tempo parecido (nenhuma obrigatória), com a skill `arpg-balance`. Revisar o que a Fase 1
   já tem (árvore de ~40 nós, Encarnação depois do nível 100 em `docs/design.md`) antes de propor nós novos.
+- **Skills com interação e efeitos que se veem** (pedido em 2026-12-09, para a etapa de desenvolvimento): cada
+  elemento deixa um estado no monstro (queimadura, congelamento, choque, sangramento, já previstos em
+  `docs/design.md` → classes e builds) com **marca visual nele** (brasa no corpo, gelo, faíscas, sangue) e duração
+  legível; skills que **reagem ao estado** do alvo (ex.: golpe que espalha a queimadura, raio que estoura o
+  congelado, giro que faz sangrar mais quem já sangra), combinações entre elementos e animação própria de cada skill
+  (heroína e efeito no mundo). Regras no worker (sim determinística), números em `src/data` com a skill
+  `arpg-balance`; a arena só desenha o que o snapshot manda. Liga com as 3 builds por classe (item acima).
 - **Online (Fase 3, decisão futura)**: cada jogador na sua instância, como ARPG comum, com **mercado** e **grupos
   (party)**. Party em tempo real exige revisar a arquitetura antes (ver `docs/DECISOES.md`).
 - **Versão Windows e Steam** (futuro): empacotar o bundle estático (Tauri ou Electron, a decidir), conquistas e

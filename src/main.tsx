@@ -17,6 +17,8 @@ interface TestHooks {
   state: () => StateSnapshot | null;
   frame: () => FrameSnapshot | null;
   send: (cmd: Command) => Promise<CommandResult>;
+  /** Retrato do estado da arena (preenchido quando a arena sobe), para depurar capturas. */
+  arena?: () => Record<string, number>;
 }
 declare global {
   interface Window { __TEST__?: TestHooks }

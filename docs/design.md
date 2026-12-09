@@ -318,7 +318,7 @@ São 30 requisitos funcionais aqui, mais 12 de qualidade de vida (RF-31 a RF-42,
 
 | ID | Requisito | Meta |
 | --- | --- | --- |
-| RNF-01 | Tamanho do download inicial | Menor que 2 MB (sem áudio) |
+| RNF-01 | Tamanho do download inicial | Menor que 3 MB (sem áudio); revisto em 2026-12-09, ver `docs/DECISOES.md` |
 | RNF-02 | Tempo até jogar | Menos de 3 s numa conexão 4G |
 | RNF-03 | Taxa de quadros | 60 FPS com 200 entidades num notebook i5 com GPU integrada; 30 FPS em celular intermediário |
 | RNF-04 | Memória | Menos de 300 MB de RAM na aba |

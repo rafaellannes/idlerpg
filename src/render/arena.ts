@@ -2,6 +2,12 @@ import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureSt
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
 import patioData from '../assets/rooms/patio.json';
+import carcereiroData from '../assets/sprites/carcereiro.json';
+import carcereiroUrl from '../assets/sprites/carcereiro.png';
+import diabreteData from '../assets/sprites/diabrete.json';
+import diabreteUrl from '../assets/sprites/diabrete.png';
+import esqueletoData from '../assets/sprites/esqueleto.json';
+import esqueletoUrl from '../assets/sprites/esqueleto.png';
 import patioUrl from '../assets/rooms/patio.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
@@ -12,6 +18,7 @@ import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurroun
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, roomRect } from './viewport';
+import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
  * Arena de combate (PixiJS v8). Só desenha snapshots: nunca decide regra de jogo.
@@ -37,10 +44,23 @@ const KIND_PARTICLE: Record<string, number> = {
 };
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
 const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
+/** Toque de cor no corpo HD de elite (azul) e raro (dourado). */
+const TIER_TINT: Record<number, number> = { 1: 0xc4d2ff, 2: 0xffe2a0 };
 
 export interface ArenaOptions {
   reduceFx: () => boolean;
   testMode: boolean;
+}
+
+/** Monstro em alta definição (atlas do PixelLab): clipes por direção desenhada, altura e largura lógicas. */
+interface MonsterArt {
+  clips: Record<MonClip, Partial<Record<HeroFacing, Texture[]>>>;
+  counts: MonCounts;
+  /** Escala da arte (o diabrete é desenhado um pouco menor que a heroína). */
+  scale: number;
+  h: number;
+  w: number;
+  foot: { x: number; y: number };
 }
 
 interface MonsterView {
@@ -53,8 +73,45 @@ interface MonsterView {
   aura: Sprite | null;
   stun: Sprite;
   skin: MonsterSkin;
+  /** Arte HD do tipo (null = sprite desenhado por código). */
+  art: MonsterArt | null;
+  /** Para onde olha (radianos), início do golpe em curso e se a preparação estava ativa no quadro anterior. */
+  face: number; attackAt: number | null; windup: boolean;
   px: number; py: number; x: number; y: number;
   tier: number; size: number; seen: number;
+}
+
+/** Corpo de monstro tocando a morte depois de sair da simulação. */
+interface Corpse { v: MonsterView; at: number }
+
+/** Arte HD de cada tipo de monstro (sprites do PixelLab, empacotados por scripts/art/personagem.mjs). */
+const MONSTER_ART: Record<string, { data: unknown; url: string; scale: number }> = {
+  skeleton: { data: esqueletoData, url: esqueletoUrl, scale: 1 },
+  imp: { data: diabreteData, url: diabreteUrl, scale: 0.8 },
+  jailer: { data: carcereiroData, url: carcereiroUrl, scale: 1 },
+};
+
+function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
+  const clips = {} as MonsterArt['clips'];
+  const counts = {} as MonCounts;
+  for (const clip of MON_CLIPS) {
+    clips[clip] = {};
+    counts[clip] = {};
+    for (const dir of HERO_FACINGS) {
+      const frames = sheet.animations[`${clip}/${dir}`];
+      if (frames?.length) { clips[clip][dir] = frames; counts[clip][dir] = frames.length; }
+    }
+  }
+  const ref = clips.andar.south?.[0];
+  if (!ref) throw new Error('atlas de monstro sem andar/south');
+  const data = sheet.data.frames[Object.keys(sheet.data.frames)[0]!] as { anchor?: { x: number; y: number } };
+  const foot = data.anchor ?? { x: 0.5, y: 1 };
+  const top = ref.trim?.y ?? 0;
+  return {
+    clips, counts, scale, foot,
+    h: ((foot.y * ref.orig.height - top) / HD) * scale,
+    w: (ref.frame.width / HD) * scale,
+  };
 }
 
 interface Effect {
@@ -86,6 +143,12 @@ class Pool<T extends Container> {
 type HeroClips = Record<HeroClip, Record<HeroFacing, Texture[]>>;
 
 /** Multiplica uma cor 0xRRGGBB por um brilho 0..1 (tinta de luz). */
+/** Produto de duas cores (cada canal multiplicado). */
+function mixTint(a: number, b: number): number {
+  const ch = (sh: number) => Math.round((((a >> sh) & 255) * ((b >> sh) & 255)) / 255);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
 function mulTint(color: number, m: number): number {
   const k = Math.max(0, Math.min(1, m));
   const r = Math.round(((color >> 16) & 255) * k), g = Math.round(((color >> 8) & 255) * k), b = Math.round((color & 255) * k);
@@ -130,6 +193,8 @@ export class Arena {
   /** Resolução do canvas (escala × devicePixelRatio) e px de arte por px lógico da sala atual (1 ou 4). */
   private res = 1; private roomHd = 1;
   private readonly monsters = new Map<number, MonsterView>();
+  private corpses: Corpse[] = [];
+  private readonly monsterArt: Record<string, MonsterArt>;
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
   private readonly addPool: Pool<Sprite>;
@@ -171,9 +236,12 @@ export class Arena {
 
   private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet,
     /** Kits de sala em alta definição por paleta de zona (as outras zonas seguem com a sala desenhada por código). */
-    private readonly kits: Readonly<Record<string, RoomKit>>) {
+    private readonly kits: Readonly<Record<string, RoomKit>>,
+    /** Atlas dos monstros em alta definição (os tipos sem atlas seguem desenhados por código). */
+    private readonly monsterSheets: Readonly<Record<string, Spritesheet>>) {
     this.app = app;
     this.heroClips = heroClipsOf(heroSheet);
+    this.monsterArt = Object.fromEntries(Object.entries(monsterSheets).map(([k, sh]) => [k, monsterArtOf(sh, MONSTER_ART[k]?.scale ?? 1)]));
     this.heroCounts = Object.fromEntries(HERO_CLIPS.map((c) => [c, this.heroClips[c].south.length])) as Record<HeroClip, number>;
     this.rng = new Rng(opts.testMode ? 7 : (Date.now() & 0xffffffff));
     this.atlas = buildAtlas();
@@ -232,7 +300,13 @@ export class Arena {
     const patio = new Image();
     patio.src = patioUrl;
     await patio.decode();
-    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } });
+    const monsterSheets: Record<string, Spritesheet> = {};
+    for (const [kind, a] of Object.entries(MONSTER_ART)) {
+      const sheet = new Spritesheet({ texture: await Assets.load<Texture>(a.url), data: a.data as SpritesheetData });
+      await sheet.parse();
+      monsterSheets[kind] = sheet;
+    }
+    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } }, monsterSheets);
   }
 
   /**
@@ -249,6 +323,7 @@ export class Arena {
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
     this.res = res;
     this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
@@ -280,6 +355,15 @@ export class Arena {
     for (const t of [this.dark.texture, this.roomGlow.texture]) if (t && t !== Texture.EMPTY) t.source.scaleMode = 'linear';
   }
 
+  /** Números internos para o modo de teste (window.__TEST__.arena). */
+  debugInfo(): Record<string, number> {
+    return {
+      time: this.time, fade: this.fade.alpha, effects: this.effects.length,
+      fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
+      monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.hitStop,
+    };
+  }
+
   destroy(): void {
     this.observer.disconnect();
     this.app.ticker.remove(this.update, this);
@@ -288,6 +372,8 @@ export class Arena {
     // Atlas carregado pelo Assets: destruir só os quadros e descarregar a imagem (permite recriar a arena).
     this.heroSheet.destroy();
     void Assets.unload(heroiUrl);
+    for (const sh of Object.values(this.monsterSheets)) sh.destroy();
+    for (const a of Object.values(MONSTER_ART)) void Assets.unload(a.url);
   }
 
   /** Brilho de um personagem na posição (pixels lógicos) pela luz da sala. */
@@ -298,7 +384,8 @@ export class Arena {
   // ─────────────────────────────── entrada ───────────────────────────────
 
   onFrame(f: FrameSnapshot): void {
-    if (f.room) {
+    // Sala repetida (a mesma já montada) não é reconstruída: isso escurecia a tela e recriava os monstros.
+    if (f.room && f.roomKey !== this.roomKey) {
       this.setRoom(f.room);
       this.roomKey = f.roomKey;
     } else if (f.roomKey !== this.roomKey) return; // espera o frame com a sala
@@ -325,9 +412,24 @@ export class Arena {
       v.x = m[i + 3]!; v.y = m[i + 4]!;
       v.seen = this.frameStamp;
       const flags = m[i + 6]!;
-      v.flash.alpha = flags & 4 ? 0.85 : 0;
-      v.body.tint = mulTint(flags & 8 ? 0xa8dcff : 0xffffff, this.shadeAt(v.x * TILE, v.y * TILE, 0.4));
-      v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
+      const shade = this.shadeAt(v.x * TILE, v.y * TILE, 0.4);
+      const frozen = flags & 8 ? 0xa8dcff : 0xffffff;
+      if (v.art) {
+        // Olha para onde anda; na preparação do golpe, para a heroína. O golpe começa quando a preparação começa.
+        const windup = (flags & 2) !== 0;
+        const dx = v.x - v.px;
+        const dy = v.y - v.py;
+        if (windup) v.face = Math.atan2(f.hero.y - v.y, f.hero.x - v.x);
+        else if (Math.abs(dx) + Math.abs(dy) > 0.01) v.face = Math.atan2(dy, dx);
+        if (windup && !v.windup) v.attackAt = this.time;
+        v.windup = windup;
+        v.flash.alpha = flags & 4 ? 0.55 : 0;
+        v.body.tint = mulTint(mixTint(TIER_TINT[v.tier] ?? 0xffffff, frozen), shade);
+      } else {
+        v.flash.alpha = flags & 4 ? 0.85 : 0;
+        v.body.tint = mulTint(frozen, shade);
+        v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
+      }
       v.stun.visible = (flags & 1) !== 0;
       const frac = m[i + 5]!;
       if (v.tier >= 1 && v.tier < 3) {
@@ -336,8 +438,17 @@ export class Arena {
         v.hpFill.width = Math.max(0, 12 * frac);
       }
     }
+    // Quem saiu da simulação com um "die" no mesmo lugar vira corpo e toca a morte (só os de arte HD).
+    const deaths = f.fx.filter((e) => e.t === 'die');
     for (const [id, v] of this.monsters) {
-      if (v.seen !== this.frameStamp) this.removeMonster(id, v);
+      if (v.seen === this.frameStamp) continue;
+      const died = v.art?.counts.morte.south && deaths.some((e) => e.t === 'die' && Math.abs(e.x - v.x) + Math.abs(e.y - v.y) < 0.8);
+      if (died) {
+        this.monsters.delete(id);
+        v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; v.flash.alpha = 0;
+        v.aura?.destroy(); v.aura = null;
+        this.corpses.push({ v, at: this.time });
+      } else this.removeMonster(id, v);
     }
     this.syncShots(f);
     this.syncGround(f);
@@ -348,48 +459,72 @@ export class Arena {
 
   private makeMonster(kind: string, tier: number, size: number): MonsterView {
     const skin = this.atlas.monsters[kind] ?? this.atlas.monsters.skeleton!;
+    const art = this.monsterArt[kind] ?? null;
     const root = new Container();
-    const body = new Sprite(tier === 1 ? skin.elite : tier === 2 ? skin.rare : skin.normal);
-    body.anchor.set(0.5, 1);
-    const flash = new Sprite(skin.flash);
-    flash.anchor.set(0.5, 1);
+    const body = new Sprite(art ? art.clips.andar.south![0]! : tier === 1 ? skin.elite : tier === 2 ? skin.rare : skin.normal);
+    // HD: o clarão é o mesmo quadro somado (aditivo); por código, a silhueta branca pronta.
+    const flash = new Sprite(art ? body.texture : skin.flash);
+    if (art) {
+      body.anchor.set(art.foot.x, art.foot.y);
+      flash.anchor.set(art.foot.x, art.foot.y);
+      flash.blendMode = 'add';
+      // Elite e raro: um toque de cor no corpo (a aura no chão já marca o tipo).
+      body.tint = TIER_TINT[tier] ?? 0xffffff;
+    } else {
+      body.anchor.set(0.5, 1);
+      flash.anchor.set(0.5, 1);
+    }
     flash.alpha = 0;
+    const h = art ? art.h : skin.h;
+    const w = art ? art.w : skin.w;
     const hpBg = new Sprite(Texture.WHITE);
     hpBg.tint = 0x1a0a12;
     hpBg.width = 14; hpBg.height = 3;
     hpBg.anchor.set(0.5, 0);
-    hpBg.y = -skin.h - 3;
+    hpBg.y = -h - 3;
     const hpFill = new Sprite(Texture.WHITE);
     hpFill.tint = tier === 2 ? 0xffd84a : 0x5a8cff;
     hpFill.height = 1;
-    hpFill.x = -6; hpFill.y = -skin.h - 2;
+    hpFill.x = -6; hpFill.y = -h - 2;
     hpBg.visible = false; hpFill.visible = false;
     const stun = new Sprite(this.fx.star);
     stun.anchor.set(0.5);
     stun.tint = 0xffe866;
-    stun.y = -skin.h - 5;
+    stun.y = -h - 5;
     stun.visible = false;
     root.addChild(body, flash, hpBg, hpFill, stun);
-    // Raro e elite ficam 1,2–1,3x maiores (a escala vem do sim); chefes já vêm com escala inteira na textura.
-    const scale = tier === 3 ? 1 : Math.max(1, Math.min(1.35, size));
-    body.scale.set(scale);
-    flash.scale.set(scale);
+    const v: MonsterView = {
+      root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, stun, skin, art,
+      face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0,
+    };
+    this.setMonsterScale(v, false);
     this.entities.addChild(root);
-    const shadow = new Sprite(this.atlas.shadow);
-    shadow.anchor.set(0.5);
-    shadow.scale.set(Math.max(0.8, skin.w / 14));
-    this.shadows.addChild(shadow);
-    let aura: Sprite | null = null;
+    v.shadow.anchor.set(0.5);
+    v.shadow.scale.set(Math.max(0.8, w / 14));
+    this.shadows.addChild(v.shadow);
     const auraColor = AURA[tier];
     if (auraColor !== undefined) {
-      aura = new Sprite(this.fx.disc);
+      const aura = new Sprite(this.fx.disc);
       aura.anchor.set(0.5);
       aura.tint = auraColor;
       aura.alpha = 0.35;
-      aura.scale.set(skin.w / 40, skin.w / 80);
+      aura.scale.set(w / 40, w / 80);
       this.ground.addChild(aura);
+      v.aura = aura;
     }
-    return { root, body, flash, hpBg, hpFill, shadow, aura, stun, skin, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0 };
+    return v;
+  }
+
+  /** Raro e elite ficam 1,2–1,3x maiores (a escala vem do sim); chefes já vêm no tamanho da arte. HD: 1/4 e espelho. */
+  private setMonsterScale(v: MonsterView, mirror: boolean): void {
+    const tierScale = v.tier === 3 ? 1 : Math.max(1, Math.min(1.35, v.size));
+    const s = v.art ? (v.art.scale * tierScale) / HD : tierScale;
+    for (const sp of [v.body, v.flash]) sp.scale.set(mirror ? -s : s, s);
+  }
+
+  private clearCorpses(): void {
+    for (const c of this.corpses) { c.v.root.destroy({ children: true }); c.v.shadow.destroy(); }
+    this.corpses = [];
   }
 
   private removeMonster(id: number, v: MonsterView): void {
@@ -403,6 +538,7 @@ export class Arena {
     this.roomKey = '';
     this.kinds = view.kinds;
     for (const [id, v] of this.monsters) this.removeMonster(id, v);
+    this.clearCorpses();
     for (const t of this.roomTextures) t.destroy(true);
     for (const l of this.lights) { l.glow.destroy(); l.flame?.destroy(); }
     this.lights = [];
@@ -879,6 +1015,33 @@ export class Arena {
         v.aura.alpha = 0.28 + Math.sin(this.time * 4 + v.x) * 0.08;
       }
       if (v.stun.visible) v.stun.rotation = this.time * 6;
+      if (v.art) {
+        const pose = monsterFrame({
+          face: v.face, moving, time: this.time + v.x, frozen: this.opts.testMode, deadFor: null,
+          attackFor: v.attackAt === null ? null : this.time - v.attackAt,
+        }, v.art.counts);
+        v.body.texture = v.art.clips[pose.clip][pose.dir]?.[pose.frame] ?? v.body.texture;
+        v.flash.texture = v.body.texture;
+        this.setMonsterScale(v, pose.mirror);
+      }
+    }
+    // Corpos: tocam a morte, ficam um instante e somem.
+    for (let i = this.corpses.length - 1; i >= 0; i--) {
+      const c = this.corpses[i]!;
+      const art = c.v.art!;
+      const t = this.time - c.at;
+      const pose = monsterFrame({ face: c.v.face, moving: false, time: 0, frozen: false, deadFor: t, attackFor: null }, art.counts);
+      c.v.body.texture = art.clips[pose.clip][pose.dir]?.[pose.frame] ?? c.v.body.texture;
+      this.setMonsterScale(c.v, pose.mirror);
+      const end = deathSeconds(art.counts);
+      const fade = Math.max(0, Math.min(1, (t - end - 0.6) / 0.6));
+      c.v.root.alpha = 1 - fade;
+      c.v.shadow.alpha = 1 - fade;
+      if (fade >= 1) {
+        c.v.root.destroy({ children: true });
+        c.v.shadow.destroy();
+        this.corpses.splice(i, 1);
+      }
     }
 
     // Herói

@@ -58,6 +58,16 @@ Etapa do inventário (pesquisa de 2026-12-09: apresentação do loot e leitura d
 - [ ] **Coleta que se sente**: faísca do drop voando para a bolsa e som curto por raridade (o "baú que não parece
       diferente" é a queixa mais citada em devlogs).
 
+Etapa dos monstros (pesquisa de 2026-12-09: morte como recompensa e leitura do golpe):
+
+- [x] **Golpe que se lê antes de acertar**: a animação de ataque começa junto com a preparação do golpe na
+      simulação, virada para a heroína (o jogador vê o que vem antes do dano).
+- [x] **Morte como recompensa**: o corpo toca a queda (osso desmontando, diabrete virando cinza, carcereiro
+      desabando) e some depois de um instante, em vez de sumir no quadro da morte.
+- [ ] **Queda para longe do golpe**: escolher o lado da morte pela direção de onde veio o golpe (hoje usa para
+      onde o monstro olhava) e variar entre 2 animações de morte por tipo, para não repetir sempre a mesma.
+- [ ] **Som de preparação** dos golpes fortes do chefe (o mangual erguido), junto com a animação.
+
 Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 
 - [x] **Mesma planta, sala diferente**: a montagem pelo kit sorteia lajes, blocos 2×2 e o espelho das muralhas pela
@@ -97,6 +107,8 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - Legibilidade do inventário com selos empilhados (fórum do Diablo IV):
   https://us.forums.blizzard.com/en/d4/t/inventory-item-visual-clarity-is-a-growing-issue/177655
 - Logística do loot em ARPG: https://www.gamedeveloper.com/design/the-devil-is-in-the-details-of-action-rpgs---part-one-the-logistics-of-loot
+- Morte como espetáculo e queda pela direção do golpe (PC Gamer): https://pcgamer.com/the-dark-art-of-creating-gorgeous-death-animations
+- Telegrafar golpes inimigos: https://gamedeveloper.com/design/enemy-attacks-and-telegraphing
 - Salas feitas à mão como marcos entre salas sorteadas (Minecraft Dungeons): https://www.minecraft.net/en-us/article/the-road-dungeons
 - Marcos como chamada à ação: https://arxiv.org/html/2509.19030v1
 - Seta de melhoria e comparação por cor (devlog): https://caprog.itch.io/emoji-battle-clicker/devlog/1029688/inventory-ui-improvements-equipment-quality-of-life-improvements

@@ -8,6 +8,8 @@
 //   node scripts/art/pixellab.mjs anim-char --id <personagem> --out art/raw/pl/heroi --name ataque
 //        --action "..." | --template walking  [--dirs south,east,north --frames 8 --mode pixminimax|v3|template]
 //   node scripts/art/pixellab.mjs pull --id <personagem> --out art/raw/pl/heroi
+//   node scripts/art/pixellab.mjs char-pro --desc "..." --out art/raw/pl/monstros/esqueleto [--size 128
+//        --style <personagem> --seed 7 --view "low top-down"]   personagem do zero no estilo de outra (8 direções)
 //   node scripts/art/pixellab.mjs room --theme "..." --out art/raw/pl/salas/patio [--doors w:0:2,e:6:2 --tile 64
 //        --style <sala> --cells "#######/..."]   sala inteira + kit de construção (25 gerações com --tile 48/64)
 //   node scripts/art/pixellab.mjs object --desc "..." --out art/raw/pl/obj/pilar.png [--w 64 --h 128
@@ -36,11 +38,17 @@ function token() {
 }
 
 async function call(method, path, body) {
-  const r = await fetch(`${API}${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let r;
+  // 429: o plano aceita poucos trabalhos ao mesmo tempo; espera e tenta de novo em vez de falhar.
+  for (let tries = 0; ; tries++) {
+    r = await fetch(`${API}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status !== 429 || tries >= 40) break;
+    await new Promise((res) => setTimeout(res, 15_000));
+  }
   const text = await r.text();
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${text.slice(0, 600)}`);
   return JSON.parse(text);
@@ -293,6 +301,24 @@ async function download(url, auth = false) {
   return Buffer.from(await r.arrayBuffer());
 }
 
+// Personagem do zero pelo modo pro, no estilo de uma personagem existente (a heroína), com as 8 direções.
+async function charPro(o) {
+  if (!o.desc || !o.out) throw new Error('use --desc "..." --out pasta [--size 128 --style id --seed 7]');
+  const size = Number(o.size ?? 128);
+  const r = await call('POST', '/create-character-pro', {
+    description: o.desc, image_size: { width: size, height: size }, method: 'create_with_style',
+    view: o.view ?? 'low top-down', template_id: o.template ?? 'mannequin', style_character_id: o.style,
+    style_description: o.styledesc, seed: o.seed ? Number(o.seed) : undefined, no_background: true,
+  });
+  const id = r.character_id ?? r.id;
+  if (!id) throw new Error(`personagem sem id: ${JSON.stringify(r).slice(0, 300)}`);
+  console.log(`personagem ${id} pedida`);
+  for (const j of r.background_job_ids ?? (r.background_job_id ? [r.background_job_id] : [])) await waitJob(j);
+  await pull(id, o.out);
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: personagem ${id}, saldo ${bal.subscription?.generations} gerações`);
+}
+
 // Sala inteira (vista de cima, 7×6 células de 32 px) e o kit de construção dela (paredes, quinas, porta e piso
 // em peças, também no --tile pedido). Grava <out>/sala.png, sala.json e o kit extraído em <out>/kit/.
 async function room(o) {
@@ -436,6 +462,7 @@ else if (cmd === 'animate') await animate(args(process.argv));
 else if (cmd === 'character') await character(args(process.argv));
 else if (cmd === 'anim-char') await animChar(args(process.argv));
 else if (cmd === 'state') await state(args(process.argv));
+else if (cmd === 'char-pro') await charPro(args(process.argv));
 else if (cmd === 'room') await room(args(process.argv));
 else if (cmd === 'object') await object(args(process.argv));
 else if (cmd === 'objects') await objects(args(process.argv));
