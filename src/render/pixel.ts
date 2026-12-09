@@ -57,8 +57,8 @@ export function recolor(t: Template, map: Record<string, string>): string[] {
 /** Rampa inteira trocada por outra (ex.: imp → fire). */
 export function rampSwap(t: Template, from: string, to: string): string[] {
   const map: Record<string, string> = {};
-  const fromChars = Object.entries(CHARS).filter(([, v]) => v[0] === from).sort((a, b) => a[1][1] - b[1][1]);
-  const toChars = Object.entries(CHARS).filter(([, v]) => v[0] === to).sort((a, b) => a[1][1] - b[1][1]);
+  const fromChars = Object.entries(CHARS).filter(([, v]) => v[0] === from).toSorted((a, b) => a[1][1] - b[1][1]);
+  const toChars = Object.entries(CHARS).filter(([, v]) => v[0] === to).toSorted((a, b) => a[1][1] - b[1][1]);
   fromChars.forEach(([ch], i) => {
     const target = toChars[Math.min(i, toChars.length - 1)];
     if (target) map[ch] = target[0];

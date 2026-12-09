@@ -11,7 +11,10 @@ import { buildReport } from './report';
  * Driver da simulação: delta de tempo real (relógio monotônico) → N ticks de passo fixo.
  * Catch-up limitado; saltos para trás são ignorados. A simulação em si só conhece ticks.
  */
-const ctx = self as unknown as { postMessage(m: WorkerMessage): void; onmessage: ((e: MessageEvent<UiMessage>) => void) | null };
+const ctx = self as unknown as {
+  postMessage(m: WorkerMessage): void;
+  addEventListener(type: 'message', fn: (e: MessageEvent<UiMessage>) => void): void;
+};
 const TICK_MS = 1000 / DATA.config.tickRate;
 
 let game: Game | null = null;
@@ -138,7 +141,7 @@ async function init(seed: number): Promise<void> {
   if (!testMode) loop = setInterval(frameLoop, 50);
 }
 
-ctx.onmessage = (e: MessageEvent<UiMessage>) => {
+ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
   const msg = e.data;
   switch (msg.type) {
     case 'init':
@@ -192,4 +195,4 @@ ctx.onmessage = (e: MessageEvent<UiMessage>) => {
       sendState(true);
       return;
   }
-};
+});

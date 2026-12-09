@@ -123,7 +123,7 @@ export function craftPreview(recipe: RecipeId, item: Item): CraftPreview {
     bestTier: bestTierForIlvl(item.ilvl),
     tiers: tierChances(item.ilvl),
     pool: recipe === 'ascension' || recipe === 'reforge'
-      ? pool.map((a) => ({ id: a.id, chance: a.weight / total })).sort((a, b) => b.chance - a.chance)
+      ? pool.map((a) => ({ id: a.id, chance: a.weight / total })).toSorted((a, b) => b.chance - a.chance)
       : [],
   };
 }

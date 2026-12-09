@@ -19,8 +19,8 @@ export class SimClient {
 
   constructor(readonly testMode: boolean, seed: number) {
     this.worker = new Worker(new URL('../worker/sim.worker.ts', import.meta.url), { type: 'module' });
-    this.worker.onmessage = (e: MessageEvent<WorkerMessage>) => this.onMessage(e.data);
-    this.worker.onerror = (e) => this.pushError(`worker: ${e.message}`);
+    this.worker.addEventListener('message', (e: MessageEvent<WorkerMessage>) => this.onMessage(e.data));
+    this.worker.addEventListener('error', (e) => this.pushError(`worker: ${e.message}`));
     this.post({ type: 'init', testMode, seed });
   }
 

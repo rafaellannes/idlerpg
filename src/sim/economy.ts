@@ -82,7 +82,7 @@ export function compactLedger(s: GameStateData): void {
     if (e.d >= 0) sm.gained += e.d;
     else sm.spent += -e.d;
   }
-  L.summaries = [...byKey.values()].sort((a, b) => a.day - b.day || a.k.localeCompare(b.k));
+  L.summaries = [...byKey.values()].toSorted((a, b) => a.day - b.day || a.k.localeCompare(b.k));
   L.events = keep;
 }
 

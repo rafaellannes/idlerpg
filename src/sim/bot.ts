@@ -147,8 +147,7 @@ export function botStep(game: Game, p: BuildPreset): void {
   useVendor(game);
   craftEquipped(game);
   // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.
-  for (const it of [...c.inventory]) {
-    if (!it.locked && !game.isBetter(it)) game.apply({ type: 'disenchant', itemId: it.id, confirm: true });
-  }
+  const junk = c.inventory.filter((it) => !it.locked && !game.isBetter(it)).map((it) => it.id);
+  for (const itemId of junk) game.apply({ type: 'disenchant', itemId, confirm: true });
   chooseContent(game, c);
 }
