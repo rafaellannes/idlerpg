@@ -73,11 +73,18 @@ function sendState(force = false): void {
   lastStateAt = now;
 }
 
+/** O `current` do banco já é válido (carregado ou escrito nesta sessão): o save pode pular a revalidação. */
+let trustCurrent = false;
+/** Pedido de salvar que chegou no meio de outro salvamento: roda de novo ao terminar (antes era ignorado). */
+let saveAgain = false;
+
 async function persist(): Promise<void> {
-  if (!game || testMode || saving) return;
+  if (!game || testMode) return;
+  if (saving) { saveAgain = true; return; }
   saving = true;
   try {
-    await saveGame(game.s);
+    await saveGame(game.s, Date.now(), trustCurrent);
+    trustCurrent = true;
     post({ type: 'saved', at: Date.now() });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -85,6 +92,7 @@ async function persist(): Promise<void> {
     post({ type: 'saveFailed', message });
   } finally {
     saving = false;
+    if (saveAgain) { saveAgain = false; void persist(); }
   }
 }
 
@@ -129,6 +137,7 @@ async function init(seed: number): Promise<void> {
   if (!testMode) {
     const r = await loadGame();
     if (r.file) state = r.file.state;
+    trustCurrent = r.source === 'current';
     if (r.error) reportError(`Save: ${r.error} (carregado: ${r.source})`);
   }
   game = new Game(state);

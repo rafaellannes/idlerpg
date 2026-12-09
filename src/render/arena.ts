@@ -1,14 +1,6 @@
 import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
-import patioData from '../assets/rooms/patio.json';
-import carcereiroData from '../assets/sprites/carcereiro.json';
-import carcereiroUrl from '../assets/sprites/carcereiro.png';
-import diabreteData from '../assets/sprites/diabrete.json';
-import diabreteUrl from '../assets/sprites/diabrete.png';
-import esqueletoData from '../assets/sprites/esqueleto.json';
-import esqueletoUrl from '../assets/sprites/esqueleto.png';
-import patioUrl from '../assets/rooms/patio.png';
 import fxSlashUrl from '../assets/fx/slash.png';
 import fxHitUrl from '../assets/fx/hit.png';
 import fxBeamUrl from '../assets/fx/beam.png';
@@ -19,11 +11,12 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { MAX_NUMBERS, MERGE_WINDOW, findMerge, glyphScale, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit, type RoomKitData } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
+import { KIT_ART, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
@@ -95,12 +88,6 @@ interface MonsterView {
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
 interface Corpse { v: MonsterView; at: number }
 
-/** Arte HD de cada tipo de monstro (sprites do PixelLab, empacotados por scripts/art/personagem.mjs). */
-const MONSTER_ART: Record<string, { data: unknown; url: string; scale: number }> = {
-  skeleton: { data: esqueletoData, url: esqueletoUrl, scale: 1 },
-  imp: { data: diabreteData, url: diabreteUrl, scale: 0.8 },
-  jailer: { data: carcereiroData, url: carcereiroUrl, scale: 1 },
-};
 
 function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
   const clips = {} as MonsterArt['clips'];
@@ -212,7 +199,13 @@ export class Arena {
   private pan = false;
   private readonly monsters = new Map<number, MonsterView>();
   private corpses: Corpse[] = [];
-  private readonly monsterArt: Record<string, MonsterArt>;
+  /** Arte por zona carregada sob demanda (render/zoneArt.ts): kits por paleta, atlas e arte por monstro. */
+  private readonly kits: Record<string, RoomKit> = {};
+  private readonly monsterSheets: Record<string, Spritesheet> = {};
+  private readonly monsterArt: Record<string, MonsterArt> = {};
+  private readonly loads = new Map<string, Promise<void>>();
+  private lastRoom: { view: RoomView; key: string } | null = null;
+  private zoneNow = '';
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
   private readonly addPool: Pool<Sprite>;
@@ -253,15 +246,10 @@ export class Arena {
   private readonly observer: ResizeObserver;
 
   private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet,
-    /** Kits de sala em alta definição por paleta de zona (as outras zonas seguem com a sala desenhada por código). */
-    private readonly kits: Readonly<Record<string, RoomKit>>,
-    /** Atlas dos monstros em alta definição (os tipos sem atlas seguem desenhados por código). */
-    private readonly monsterSheets: Readonly<Record<string, Spritesheet>>,
     /** Efeitos desenhados (FLUX local + pixelate, fundo preto: somam luz no fxAdd). Ver docs/arte.md → Efeitos. */
     private readonly fxArt: Readonly<FxArt>) {
     this.app = app;
     this.heroClips = heroClipsOf(heroSheet);
-    this.monsterArt = Object.fromEntries(Object.entries(monsterSheets).map(([k, sh]) => [k, monsterArtOf(sh, MONSTER_ART[k]?.scale ?? 1)]));
     this.heroCounts = Object.fromEntries(HERO_CLIPS.map((c) => [c, this.heroClips[c].south.length])) as Record<HeroClip, number>;
     this.rng = new Rng(opts.testMode ? 7 : (Date.now() & 0xffffffff));
     this.atlas = buildAtlas();
@@ -323,22 +311,61 @@ export class Arena {
     const heroTexture = await Assets.load<Texture>(heroiUrl);
     const heroSheet = new Spritesheet({ texture: heroTexture, data: heroiData as SpritesheetData });
     await heroSheet.parse();
-    const patio = new Image();
-    patio.src = patioUrl;
-    await patio.decode();
-    const monsterSheets: Record<string, Spritesheet> = {};
-    for (const [kind, a] of Object.entries(MONSTER_ART)) {
-      const sheet = new Spritesheet({ texture: await Assets.load<Texture>(a.url), data: a.data as SpritesheetData });
-      await sheet.parse();
-      monsterSheets[kind] = sheet;
-    }
     const fxArt: FxArt = {
       slash: await Assets.load<Texture>(fxSlashUrl), hit: await Assets.load<Texture>(fxHitUrl),
       beam: await Assets.load<Texture>(fxBeamUrl), dust: await Assets.load<Texture>(fxDustUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
-    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } }, monsterSheets, fxArt);
+    const arena = new Arena(app, host, opts, heroSheet, fxArt);
+    // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
+    await arena.loadZone('z1');
+    return arena;
+  }
+
+  /** Busca a arte de uma zona (kit da sala e monstros). Pode ser chamada várias vezes: carrega uma vez só. */
+  loadZone(zone: string): Promise<void> {
+    const art = ZONE_ART[zone];
+    if (!art) return Promise.resolve();
+    return Promise.all([this.loadKit(art.palette), ...art.monsters.map((k) => this.loadMonster(k))]).then(() => undefined);
+  }
+
+  private once(key: string, job: () => Promise<void>): Promise<void> {
+    let p = this.loads.get(key);
+    if (!p) {
+      p = job().catch((e: unknown) => console.error(`arte ${key}:`, e));
+      this.loads.set(key, p);
+    }
+    return p;
+  }
+
+  private loadKit(palette: string): Promise<void> {
+    const src = KIT_ART[palette];
+    if (!src) return Promise.resolve();
+    return this.once(`kit:${palette}`, async () => {
+      const image = new Image();
+      image.src = src.url;
+      await image.decode();
+      this.kits[palette] = { data: src.data, image };
+      // A sala atual era desta paleta e foi montada sem o kit: monta de novo com a arte HD.
+      const last = this.lastRoom;
+      if (last && last.view.palette === palette) {
+        this.setRoom(last.view);
+        this.roomKey = last.key;
+      }
+    });
+  }
+
+  private loadMonster(kind: string): Promise<void> {
+    const src = MONSTER_ART[kind];
+    if (!src) return Promise.resolve();
+    return this.once(`mon:${kind}`, async () => {
+      const sheet = new Spritesheet({ texture: await Assets.load<Texture>(src.url), data: src.data as SpritesheetData });
+      await sheet.parse();
+      sheet.textureSource.scaleMode = this.res % HD === 0 ? 'nearest' : 'linear';
+      this.monsterSheets[kind] = sheet;
+      this.monsterArt[kind] = monsterArtOf(sheet, src.scale);
+    });
   }
 
   /**
@@ -420,9 +447,16 @@ export class Arena {
   onFrame(f: FrameSnapshot): void {
     // Sala repetida (a mesma já montada) não é reconstruída: isso escurecia a tela e recriava os monstros.
     if (f.room && f.roomKey !== this.roomKey) {
+      this.lastRoom = { view: f.room, key: f.roomKey };
       this.setRoom(f.room);
       this.roomKey = f.roomKey;
     } else if (f.roomKey !== this.roomKey) return; // espera o frame com a sala
+    // Arte por zona: a atual (se ainda não veio) e a próxima em segundo plano.
+    if (f.map.zone !== this.zoneNow) {
+      this.zoneNow = f.map.zone;
+      const next = nextZone(f.map.zone);
+      void this.loadZone(f.map.zone).then(() => (next ? this.loadZone(next) : undefined));
+    }
     this.frameStamp++;
     // Herói
     this.hpx = this.cur ? this.hx : f.hero.x;

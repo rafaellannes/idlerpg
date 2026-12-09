@@ -128,7 +128,9 @@ Detalhes e números em `docs/jornada-progressiva.md` → "Implementado".
       espelhadas ou trocadas pela vizinha), atlas em `src/assets/sprites/` por `scripts/art/personagem.mjs`.
       Na arena: olha para onde anda e, na preparação do golpe, para a heroína; o golpe começa com a preparação;
       a morte toca no corpo e some (`src/render/monsterAnim.ts`, testado). Elite e raro com toque de cor.
-- [ ] Monstros das outras zonas (cavaleiro, espectro, gárgula, filhote da ruptura, guarda do cofre e os chefes).
+- [x] **Monstros da zona 2 em HD** (2026-12-09): Cavaleiro Amaldiçoado, Aparição Gélida e Castelã Gélida, no mesmo
+      fluxo dos do Pátio (`art/prompts/monstro-{cavaleiro,espectro,castela}.json`).
+- [ ] Monstros das outras zonas (gárgula, cria da ruptura, guarda do cofre e os chefes da 3 em diante).
 - [x] Bug: cada comando da interface (dispensar dica, equipar, vender) reenviava a sala e a arena a reconstruía,
       recriava os monstros e escurecia a tela. Agora a sala só vai quando muda (`src/worker/roomSender.ts`,
       testado) e a arena ignora sala repetida.
@@ -150,8 +152,14 @@ Detalhes e números em `docs/jornada-progressiva.md` → "Implementado".
       nas outras); 3 a 5 blocos 2×2 por sala e estandarte extra às vezes. Teste da queda em `tests/render/room.test.ts`.
 - [x] **Janela de Mapas como rota do Ato** (`ui/panels/maps.tsx`): medalhões de nível ligados por uma linha (bronze
       até onde já se venceu), zona atual em brasa, bloqueadas apagadas, modo automático numa linha.
-- [ ] Kits das outras zonas (salão, cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-patio.json`), com
-      carregamento sob demanda por zona.
+- [x] **Salão da Geada (zona 2) com arte HD** (2026-12-09, `src/assets/rooms/salao.{png,json}`): kit, rocha,
+      lajes (rachada, neve, quebrada, gelo, runa), blocos 2×2 congelados e objetos (pilar com pingentes, entulho,
+      candelabro, tocheiro, estandarte duro de gelo). Arte por zona carregada sob demanda (`src/render/zoneArt.ts`):
+      a zona 1 antes da primeira tela, a seguinte em pré-carga. Testes em `tests/render/zoneArt.test.ts` e
+      `tests/render/roomKit.test.ts`.
+- [ ] Kits das outras zonas (cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-salao.json`).
+- [ ] Orçamento do download: com a zona 2 o total passou de 3 MB (3,26 MB; o build falha). Decisão do usuário
+      pendente: medir o download inicial e limitar cada pacote de zona, subir o total ou reduzir os atlas.
 - [ ] Ícone "fúria liberada" perde a silhueta em 48 px. (Os 35 ícones de item estão completos.)
 
 ## Checklist da Fase 1

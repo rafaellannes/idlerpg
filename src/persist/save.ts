@@ -36,19 +36,30 @@ export async function loadGame(): Promise<LoadResult> {
 }
 
 /** Salva: o `current` válido vira `backup`, o novo vira `current` (numa transação). */
-export async function saveGame(state: GameStateData, now = Date.now()): Promise<void> {
+/**
+ * O que vira backup: o `current` anterior se ele for válido (um inválido nunca sobrescreve o backup bom).
+ * `trustCurrent`: o `current` foi escrito ou carregado nesta sessão, então já se sabe que é válido; pula a validação
+ * (zod no save inteiro), que atrasava a gravação e fazia a recarga da página perder os últimos segundos.
+ */
+export function backupToKeep(prev: unknown, trustCurrent: boolean): unknown {
+  if (prev === undefined) return null;
+  if (trustCurrent) return prev;
+  try {
+    migrateSave(prev);
+    return prev;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveGame(state: GameStateData, now = Date.now(), trustCurrent = false): Promise<void> {
   const d = await db();
   const tx = d.transaction(STORE, 'readwrite');
   const prev: unknown = await tx.store.get('current');
-  if (prev !== undefined) {
-    try {
-      migrateSave(prev);
-      await tx.store.put(prev, 'backup');
-    } catch {
-      // `current` inválido nunca sobrescreve o backup bom.
-    }
-  }
+  // Grava o atual primeiro (o que importa se a aba fechar agora) e depois o backup.
+  const keep = backupToKeep(prev, trustCurrent);
   await tx.store.put(makeSaveFile(state, now), 'current');
+  if (keep !== null) await tx.store.put(keep, 'backup');
   await tx.done;
 }
 

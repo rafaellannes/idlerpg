@@ -1,0 +1,52 @@
+/**
+ * Arte HD por zona: kit da sala (paleta) e atlas dos monstros. A arena só busca as imagens de uma zona quando a sala
+ * dela aparece (e pré-carrega a próxima): a zona 1 entra antes da primeira tela, o resto vem durante o jogo.
+ * Os JSON dos atlas são pequenos e ficam no pacote; o peso está nos PNG, que são arquivos separados.
+ * O teste tests/render/zoneArt.test.ts confere este registro contra src/data (zonas, famílias e paletas).
+ */
+import patioData from '../assets/rooms/patio.json';
+import patioUrl from '../assets/rooms/patio.png';
+import salaoData from '../assets/rooms/salao.json';
+import salaoUrl from '../assets/rooms/salao.png';
+import carcereiroData from '../assets/sprites/carcereiro.json';
+import carcereiroUrl from '../assets/sprites/carcereiro.png';
+import castelaData from '../assets/sprites/castela.json';
+import castelaUrl from '../assets/sprites/castela.png';
+import cavaleiroData from '../assets/sprites/cavaleiro.json';
+import cavaleiroUrl from '../assets/sprites/cavaleiro.png';
+import diabreteData from '../assets/sprites/diabrete.json';
+import diabreteUrl from '../assets/sprites/diabrete.png';
+import esqueletoData from '../assets/sprites/esqueleto.json';
+import esqueletoUrl from '../assets/sprites/esqueleto.png';
+import espectroData from '../assets/sprites/espectro.json';
+import espectroUrl from '../assets/sprites/espectro.png';
+import type { RoomKitData } from './room';
+
+/** Kit de sala por paleta de bioma (as paletas sem kit seguem desenhadas por código). */
+export const KIT_ART: Readonly<Record<string, { data: RoomKitData; url: string }>> = {
+  courtyard: { data: patioData as RoomKitData, url: patioUrl },
+  hall: { data: salaoData as RoomKitData, url: salaoUrl },
+};
+
+/** Atlas HD por tipo de monstro (os tipos sem atlas seguem desenhados por código). */
+export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; scale: number }>> = {
+  skeleton: { data: esqueletoData, url: esqueletoUrl, scale: 1 },
+  imp: { data: diabreteData, url: diabreteUrl, scale: 0.8 },
+  jailer: { data: carcereiroData, url: carcereiroUrl, scale: 1 },
+  knight: { data: cavaleiroData, url: cavaleiroUrl, scale: 1 },
+  wraith: { data: espectroData, url: espectroUrl, scale: 1 },
+  frost_lady: { data: castelaData, url: castelaUrl, scale: 1.2 },
+};
+
+/** O que cada zona precisa (paleta da sala, famílias e chefe), na ordem da campanha. */
+export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: readonly string[] }>> = {
+  z1: { palette: 'courtyard', monsters: ['skeleton', 'imp', 'jailer'] },
+  z2: { palette: 'hall', monsters: ['skeleton', 'knight', 'wraith', 'frost_lady'] },
+};
+export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
+
+/** Próxima zona da campanha (para pré-carregar enquanto o herói ainda está na atual). */
+export function nextZone(zone: string): string | null {
+  const i = ZONE_ORDER.indexOf(zone);
+  return i >= 0 && i + 1 < ZONE_ORDER.length ? ZONE_ORDER[i + 1]! : null;
+}

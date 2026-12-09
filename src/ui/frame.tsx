@@ -211,7 +211,7 @@ export function Chronicle() {
   );
 }
 
-function chronText(e: ChronEntry): string {
+export function chronText(e: ChronEntry): string {
   const p = e.params;
   switch (e.key) {
     case 'chron.drop': return t(e.key, { base: names.base(String(p.base)), rarity: t(`rarity.${p.rarity}`) });

@@ -82,8 +82,8 @@ node scripts/playtest/visual.mjs
    do objetivo, com a moldura de ferro. Continua sumindo em 5 s; no celular em pé fica escondido.
 6. [x] **Globo da direita** (feito em 2026-12-09): virou o globo de Fúria (brasa), a identidade do Guerreiro. A
    mana, que as skills de área, buff e suprema gastam, foi para a barra fina azul embaixo das skills.
-7. **Zona 2 com arte antiga:** o espectro é uma mancha azul de baixa resolução, a sala tem outra escala e os
-   círculos roxos com cruz parecem marcadores. (sprites; roteiro item 2)
+7. [x] **Zona 2 com arte antiga** (feito em 2026-12-09): o Salão da Geada ganhou kit HD como o Pátio, e a Aparição,
+   o Cavaleiro e a Castelã ganharam atlas no estilo da heroína. A arte da zona é baixada só quando ela chega perto.
 8. **Tela inicial:** formulário pequeno num canto escuro. (interface; plano das telas)
 9. [x] **Primeiro segundo preto** (feito em 2026-12-09): era o tempo de carregar as imagens da arena. Agora aparece
    "Preparando a arena…" no lugar do vazio, e o teste visual espera a arena ficar pronta.

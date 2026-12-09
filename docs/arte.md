@@ -397,3 +397,30 @@ Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/
     lógico);
   - usos: crescente de corte (Golpe Cortante e Pesado, e dois girando no Redemoinho), estrela de impacto na cor do
     elemento, coluna de luz do drop na cor da raridade e anel de poeira do Redemoinho.
+
+## Salão da Geada e monstros da zona 2 (2026-12-09)
+
+- **Sala** (`art/prompts/sala-salao.json`, peças brutas em `art/raw/pl/salas/salao/`), no mesmo fluxo do Pátio:
+  - `room` com o estilo do Pátio: lajes azul-acinzentadas com geada na borda, muralha escura com grade de ferro,
+    portão de grade;
+  - rocha do entorno por `tileset` com recorte do kit como estilo (blocos escuros com neve nas frestas);
+  - lajes por `inpaint` no miolo de um mosaico da laje base: rachada, neve, quebrada, gelo liso (caminho `c`) e
+    geada em pena (`r`, um pouco escurecida). Reprovada: a runa circular, que as juntas das lajes cruzavam e
+    deixavam com cara de mira (a mesma crítica que a arte antiga recebeu);
+  - blocos 2×2 no miolo de um mosaico 4×4: poça congelada, ossos na geada, escudo e espada congelados, sangue
+    congelado. Reprovado: o monte de neve, que saiu um quadrado branco de borda dura;
+  - objetos com a pintura da sala como paleta: pilar quebrado com pingentes, entulho na neve, candelabro de ferro
+    com velas, tocheiro de parede (luz quente contra o azul) e estandarte rasgado e duro de gelo.
+- **Monstros** (`art/prompts/monstro-{cavaleiro,espectro,castela}.json`), no fluxo dos monstros do Pátio:
+  - Cavaleiro Amaldiçoado: o empacotador apaga a sombra chapada dos pés (dois tons de cinza, só na faixa de baixo)
+    e clareia as sombras com gama 0,66 (`cor.gama`, novo no `personagem.mjs`): na penumbra azul do Salão a armadura
+    escura virava silhueta preta e um grupo de cavaleiros ficava ilegível;
+  - Aparição Gélida: os flocos que soltam ao flutuar de lado ficam (combinam com o frio);
+  - Castelã Gélida: a morte de lado e de costas foi refeita no v3 (ela se ajoelha e quebra em cacos de gelo); a
+    primeira versão de lado e de costas veio vazia. Na arena ela é 1,2× a arte, porque no tamanho da heroína não
+    parecia chefe.
+- **Carregamento:** a arte da zona 2 só é buscada quando a zona 1 está em jogo (pré-carga) ou quando a sala dela
+  aparece (`src/render/zoneArt.ts`). Pacote da zona 2: Castelã 236 KB, Cavaleiro 201, Aparição 188, sala 110.
+- **Lição:** o kit precisa ter laje simples **e** bloco 2×2 sorteáveis. Sem bloco, a montagem da sala lançava erro
+  e a zona inteira ficava sem arena; agora um teste confere cada kit registrado e a montagem pula os blocos se
+  faltarem.

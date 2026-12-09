@@ -714,7 +714,7 @@
   "hud.manaOf": "Mana {cur} de {max}",
   "arena.loading": "Preparando a arena…",
   "chron.drop": "{base} caiu ({rarity})",
-  "chron.boss": "{boss} foi derrotado",
+  "chron.boss": "Chefe vencido: {boss}",
   "chron.level": "Chegou ao nível {level}",
   "chron.event.shrine": "{shrine} ativado",
   "chron.event.coffer": "Cofre Selado aberto",

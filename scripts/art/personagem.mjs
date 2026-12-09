@@ -1,7 +1,8 @@
 // Monta e empacota uma personagem (monstro ou herói) num atlas para a arena, a partir de um mapa JSON:
 //   node scripts/art/personagem.mjs art/prompts/monstro-esqueleto.json
 // Mapa: { "saida": "src/assets/sprites/esqueleto", "tela": 160, "pe": [80, 148],
-//         "cor": { "mul": [r, g, b], "desat": 0.5 },          (opcional: escurecer e dessaturar)
+//         "cor": { "mul": [r, g, b], "desat": 0.5, "gama": 0.8 }, (opcional: escurecer, dessaturar e, com gama < 1,
+//                                                                clarear as sombras sem estourar o brilho)
 //         "apagar": { "cores": [[r, g, b]], "faixa": 14 },     (opcional: sombra chapada que o gerador pôs nos pés)
 //         "clipes": { "andar": { "south": "pasta/com/frame_NNN.png", ... }, ... } }
 // Cada clipe é alinhado pelos pés do primeiro quadro (centro de baixo do que não é transparente) no ponto `pe`
@@ -31,6 +32,8 @@ function place(png, dx, dy) {
   const out = Buffer.alloc(T * T * 4);
   const [mr, mg, mb] = map.cor?.mul ?? [1, 1, 1];
   const ds = map.cor?.desat ?? 0;
+  const gm = map.cor?.gama ?? 1;
+  const tone = (v) => Math.min(255, Math.max(0, Math.round(255 * (Math.max(0, v) / 255) ** gm)));
   for (let y = 0; y < png.height; y++) for (let x = 0; x < png.width; x++) {
     const tx = x + dx; const ty = y + dy;
     if (tx < 0 || ty < 0 || tx >= T || ty >= T) continue;
@@ -39,9 +42,10 @@ function place(png, dx, dy) {
     const [r, g, b] = [png.data[s], png.data[s + 1], png.data[s + 2]];
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
     const d = (ty * T + tx) * 4;
-    out[d] = Math.round((r + (l - r) * ds) * mr);
-    out[d + 1] = Math.round((g + (l - g) * ds) * mg);
-    out[d + 2] = Math.round((b + (l - b) * ds) * mb);
+    // Buffer guarda o valor módulo 256: sem o limite, um claro multiplicado acima de 255 virava escuro.
+    out[d] = tone((r + (l - r) * ds) * mr);
+    out[d + 1] = tone((g + (l - g) * ds) * mg);
+    out[d + 2] = tone((b + (l - b) * ds) * mb);
     out[d + 3] = 255; // sem meia transparência: pixel art
   }
   return { width: T, height: T, data: out };

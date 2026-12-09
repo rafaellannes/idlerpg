@@ -481,6 +481,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* barra do chefe: crânio de cobre no centro e pontas com correntes */
 .chefe { overflow: visible; }
 .chefe-ornamento { position: absolute; left: 50%; top: -24px; width: 171px; height: 30px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.chefe span { z-index: 1; } /* o nome passa por cima do enfeite: o til e o acento das maiúsculas ficavam cobertos */
 .chefe-ponta { position: absolute; top: -12px; width: 34px; height: 47px; image-rendering: pixelated; pointer-events: none; }
 .chefe-ponta-e { left: -28px; }
 .chefe-ponta-d { right: -28px; }

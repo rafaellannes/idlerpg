@@ -1,0 +1,30 @@
+{
+  "personagem": "Espectro da Geada (PixelLab 667d497a-d596-436d-af60-49e38bcdc1df, estilo da heroína).",
+  "saida": "src/assets/sprites/espectro",
+  "tela": 188,
+  "pe": [
+    94,
+    166
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/espectro/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/espectro/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/espectro/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/espectro/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/espectro/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/espectro/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/espectro/ataque/ataque/south-east",
+      "east": "art/raw/pl/monstros/espectro/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/espectro/ataque-costas/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/espectro/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/espectro/morte/morte/south",
+      "east": "art/raw/pl/monstros/espectro/morte/morte/east",
+      "north": "art/raw/pl/monstros/espectro/morte/morte/north"
+    }
+  }
+}

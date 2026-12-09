@@ -1,0 +1,173 @@
+{
+  "zona": "Salão da Geada (paleta hall). Kit do PixelLab: create-room (pedido em art/raw/pl/salas/salao/pedido.json, estilo da sala do Pátio), rocha por create-tileset, lajes e blocos 2×2 por inpaint-v3 sobre mosaico da laje base (monte de neve 2×2 reprovado: quadrado branco de borda dura), objetos por map-objects (art/raw/pl/salas/salao/objetos.json). O caractere r (runa nas outras paletas) vira geada em pena: a runa circular cruzada pelas juntas das lajes parecia mira.",
+  "out": "src/assets/rooms/salao",
+  "tile": 64,
+  "width": 1024,
+  "walls": {
+    "sheet": "art/raw/pl/salas/salao/kit/salao-da-geada-tileset15-64px.png",
+    "meta": "art/raw/pl/salas/salao/kit/salao-da-geada-tileset15-64px.json"
+  },
+  "rock": {
+    "dir": "art/raw/pl/salas/salao/rocha"
+  },
+  "floor": [
+    {
+      "name": "laje",
+      "src": "art/raw/pl/salas/salao/piso/laje-base.png",
+      "weight": 30
+    },
+    {
+      "name": "rachada",
+      "src": "art/raw/pl/salas/salao/piso/rachada.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 3
+    },
+    {
+      "name": "neve",
+      "src": "art/raw/pl/salas/salao/piso/neve.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 2
+    },
+    {
+      "name": "quebrada",
+      "src": "art/raw/pl/salas/salao/piso/quebrada.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 2
+    },
+    {
+      "name": "gelo",
+      "src": "art/raw/pl/salas/salao/piso/gelo.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 0
+    },
+    {
+      "name": "geada",
+      "src": "art/raw/pl/salas/salao/piso/geada1.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 0,
+      "mul": [
+        0.82,
+        0.85,
+        0.9
+      ]
+    },
+    {
+      "name": "poca",
+      "src": "art/raw/pl/salas/salao/piso/m1.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 3
+    },
+    {
+      "name": "ossos",
+      "src": "art/raw/pl/salas/salao/piso/m2.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 2
+    },
+    {
+      "name": "escudo",
+      "src": "art/raw/pl/salas/salao/piso/m4.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 1
+    },
+    {
+      "name": "sangue",
+      "src": "art/raw/pl/salas/salao/piso/m5.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 1
+    }
+  ],
+  "objects": {
+    "pilar": {
+      "src": "art/raw/pl/salas/salao/obj/pilar.png",
+      "anchor": "pes"
+    },
+    "entulho": {
+      "src": "art/raw/pl/salas/salao/obj/entulho.png",
+      "anchor": "pes"
+    },
+    "velas": {
+      "src": "art/raw/pl/salas/salao/obj/velas.png",
+      "anchor": "pes"
+    },
+    "tocha": {
+      "src": "art/raw/pl/salas/salao/obj/tocha.png",
+      "anchor": "centro"
+    },
+    "estandarte": {
+      "src": "art/raw/pl/salas/salao/obj/estandarte.png",
+      "anchor": "centro"
+    }
+  },
+  "chars": {
+    "p": {
+      "obj": "pilar"
+    },
+    "x": {
+      "obj": "entulho"
+    },
+    "k": {
+      "obj": "velas"
+    },
+    "t": {
+      "obj": "tocha"
+    },
+    "b": {
+      "obj": "estandarte"
+    },
+    "r": {
+      "floor": "geada"
+    },
+    "c": {
+      "floor": "gelo"
+    }
+  },
+  "gate": {
+    "sheet": "art/raw/pl/salas/salao/kit/salao-da-geada-door-tiles-64px.png",
+    "meta": "art/raw/pl/salas/salao/kit/salao-da-geada-doors-64px.json"
+  }
+}

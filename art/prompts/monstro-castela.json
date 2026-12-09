@@ -1,0 +1,30 @@
+{
+  "personagem": "Castelã Congelada (chefe) (PixelLab 7ff76a0d-008b-4e84-a831-3b4715f68056, estilo da heroína). Morte de lado e de costas refeita em v3 (quebra em gelo).",
+  "saida": "src/assets/sprites/castela",
+  "tela": 232,
+  "pe": [
+    116,
+    206
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/castela/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/castela/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/castela/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/castela/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/castela/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/castela/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/castela/ataque/ataque/south-east",
+      "east": "art/raw/pl/monstros/castela/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/castela/ataque-costas/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/castela/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/castela/morte/morte/south",
+      "east": "art/raw/pl/monstros/castela/morte-east/morte-east/east",
+      "north": "art/raw/pl/monstros/castela/morte-north/morte-north/north"
+    }
+  }
+}

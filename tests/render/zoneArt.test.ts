@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { DATA } from '../../src/sim/data';
+import { KIT_ART, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
+
+describe('ZONE_ART', () => {
+  it('cada zona registrada deve pedir a paleta e os monstros que os dados da zona usam', () => {
+    for (const [zone, art] of Object.entries(ZONE_ART)) {
+      // Arrange
+      const z = DATA.zoneById.get(zone)!;
+
+      // Act
+      const palette = DATA.rooms.biomes[z.biome]?.palette;
+
+      // Assert
+      expect(art.palette).toBe(palette);
+      expect([...art.monsters].toSorted()).toEqual([...new Set([...z.families, z.boss])].toSorted());
+    }
+  });
+
+  it('a ordem das zonas deve ser a da campanha', () => {
+    // Act + Assert
+    expect(ZONE_ORDER).toEqual(DATA.zones.acts[0]!.zones);
+  });
+
+  it('todo kit e todo atlas registrado deve ser de uma paleta e de um monstro que existem', () => {
+    // Act
+    const palettes = new Set(Object.values(DATA.rooms.biomes).map((b) => b.palette));
+
+    // Assert
+    expect(Object.keys(KIT_ART).filter((p) => !palettes.has(p))).toEqual([]);
+    expect(Object.keys(MONSTER_ART).filter((k) => !DATA.monsterById.has(k))).toEqual([]);
+  });
+});
+
+describe('arte das zonas em polimento', () => {
+  it('as zonas 1 e 2 devem ter kit de sala e atlas para todos os monstros (nada desenhado por código)', () => {
+    // Arrange
+    const zones = ['z1', 'z2'];
+
+    // Act
+    const missing = zones.flatMap((zone) => {
+      const art = ZONE_ART[zone]!;
+      return [art.palette in KIT_ART ? [] : [`${zone}: sala ${art.palette}`], art.monsters.filter((m) => !(m in MONSTER_ART))].flat();
+    });
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('KIT_ART', () => {
+  it('todo kit deve ter laje simples e bloco 2×2 sorteáveis (a sala sorteia dos dois; sem bloco a sala não era montada)', () => {
+    // Act
+    const missing = Object.entries(KIT_ART).flatMap(([palette, kit]) => [
+      kit.data.floor.some((f) => f.cells === 1 && f.weight > 0) ? [] : [`${palette}: laje simples`],
+      kit.data.floor.some((f) => f.cells === 2 && f.weight > 0) ? [] : [`${palette}: bloco 2×2`],
+    ].flat());
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('nextZone', () => {
+  it('deve apontar a zona seguinte para pré-carregar, e nada depois da última', () => {
+    // Act + Assert
+    expect([nextZone('z1'), nextZone('z5'), nextZone('zz')]).toEqual(['z2', null, null]);
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import patio from '../../src/assets/rooms/patio.json';
+import salao from '../../src/assets/rooms/salao.json';
 import rooms from '../../src/data/rooms.json';
 import { Rng } from '../../src/sim/rng';
 import {
@@ -58,16 +59,29 @@ describe('matchPiece', () => {
 });
 
 describe('layoutPieces', () => {
-  it('deve achar peça do kit do Pátio para toda posição de toda sala pré-desenhada', () => {
+  it.each([['Pátio', patio], ['Salão da Geada', salao]])('deve achar peça do kit do %s para toda posição de toda sala pré-desenhada', (_kit, kit) => {
     for (const [name, tiles] of Object.entries(rooms.prefabs)) {
       // Act
-      const placed = layoutPieces(terrainOf(tiles), patio.walls);
+      const placed = layoutPieces(terrainOf(tiles), kit.walls);
 
       // Assert
       const missing = placed.filter((p) => p.piece < 0).map((p) => `${name} ${p.i},${p.j}`);
       expect(missing).toEqual([]);
       expect(placed).toHaveLength((tiles[0]!.length + 1) * (tiles.length + 1));
     }
+  });
+
+  it.each([['courtyard', patio], ['hall', salao]] as const)('o kit da paleta %s deve ter peça para todo objeto e piso especial das salas do bioma', (palette, kit) => {
+    // Arrange: salas e sala do chefe de todo bioma que usa a paleta; muralha, face, chão e passagens não são objetos
+    const biomes = Object.values(rooms.biomes).filter((b) => b.palette === palette);
+    const prefabs = biomes.flatMap((b) => [...b.rooms, b.boss]) as (keyof typeof rooms.prefabs)[];
+    const used = new Set(prefabs.flatMap((n) => rooms.prefabs[n]).join('').split(''));
+
+    // Act
+    const missing = [...used].filter((c) => !'#w.ED'.includes(c) && !(c in kit.chars));
+
+    // Assert
+    expect(missing).toEqual([]);
   });
 
   it('deve marcar como chão só as peças com os quatro cantos de chão', () => {

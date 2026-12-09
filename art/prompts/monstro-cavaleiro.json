@@ -1,0 +1,48 @@
+{
+  "personagem": "Cavaleiro Amaldiçoado (PixelLab b8b26c65-3722-4648-a88c-aecd869f41cc, estilo da heroína). Sombra chapada nos pés apagada; sombras clareadas (gama 0,66) para não virar silhueta preta no Salão.",
+  "saida": "src/assets/sprites/cavaleiro",
+  "tela": 184,
+  "pe": [
+    92,
+    166
+  ],
+  "apagar": {
+    "cores": [
+      [
+        76,
+        77,
+        81
+      ],
+      [
+        74,
+        72,
+        73
+      ]
+    ],
+    "faixa": 10
+  },
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/cavaleiro/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/cavaleiro/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/cavaleiro/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/cavaleiro/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/cavaleiro/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/cavaleiro/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/cavaleiro/ataque/ataque/south-east",
+      "east": "art/raw/pl/monstros/cavaleiro/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/cavaleiro/ataque-costas/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/cavaleiro/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/cavaleiro/morte/morte/south",
+      "east": "art/raw/pl/monstros/cavaleiro/morte/morte/east",
+      "north": "art/raw/pl/monstros/cavaleiro/morte/morte/north"
+    }
+  },
+  "cor": {
+    "gama": 0.66
+  }
+}

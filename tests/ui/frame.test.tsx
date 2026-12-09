@@ -5,13 +5,26 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RoomTrail, chronText, rateText } from '../../src/ui/frame';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
 import type { Command } from '../../src/bridge/protocol';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 afterEach(() => cleanup());
+
+describe('chronText', () => {
+  it('deve anunciar o chefe vencido sem supor o gênero do nome (a Castelã saía "foi derrotado")', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    const got = ['frost_lady', 'jailer'].map((kind) => chronText({ id: 1, at: 0, key: 'chron.boss', params: { kind }, tone: 'boss' }));
+
+    // Assert
+    expect(got).toEqual(['Chefe vencido: Castelã Gélida', 'Chefe vencido: Carcereiro Ossudo']);
+  });
+});
 
 describe('rateText', () => {
   it('deve mostrar o XP por hora já formatado ao lado da barra', () => {

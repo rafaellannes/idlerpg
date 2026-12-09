@@ -350,7 +350,7 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
     for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) if (free[y + dj]) free[y + dj]![x + di] = false;
   }
   // 2) Blocos 2×2 espalhados (3 a 5 por sala).
-  for (const [i, j] of placeBlocks(free, rng.int(3, 5), rng)) {
+  for (const [i, j] of blocks.length ? placeBlocks(free, rng.int(3, 5), rng) : []) {
     const block = blocks[pickWeighted(blocks, rng.next())]!;
     blit(block, (i - 0.5) * S, (j - 0.5) * S);
     if (EMBER_FLOORS.has(block.name)) ember((i + 0.5) * TILE, (j + 0.5) * TILE, 28, 0.3);
