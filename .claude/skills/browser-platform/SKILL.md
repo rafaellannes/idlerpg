@@ -1,9 +1,9 @@
 ---
 name: browser-platform
-description: Web Worker protocol, IndexedDB (idb) saves, Web Locks tab lock, real-time tick driver, PWA/service worker and future desktop packaging (Windows/Steam) for Ashbound. Use before touching src/worker, src/bridge, src/persist, the service worker/manifest, or anything about saving, offline, multi-tab or packaging.
+description: Web Worker protocol, IndexedDB (idb) saves, Web Locks tab lock, real-time tick driver, PWA/service worker and future desktop packaging (Windows/Steam) for Oathbrand. Use before touching src/worker, src/bridge, src/persist, the service worker/manifest, or anything about saving, offline, multi-tab or packaging.
 ---
 
-# Browser platform (Ashbound)
+# Browser platform (Oathbrand)
 
 ## Worker and bridge
 

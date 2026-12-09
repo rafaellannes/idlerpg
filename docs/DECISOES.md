@@ -44,5 +44,12 @@ Formato: data — decisão — por quê.
   relativos, nada de CDN, recursos de plataforma (conquistas, nuvem) atrás de interfaces como o `EconomyService`,
   e simulação determinística por seed + comandos (base para validação no servidor). Party em tempo real exigirá
   revisar a arquitetura (instância hospedada no servidor ou no anfitrião) — decisão em aberto.
+- 2026-12-09 — **Nome do jogo: Oathbrand** (subtítulo em PT: "A Era da Cinza"). "Ashbound" era só o codinome do
+  design. Nome em inglês para a Steam; "Marca do Juramento" liga o Juramento (keystone) ao ferro em brasa e à heráldica.
+  Busca na web: nenhum jogo com esse nome (Emberwake foi descartado por já existir). Registro de marca: pendente.
+  Banco do save mudou de nome (`oathbrand`): saves de desenvolvimento anteriores não são migrados.
+- 2026-12-09 — **Arte**: pack CC0 (0x72 DungeonTileset II, 16 px) para cenário, monstros e itens agora; pixel artist
+  depois para herói, chefes e UI. Arte gerada por código fica como reserva/placeholder. — Escolha do usuário.
+- 2026-12-09 — **UI/UX**: mockup visual aprovado pelo usuário antes de reformar a interface no código.
 - 2026-12-09 — Vida efetiva pesa o **pior** elemento (50% pior + 50% média). — Faz "Equipar melhorias" corrigir o
   furo de resistência que mata, em vez de empilhar a resistência que já sobra.

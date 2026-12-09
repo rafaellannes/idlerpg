@@ -14,25 +14,25 @@ describe('trava de aba (fallback sem Web Locks)', () => {
   it('should claim when nobody owns the save', async () => {
     const storage = new MemoryStorage();
     expect(await claimWithStorage({ storage, now: () => 1000, id: 'a', wait: noWait })).toBe('owner');
-    expect(parseClaim(storage.getItem('ashbound.tab'))?.id).toBe('a');
+    expect(parseClaim(storage.getItem('oathbrand.tab'))?.id).toBe('a');
   });
 
   it('should refuse while another tab keeps its heartbeat fresh', async () => {
     const storage = new MemoryStorage();
-    storage.setItem('ashbound.tab', JSON.stringify({ id: 'other', ts: 1000 }));
+    storage.setItem('oathbrand.tab', JSON.stringify({ id: 'other', ts: 1000 }));
     expect(await claimWithStorage({ storage, now: () => 3000, id: 'a', ttlMs: 5000, wait: noWait })).toBe('busy');
   });
 
   it('should take over an expired claim (tab closed without cleanup)', async () => {
     const storage = new MemoryStorage();
-    storage.setItem('ashbound.tab', JSON.stringify({ id: 'dead', ts: 1000 }));
+    storage.setItem('oathbrand.tab', JSON.stringify({ id: 'dead', ts: 1000 }));
     expect(await claimWithStorage({ storage, now: () => 20000, id: 'a', ttlMs: 5000, wait: noWait })).toBe('owner');
   });
 
   it('should lose the race when another tab writes during the settle window', async () => {
     const storage = new MemoryStorage();
     const wait = () => {
-      storage.setItem('ashbound.tab', JSON.stringify({ id: 'other', ts: 1000 }));
+      storage.setItem('oathbrand.tab', JSON.stringify({ id: 'other', ts: 1000 }));
       return Promise.resolve();
     };
     expect(await claimWithStorage({ storage, now: () => 1000, id: 'a', wait })).toBe('busy');

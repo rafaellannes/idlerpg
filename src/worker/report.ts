@@ -5,7 +5,7 @@ import type { Game } from '../sim/game';
 export function buildReport(game: Game, errors: readonly string[], meta: { testMode: boolean; userAgent: string }): string {
   const c = game.char;
   const report = {
-    app: 'ashbound',
+    app: 'oathbrand',
     saveVersion: SAVE_VERSION,
     testMode: meta.testMode,
     userAgent: meta.userAgent,

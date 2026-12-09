@@ -10,7 +10,7 @@ export interface UiPrefs {
   volumes: Volumes;
 }
 
-const KEY = 'ashbound.ui';
+const KEY = 'oathbrand.ui';
 const DEFAULTS: UiPrefs = { textScale: 1, reduceFx: false, volumes: { master: 0.7, sfx: 0.6, loot: 0.9, muted: false } };
 
 function load(): UiPrefs {

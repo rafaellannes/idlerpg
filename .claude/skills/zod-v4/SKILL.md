@@ -1,9 +1,9 @@
 ---
 name: zod-v4
-description: Zod 4 usage in Ashbound (data schemas, save schema, command protocol). Use before editing src/data/schemas.ts, src/sim/state.ts, src/bridge/protocol.ts or adding any zod schema.
+description: Zod 4 usage in Oathbrand (data schemas, save schema, command protocol). Use before editing src/data/schemas.ts, src/sim/state.ts, src/bridge/protocol.ts or adding any zod schema.
 ---
 
-# Zod 4 (Ashbound)
+# Zod 4 (Oathbrand)
 
 Installed: `zod` 4.x, imported as `import { z } from 'zod'`.
 

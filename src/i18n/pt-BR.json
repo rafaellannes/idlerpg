@@ -1,5 +1,5 @@
 {
-  "game.title": "Ashbound",
+  "game.title": "Oathbrand",
   "game.subtitle": "A Era da Cinza",
   "tab.inventory": "Inventário",
   "tab.character": "Personagem",
@@ -616,7 +616,7 @@
   "craft.err.noAffix": "Sem afixos",
   "craft.err.maxTemper": "Têmpera máxima",
   "craft.err.cost": "Material ou ouro insuficiente",
-  "lock.title": "Ashbound já está aberto em outra aba",
+  "lock.title": "Oathbrand já está aberto em outra aba",
   "lock.body": "Só uma aba pode simular o jogo por vez, para um save não sobrescrever o outro. Feche a outra aba e recarregue esta.",
   "loading": "Acendendo as tochas…",
   "event.shrine": "Santuário",

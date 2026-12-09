@@ -1,4 +1,4 @@
-# Ashbound — Idle ARPG de Eras (codinome)
+# Oathbrand — Idle ARPG de Eras
 
 Idle ARPG de temporadas ("Eras") no navegador: combate automático, loot e crafting com receitas fixas,
 pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estrutura, crafting) + Torchlight (QoL).

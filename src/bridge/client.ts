@@ -32,7 +32,7 @@ export class SimClient {
 
   private pushError(msg: string): void {
     this.errors.value = [...this.errors.value.slice(-19), `${new Date().toISOString()} ${msg}`];
-    console.warn('[ashbound]', msg);
+    console.warn('[oathbrand]', msg);
   }
 
   private onMessage(m: WorkerMessage): void {

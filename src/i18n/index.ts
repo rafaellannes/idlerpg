@@ -7,11 +7,11 @@ export type Lang = 'pt-BR' | 'en';
 type Dict = Record<string, string | string[]>;
 const DICTS: Record<Lang, Dict> = { 'pt-BR': ptBR as Dict, en: en as Dict };
 
-export const lang = signal<Lang>((typeof localStorage !== 'undefined' && (localStorage.getItem('ashbound.lang') as Lang | null)) || 'pt-BR');
+export const lang = signal<Lang>((typeof localStorage !== 'undefined' && (localStorage.getItem('oathbrand.lang') as Lang | null)) || 'pt-BR');
 
 export function setLang(l: Lang): void {
   lang.value = l;
-  try { localStorage.setItem('ashbound.lang', l); } catch { /* sem storage */ }
+  try { localStorage.setItem('oathbrand.lang', l); } catch { /* sem storage */ }
 }
 
 function lookup(key: string): string | string[] | undefined {

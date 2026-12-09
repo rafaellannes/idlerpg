@@ -1,9 +1,9 @@
 ---
 name: arpg-balance
-description: Idle ARPG game design and balancing workflow for Ashbound (monster curves, XP, drops, item tiers, crafting costs, gold drains, deaths, map pacing). Use before changing any number in src/data/*.json, adding content (zones, monsters, affixes, skills, events) or judging whether the game feels fair.
+description: Idle ARPG game design and balancing workflow for Oathbrand (monster curves, XP, drops, item tiers, crafting costs, gold drains, deaths, map pacing). Use before changing any number in src/data/*.json, adding content (zones, monsters, affixes, skills, events) or judging whether the game feels fair.
 ---
 
-# Idle ARPG balance (Ashbound)
+# Idle ARPG balance (Oathbrand)
 
 Design source of truth: `docs/design.md` (sections "Balanceamento", "Ideias de build", "O prompt").
 Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PROGRESSO.md`.

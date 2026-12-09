@@ -2,7 +2,7 @@ import { openDB, type IDBPDatabase } from 'idb';
 import { makeSaveFile, migrateSave, type SaveFile } from './migrations';
 import type { GameStateData } from '../sim/state';
 
-const DB_NAME = 'ashbound';
+const DB_NAME = 'oathbrand';
 const STORE = 'saves';
 
 let dbPromise: Promise<IDBPDatabase> | null = null;

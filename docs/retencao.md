@@ -5,7 +5,7 @@ sem usar padrões enganosos. Regra-mãe: **recompensar o tempo jogado, nunca pun
 
 ## O que a evidência sustenta
 
-| Princípio | O que diz | Implicação no Ashbound |
+| Princípio | O que diz | Implicação no Oathbrand |
 | --- | --- | --- |
 | Erro de previsão de recompensa (Schultz) | Dopamina responde à diferença entre esperado e recebido; recompensa 100% prevista não gera sinal; pistas de possível recompensa disparam resposta antes do resultado | Drops imprevisíveis + **antecipação visível** (o feixe "carrega" antes de revelar o Primoroso); surpresas boas raras (T1, Anel da Ruptura) |
 | Reforço em razão variável | Recompensas variáveis seguram mais que fixas (drops, críticos) | Já é o núcleo do loot; o freio ético é a **proteção contra azar** (pity) e chances visíveis |

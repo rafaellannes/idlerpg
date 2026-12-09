@@ -46,7 +46,7 @@ export interface FallbackOpts {
  * mesmo instante, quem ficou gravado vence (evita duas abas simulando ao mesmo tempo).
  */
 export async function claimWithStorage(o: FallbackOpts): Promise<LockResult> {
-  const key = o.key ?? 'ashbound.tab';
+  const key = o.key ?? 'oathbrand.tab';
   const ttl = o.ttlMs ?? 5000;
   const wait = o.wait ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   if (!canClaim(parseClaim(o.storage.getItem(key)), o.id, o.now(), ttl)) return 'busy';
@@ -57,7 +57,7 @@ export async function claimWithStorage(o: FallbackOpts): Promise<LockResult> {
 
 /** Mantém a posse viva (pulsação) e a libera ao fechar a aba. */
 export function keepClaimAlive(o: FallbackOpts): () => void {
-  const key = o.key ?? 'ashbound.tab';
+  const key = o.key ?? 'oathbrand.tab';
   const beat = () => o.storage.setItem(key, JSON.stringify({ id: o.id, ts: o.now() }));
   const timer = setInterval(beat, Math.max(500, (o.ttlMs ?? 5000) / 3));
   const release = () => {
@@ -68,7 +68,7 @@ export function keepClaimAlive(o: FallbackOpts): () => void {
   return release;
 }
 
-export async function acquireTabLock(name = 'ashbound-sim'): Promise<LockResult> {
+export async function acquireTabLock(name = 'oathbrand-sim'): Promise<LockResult> {
   const locks = (navigator as Navigator & { locks?: LockManager }).locks;
   if (locks) {
     return new Promise((resolve) => {

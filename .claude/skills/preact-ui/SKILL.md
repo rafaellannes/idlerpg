@@ -1,9 +1,9 @@
 ---
 name: preact-ui
-description: Preact 11 + @preact/signals for the Ashbound UI (src/ui). Use before writing or fixing any Preact component, hook, signal, JSX type or UI test in this project, and when wiring UI to the simulation worker (SimClient, snapshots, commands).
+description: Preact 11 + @preact/signals for the Oathbrand UI (src/ui). Use before writing or fixing any Preact component, hook, signal, JSX type or UI test in this project, and when wiring UI to the simulation worker (SimClient, snapshots, commands).
 ---
 
-# Preact 11 + Signals (Ashbound UI)
+# Preact 11 + Signals (Oathbrand UI)
 
 Versions here: `preact` 11.x, `@preact/signals` 2.11.4+, TypeScript 7 (`jsx: react-jsx`, `jsxImportSource: preact`).
 No `preact/compat` in this project.

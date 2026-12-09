@@ -19,7 +19,7 @@
 - Aba em segundo plano: UI avisa o worker (`setVisibility`), que manda frames a 1/s; a simulação segue.
 - Driver de tempo: delta real acumulado → N ticks, catch-up limitado (`data/config.json`), saltos de
   relógio para trás ignorados. A simulação em si só conhece ticks (determinística).
-- **Trava de aba**: `navigator.locks.request('ashbound-sim', {ifAvailable:true})`. Sem trava → tela de aviso,
+- **Trava de aba**: `navigator.locks.request('oathbrand-sim', {ifAvailable:true})`. Sem trava → tela de aviso,
   worker não sobe.
 
 ## Pastas
@@ -56,7 +56,7 @@ tests/          testes Vitest (sim, persist, ui)
 SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStateData }
 ```
 
-- Chaves no IndexedDB `ashbound` / store `saves`: `current` e `backup` (última cópia boa).
+- Chaves no IndexedDB `oathbrand` / store `saves`: `current` e `backup` (última cópia boa).
   Ao salvar: `current` válido vira `backup`, novo vira `current`.
 - Ao carregar: valida com zod + roda migrações (`persist/migrations.ts`, `version` → `version+1`).
   Se `current` falhar, usa `backup`.
