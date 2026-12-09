@@ -105,7 +105,7 @@ function ArenaView() {
     let cancelled = false;
     const el = host.current;
     if (!el) return;
-    void Arena.create(el, { reduceFx: () => prefs.value.reduceFx, testMode: client.testMode }).then((a) => {
+    void Arena.create(el, { reduceFx: () => prefs.value.reduceFx, damageNumbers: () => prefs.value.damageNumbers, testMode: client.testMode }).then((a) => {
       if (cancelled) { a.destroy(); return; }
       arena = a;
       if (client.testMode && window.__TEST__) window.__TEST__.arena = () => a.debugInfo();

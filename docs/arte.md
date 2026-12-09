@@ -374,3 +374,26 @@ Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/
   cima. Ícones do FLUX local (`art/prompts/lote14-menu.json`, dois por janela) convertidos com
   `node scripts/art/icons.mjs --src art/raw/lote14-menu --dest src/assets/menu --rotate 0 --max 36 --rename ...`
   (o nome final é o id da aba). No celular o menu vira uma fileira no topo.
+
+## Efeitos e números de dano (2026-12-09)
+
+- **Referências** (quadro `art/raw/ref/quadros/6-efeitos.png`):
+  - Hero Siege usa efeitos de skill em sprite de pixel art fortes (crescentes de corte, faísca em X no impacto) e
+    brilho/etiqueta na cor da raridade no loot;
+  - PoE e PoE 2 não mostram número de dano: o retorno vem da luz e do elemento;
+  - o Ashensfall mostra o crítico em número.
+- **Números** (`src/render/numbers.ts`, fonte 5×7 em `src/render/font.ts`):
+  - cada pixel da fonte cai em pixel inteiro da tela (~21 px de altura em 1080p, antes ~35);
+  - contorno escuro fixo e cor por elemento;
+  - crítico dourado, maior e com "!"; dano recebido em vermelho;
+  - golpes no mesmo alvo dentro de 0,3 s somam; no máximo 12 na tela (fora críticos e dano recebido);
+  - opção em Opções: todos, só críticos ou nenhum;
+  - contador de abates só a partir de 10, no tamanho dos números.
+- **Sprites de efeito:**
+  - geração no FLUX local (`art/prompts/lote15-efeitos.json`), sempre sobre fundo preto puro, porque somam luz
+    (`blendMode: 'add'`) e o preto não aparece;
+  - conversão com `node scripts/art/fx.mjs --in <bruto> --out src/assets/fx/<nome>.png --height N`, que recorta
+    pela luz e reduz para pixel art com paleta curta, na mesma densidade da arte das salas (4 pixels por pixel
+    lógico);
+  - usos: crescente de corte (Golpe Cortante e Pesado, e dois girando no Redemoinho), estrela de impacto na cor do
+    elemento, coluna de luz do drop na cor da raridade e anel de poeira do Redemoinho.

@@ -9,10 +9,15 @@ import diabreteUrl from '../assets/sprites/diabrete.png';
 import esqueletoData from '../assets/sprites/esqueleto.json';
 import esqueletoUrl from '../assets/sprites/esqueleto.png';
 import patioUrl from '../assets/rooms/patio.png';
+import fxSlashUrl from '../assets/fx/slash.png';
+import fxHitUrl from '../assets/fx/hit.png';
+import fxBeamUrl from '../assets/fx/beam.png';
+import fxDustUrl from '../assets/fx/dust.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
-import { GLYPH_ADVANCE, glyph, shortNumber } from './font';
+import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
+import { MAX_NUMBERS, MERGE_WINDOW, findMerge, glyphScale, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit, type RoomKitData } from './room';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
@@ -26,6 +31,9 @@ import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } f
  * Resolução lógica 320x192 (sala 20x12 tiles de 16 px), escala inteira via CSS, filtro nearest.
  * Posições interpoladas entre frames (10/s); efeitos são sprites pré-desenhados reaproveitados em pool.
  */
+/** Sprites de efeito desenhados (fundo preto, para somar luz). */
+interface FxArt { slash: Texture; hit: Texture; beam: Texture; dust: Texture }
+
 export const ARENA_W = 320;
 export const ARENA_H = 192;
 /**
@@ -38,7 +46,6 @@ const HD = 4;
 const HERO_FOOT = (Object.values(heroiData.frames)[0] as { anchor?: { x: number; y: number } } | undefined)?.anchor ?? { x: 0.5, y: 1 };
 const FRAME_MS = 100;
 const ELEMENTS = ['phys', 'fire', 'cold', 'light'] as const;
-const ELEMENT_HEX: Record<(typeof ELEMENTS)[number], string> = { phys: '#f2ead8', fire: '#ff8a3a', cold: '#7ad8ff', light: '#ffe866' };
 const KIND_PARTICLE: Record<string, number> = {
   skeleton: 0xc4b896, imp: 0xc8382a, knight: 0x6a6378, wraith: 0xa8dcff, gargoyle: 0x8a869c, rupture_spawn: 0xc07af0,
   coffer_guard: 0xe8b84a, jailer: 0xb0b0c8, frost_lady: 0xa8dcff, elder_gargoyle: 0x8a869c, forge_master: 0xf07a24,
@@ -51,6 +58,8 @@ const TIER_TINT: Record<number, number> = { 1: 0xc4d2ff, 2: 0xffe2a0 };
 
 export interface ArenaOptions {
   reduceFx: () => boolean;
+  /** Números de dano: todos, só críticos (e dano recebido) ou nenhum (Opções). */
+  damageNumbers?: () => 'all' | 'crit' | 'off';
   testMode: boolean;
 }
 
@@ -187,6 +196,11 @@ export class Arena {
   private readonly roomGlow = new Sprite();
   private readonly fxAdd = new Container();
   private readonly numbers = new Container();
+  /** Posição desenhada da heroína (interpolada): os efeitos presos nela seguem o que se vê, não o destino. */
+  private heroPx = 0; private heroPy = 0;
+  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number }[] = [];
+  private liveNumbers = 0;
+  private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
   /** Fundo em volta da sala: o próprio chão, escurecido e desfocado (a masmorra continua na penumbra). */
   private readonly backdrop = new TilingSprite({ texture: Texture.EMPTY, width: 1, height: 1 });
@@ -242,7 +256,9 @@ export class Arena {
     /** Kits de sala em alta definição por paleta de zona (as outras zonas seguem com a sala desenhada por código). */
     private readonly kits: Readonly<Record<string, RoomKit>>,
     /** Atlas dos monstros em alta definição (os tipos sem atlas seguem desenhados por código). */
-    private readonly monsterSheets: Readonly<Record<string, Spritesheet>>) {
+    private readonly monsterSheets: Readonly<Record<string, Spritesheet>>,
+    /** Efeitos desenhados (FLUX local + pixelate, fundo preto: somam luz no fxAdd). Ver docs/arte.md → Efeitos. */
+    private readonly fxArt: Readonly<FxArt>) {
     this.app = app;
     this.heroClips = heroClipsOf(heroSheet);
     this.monsterArt = Object.fromEntries(Object.entries(monsterSheets).map(([k, sh]) => [k, monsterArtOf(sh, MONSTER_ART[k]?.scale ?? 1)]));
@@ -260,7 +276,13 @@ export class Arena {
     this.backdrop.tint = 0x8a8494;
     app.stage.addChild(this.backdrop, this.world, this.fade);
 
-    this.sparkPool = new Pool(this.fxAdd, () => new Sprite(this.fx.spark));
+    // Partículas: estrela de luz pequena (arte), não mais o quadradinho desenhado em código.
+    this.sparkPool = new Pool(this.fxAdd, () => {
+      const sp = new Sprite(this.fxArt.hit);
+      sp.anchor.set(0.5);
+      sp.scale.set(5 / this.fxArt.hit.width);
+      return sp;
+    });
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
     this.groundPool = new Pool(this.ground, () => new Sprite());
     this.shotPool = new Pool(this.shots, () => new Sprite());
@@ -310,7 +332,13 @@ export class Arena {
       await sheet.parse();
       monsterSheets[kind] = sheet;
     }
-    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } }, monsterSheets);
+    const fxArt: FxArt = {
+      slash: await Assets.load<Texture>(fxSlashUrl), hit: await Assets.load<Texture>(fxHitUrl),
+      beam: await Assets.load<Texture>(fxBeamUrl), dust: await Assets.load<Texture>(fxDustUrl),
+    };
+    // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
+    for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
+    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } }, monsterSheets, fxArt);
   }
 
   /**
@@ -602,13 +630,17 @@ export class Arena {
 
   private spark(x: number, y: number, color: number, vx: number, vy: number, life: number, gravity = 30): void {
     const s = this.sparkPool.take();
+    // O pool volta a escala para 1: a estrela tem ~50 px de arte e a faísca deve ter ~4 px lógicos.
+    const size = (2 + this.rng.next() * 1.5) / this.fxArt.hit.width;
+    s.scale.set(size);
+    s.rotation = this.rng.next() * Math.PI;
     s.tint = color;
     s.position.set(x, y);
     let px = x; let py = y; let pvy = vy;
     this.addEffect(s, life, (k, dt) => {
       px += vx * dt; pvy += gravity * dt; py += pvy * dt;
       s.position.set(Math.round(px), Math.round(py));
-      s.alpha = 1 - k * k;
+      s.alpha = 0.85 * (1 - k * k);
     }, () => this.sparkPool.give(s));
   }
 
@@ -631,29 +663,56 @@ export class Arena {
     this.addEffect(s, life, (k) => step(s, k), () => this.addPool.give(s));
   }
 
-  private number(text: string, x: number, y: number, color: string, big: boolean): void {
-    const c = this.numberPool.take();
-    c.removeChildren();
+  /** Troca o texto de um número (soma de golpes): glifos 5×7, centrado. */
+  private setNumberText(c: Container, text: string, color: string): void {
+    for (const ch of c.removeChildren()) ch.destroy();
     let ox = 0;
     for (const ch of text) {
-      const g = new Sprite(glyph(ch, color));
+      const g = new Sprite(glyph7(ch, color));
       g.x = ox;
       c.addChild(g);
-      ox += GLYPH_ADVANCE;
+      ox += GLYPH7_ADVANCE;
     }
-    c.pivot.set(Math.round(ox / 2), 7);
-    const base = big ? 2 : 1;
+    c.pivot.set(Math.round(ox / 2), GLYPH7_HEIGHT);
+  }
+
+  /** Número que sobe e some. Escala em pixel inteiro de tela (render/numbers.ts glyphScale). */
+  private number(text: string, x: number, y: number, color: string, big: boolean): Container {
+    const c = this.numberPool.take();
+    this.setNumberText(c, text, color);
+    const base = glyphScale(this.res, big);
     c.scale.set(base);
     const sx = x + (this.rng.next() - 0.5) * 6;
     c.position.set(Math.round(sx), Math.round(y));
+    this.liveNumbers++;
     this.addEffect(c, big ? 0.9 : 0.7, (k) => {
       c.y = Math.round(y - 10 * Math.sqrt(k));
       c.alpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
-      if (big) c.scale.set(k < 0.15 ? base + 1 - k / 0.15 : base);
+      if (big) c.scale.set(k < 0.12 ? base * (1.5 - k / 0.24) : base);
     }, () => {
       for (const ch of c.removeChildren()) ch.destroy();
       this.numberPool.give(c);
+      this.liveNumbers--;
     });
+    return c;
+  }
+
+  /** Número de golpe: respeita a opção, soma golpes seguidos no mesmo alvo e limita a quantidade na tela. */
+  private damageNumber(v: number, x: number, y: number, st: NumberStyle): void {
+    const mode = this.opts.damageNumbers?.() ?? 'all';
+    if (mode === 'off' || (mode === 'crit' && !st.big && st.kind !== 'taken')) return;
+    this.recentNumbers = this.recentNumbers.filter((r) => this.time - r.t <= MERGE_WINDOW);
+    const i = findMerge(this.recentNumbers, x, y, this.time, st.kind);
+    const hit = i >= 0 ? this.recentNumbers[i] : undefined;
+    if (hit && hit.c.parent) {
+      hit.v += v;
+      hit.t = this.time;
+      this.setNumberText(hit.c, shortNumber(hit.v) + st.suffix, st.color);
+      return;
+    }
+    if (this.liveNumbers >= MAX_NUMBERS && !st.big && st.kind !== 'taken') return;
+    const c = this.number(shortNumber(v) + st.suffix, x, y, st.color, st.big);
+    this.recentNumbers.push({ x, y, t: this.time, kind: st.kind, c, v });
   }
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
@@ -662,18 +721,30 @@ export class Arena {
       case 'hit': {
         const px = e.x * TILE;
         const py = e.y * TILE - 14;
-        if (e.who === 'h') this.number(shortNumber(e.v), px, py, '#ff5a4a', false);
-        else this.number(shortNumber(e.v), px, py, ELEMENT_HEX[e.dt], e.crit);
+        this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who));
         if (e.crit && !reduce) this.shake = Math.max(this.shake, 0.12);
         if (e.who === 'm') {
+          // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
           const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
-          for (let i = 0; i < 3; i++) this.spark(px, py + 8, col, (this.rng.next() - 0.5) * 60, -20 - this.rng.next() * 30, 0.25);
+          const size = (e.crit ? 22 : 14) / this.fxArt.hit.width;
+          const rot = this.rng.next() * Math.PI;
+          this.addSprite(this.fxArt.hit, px, py + 8, col, e.crit ? 0.24 : 0.16, (s, k) => {
+            s.rotation = rot;
+            s.scale.set(size * (0.7 + k * 0.6));
+            s.alpha = 1 - k * k;
+          });
         }
         break;
       }
-      case 'miss':
-        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', e.x * TILE, e.y * TILE - 16, '#dcd6f0', false);
+      case 'miss': {
+        // Esquiva/bloqueio: no máximo um texto por meio segundo no mesmo lugar (empilhava "BLQ" sobre a heroína).
+        const mx = e.x * TILE; const my = e.y * TILE - 16;
+        if ((this.opts.damageNumbers?.() ?? 'all') !== 'all') break;
+        if (this.recentInfo.some((r) => this.time - r.t < 0.5 && Math.abs(r.x - mx) < 12 && Math.abs(r.y - my) < 12)) break;
+        this.recentInfo = [...this.recentInfo.filter((r) => this.time - r.t < 0.5), { x: mx, y: my, t: this.time }];
+        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, '#dcd6f0', false);
         break;
+      }
       case 'heal':
         this.number(`+${shortNumber(e.v)}`, e.x * TILE, e.y * TILE - 18, '#7cf08a', false);
         break;
@@ -721,6 +792,14 @@ export class Arena {
       case 'level': {
         const hx = this.hx * TILE;
         const hy = this.hy * TILE;
+        // Coluna de luz dourada que sobe na heroína (mesma arte do drop) + faíscas + "NV".
+        const lh = 70 / this.fxArt.beam.height;
+        this.addSprite(this.fxArt.beam, hx, hy + 3, 0xffd84a, 1.1, (sp, k) => {
+          sp.position.set(this.heroPx, this.heroPy + 3);
+          sp.anchor.set(0.5, 1);
+          sp.scale.set(lh * 1.2, lh * (0.4 + Math.min(1, k * 4) * 0.6));
+          sp.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+        });
         for (let i = 0; i < 18; i++) this.spark(hx + (this.rng.next() - 0.5) * 16, hy, 0xffd84a, 0, -40 - this.rng.next() * 60, 0.9, -10);
         this.number('NV', hx, hy - 26, '#ffd84a', true);
         break;
@@ -738,10 +817,12 @@ export class Arena {
       case 'cleave':
       case 'heavy': {
         const big = e.skill === 'heavy';
-        this.addSprite(this.fx.arc, x, y, big ? 0xffe0a0 : cyan, big ? 0.22 : 0.16, (s, k) => {
-          s.rotation = e.a - 0.6 + k * 1.2;
-          s.scale.set(((e.r + 0.3) * TILE) / 14 * (big ? 1.25 : 1));
-          s.alpha = 1 - k;
+        // Crescente de brasa varrendo na direção do golpe (arte desenhada; a lâmina da heroína tem runas em brasa).
+        const reach = ((e.r + 0.4) * TILE * 2 * (big ? 1.2 : 1)) / this.fxArt.slash.width;
+        this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.5, y + Math.sin(e.a) * TILE * 0.4, big ? 0xffd8a0 : 0xffffff, big ? 0.24 : 0.18, (s, k) => {
+          s.rotation = e.a - 0.9 + k * 1.4;
+          s.scale.set(reach * (0.85 + k * 0.2), reach * 0.75 * (0.85 + k * 0.2));
+          s.alpha = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
         });
         if (e.w > 0) {
           this.addSprite(this.fx.ring, x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, 0xffb060, 0.25, (s, k) => {
@@ -752,17 +833,25 @@ export class Arena {
         break;
       }
       case 'whirlwind': {
+        // Dois crescentes de brasa girando em volta da heroína (achatados: a câmera olha de cima, em ângulo) e
+        // um anel de poeira nos pés. Antes: anel branco grosso desenhado em código, que cobria a heroína.
         const life = Math.max(0.3, e.len);
-        this.addSprite(this.fx.arc, x, y, cyan, life, (s, k) => {
-          s.position.set(this.hx * TILE, this.hy * TILE - 8);
-          s.rotation = k * Math.PI * 2 * 3;
-          s.scale.set((e.r * TILE) / 14);
-          s.alpha = 0.9 - k * 0.5;
-        });
-        this.addSprite(this.fx.ringThin, x, y, cyan, life, (s, k) => {
-          s.position.set(this.hx * TILE, this.hy * TILE - 6);
-          s.scale.set((e.r * TILE * 2) / 64, (e.r * TILE) / 64);
-          s.alpha = 0.6 * (1 - k);
+        const d = (e.r * TILE * 2) / this.fxArt.slash.width;
+        const turns = Math.max(2, life * 2.5);
+        for (const phase of [0, Math.PI]) {
+          this.addSprite(this.fxArt.slash, x, y, 0xffffff, life, (s, k) => {
+            s.position.set(this.heroPx, this.heroPy - 6);
+            s.rotation = phase + k * Math.PI * 2 * turns;
+            s.scale.set(d, d * 0.62);
+            s.alpha = (k < 0.1 ? k / 0.1 : k > 0.8 ? (1 - k) / 0.2 : 1) * 0.62;
+          });
+        }
+        const dust = (e.r * TILE * 2.2) / this.fxArt.dust.width;
+        this.addSprite(this.fxArt.dust, x, y, 0xd8c8b0, life, (s, k) => {
+          s.position.set(this.heroPx, this.heroPy + 2);
+          s.rotation = -k * Math.PI * 2;
+          s.scale.set(dust, dust * 0.55);
+          s.alpha = 0.45 * (k < 0.15 ? k / 0.15 : 1 - k);
         });
         break;
       }
@@ -840,10 +929,12 @@ export class Arena {
   private revealDrop(x: number, y: number, rarity: number, better: boolean): void {
     const color = RARITY_COLOR[rarity] ?? 0xe8e8e8;
     // Feixe de luz por raridade + forma (acessibilidade: cor e forma).
-    this.addSprite(this.fx.beam, x, y, color, 1.6, (s, k) => {
+    // Coluna de luz desenhada (forte embaixo, some para cima), tingida pela raridade; Primoroso mais alto e largo.
+    const beamH = (rarity === 2 ? 52 : rarity === 1 ? 38 : 24) / this.fxArt.beam.height;
+    this.addSprite(this.fxArt.beam, x, y + 3, color, rarity === 2 ? 2.2 : 1.6, (s, k) => {
       s.anchor.set(0.5, 1);
-      s.scale.set(rarity === 2 ? 1.6 : rarity === 1 ? 1.2 : 0.8, rarity === 2 ? 1.6 : 1);
-      s.alpha = (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9) * (rarity === 0 ? 0.5 : 0.95);
+      s.scale.set(beamH * (rarity === 2 ? 1.1 : 0.9), beamH);
+      s.alpha = (k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92) * (rarity === 0 ? 0.45 : 0.95);
     });
     const iconTex = rarity === 2 ? this.fx.star : this.fx.spark;
     this.addSprite(iconTex, x, y - 2, color, 1.6, (s, k) => {
@@ -1070,6 +1161,7 @@ export class Arena {
     this.heroBody.texture = clip[pose.frame] ?? clip[0] ?? Texture.EMPTY;
     this.heroBody.scale.set(pose.mirror ? -1 / HD : 1 / HD, 1 / HD);
     this.hero.position.set(Math.round(hx), Math.round(hy + 3));
+    this.heroPx = hx; this.heroPy = hy;
     this.hero.zIndex = hy;
     this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
     if (this.pan) {
@@ -1083,10 +1175,10 @@ export class Arena {
     // A heroína carrega luz própria (heroLight): piso alto para continuar sendo a primeira coisa que se vê.
     this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : 0xffffff, this.shadeAt(hx, hy, 0.8));
 
-    // Contador de abates em sequência (só a partir de 5, para não virar ruído)
+    // Contador de abates em sequência: só a partir de 10 e no tamanho dos números (o "×164" gigante virava ruído).
     this.streakT -= dt;
     if (this.streakT <= 0) this.streak = 0;
-    const show = this.streak >= 5 ? this.streak : 0;
+    const show = this.streak >= 10 ? this.streak : 0;
     if (show !== this.streakShown) {
       this.streakShown = show;
       for (const ch of this.streakLabel.removeChildren()) ch.destroy();
@@ -1094,13 +1186,13 @@ export class Arena {
         const color = show >= 25 ? '#ff8a3a' : show >= 10 ? '#ffd84a' : '#e8e8e8';
         let ox = 0;
         for (const ch of `x${show}`) {
-          const g = new Sprite(glyph(ch, color));
+          const g = new Sprite(glyph7(ch, color));
           g.x = ox;
           this.streakLabel.addChild(g);
-          ox += GLYPH_ADVANCE;
+          ox += GLYPH7_ADVANCE;
         }
-        this.streakLabel.pivot.set(Math.round(ox / 2), 7);
-        this.streakLabel.scale.set(show >= 10 ? 2 : 1);
+        this.streakLabel.pivot.set(Math.round(ox / 2), GLYPH7_HEIGHT);
+        this.streakLabel.scale.set(glyphScale(this.res, false));
       }
     }
     this.streakLabel.position.set(Math.round(hx), Math.round(hy - 30));

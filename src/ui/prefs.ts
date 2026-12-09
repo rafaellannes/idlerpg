@@ -7,11 +7,13 @@ import type { Volumes } from '../audio/sfx';
 export interface UiPrefs {
   textScale: 1 | 2 | 3;
   reduceFx: boolean;
+  /** Números de dano na arena: todos, só críticos (e dano recebido) ou nenhum. */
+  damageNumbers: 'all' | 'crit' | 'off';
   volumes: Volumes;
 }
 
 const KEY = 'oathbrand.ui';
-const DEFAULTS: UiPrefs = { textScale: 1, reduceFx: false, volumes: { master: 0.7, sfx: 0.6, loot: 0.9, muted: false } };
+const DEFAULTS: UiPrefs = { textScale: 1, reduceFx: false, damageNumbers: 'all', volumes: { master: 0.7, sfx: 0.6, loot: 0.9, muted: false } };
 
 function load(): UiPrefs {
   try {

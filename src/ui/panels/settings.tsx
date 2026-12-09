@@ -46,6 +46,12 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           <input type="checkbox" checked={p.reduceFx} onChange={(e) => setPrefs({ reduceFx: (e.target as HTMLInputElement).checked })} />
           {t('settings.reduceFx')}
         </label>
+        <div class="row wrap gap" role="radiogroup" aria-label={t('settings.damageNumbers')}>
+          <span class="small">{t('settings.damageNumbers')}:</span>
+          {(['all', 'crit', 'off'] as const).map((m) => (
+            <Button key={m} small primary={p.damageNumbers === m} onClick={() => setPrefs({ damageNumbers: m })}>{t(`settings.damageNumbers.${m}`)}</Button>
+          ))}
+        </div>
         {(['master', 'sfx', 'loot'] as const).map((k) => (
           <label key={k} class="field">
             {t(`settings.vol.${k}`)} {Math.round(p.volumes[k] * 100)}%

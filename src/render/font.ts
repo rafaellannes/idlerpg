@@ -60,3 +60,61 @@ export function shortNumber(v: number): string {
 }
 
 export const GLYPH_ADVANCE = 4;
+
+/**
+ * Fonte 5×7 dos números de dano (render/numbers.ts): mais legível que a 3×5 e com contorno escuro fixo (o contorno no
+ * tom da própria cor deixava os números acinzentados). Desenhada em pixel lógico; a arena escala por glyphScale.
+ */
+const GLYPHS7: Record<string, string[]> = {
+  '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  '+': ['00000', '00100', '00100', '11111', '00100', '00100', '00000'],
+  '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+  '!': ['00100', '00100', '00100', '00100', '00100', '00000', '00100'],
+  'k': ['10000', '10000', '10010', '10100', '11000', '10100', '10010'],
+  'x': ['00000', '00000', '10001', '01010', '00100', '01010', '10001'],
+  'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  'Q': ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  'B': ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  'L': ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  'N': ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  'V': ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+};
+export const GLYPH7_ADVANCE = 6;
+export const GLYPH7_HEIGHT = 9;
+const cache7 = new Map<string, Texture>();
+
+export function glyph7(ch: string, color: string): Texture {
+  const key = `${ch}|${color}`;
+  const hit = cache7.get(key);
+  if (hit) return hit;
+  const rows = GLYPHS7[ch] ?? GLYPHS7['-']!;
+  const c = makeCanvas(7, 9);
+  const x = ctx2d(c);
+  const on = (gx: number, gy: number) => rows[gy]?.[gx] === '1';
+  x.fillStyle = '#140a08';
+  for (let gy = -1; gy <= 7; gy++) {
+    for (let gx = -1; gx <= 5; gx++) {
+      if (on(gx, gy)) continue;
+      if (on(gx - 1, gy) || on(gx + 1, gy) || on(gx, gy - 1) || on(gx, gy + 1) || on(gx - 1, gy - 1) || on(gx + 1, gy + 1) || on(gx - 1, gy + 1) || on(gx + 1, gy - 1)) x.fillRect(gx + 1, gy + 1, 1, 1);
+    }
+  }
+  x.fillStyle = color;
+  for (let gy = 0; gy < 7; gy++) for (let gx = 0; gx < 5; gx++) if (on(gx, gy)) x.fillRect(gx + 1, gy + 1, 1, 1);
+  // Brilho de pixel no topo de cada traço (leitura de "metal" sem gradiente).
+  x.fillStyle = '#ffffff55';
+  for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < 7; gy++) if (on(gx, gy) && !on(gx, gy - 1)) x.fillRect(gx + 1, gy + 1, 1, 1);
+  const t = Texture.from(c);
+  t.source.scaleMode = 'nearest';
+  cache7.set(key, t);
+  return t;
+}

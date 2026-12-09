@@ -1,0 +1,103 @@
+{
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    {
+      "id": "vfx_slash_a",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7101,
+      "prompt": "a crescent shaped sword slash arc trail, thick at the middle and tapering to sharp points at both ends, bright ember orange edge fading to golden white core, motion streaks"
+    },
+    {
+      "id": "vfx_slash_b",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7203,
+      "prompt": "a crescent shaped sword slash arc trail, thick at the middle and tapering to sharp points at both ends, bright ember orange edge fading to golden white core, motion streaks"
+    },
+    {
+      "id": "vfx_slash_c",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7307,
+      "prompt": "a crescent shaped sword slash arc trail, thick at the middle and tapering to sharp points at both ends, bright ember orange edge fading to golden white core, motion streaks"
+    },
+    {
+      "id": "vfx_hit_a",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7101,
+      "prompt": "a small impact spark burst, a sharp four pointed star of white and gold light with a few tiny sparks flying outwards"
+    },
+    {
+      "id": "vfx_hit_b",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7203,
+      "prompt": "a small impact spark burst, a sharp four pointed star of white and gold light with a few tiny sparks flying outwards"
+    },
+    {
+      "id": "vfx_hit_c",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7307,
+      "prompt": "a small impact spark burst, a sharp four pointed star of white and gold light with a few tiny sparks flying outwards"
+    },
+    {
+      "id": "vfx_beam_a",
+      "style": "vfx",
+      "w": 384,
+      "h": 512,
+      "seed": 7101,
+      "prompt": "a tall vertical pillar of soft white light rising from a small glowing pool on the floor, brightest at the bottom and fading out towards the top"
+    },
+    {
+      "id": "vfx_beam_b",
+      "style": "vfx",
+      "w": 384,
+      "h": 512,
+      "seed": 7203,
+      "prompt": "a tall vertical pillar of soft white light rising from a small glowing pool on the floor, brightest at the bottom and fading out towards the top"
+    },
+    {
+      "id": "vfx_beam_c",
+      "style": "vfx",
+      "w": 384,
+      "h": 512,
+      "seed": 7307,
+      "prompt": "a tall vertical pillar of soft white light rising from a small glowing pool on the floor, brightest at the bottom and fading out towards the top"
+    },
+    {
+      "id": "vfx_dust_a",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7101,
+      "prompt": "a flat oval ring of swirling dust and wind seen from above at an angle, pale grey and white wisps spiraling around an empty center"
+    },
+    {
+      "id": "vfx_dust_b",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7203,
+      "prompt": "a flat oval ring of swirling dust and wind seen from above at an angle, pale grey and white wisps spiraling around an empty center"
+    },
+    {
+      "id": "vfx_dust_c",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 7307,
+      "prompt": "a flat oval ring of swirling dust and wind seen from above at an angle, pale grey and white wisps spiraling around an empty center"
+    }
+  ]
+}

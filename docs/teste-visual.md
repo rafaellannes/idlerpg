@@ -65,15 +65,19 @@ node scripts/playtest/visual.mjs
    - balão no alto e avisos acima da barra;
    - textos de toque ("toque no item e em Equipar").
    Deitado, a janela aberta usa a altura toda.
-2. **Efeito do Redemoinho:** é um anel branco grosso, feito em código, que cobre a heroína. Precisa de efeito
-   desenhado, com cor da skill e transparência. (efeitos; roteiro item 3)
-3. **Números de dano:**
-   - grandes, cinzas e sobrepostos;
-   - o contador "×164" em laranja no meio da luta;
-   - precisam de tamanho menor, cor por elemento, crítico destacado e agrupamento.
-   (efeitos)
-4. **Feixes de drop:** colunas brancas e amarelas retas, que parecem retângulos. Precisam de brilho na cor da
-   raridade, curto, e de som. (efeitos)
+2. [x] **Efeito do Redemoinho** (feito em 2026-12-09): o anel branco grosso deu lugar a dois crescentes de brasa
+   desenhados, girando em volta da heroína e translúcidos, com anel de poeira nos pés. O Golpe Cortante e o Pesado
+   usam o mesmo crescente varrendo na direção do golpe.
+3. [x] **Números de dano** (feito em 2026-12-09):
+   - fonte 5×7 com contorno escuro, ~21 px em 1080p;
+   - cor por elemento; crítico dourado com "!", só um pixel maior;
+   - golpes seguidos no mesmo alvo somam; no máximo 12 na tela;
+   - "BLQ"/"ESQ" no máximo um a cada meio segundo;
+   - opção todos / só críticos / nenhum;
+   - contador de abates só a partir de 10, pequeno.
+4. [x] **Feixes de drop** (feito em 2026-12-09): coluna de luz desenhada com degradê e poça de luz, tingida pela raridade
+   (antes, um retângulo). A subida de nível ganhou a mesma coluna em dourado. As faíscas de impacto e de morte viraram
+   estrelinhas de luz (antes, quadradinhos).
 5. **Painel "Último mapa"** no alto da arena, cobrindo a sala. Melhor como relatório curto no fim do mapa, que
    some sozinho. (interface)
 6. **O globo azul diz "Mana"**, mas o recurso do Guerreiro é a Fúria (a barra laranja fina). O design pede globo de
@@ -83,3 +87,7 @@ node scripts/playtest/visual.mjs
 8. **Tela inicial:** formulário pequeno num canto escuro. (interface; plano das telas)
 9. **Primeiro segundo no notebook:** a arena aparece preta até o primeiro quadro. Conferir se é só o tempo da
    captura ou um atraso real ao entrar.
+
+**Observação sobre as capturas:** no modo de teste, avançar o tempo tick a tick muito rápido acumula efeitos de vários
+segundos de jogo em menos de um segundo real (Redemoinhos sobrepostos viram um clarão). Para revisar efeitos, avance
+em passos curtos com pausa (`art/raw/shots/fx-passo.js`).
