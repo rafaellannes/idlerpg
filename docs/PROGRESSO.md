@@ -7,6 +7,13 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 **Fase 1 (MVP) em construção.** Ordem pedida no design: arquitetura → Fase 1 jogável → simulador → parar e
 pedir revisão antes da Fase 2.
 
+## Revisão das mecânicas e telas (2026-12-09)
+
+Plano e medições em `docs/revisao-mecanicas.md`. Feito: "Equipar melhorias" clicável com plano por espaço, trilha
+das salas clara, Insígnia de presente que melhora a skill, avisos que não engolem cliques, auditoria de controles
+no teste visual. Próximo, na ordem do documento: Skills e Insígnias; pontos por nível (decisão do usuário);
+hordas, ondas e checks; inventário; Personagem.
+
 ## Próximo ponto (roteiro combinado em 2026-12-09, depois do primeiro teste do usuário)
 
 O usuário testou a versão jogável: "o caminho é esse". Feedback e ideias, organizados na ordem de trabalho.
