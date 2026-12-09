@@ -3,6 +3,20 @@
 Pesquisa de 2026-12-09, depois de o usuário reprovar o mockup 1 ("feio e genérico") e o pack de ícones 7Soul1.
 A decisão de qual pack usar ainda está **pendente** (ver fim do arquivo).
 
+## Referências de consulta (definidas pelo usuário em 2026-12-09)
+
+**Ashensfall** (capturas e vídeo do usuário em `art/raw/ref/`), **Path of Exile**, **Path of Exile 2** e
+**Hero Siege**. Toda revisão de arte ou interface compara com as quatro lado a lado, não com uma só.
+
+O que cada uma faz no HUD:
+- **Ashensfall:** barra de habilidades compacta e ornamentada no centro de baixo; herói, mapa e Caçada nos cantos
+  de cima; conversa no canto inferior esquerdo.
+- **Path of Exile e Path of Exile 2:** globos de vida e mana nos cantos de baixo, frascos junto do globo da vida e
+  habilidades junto do globo de mana (no PoE 2, em grade 2×4 com as teclas). Linha fina de XP, barra dourada do
+  chefe no topo e o centro de baixo vazio.
+- **Hero Siege:** interface mínima, com barras pequenas no canto superior esquerdo, barra de habilidades pequena
+  embaixo, minimapa em cima à direita e barra do chefe no topo. Janelas grandes presas à direita.
+
 ## O que as referências fazem (e o mockup 1 não fazia)
 
 Fontes: tela de jogo e janela "Herói" enviadas pelo usuário (idle ARPG de navegador em PT-BR), screenshots de loja do
@@ -292,6 +306,10 @@ trança e a cicatriz.
   - menu encostando no globo;
   - bolsa vazando a moldura;
   - janela cobrindo o combate.
+- **Variantes** (`?layout=b`):
+  - A: globos junto da barra (Diablo, Ashensfall);
+  - B: globos nos cantos de baixo, com a Crônica e o menu acima deles (Path of Exile 1 e 2).
+  - Prancha com as quatro referências: `art/raw/mockup2/escolha-a-b.png`.
 - **Para implementar:** a arena passa a ocupar a janela inteira. Em 1080p a escala inteira da arena de 320×192 é
   5 (heroína a 1,25 com suavização); a escala 4 deixa a heroína pixel a pixel com margens de 160 px. Decidir
   junto com o tamanho do mapa (câmera que segue o herói).
