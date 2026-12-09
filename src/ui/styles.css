@@ -311,6 +311,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
   background: radial-gradient(#3a2416, #120c0a); border: 2px solid var(--bronze); font-size: 14px; color: var(--primoroso); }
 .nome { font: 600 22px/1 var(--t-titulo); }
 .classe { color: var(--po); font-size: 13px; margin: 3px 0 6px; }
+.nivel-txt { color: var(--primoroso); font: 700 14px var(--t-titulo); }
 .heroi-stats { display: flex; gap: 14px; font-size: 12px; color: var(--po); }
 .heroi-stats b { color: var(--osso); font-weight: 600; }
 .efeitos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; max-width: 320px; }

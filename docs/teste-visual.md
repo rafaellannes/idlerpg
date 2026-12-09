@@ -1,0 +1,77 @@
+# Teste visual jogando
+
+Pedido do usuário (2026-12-09): "adicione também um teste seu para jogar, visando os elementos a melhorar: sprites,
+animações, gráficos, melhorias de interface. Exemplo: não achei onde vejo o level do personagem".
+
+## Como rodar
+
+Precisa do servidor de desenvolvimento ligado.
+
+```powershell
+node scripts/playtest/visual.mjs
+```
+
+- **O que faz:** um herói novo joga sozinho no modo de teste (`?test=1`, seed fixa, nada gravado) e o roteiro
+  captura 13 momentos (início, primeiro segundo, combate, primeiro drop, inventário, dica do item, subida de nível,
+  Personagem, Skills, chefe, fim do mapa, Mapas, Opções) em desktop 1920×1080, notebook 1366×768 e celular
+  390×844.
+- **Saída:** abrir `art/raw/playtest/visual/index.html`. A pasta não vai para o git.
+- **Uma tela só:** `--so desktop`, `--so notebook` ou `--so celular`.
+- **Quando rodar:** depois de qualquer mudança de arte, efeito ou interface, junto com as personas da jornada
+  (`docs/jornada-progressiva.md`).
+
+## O que olhar em cada captura
+
+- **Sprites:**
+  - a heroína se destaca do chão;
+  - os monstros têm a escala certa em relação a ela;
+  - a arte é a mesma em todas as zonas (sem arte antiga);
+  - o elite e o raro se distinguem do comum.
+- **Animações:**
+  - o golpe é legível (preparação, impacto e volta);
+  - o monstro reage ao golpe;
+  - a morte cai para o lado oposto ao golpe;
+  - o chefe avisa o golpe forte.
+- **Efeitos e gráficos:**
+  - as skills têm efeito desenhado, não círculo ou traço feito em código;
+  - os números de dano são legíveis (tamanho, cor por elemento, crítico destacado, sem montoeira);
+  - o drop tem feixe ou brilho na cor da raridade;
+  - a luz e as sombras das salas funcionam.
+- **Interface:**
+  - nível, vida, recurso e XP se acham em 1 segundo;
+  - os avisos não cobrem a arena;
+  - as janelas não precisam de rolagem para a ação principal;
+  - os textos estão no tema;
+  - no celular dá para jogar.
+
+## Resultado do primeiro teste (2026-12-09)
+
+### Corrigido na hora
+
+- **O nível não se achava.** Era só um número pequeno no canto do retrato e "Nível 4, 17%" minúsculo no pé da
+  tela. Agora aparece por extenso no cartão: "Guerreiro · Nível 4".
+- **Avisos empilhados cobriam a arena.** Eram seis numa coluna ("Nível 2!", "Nível 3!", "Nível 4!"...). Agora o
+  aviso do mesmo tipo troca o anterior, e no máximo 4 aparecem ao mesmo tempo.
+
+### Para fazer (ordem sugerida)
+
+1. **Celular quebrado:** a arena praticamente some. O HUD se espreme numa faixa no topo e o resto da tela fica
+   preto. As janelas viram folha de baixo, mas a arena não aparece. (interface)
+2. **Efeito do Redemoinho:** é um anel branco grosso, feito em código, que cobre a heroína. Precisa de efeito
+   desenhado, com cor da skill e transparência. (efeitos; roteiro item 3)
+3. **Números de dano:**
+   - grandes, cinzas e sobrepostos;
+   - o contador "×164" em laranja no meio da luta;
+   - precisam de tamanho menor, cor por elemento, crítico destacado e agrupamento.
+   (efeitos)
+4. **Feixes de drop:** colunas brancas e amarelas retas, que parecem retângulos. Precisam de brilho na cor da
+   raridade, curto, e de som. (efeitos)
+5. **Painel "Último mapa"** no alto da arena, cobrindo a sala. Melhor como relatório curto no fim do mapa, que
+   some sozinho. (interface)
+6. **O globo azul diz "Mana"**, mas o recurso do Guerreiro é a Fúria (a barra laranja fina). O design pede globo de
+   fúria (brasa). (interface)
+7. **Zona 2 com arte antiga:** o espectro é uma mancha azul de baixa resolução, a sala tem outra escala e os
+   círculos roxos com cruz parecem marcadores. (sprites; roteiro item 2)
+8. **Tela inicial:** formulário pequeno num canto escuro. (interface; plano das telas)
+9. **Primeiro segundo no notebook:** a arena aparece preta até o primeiro quadro. Conferir se é só o tempo da
+   captura ou um atraso real ao entrar.

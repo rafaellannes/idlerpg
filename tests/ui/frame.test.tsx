@@ -2,7 +2,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/preact';
 import { setLang } from '../../src/i18n';
-import { RoomTrail, rateText } from '../../src/ui/frame';
+import { signal } from '@preact/signals';
+import { Game, newGameState } from '../../src/sim/game';
+import { buildState } from '../../src/sim/snapshot';
+import { HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 afterEach(() => cleanup());
 
@@ -43,3 +47,29 @@ describe('RoomTrail', () => {
     expect(screen.getByText('24 abates')).toBeTruthy();
   });
 });
+
+describe('HeroCard', () => {
+  it('deve mostrar o nível por extenso no cartão (o jogador não achava o nível)', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(), sfx: null }}><HeroCard state={state} /></RuntimeProvider>);
+
+    // Assert
+    expect(screen.getByText('Nível 1')).toBeTruthy();
+  });
+});
+
+// Helpers
+
+function idleClient(): GameClient {
+  return {
+    testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null),
+    lastRoom: null, send: () => Promise.resolve({ ok: true }), onFrame: () => () => undefined, save: () => undefined,
+    wipe: () => undefined, report: () => Promise.resolve(''),
+  };
+}

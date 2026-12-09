@@ -78,7 +78,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
       <div class="retrato"><span class="retrato-img" style={portraitStyle(1.95)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
       <div>
         <div class="nome">{c.name}</div>
-        <div class="classe">{t(`char.class.${c.classId}`)}</div>
+        <div class="classe">{t(`char.class.${c.classId}`)} · <b class="nivel-txt">{t('hud.level', { level: c.level })}</b></div>
         {state.stats ? (
           <div class="heroi-stats num">
             <span>{t('hud.dps')} <b>{fmt(state.stats.dps)}</b></span>
