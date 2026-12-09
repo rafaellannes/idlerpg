@@ -54,3 +54,4 @@ Formato: data — decisão — por quê.
 - 2026-12-09 — Vida efetiva pesa o **pior** elemento (50% pior + 50% média). — Faz "Equipar melhorias" corrigir o
   furo de resistência que mata, em vez de empilhar a resistência que já sobra.
 - **Mockup 1 de UI reprovado (2026-12-09)**: painel fixo cortando a arena e arte 0x72 16 px ficaram genéricos. Nova regra: mundo em tela cheia com UI nos cantos e janelas por cima, como as referências (`docs/arte.md`). Skill `frontend-design` (Anthropic, Apache-2.0) adotada para trabalho visual. Pack de arte definitivo ainda em escolha.
+- **Arte gerada localmente (2026-12-09)**: FLUX.1 schnell (Apache-2.0) no ComfyUI da GTX 1080 Ti, sem custo. Arte final passa por `scripts/art/pixelate.mjs`. Dependência nova `pngjs` (dev, MIT, sem dependências) só para ler/gravar PNG nos scripts de arte.

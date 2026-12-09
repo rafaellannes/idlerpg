@@ -34,3 +34,6 @@ desktop.ini
 
 # Arte paga: a licença proíbe redistribuir os arquivos-fonte
 art/licensed/
+
+# Saídas brutas do gerador de imagens (grandes); só a arte processada entra no repo
+art/raw/

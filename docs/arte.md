@@ -92,8 +92,44 @@ lembrem personagens existentes (o 1º teste, cabelo espetado + cachecol, ficou p
 Animação: gerar uma pose detalhada por personagem e animar no código (respiração, avanço, clarão de dano,
 dissolver na morte) no início; quadros extras depois com img2img local.
 
+## Geração local (GTX 1080 Ti)
+
+Instalado em `D:\IA` (fora do repositório):
+
+- `D:\IA\ComfyUI`: ComfyUI (GPL-3.0, github.com/comfyanonymous/ComfyUI) com venv própria (Python 3.10) e
+  **PyTorch 2.14.1+cu126**. É a última versão com suporte à arquitetura Pascal (sm_61): os builds cu128+ não rodam na
+  1080 Ti e o PyTorch 2.15 deixa de publicar cu126. **Não atualizar o torch.** Sem torchaudio (não há versão para 2.14).
+- Nó `custom_nodes/ComfyUI-GGUF` (city96, Apache-2.0) para carregar o modelo quantizado.
+- `D:\IA\models` (apontado por `extra_model_paths.yaml`), com hash conferido contra o Hugging Face:
+  `unet/flux1-schnell-Q5_K_S.gguf` (city96/FLUX.1-schnell-gguf), `text_encoders/t5xxl_fp8_e4m3fn.safetensors` e
+  `clip_l.safetensors` (comfyanonymous/flux_text_encoders), `vae/ae.safetensors` (Comfy-Org/Lumina-Image-2, mesmo
+  sha256 do VAE da Black Forest Labs). Todos Apache-2.0.
+- Scripts de instalação: `D:\IA\install-comfy.sh` e `D:\IA\download-models.sh`.
+
+Subir o servidor: `D:\IA\ComfyUIenv\Scripts\python.exe D:\IA\ComfyUI\main.py --listen 127.0.0.1 --port 8188`
+(interface em http://127.0.0.1:8188).
+
+Pipeline no repositório:
+1. `node scripts/art/comfy-gen.mjs --prompt "..." --out art/raw/x.png` gera (ou `--init img --denoise 0.6` para
+   variar uma imagem existente mantendo o personagem).
+2. `node scripts/art/pixelate.mjs --in art/raw/x.png --out art/sprites/x.png --height 48 --colors 24 --preview 6`
+   tira o fundo, reduz para a grade, limita a paleta e contorna.
+`art/raw/` fica fora do git; só a arte processada entra.
+
+## Lote 1 local (2026-12-09)
+
+`art/prompts/lote1.json` na 1080 Ti: sprite 768×1024 ~100–120 s, ícone 512² ~55–75 s, cenário 1344×768 ~145 s
+(a primeira imagem leva ~190 s porque carrega o modelo).
+
+- Ícones e cenário: bons como saem; o modelo gera bem objeto único grande e fundo pintado em 3/4 de cima.
+- Personagens: a imagem gerada é boa, mas **reduzida para 48–64 px fica ruim** (usuário confirmou). Proporção
+  realista perde o rosto; **proporção chibi** (2,5 cabeças) lê melhor.
+- Teste em jogo (`art/raw/lote1/teste-em-jogo.png`): sprites "HD" de ~110 px mostrados em tamanho real combinam com
+  o cenário pintado e mantêm o detalhe; pixel art reduzida e ampliada 2× perde detalhe. Escolha com o usuário.
+- O modelo desenha sombra nos pés mesmo pedindo para não desenhar; `pixelate.mjs` remove.
+- Animação: uma pose por personagem por enquanto, animada no código; poses extras depois com `--init` (img2img).
+
 ## Decisão pendente
 
-Caminho grátis: (a) conta gratuita no Hugging Face + token para mais cota, sem instalar nada; ou (b) instalar ComfyUI
-e o modelo na GTX 1080 Ti (downloads grandes, ~15–20 GB). Pagos (Time Elements, artista) ficam para quando o jogo
-se provar. Arquivos pagos, se houver, em `art/licensed/` (no `.gitignore`).
+Geração local escolhida e instalada (sem custo). Falta o usuário escolher o acabamento dos sprites: "HD" (~110 px,
+tamanho real) ou pixel art ampliada 2×. Pagos (Time Elements, artista) só se o jogo se provar.

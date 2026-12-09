@@ -1,0 +1,19 @@
+{
+  "styles": {
+    "portrait": "16-bit SNES-era JRPG pixel art, original character design, full body, realistic proportions, three-quarter view, idle stance, crisp pixel clusters, dark outline, top-left lighting, centered, plain flat light gray background, no text",
+    "sprite": "16-bit SNES-era JRPG pixel art sprite, original character design, chibi proportions with a large head, about 2.5 heads tall, bold readable silhouette, full body, three-quarter top-down view facing down-left, idle battle stance, crisp pixel clusters, limited palette, dark outline, top-left lighting, centered, plain flat light gray background, no ground shadow, no text",
+    "icon": "single RPG inventory item icon, 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, no text",
+    "scene": "top-down three-quarter view 16-bit SNES JRPG pixel art game map, rich detailed tiles, moody lighting, no characters, no user interface, no text"
+  },
+  "items": [
+    { "id": "heroi-guerreira", "style": "portrait", "w": 768, "h": 1024, "seed": 101, "prompt": "young woman warrior of an ash-sworn order, braided ash-grey hair, dark steel half-plate with ember-orange engraved runes, glowing brand mark burned into her right gauntlet, tattered charcoal cloak, two-handed greatsword" },
+    { "id": "esqueleto", "style": "sprite", "w": 768, "h": 1024, "seed": 202, "prompt": "skeleton soldier, cracked yellowed bones, rusty notched short sword, battered round wooden shield, tattered dark red loincloth, faint cyan glow in the eye sockets" },
+    { "id": "diabrete", "style": "sprite", "w": 768, "h": 768, "seed": 303, "prompt": "small horned red imp demon with leathery bat wings, long barbed tail, glowing yellow eyes, mischievous grin, clawed hands, hovering" },
+    { "id": "carcereiro", "style": "sprite", "w": 1024, "h": 1024, "seed": 404, "prompt": "hulking prison jailer brute boss, riveted iron mask, rusty chains wrapped around thick arms, huge iron keyring on the belt, swinging oil lantern, stained leather apron" },
+    { "id": "icone-elmo", "style": "icon", "w": 512, "h": 512, "seed": 505, "prompt": "steel knight helmet with a red plume" },
+    { "id": "icone-anel", "style": "icon", "w": 512, "h": 512, "seed": 606, "prompt": "gold ring set with a glowing ruby" },
+    { "id": "icone-montante", "style": "icon", "w": 512, "h": 512, "seed": 707, "prompt": "ornate gold-hilted greatsword with glowing ember runes on the blade" },
+    { "id": "cenario-patio", "style": "scene", "w": 1344, "h": 768, "seed": 808, "prompt": "ruined castle courtyard covered in grey ash at night, cracked flagstones, dead trees with ember-orange leaves, iron braziers with fire, crumbling stone walls with red banners, dark pond" },
+    { "id": "heroi-chibi", "style": "sprite", "w": 768, "h": 1024, "seed": 111, "prompt": "young woman warrior of an ash-sworn order, braided ash-grey hair, dark steel half-plate with ember-orange engraved runes, glowing brand mark burned into her right gauntlet, tattered charcoal cloak, two-handed greatsword" }
+  ]
+}
