@@ -34,8 +34,12 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
    faz, ranks, Insígnias) e as demais janelas (personagem, bancada, filtro, Era, opções) no estilo novo.
    Inclui a **tela inicial** e a **seleção de personagem** (hoje dois quadros simples): abertura com a identidade do
    jogo, heróis da Era com retrato, classe, nível e onde pararam.
-   Análise tela por tela, com prioridades: `docs/revisao-telas.md` (achado principal: Insígnias guardadas e não
-   usadas, vagas de Buff e Suprema vazias sem aviso).
+   **Plano feito com base nas referências** (2026-12-09): `docs/revisao-telas.md`. Inclui o que PoE, PoE 2, Hero
+   Siege e Ashensfall fazem e a gente não, a linguagem visual (fontes, cores, janela única com abas para a build, a
+   marca do juramento como elemento memorável), o plano por tela, a arte a gerar e a ordem: kit comum → Skills e
+   Insígnias → inventário e dica → personagem e Árvore da Brasa → abertura e escolha do herói → demais. Quadros lado a
+   lado em `art/raw/ref/quadros/`. Pendente: permissão para baixar as fontes e decidir os nomes que coincidem com o
+   Ashensfall ("Juramento", "Caçada").
 6. **Sistemas de combate** (etapa de desenvolvimento, ver backlog):
    - **Monstros raros "amarelos" mais visíveis e mais recompensadores**: já existem (4% no Pátio, drop ×10,
      afixos veloz/ardente/blindado/frenético), mas só ganham um tom dourado. Placa com nome e afixos, contorno

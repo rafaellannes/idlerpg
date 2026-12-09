@@ -78,6 +78,16 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - [ ] **Re-tema barato ao avançar**: segunda camada de decoração trocando o clima (mais brasa, mais ossos) a cada
       Círculo Infernal, para o jogador sentir território novo sem um kit novo por Círculo.
 
+### Telas de informação (etapa da revisão das telas, 2026-12-09)
+
+- [ ] **Selo de "algo a fazer" com o tipo**: ponto livre, Insígnia sem uso, item melhor na bolsa. Um ponto vermelho
+      genérico não diz o que é (queixa registrada no feedback do Minecraft); o selo leva o ícone do tipo e some quando
+      o jogador vê a coisa (passa o mouse no item, abre a vaga), não só ao abrir o menu. Sem contagem crescente que
+      pressione e sem selo em loja.
+- [ ] **Marca de "novo" na bolsa** até o jogador olhar o item; seta verde nos itens melhores que o equipado.
+- [ ] **Prévia antes de confirmar** (nó da árvore, rank de skill, Insígnia): o jogador vê o ganho de DPS/vida antes
+      de gastar; a decisão fica informada, não impulsiva.
+
 ### Fase 2
 
 - [ ] Relatório de retorno (progresso offline) como "abrir o saque": itens revelados do melhor para o pior.
@@ -96,6 +106,10 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
   https://www.pdn.cam.ac.uk/system/files/documents/2015-schultz-physiolrev.pdf
 - Preferência por recompensa variável em jogos (MIT): https://people.csail.mit.edu/dkao/pdf/kao2012rewardpreference.pdf
 - Lewis-Evans, GDC 2017, psicologia de recompensas: https://shacknews.com/article/99219/gdc-2017-epic-games-ben-lewis-evans-on-player-psychology-and-rewards
+- Selos de notificação: ponto quando o número não importa, some ao ver o conteúdo, variante discreta para o que não
+  é urgente (Ant Design, https://ant.design/components/badge ; Microsoft, https://learn.microsoft.com/th-th/windows/apps/design/controls/info-badge );
+  ponto genérico não diz o tipo (feedback do Minecraft,
+  https://feedback.minecraft.net/hc/en-us/community/posts/45038926437517-Improve-Chat-Notification-Clarity-in-Party-Main-Menu ).
 - Juice e legibilidade (arXiv): https://arxiv.org/pdf/2011.09201 ; impacto, hit stop e som (U. Washington):
   https://faculty.washington.edu/zkwen/articles/lin22features.pdf
 - Som de drop raro no Diablo original: https://mein-mmo.de/en/fathers-of-diablo-explain-how-they-invented-loot-in-video-games-that-makes-us-addicted,670631
