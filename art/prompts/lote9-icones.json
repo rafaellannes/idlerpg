@@ -1,0 +1,320 @@
+{
+  "styles": {
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols",
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "short_sword",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 901,
+      "prompt": "a short iron sword with a plain crossguard and leather grip"
+    },
+    {
+      "id": "hand_axe",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 902,
+      "prompt": "a small one-handed iron hand axe with a wooden handle"
+    },
+    {
+      "id": "broadsword",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 903,
+      "prompt": "a wide double-edged broadsword with a heavy crossguard"
+    },
+    {
+      "id": "war_mace",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 904,
+      "prompt": "a heavy flanged iron war mace"
+    },
+    {
+      "id": "ashen_blade",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 905,
+      "prompt": "a long sword with a grey ash-stained blade and a faint ember glow in its fuller"
+    },
+    {
+      "id": "headsman_axe",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 906,
+      "prompt": "a huge executioner axe with a broad crescent blade"
+    },
+    {
+      "id": "exile_blade",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 907,
+      "prompt": "an ornate cursed greatsword with a blackened blade and broken chains wrapped around the hilt"
+    },
+    {
+      "id": "buckler",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 908,
+      "prompt": "a small round wooden buckler with an iron boss"
+    },
+    {
+      "id": "tower_shield",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 909,
+      "prompt": "a tall rectangular iron tower shield with rivets"
+    },
+    {
+      "id": "crest_shield",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 910,
+      "prompt": "a kite shield painted with a faded crimson crest"
+    },
+    {
+      "id": "ashen_aegis",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 911,
+      "prompt": "an ancient grey stone-like shield cracked with glowing ember lines"
+    },
+    {
+      "id": "leather_hood",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 912,
+      "prompt": "a dark leather hood"
+    },
+    {
+      "id": "iron_helm",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 913,
+      "prompt": "a plain iron helmet with a nose guard"
+    },
+    {
+      "id": "horned_helm",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 914,
+      "prompt": "an iron helmet with two curved horns"
+    },
+    {
+      "id": "exile_helm",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 915,
+      "prompt": "a closed great helm with a narrow visor and a crimson cloth strip"
+    },
+    {
+      "id": "tunic",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 916,
+      "prompt": "a simple brown cloth tunic"
+    },
+    {
+      "id": "chainmail",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 917,
+      "prompt": "a chainmail shirt"
+    },
+    {
+      "id": "cuirass",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 918,
+      "prompt": "a steel cuirass breastplate"
+    },
+    {
+      "id": "ashen_plate",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 919,
+      "prompt": "a heavy dark plate armor chestpiece with ash grey patina and ember cracks"
+    },
+    {
+      "id": "leather_gloves",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 920,
+      "prompt": "a pair of brown leather gloves"
+    },
+    {
+      "id": "gauntlets",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 921,
+      "prompt": "a pair of iron plate gauntlets"
+    },
+    {
+      "id": "spiked_gauntlets",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 922,
+      "prompt": "a pair of iron gauntlets with spiked knuckles"
+    },
+    {
+      "id": "leather_boots",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 923,
+      "prompt": "a pair of brown leather boots"
+    },
+    {
+      "id": "greaves",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 924,
+      "prompt": "a pair of iron greaves leg armor"
+    },
+    {
+      "id": "plate_greaves",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 925,
+      "prompt": "a pair of heavy plate armored boots"
+    },
+    {
+      "id": "rope_belt",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 926,
+      "prompt": "a coiled rope belt with a knot"
+    },
+    {
+      "id": "leather_belt",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 927,
+      "prompt": "a brown leather belt with a brass buckle"
+    },
+    {
+      "id": "plate_belt",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 928,
+      "prompt": "a wide belt of riveted iron plates"
+    },
+    {
+      "id": "bone_amulet",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 929,
+      "prompt": "a necklace amulet made of small bones on a cord"
+    },
+    {
+      "id": "onyx_amulet",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 930,
+      "prompt": "an amulet with a black onyx gem in an iron setting"
+    },
+    {
+      "id": "crimson_amulet",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 931,
+      "prompt": "an amulet with a glowing crimson red gem"
+    },
+    {
+      "id": "iron_ring",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 932,
+      "prompt": "a plain iron ring"
+    },
+    {
+      "id": "silver_ring",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 933,
+      "prompt": "a silver ring with a small pale blue stone"
+    },
+    {
+      "id": "gold_ring",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 934,
+      "prompt": "a gold ring with a red ruby"
+    },
+    {
+      "id": "rupture_ring",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 935,
+      "prompt": "a dark ring with a swirling violet rift stone"
+    },
+    {
+      "id": "skill-heavy",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 936,
+      "prompt": "a huge two-handed sword slamming down with a heavy impact shockwave"
+    },
+    {
+      "id": "skill-ironskin",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 937,
+      "prompt": "a warrior forearm turning into glowing riveted iron plates"
+    },
+    {
+      "id": "skill-unleash",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 938,
+      "prompt": "a screaming warrior silhouette surrounded by a red and ember fire aura"
+    },
+    {
+      "id": "skill-blades",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 939,
+      "prompt": "three ghostly spectral swords floating in a circle, pale blue glow"
+    }
+  ]
+}

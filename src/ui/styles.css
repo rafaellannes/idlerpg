@@ -254,14 +254,16 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
   /* escala de cada grupo do HUD, ancorada no próprio canto */
   --k: 1;
 }
-@media (max-width: 1700px), (max-height: 980px) { :root { --k: 0.86; } }
-@media (max-width: 1440px), (max-height: 860px) { :root { --k: 0.74; } }
-@media (max-width: 1180px), (max-height: 720px) { :root { --k: 0.62; } }
 
 .jogo { position: fixed; inset: 0; overflow: hidden; background: #050307; }
 .mundo { position: absolute; inset: 0; }
-.mundo .arena-host { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-.hud-raiz { position: absolute; inset: 0; pointer-events: none; color: var(--osso); }
+.mundo .arena-host { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+/* a rocha em volta da sala apaga rumo à beira da tela: elipse que passa pelas quinas da sala, dobrada */
+.mundo .arena-host::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse calc(var(--sala-w, 960px) * 1.42) calc(var(--sala-h, 576px) * 1.42) at var(--sala-cx, 50%) var(--sala-cy, 50%),
+    transparent 50%, #07040b99 72%, #07040be6 100%); }
+/* caixa 16:9 centrada (largura/altura e --k vêm de ui/layout.ts) */
+.hud-raiz { position: absolute; left: 50%; top: 50%; width: var(--box-w, 100vw); height: var(--box-h, 100vh); transform: translate(-50%, -50%); pointer-events: none; color: var(--osso); }
 .hud-raiz > * { pointer-events: auto; }
 .hud-raiz .num, .janela .num { font-family: var(--t-num); font-variant-numeric: tabular-nums; }
 .hud-raiz h2 { font: 600 16px var(--t-titulo); color: var(--bronze); margin: 0 0 8px; letter-spacing: 0; }
@@ -412,3 +414,125 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
   .janela { left: 0; right: 0; top: auto; bottom: 0; width: 100%; height: 70vh; }
 }
 @media (prefers-reduced-motion: reduce) { .liquido i, .chefe i, .furia i { transition: none; } }
+
+/* ══════════════════ Refino: molduras de pixel art, HUD mais compacto, inventário de ARPG ══════════════════ */
+/* painéis pequenos do HUD com a moldura de ferro (a mesma célula do inventário: unidade visual) */
+.heroi, .cacada, .cronica, .objetivo-hud, .inv-dica {
+  border-style: solid; border-width: 19px; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round;
+  background: #292e32 padding-box;
+  image-rendering: pixelated;
+}
+.heroi { padding: 0 6px 0 0; gap: 10px; grid-template-columns: 112px auto; }
+.cacada { padding: 0 4px 2px; }
+.cronica { padding: 0 4px 2px; width: 360px; }
+.objetivo-hud { padding: 0 4px; }
+.hud-raiz h2 { font-size: 15px; margin-bottom: 6px; }
+.cacada-num { gap: 4px 14px; }
+.direita { gap: 6px; width: 316px; }
+
+/* retrato dentro da moldura gerada (área interna de 75 px) */
+.retrato { width: 112px; height: 113px; border: 0; outline: 0; background: #120e16; box-shadow: none; }
+.retrato-img { left: 17px; top: 17px; }
+.retrato-moldura { position: absolute; inset: 0; width: 112px; height: 113px; image-rendering: pixelated; pointer-events: none; }
+.retrato .nivel { left: -6px; bottom: -6px; z-index: 1; }
+
+/* barra do chefe: crânio de cobre no centro e pontas com correntes */
+.chefe { overflow: visible; }
+.chefe-ornamento { position: absolute; left: 50%; top: -24px; width: 171px; height: 30px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.chefe-ponta { position: absolute; top: -12px; width: 34px; height: 47px; image-rendering: pixelated; pointer-events: none; }
+.chefe-ponta-e { left: -28px; }
+.chefe-ponta-d { right: -28px; }
+.zona { top: 52px; }
+
+/* drops da Caçada com ícone */
+.drop { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; overflow: hidden; font-size: 9px; text-align: center; }
+.drop img { width: 30px; height: 30px; }
+
+/* miolo das janelas: painéis sem caixa, títulos em bronze, divisores finos */
+.janela .panel { background: transparent; border: 0; box-shadow: none; margin-bottom: 12px; }
+.janela .panel-head { background: none; border-bottom: 1px solid #3a3038; padding: 4px 2px 6px; }
+.janela .panel-head h2 { font: 600 15px var(--t-titulo); color: var(--bronze); }
+.janela .panel-body { padding: 8px 2px; }
+.janela .btn { background: #1b1620; border: 1px solid #4a4250; box-shadow: none; border-radius: 0; color: var(--osso); font-size: 13px; }
+.janela .btn:hover:not(:disabled) { border-color: var(--bronze); }
+.janela .btn-primary { background: linear-gradient(180deg, #6a2a14, #3a120a); border-color: var(--brasa); color: #fff0dc; }
+.janela .input { background: #120e16; border: 1px solid #3b3440; border-radius: 0; color: var(--osso); }
+
+/* espaços de item: célula de ferro gerada, borda na cor da raridade, ícone por cima */
+/* espaço de item: moldura fina de bronze (border-image desenhada por cima, sem roubar área do ícone; não deforma
+   nos espaços altos do boneco), brilho atrás do item e a cor da raridade no miolo, como nos ARPGs */
+.janela .slot { border: 0 solid transparent; border-radius: 0; border-image: url('../assets/ui/celula-bolsa.png') 10 / 10px / 0 stretch;
+  background: #292e32; image-rendering: pixelated; opacity: 1; }
+.janela .slot-empty { opacity: 1; }
+.janela .slot-filler { opacity: 0.5; }
+.janela .slot:not(.slot-empty) { background: radial-gradient(circle closest-side, #57525f 0%, #34323b 60%, #292e32 100%); }
+.janela .slot.rarity-1 { border: 0 solid transparent; border-radius: 0; outline: 1px solid #79a6ffaa; outline-offset: -11px;
+  background: radial-gradient(circle closest-side, #4b5f8a 0%, #2b3550 60%, #292e32 100%); }
+.janela .slot.rarity-2 { border: 0 solid transparent; outline: 1px solid #e9b64cdd; outline-offset: -11px; box-shadow: 0 0 8px #e9b64c44;
+  background: radial-gradient(circle closest-side, #7a6232 0%, #3f3220 60%, #292e32 100%); }
+.janela .slot-selected { box-shadow: 0 0 0 2px #fff3e0; }
+.slot-icon { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 86%; max-height: 86%; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 1px 0 #000a); }
+.slot-sigla { font: 600 13px var(--t-titulo); color: var(--osso); }
+.janela .slot-label { font: 10px var(--t-num); color: #6f6676; }
+.janela .slot-ilvl { color: #b9ab98; text-shadow: 0 1px 0 #000; }
+
+/* inventário: abas, boneco ladeado pelos espaços, bolsa em grade, dica flutuando à esquerda */
+.inv-abas { display: flex; border: 1px solid #3b3440; width: max-content; margin: 2px 0 12px; }
+.inv-abas button { font: 13px var(--t-texto); color: var(--po); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; }
+.inv-abas button.on { background: #2a2028; color: var(--osso); box-shadow: inset 0 -2px 0 var(--bronze); }
+.inv-abas button:focus-visible { outline: 2px solid var(--bronze); outline-offset: -2px; }
+.inv-barra { display: flex; gap: 8px; align-items: center; margin: 12px 0 8px; }
+.inv-barra b { font: 600 15px var(--t-titulo); color: var(--osso); margin-right: auto; }
+.inv-barra .input { width: 130px; }
+.grid.bolsa { grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.inv-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.inv-dica { position: absolute; right: calc(100% + 10px); top: 96px; width: 330px; max-height: calc(100% - 110px); overflow: auto; padding: 2px 6px 6px; }
+.inv-dica .item-card { background: transparent; border: 0; padding: 4px 2px; }
+.inv-dica .fechar { position: sticky; top: 0; float: right; z-index: 1; }
+@media (max-width: 760px) { .inv-dica { position: static; width: auto; max-height: none; } }
+/* líquido dos globos com textura de pixel (pontilhado 2 px) e superfície clara, como pixel art */
+.liquido i::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#0000002a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+.liquido i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff55; box-shadow: 0 2px 0 #ffffff1a; }
+/* avisos com a mesma moldura de ferro; a raridade/tipo vira uma faixa à esquerda, não a borda inteira */
+.hud-raiz ~ .toasts .toast, .toasts .toast {
+  border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; background: #292e32 padding-box;
+  image-rendering: pixelated; border-radius: 0; box-shadow: none; padding: 0 4px; margin: -6px 0; color: var(--osso); font-size: 13px;
+}
+.toasts .toast { justify-content: flex-start; }
+.toasts .toast > :last-child:not(:first-child) { margin-left: auto; }
+.toasts .toast::before { content: ''; align-self: stretch; flex: none; width: 3px; margin-right: 4px; background: var(--po); }
+.toasts .toast-good::before { background: var(--primoroso); }
+.toasts .toast-warn::before { background: var(--sangue); }
+.toasts .toast-tip::before { background: var(--encantado); }
+.toasts .toast .btn { background: #1b1620; border: 1px solid #4a4250; border-radius: 0; box-shadow: none; color: var(--osso); }
+/* inventário mais compacto: espaços junto da heroína, bolsa inteira à vista em 1080p */
+.inv-abas { margin-bottom: 8px; }
+.inv-barra { margin: 8px 0 6px; }
+.grid.bolsa { grid-template-columns: repeat(10, minmax(0, 44px)); justify-content: center; gap: 3px; }
+/* bolsa vazia discreta (grade simples, como no PoE); a moldura de bronze fica para o que tem item */
+.janela .grid.bolsa .slot-empty { border-image: none; background: #1b1e23; box-shadow: inset 0 0 0 1px #3a342e, inset 0 0 0 2px #111317; }
+.janela .slot-label { font-size: 9px; overflow: hidden; max-width: 100%; }
+
+/* boneco à moda do Path of Exile: cada espaço no lugar do corpo, tamanhos por tipo (arma e escudo 2×4, peito 2×3,
+   elmo, luvas e botas 2×2, cinto 2×1, anéis e amuleto 1×1) */
+.boneco { --u: 42px; position: relative; display: grid; justify-content: center; gap: 6px; margin: 4px auto 0;
+  grid-template-columns: repeat(8, var(--u)); grid-template-rows: repeat(7, var(--u));
+  grid-template-areas:
+    ".   .   .   elm elm .   .   .  "
+    "arm arm .   elm elm amu esc esc"
+    "arm arm .   pei pei .   esc esc"
+    "arm arm an1 pei pei an2 esc esc"
+    "arm arm .   pei pei .   esc esc"
+    "luv luv .   cin cin .   bot bot"
+    "luv luv .   .   .   .   bot bot";
+  background: radial-gradient(closest-side, #2a1a1e, transparent 90%); }
+.boneco-slot { display: grid; z-index: 1; }
+.boneco-slot .slot { width: 100%; height: 100%; aspect-ratio: auto; }
+.b-helm { grid-area: elm; } .b-amulet { grid-area: amu; } .b-weapon { grid-area: arm; } .b-shield { grid-area: esc; }
+.b-chest { grid-area: pei; } .b-ring1 { grid-area: an1; } .b-ring2 { grid-area: an2; } .b-belt { grid-area: cin; }
+.b-gloves { grid-area: luv; } .b-boots { grid-area: bot; }
+/* ícone em dobro (escala inteira, pixel nítido) nos espaços grandes */
+:is(.b-helm, .b-weapon, .b-shield, .b-chest, .b-gloves, .b-boots) .slot-icon { max-width: none; max-height: none; transform: scale(2); }
+.boneco .slot-label { font-size: 10px; }
+@media (max-width: 760px) { .boneco { --u: 34px; gap: 4px; } :is(.b-helm, .b-weapon, .b-shield, .b-chest, .b-gloves, .b-boots) .slot-icon { transform: scale(1.5); } }
+:is(.b-amulet, .b-ring1, .b-ring2) .slot-label { font-size: 8px; letter-spacing: -0.2px; }

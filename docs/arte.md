@@ -318,3 +318,16 @@ trança e a cicatriz.
 
 Geração local escolhida e instalada (sem custo). Falta o usuário escolher o acabamento dos sprites: "HD" (~110 px,
 tamanho real) ou pixel art ampliada 2×. Pagos (Time Elements, artista) só se o jogo se provar.
+
+## Molduras e ícones do HUD (2026-12-09)
+
+- **Molduras (PixelLab, `ui`)**: escolhidas a célula 3 (ferro com rebites e linha de bronze, 64 px), o retrato 2
+  (latão, miolo de 78 px deixado transparente) e a barra do chefe (crânio de cobre recortado em
+  `chefe-ornamento.png`, pontas com correntes em `chefe-ponta-e/d.png`). Brutos em `art/raw/ui/`.
+  `celula-bolsa.png` é a célula recortada por dentro (só bronze e chanfro) para as células de item.
+- **Ícones de item**: FLUX local (`art/prompts/lote9-icones.json`, refeitos em `lote10`), depois
+  `node scripts/art/icons.mjs --src art/raw/lote9-icones` → `src/assets/items/<base>.png` (até 44 px, 20 cores).
+  Reprovados na revisão do lote 9: machadinha (cabo torto), maça (cabeça virou disco furado), machado do carrasco
+  (saiu picareta).
+- **Revisão em tamanho real**: `node scripts/art/shot.mjs --w 1920 --h 1080 --out art/raw/shots/x.png --js roteiro.js`
+  (roteiros de exemplo em `art/raw/shots/`, que é ignorado pelo git).

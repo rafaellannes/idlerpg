@@ -25,6 +25,33 @@ export interface BuiltRoom { floor: HTMLCanvasElement; dark: HTMLCanvasElement; 
 
 const at = (tiles: readonly string[], x: number, y: number): string => tiles[y]?.[x] ?? '#';
 
+/**
+ * Rocha em volta da sala: o mesmo topo de parede ('#') da borda, num bloco que se repete sem emenda (64 px),
+ * para o mundo continuar até a beira da tela em vez de virar faixa preta. Junta de tijolo a cada 4 px (linhas)
+ * e 8 px (colunas, deslocada a cada linha), então o período é 16 e o bloco de 64 fecha nas bordas.
+ */
+export const SURROUND_SIZE = 64;
+
+export function buildSurround(view: Pick<RoomView, 'palette' | 'seed'>): HTMLCanvasElement {
+  const w = (PALETTES[view.palette] ?? PALETTES.hall!).wall;
+  const c = makeCanvas(SURROUND_SIZE, SURROUND_SIZE);
+  const g = ctx2d(c);
+  const rng = new Rng(view.seed ^ hashStr(`${view.palette}:rocha`));
+  g.fillStyle = w[1]!;
+  g.fillRect(0, 0, SURROUND_SIZE, SURROUND_SIZE);
+  g.fillStyle = w[0]!;
+  for (let y = 0; y < SURROUND_SIZE; y += 4) {
+    g.fillRect(0, y, SURROUND_SIZE, 1);
+    const shift = (y / 4) % 2 ? 4 : 0;
+    for (let x = shift; x < SURROUND_SIZE; x += 8) g.fillRect(x, y, 1, 4);
+  }
+  for (let k = 0; k < 18; k++) {
+    g.fillStyle = rng.chance(0.7) ? w[2]! : w[0]!;
+    g.fillRect(rng.int(0, SURROUND_SIZE - 1), rng.int(0, SURROUND_SIZE - 1), 1, 1);
+  }
+  return c;
+}
+
 export function buildRoom(view: RoomView): BuiltRoom {
   const pal = PALETTES[view.palette] ?? PALETTES.hall!;
   const tiles = view.tiles;

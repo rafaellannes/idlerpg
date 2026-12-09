@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import classes from '../../src/data/classes.json';
+import items from '../../src/data/items.json';
+import { ITEM_ICON, SKILL_ICON, itemIcon, skillIcon } from '../../src/ui/icons';
+
+const baseIds = new Set(items.bases.map((b) => b.id));
+const skillIds = new Set(classes.classes.flatMap((c) => c.skills.map((s) => s.id)));
+
+describe('itemIcon', () => {
+  it('deve achar o ícone pelo id da base', () => {
+    // Act
+    const url = itemIcon('short_sword');
+
+    // Assert
+    expect(url).toMatch(/short_sword/);
+  });
+
+  it('deve devolver undefined para base sem ícone (a interface mostra a sigla)', () => {
+    // Act
+    const url = itemIcon('base_que_nao_existe');
+
+    // Assert
+    expect(url).toBeUndefined();
+  });
+
+  it('todo PNG de item deve ter o nome de uma base existente (pega erro de digitação no arquivo)', () => {
+    // Act
+    const orphans = Object.keys(ITEM_ICON).filter((id) => !baseIds.has(id));
+
+    // Assert
+    expect(orphans).toEqual([]);
+  });
+});
+
+describe('skillIcon', () => {
+  it('deve achar o ícone pelo id da habilidade', () => {
+    // Act
+    const url = skillIcon('cleave');
+
+    // Assert
+    expect(url).toMatch(/cleave/);
+  });
+
+  it('todo PNG de habilidade deve ter o nome de uma habilidade existente', () => {
+    // Act
+    const orphans = Object.keys(SKILL_ICON).filter((id) => !skillIds.has(id));
+
+    // Assert
+    expect(orphans).toEqual([]);
+  });
+});

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { RARITY_SHAPE, affixRange, affixText, itemSubtitle, itemTitle, signedPct } from './format';
+import { itemIcon } from './icons';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
 
@@ -123,8 +124,8 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       onBlur={() => p.onHover?.(null)}
       aria-label={`${itemTitle(it)} (${t(`rarity.${it.rarity}`)})`}
     >
-      <span class="slot-shape">{RARITY_SHAPE[it.rarity]}</span>
-      <span class="slot-kind">{t(`slot.${it.slot}`).slice(0, 3)}</span>
+      {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
+        : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
       <span class="slot-ilvl">{it.ilvl}</span>
       {it.temper > 0 ? <span class="slot-temper">+{it.temper}</span> : null}
       {better ? <span class="slot-better" title={t('item.better')}>▲</span> : null}

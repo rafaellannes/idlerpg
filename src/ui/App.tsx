@@ -6,6 +6,7 @@ import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, HeroCard, RightColumn, TopStrip, WindowHost, ZoneBoss } from './frame';
 import { DeathCard, MapReportCard, SaveWarning, Toasts, pushToasts } from './hud';
+import { hudBox, hudScale } from './layout';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
@@ -117,7 +118,24 @@ function ArenaView() {
   return <div class="arena-host" ref={host} />;
 }
 
+/** Caixa 16:9 do HUD e a escala dos grupos, em variáveis CSS (ver ui/layout.ts). */
+function useHudBox(): void {
+  useEffect(() => {
+    const apply = () => {
+      const b = hudBox(innerWidth, innerHeight);
+      const st = document.documentElement.style;
+      st.setProperty('--box-w', `${b.width}px`);
+      st.setProperty('--box-h', `${b.height}px`);
+      st.setProperty('--k', String(hudScale(innerWidth, innerHeight)));
+    };
+    apply();
+    addEventListener('resize', apply);
+    return () => removeEventListener('resize', apply);
+  }, []);
+}
+
 function GameScreen({ state }: { state: StateSnapshot }) {
+  useHudBox();
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good'>> = {};
   if ((state.tree?.attrPoints ?? 0) > 0) dots.character = 'dot';

@@ -46,6 +46,18 @@ sem usar padrões enganosos. Regra-mãe: **recompensar o tempo jogado, nunca pun
 - [ ] **Revelação na bancada**: afixos novos da Reforja/Ascensão aparecem um a um com a cor do tier; T1 brilha.
 - [ ] **Primeira vitória contra chefe (Renome)**: aviso dourado no canto, nunca janela que trava.
 
+Etapa do inventário (pesquisa de 2026-12-09: apresentação do loot e leitura da bolsa):
+
+- [x] **Raridade em camadas, sem gritar**: o miolo da célula ganha a cor da raridade e uma linha fina; só o
+      Primoroso tem brilho por fora ("se tudo grita, nada importa"). Ícone com luz atrás para lâmina escura não
+      sumir no fundo escuro.
+- [ ] **Célula pequena com pouco selo**: no máximo nível do item, Têmpera e a seta de melhoria; o resto vai para a
+      dica (reclamação recorrente de jogadores de ARPG com selos empilhados em ícone pequeno).
+- [ ] **Seta de melhoria igual em todo lugar**: o mesmo ▲ verde na bolsa, na bancada, na dica e no chip de drop da
+      Caçada; comparação lado a lado ao passar o mouse (já existe na dica), números vindos do worker.
+- [ ] **Coleta que se sente**: faísca do drop voando para a bolsa e som curto por raridade (o "baú que não parece
+      diferente" é a queixa mais citada em devlogs).
+
 ### Fase 2
 
 - [ ] Relatório de retorno (progresso offline) como "abrir o saque": itens revelados do melhor para o pior.
@@ -70,5 +82,11 @@ sem usar padrões enganosos. Regra-mãe: **recompensar o tempo jogado, nunca pun
 - Progresso dotado (Nunes e Drèze, 2006): https://msbfile03.usc.edu/digitalmeasures/jnunes/intellcont/Endowed%20Progress%20Effect-1.pdf
 - Ética em idle games e retenção: https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game ,
   https://par.nsf.gov/servlets/purl/10174274
+- Raridade como camada de design (cor, brilho, moldura, ênfase do drop; não exagerar):
+  https://app.studyraid.com/en/read/100671/4507956/handling-item-rarity-and-visual-tiers
+- Legibilidade do inventário com selos empilhados (fórum do Diablo IV):
+  https://us.forums.blizzard.com/en/d4/t/inventory-item-visual-clarity-is-a-growing-issue/177655
+- Logística do loot em ARPG: https://www.gamedeveloper.com/design/the-devil-is-in-the-details-of-action-rpgs---part-one-the-logistics-of-loot
+- Seta de melhoria e comparação por cor (devlog): https://caprog.itch.io/emoji-battle-clicker/devlog/1029688/inventory-ui-improvements-equipment-quality-of-life-improvements
 - Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
   https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739

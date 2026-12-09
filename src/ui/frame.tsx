@@ -3,12 +3,13 @@ import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
 import globoUrl from '../assets/ui/globo.png';
-import golpeCortante from '../assets/ui/golpe-cortante.png';
-import golpeSismico from '../assets/ui/golpe-sismico.png';
-import gritoDeGuerra from '../assets/ui/grito-de-guerra.png';
+import chefeOrnamento from '../assets/ui/chefe-ornamento.png';
+import chefePontaD from '../assets/ui/chefe-ponta-d.png';
+import chefePontaE from '../assets/ui/chefe-ponta-e.png';
 import pocao from '../assets/ui/pocao.png';
-import redemoinho from '../assets/ui/redemoinho.png';
+import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
+import { itemIcon, skillIcon } from './icons';
 import { Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
@@ -20,7 +21,6 @@ import { useAct, useRuntime } from './runtime';
  * (vida, barra de habilidades com poção e fúria, mana, XP). Só lê estado e frame; ações viram comandos.
  */
 
-const SKILL_ICON: Record<string, string> = { cleave: golpeCortante, whirlwind: redemoinho, seismic: golpeSismico, warcry: gritoDeGuerra };
 /** Esquerda de cada espaço da barra de ferro (pixels da arte, 688×192). */
 const SLOT_LEFT = [89, 181, 273, 365, 457, 549];
 
@@ -61,7 +61,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   if (!c) return null;
   return (
     <section class="heroi" aria-label={c.name}>
-      <div class="retrato"><span class="retrato-img" style={portraitStyle(1.6)} /><span class="nivel num">{c.level}</span></div>
+      <div class="retrato"><span class="retrato-img" style={portraitStyle(1.95)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
       <div>
         <div class="nome">{c.name}</div>
         <div class="classe">{t(`char.class.${c.classId}`)}</div>
@@ -98,6 +98,9 @@ export function ZoneBoss() {
         <div class="chefe" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.boss.frac * 100)} aria-label={names.mon(m.boss.kind)}>
           <i style={{ width: `${(m.boss.frac * 100).toFixed(1)}%` }} />
           <span>{names.mon(m.boss.kind)} <small class="num">{Math.round(m.boss.frac * 100)}%</small></span>
+          <img class="chefe-ornamento" src={chefeOrnamento} alt="" />
+          <img class="chefe-ponta chefe-ponta-e" src={chefePontaE} alt="" />
+          <img class="chefe-ponta chefe-ponta-d" src={chefePontaD} alt="" />
         </div>
       ) : null}
       {f.phase === 'dead' ? <div class="faixa-aviso perigo">{t('hud.dead')}</div> : null}
@@ -126,7 +129,11 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
         </div>
         {drops.length ? (
           <div class="drops"><small>{t('hud.hunt.drops')}</small>
-            {drops.map((d) => <span key={d.id} class={`drop r-${d.rarity}`}>{names.base(d.base)}</span>)}
+            {drops.map((d) => (
+              <span key={d.id} class={`drop r-${d.rarity}`} title={names.base(d.base)}>
+                {itemIcon(d.base) ? <img src={itemIcon(d.base)} alt={names.base(d.base)} /> : names.base(d.base)}
+              </span>
+            ))}
           </div>
         ) : null}
       </section>
@@ -217,7 +224,7 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
       <img class="ferro" src={barraUrl} alt="" />
       {loadout.map((sid, i) => {
         const cd = f?.cds[i] ?? 0;
-        const icon = sid ? SKILL_ICON[sid] : undefined;
+        const icon = sid ? skillIcon(sid) : undefined;
         return (
           <Slot key={i} left={SLOT_LEFT[i] ?? 0} keyLabel={String(i + 1)} title={sid ? names.skill(sid) : t(`skills.slot.${state.tree?.slotKinds[i] ?? 'main'}`)}
             active={!!sid && h?.cast === sid}>

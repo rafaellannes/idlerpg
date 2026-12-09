@@ -21,9 +21,25 @@ pedir revisão antes da Fase 2.
       por hora, últimos drops), objetivo, Crônica (`src/ui/chronicle.ts`) e o bloco de baixo (vida, barra de ferro
       com habilidades, poção e fúria, mana, XP, "Equipar melhorias"). Abas viraram janelas presas à direita
       (`src/ui/nav.ts`: a mesma tecla abre e fecha, Esc fecha). Testes em `tests/ui/`.
-- [ ] Refinos do HUD pedidos pelo usuário ("vários refinos para ficar menos genérico"): moldura de pixel art no
-      cartão, na Caçada e na Crônica (hoje véus em CSS), ícones das habilidades que faltam, globos com líquido em
-      pixel art, painéis internos das janelas no estilo novo (ainda são os do layout antigo).
+- [x] Refinos do HUD ("menos genérico", "muita tela preta", "informações muito espaçadas"):
+      - molduras de pixel art geradas no PixelLab (`src/assets/ui/`): célula de ferro com rebites nos painéis
+        (cartão, Caçada, objetivo, Crônica, avisos, dica de item), retrato em moldura de latão, barra do chefe com
+        crânio de cobre e pontas com correntes;
+      - sem faixa preta: fora da sala o mundo continua em rocha (o mesmo topo de parede da borda, `buildSurround`)
+        que escurece rumo à beira da tela (vinheta a partir das quinas da sala, `roomRect`);
+      - HUD numa caixa centrada de 16:9 a 4:3 (`ui/layout.ts`): perto da sala em tela alta, sem ir às bordas;
+      - líquido dos globos com pontilhado de pixel e linha de superfície; miolo das janelas sem caixas, títulos
+        em bronze.
+- [x] **Inventário no estilo das referências** (`ui/panels/inventory.tsx`): abas (equipamento e bolsa, materiais,
+      lixeira, baú), boneco no arranjo do Path of Exile (pedido do usuário: elmo no alto, peito no centro, arma e
+      escudo altos dos lados, anéis junto do peito, amuleto ao lado do elmo, cinto abaixo, luvas e botas nos
+      cantos), bolsa 10×6 inteira à vista em 1080p, dica do item flutuando à esquerda da janela com comparação.
+- [x] Ícones de item em pixel art (`scripts/art/icons.mjs` sobre o lote 9 do FLUX), com o id da base; teste em
+      `tests/ui/icons.test.ts` garante que todo arquivo corresponde a um id dos dados. Sem ícone, mostra a sigla.
+- [ ] Ícones que faltam ou foram reprovados na revisão (machadinha, maça e machado do carrasco refeitos no
+      lote 10); ícones das habilidades novas (heavy, ironskin, unleash, blades).
+- [ ] Escurecimento longo da arena depois de pular muitos ticks de uma vez no modo de teste (`advance(420)`):
+      investigar se acontece também ao voltar de outra aba.
 - [ ] Monstros no PixelLab (Preso de Cinza, Diabrete, Carcereiro e os demais), mesmo fluxo da heroína.
 - [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
 - [x] Altura da arena: com o HUD sobre o mundo a arena ocupa a tela (escala 5 em 1080p).

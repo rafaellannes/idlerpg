@@ -2,22 +2,29 @@ import { useMemo, useState } from 'preact/hooks';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
-import { Button, ItemCard, ItemSlot, MaterialList, Panel } from '../kit';
+import { Button, ItemCard, ItemSlot, MaterialList } from '../kit';
 import { itemTitle } from '../format';
 import { useAct } from '../runtime';
 import { selectTab } from '../nav';
 
-const EQUIP_ORDER: EquipSlot[] = ['helm', 'amulet', 'weapon', 'chest', 'shield', 'gloves', 'belt', 'boots', 'ring1', 'ring2'];
+/**
+ * Boneco no arranjo do corpo, como no Path of Exile: elmo no alto, peito no centro, arma e escudo altos dos lados,
+ * anéis junto do peito, amuleto ao lado do elmo, cinto abaixo do peito, luvas e botas nos cantos de baixo.
+ * A posição de cada espaço fica no CSS (grid-template-areas de .boneco); a ordem aqui é a do teclado (Tab).
+ */
+const DOLL: EquipSlot[] = ['helm', 'amulet', 'weapon', 'chest', 'shield', 'ring1', 'ring2', 'gloves', 'belt', 'boots'];
 type SortKey = 'new' | 'rarity' | 'ilvl' | 'slot';
+type InvTab = 'bag' | 'materials' | 'trash' | 'chest';
+const INV_TABS: InvTab[] = ['bag', 'materials', 'trash', 'chest'];
 
 export function InventoryPanel({ state }: { state: StateSnapshot }) {
   const act = useAct();
+  const [tab, setTab] = useState<InvTab>('bag');
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<ItemView | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('new');
   const [chestTab, setChestTab] = useState(0);
-  const [showChest, setShowChest] = useState(false);
 
   const all = useMemo(() => {
     const eq = Object.values(state.equipment).filter((x): x is ItemView => !!x);
@@ -39,74 +46,48 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
 
   const shown = hover ?? sel;
   const equippedForCmp = shown && !equippedIds.has(shown.id) && shown.cmp ? state.equipment[shown.cmp.slot] : undefined;
+  const slotOf = (s: EquipSlot) => (
+    <ItemSlot key={s} item={state.equipment[s]} label={t(`slot.${s}`)} selected={state.equipment[s]?.id === selected}
+      onClick={() => setSelected(state.equipment[s]?.id ?? null)} onHover={setHover} />
+  );
 
   return (
     <div class="inv">
-      <Panel title={t('inv.equipment')}>
-        <div class="doll">
-          {EQUIP_ORDER.map((s) => (
-            <div key={s} class={`doll-slot doll-${s}`}>
-              <ItemSlot item={state.equipment[s]} label={t(`slot.${s}`)} selected={state.equipment[s]?.id === selected}
-                onClick={() => setSelected(state.equipment[s]?.id ?? null)} onHover={setHover} />
-            </div>
-          ))}
-        </div>
-      </Panel>
+      <div class="inv-abas" role="tablist">
+        {INV_TABS.map((id) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{t(`inv.tab.${id}`)}</button>
+        ))}
+      </div>
 
-      <Panel title={t('inv.title', { n: state.inventory.length, max: state.inventorySize })}
-        actions={<>
-          <input class="input" type="search" placeholder={t('inv.search')} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={t('inv.search')} />
-          <select class="input" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as SortKey)} aria-label={t('inv.sort')}>
-            {(['new', 'rarity', 'ilvl', 'slot'] as const).map((k) => <option key={k} value={k}>{t(`inv.sort.${k}`)}</option>)}
-          </select>
-        </>}>
-        <div class="grid">
-          {inv.map((it) => (
-            <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover} />
-          ))}
-          {Array.from({ length: Math.max(0, state.inventorySize - state.inventory.length) }, (_, i) => <span key={`e${i}`} class="slot slot-empty slot-filler" aria-hidden="true" />)}
-        </div>
-        <div class="row wrap gap">
-          <Button small onClick={() => void act({ type: 'sellAll', rarityMax: 0 })}>{t('act.sellAllCommon')}</Button>
-          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('act.disenchantAllEnchanted')}</Button>
-          <Button small onClick={() => setShowChest(!showChest)}>{t('inv.chest')}</Button>
-        </div>
-      </Panel>
-
-      <Panel title={shown ? null : t('inv.select')} class="item-detail">
-        {shown ? (
-          <>
-            <ItemCard item={shown} equipped={equippedIds.has(shown.id)} />
-            {equippedForCmp ? (
-              <div class="cmp-with">
-                <div class="muted small">{t('item.compareWith')}</div>
-                <ItemCard item={equippedForCmp} compact equipped />
-              </div>
-            ) : null}
-            {sel && !hover ? <ItemActions item={sel} equippedSlot={equippedSlotOf(state, sel.id)} inChest={inChest.has(sel.id)} chestTab={chestTab}
-              onDone={() => setSelected(null)} /> : null}
-          </>
-        ) : <p class="muted">{t('inv.select')}</p>}
-      </Panel>
-
-      {showChest ? (
-        <Panel title={t('inv.chest')} actions={state.chest.map((_, i) => (
-          <Button key={i} small primary={i === chestTab} onClick={() => setChestTab(i)}>{t('inv.chestTab', { n: i + 1 })}</Button>
-        ))}>
-          <div class="grid">
-            {(state.chest[chestTab] ?? []).map((it) => (
+      {tab === 'bag' ? (
+        <>
+          <section class="boneco" aria-label={t('inv.equipment')}>
+            {DOLL.map((s) => <div key={s} class={`boneco-slot b-${s}`}>{slotOf(s)}</div>)}
+          </section>
+          <div class="inv-barra">
+            <b>{t('inv.bag', { n: state.inventory.length, max: state.inventorySize })}</b>
+            <input class="input" type="search" placeholder={t('inv.search')} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={t('inv.search')} />
+            <select class="input" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as SortKey)} aria-label={t('inv.sort')}>
+              {(['new', 'rarity', 'ilvl', 'slot'] as const).map((k) => <option key={k} value={k}>{t(`inv.sort.${k}`)}</option>)}
+            </select>
+          </div>
+          <div class="grid bolsa">
+            {inv.map((it) => (
               <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover} />
             ))}
+            {Array.from({ length: Math.max(0, state.inventorySize - state.inventory.length) }, (_, i) => <span key={`e${i}`} class="slot slot-empty slot-filler" aria-hidden="true" />)}
           </div>
-        </Panel>
+          <div class="inv-acoes">
+            <Button small onClick={() => void act({ type: 'sellAll', rarityMax: 0 })}>{t('act.sellAllCommon')}</Button>
+            <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('act.disenchantAllEnchanted')}</Button>
+          </div>
+        </>
       ) : null}
 
-      <Panel title={t('inv.materials')}>
-        <MaterialList wallet={state.wallet} />
-      </Panel>
+      {tab === 'materials' ? <MaterialList wallet={state.wallet} /> : null}
 
-      <Panel title={t('inv.trash', { n: 20 })}>
-        {state.trash.length === 0 ? <p class="muted">{t('inv.trashEmpty')}</p> : (
+      {tab === 'trash' ? (
+        state.trash.length === 0 ? <p class="muted">{t('inv.trashEmpty')}</p> : (
           <ul class="trash">
             {state.trash.map((e) => (
               <li key={e.item.id} class={`rarity-${e.item.rarity}`}>
@@ -116,8 +97,38 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
               </li>
             ))}
           </ul>
-        )}
-      </Panel>
+        )
+      ) : null}
+
+      {tab === 'chest' ? (
+        <>
+          <div class="inv-acoes">
+            {state.chest.map((_, i) => (
+              <Button key={i} small primary={i === chestTab} onClick={() => setChestTab(i)}>{t('inv.chestTab', { n: i + 1 })}</Button>
+            ))}
+          </div>
+          <div class="grid bolsa">
+            {(state.chest[chestTab] ?? []).map((it) => (
+              <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover} />
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      {shown ? (
+        <aside class="inv-dica" aria-live="polite">
+          {sel && !hover ? <button type="button" class="fechar" aria-label={t('inv.closeHint')} onClick={() => setSelected(null)}>×</button> : null}
+          <ItemCard item={shown} equipped={equippedIds.has(shown.id)} />
+          {equippedForCmp ? (
+            <div class="cmp-with">
+              <div class="muted small">{t('item.compareWith')}</div>
+              <ItemCard item={equippedForCmp} compact equipped />
+            </div>
+          ) : null}
+          {sel && !hover ? <ItemActions item={sel} equippedSlot={equippedSlotOf(state, sel.id)} inChest={inChest.has(sel.id)} chestTab={chestTab}
+            onDone={() => setSelected(null)} /> : null}
+        </aside>
+      ) : null}
     </div>
   );
 }

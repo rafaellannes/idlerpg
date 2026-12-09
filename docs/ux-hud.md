@@ -62,3 +62,16 @@ O nome do golpe atual saiu de baixo da barra, porque já aparece sobre a heroín
 
 Ferro, correntes e o selo de brasa do Juramento na barra de habilidades; globos de vida (sangue) e fúria (brasa)
 em vez de mana azul; Crônica com o vocabulário do jogo (Primoroso, Encantado, Cinza Arcana, Santuário).
+
+## Refino de 2026-12-09: tela alta, molduras e inventário
+
+Pedido do usuário, com capturas: "muita tela preta", "informações muito espaçadas", inventário "no estilo dos
+jogos" e, no meio do trabalho, "pega a referência do PoE para o inventário, tipo deixar o elmo em cima, bota em baixo".
+
+| Problema | Referência | Solução |
+|---|---|---|
+| Faixas pretas em janela alta | Hero Siege e Ashensfall mostram o mapa continuando além da área de luta | Rocha da masmorra até a beira da tela, apagando com vinheta a partir das quinas da sala |
+| HUD nas pontas de uma tela alta | PoE 2 agrupa o HUD perto do personagem | Caixa do HUD de 16:9 a 4:3, centrada na sala |
+| Painéis em véu de CSS | Molduras de ferro e latão de Hero Siege e PoE | Célula de ferro com rebites (PixelLab) em todos os painéis pequenos; retrato em latão; chefe com crânio |
+| Inventário em lista genérica | Boneco do Path of Exile | Espaços no lugar do corpo e do tamanho do tipo; bolsa 10×6 em grade simples; dica flutuando ao lado |
+| Item escuro some na célula | Brilho atrás do item no Diablo e no PoE | Luz radial atrás do ícone; raridade tinge o miolo; só Primoroso brilha por fora |

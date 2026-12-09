@@ -1,0 +1,32 @@
+{
+  "styles": {
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols",
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "hand_axe",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 1902,
+      "prompt": "a small one-handed iron hatchet, short straight wooden handle wrapped in leather, single wedge-shaped iron blade on top, diagonal from bottom-left to top-right"
+    },
+    {
+      "id": "war_mace",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 1904,
+      "prompt": "a one-handed war mace, straight iron shaft with leather grip, round iron head with six sharp flanges radiating outwards, diagonal from bottom-left to top-right"
+    },
+    {
+      "id": "headsman_axe",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 1906,
+      "prompt": "a two-handed executioner greataxe, long straight dark wooden haft, one huge rectangular broad iron blade on one side only, diagonal from bottom-left to top-right"
+    }
+  ]
+}

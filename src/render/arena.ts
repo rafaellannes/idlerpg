@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, type SpritesheetData, type Ticker } from 'pixi.js';
+import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
@@ -6,9 +6,10 @@ import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH_ADVANCE, glyph, shortNumber } from './font';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, hexNum, lightLevel, shadeFor, type Light } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildSurround, hexNum, lightLevel, shadeFor, type Light } from './room';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
+import { fitViewport, roomRect } from './viewport';
 
 /**
  * Arena de combate (PixiJS v8). Só desenha snapshots: nunca decide regra de jogo.
@@ -120,6 +121,10 @@ export class Arena {
   private readonly fxAdd = new Container();
   private readonly numbers = new Container();
   private readonly fade = new Sprite(Texture.WHITE);
+  /** Fundo em volta da sala: o próprio chão, escurecido e desfocado (a masmorra continua na penumbra). */
+  private readonly backdrop = new TilingSprite({ texture: Texture.EMPTY, width: 1, height: 1 });
+  /** Onde a sala começa dentro do canvas (pixels lógicos) e o tamanho lógico do canvas. */
+  private ox = 0; private oy = 0; private lw: number = ARENA_W; private lh: number = ARENA_H;
   private readonly monsters = new Map<number, MonsterView>();
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
@@ -172,10 +177,10 @@ export class Arena {
     this.world.addChild(this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots, this.fxAdd, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
-    this.fade.width = ARENA_W;
-    this.fade.height = ARENA_H;
     this.fade.alpha = 0;
-    app.stage.addChild(this.world, this.fade);
+    // Rocha fora da sala um pouco mais apagada que a borda dela; a vinheta do CSS escurece rumo à beira da tela.
+    this.backdrop.tint = 0x8a8494;
+    app.stage.addChild(this.backdrop, this.world, this.fade);
 
     this.sparkPool = new Pool(this.fxAdd, () => new Sprite(this.fx.spark));
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
@@ -222,19 +227,36 @@ export class Arena {
   }
 
   /**
-   * Escala inteira que cabe no host (pixel art sem escala fracionada). O canvas renderiza nessa escala
-   * (× devicePixelRatio) em vez de ser ampliado pelo CSS, para os personagens HD mostrarem o detalhe.
+   * A sala fica inteira, centrada e em escala inteira (pixel nítido); o canvas cobre a janela toda e renderiza
+   * nessa escala (× devicePixelRatio), para os personagens HD mostrarem o detalhe. A sobra recebe o fundo.
    */
   private fit(): void {
     const w = this.host.clientWidth || ARENA_W;
     const h = this.host.clientHeight || ARENA_H;
-    const s = Math.max(1, Math.floor(Math.min(w / ARENA_W, h / ARENA_H)));
-    const res = s * (window.devicePixelRatio || 1);
-    if (this.app.renderer.resolution !== res) this.app.renderer.resize(ARENA_W, ARENA_H, res);
+    const v = fitViewport(w, h, ARENA_W, ARENA_H);
+    const res = v.scale * (window.devicePixelRatio || 1);
+    this.app.renderer.resize(v.logicalW, v.logicalH, res);
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
     this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
-    this.app.canvas.style.width = `${ARENA_W * s}px`;
-    this.app.canvas.style.height = `${ARENA_H * s}px`;
+    this.app.canvas.style.width = `${w}px`;
+    this.app.canvas.style.height = `${h}px`;
+    this.ox = v.offsetX; this.oy = v.offsetY; this.lw = v.logicalW; this.lh = v.logicalH;
+    this.world.position.set(this.ox, this.oy);
+    this.fade.width = this.lw;
+    this.fade.height = this.lh;
+    this.layoutBackdrop();
+    // A vinheta (CSS, .arena-host::after) parte das quinas da sala.
+    const r = roomRect(v, ARENA_W, ARENA_H);
+    this.host.style.setProperty('--sala-cx', `${r.x + r.w / 2}px`);
+    this.host.style.setProperty('--sala-cy', `${r.y + r.h / 2}px`);
+    this.host.style.setProperty('--sala-w', `${r.w}px`);
+    this.host.style.setProperty('--sala-h', `${r.h}px`);
+  }
+
+  /** Rocha cobrindo o canvas inteiro, com o tijolo alinhado ao da borda da sala (continua sem emenda). */
+  private layoutBackdrop(): void {
+    this.backdrop.setSize(Math.ceil(this.lw), Math.ceil(this.lh));
+    this.backdrop.tilePosition.set(this.ox, this.oy);
   }
 
   destroy(): void {
@@ -369,8 +391,11 @@ export class Arena {
     const floor = Texture.from(built.floor);
     const dark = Texture.from(built.dark);
     const glow = Texture.from(built.glow);
-    this.roomTextures = [floor, dark, glow];
+    const surround = Texture.from(buildSurround(view));
+    this.roomTextures = [floor, dark, glow, surround];
     this.floor.texture = floor;
+    this.backdrop.texture = surround;
+    this.layoutBackdrop();
     this.dark.texture = dark;
     this.roomGlow.texture = glow;
     for (const light of built.lights) {
@@ -878,10 +903,10 @@ export class Arena {
     // Câmera: tremida (desligada em "reduzir efeitos")
     if (this.shake > 0 && !this.opts.reduceFx() && !this.opts.testMode) {
       this.shake -= dt;
-      this.world.position.set(Math.round((this.rng.next() - 0.5) * 3), Math.round((this.rng.next() - 0.5) * 3));
+      this.world.position.set(this.ox + Math.round((this.rng.next() - 0.5) * 3), this.oy + Math.round((this.rng.next() - 0.5) * 3));
     } else {
       this.shake = 0;
-      this.world.position.set(0, 0);
+      this.world.position.set(this.ox, this.oy);
     }
 
     // Transições de sala, morte e fim de mapa
