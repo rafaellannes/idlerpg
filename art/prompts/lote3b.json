@@ -1,0 +1,9 @@
+{
+  "styles": {
+    "unit": "hand-pixeled 16-bit SNES-era action RPG sprite, original design, full body, three-quarter view facing down-left, combat stance, flat cel shading with hard-edged shadow shapes, no gradients, no airbrush, no glow, no blur, limited palette of ash greys, iron blues and ember orange, thin dark outline, centered, plain flat light gray background, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "preso-de-cinza", "style": "unit", "w": 768, "h": 1024, "seed": 240, "count": 4, "prompt": "ash-caked skeleton prisoner, grey soot-covered bones, holding a single rusty butcher cleaver in the right hand only, left hand empty and open with a broken iron shackle and a short dangling chain, smoldering embers glowing inside the ribcage, hunched aggressive pose" },
+    { "id": "juramentada", "style": "unit", "w": 768, "h": 1024, "seed": 140, "count": 3, "prompt": "oathsworn warrior woman, stoic weathered face with a burn scar across the cheek, short ash-grey braid, blackened iron plate armor bound with broken chains, ragged ash-colored cloak whose hem crumbles into embers, gripping one heavy cracked greatsword with both hands together on its single long hilt, ember light inside the crack of the blade" }
+  ]
+}

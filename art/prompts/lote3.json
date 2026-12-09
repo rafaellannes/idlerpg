@@ -1,0 +1,11 @@
+{
+  "styles": {
+    "unit": "hand-pixeled 16-bit SNES-era action RPG sprite, original design, full body, three-quarter view facing down-left, combat stance, flat cel shading with hard-edged shadow shapes, no gradients, no airbrush, no glow, no blur, limited palette of ash greys, iron blues and ember orange, thin dark outline, centered, plain flat light gray background, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "juramentada", "style": "unit", "w": 768, "h": 1024, "seed": 131, "prompt": "oathsworn warrior woman, stoic weathered face with a burn scar across the cheek, short ash-grey braid, blackened iron plate armor bound with broken chains, a glowing ember brand mark on the back of her right hand, ragged ash-colored cloak whose hem crumbles into embers, heavy cracked greatsword with ember light inside the crack" },
+    { "id": "preso-de-cinza", "style": "unit", "w": 768, "h": 1024, "seed": 232, "prompt": "ash-caked skeleton prisoner, grey soot-covered bones, iron shackles on both wrists with broken chain links dangling, smoldering embers glowing inside the ribcage, rusty butcher cleaver, hunched aggressive pose" },
+    { "id": "diabrete-de-brasa", "style": "unit", "w": 768, "h": 768, "seed": 333, "prompt": "small hunched imp made of cooled black lava, bright molten orange cracks across its body, ember eyes, stubby broken horns, tattered membrane wings, wicked grin, hovering" },
+    { "id": "carcereiro", "style": "unit", "w": 1024, "h": 1024, "seed": 434, "prompt": "towering prison warden boss whose head is an iron birdcage with a lantern flame burning inside instead of a face, massive armored shoulders, heavy chain wrapped around one arm ending in a huge padlock, ring of oversized iron keys at the belt, long scorched leather coat" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "styles": {
+    "scene": "top-down three-quarter view 16-bit SNES JRPG pixel art game map, hand-pixeled tiles, flat shading with hard-edged shadows, no gradients, no airbrush, muted palette of ash greys with ember orange accents, no characters, no user interface, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "patio-em-cinzas", "style": "scene", "w": 1344, "h": 768, "seed": 838, "prompt": "ruined castle courtyard buried in grey ash, drifts of ash over cracked flagstones, burnt black dead trees with a few smoldering ember leaves, iron braziers with fire, crumbling stone walls with plain dark red banners, broken hanging chains and an empty iron cage, a dark old well" }
+  ]
+}

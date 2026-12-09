@@ -1,5 +1,5 @@
 // Converte uma imagem gerada em sprite de pixel art: tira o fundo, recorta, reduz, limita a paleta e contorna.
-// Uso: node scripts/art/pixelate.mjs --in art/raw/x.png --out art/sprites/x.png --height 48 [--colors 24 --tol 38 --outline 1 --preview 6 --sample mode|mean --contrast 1.12 --sat 1.15 --shadow 1]
+// Uso: node scripts/art/pixelate.mjs --in art/raw/x.png --out art/sprites/x.png --height 48 [--colors 24 --tol 38 --outline 1 --preview 6 --sample mode|mean --contrast 1.12 --sat 1.15 --shadow 1 --erode 2 --outline-mode dark|soft|none]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PNG } from 'pngjs';
@@ -8,6 +8,7 @@ const a = {};
 for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!a.in || !a.out) throw new Error('use --in entrada.png --out saida.png --height 48');
 const H_OUT = Number(a.height ?? 48), K = Number(a.colors ?? 24), TOL = Number(a.tol ?? 38), OUTLINE = Number(a.outline ?? 1), PREVIEW = Number(a.preview ?? 0);
+const ERODE = Number(a.erode ?? 2), OUTLINE_MODE = a['outline-mode'] ?? 'dark';
 const keepBg = a.bg === 'keep', SAMPLE = a.sample ?? 'mode', CONTRAST = Number(a.contrast ?? 1.12), SAT = Number(a.sat ?? 1.15), SHADOW = a.shadow !== '0';
 
 const src = PNG.sync.read(readFileSync(a.in));
@@ -30,6 +31,22 @@ if (!keepBg) {
     const k = stack.pop(), x = k % W, y = (k / W) | 0;
     if (x > 0) seedAt(x - 1, y); if (x < W - 1) seedAt(x + 1, y); if (y > 0) seedAt(x, y - 1); if (y < H - 1) seedAt(x, y + 1);
   }
+  // fundo preso (entre as pernas, dentro de um braço): regiões grandes da cor do fundo sem ligação com a borda
+  {
+    const seen = new Uint8Array(W * H);
+    for (let k0 = 0; k0 < W * H; k0++) {
+      if (!fg[k0] || seen[k0] || dist(px(k0 % W, (k0 / W) | 0), med) >= TOL * 0.7) continue;
+      const comp = [k0]; seen[k0] = 1;
+      for (let q = 0; q < comp.length; q++) {
+        const k = comp[q], x = k % W;
+        for (const j of [k - 1, k + 1, k - W, k + W]) {
+          if (j < 0 || j >= W * H || seen[j] || !fg[j] || Math.abs((j % W) - x) > 1) continue;
+          if (dist(px(j % W, (j / W) | 0), med) < TOL * 0.7) { seen[j] = 1; comp.push(j); }
+        }
+      }
+      if (comp.length >= 60) for (const k of comp) fg[k] = 0;
+    }
+  }
   // sombra oval desenhada pelo modelo nos pés: cinza claro pouco saturado ligado ao fundo, só no quarto de baixo
   if (SHADOW) {
     let top = H; for (let y = 0; y < H && top === H; y++) for (let x = 0; x < W; x++) if (fg[y * W + x]) { top = y; break; }
@@ -46,6 +63,15 @@ if (!keepBg) {
       }
     }
   }
+}
+// franja: tira alguns pixels da borda (mistura de cor com o fundo, vira halo claro no jogo)
+for (let e = 0; e < ERODE; e++) {
+  const edge = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x; if (!fg[k]) continue;
+    if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || !fg[k - 1] || !fg[k + 1] || !fg[k - W] || !fg[k + W]) edge.push(k);
+  }
+  for (const k of edge) fg[k] = 0;
 }
 // 2. recorte
 let x0 = W, y0 = H, x1 = -1, y1 = -1;
@@ -84,16 +110,19 @@ for (let it = 0; it < 12; it++) {
   cent = cent.map((c, i) => (acc[i][3] ? [acc[i][0] / acc[i][3], acc[i][1] / acc[i][3], acc[i][2] / acc[i][3]] : c));
 }
 // 5. contorno escuro e gravação
-const pad = OUTLINE, FW = OW + pad * 2, FH = OH + pad * 2;
+const pad = OUTLINE_MODE === 'none' ? 0 : OUTLINE, FW = OW + pad * 2, FH = OH + pad * 2;
 const png = new PNG({ width: FW, height: FH });
 const darkest = cent.toSorted((p, q) => lum(p) - lum(q))[0];
 const ol = [Math.min(24, darkest[0] * 0.5), Math.min(16, darkest[1] * 0.5), Math.min(28, darkest[2] * 0.5)];
 const set = (x, y, c) => { const i = (y * FW + x) * 4; png.data[i] = c[0]; png.data[i + 1] = c[1]; png.data[i + 2] = c[2]; png.data[i + 3] = 255; };
 const opaque = (x, y) => x >= 0 && y >= 0 && x < OW && y < OH && alpha[y * OW + x];
 for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) if (alpha[y * OW + x]) { const k = y * OW + x; set(x + pad, y + pad, cent[near([out[k * 3], out[k * 3 + 1], out[k * 3 + 2]])].map(Math.round)); }
-if (OUTLINE) for (let y = -pad; y < OH + pad; y++) for (let x = -pad; x < OW + pad; x++) {
+if (pad) for (let y = -pad; y < OH + pad; y++) for (let x = -pad; x < OW + pad; x++) {
   if (opaque(x, y)) continue;
-  if (opaque(x + 1, y) || opaque(x - 1, y) || opaque(x, y + 1) || opaque(x, y - 1)) set(x + pad, y + pad, ol);
+  const n = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].find(([nx, ny]) => opaque(nx, ny));
+  if (!n) continue;
+  if (OUTLINE_MODE === 'soft') { const i = ((n[1] + pad) * FW + n[0] + pad) * 4; set(x + pad, y + pad, [png.data[i] * 0.42, png.data[i + 1] * 0.4, png.data[i + 2] * 0.45].map(Math.round)); }
+  else set(x + pad, y + pad, ol);
 }
 mkdirSync(dirname(a.out), { recursive: true });
 writeFileSync(a.out, PNG.sync.write(png));

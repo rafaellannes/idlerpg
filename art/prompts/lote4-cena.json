@@ -1,0 +1,9 @@
+{
+  "styles": {
+    "scene": "zoomed-out top-down action RPG game map like a dark 2D hack and slash game, high camera far away, small scale tiles and props, wide area, 16-bit pixel art, flat shading with hard-edged shadows, dark night with several warm firelight pools, muted ash grey palette with ember orange, no characters, no user interface, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "patio-largo", "style": "scene", "w": 1344, "h": 768, "seed": 848, "prompt": "large ruined castle courtyard buried in grey ash, uneven broken flagstones with ash drifts, scattered rubble and bones, dried blood stains, broken carts and barrels, iron prison cages, hanging chains, several iron braziers and wall torches, burnt dead trees, crumbling walls along the edges, dark corners" },
+    { "id": "patio-largo-b", "style": "scene", "w": 1344, "h": 768, "seed": 849, "prompt": "large ruined castle courtyard buried in grey ash, uneven broken flagstones with ash drifts, scattered rubble and bones, dried blood stains, broken carts and barrels, iron prison cages, hanging chains, several iron braziers and wall torches, burnt dead trees, crumbling walls along the edges, dark corners" }
+  ]
+}

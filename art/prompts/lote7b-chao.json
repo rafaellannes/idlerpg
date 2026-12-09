@@ -1,0 +1,8 @@
+{
+  "styles": {
+    "chao": "seen from directly above, flat ground texture filling the whole image edge to edge, no horizon, no walls, no buildings, no trees, no bushes, no objects, no characters, detailed hand-pixeled 16-bit pixel art terrain, flat shading, muted desaturated colors, even dim light, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "chao-largo", "style": "chao", "w": 1344, "h": 768, "seed": 931, "count": 2, "prompt": "dark wasteland ground at dusk: packed dark brown dirt with soft drifts of pale grey ash, low flat patches of dark moss, a winding trampled dirt path, small pebbles and soot stains, very low contrast" }
+  ]
+}

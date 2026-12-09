@@ -109,6 +109,11 @@ Instalado em `D:\IA` (fora do repositório):
 Subir o servidor: `D:\IA\ComfyUIenv\Scripts\python.exe D:\IA\ComfyUI\main.py --listen 127.0.0.1 --port 8188`
 (interface em http://127.0.0.1:8188).
 
+**A GPU precisa estar livre.** Em 2026-12-09 uma aba de jogo aberta no Brave ocupava ~90% do motor 3D da placa e a
+geração caiu de ~30 s para ~185 s por passo (uma imagem levou 7 h de madrugada). Antes de um lote longo, fechar ou
+minimizar abas/jogos que usam a GPU. Para ver quem está usando:
+`Get-Counter '\GPU Engine(*engtype_3D)\Utilization Percentage'` (o `pid_N` no nome é o processo).
+
 Pipeline no repositório:
 1. `node scripts/art/comfy-gen.mjs --prompt "..." --out art/raw/x.png` gera (ou `--init img --denoise 0.6` para
    variar uma imagem existente mantendo o personagem).
@@ -128,6 +133,95 @@ Pipeline no repositório:
   o cenário pintado e mantêm o detalhe; pixel art reduzida e ampliada 2× perde detalhe. Escolha com o usuário.
 - O modelo desenha sombra nos pés mesmo pedindo para não desenhar; `pixelate.mjs` remove.
 - Animação: uma pose por personagem por enquanto, animada no código; poses extras depois com `--init` (img2img).
+
+## Revisão de imagem (obrigatória antes de mostrar)
+
+Pedido do usuário: depois de cada resultado em imagem, conferir, comparar lado a lado (com a referência e com a
+versão anterior) e corrigir antes de apresentar. Checklist:
+
+1. **Luz:** a direção e a cor da luz do personagem batem com o cenário (fogo quente, ambiente frio)?
+2. **Cor:** a saturação e a paleta do sprite cabem na paleta do cenário, ou algo "salta" como adesivo?
+3. **Escala:** o personagem tem tamanho coerente com portas, degraus e braseiros?
+4. **Câmera:** o personagem está no mesmo ângulo de visão do cenário?
+5. **Borda:** há halo do fundo, contorno duro que o cenário não tem, ou serrilhado?
+6. **Estilo:** todos os personagens têm a mesma proporção, o mesmo traço e o mesmo nível de detalhe?
+7. **Leitura:** no tamanho do jogo dá para reconhecer o rosto, a arma e a silhueta? (ver recorte ampliado)
+8. **Comparação:** imagem lado a lado (antes × depois, ou × referência) montada e olhada.
+9. **Defeitos do gerador** (olhar cada personagem ampliado): arma partida entre as mãos (lâmina numa, cabo na
+   outra) ou duplicada, dedos/membros a mais ou faltando, objetos fundidos, partes que somem atrás do corpo sem
+   sentido, letras/símbolos sem sentido. Personagem com defeito é descartado: gerar 3–4 sementes por personagem,
+   montar folha de contato e escolher a limpa; no prompt, dizer o que fica em cada mão ("um único X na mão direita").
+10. **Comparação com os jogos de referência** (Hero Siege, Path of Exile, Torchlight e a tela do usuário): câmera,
+   densidade de ação, luz, textura do chão, escala dos personagens.
+
+## Variações dos personagens (2026-12-09)
+
+Gerei 3–4 sementes por personagem, examinei cada uma ampliada e escolhi só as limpas
+(`art/raw/lote6/c3fx.png` é a cena com elas).
+
+| Personagem | Escolhido | Reprovados e motivo |
+|---|---|---|
+| Juramentada (heroína) | nº 1 (semente 140) com capa recolorida | nº 2: duas espadas; nº 3: cabo da largura da lâmina, parece lâmina dupla, só uma mão |
+| Preso de Cinza | nº 1 (semente 240) | nº 2: "3" desenhado na lanterna, pulso saindo do lado errado da mão, fêmures cruzados |
+| Carcereiro | nº 1 (semente 440) | nº 2: gaiola fundida no ombro e cabeça de corvo; nº 3: chama solta no ombro, argola fundida no punho, quase todo preto |
+
+O que aprendi:
+- **Herói precisa de uma cor própria.** A heroína toda escura some no chão escuro; com capa e cachecol carmesim
+  ela passa a ser a primeira coisa que se vê (os jogos de referência fazem isso). A troca de cor no img2img com
+  denoise 0,55 não pegou; a **recoloração por máscara** (tecido cinza → carmesim, protegendo a espada) manteve o
+  desenho aprovado. Recolorir revela bordas: conferir a lâmina e a guarda ampliadas.
+- **Prompt com objeto composto se divide:** "cabeça de gaiola de pássaro" virou gaiola no ombro + cabeça de corvo.
+  Descrever cada parte separada e onde ela fica.
+- **O gerador é ruim em chão liso:** pedido de "só textura de chão" saiu com arbustos grandes (não servem de base
+  para repetir) ou com manchas em grade regular (cara de IA). Ladrilhar com emenda por deslocamento deixa objetos
+  "fantasmas". Caminho: mapa montado por peças (chão de base + objetos isolados espalhados), como a arena em Pixi
+  vai desenhar; o chão de base ainda precisa de solução.
+- O Ashensfall impressiona pela **densidade**: chão variado, árvores em grupo formando caminhos e muitos objetos
+  pequenos. Nossa cena ainda é uma "sala" com o centro vazio.
+
+## Animação: PixelLab (2026-12-09)
+
+O gerador local (FLUX) não anima: cada imagem sai independente, então os quadros de um mesmo golpe não batem
+entre si, e cada tentativa custa minutos. O usuário sugeriu o **PixelLab** (pixellab.ai), feito para sprites de
+jogo, com animação, direções e mapas.
+
+- **Plano grátis:** 40 gerações rápidas, depois 5 por dia (acumula até 20). Imagens até 200×200. Inclui
+  rotação, edição, animação por texto, API e MCP. Não inclui ferramentas de mapa. Tier 1: US$ 12/mês, 2.000
+  gerações, 320×320, animação por esqueleto e mapas.
+- **Licença** (termos de 2026-10-30, também no plano grátis): a arte gerada é do usuário, com uso comercial livre.
+  Proibido só usar as imagens para treinar outros modelos. Eles não treinam com o que enviamos sem avisar na
+  interface. Uso programático só pela API oficial (o MCP é oficial). Vale também a licença Open RAIL-M (restrições
+  de uso nocivo).
+- **Custos que importam** (em gerações): "Animate with text (New)" é grátis para todos, mantém nosso sprite como
+  quadro 1 e custa 1 geração (64 px, até 16 quadros) ou 2 (128 px, 8 quadros). Pelo MCP:
+  - `create_character` v3 com o nosso sprite de referência: 2 gerações a 128 px, cria 4 ou 8 direções. Exige
+    sprite olhando reto para a câmera; o modo pro aceita 3/4, mas custa 10–25.
+  - `animate_character` modo pixminimax: 1 geração por direção, clipe de 4 ou 8 quadros.
+  - Modelos prontos: andar, correr, parado, golpes.
+- **Plano de teste com as 40 gerações:** heroína a partir do sprite aprovado (~2), com andar, ataque e parado em 4
+  direções (~12). Avaliar antes de gastar nos monstros. Lados espelhados economizam direções.
+- **Divisão:** cenário, objetos e ícones continuam no FLUX local (grátis, sem limite). Personagens e animação no
+  PixelLab.
+- **Chave da API:** instalar o MCP com escopo local (padrão do `claude mcp add`), nunca `-s project`, que gravaria
+  o token em `.mcp.json` dentro do repositório. O arquivo `pixellabtoken.json` (raiz, no `.gitignore`) guarda a
+  chave para os scripts.
+
+### Teste (2026-12-09): aprovado
+
+`scripts/art/pixellab.mjs animate` (endpoint `animate-pixminimax`) anima direto os sprites aprovados. Custou
+**1 geração por clipe de 8 quadros**, e cada clipe levou de 40 a 90 s. Foram 7 clipes com 7 das 40 gerações.
+
+- `--loop 1` usa o quadro inicial também como final, e o golpe volta à guarda e repete sem emenda. Sem isso a
+  personagem termina parada na pose final.
+- Resultado: heroína (ataque, parado, andando), Preso de Cinza, Diabrete e Carcereiro (ataques). Todos mantêm
+  rosto, roupa e arma em todos os quadros, sem arma partida nem membro sumindo. O golpe tem antecipação, rastro
+  e recuperação, como em pixel art à mão.
+- Cena animada: `art/raw/cena-anim.py` compõe cada quadro com a luz da cena (`compose-v2.cjs` com `expo` fixo
+  para não piscar) e gera `art/raw/anim/cena/combate.gif`.
+- Ajustes de cena: espelhar quem golpeia para o lado errado e subir nome e barra acima da arma erguida.
+- Limites: a caminhada é "no lugar" e sempre de frente; andar para os lados e de costas exige as direções
+  (`create-character-v3` com referência olhando para a câmera, ~2 gerações). A boca vermelha do esqueleto veio do
+  sprite original.
 
 ## Decisão pendente
 

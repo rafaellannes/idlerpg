@@ -1,0 +1,11 @@
+{
+  "styles": {
+    "unit": "16-bit SNES-era JRPG pixel art sprite, original character design, full body, high-angle camera looking down at 45 degrees like a top-down action RPG, character facing down-left, combat stance, realistic proportions, crisp pixel clusters, thin dark outline, soft neutral lighting, muted dark fantasy palette, centered, plain flat light gray background, no text"
+  },
+  "items": [
+    { "id": "heroi", "style": "unit", "w": 768, "h": 1024, "seed": 121, "prompt": "young woman warrior of an ash-sworn order, braided ash-grey hair, dark steel half-plate with ember-orange engraved runes, glowing brand mark burned into her right gauntlet, tattered charcoal cloak, two-handed greatsword held ready" },
+    { "id": "esqueleto", "style": "unit", "w": 768, "h": 1024, "seed": 222, "prompt": "skeleton soldier, cracked ash-grey bones, rusty notched short sword, battered round wooden shield, tattered dark red loincloth, faint cyan glow in the eye sockets" },
+    { "id": "diabrete", "style": "unit", "w": 768, "h": 768, "seed": 323, "prompt": "small horned dark crimson imp demon with leathery bat wings, long barbed tail, glowing yellow eyes, clawed hands, hovering" },
+    { "id": "carcereiro", "style": "unit", "w": 1024, "h": 1024, "seed": 424, "prompt": "hulking prison jailer brute boss, riveted iron mask, rusty chains wrapped around thick arms, huge iron keyring on the belt, swinging oil lantern, stained leather apron" }
+  ]
+}

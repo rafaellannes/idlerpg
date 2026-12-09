@@ -1,0 +1,8 @@
+{
+  "styles": {
+    "unit": "hand-pixeled 16-bit SNES-era action RPG sprite, original design, full body, three-quarter view facing down-left, combat stance, flat cel shading with hard-edged shadow shapes, no gradients, no airbrush, no glow, no blur, limited palette of ash greys, iron blues and ember orange, thin dark outline, centered, plain flat light gray background, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "carcereiro", "style": "unit", "w": 1024, "h": 1024, "seed": 440, "count": 3, "prompt": "towering prison warden boss whose head is an iron birdcage with a lantern flame burning inside instead of a face, massive riveted shoulder plates, right hand swinging a huge iron padlock on a heavy chain, left hand holding a large ring of oversized iron keys, no other weapons, long scorched leather coat" }
+  ]
+}

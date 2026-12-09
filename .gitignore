@@ -37,3 +37,9 @@ art/licensed/
 
 # Saídas brutas do gerador de imagens (grandes); só a arte processada entra no repo
 art/raw/
+
+# Segredos locais (nunca commitar)
+pixellabtoken.json
+*.token
+.env
+.env.*

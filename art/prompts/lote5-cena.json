@@ -1,0 +1,8 @@
+{
+  "styles": {
+    "scene": "zoomed-out top-down action RPG game map like a dark 2D hack and slash game, high camera far away, small scale props, wide open area, detailed hand-pixeled 16-bit pixel art, flat shading with hard-edged shadows, dark night with several warm firelight pools, muted ash grey and brown palette with ember orange, no characters, no user interface, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "patio-organico", "style": "scene", "w": 1344, "h": 768, "seed": 858, "count": 2, "prompt": "ruined castle courtyard turned to wasteland, uneven dirt ground covered in drifts of grey ash, only a few scattered broken flagstones, tufts of dead dry grass and thorny weeds, puddles, fallen burnt logs, rubble and bones, crumbling wall fragments around the edges, iron braziers and campfires, burnt dead trees" }
+  ]
+}

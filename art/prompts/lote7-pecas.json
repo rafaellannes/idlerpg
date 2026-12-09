@@ -1,0 +1,18 @@
+{
+  "styles": {
+    "chao": "seen from directly above, flat ground texture filling the whole image edge to edge, no horizon, no walls, no objects, no characters, detailed hand-pixeled 16-bit pixel art terrain, flat shading, muted natural colors, even neutral daylight, no shadows of objects, no text, no letters, no symbols",
+    "peca": "single isolated top-down three-quarter view action RPG map prop, hand-pixeled 16-bit SNES-era pixel art, flat cel shading with hard-edged shadow shapes, thin dark outline, muted ash grey, brown and moss green palette, centered, plain flat light gray background, no ground, no cast shadow, no characters, no text, no letters, no symbols"
+  },
+  "items": [
+    { "id": "chao-terra", "style": "chao", "w": 1024, "h": 1024, "seed": 901, "prompt": "patchy wasteland ground: packed brown dirt, drifts of pale grey ash, small patches of dark green moss and dry yellow grass, scattered pebbles, a few cracked old flagstones half buried" },
+    { "id": "chao-musgo", "style": "chao", "w": 1024, "h": 1024, "seed": 902, "prompt": "damp dark forest floor: dark soil, thick moss, fallen dead leaves, roots, small puddles, grey ash dust" },
+    { "id": "arvore-morta", "style": "peca", "w": 768, "h": 1024, "seed": 911, "prompt": "one large burnt dead tree with a thick gnarled trunk, twisted bare black branches and exposed roots, ash on the bark" },
+    { "id": "pinheiros", "style": "peca", "w": 1024, "h": 1024, "seed": 912, "prompt": "a tight cluster of three dark withered pine trees with sparse grey-green needles, seen from above at an angle" },
+    { "id": "rochas", "style": "peca", "w": 768, "h": 768, "seed": 913, "prompt": "a cluster of four mossy grey boulders of different sizes with small weeds between them" },
+    { "id": "ossos", "style": "peca", "w": 768, "h": 768, "seed": 914, "prompt": "a small pile of old bones and a skull with a broken round wooden shield and a rusted sword lying flat on the ground" },
+    { "id": "braseiro", "style": "peca", "w": 768, "h": 1024, "seed": 915, "prompt": "one tall wrought iron brazier on three legs with a burning orange fire in its bowl" },
+    { "id": "ruina", "style": "peca", "w": 1024, "h": 768, "seed": 916, "prompt": "a crumbling fragment of an old stone castle wall with a broken arch, ivy and fallen bricks at its base" },
+    { "id": "mato", "style": "peca", "w": 768, "h": 768, "seed": 917, "prompt": "a few tufts of dry dead grass, thorny weeds and small dark shrubs, loose group" },
+    { "id": "jaula", "style": "peca", "w": 768, "h": 1024, "seed": 918, "prompt": "a rusty iron gibbet cage hanging from a crooked wooden post, empty, with a broken chain" }
+  ]
+}
