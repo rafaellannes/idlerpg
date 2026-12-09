@@ -692,5 +692,8 @@
   "inv.tab.trash": "Lixeira",
   "inv.tab.chest": "Baú da Era",
   "inv.bag": "Bolsa {n} de {max}",
-  "inv.closeHint": "Fechar detalhes"
+  "inv.closeHint": "Fechar detalhes",
+  "maps.soon": "Em breve: fora desta versão",
+  "maps.circlesSoon": "Os Círculos Infernais chegam numa próxima versão. Nesta, a campanha vai até o Salão do Trono Caído.",
+  "err.soon": "Este conteúdo ainda não está nesta versão."
 }

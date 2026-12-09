@@ -3,5 +3,8 @@
     "rupture": true,
     "shrine": true,
     "coffer": true
+  },
+  "content": {
+    "zoneLimit": 2
   }
 }

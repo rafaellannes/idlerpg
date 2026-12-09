@@ -7,6 +7,39 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 **Fase 1 (MVP) em construção.** Ordem pedida no design: arquitetura → Fase 1 jogável → simulador → parar e
 pedir revisão antes da Fase 2.
 
+## Próximo ponto (roteiro combinado em 2026-12-09, depois do primeiro teste do usuário)
+
+O usuário testou a versão jogável: "o caminho é esse". Feedback e ideias, organizados na ordem de trabalho.
+
+**Limite desta versão: zonas 1 e 2** (decidido com o usuário em 2026-12-09: "fazer um limite de zonas e melhorar os
+detalhes antes de avançar"). `flags.json` → `content.zoneLimit: 2`; as zonas 3–5 e os Círculos aparecem "em breve" e
+o modo automático para no Salão. A Bancada passou a destravar na zona 2, para o crafting caber na versão. O
+simulador de balanceamento continua medindo a campanha inteira (`new Game(state, { zoneLimit: Infinity })`). Tudo
+abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
+
+1. **Heroína com mais detalhe e identidade** (em andamento): silhueta, cores próprias, arma legível, tamanho na tela.
+2. **Arte das zonas 1 e 2**: monstros de evento ainda com arte antiga (filhote da Ruptura, guarda do Cofre
+   Selado); kit do Salão do Trono Caído, cavaleiro, espectro e a Castelã Gélida. Cada zona carregando sob demanda.
+3. **Sensação de impacto (efeitos)**: efeitos das skills (hoje traços e círculos simples; bolas de fogo do diabrete
+   são círculos laranja), números de dano (tamanho, cor por elemento, crítico com destaque), subida de nível
+   (coluna de luz, som), mortes com queda pela direção do golpe. Ver `docs/retencao.md` (itens abertos da Fase 1).
+4. **Balanceamento**: a build inicial está forte demais no começo (sensação do usuário). Medir com
+   `npm run balance` e a skill `arpg-balance` (tempo para matar, tempo por mapa, mortes) antes de mexer em números;
+   ajustar em `src/data`, nunca no código.
+5. **Telas de informação, revisão completa** (pedido do usuário em 2026-12-09): inventário e o fluxo de equipar
+   (comparar, trocar, anéis), os **modificadores de cada item** legíveis (afixo, tier, faixa, o que muda no DPS e na
+   vida), as **passivas** (Árvore da Brasa desenhada como árvore, não lista), a **escolha de skills** (o que cada uma
+   faz, ranks, Insígnias) e as demais janelas (personagem, bancada, filtro, Era, opções) no estilo novo.
+6. **Sistemas de combate** (etapa de desenvolvimento, ver backlog):
+   - **Monstros raros "amarelos" mais visíveis e mais recompensadores**: já existem (4% no Pátio, drop ×10,
+     afixos veloz/ardente/blindado/frenético), mas só ganham um tom dourado. Placa com nome e afixos, contorno
+     dourado, tamanho maior e drop garantido de qualidade; pensar em grupos de raros.
+   - **Insígnias que mudam a skill de verdade**: já existem 13 (incluem velocidade, área e encadear); faltam as de
+     projétil e o efeito visual de cada uma (área maior desenha maior, encadear mostra o salto). Novas: projéteis
+     extras, perfuração, repetição, retorno, duração.
+   - **Efeitos elementais e interações entre skills** (queimadura, congelamento, choque, sangramento com marca no
+     monstro e skills que reagem ao estado) e **3 builds por classe** (itens do backlog abaixo).
+
 ## Arte em alta definição (2026-12-09)
 
 - [x] Heroína do PixelLab na arena: 5 clipes (parada, andar, ataque, dano, morte) × 8 direções (5 desenhadas + 3

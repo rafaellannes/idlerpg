@@ -56,9 +56,10 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
                   {z.state === 'cleared' ? <span class="rota-feito">✓ {t('maps.cleared')}</span> : null}
                 </div>
                 <span class="rota-chefe">{t('maps.level', { n: z.level })} · {t('maps.boss', { boss: names.mon(z.boss) })}</span>
-                {z.state === 'locked' ? <span class="rota-trava">{t('maps.locked')}</span> : <Checks list={z.checks} />}
+                {z.state === 'soon' ? <span class="rota-trava">{t('maps.soon')}</span>
+                  : z.state === 'locked' ? <span class="rota-trava">{t('maps.locked')}</span> : <Checks list={z.checks} />}
               </div>
-              {!current && z.state !== 'locked' ? <Button small onClick={() => go(z.zone, 0, z)}>{t('maps.go')}</Button> : null}
+              {!current && (z.state === 'open' || z.state === 'cleared') ? <Button small onClick={() => go(z.zone, 0, z)}>{t('maps.go')}</Button> : null}
             </li>
           );
         })}
@@ -84,7 +85,7 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
               </div>
             ))}
           </>
-        ) : <p class="mapas-trancado">{t('maps.circlesLocked')}</p>}
+        ) : <p class="mapas-trancado">{t(m.circlesSoon ? 'maps.circlesSoon' : 'maps.circlesLocked')}</p>}
       </div>
     </div>
   );

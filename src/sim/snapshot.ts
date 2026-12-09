@@ -224,8 +224,8 @@ function zoneCard(g: Game, c: Character, zoneId: string, circle: number): ZoneCa
   const z = DATA.zoneById.get(zoneId);
   if (!z) throw new Error(`zona ${zoneId}`);
   const content = contentFor(zoneId, circle, g.s.tick, g.s.seed);
-  const state: ZoneCard['state'] = circle > 0 ? (c.progress.circles ? 'open' : 'locked')
-    : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
+  const state: ZoneCard['state'] = circle > 0 ? (!g.circlesAvailable ? 'soon' : c.progress.circles ? 'open' : 'locked')
+    : !g.inLimit(zoneId) ? 'soon' : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
   return { zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus };
 }
 
@@ -237,7 +237,8 @@ function mapsView(g: Game, c: Character): MapsView {
   const current = g.run ? g.run.plan.content : null;
   return {
     campaign: act.map((z) => zoneCard(g, c, z, 0)),
-    circlesUnlocked: c.progress.circles,
+    circlesUnlocked: c.progress.circles && g.circlesAvailable,
+    circlesSoon: !g.circlesAvailable,
     circles: DATA.zones.circles.map((ci) => ({
       n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
       zones: DATA.zones.circleZones.map((z) => zoneCard(g, c, z, ci.n)),

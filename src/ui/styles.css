@@ -572,3 +572,6 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .rota-no .btn { align-self: center; }
 .circulos .circle { border-top: 1px solid #3a3038; padding: 8px 0; }
 .mapas-trancado { font-size: 13px; color: var(--po); border-left: 2px solid #4a4250; padding-left: 10px; }
+/* zona fora desta versão: medalhão vazado e texto discreto */
+.zona-soon { opacity: 0.42; }
+.zona-soon .rota-medalha { border-style: dotted; background: transparent; }

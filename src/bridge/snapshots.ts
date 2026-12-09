@@ -117,11 +117,13 @@ export interface TreeView {
   freeReset: boolean;
 }
 
-export interface ZoneCard { zone: string; level: number; state: 'locked' | 'open' | 'cleared'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean }
+export interface ZoneCard { zone: string; level: number; state: 'locked' | 'open' | 'cleared' | 'soon'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean }
 
 export interface MapsView {
   campaign: ZoneCard[];
   circlesUnlocked: boolean;
+  /** Os Círculos ficam fora desta versão (limite de zonas). */
+  circlesSoon: boolean;
   circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[] }[];
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';

@@ -2,8 +2,9 @@ import { Game, newGameState } from '../../src/sim/game';
 import { generateItem } from '../../src/sim/items';
 import type { Item, Rarity } from '../../src/sim/state';
 
-export function makeGame(seed = 1): Game {
-  const g = new Game(newGameState(seed));
+/** `zoneLimit`: Infinity para testar regras da campanha inteira (sem o limite de zonas desta versão). */
+export function makeGame(seed = 1, opts: { zoneLimit?: number } = {}): Game {
+  const g = new Game(newGameState(seed), opts);
   const r = g.apply({ type: 'createChar', name: 'Teste', skipCampaign: false });
   if (!r.ok) throw new Error('createChar falhou');
   g.toasts.length = 0;

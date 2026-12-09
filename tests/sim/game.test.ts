@@ -139,7 +139,7 @@ describe('Game: comandos', () => {
   });
 
   it('mapas: zona bloqueada até limpar a anterior; Círculos só depois do ato', () => {
-    const g = makeGame();
+    const g = makeGame(1, { zoneLimit: Number.POSITIVE_INFINITY });
     expect(g.apply({ type: 'selectMap', zone: 'z3', circle: 0 }).err).toBe('err.zoneLocked');
     expect(g.apply({ type: 'selectMap', zone: 'z1', circle: 1 }).err).toBe('err.circlesLocked');
     g.char!.progress.cleared.push('z1', 'z2');
@@ -233,7 +233,7 @@ describe('Game: simulação', () => {
   });
 
   it('2 mortes seguidas recuam um nível de conteúdo', () => {
-    const g = makeGame(3);
+    const g = makeGame(3, { zoneLimit: Number.POSITIVE_INFINITY });
     const c = g.char!;
     c.progress.cleared.push('z1', 'z2', 'z3');
     g.apply({ type: 'selectMap', zone: 'z4', circle: 0 });
@@ -251,3 +251,70 @@ describe('Game: simulação', () => {
     if (!r.success) throw new Error(String(r.error));
   });
 });
+
+describe('Game: limite de zonas desta versão', () => {
+  it('não deve liberar zona acima do limite, mesmo vencendo a anterior', () => {
+    // Arrange
+    const g = gameWithLimit(2);
+    g.char!.progress.cleared.push('z1', 'z2');
+
+    // Act
+    const z3 = g.zoneUnlocked(g.char!, 'z3');
+    const pick = g.apply({ type: 'selectMap', zone: 'z3', circle: 0 });
+
+    // Assert
+    expect(z3).toBe(false);
+    expect(pick.err).toBe('err.soon');
+  });
+
+  it('deve recusar os Círculos enquanto o limite não chega ao fim do Ato', () => {
+    // Arrange
+    const g = gameWithLimit(2);
+    g.char!.progress.circles = true;
+
+    // Act
+    const r = g.apply({ type: 'selectMap', zone: 'z1', circle: 1 });
+
+    // Assert
+    expect(r.err).toBe('err.soon');
+  });
+
+  it('deve trazer de volta para a última zona liberada um save que estava além do limite', () => {
+    // Arrange
+    const g = gameWithLimit(2);
+    g.char!.mapChoice = { zone: 'z4', circle: 0 };
+
+    // Act
+    const content = g.currentContent();
+
+    // Assert
+    expect(content.zone.id).toBe('z2');
+  });
+
+  it('deve abrir a bancada ao vencer a zona 2 (crafting dentro do limite)', () => {
+    // Arrange
+    const g = gameWithLimit(2);
+    g.char!.progress.cleared.push('z1', 'z2');
+
+    // Act
+    const tabs = g.unlockedTabs(g.char!);
+
+    // Assert
+    expect(tabs.has('bench')).toBe(true);
+  });
+
+  it('sem limite (simulador de balanceamento) deve liberar a campanha inteira', () => {
+    // Arrange
+    const g = gameWithLimit(Number.POSITIVE_INFINITY);
+    g.char!.progress.cleared.push('z1', 'z2');
+
+    // Act + Assert
+    expect(g.zoneUnlocked(g.char!, 'z3')).toBe(true);
+  });
+});
+
+function gameWithLimit(zoneLimit: number): Game {
+  const g = new Game(newGameState(1), { zoneLimit });
+  g.apply({ type: 'createChar', name: 'Limite', skipCampaign: false });
+  return g;
+}

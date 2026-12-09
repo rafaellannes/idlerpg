@@ -59,6 +59,8 @@ export const configSchema = z.object({
 
 export const flagsSchema = z.object({
   events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean() }),
+  /** Conteúdo desta versão: quantas zonas da campanha estão abertas (as outras e os Círculos aparecem "em breve"). */
+  content: z.object({ zoneLimit: z.number().int().min(1) }),
 });
 
 export const progressionSchema = z.object({

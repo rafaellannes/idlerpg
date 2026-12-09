@@ -31,7 +31,8 @@ export interface SimResult {
 /** Roda o jogo sem tela por N horas de jogo com um preset de build. */
 export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h: number, g: Game) => void): SimResult {
   const preset = presetById(presetId);
-  const game = new Game(newGameState(seed));
+  // Balanceamento mede a campanha inteira, sem o limite de zonas desta versão.
+  const game = new Game(newGameState(seed), { zoneLimit: Number.POSITIVE_INFINITY });
   game.apply({ type: 'createChar', name: 'Sim', skipCampaign: false });
   game.apply({ type: 'setFilter', preset: 'balanced' });
   game.apply({ type: 'setPreset', presetId });
