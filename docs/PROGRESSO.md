@@ -30,6 +30,8 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
    (comparar, trocar, anéis), os **modificadores de cada item** legíveis (afixo, tier, faixa, o que muda no DPS e na
    vida), as **passivas** (Árvore da Brasa desenhada como árvore, não lista), a **escolha de skills** (o que cada uma
    faz, ranks, Insígnias) e as demais janelas (personagem, bancada, filtro, Era, opções) no estilo novo.
+   Inclui a **tela inicial** e a **seleção de personagem** (hoje dois quadros simples): abertura com a identidade do
+   jogo, heróis da Era com retrato, classe, nível e onde pararam.
 6. **Sistemas de combate** (etapa de desenvolvimento, ver backlog):
    - **Monstros raros "amarelos" mais visíveis e mais recompensadores**: já existem (4% no Pátio, drop ×10,
      afixos veloz/ardente/blindado/frenético), mas só ganham um tom dourado. Placa com nome e afixos, contorno
