@@ -31,6 +31,12 @@ export function affixText(a: AffixView): string {
   return t(`stat.${a.stat}`, { v: num(a.value) });
 }
 
+/** Efeito de 1 ponto de atributo, no mesmo texto dos afixos ("+10 de vida máxima, +2,5% de dano físico aumentado"). */
+export function attrHintText(list: readonly { stat: string; v: number }[]): string {
+  const exact = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
+  return list.map((e) => t(`stat.${e.stat}`, { v: exact(e.v) })).join(', ');
+}
+
 export function affixRange(a: AffixView): string {
   return t('item.range', { min: num(a.min), max: num(a.max) });
 }

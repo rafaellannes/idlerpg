@@ -1,7 +1,8 @@
+import { DATA } from '../sim/data';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SaveFile {
   version: number;
@@ -26,6 +27,17 @@ export const MIGRATIONS: Record<number, Migration> = {
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
       const c = ch as Json;
       return { ...c, progress: { ...(c.progress as Json), zoneMaps: {} } };
+    }),
+  }),
+  // 2 → 3: 1 ponto de atributo por nível valendo 5× (antes 5 pontos pequenos). Os pontos gastos no sistema antigo não
+  // têm equivalente exato, então voltam: atributos ao início da classe e pontos livres = (nível − 1) × pontos por nível.
+  2: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+      const c = ch as Json;
+      const cls = DATA.classes.classes.find((k) => k.id === c.classId) ?? DATA.classes.classes[0]!;
+      const level = typeof c.level === 'number' ? c.level : 1;
+      return { ...c, attrs: { ...cls.startAttrs }, attrPoints: Math.max(0, level - 1) * DATA.config.attrPointsPerLevel };
     }),
   }),
 };

@@ -87,6 +87,8 @@ export interface StatsView {
   furyMax: number;
   attrs: { str: number; dex: number; int: number; vit: number };
   baseAttrs: { str: number; dex: number; int: number; vit: number };
+  /** O que 1 ponto de cada atributo dá (dos dados), para a ficha descrever o próximo ponto. */
+  attrPerPoint: Record<'str' | 'dex' | 'int' | 'vit', { stat: StatKey; v: number }[]>;
   breakdown: { added: Record<DmgType, number>; physInc: number; eleInc: number; damageInc: number; attackSpeedInc: number; critChanceInc: number };
 }
 

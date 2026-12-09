@@ -12,7 +12,7 @@
   "trashSize": 20,
   "ledger": { "maxEvents": 1500, "keepRecentTicks": 36000 },
   "maxLevel": 100,
-  "attrPointsPerLevel": 5,
+  "attrPointsPerLevel": 1,
   "skillPointsPerLevel": 1,
   "deathRestartTicks": 30,
   "roomTransitionTicks": 10,

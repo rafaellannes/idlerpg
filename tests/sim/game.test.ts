@@ -9,6 +9,22 @@ function runTicks(g: Game, n: number): void {
   for (let i = 0; i < n; i++) g.tick();
 }
 
+describe('pontos por nível', () => {
+  it('subir de nível deve dar 1 ponto de atributo e 1 de skill (5 de uma vez era "estranho", palavras do usuário)', () => {
+    // Arrange
+    const g = makeGame();
+    const c = g.char!;
+    const before = { attr: c.attrPoints, skill: c.skillPoints };
+
+    // Act
+    g.addXp(c, xpToNext(c.level));
+
+    // Assert
+    expect(c.attrPoints - before.attr).toBe(1);
+    expect(c.skillPoints - before.skill).toBe(1);
+  });
+});
+
 describe('Game: comandos', () => {
   it('cria personagem com arma inicial e estado válido pelo schema', () => {
     const g = makeGame();
@@ -147,13 +163,13 @@ describe('Game: comandos', () => {
     expect(g.apply({ type: 'selectMap', zone: 'z3', circle: 0 }).ok).toBe(true);
   });
 
-  it('XP sobe nível, dá 5 pontos de atributo e 1 de skill', () => {
+  it('XP de dois níveis dá 2 pontos de atributo e 2 de skill (1 de cada por nível)', () => {
     const g = makeGame();
     g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
     const c = g.char!;
     g.addXp(c, xpToNext(1) + xpToNext(2));
     expect(c.level).toBe(3);
-    expect(c.attrPoints).toBe(10);
+    expect(c.attrPoints).toBe(2);
     expect(c.skillPoints).toBe(2);
   });
 

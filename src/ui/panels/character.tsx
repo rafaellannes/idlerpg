@@ -3,7 +3,7 @@ import type { StateSnapshot } from '../../bridge/snapshots';
 import { fmt, t } from '../../i18n';
 import { Button, Num, Panel } from '../kit';
 import { askConfirm, useAct } from '../runtime';
-import { seconds } from '../format';
+import { attrHintText, seconds } from '../format';
 
 const ATTRS = ['str', 'dex', 'int', 'vit'] as const;
 
@@ -23,9 +23,9 @@ export function CharacterPanel({ state }: { state: StateSnapshot }) {
           <tbody>
             {ATTRS.map((a) => (
               <tr key={a}>
-                <th scope="row" title={t(`char.attrHint.${a}`)}>{t(`char.attr.${a}`)}</th>
+                <th scope="row" title={attrHintText(s.attrPerPoint[a])}>{t(`char.attr.${a}`)}</th>
                 <td><b>{s.attrs[a]}</b> <span class="muted small">({s.baseAttrs[a]})</span></td>
-                <td class="muted small">{t(`char.attrHint.${a}`)}</td>
+                <td class="muted small">{attrHintText(s.attrPerPoint[a])}</td>
                 <td>
                   <Button small disabled={tree.attrPoints <= 0} onClick={() => void act({ type: 'allocAttr', attr: a, n: 1 })}>+1</Button>
                   <Button small disabled={tree.attrPoints <= 0} onClick={() => void act({ type: 'allocAttr', attr: a, n: tree.attrPoints })}>{t('ui.allocAll')}</Button>

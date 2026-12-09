@@ -6,10 +6,10 @@
       "resource": "fury",
       "base": {
         "life": 45, "lifePerLevel": 9, "mana": 30, "manaPerLevel": 2,
-        "lifeRegen": 1, "manaRegen": 2, "furyMax": 100, "furyDecay": 4, "moveSpeed": 3.6,
+        "lifeRegen": 1, "manaRegen": 2, "furyMax": 100, "furyDecay": 4, "moveSpeed": 3.0,
         "unarmed": { "dmg": [2, 4], "aps": 1.2, "crit": 5 }
       },
-      "startAttrs": { "str": 15, "dex": 10, "int": 5, "vit": 10 },
+      "startAttrs": { "str": 3, "dex": 2, "int": 1, "vit": 2 },
       "startSkills": { "cleave": 1 },
       "startLoadout": ["cleave", null, null, null],
       "skillRankCap": { "base": 1, "perLevels": 4, "max": 10 },

@@ -14,6 +14,15 @@ das salas clara, Insígnia de presente que melhora a skill, avisos que não engo
 no teste visual. Próximo, na ordem do documento: Skills e Insígnias; pontos por nível (decisão do usuário);
 hordas, ondas e checks; inventário; Personagem.
 
+## Sistemas: análise e primeira mudança (2026-12-09)
+
+`docs/analise-sistemas.md`: mapa de como cada mecânica funciona hoje, inconsistências (conversão que tira DPS,
+elemento sem efeito no ataque, velocidades pela metade, atributo de 5 em 5, nada liga item a skill), regras do
+sistema consistente e propostas para afixos, as 8 skills (comparadas com PoE, Hero Siege e Torchlight), árvore e
+efeitos. Feito: 1 ponto de atributo por nível valendo 5× (save v3) e movimento (base 3,0, bota 10–30%). Próximo,
+na ordem do documento: doenças por elemento e conversão que soma; afixos por espaço com "+rank"; subárvore por
+skill e tela de Skills; efeitos que seguem a build e efeitos dos monstros; Árvore da Brasa em 3 ramos.
+
 ## Próximo ponto (roteiro combinado em 2026-12-09, depois do primeiro teste do usuário)
 
 O usuário testou a versão jogável: "o caminho é esse". Feedback e ideias, organizados na ordem de trabalho.

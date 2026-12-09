@@ -342,7 +342,7 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 
 ## 7. Ordem de trabalho
 
-1. Pontos por nível e movimento (aprovados), com o simulador antes e depois.
+1. [x] Pontos por nível e movimento (feito em 2026-12-09; simulador dentro das metas antes e depois).
 2. Doenças por elemento e conversões com sentido. Isso conserta as Insígnias de conversão e dá o efeito visual.
 3. Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam.
 4. Subárvore por skill (4 nós, com escolha) e a tela de Skills nova com ícones, ligações e Insígnias explicadas.

@@ -9,7 +9,7 @@ exports[`geração de itens > golden: item fixo pela seed 1`] = `
       "tier": 4,
     },
     {
-      "id": "resLight",
+      "id": "str",
       "roll": 0.512,
       "tier": 4,
     },

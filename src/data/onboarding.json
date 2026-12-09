@@ -6,7 +6,7 @@
   },
   "steps": [
     { "id": "equip", "when": "upgradeInBag", "target": "inventory", "done": { "counter": "equip", "min": 3 } },
-    { "id": "attrs", "when": "attrPoints", "target": "character", "done": { "counter": "attr", "min": 2 } },
+    { "id": "attrs", "when": "attrPoints", "target": "character", "done": { "counter": "attr", "min": 1 } },
     { "id": "skills", "when": "skillPoints", "unlock": "skills", "target": "skills", "done": { "counter": "skill", "min": 1 } },
     { "id": "bench", "when": "ascensionStone", "afterCleared": "z1", "minLevel": 4, "unlock": "bench", "target": "bench", "done": { "counter": "craft", "min": 1 } },
     { "id": "filter", "when": "bagFill", "unlock": "filter", "target": "filter", "done": { "counter": "filter", "min": 1 } },

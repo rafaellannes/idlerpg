@@ -152,6 +152,11 @@ export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
   };
 }
 
+/** Efeitos de 1 ponto de atributo, na ordem dos dados. */
+function perPoint(mods: Partial<Record<StatKey, number>>): { stat: StatKey; v: number }[] {
+  return (Object.entries(mods) as [StatKey, number][]).map(([stat, v]) => ({ stat, v }));
+}
+
 function statsView(g: Game, c: Character): StatsView {
   const st = g.stats();
   const content = g.currentContent();
@@ -186,6 +191,10 @@ function statsView(g: Game, c: Character): StatsView {
     furyMax: st.furyMax,
     attrs: st.attrs,
     baseAttrs: { ...c.attrs },
+    attrPerPoint: {
+      str: perPoint(DATA.progression.attrEffects.str), dex: perPoint(DATA.progression.attrEffects.dex),
+      int: perPoint(DATA.progression.attrEffects.int), vit: perPoint(DATA.progression.attrEffects.vit),
+    },
     breakdown: {
       added: { phys: r1(m.physAdd), fire: r1(m.fireAdd), cold: r1(m.coldAdd), light: r1(m.lightAdd) },
       physInc: Math.round(m.physInc), eleInc: Math.round(m.eleInc), damageInc: Math.round(m.damageInc),

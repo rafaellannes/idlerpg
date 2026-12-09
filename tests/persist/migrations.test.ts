@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeSaveFile, migrateSave, SAVE_VERSION, SaveError, type Migration } from '../../src/persist/migrations';
+import { DATA } from '../../src/sim/data';
 import { makeGame } from '../sim/helpers';
 
 function playedSave() {
@@ -46,5 +47,25 @@ describe('migrateSave', () => {
   it('should refuse when a migration step is missing', () => {
     const file = { ...playedSave(), version: 1 };
     expect(() => migrateSave(file, {}, 2)).toThrow(/migração/);
+  });
+});
+
+describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
+  it('deve devolver os pontos de atributo: atributos voltam ao início da classe e os pontos livres viram nível − 1', () => {
+    // Arrange: herói nível 10 com atributos gastos no sistema antigo (5 por nível)
+    const save = playedSave();
+    const c = save.state.characters[0]!;
+    c.level = 10;
+    c.attrs = { str: 40, dex: 12, int: 5, vit: 30 };
+    c.attrPoints = 4;
+    const raw = { ...structuredClone(save), version: 2 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    const start = DATA.classes.classes.find((k) => k.id === c.classId)!.startAttrs;
+    expect(out.state.characters[0]!.attrs).toEqual(start);
+    expect(out.state.characters[0]!.attrPoints).toBe(9 * DATA.config.attrPointsPerLevel);
   });
 });
