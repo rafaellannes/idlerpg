@@ -44,12 +44,18 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
     return list;
   }, [state.inventory, query, sort]);
 
-  const shown = hover ?? sel;
+  // O item escolhido (clique) manda no painel: passar o mouse em outra peça só mostra prévia quando nada está escolhido.
+  const shown = sel ?? hover;
   const equippedForCmp = shown && !equippedIds.has(shown.id) && shown.cmp ? state.equipment[shown.cmp.slot] : undefined;
-  const slotOf = (s: EquipSlot) => (
-    <ItemSlot key={s} item={state.equipment[s]} label={t(`slot.${s}`)} selected={state.equipment[s]?.id === selected}
-      onClick={() => setSelected(state.equipment[s]?.id ?? null)} onHover={setHover} />
-  );
+  /** Clique direito, como no Hero Siege: na bolsa equipa, no boneco desequipa. */
+  const quick = (cmd: Parameters<typeof act>[0]) => () => { setSelected(null); setHover(null); void act(cmd); };
+  const slotOf = (s: EquipSlot) => {
+    const it = state.equipment[s];
+    return (
+      <ItemSlot key={s} item={it} label={t(`slot.${s}`)} selected={it?.id === selected}
+        onClick={() => setSelected(it?.id ?? null)} onHover={setHover} onContext={it ? quick({ type: 'unequip', slot: s }) : undefined} />
+    );
+  };
 
   return (
     <div class="inv">
@@ -73,7 +79,8 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
           </div>
           <div class="grid bolsa">
             {inv.map((it) => (
-              <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover} />
+              <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover}
+                onContext={quick({ type: 'equip', itemId: it.id })} />
             ))}
             {Array.from({ length: Math.max(0, state.inventorySize - state.inventory.length) }, (_, i) => <span key={`e${i}`} class="slot slot-empty slot-filler" aria-hidden="true" />)}
           </div>
@@ -116,17 +123,24 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
       ) : null}
 
       {shown ? (
-        <aside class="inv-dica" aria-live="polite">
-          {sel && !hover ? <button type="button" class="fechar" aria-label={t('inv.closeHint')} onClick={() => setSelected(null)}>×</button> : null}
-          <ItemCard item={shown} equipped={equippedIds.has(shown.id)} />
-          {equippedForCmp ? (
-            <div class="cmp-with">
-              <div class="muted small">{t('item.compareWith')}</div>
-              <ItemCard item={equippedForCmp} compact equipped />
+        // O escolhido e o equipado lado a lado (como no PoE), com as ações fixas embaixo: nada de rolar para achá-las.
+        <aside class={`inv-dica ${equippedForCmp ? 'dupla' : ''}`} aria-live="polite">
+          {sel ? <button type="button" class="fechar" aria-label={t('inv.closeHint')} onClick={() => setSelected(null)}>×</button> : null}
+          <div class="inv-dica-cartas">
+            <ItemCard item={shown} equipped={equippedIds.has(shown.id)} />
+            {equippedForCmp ? (
+              <div class="cmp-with">
+                <div class="muted small">{t('item.compareWith')}</div>
+                <ItemCard item={equippedForCmp} compact equipped />
+              </div>
+            ) : null}
+          </div>
+          {sel ? (
+            <div class="inv-dica-acoes">
+              <ItemActions item={sel} equippedSlot={equippedSlotOf(state, sel.id)} inChest={inChest.has(sel.id)} chestTab={chestTab} onDone={() => setSelected(null)} />
             </div>
           ) : null}
-          {sel && !hover ? <ItemActions item={sel} equippedSlot={equippedSlotOf(state, sel.id)} inChest={inChest.has(sel.id)} chestTab={chestTab}
-            onDone={() => setSelected(null)} /> : null}
+          <p class="inv-dica-atalho">{t('inv.hint.rightClick')}</p>
         </aside>
       ) : null}
     </div>

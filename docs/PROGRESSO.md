@@ -21,7 +21,7 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
    cinza-cinza, aço escuro com bronze, marca do juramento em brasa no peito e na capa, montante com runas); atlas por
    `art/prompts/heroina.json`, retrato do cartão recortado de novo.
 2. **Arte das zonas 1 e 2**: monstros de evento ainda com arte antiga (filhote da Ruptura, guarda do Cofre
-   Selado); kit do Salão do Trono Caído, cavaleiro, espectro e a Castelã Gélida. Cada zona carregando sob demanda.
+   Selado); kit do Salão da Geada, cavaleiro, espectro e a Castelã Gélida. Cada zona carregando sob demanda.
 3. **Sensação de impacto (efeitos)**: efeitos das skills (hoje traços e círculos simples; bolas de fogo do diabrete
    são círculos laranja), números de dano (tamanho, cor por elemento, crítico com destaque), subida de nível
    (coluna de luz, som), mortes com queda pela direção do golpe. Ver `docs/retencao.md` (itens abertos da Fase 1).
@@ -38,8 +38,20 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
    Siege e Ashensfall fazem e a gente não, a linguagem visual (fontes, cores, janela única com abas para a build, a
    marca do juramento como elemento memorável), o plano por tela, a arte a gerar e a ordem: kit comum → Skills e
    Insígnias → inventário e dica → personagem e Árvore da Brasa → abertura e escolha do herói → demais. Quadros lado a
-   lado em `art/raw/ref/quadros/`. Pendente: permissão para baixar as fontes e decidir os nomes que coincidem com o
-   Ashensfall ("Juramento", "Caçada").
+   lado em `art/raw/ref/quadros/`. Fontes baixadas (Jacquard 12, Alegreya SC, Alegreya; OFL). Nomes e peças iguais ao
+   Ashensfall trocados a pedido do usuário (ver DECISOES, 2026-12-09).
+   - [x] **Desequipar** (relato do usuário, 2026-12-09): a regra funcionava, mas ao clicar na peça com o mouse em
+     cima o painel não mostrava botões, e passar por outra peça trocava o item. Agora o item escolhido manda no
+     painel, o botão se chama "Desequipar", o clique direito equipa (bolsa) e desequipa (boneco), e o escolhido e o
+     equipado ficam lado a lado com as ações fixas embaixo, sem rolar (`tests/ui/panels/inventory.test.tsx`).
+   - [x] **Teste jogando** (pedido do usuário, 2026-12-09): `docs/playtest-2026-12-09.md`. Corrigidos: desequipar
+     (seleção, clique direito, aviso de comando recusado), objetivo que apontava para a zona 3 trancada e selos do
+     menu vindos do worker (Insígnia parada, bolsa cheia). Para decidir: a versão acaba em 15 min (proposta: abrir
+     os Círculos I–X nas zonas 1 e 2), build inicial forte demais (0 mortes em 3 h), Ruptura sem saída (Arauto
+     nível 44).
+   - [ ] **Rework pedido pelo usuário** ("todas essas telas precisam de rework"): Materiais (lista de texto),
+     Lixeira (lista com "Desfazer"), Baú da Era (vazio com "Aba 1/2/3"), Personagem (lista longa) e Skills (selects
+     nativos). Segue a ordem do plano: kit comum primeiro.
 6. **Sistemas de combate** (etapa de desenvolvimento, ver backlog):
    - **Monstros raros "amarelos" mais visíveis e mais recompensadores**: já existem (4% no Pátio, drop ×10,
      afixos veloz/ardente/blindado/frenético), mas só ganham um tom dourado. Placa com nome e afixos, contorno
@@ -60,13 +72,14 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
       `render/room.ts`, testados em `tests/render/room.test.ts`).
 - [x] **HUD sobre o mundo** (`src/ui/frame.tsx`, análise em `docs/ux-hud.md`, mockup `art/raw/mockup2/v4.html`):
       arena em tela cheia; faixa do topo (moedas e janelas com atalho), cartão da heroína (retrato do atlas, DPS,
-      vida efetiva, efeitos), zona e chefe com nome na barra, trilha das salas, Caçada (tempo, abates, XP e ouro
-      por hora, últimos drops), objetivo, Crônica (`src/ui/chronicle.ts`) e o bloco de baixo (vida, barra de ferro
+      vida efetiva, efeitos), zona e chefe com nome na barra, trilha das salas (com tempo e abates), objetivo,
+      Crônica (com os últimos drops em ícone); XP/h na barra de XP e ouro/h ao lado do ouro (o painel "Caçada" saiu
+      em 2026-12-09 por ser igual ao do Ashensfall) (`src/ui/chronicle.ts`) e o bloco de baixo (vida, barra de ferro
       com habilidades, poção e fúria, mana, XP, "Equipar melhorias"). Abas viraram janelas presas à direita
       (`src/ui/nav.ts`: a mesma tecla abre e fecha, Esc fecha). Testes em `tests/ui/`.
 - [x] Refinos do HUD ("menos genérico", "muita tela preta", "informações muito espaçadas"):
       - molduras de pixel art geradas no PixelLab (`src/assets/ui/`): célula de ferro com rebites nos painéis
-        (cartão, Caçada, objetivo, Crônica, avisos, dica de item), retrato em moldura de latão, barra do chefe com
+        (cartão, objetivo, Crônica, avisos, dica de item), retrato em moldura de latão, barra do chefe com
         crânio de cobre e pontas com correntes;
       - sem faixa preta: fora da sala o mundo continua em rocha (o mesmo topo de parede da borda, `buildSurround`)
         que escurece rumo à beira da tela (vinheta a partir das quinas da sala, `roomRect`);
@@ -94,7 +107,7 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
       testado) e a arena ignora sala repetida.
 - [ ] **Heroína (e futuras classes) com mais detalhe e identidade** (pedido em 2026-12-09, depois das salas HD):
       na arena nítida (escala 4) ela ficou pequena e genérica, "perdeu bastante a identidade". Rever silhueta,
-      cores próprias (capa, brasão do Juramento), arma legível e tamanho na tela; comparar lado a lado com as
+      cores próprias (capa, marca em brasa), arma legível e tamanho na tela; comparar lado a lado com as
       referências (Hero Siege, PoE 2) e com os monstros novos. Fazer depois dos monstros do Pátio.
 - [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
 - [x] Altura da arena: com o HUD sobre o mundo a arena ocupa a tela (escala 5 em 1080p).
@@ -171,7 +184,7 @@ Ver checklist acima, de cima para baixo.
 - **Builds com variação de verdade** (pedido em 2026-12-09): pelo menos **3 builds viáveis por classe** (ex.: no
   Guerreiro, um de golpe único pesado, um de giro/área e um de sangramento ou brasa), cada uma com caminho próprio
   na **Árvore da Brasa** (pontos de passiva, notáveis e keystones que mudam a regra, não só +%), habilidades e
-  Juramento que combinem, e itens que puxem para cada uma. Validar no simulador (`npm run balance`) que as 3 chegam
+  Voto que combinem, e itens que puxem para cada uma. Validar no simulador (`npm run balance`) que as 3 chegam
   ao fim do conteúdo em tempo parecido (nenhuma obrigatória), com a skill `arpg-balance`. Revisar o que a Fase 1
   já tem (árvore de ~40 nós, Encarnação depois do nível 100 em `docs/design.md`) antes de propor nós novos.
 - **Skills com interação e efeitos que se veem** (pedido em 2026-12-09, para a etapa de desenvolvimento): cada

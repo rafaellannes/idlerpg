@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import classes from '../../src/data/classes.json';
 import items from '../../src/data/items.json';
-import { ITEM_ICON, SKILL_ICON, itemIcon, skillIcon } from '../../src/ui/icons';
+import { ITEM_ICON, MENU_ICON, SKILL_ICON, itemIcon, menuIcon, skillIcon } from '../../src/ui/icons';
+import { TAB_ORDER } from '../../src/ui/nav';
 
 const baseIds = new Set(items.bases.map((b) => b.id));
 const skillIds = new Set(classes.classes.flatMap((c) => c.skills.map((s) => s.id)));
@@ -44,6 +45,27 @@ describe('skillIcon', () => {
   it('todo PNG de habilidade deve ter o nome de uma habilidade existente', () => {
     // Act
     const orphans = Object.keys(SKILL_ICON).filter((id) => !skillIds.has(id));
+
+    // Assert
+    expect(orphans).toEqual([]);
+  });
+});
+
+describe('menuIcon', () => {
+  it('deve ter um ícone para cada janela do menu (o menu de baixo é só de ícones)', () => {
+    // Act
+    const missing = TAB_ORDER.filter((id) => !menuIcon(id));
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
+  it('todo PNG do menu deve ter o nome de uma janela existente', () => {
+    // Arrange
+    const tabs = new Set<string>(TAB_ORDER);
+
+    // Act
+    const orphans = Object.keys(MENU_ICON).filter((id) => !tabs.has(id));
 
     // Assert
     expect(orphans).toEqual([]);

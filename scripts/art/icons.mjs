@@ -5,6 +5,7 @@
 // Saída com o id do dado: src/assets/items/<base>.png e src/assets/skills/<id>.png (o Vite junta por pasta).
 //
 //   node scripts/art/icons.mjs --src art/raw/lote9-icones [--ids short_sword,buckler] [--max 44] [--skip war_mace]
+//   Ícones de menu: --dest src/assets/menu --rename menu_inventory_a:inventory,... --rotate 0 (sem girar, nome do id da aba).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -15,6 +16,9 @@ for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].replace(/^--/
 const SRC = a.src ?? 'art/raw/lote9-icones';
 const MAX = Number(a.max ?? 44);
 const TMP = 'art/raw/icones-px';
+const DEST = a.dest ?? 'src/assets/items';
+const ROTATE = a.rotate !== '0';
+const RENAME = Object.fromEntries((a.rename ?? '').split(',').filter(Boolean).map((p) => p.split(':')));
 const skip = new Set((a.skip ?? '').split(',').filter(Boolean));
 const ids = (a.ids ? a.ids.split(',') : readdirSync(SRC).filter((f) => f.endsWith('.png')).map((f) => basename(f, '.png')))
   .filter((id) => !skip.has(id));
@@ -121,7 +125,7 @@ for (const id of ids) {
   const png = read(file);
   const bg = borderColor(png);
   const b = bbox(png, bg);
-  if (b.w > b.h * 1.8) {
+  if (ROTATE && b.w > b.h * 1.8) {
     src = join(TMP, `${id}-rot.png`);
     writeFileSync(src, PNG.sync.write(rotate(png, 40, bg)));
   }
@@ -132,8 +136,8 @@ for (const id of ids) {
     h = Math.max(12, Math.floor(h * MAX / Math.max(out.width, out.height)));
     out = clean(pixelate(src, tmp, h));
   }
-  const outFile = join('src/assets/items', `${id}.png`);
-  mkdirSync('src/assets/items', { recursive: true });
+  const outFile = join(DEST, `${RENAME[id] ?? id}.png`);
+  mkdirSync(DEST, { recursive: true });
   writeFileSync(outFile, PNG.sync.write(out));
   console.log(`${outFile}: ${out.width}×${out.height}${src !== file ? ' (girado)' : ''}`);
 }

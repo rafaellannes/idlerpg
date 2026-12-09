@@ -57,7 +57,7 @@ export function feedChronicle(f: Pick<FrameSnapshot, 'fx' | 'map'>): void {
   seq += add.length;
 }
 
-/** Últimos drops de item (qualquer raridade) para a Caçada. */
+/** Últimos drops de item (qualquer raridade), em ícones no topo da Crônica. */
 export interface RecentDrop { id: number; base: string; rarity: number }
 export const recentDrops = signal<RecentDrop[]>([]);
 let dropSeq = 1;

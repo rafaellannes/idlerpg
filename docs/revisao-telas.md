@@ -23,6 +23,13 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
   - `4-arvores`.
 - **Capturas avulsas:** `art/raw/ref/telas/`.
 
+## Regra depois da revisão do usuário (2026-12-09)
+
+"Precisa modificar o que está muito igual, inclusive na interface": o **Ashensfall é referência de qualidade**
+(densidade, acabamento, pixel art), **não de layout nem de nomes**. A estrutura das telas vem do PoE e do Hero
+Siege, misturada com a identidade própria (ferro, osso, bronze e a marca em brasa). O que já estava igual e foi
+trocado está em "Coincidências com o Ashensfall", no fim.
+
 ## O que as quatro fazem e a gente não
 
 É isso que dá "cara de jogo":
@@ -49,11 +56,8 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
    - Nome, base e separadores finos.
    - Na skill, "agora >>> próximo nível" e "recebe bônus de" (Hero Siege).
    - Um rodapé com os atalhos ("ALT: detalhes", "SHIFT: comparar").
-6. **O herói aparece.** O Ashensfall põe o sprite no centro do equipamento e num palco iluminado na escolha do
-   herói.
-7. **Números grandes só onde se decide.**
-   - O Ashensfall mostra quatro placas: Poder, DPS, Vida e Crítico.
-   - O resto fica recolhido em "Ficha completa" e "De onde vem cada atributo".
+6. **Números grandes só onde se decide.** O PoE separa a ficha em Ataque, Defesa e Outros e mostra de onde vem
+   cada número ao passar o mouse; o Hero Siege põe os atributos em destaque e o resto em lista.
 
 ## Linguagem visual proposta
 
@@ -79,7 +83,7 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
   - **Ao lado do jogo:** Inventário e Bancada encaixados à direita, com a arena visível à esquerda.
   - **Mapas e Ruptura** continuam janelas próprias.
   - **Dica flutuante e rodapé de atalhos** em todas as janelas.
-- **O elemento memorável** (um só): a **marca do juramento em brasa**, a do peito da heroína A1.
+- **O elemento memorável** (um só): a **marca em brasa**, a do peito da heroína A1.
   - Ela é o ornamento da faixa de título, o marcador da aba ativa e do nó aprendido.
   - Brilha quando há algo a fazer: ponto livre ou Insígnia sem uso.
   - Todo o resto fica sóbrio (ferro, osso e bronze).
@@ -87,6 +91,8 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
   - O "kit de cartões" de site: cantos arredondados iguais e sombra cinza. Aqui são molduras pixel art de 9 fatias
     e cantos retos.
   - Rótulos todos em maiúsculas espaçadas. O Ashensfall usa muito; não copiar. Usar o versalete da fonte.
+  - Qualquer peça com a cara do Ashensfall: botão dourado de pontas anguladas, placa de "Poder", herói no centro
+    do equipamento, coluna de retratos com palco e medalhões de classe, painel de sessão no canto.
 
 ## Por tela: hoje, referência e plano
 
@@ -115,7 +121,7 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
   - Hero Siege: árvore em colunas de ícones com o nível no canto e "+", ligações entre nós, e a dica com
     "agora >>> próximo" e "recebe bônus de";
   - PoE: skill com os encaixes de suporte ao lado (a lista do boneco);
-  - Ashensfall: barra de skills como cartões com "posto".
+  - (o Ashensfall usa "posto" e cartões na barra de skills: não copiar).
 - **Plano:**
   - à esquerda, as 4 vagas como cartões grandes: ícone da skill, rank e dois encaixes de Insígnia em losango;
   - Insígnia guardada aparece como pedra clicável para encaixar;
@@ -133,16 +139,16 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
 - **Referência:**
   - Hero Siege: dica preta com filete dourado, tudo centrado, nome na cor da raridade, base em versalete cinza,
     afixos em azul, história em amarelo, tier e requisito no pé, atalhos embaixo;
-  - PoE: tamanhos de célula por tipo (arma alta, anel pequeno, cinto largo);
-  - Ashensfall: o herói no centro do equipamento e a placa de Poder embaixo.
+  - PoE: tamanhos de célula por tipo (arma alta, anel pequeno, cinto largo).
 - **Plano:**
   - **Dica** no estilo descrito:
     - ícone grande no topo;
     - tier em cor (T1 dourado, T2 azul, T3 ou mais cinza);
     - faixa do valor ([3–6]) pequena e apagada;
     - comparação numa linha com sinal ("DPS +4,2 ▲ · Vida efetiva −12 ▼").
-  - **Boneco:** fundo da célula na cor da raridade, células com proporção por tipo e a heroína parada (atlas) atrás
-    do peitoral. O valor de Poder/DPS fica embaixo, como o Poder do Ashensfall.
+  - **Boneco:** fundo da célula na cor da raridade e células com proporção por tipo, sobre um cavalete de armadura
+    em pixel art (ideia própria; nem PoE nem Hero Siege). No rodapé, DPS e vida efetiva vindos do worker, com a
+    variação em verde ou vermelho ao passar o mouse num item da bolsa.
   - **Bolsa:**
     - seta verde nos itens melhores que o equipado (o snapshot já manda `better`);
     - marca de "novo" até o jogador passar o mouse;
@@ -155,11 +161,11 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
 - **Referência:**
   - Hero Siege: atributos como emblemas grandes com o valor embaixo, "pontos livres" e abas Base, Ofensivo e
     Defensivo;
-  - Ashensfall: quatro placas grandes, ficha completa recolhida e "de onde vem cada atributo".
+  - PoE: a ficha em Ataque, Defesa e Outros, com a origem de cada número ao passar o mouse.
 - **Plano:**
   - 4 emblemas de atributo (Força, Destreza, Inteligência, Vitalidade) com o valor grande e o "+";
   - o efeito do próximo ponto aparece na dica;
-  - 4 placas (DPS, Vida efetiva, Resistências com o teto, Crítico);
+  - DPS e vida efetiva num brasão de ferro no topo da ficha; as resistências como três gemas com o teto;
   - Ataque, Defesa e Utilidade como abas pequenas;
   - passar o mouse num número mostra de onde ele vem: base, itens, árvore e Insígnias.
 
@@ -173,34 +179,32 @@ referências; esta foi refeita depois da pesquisa e substitui a anterior.
   - PoE: escolha de bônus em cartas ilustradas.
 - **Plano:**
   - aba própria, com fundo escuro e nós como brasas;
-  - notáveis maiores com moldura de bronze e Juramentos como nós-chave com a marca;
+  - notáveis maiores com moldura de bronze e Votos como nós-chave com a marca;
   - caminho aceso ao alocar, prévia do que muda antes de confirmar, busca e contagem de pontos;
   - o tamanho da árvore segue o conteúdo da Fase 1 (pequena; o desenho já prevê crescer).
 
 ### 5. Tela inicial e escolha do herói
 
 - **Hoje:** dois quadros do layout antigo, com borda roxa genérica e campo de texto.
-- **Referência** (Ashensfall):
-  - **abertura:**
-    - cena pixel art do castelo à noite com brasas voando;
-    - logo grande com coroa e chamas;
-    - uma frase;
-    - um botão principal dourado de pontas anguladas e um secundário escuro;
-  - **escolha:**
-    - coluna de retratos à esquerda;
-    - palco no centro: herói sobre uma cena pintada, chão iluminado, nome enorme e a linha "papel · lugar";
-    - à direita, os caminhos como medalhões, com a descrição, a habilidade e o dom.
+- **Referência:**
+  - PoE: cena pintada parada, menu discreto, personagens salvos numa lista à direita, o escolhido de pé na cena e
+    "Jogar" embaixo à direita;
+  - Hero Siege: classes numa fileira de retratos embaixo, a prévia do herói acima;
+  - Ashensfall: só como régua de acabamento. A abertura dele (castelo com rachadura de lava, logo com coroa,
+    botões dourados centrados) e a escolha em três colunas **não** se copiam.
 - **Plano:**
   - **abertura:**
-    - cena do Pátio em Cinzas à noite (a gerar, em 2–3 camadas com movimento leve);
-    - marca "Oathbrand" com o selo em brasa;
-    - Continuar como ação principal, mais Nova Era e Opções;
+    - a heroína ajoelhada diante do portão de grade do Pátio, a marca em brasa acesa no chão de pedra, cinza
+      caindo (cena a gerar, em 2–3 camadas com movimento leve);
+    - o nome do jogo em Jacquard 12 gravado numa placa de ferro, sem coroa;
+    - menu em lista vertical à esquerda (Continuar, Nova Era, Opções), botões de ferro com brasa no foco;
     - versão e Era no canto;
   - **escolha do herói:**
-    - heróis salvos como retratos (atlas), com nível, zona e tempo;
-    - palco com a heroína animada (parada e golpe ao confirmar);
-    - classes como medalhões, com Guerreiro aberto e as outras "em breve";
-    - nome digitado numa placa do jogo, não num input cru.
+    - heróis salvos numa lista à direita (retrato do atlas, nível, zona e tempo), como no PoE;
+    - a heroína escolhida de pé no Pátio, animada pelo próprio motor do jogo (parada; golpe ao confirmar);
+    - criar herói: classes numa fileira embaixo, Guerreiro aberto e as outras em silhueta "em breve";
+    - nome digitado numa placa de ferro, não num input cru;
+    - "Jogar" embaixo à direita.
   - Respeitar movimento reduzido.
 
 ### 6. Bancada, Filtro, Ruptura, Opções
@@ -227,8 +231,8 @@ O bundle está em ~2,3 MB de 3 MB, então sobram ~700 KB para fontes e arte das 
 2. cena de abertura em camadas;
 3. palco da escolha;
 4. emblemas de atributo (4) e de estatística (~10);
-5. medalhões de classe (Guerreiro e 2 silhuetas);
-6. molduras de nó da árvore (comum, notável e Juramento);
+5. retratos de classe para a fileira (Guerreiro e 2 silhuetas);
+6. molduras de nó da árvore (comum, notável e Voto);
 7. encaixe de Insígnia em losango;
 8. fundo de célula por raridade.
 
@@ -243,9 +247,29 @@ Conferir o orçamento a cada lote e manter PNG indexado.
 5. Tela inicial e escolha do herói (a arte pode ser gerada em paralelo desde o passo 1).
 6. Bancada, Filtro, Ruptura e Opções.
 
-## Decisões do usuário
+## Coincidências com o Ashensfall (resolvidas em 2026-12-09)
 
-- **Fontes:** baixar as fontes OFL (pixel gótica e versalete) para empacotar no jogo.
-- **Nomes que coincidem com o Ashensfall:** ele também usa "Juramento" ("Trilha do Juramento") e "Caçada"
-  ("Caçada automática"). O glossário só proíbe nomes do PoE e do Hero Siege. Manter ou trocar?
+O usuário pediu para trocar o que estava igual. Comparação feita com o texto da wiki e do site dele
+(`art/raw/ref/ashens-wiki/`) e o quadro `art/raw/ref/quadros/5-hud-ashensfall.png`.
+
+- **Nomes:**
+  - Juramento (keystone) → **Voto**: lá, Juramento é a especialização;
+  - Golpe Sísmico → **Fissura**: é a mesma skill do Guardião dele;
+  - Salão do Trono Caído → **Salão da Geada**: o deles é o Trono Partido;
+  - Trono de Brasas → **Altar das Brasas**;
+  - Insígnia da Vigília → **Insígnia da Constância**: Vigília é a ordem dele;
+  - nas partes de nome de item: Juramento, Vigília, Partido e "do Trono" → Martírio, Clausura, Fendido e "da Cripta".
+- **Interface:**
+  - o painel "Caçada" (tempo, abates, XP/h e ouro/h no canto superior direito) saiu: cada ritmo ficou junto do que
+    mede (trilha, barra de XP, ouro) e os drops foram para a Crônica;
+  - a faixa do topo com logo, moedas e menu de texto (o topo do Ashensfall) dá lugar a um menu de ícones com
+    tecla no canto de baixo, como no PoE e no Hero Siege; o topo fica limpo;
+  - no plano: tiradas a placa de "Poder", a heroína no centro do equipamento e a escolha do herói em três colunas.
+- **Mantidos por serem palavras comuns** (lá aparecem em outro sentido): Fúria, Santuário, Ascensão, Elite,
+  Brasa, Cinza, Ruptura, Arauto e os sufixos de nome de item ("do Carrasco", "do Abismo"...).
+- **Observação:** "Cinza" é tema do jogo desde o design (A Era da Cinza, Pátio em Cinzas). O nome dele também
+  evoca cinzas, mas o texto dele quase não usa a palavra. Mantido; o usuário decide se quer mexer.
+
+## Pendências
+
 - **Inventário e gemas do PoE 2:** prints, se o usuário quiser essa referência também.

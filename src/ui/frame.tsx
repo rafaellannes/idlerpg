@@ -9,7 +9,7 @@ import chefePontaE from '../assets/ui/chefe-ponta-e.png';
 import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
-import { itemIcon, skillIcon } from './icons';
+import { itemIcon, menuIcon, skillIcon } from './icons';
 import { Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
@@ -17,40 +17,54 @@ import { useAct, useRuntime } from './runtime';
 
 /**
  * HUD sobre o mundo em tela cheia (ver docs/ux-hud.md e o mockup art/raw/mockup2/v4.html):
- * faixa do topo, cartão da heroína, chefe, coluna direita (salas, Caçada, objetivo), Crônica e o bloco de baixo
- * (vida, barra de habilidades com poção e fúria, mana, XP). Só lê estado e frame; ações viram comandos.
+ * cartão da heroína, chefe, coluna direita (trilha das salas e objetivo), Crônica, o bloco de baixo
+ * (vida, barra de habilidades com poção e fúria, mana, XP) e o menu de janelas com as moedas no canto de baixo.
+ * O topo fica limpo (sem logo nem faixa de menu: era o topo do Ashensfall). Só lê estado e frame; ações viram comandos.
+ * Cada ritmo fica junto do que mede: tempo e abates na trilha, XP/h na barra de XP, ouro/h ao lado do ouro
+ * (não há painel de estatísticas da sessão: era a peça mais parecida com o Ashensfall).
  */
 
 /** Esquerda de cada espaço da barra de ferro (pixels da arte, 688×192). */
 const SLOT_LEFT = [89, 181, 273, 365, 457, 549];
+
+/** Ritmo por hora para mostrar ao lado do valor; nada enquanto o worker ainda não tem amostras. */
+export function rateText(samples: number, perHour: number, key: 'hud.rate.xp' | 'hud.rate.gold'): string | null {
+  return samples > 0 ? t(key, { v: fmt(perHour) }) : null;
+}
 
 export function clock(s: number): string {
   const v = Math.max(0, Math.floor(s));
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 }
 
-// ─────────────────────────────── topo ───────────────────────────────
+// ─────────────────────────────── menu de janelas (canto inferior direito) ───────────────────────────────
 
-export function TopStrip({ state, tabs, dots }: { state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good'>> }) {
+/** Moedas (com o ouro por hora) sobre uma grade de botões de ícone com a tecla no canto, como no PoE e no Hero Siege. */
+export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> }) {
   const open = openWindow.value;
   const w = state.wallet;
+  const goldRate = rateText(state.telemetry.samples, state.telemetry.goldPerHour, 'hud.rate.gold');
   return (
-    <header class="faixa">
-      <span class="marca">{t('game.title')}</span>
+    <section class="dock">
       <div class="moedas num">
-        <span class="m-ouro" title={t('hud.gold')}>{fmt(w.gold ?? 0)}</span>
+        <span class="m-ouro" title={t('hud.gold')}>{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
         <span class="m-cinza" title={names.mat('ash')}>{fmt(w.ash ?? 0)}</span>
         <span class="m-lascas" title={names.mat('shard')}>{fmt(w.shard ?? 0)}</span>
       </div>
       <nav class="menu" aria-label={t('hud.windows')}>
-        {tabs.map((id) => (
-          <button key={id} type="button" aria-pressed={open === id} class={open === id ? 'ativo' : ''} onClick={() => toggleWindow(id)}>
-            {t(`tab.${id}`)}<kbd>{KEY_OF[id]}</kbd>
-            {dots[id] ? <span class={`ponto ${dots[id] === 'good' ? 'ponto-bom' : ''}`} /> : null}
-          </button>
-        ))}
+        {tabs.map((id) => {
+          const icon = menuIcon(id);
+          return (
+            <button key={id} type="button" aria-pressed={open === id} aria-label={t(`tab.${id}`)} title={`${t(`tab.${id}`)} (${KEY_OF[id]})`}
+              class={open === id ? 'ativo' : ''} onClick={() => toggleWindow(id)}>
+              {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${id}`).slice(0, 2)}</span>}
+              <kbd>{KEY_OF[id]}</kbd>
+              {dots[id] ? <span class={`ponto ponto-${dots[id]}`} title={t(`hud.attention.${id}.${dots[id]}`)} /> : null}
+            </button>
+          );
+        })}
       </nav>
-    </header>
+    </section>
   );
 }
 
@@ -114,36 +128,16 @@ export function ZoneBoss() {
 export function RightColumn({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
   const m = client.hud.value?.map;
-  const tel = state.telemetry;
-  const drops = recentDrops.value;
   return (
     <aside class="direita">
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} /> : null}
-      <section class="cacada">
-        <h2>{t('hud.hunt')}</h2>
-        <div class="cacada-num num">
-          <div><small>{t('hud.hunt.time')}</small><b>{clock(m?.seconds ?? 0)}</b></div>
-          <div><small>{t('hud.hunt.kills')}</small><b>{fmt(m?.kills ?? 0)}</b></div>
-          <div><small>{t('hud.hunt.xph')}</small><b>{tel.samples ? fmt(tel.xpPerHour) : '—'}</b></div>
-          <div><small>{t('hud.hunt.goldh')}</small><b>{tel.samples ? fmt(tel.goldPerHour) : '—'}</b></div>
-        </div>
-        {drops.length ? (
-          <div class="drops"><small>{t('hud.hunt.drops')}</small>
-            {drops.map((d) => (
-              <span key={d.id} class={`drop r-${d.rarity}`} title={names.base(d.base)}>
-                {itemIcon(d.base) ? <img src={itemIcon(d.base)} alt={names.base(d.base)} /> : names.base(d.base)}
-              </span>
-            ))}
-          </div>
-        ) : null}
-      </section>
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
     </aside>
   );
 }
 
 /** Trilha das salas do mapa: as salas são fixas, então é um mapa em linha (não um minimapa livre). */
-export function RoomTrail({ room, rooms }: { room: number; rooms: number }) {
+export function RoomTrail({ room, rooms, seconds, kills }: { room: number; rooms: number; seconds: number; kills: number }) {
   const n = Math.max(1, rooms);
   return (
     <section class="moldura trilha-caixa">
@@ -161,6 +155,7 @@ export function RoomTrail({ room, rooms }: { room: number; rooms: number }) {
         })}
       </div>
       <div class="rotulos"><span>{t('hud.trail.start')}</span><span>{t('hud.trail.here')}</span><span>{t('hud.trail.boss')}</span></div>
+      <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
   );
 }
@@ -169,9 +164,19 @@ export function RoomTrail({ room, rooms }: { room: number; rooms: number }) {
 
 export function Chronicle() {
   const list = chronicle.value;
+  const drops = recentDrops.value;
   return (
     <section class="cronica" aria-label={t('hud.chronicle')} aria-live="polite">
       <h2>{t('hud.chronicle')}</h2>
+      {drops.length ? (
+        <div class="drops" aria-label={t('hud.drops')}>
+          {drops.map((d) => (
+            <span key={d.id} class={`drop r-${d.rarity}`} title={names.base(d.base)}>
+              {itemIcon(d.base) ? <img src={itemIcon(d.base)} alt={names.base(d.base)} /> : names.base(d.base)}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {list.length ? (
         <ul>{list.map((e) => <li key={e.id} class={`tom-${e.tone}`}><time class="num">{clock(e.at)}</time>{chronText(e)}</li>)}</ul>
       ) : <p class="vazio">{t('hud.chronicle.empty')}</p>}
@@ -212,6 +217,7 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
   const h = f?.hero;
   const loadout = state.tree?.loadout ?? [null, null, null, null];
   const xpFrac = c.xpNext > 0 ? Math.min(1, c.xp / c.xpNext) : 0;
+  const xpRate = rateText(state.telemetry.samples, state.telemetry.xpPerHour, 'hud.rate.xp');
   const furyFrac = h && h.furyMax > 0 ? Math.min(1, h.fury / h.furyMax) : 0;
   return (
     <section class="bloco" aria-label={t('tab.skills')}>
@@ -240,7 +246,7 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
       <div class="furia" title={t('hud.furyOf', { cur: Math.round(h?.fury ?? 0), max: Math.round(h?.furyMax ?? 100) })}><i style={{ width: `${(furyFrac * 100).toFixed(1)}%` }} /></div>
       <div class="xp" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(xpFrac * 100)} aria-label={t('hud.levelPct', { level: c.level, pct: Math.floor(xpFrac * 100) })}>
         <i style={{ width: `${(xpFrac * 100).toFixed(1)}%` }} />
-        <span class="num">{t('hud.levelPct', { level: c.level, pct: Math.floor(xpFrac * 100) })}</span>
+        <span class="num">{t('hud.levelPct', { level: c.level, pct: Math.floor(xpFrac * 100) })}{xpRate ? ` · ${xpRate}` : ''}</span>
       </div>
       <Globe kind="mana" value={h?.mana ?? 0} max={h?.maxMana ?? 1} label={t('hud.mana')} />
     </section>

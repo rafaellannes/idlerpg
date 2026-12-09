@@ -174,6 +174,8 @@ export interface StateSnapshot {
   report: MapReport | null;
   telemetry: { killsPerHour: number; xpPerHour: number; goldPerHour: number; avgMapSeconds: number; deathRate: number; samples: number };
   upgrades: number;
+  /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */
+  attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
   seenTips: string[];
 }
 

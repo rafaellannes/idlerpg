@@ -103,7 +103,7 @@ export function Modal(p: { title: string; children: ComponentChildren; onClose: 
   );
 }
 
-export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void }) {
+export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void; onContext?: () => void }) {
   const it = p.item;
   if (!it) {
     return (
@@ -118,6 +118,7 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       type="button"
       class={`slot rarity-${it.rarity} ${p.selected ? 'slot-selected' : ''}`}
       onClick={p.onClick}
+      onContextMenu={p.onContext ? (e) => { e.preventDefault(); p.onContext?.(); } : undefined}
       onMouseEnter={() => p.onHover?.(it)}
       onMouseLeave={() => p.onHover?.(null)}
       onFocus={() => p.onHover?.(it)}

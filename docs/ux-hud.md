@@ -25,8 +25,8 @@ a maior parte do tempo **olhando** e age em poucos momentos (equipar, vender, tr
 | Herói | cartão com retrato, nível, vida | — | — | retrato pequeno | **Cartão compacto**: retrato, nível, nome e efeitos ativos com tempo. Sem barra de vida (já está no globo, critério 5) |
 | Chefe | — | barra no topo | barra dourada ornamentada, nome dentro, modificadores embaixo | barra vermelha no topo com nome | **Barra no topo central com o nome dentro** (PoE 2) e a zona logo acima |
 | Mapa | imagem da zona | minimapa no canto | minimapa no canto | minimapa no canto | **Canto superior direito**: trilha das salas do mapa (o jogo não tem minimapa livre: as salas são fixas) |
-| Ganhos da sessão | painel Caçada (sessão, abates, XP/h, ouro/h, drops) | — | — | — | **Caçada** (Ashensfall): é o placar de um idle; logo abaixo do mapa |
-| Objetivo | painel Missão | — | — | painel de missão | **Abaixo da Caçada** (Ashensfall), uma linha |
+| Ganhos da sessão | painel Caçada (sessão, abates, XP/h, ouro/h, drops) | — | — | — | ~~Caçada~~ (removido em 2026-12-09: igual ao Ashensfall). Cada ritmo junto do que mede: tempo e abates na trilha, XP/h na barra de XP, ouro/h ao lado do ouro, drops em ícone na Crônica |
+| Objetivo | painel Missão | — | — | painel de missão | **Abaixo da trilha das salas**, uma linha |
 | Registro | chat com abas | chat | chat | — | **Crônica** no canto inferior esquerdo, acima do globo da vida: drops, chefes, níveis (não há chat) |
 | Menu | barra fina no topo com menus | microbotões perto do globo | microbotões perto do globo | abas no topo das janelas | **Faixa fina no topo direito** (Ashensfall): botões com tecla, moedas ao lado |
 | Ação principal do idle | botões sobre a barra | — | — | — | **"Equipar melhorias" no centro de baixo**, só quando há melhoria, sobre a linha de XP: o centro está livre e é o primeiro lugar que o olho procura |
@@ -53,14 +53,14 @@ O nome do golpe atual saiu de baixo da barra, porque já aparece sobre a heroín
 - Globos nos cantos (era a variante B) e **a barra de habilidades passa para junto do globo de fúria**; poções saem
   da barra e vão para junto do globo da vida.
 - Menu sai do canto inferior direito e vira **faixa fina no topo**, junto das moedas.
-- Objetivo sai de cima da barra e vai para **baixo da Caçada**; o centro de baixo fica só com "Equipar melhorias" e
+- Objetivo sai de cima da barra e vai para **baixo da trilha**; o centro de baixo fica só com "Equipar melhorias" e
   a linha de XP.
 - Cartão do herói perde a barra de vida (repetida) e ganha **XP e efeitos ativos**.
 - Barra do chefe ganha o **nome dentro** da barra.
 
 ## Identidade (o que não vem de nenhuma referência)
 
-Ferro, correntes e o selo de brasa do Juramento na barra de habilidades; globos de vida (sangue) e fúria (brasa)
+Ferro, correntes e a marca em brasa na barra de habilidades; globos de vida (sangue) e fúria (brasa)
 em vez de mana azul; Crônica com o vocabulário do jogo (Primoroso, Encantado, Cinza Arcana, Santuário).
 
 ## Refino de 2026-12-09: tela alta, molduras e inventário

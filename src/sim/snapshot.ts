@@ -9,7 +9,7 @@ import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
-import { armorReduction, classOf, computeEhp, effectiveRes } from './stats';
+import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
@@ -278,13 +278,35 @@ function benchView(g: Game): BenchView | null {
   };
 }
 
+/**
+ * O que pede atenção em cada janela: ponto livre, Insígnia guardada que cabe num encaixe livre de skill equipada,
+ * item melhor na bolsa, bolsa cheia. (Antes a UI só olhava pontos e melhorias; as Insígnias ficavam paradas.)
+ */
+export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnapshot['attention'] {
+  const a: StateSnapshot['attention'] = {};
+  if (c.attrPoints > 0) a.character = 'dot';
+  const freeSocket = c.loadout.some((sid) => {
+    if (!sid) return false;
+    const pair = c.insignias[sid] ?? [null, null];
+    if (pair[0] && pair[1]) return false;
+    const def = skillDef(sid);
+    return DATA.insignias.insignias.some((ins) => g.eco.balance(`ins:${ins.id}`) > 0 && insigniaFits(ins, def));
+  });
+  if (c.skillPoints > 0 || freeSocket) a.skills = 'dot';
+  if (hasUpgrade) a.inventory = 'good';
+  else if (c.inventory.length >= DATA.config.inventorySize) a.inventory = 'warn';
+  return a;
+}
+
 function objective(g: Game, c: Character): StateSnapshot['objective'] {
   if (g.s.pendingLair) return { key: 'obj.lair', params: {} };
   const next = (DATA.zones.acts[0]?.zones ?? []).find((z) => !c.progress.cleared.includes(z));
-  if (next) {
+  // Zona fora desta versão não vira objetivo: o jogador não teria como cumprir.
+  if (next && g.inLimit(next)) {
     const z = DATA.zoneById.get(next);
     return { key: 'obj.zone', params: { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 } };
   }
+  if (next || !g.circlesAvailable) return { key: 'obj.versionDone', params: {} };
   const nextCircle = DATA.zones.circles.find((x) => x.n > c.mapChoice.circle);
   if (nextCircle) return { key: 'obj.circle', params: { n: nextCircle.n } };
   if (g.eco.balance('heart') > 0) return { key: 'obj.useHeart', params: {} };
@@ -339,6 +361,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
       samples: recent.length,
     },
     upgrades: inventory.filter((i) => i.cmp?.better).length,
+    attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
     seenTips: [...g.s.seenTips],
   };
 }

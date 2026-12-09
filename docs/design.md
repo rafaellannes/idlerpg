@@ -89,7 +89,7 @@ Tema dos nomes: castelo medieval tomado por cinzas e inferno. Os termos vêm de 
 | Wormhole | Espiral | The Spiral | Descida sem fim |
 | Hero Level | Nível de Lenda | Legend Level | Depois do nível 100 |
 | Árvore de Encarnação | Árvore da Brasa | Ember Tree | Alimentada pelo Nível de Lenda |
-| Keystone | Juramento | Oath | Regra forte com preço, tom de cavalaria |
+| Keystone | Voto | Vow | Regra forte com preço, tom de cavalaria (era "Juramento"; trocado por coincidir com o Ashensfall) |
 | Fama (Torchlight) | Renome | Renown | Já era nosso |
 | Runa de suporte da skill | Insígnia | Sigil | Modifica a skill por tag |
 
@@ -430,7 +430,7 @@ Doze builds de partida, três por classe, cada uma com um ponto forte claro e um
 | --- | --- | --- | --- | --- | --- | --- |
 | Redemoinho de Sangue | Guerreiro / Berserker | Redemoinho + Sangramento, Área maior | Pacto de Sangue | Vida, roubo de vida, dano físico | Limpar hordas | Bosses que se afastam |
 | Muralha Viva | Guerreiro / Guardião | Golpe de Escudo + Contra-ataque, Atordoar | Bastião | Armadura, bloqueio, vida | Sobreviver em nível alto | Limpeza lenta |
-| Martelo Trovejante | Guerreiro / Berserker | Golpe Sísmico + Converte em raio, Cadeia | Mão Firme | Dano de raio, velocidade de ataque | Boss com choque | Sem crítico, depende de choque |
+| Martelo Trovejante | Guerreiro / Berserker | Fissura + Converte em raio, Cadeia | Mão Firme | Dano de raio, velocidade de ataque | Boss com choque | Sem crítico, depende de choque |
 | Chuva de Flechas | Caçador / Atirador | Flecha Múltipla + 2 projéteis, Perfurar | Eco | Crítico, velocidade de ataque, DES | Limpar rápido | Pouca vida |
 | Campo Minado | Caçador / Armadilheiro | Armadilha de Fragmentação + Área, Duração | Mão Firme | Dano de armadilha, recarga | Boss parado | Monstros rápidos |
 | Torreta Gélida | Caçador / Armadilheiro | Torreta + Converte em frio, +1 torreta | Bastião | Dano de frio, congelar | Controlar hordas | Bosses imunes a congelar |
@@ -883,7 +883,7 @@ Prompt pronto pra colar num agente de código. Já traz as decisões de meio-ter
 Você é game designer + engenheiro sênior de ARPGs e jogos idle. Vai implementar um PROTÓTIPO de IDLE ARPG DE ERAS (temporadas) no navegador. Estrutura e crafting inspirados no Hero Siege; profundidade de build e endgame inspirada no Path of Exile, cortada pela metade; qualidade de vida no nível do Torchlight. Simplicidade e QoL vêm antes de profundidade. Use SEMPRE os nomes do glossário abaixo, nunca os nomes dos jogos de referência.
 
 # GLOSSÁRIO (nomes do jogo)
-Era = temporada | Crônica = modo permanente | Círculo Infernal I–X = zona de dificuldade escolhível | Carta das Cinzas = mapa-múndi do endgame | Selo de Mapa T1–T10 = chave de mapa | Espiral = masmorra infinita | Nível de Lenda = nível após o 100 | Árvore da Brasa = árvore pós-100 | Juramento = keystone | Renome = pontos por primeira vitória contra boss | Insígnia = modificador de skill.
+Era = temporada | Crônica = modo permanente | Círculo Infernal I–X = zona de dificuldade escolhível | Carta das Cinzas = mapa-múndi do endgame | Selo de Mapa T1–T10 = chave de mapa | Espiral = masmorra infinita | Nível de Lenda = nível após o 100 | Árvore da Brasa = árvore pós-100 | Voto = keystone | Renome = pontos por primeira vitória contra boss | Insígnia = modificador de skill.
 Eventos de mapa: Ruptura, Cicatriz (+ Cripta da Cicatriz), Bruma, Altar Rubro, Âmbar, Hoste Petrificada, Invocador Pálido, Cofre Selado, Santuário, Renegado.
 Itens: Comum (branco), Encantado (azul), Primoroso (amarelo). Pedra de Ascensão, Martelo de Reforja, Óleo de Polimento, Cinza Arcana, Têmpera 0–5, Glifos, Gemas, Engastes, Inscrição, Âmago, Joias da Cicatriz, Lágrimas de Bruma, Gravação, Lascas de Ruptura, Oferenda.
 
@@ -915,13 +915,13 @@ Cada ato libera um sistema: 1 filtro e Ruptura, 2 bancada e Journal, 3 engastes,
 
 # PROGRESSÃO
 - Nível 1–100, 5 pontos de atributo por nível (FOR, DES, INT, VIT).
-- Depois do 100: Nível de Lenda infinito, 1 ponto na Árvore da Brasa (~120 nós, 6 Juramentos, 3 engastes de joia nos Níveis de Lenda 1, 10 e 25). Vale para todos os personagens da Era.
+- Depois do 100: Nível de Lenda infinito, 1 ponto na Árvore da Brasa (~120 nós, 6 Votos, 3 engastes de joia nos Níveis de Lenda 1, 10 e 25). Vale para todos os personagens da Era.
 - Renome: primeira vitória contra cada boss dá 1 ponto de skill extra.
 
 # CLASSES E SKILLS
 - Guerreiro (FOR, Fúria), Caçador (DES, Foco), Mago (INT, Carga Arcana), Necromante (INT/VIT, Almas). Especialização no nível 30: Berserker/Guardião, Atirador/Armadilheiro, Piromante/Tempestade, Mestre dos Ossos/Ceifador de Sangue.
 - Árvore da classe (~40 nós, 8 skills); 4 equipadas: principal, área, buff/aura, suprema. Ranks 1–10; nos ranks 5 e 10 a skill muda de comportamento. Tags nas skills; 2 Insígnias por skill agem por tag.
-- Juramentos: Pacto de Sangue (skills custam vida), Mão Firme (+40% dano, sem crítico), Exército Eterno (lacaios não morrem, −25% dano), Escudo Arcano (30% do dano na mana), Bastião (bloqueio até 75%, −20% vel. ataque), Eco (skills repetem com 50% do dano, custo dobrado).
+- Votos: Pacto de Sangue (skills custam vida), Mão Firme (+40% dano, sem crítico), Exército Eterno (lacaios não morrem, −25% dano), Escudo Arcano (30% do dano na mana), Bastião (bloqueio até 75%, −20% vel. ataque), Eco (skills repetem com 50% do dano, custo dobrado).
 - 12 presets: Redemoinho de Sangue, Muralha Viva, Martelo Trovejante, Chuva de Flechas, Campo Minado, Torreta Gélida, Meteoro Contínuo, Tempestade em Cadeia, Aura de Brasas, Legião de Ossos, Ceifador Vampírico, Golem de Cadáveres. Etapa de subida e de endgame, fraqueza clara, fecham com itens Primorosos comuns. O simulador roda os 12.
 - IA configurável: ordem das skills, poção por % de vida. Sem skill de mobilidade.
 
@@ -957,7 +957,7 @@ Cada ato libera um sistema: 1 filtro e Ruptura, 2 bancada e Journal, 3 engastes,
 - Morte: reinicia o mapa; perde 10% do XP do nível só a partir do Círculo IV. Resumo da morte: o que matou, tipo de dano, qual check falhou.
 
 # BALANCEAMENTO
-- Dano = Base × (1 + Σ aumentado) × Π (1 + mais) × crítico; "mais" só em Juramentos, especializações e Insígnias.
+- Dano = Base × (1 + Σ aumentado) × Π (1 + mais) × crítico; "mais" só em Votos, especializações e Insígnias.
 - Armadura: redução = min(75%, A / (A + 50 × nível do monstro)). Resistências teto 75%.
 - Metas: comum 0,5–1 s, raro 5–8 s, boss 30–60 s, mapa 2–4 min, nível 100 em 2–3 semanas.
 - Todos os números em dados; simulador sem tela de 100 h por preset.

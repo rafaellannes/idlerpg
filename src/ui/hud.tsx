@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'preact/hooks';
-import { signal } from '@preact/signals';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { Bar, Button } from './kit';
@@ -72,15 +71,8 @@ export function MapReportCard({ state }: { state: StateSnapshot }) {
 
 // ─────────────────────────────── avisos no canto ───────────────────────────────
 
-interface ShownToast extends Toast { until: number }
-export const toastList = signal<ShownToast[]>([]);
-
-export function pushToasts(list: readonly Toast[]): void {
-  if (list.length === 0) return;
-  const now = Date.now();
-  const add = list.map((x) => ({ ...x, until: now + (x.kind === 'tip' ? 15000 : 4500) }));
-  toastList.value = [...toastList.value.filter((x) => x.until > now), ...add].slice(-6);
-}
+import { toastList } from './toasts';
+export { pushToasts, toastList } from './toasts';
 
 export function Toasts() {
   const act = useAct();

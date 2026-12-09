@@ -23,8 +23,8 @@ Fontes: tela de jogo e janela "Herói" enviadas pelo usuário (idle ARPG de nave
 Hero Siege, Path of Exile e Torchlight: Infinite.
 
 - **O mundo ocupa a tela inteira.** A UI flutua por cima, nos cantos. Nada de painel fixo cortando a arena.
-- Posições estáveis: retrato + vida no canto superior esquerdo; minimapa e "Caçada" (sessão, abates, XP/h, ouro/h)
-  no superior direito; barra de skills + poções embaixo no centro, com moldura ornamentada; barra do chefe no topo.
+- Posições estáveis: retrato + vida no canto superior esquerdo; trilha das salas no superior direito (o painel de
+  sessão "Caçada" do Ashensfall não se copia: tempo e abates ficam na trilha, XP/h na barra, ouro/h junto do ouro); barra de skills + poções embaixo no centro, com moldura ornamentada; barra do chefe no topo.
 - **Escuridão com poças de luz saturada** (laranja de tocha/lava, azul de magia). Contraste vem da luz, não da UI.
 - Números de dano grandes, com contorno escuro, "CRÍTICO!" em dourado; barra de vida curta sobre cada monstro;
   nome + vida sobre o herói.
@@ -286,8 +286,7 @@ trança e a cicatriz.
 - **Cantos:**
   - superior esquerdo: retrato, nível, vida, fúria e efeitos;
   - topo central: zona, sala e barra do chefe;
-  - superior direito: moedas, minimapa em moldura, Caçada (tempo, abates, XP e ouro por hora) e últimos drops
-    com a borda da raridade;
+  - superior direito: trilha das salas em moldura, com tempo e abates, e o objetivo;
   - inferior esquerdo: Crônica (drops, chefe, santuário, nível);
   - inferior direito: menu das janelas em 2 colunas, com atalho de teclado.
 - **Peça marcante:** a barra de habilidades de ferro, com correntes e o selo de brasa (PixelLab `generate-ui-v2`,
@@ -360,3 +359,18 @@ Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/
 4. `node scripts/art/personagem.mjs art/prompts/monstro-<nome>.json` → atlas com paleta (Esqueleto 158 KB,
    Diabrete 158 KB, Carcereiro 318 KB). O mapa ajusta cor (osso dessaturado) e apaga a sombra chapada que o
    gerador pôs nos pés da vista de costas.
+
+## Fontes e menu de janelas (2026-12-09)
+
+- **Fontes** (OFL, baixadas do repositório do Google Fonts e do Fontsource, só o subconjunto latino em woff2,
+  ~124 KB no total; licenças em `public/licencas/`):
+  - **Jacquard 12** (pixel gótica) só nos títulos de janela, em 24 px (múltiplo de 12, fica nítida). Testada
+    contra a Jacquarda Bastarda 9, cujo "r" parece "x". Em nome longo (barra do chefe) lê mal: lá fica a
+    Alegreya SC.
+  - **Alegreya SC** em rótulos, abas, menu e nomes; **Alegreya** (normal e itálico) no texto corrido das janelas.
+    Venceu o IM Fell English SC (números antigos: "1,15" parecia "i,i5") e o Cormorant SC (fino demais em 15 px).
+  - Amostra comparativa: `art/raw/fontes/amostra.html`.
+- **Menu de janelas**: grade 4×2 no canto inferior direito, célula de ferro da bolsa com ícone e tecla, moedas em
+  cima. Ícones do FLUX local (`art/prompts/lote14-menu.json`, dois por janela) convertidos com
+  `node scripts/art/icons.mjs --src art/raw/lote14-menu --dest src/assets/menu --rotate 0 --max 36 --rename ...`
+  (o nome final é o id da aba). No celular o menu vira uma fileira no topo.

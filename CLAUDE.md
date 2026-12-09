@@ -15,8 +15,9 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 
 ## Regras do projeto
 
-- **Glossário obrigatório**: nunca usar nomes de PoE/Hero Siege no jogo. Era, Crônica, Círculo Infernal I–X,
-  Carta das Cinzas, Selo de Mapa, Espiral, Nível de Lenda, Árvore da Brasa, Juramento, Renome, Insígnia,
+- **Glossário obrigatório**: nunca usar nomes de PoE/Hero Siege no jogo, nem copiar nomes ou peças de interface do
+  Ashensfall (referência visual, não fonte de nomes; ver `docs/DECISOES.md`, 2026-12-09). Era, Crônica, Círculo Infernal I–X,
+  Carta das Cinzas, Selo de Mapa, Espiral, Nível de Lenda, Árvore da Brasa, Voto, Renome, Insígnia,
   Ruptura (Lascas/Coração), Comum/Encantado/Primoroso, Pedra de Ascensão, Martelo de Reforja,
   Óleo de Polimento, Cinza Arcana, Têmpera 0–5. Tabela completa em `docs/design.md` → "Nomes do jogo".
 - **A UI nunca altera estado nem calcula regra de jogo.** Clique → comando tipado (zod) → worker valida →

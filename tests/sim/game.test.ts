@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
 import { Game, newGameState, xpToNext } from '../../src/sim/game';
+import { buildState } from '../../src/sim/snapshot';
 import { gameStateSchema } from '../../src/sim/state';
 import { makeGame, makeItem } from './helpers';
 
@@ -301,6 +302,30 @@ describe('Game: limite de zonas desta versão', () => {
 
     // Assert
     expect(tabs.has('bench')).toBe(true);
+  });
+
+  it('não deve apontar o objetivo para uma zona fora desta versão depois de vencer a última', () => {
+    // Arrange
+    const g = gameWithLimit(2);
+    g.char!.progress.cleared.push('z1', 'z2');
+
+    // Act
+    const obj = buildState(g, []).objective;
+
+    // Assert
+    expect(obj.key).toBe('obj.versionDone');
+  });
+
+  it('com a campanha liberada, o objetivo depois da zona 2 continua sendo a zona 3', () => {
+    // Arrange
+    const g = gameWithLimit(Number.POSITIVE_INFINITY);
+    g.char!.progress.cleared.push('z1', 'z2');
+
+    // Act
+    const obj = buildState(g, []).objective;
+
+    // Assert
+    expect(obj).toMatchObject({ key: 'obj.zone', params: { zone: 'z3' } });
   });
 
   it('sem limite (simulador de balanceamento) deve liberar a campanha inteira', () => {

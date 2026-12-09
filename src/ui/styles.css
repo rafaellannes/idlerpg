@@ -1,4 +1,12 @@
 /* Oathbrand — UI kit pixel. Tokens em variáveis; todo painel usa só estas classes. */
+
+/* Fontes empacotadas (OFL; as licenças vão junto do jogo em public/licencas/): Jacquard 12 nos títulos (pixel gótica, nítida em múltiplos de
+   12 px), Alegreya SC em rótulos/abas/nomes, Alegreya no texto corrido. Só o subconjunto latino (cobre o PT-BR). */
+@font-face { font-family: 'Jacquard 12'; src: url('../assets/fonts/jacquard12.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya SC'; src: url('../assets/fonts/alegreya-sc-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya SC'; src: url('../assets/fonts/alegreya-sc-700.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../assets/fonts/alegreya-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../assets/fonts/alegreya-400-italico.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 :root {
   --text-scale: 1;
   --bg: #0b0710;
@@ -21,7 +29,7 @@
   --mana: linear-gradient(180deg, #8ab8ff, #2c48a8 60%, #1a2050);
   --fury: linear-gradient(90deg, #b8361a, #f07a24);
   --xp: linear-gradient(90deg, #a8741a, #ffd84a);
-  --font-title: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-title: 'Alegreya SC', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-num: Consolas, 'Cascadia Mono', 'Courier New', monospace;
   --r: 2px;
@@ -50,7 +58,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* ── Telas simples ── */
 .splash, .create-screen { min-height: 100vh; display: grid; place-content: center; gap: 12px; padding: 16px; text-align: center; }
 .create-screen { max-width: 560px; margin: 0 auto; text-align: left; place-content: start stretch; padding-top: 8vh; }
-.title { font-size: 1.6em; color: var(--ember); text-shadow: 0 0 12px #f07a2466, 2px 2px 0 #2a0e10; }
+.title { font: 400 48px/1 var(--t-display); color: var(--ember); text-shadow: 0 0 12px #f07a2466, 2px 2px 0 #2a0e10; }
 .subtitle { color: var(--muted); margin: -6px 0 8px; font-family: var(--font-title); font-style: italic; }
 .lock-screen p { max-width: 46ch; }
 
@@ -249,7 +257,9 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 :root {
   --osso: #e8d8bc; --po: #9c92a2; --bronze: #c4894a; --brasa: #f0862a; --sangue: #b3312c;
   --encantado: #79a6ff; --primoroso: #e9b64c;
-  --t-titulo: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --t-titulo: 'Alegreya SC', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --t-display: 'Jacquard 12', 'Alegreya SC', Georgia, serif;
+  --t-texto: 'Alegreya', 'Palatino Linotype', Georgia, serif;
   --t-num: Bahnschrift, 'Segoe UI', system-ui, sans-serif;
   /* escala de cada grupo do HUD, ancorada no próprio canto */
   --k: 1;
@@ -267,29 +277,33 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .hud-raiz > * { pointer-events: auto; }
 .hud-raiz .num, .janela .num { font-family: var(--t-num); font-variant-numeric: tabular-nums; }
 .hud-raiz h2 { font: 600 16px var(--t-titulo); color: var(--bronze); margin: 0 0 8px; letter-spacing: 0; }
-.faixa, .heroi, .zona, .direita, .cronica, .bloco { text-shadow: 0 1px 0 #000, 0 0 6px #000c; }
+.dock, .heroi, .zona, .direita, .cronica, .bloco { text-shadow: 0 1px 0 #000, 0 0 6px #000c; }
 .moldura { border-style: solid; border-width: 28px; border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch; image-rendering: pixelated; }
 
-/* faixa do topo: marca e moedas à esquerda, janelas à direita */
-.faixa { position: absolute; left: 0; right: 0; top: 0; height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 18px;
-  background: linear-gradient(180deg, #0b090ee6, #0b090e99 70%, transparent); }
-.marca { font: 600 18px var(--t-titulo); color: var(--brasa); }
+/* menu de janelas no canto inferior direito (PoE/Hero Siege): moedas em cima, grade 4×2 de células de ferro com ícone
+   e tecla. O topo da tela fica livre (sem logo nem faixa de menu). */
+.dock { position: absolute; right: 18px; bottom: 18px; display: grid; gap: 6px; justify-items: end; transform: scale(var(--k)); transform-origin: bottom right; }
 .moedas { display: flex; gap: 16px; font-size: 14px; }
 .moedas span::before { content: ''; display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); margin-right: 7px; vertical-align: 1px; }
 .m-ouro::before { background: var(--primoroso); }
 .m-cinza::before { background: #b9a9c9; }
 .m-lascas::before { background: #c07af0; }
-.menu { margin-left: auto; display: flex; gap: 2px; }
-.menu button { position: relative; font: 600 14px var(--t-titulo); color: #d9cbb2; background: transparent; border: 0; padding: 8px 11px; cursor: pointer; }
-.menu button:hover, .menu button:focus-visible { color: #fff3e0; }
-.menu button:focus-visible { outline: 2px solid var(--bronze); outline-offset: -2px; }
-.menu button.ativo { color: #fff3e0; box-shadow: inset 0 -2px 0 var(--bronze); }
-.menu kbd { font: 11px var(--t-num); color: var(--po); margin-left: 6px; padding: 0 4px; border: 1px solid #3b3440; }
-.ponto { position: absolute; right: 3px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--brasa); box-shadow: 0 0 6px var(--brasa); }
-.ponto-bom { background: #7cf08a; box-shadow: 0 0 6px #7cf08a; }
+.menu { display: grid; grid-template-columns: repeat(4, 56px); gap: 4px; }
+.menu button { position: relative; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; cursor: pointer; color: #d9cbb2;
+  background: #1b1820 padding-box; border: 10px solid transparent; border-image: url('../assets/ui/celula-bolsa.png') 10 / 10px / 0 stretch; image-rendering: pixelated; }
+.menu button img { display: block; max-width: 36px; max-height: 36px; image-rendering: pixelated; filter: saturate(0.85) brightness(0.9); }
+.menu button:hover img, .menu button:focus-visible img, .menu button.ativo img { filter: none; }
+.menu button:hover, .menu button:focus-visible { background-color: #2a2028; }
+.menu button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 0; }
+.menu button.ativo { background-color: #3a1a10; box-shadow: 0 0 10px #f0862a88; }
+.menu-sigla { font: 600 15px var(--t-titulo); }
+.menu kbd { position: absolute; right: -8px; bottom: -9px; font: 11px/1 var(--t-num); color: #d9cbb2; background: #0e0b10; padding: 1px 3px; border: 1px solid #4a4250; }
+.ponto { position: absolute; right: -6px; top: -6px; width: 8px; height: 8px; border-radius: 50%; background: var(--brasa); box-shadow: 0 0 6px var(--brasa); }
+.ponto-good { background: #7cf08a; box-shadow: 0 0 6px #7cf08a; }
+.ponto-warn { background: #ff5a4a; box-shadow: 0 0 6px #ff5a4a; }
 
 /* heroína, superior esquerdo */
-.heroi { position: absolute; left: 18px; top: 52px; display: grid; grid-template-columns: 76px auto; gap: 12px; align-items: center; padding: 8px 18px 8px 8px;
+.heroi { position: absolute; left: 18px; top: 14px; display: grid; grid-template-columns: 76px auto; gap: 12px; align-items: center; padding: 8px 18px 8px 8px;
   background: linear-gradient(90deg, #0e0c12d9, #0e0c1299 75%, transparent); transform: scale(var(--k)); transform-origin: top left; }
 .retrato { position: relative; width: 76px; height: 76px; border: 3px solid #2b2a31; outline: 1px solid var(--bronze); outline-offset: -6px; background: #18141c; box-shadow: 0 0 0 1px #000; }
 .retrato-img { position: absolute; left: 3px; top: 3px; display: block; }
@@ -306,18 +320,19 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .efeito-brasa i { background: var(--brasa); }
 
 /* zona e chefe, topo central */
-.zona { position: absolute; left: 50%; top: 46px; width: 520px; text-align: center; transform: translateX(-50%) scale(var(--k)); transform-origin: top center; }
+.zona { position: absolute; left: 50%; top: 12px; width: 520px; text-align: center; transform: translateX(-50%) scale(var(--k)); transform-origin: top center; }
 .nome-zona { font: 600 15px var(--t-titulo); color: var(--bronze); margin-bottom: 6px; }
 .chefe { position: relative; height: 26px; background: #120b0c; border: 2px solid #4a3a2a; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
 .chefe i { position: absolute; left: 2px; top: 2px; bottom: 2px; background: linear-gradient(180deg, #d4503a, #8e1e1a 60%, #4a0c0c); transition: width 0.25s; }
-.chefe span { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 10px; font: 600 15px var(--t-titulo); color: #fff0dc; }
+.chefe span { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 10px; font: 700 17px/1 var(--t-titulo); letter-spacing: 0.04em; color: #fff0dc; text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
+.chefe small { font-family: var(--t-num); }
 .chefe small { font-size: 12px; color: #f3c9a8; }
 .faixa-aviso { margin-top: 10px; font: 600 22px var(--t-titulo); }
 .faixa-aviso.perigo { color: #ff7a6a; }
 .faixa-aviso.bom { color: var(--primoroso); }
 
-/* coluna direita: salas, Caçada e objetivo */
-.direita { position: absolute; right: 18px; top: 50px; width: 330px; display: grid; gap: 8px; transform: scale(var(--k)); transform-origin: top right; }
+/* coluna direita: trilha das salas (com tempo e abates) e objetivo */
+.direita { position: absolute; right: 18px; top: 34px; width: 330px; display: grid; gap: 8px; transform: scale(var(--k)); transform-origin: top right; }
 .trilha-caixa { position: relative; padding: 4px 6px 2px; }
 .trilha-titulo { position: absolute; left: 0; right: 0; top: -24px; text-align: center; font: 600 13px var(--t-titulo); }
 .trilha { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 6px; }
@@ -332,13 +347,9 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .liga { flex: 1; height: 2px; margin: 0 6px; background: repeating-linear-gradient(90deg, #6a5a48 0 6px, transparent 6px 10px); }
 .liga.feita { background: #8a6a3a; }
 .rotulos { display: flex; justify-content: space-between; font-size: 11px; color: var(--po); }
-.cacada { padding: 12px 14px; background: #0e0c12cc; }
-.cacada-num { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-.cacada-num div { display: flex; flex-direction: column; }
-.cacada-num small { color: var(--po); font-size: 11px; }
-.cacada-num b { font-size: 17px; font-weight: 600; }
-.drops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; font-size: 12px; }
-.drops small { color: var(--po); font-size: 11px; margin-right: 2px; }
+.trilha-ritmo { display: flex; justify-content: space-between; margin-top: 4px; padding-top: 4px; border-top: 1px solid #3a3038; font-size: 12px; color: #c9b9a0; }
+.ritmo { margin-left: 6px; font-size: 11px; color: var(--po); }
+.drops { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; align-items: center; font-size: 12px; }
 .drop { padding: 2px 6px; background: #15111a; border: 1px solid #4a4250; }
 .drop.r-0 { color: #d8d0c4; }
 .drop.r-1 { color: var(--encantado); border-color: #3f5f9a; }
@@ -391,12 +402,12 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .melhorias b { margin-left: 8px; color: #7cf08a; }
 
 /* janela presa à direita, sobre o mundo */
-.janela { position: absolute; right: 14px; top: 46px; bottom: calc(224px * var(--k)); width: min(640px, calc(100vw - 28px)); display: flex; flex-direction: column; background: #0e0c12; z-index: 5; }
+.janela { position: absolute; right: 14px; top: 34px; bottom: calc(224px * var(--k)); width: min(640px, calc(100vw - 28px)); display: flex; flex-direction: column; background: #0e0c12; z-index: 5; }
 .janela-topo { position: relative; height: 30px; margin-top: -26px; text-align: center; flex: none; }
-.janela-topo h2 { margin: 0; font: 600 19px/30px var(--t-titulo); color: var(--primoroso); }
+.janela .janela-topo h2 { margin: 0; font: 400 24px/26px var(--t-display); color: var(--primoroso); text-shadow: 2px 2px 0 #000; }
 .fechar { position: absolute; right: 0; top: 2px; width: 28px; height: 28px; background: #1d1820; border: 1px solid #3b3440; color: var(--po); font-size: 18px; line-height: 24px; cursor: pointer; }
 .fechar:hover, .fechar:focus-visible { color: #fff3e0; border-color: var(--bronze); outline: none; }
-.janela-corpo { flex: 1; overflow: auto; padding: 6px 2px 0; }
+.janela-corpo { flex: 1; overflow: auto; padding: 6px 2px 0; font: calc(15px * var(--text-scale)) / 1.35 var(--t-texto); }
 .janela ~ .direita, .hud-raiz:has(.janela) .direita { visibility: hidden; }
 
 /* avisos e cartões sobre o mundo */
@@ -404,31 +415,35 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .hud-raiz .report-card { left: 50%; bottom: auto; top: 120px; transform: translateX(-50%); }
 /* avisos presos ao canto da caixa do HUD (não ao da tela), acima da Crônica */
 .toasts { right: auto; left: calc((100vw - var(--box-w, 100vw)) / 2 + 18px); bottom: calc((100vh - var(--box-h, 100vh)) / 2 + 250px * var(--k)); }
-.hud-raiz .save-warning { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); }
+.hud-raiz .save-warning { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); }
 
 /* celular: o HUD encolhe e a janela vira folha de baixo */
 @media (max-width: 760px) {
   :root { --k: 0.5; }
-  .faixa { height: auto; flex-wrap: wrap; gap: 8px; padding: 4px 8px; }
-  .menu { width: 100%; overflow-x: auto; }
-  .cronica, .direita .cacada, .heroi-stats { display: none; }
+  /* no celular o menu volta a ser uma fileira no topo (a barra de habilidades ocupa o pé da tela) */
+  .dock { left: 0; right: 0; top: 0; bottom: auto; display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; transform: none;
+    background: linear-gradient(180deg, #0b090ee6, #0b090e99 70%, transparent); }
+  .menu { grid-template-columns: repeat(8, 40px); overflow-x: auto; }
+  .menu button { width: 40px; height: 40px; border-width: 7px; }
+  .menu button img { max-width: 26px; max-height: 26px; }
+  .heroi, .direita { top: 52px; }
+  .zona { top: 56px; }
+  .cronica, .heroi-stats { display: none; }
   .janela { left: 0; right: 0; top: auto; bottom: 0; width: 100%; height: 70vh; }
 }
 @media (prefers-reduced-motion: reduce) { .liquido i, .chefe i, .furia i { transition: none; } }
 
 /* ══════════════════ Refino: molduras de pixel art, HUD mais compacto, inventário de ARPG ══════════════════ */
 /* painéis pequenos do HUD com a moldura de ferro (a mesma célula do inventário: unidade visual) */
-.heroi, .cacada, .cronica, .objetivo-hud, .inv-dica {
+.heroi, .cronica, .objetivo-hud, .inv-dica {
   border-style: solid; border-width: 19px; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round;
   background: #292e32 padding-box;
   image-rendering: pixelated;
 }
 .heroi { padding: 0 6px 0 0; gap: 10px; grid-template-columns: 112px auto; }
-.cacada { padding: 0 4px 2px; }
 .cronica { padding: 0 4px 2px; width: 360px; }
 .objetivo-hud { padding: 0 4px; }
 .hud-raiz h2 { font-size: 15px; margin-bottom: 6px; }
-.cacada-num { gap: 4px 14px; }
 .direita { gap: 6px; width: 316px; }
 
 /* retrato dentro da moldura gerada (área interna de 75 px) */
@@ -443,7 +458,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .chefe-ponta { position: absolute; top: -12px; width: 34px; height: 47px; image-rendering: pixelated; pointer-events: none; }
 .chefe-ponta-e { left: -28px; }
 .chefe-ponta-d { right: -28px; }
-.zona { top: 52px; }
+.zona { top: 12px; }
 
 /* drops da Caçada com ícone */
 .drop { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; overflow: hidden; font-size: 9px; text-align: center; }
@@ -487,10 +502,16 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .inv-barra .input { width: 130px; }
 .grid.bolsa { grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .inv-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-.inv-dica { position: absolute; right: calc(100% + 10px); top: 96px; width: 330px; max-height: calc(100% - 110px); overflow: auto; padding: 2px 6px 6px; }
+.inv-dica { position: absolute; right: calc(100% + 10px); top: 96px; width: 340px; max-height: calc(100% - 110px); display: flex; flex-direction: column; padding: 2px 6px 6px; }
+.inv-dica.dupla { width: 660px; }
+.inv-dica-cartas { min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+.inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr 1fr; }
+.inv-dica.dupla .cmp-with { border-left: 1px solid #3a3038; padding-left: 12px; }
+.inv-dica-acoes { flex: none; margin-top: 6px; padding-top: 8px; border-top: 1px solid #3a3038; }
+.inv-dica-atalho { flex: none; margin: 6px 0 0; font-size: 12px; color: var(--po); }
 .inv-dica .item-card { background: transparent; border: 0; padding: 4px 2px; }
-.inv-dica .fechar { position: sticky; top: 0; float: right; z-index: 1; }
-@media (max-width: 760px) { .inv-dica { position: static; width: auto; max-height: none; } }
+.inv-dica .fechar { position: absolute; right: 2px; top: 0; z-index: 1; }
+@media (max-width: 760px) { .inv-dica, .inv-dica.dupla { position: static; width: auto; max-height: none; } .inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr; } }
 /* líquido dos globos com textura de pixel (pontilhado 2 px) e superfície clara, como pixel art */
 .liquido i::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#0000002a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
 .liquido i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff55; box-shadow: 0 2px 0 #ffffff1a; }

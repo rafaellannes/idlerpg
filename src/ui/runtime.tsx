@@ -5,6 +5,7 @@ import type { Command, CommandResult } from '../bridge/protocol';
 import type { FrameSnapshot, RoomView, StateSnapshot } from '../bridge/snapshots';
 import type { Sfx, SfxName } from '../audio/sfx';
 import { t } from '../i18n';
+import { pushLocalToast } from './toasts';
 
 /** O que a UI usa do cliente da simulação (o SimClient real ou um falso nos testes). */
 export interface GameClient {
@@ -53,7 +54,10 @@ export function askConfirm(message: string, onYes: () => void): void {
   confirmRequest.value = { message, onYes };
 }
 
-/** Envia um comando; se o worker pedir confirmação, pergunta e reenvia com `confirm: true`. */
+/**
+ * Envia um comando; se o worker pedir confirmação, pergunta e reenvia com `confirm: true`. Se o worker recusar
+ * (bolsa cheia, ouro insuficiente...), avisa no canto: comando recusado em silêncio parece botão quebrado.
+ */
 export function useAct(): (cmd: Command) => Promise<CommandResult> {
   const { client } = useRuntime();
   return async (cmd) => {
@@ -61,6 +65,8 @@ export function useAct(): (cmd: Command) => Promise<CommandResult> {
     if (!r.ok && r.needsConfirm && r.err) {
       const again = withConfirm(cmd);
       if (again) askConfirm(t(r.err), () => void client.send(again));
+    } else if (!r.ok && r.err) {
+      pushLocalToast(r.err, 'warn');
     }
     return r;
   };

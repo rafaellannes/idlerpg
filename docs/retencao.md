@@ -54,7 +54,7 @@ Etapa do inventário (pesquisa de 2026-12-09: apresentação do loot e leitura d
 - [ ] **Célula pequena com pouco selo**: no máximo nível do item, Têmpera e a seta de melhoria; o resto vai para a
       dica (reclamação recorrente de jogadores de ARPG com selos empilhados em ícone pequeno).
 - [ ] **Seta de melhoria igual em todo lugar**: o mesmo ▲ verde na bolsa, na bancada, na dica e no chip de drop da
-      Caçada; comparação lado a lado ao passar o mouse (já existe na dica), números vindos do worker.
+      Crônica; comparação lado a lado ao passar o mouse (já existe na dica), números vindos do worker.
 - [ ] **Coleta que se sente**: faísca do drop voando para a bolsa e som curto por raridade (o "baú que não parece
       diferente" é a queixa mais citada em devlogs).
 

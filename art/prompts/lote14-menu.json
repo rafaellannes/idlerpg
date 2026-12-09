@@ -1,0 +1,135 @@
+{
+  "styles": {
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "menu_inventory_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5101,
+      "prompt": "a worn leather adventurer backpack with an iron buckle and a rolled blanket on top, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_inventory_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5118,
+      "prompt": "a worn leather adventurer backpack with an iron buckle and a rolled blanket on top, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_character_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5103,
+      "prompt": "a closed knight great helm of dark iron with a narrow eye slit and bronze trim, front view, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_character_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5120,
+      "prompt": "a closed knight great helm of dark iron with a narrow eye slit and bronze trim, front view, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_skills_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5105,
+      "prompt": "an open ancient tome with glowing ember orange runes rising from the pages, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_skills_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5122,
+      "prompt": "an open ancient tome with glowing ember orange runes rising from the pages, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_filter_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5107,
+      "prompt": "an iron sieve with a wooden rim holding a few gold coins and small gems, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_filter_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5124,
+      "prompt": "an iron sieve with a wooden rim holding a few gold coins and small gems, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_bench_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5109,
+      "prompt": "a blacksmith iron anvil with a small hammer resting on it, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_bench_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5126,
+      "prompt": "a blacksmith iron anvil with a small hammer resting on it, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_maps_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5111,
+      "prompt": "a rolled parchment map tied with a red cord, partly unrolled showing a route, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_maps_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5128,
+      "prompt": "a rolled parchment map tied with a red cord, partly unrolled showing a route, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_rupture_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5113,
+      "prompt": "a jagged violet crystal shard cracked open, glowing purple light from the crack, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_rupture_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5130,
+      "prompt": "a jagged violet crystal shard cracked open, glowing purple light from the crack, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_options_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5115,
+      "prompt": "a heavy iron cogwheel with bronze teeth, the whole object fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "menu_options_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 5132,
+      "prompt": "a heavy iron cogwheel with bronze teeth, the whole object fully inside the frame with empty margin around it"
+    }
+  ]
+}
