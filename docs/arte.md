@@ -151,6 +151,9 @@ versão anterior) e corrigir antes de apresentar. Checklist:
    outra) ou duplicada, dedos/membros a mais ou faltando, objetos fundidos, partes que somem atrás do corpo sem
    sentido, letras/símbolos sem sentido. Personagem com defeito é descartado: gerar 3–4 sementes por personagem,
    montar folha de contato e escolher a limpa; no prompt, dizer o que fica em cada mão ("um único X na mão direita").
+   **Pegada da arma** sempre ampliada 6–8× (nunca no tamanho do jogo): guarda visível acima das mãos, mãos no
+   cabo, pomo abaixo. Defeito no sprite de base se espalha para todas as direções e animações, então corrigir a
+   base antes de gerar qualquer coisa a partir dela. Defeito conhecido não se aceita "porque é pequeno".
 10. **Comparação com os jogos de referência** (Hero Siege, Path of Exile, Torchlight e a tela do usuário): câmera,
    densidade de ação, luz, textura do chão, escala dos personagens.
 
@@ -222,6 +225,40 @@ jogo, com animação, direções e mapas.
 - Limites: a caminhada é "no lugar" e sempre de frente; andar para os lados e de costas exige as direções
   (`create-character-v3` com referência olhando para a câmera, ~2 gerações). A boca vermelha do esqueleto veio do
   sprite original.
+
+### Tier 1 (2026-12-09): personagem com 8 direções
+
+O usuário assinou o Tier 1 (2.000 gerações/mês). Fluxo em `scripts/art/pixellab.mjs`:
+
+1. `character`: cria a personagem a partir do sprite aprovado, com 8 direções (~2 gerações). `--keep pasta
+   --keepdirs ...` reaproveita direções já aprovadas e só gera as que faltam (0,25 cada).
+2. `state`: aplica uma edição igual em todas as direções (~25 gerações). Corrigiu a pegada nos perfis, mas na
+   frente sumiu a guarda e as mãos continuaram parecendo na lâmina.
+3. `inpaint` (10 gerações): redesenha só a área branca de uma máscara. Usar sem remoção de fundo (`--nobg 0`, o
+   padrão), porque com ela o corpo atrás da arma vira um buraco transparente. Depois devolver a transparência fora
+   da máscara.
+4. `anim-char`: anima por direção. Animar S, SE, L, NE e N; os outros três lados são espelhos.
+   - Modelo com esqueleto (`--template walking`): passada boa, mas **muda a roupa** (calça vermelha, capa menor).
+   - Pixminimax (`--taction walking` ou `--action "..."`): preserva o primeiro quadro.
+   - `--loop 1`: cada direção termina na própria pose, uma chamada por direção.
+
+Revisão do pacote da heroína (5 animações × 5 direções, uma grade por animação com `art/raw/anim-grade.py`):
+22 de 25 aprovados de primeira.
+- **Golpe de costas:** o pixminimax vira a personagem de frente para a câmera no meio do golpe (NE e N), mesmo
+  com "de costas" no texto. No N, 4 sementes com "back view only" resolveram. No NE, todas as sementes viraram, e
+  o motor **v3** manteve as costas (uma semente com lâmina duplicada, outra com bloco de símbolo no último quadro:
+  revisar sempre).
+- **Morte:** o pixminimax arrepiou o cabelo como chifres; o v3 saiu limpo.
+- Regra: gerar 3–4 sementes nas direções difíceis (de costas) e escolher. Para o jogo valem os arquivos, não os
+  grupos do PixelLab.
+- Modelos prontos do esqueleto "mannequin" não têm golpe de espada (só socos e chutes), mas têm
+  `falling-back-death`.
+- `art/raw/montar-personagem.py` junta os clipes aprovados numa tela de 192 px, alinhados pelos pés do quadro 0,
+  espelha O, SO e NO, e gera `previa.gif`.
+
+Heroína atual: `b7e04b09-615e-4498-9868-cebc1800798f` (`art/raw/pl/heroi-v2`). A frente foi corrigida por
+inpaint e as outras 7 vistas vieram do estado anterior. Perdas a retocar: a rachadura em brasa na frente, a
+trança e a cicatriz.
 
 ## Decisão pendente
 

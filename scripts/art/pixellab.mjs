@@ -4,6 +4,10 @@
 //   node scripts/art/pixellab.mjs animate --in art/raw/heroi.png --action "sword slash" --out art/raw/anim/ataque
 //        [--frames 8 --canvas 128 --engine pixminimax|v3 --seed 7 --direction south-west --view "low top-down"
 //         --subject "..." --pose "..."]
+//   node scripts/art/pixellab.mjs character --in art/raw/heroi.png --desc "..." --out art/raw/pl/heroi [--dirs 8]
+//   node scripts/art/pixellab.mjs anim-char --id <personagem> --out art/raw/pl/heroi --name ataque
+//        --action "..." | --template walking  [--dirs south,east,north --frames 8 --mode pixminimax|v3|template]
+//   node scripts/art/pixellab.mjs pull --id <personagem> --out art/raw/pl/heroi
 // Chave: variável PIXELLAB_TOKEN ou o arquivo pixellabtoken.json na raiz (fora do git). Nunca é impressa.
 // Cada chamada gasta gerações da conta: conferir o saldo antes de lotes grandes.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -116,7 +120,148 @@ async function animate(o) {
   console.log(`${o.out}: ${frames.length} quadros ${frames[0].width}x${frames[0].height}, ${Math.round((Date.now() - t0) / 1000)} s, saldo ${bal.subscription?.generations} gerações`);
 }
 
+async function fetchPng(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`download ${r.status}: ${url.slice(0, 80)}`);
+  return PNG.sync.read(Buffer.from(await r.arrayBuffer()));
+}
+
+async function waitCharacter(id) {
+  const t0 = Date.now();
+  for (;;) {
+    const c = await call('GET', `/characters/${id}`);
+    if (c.status === 'completed') return c;
+    if (c.status === 'failed') throw new Error(`personagem ${id} falhou`);
+    if (Date.now() - t0 > 15 * 60_000) throw new Error('personagem passou de 15 min');
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+}
+
+// Baixa direções e animações de uma personagem para <out>/rotacoes/<dir>.png e <out>/<anim>/<dir>/frame_NNN.png
+async function pull(id, out) {
+  const c = await waitCharacter(id);
+  mkdirSync(`${out}/rotacoes`, { recursive: true });
+  for (const [dir, url] of Object.entries(c.rotation_urls ?? {})) {
+    if (url) writeFileSync(`${out}/rotacoes/${dir}.png`, PNG.sync.write(await fetchPng(url)));
+  }
+  for (const g of c.animations ?? []) {
+    const name = (g.display_name || g.animation_type || g.animation_group_id).replace(/[^\w-]+/g, '-').toLowerCase();
+    for (const d of g.directions ?? []) {
+      const dir = `${out}/${name}/${d.direction}`;
+      mkdirSync(dir, { recursive: true });
+      const frames = [];
+      for (const [i, url] of (d.frames ?? []).entries()) {
+        const f = await fetchPng(url);
+        frames.push(f);
+        writeFileSync(`${dir}/frame_${String(i).padStart(3, '0')}.png`, PNG.sync.write(f));
+      }
+      if (frames.length) writeFileSync(`${dir}/sheet.png`, sheet(frames));
+    }
+  }
+  writeFileSync(`${out}/personagem.json`, JSON.stringify({ id: c.id, name: c.name, size: c.size, view: c.view, directions: c.directions, animations: (c.animations ?? []).map((g) => ({ name: g.display_name || g.animation_type, group: g.animation_group_id, directions: (g.directions ?? []).map((d) => d.direction) })) }, null, 2));
+  return c;
+}
+
+// Cria a personagem a partir de um sprite nosso (olhando para a câmera) e gera as direções.
+async function character(o) {
+  if (!o.in || !o.desc || !o.out) throw new Error('use --in sprite.png --desc "..." --out pasta [--name --dirs 8 --canvas 128 --seed]');
+  const size = Number(o.canvas ?? 128);
+  // --keep pasta/rotacoes --keepdirs east,west,...: direções já aprovadas, usadas como estão (só o resto é gerado)
+  let direction_images;
+  if (o.keep && o.keepdirs) {
+    direction_images = Object.fromEntries(o.keepdirs.split(',').map((d) => [d, { type: 'base64', base64: readFileSync(`${o.keep}/${d}.png`).toString('base64'), format: 'png' }]));
+  }
+  const src = PNG.sync.read(readFileSync(o.in));
+  const ref = src.width === size && src.height === size ? readFileSync(o.in).toString('base64') : padded(o.in, size);
+  const r = await call('POST', '/create-character-v3', {
+    description: o.desc, name: o.name ?? o.desc.slice(0, 50),
+    reference_image: { type: 'base64', base64: ref, format: 'png' }, direction_images,
+    n_directions: Number(o.dirs ?? 8), view: o.view ?? 'low top-down', template_id: 'mannequin',
+    no_background: true, seed: o.seed ? Number(o.seed) : undefined,
+  });
+  console.log(`personagem ${r.character_id} criada, aguardando direções...`);
+  await pull(r.character_id, o.out);
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: direções salvas, saldo ${bal.subscription?.generations} gerações`);
+}
+
+// Anima uma personagem já criada, uma tarefa por direção.
+async function animChar(o) {
+  if (!o.id || !o.out || (!o.action && !o.template && !o.taction)) throw new Error('use --id ... --out pasta --action "..." | --template id | --taction walking [--dirs south,east --frames 8 --mode pixminimax --name ...]');
+  const body = {
+    character_id: o.id, directions: (o.dirs ?? 'south').split(','), animation_name: o.name,
+    seed: o.seed ? Number(o.seed) : undefined, keep_first_frame: o.keep !== '0',
+  };
+  if (!o.taction) body.frame_count = Number(o.frames ?? 8); // modelos prontos têm a própria contagem
+  if (o.template) Object.assign(body, { mode: o.mode ?? 'template', template_animation_id: o.template });
+  // --taction: modelo do site (walking, running, idle breathing...) escrito por direção, no pixminimax ou v3
+  else if (o.taction) Object.assign(body, { mode: o.mode ?? 'pixminimax', template_action: o.taction });
+  else Object.assign(body, { mode: o.mode ?? 'pixminimax', action_description: o.action });
+  if (o.group) body.animation_group_id = o.group;
+  const t0 = Date.now();
+  let r;
+  if (o.loop === '1') {
+    // Ciclo: cada direção termina na própria pose de rotação (a API só aceita quadro final com uma direção por vez).
+    const c = await waitCharacter(o.id);
+    const jobs = [];
+    for (const dir of body.directions) {
+      const url = c.rotation_urls?.[dir];
+      if (!url) throw new Error(`sem rotação ${dir}`);
+      const end = PNG.sync.write(await fetchPng(url)).toString('base64');
+      const one = await call('POST', '/characters/animations', { ...body, directions: [dir], end_frame: { type: 'base64', base64: end, format: 'png' }, animation_group_id: body.animation_group_id });
+      body.animation_group_id = one.animation_group_id;
+      jobs.push(...(one.background_job_ids ?? []));
+    }
+    r = { directions: body.directions, animation_group_id: body.animation_group_id };
+    for (const id of jobs) await waitJob(id);
+  } else {
+    r = await call('POST', '/characters/animations', body);
+    for (const id of r.background_job_ids ?? []) await waitJob(id);
+  }
+  await pull(o.id, o.out);
+  const bal = await call('GET', '/balance');
+  console.log(`${o.name ?? o.action ?? o.template} [${r.directions}] grupo ${r.animation_group_id}: ${Math.round((Date.now() - t0) / 1000)} s, saldo ${bal.subscription?.generations} gerações`);
+}
+
+// Cria um estado (variação) da personagem com uma edição aplicada igual em todas as direções.
+async function state(o) {
+  if (!o.id || !o.edit || !o.out) throw new Error('use --id ... --edit "..." --out pasta [--name --seed]');
+  const r = await call('POST', '/create-character-state', {
+    character_id: o.id, edit_description: o.edit, state_name: o.name, no_background: true,
+    use_color_palette_from_reference: true, seed: o.seed ? Number(o.seed) : undefined,
+  });
+  console.log(`estado ${r.character_id} na fila...`);
+  await waitJob(r.background_job_id);
+  await pull(r.character_id, o.out);
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: estado ${r.character_id}, saldo ${bal.subscription?.generations} gerações`);
+}
+
+// Redesenha só a área branca da máscara (preto = preserva).
+async function inpaint(o) {
+  if (!o.in || !o.mask || !o.desc || !o.out) throw new Error('use --in img.png --mask mascara.png --desc "..." --out saida.png [--seed]');
+  const b64 = (p) => {
+    const png = PNG.sync.read(readFileSync(p));
+    return { image: { type: 'base64', base64: readFileSync(p).toString('base64'), format: 'png' }, size: { width: png.width, height: png.height } };
+  };
+  const r = await call('POST', '/inpaint-v3', {
+    description: o.desc, inpainting_image: b64(o.in), mask_image: b64(o.mask),
+    seed: Number(o.seed ?? 0), no_background: o.nobg === '1', crop_to_mask: true,
+  });
+  const job = await waitJob(r.background_job_id);
+  const imgs = job.last_response?.images ?? (job.last_response?.image ? [job.last_response.image] : []);
+  if (!imgs.length) throw new Error(`inpaint sem imagem: ${Object.keys(job.last_response ?? {})}`);
+  writeFileSync(o.out, PNG.sync.write(decode(imgs[0])));
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: saldo ${bal.subscription?.generations} gerações`);
+}
+
 const cmd = process.argv[2];
 if (cmd === 'balance') console.log(JSON.stringify(await call('GET', '/balance')));
+else if (cmd === 'inpaint') await inpaint(args(process.argv));
 else if (cmd === 'animate') await animate(args(process.argv));
-else throw new Error('comandos: balance | animate');
+else if (cmd === 'character') await character(args(process.argv));
+else if (cmd === 'anim-char') await animChar(args(process.argv));
+else if (cmd === 'state') await state(args(process.argv));
+else if (cmd === 'pull') { const o = args(process.argv); await pull(o.id, o.out); console.log('ok', o.out); }
+else throw new Error('comandos: balance | animate | character | anim-char | state | pull');
