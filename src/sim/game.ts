@@ -657,31 +657,53 @@ export class Game {
     return { ok: true };
   }
 
-  /** "Equipar melhorias": troca o que for melhor pelo critério escolhido. Retorna quantas trocas fez. */
-  equipUpgrades(): number {
+  /**
+   * O que "Equipar melhorias" faria agora, sem mexer em nada: os passos em ordem (cada um equipa uma peça num espaço,
+   * pelo critério escolhido) e o ganho de cada passo sobre o equipamento até ali. Duas voltas: trocar uma peça pode
+   * tornar outra melhor (anéis). A peça que sai volta para a bolsa e pode servir noutro espaço.
+   */
+  upgradeSteps(): { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] {
     const c = this.needChar();
-    let swaps = 0;
+    const eq: Equipment = { ...c.equipment };
+    const pool = new Map(c.inventory.map((it) => [it.id, it]));
+    const steps: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] = [];
     for (let pass = 0; pass < 2; pass++) {
       for (const slot of EQUIP_SLOTS) {
-        let best: { id: string; gain: number } | null = null;
-        for (const it of c.inventory) {
+        const base = this.score(computeStats(c, { equipment: eq }));
+        let best: { it: Item; gain: number; dps: number; ehp: number } | null = null;
+        for (const it of pool.values()) {
           if (!equipSlotsFor(slotOf(it)).includes(slot)) continue;
-          const eq: Equipment = { ...c.equipment, [slot]: it };
-          const base = this.score(computeStats(c));
-          const sc = this.score(computeStats(c, { equipment: eq }));
+          const sc = this.score(computeStats(c, { equipment: { ...eq, [slot]: it } }));
           const d = base.dps > 0 ? sc.dps / base.dps - 1 : 0;
           const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
           const gain = this.criterionGain(d, e);
-          if (gain > 0.005 && (!best || gain > best.gain)) best = { id: it.id, gain };
+          if (gain > 0.005 && (!best || gain > best.gain)) best = { it, gain, dps: d, ehp: e };
         }
-        if (best) {
-          this.equip(best.id, slot);
-          swaps++;
-        }
+        if (!best) continue;
+        const old = eq[slot];
+        eq[slot] = best.it;
+        pool.delete(best.it.id);
+        if (old) pool.set(old.id, old);
+        steps.push({ slot, itemId: best.it.id, dps: best.dps, ehp: best.ehp });
       }
     }
-    if (swaps > 0) this.touch();
-    return swaps;
+    return steps;
+  }
+
+  /** O plano por espaço (o último passo de cada espaço vence): é o que o botão mostra e conta. */
+  upgradePlan(): { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] {
+    const bySlot = new Map<EquipSlot, { slot: EquipSlot; itemId: string; dps: number; ehp: number }>();
+    for (const s of this.upgradeSteps()) bySlot.set(s.slot, s);
+    return [...bySlot.values()];
+  }
+
+  /** "Equipar melhorias": aplica os passos do plano. Retorna quantos espaços mudaram. */
+  equipUpgrades(): number {
+    const steps = this.upgradeSteps();
+    for (const s of steps) this.equip(s.itemId, s.slot);
+    const changed = new Set(steps.map((s) => s.slot)).size;
+    if (changed > 0) this.touch();
+    return changed;
   }
 
   // ───────────────────────────── comandos ─────────────────────────────

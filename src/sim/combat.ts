@@ -80,6 +80,8 @@ export class MapRun {
   readonly events: MapEvent[];
   phase: RunPhase = 'fight';
   roomIndex = 0;
+  /** Inimigos que entraram na sala atual (os do plano e os que surgiram depois): a trilha mostra quantos faltam. */
+  roomSpawned = 0;
   roomVersion = 0;
   phaseT = 0;
   ticks = 0;
@@ -193,12 +195,14 @@ export class MapRun {
         this.mon.spawn(p.kind, tier, this.level, x, y, pack, tier === 'rare' ? p.mods : []);
       }
     }
+    this.roomSpawned = this.mon.aliveCount();
     for (const e of this.events) e.onRoomStart(this, i);
   }
 
   spawnMonster(kind: string, tier: MonsterTier, x: number, y: number, event: number, aggro = true): number {
     const i = this.mon.spawn(kind, tier, this.level, clamp(x, 1.5, 18.5), clamp(y, 2.6, 10.4), this.packCounter++, [], event);
     if (i >= 0) {
+      this.roomSpawned++;
       this.mon.aggro[i] = aggro ? 1 : 0;
       this.pushFx({ t: 'spawn', x: this.mon.x[i], y: this.mon.y[i], kind });
     }

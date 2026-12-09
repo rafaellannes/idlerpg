@@ -1,6 +1,6 @@
-import { Fragment, type ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
 import type { StateSnapshot } from '../bridge/snapshots';
-import { fmt, names, t } from '../i18n';
+import { fmt, names, pct, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
 import globoUrl from '../assets/ui/globo.png';
 import chefeOrnamento from '../assets/ui/chefe-ornamento.png';
@@ -13,6 +13,7 @@ import { itemIcon, menuIcon, skillIcon } from './icons';
 import { MapReportCard, Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
+import { itemTitle } from './format';
 import { useAct, useRuntime } from './runtime';
 import { touchKey } from './touch';
 
@@ -156,7 +157,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const m = client.hud.value?.map;
   return (
     <aside class="direita">
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} /> : null}
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
     </aside>
@@ -164,24 +165,40 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
 }
 
 /** Trilha das salas do mapa: as salas são fixas, então é um mapa em linha (não um minimapa livre). */
-export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true }: { room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean }) {
+/**
+ * Trilha das salas: uma coluna por sala, com o rótulo embaixo da própria sala (antes "Você está aqui" ficava sempre
+ * no meio). Vencida leva ✓, a atual tem a marca da heroína, a última diz se é chefe ou saída, e embaixo vai quantos
+ * inimigos faltam na sala atual.
+ */
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes }: {
+  room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number };
+}) {
   const n = Math.max(1, rooms);
+  const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
   return (
-    <section class="moldura trilha-caixa">
+    <section class="moldura trilha-caixa" aria-label={t('hud.trail', { room: room + 1, rooms: n })}>
       <span class="trilha-titulo">{t('hud.trail', { room: room + 1, rooms: n })}</span>
-      <div class="trilha">
+      <ol class="trilha">
         {Array.from({ length: n }, (_, i) => {
-          const boss = bossRoom && i === n - 1;
-          const cls = ['sala', i < room ? 'feita' : '', i === room ? 'aqui' : '', boss ? 'sala-chefe' : ''].filter(Boolean).join(' ');
+          const last = i === n - 1;
+          const state = i < room ? 'feita' : i === room ? 'aqui' : 'vem';
+          const label = state === 'feita' ? t('hud.trail.done') : state === 'aqui' ? t('hud.trail.here') : last ? t(endKey) : t('hud.trail.next');
+          const cls = ['sala', state, last && bossRoom ? 'sala-chefe' : '', last && !bossRoom ? 'sala-saida' : ''].filter(Boolean).join(' ');
           return (
-            <Fragment key={i}>
-              {i > 0 ? <span class={`liga ${i <= room ? 'feita' : ''}`} /> : null}
-              <span class={cls} title={boss ? t('hud.trail.boss') : String(i + 1)}><b class="num">{boss ? '✕' : i + 1}</b></span>
-            </Fragment>
+            <li key={i} class={`sala-col ${state}`} aria-label={t('hud.trail.room', { n: i + 1, state: label.toLowerCase() })} aria-current={state === 'aqui' ? 'step' : undefined}>
+              {i > 0 ? <span class={`liga ${i <= room ? 'feita' : ''}`} aria-hidden="true" /> : null}
+              <span class={cls} aria-hidden="true"><b class="num">{state === 'feita' ? '✓' : last && bossRoom ? '☠' : last ? '⇥' : i + 1}</b></span>
+              {state === 'aqui' ? <small class="sala-rotulo aqui-rotulo">{t('hud.trail.here')}</small> : last ? <small class="sala-rotulo">{t(endKey)}</small> : null}
+            </li>
           );
         })}
-      </div>
-      <div class="rotulos"><span>{t('hud.trail.start')}</span><span>{t('hud.trail.here')}</span><span>{t(bossRoom ? 'hud.trail.boss' : 'hud.trail.exit')}</span></div>
+      </ol>
+      {foes && foes.total > 0 ? (
+        <div class="trilha-inimigos" role="meter" aria-valuemin={0} aria-valuemax={foes.total} aria-valuenow={foes.left} aria-label={t('hud.trail.foes', { left: foes.left, total: foes.total })}>
+          <span>{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>
+          <i style={{ width: `${((1 - foes.left / foes.total) * 100).toFixed(1)}%` }} />
+        </div>
+      ) : null}
       <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
   );
@@ -223,6 +240,38 @@ export function chronText(e: ChronEntry): string {
 
 // ─────────────────────────────── bloco de baixo ───────────────────────────────
 
+/** Ganho de uma troca em texto ("+14% DPS, −3% vida efetiva"), só com o que muda. */
+function gainText(p: { dps: number; ehp: number }): string {
+  const part = (v: number, key: string) => (Math.abs(v) >= 0.005 ? t(key, { v: pct(v).replace('-', '−') }) : null);
+  return [part(p.dps, 'hud.upgrade.dps'), part(p.ehp, 'hud.upgrade.ehp')].filter(Boolean).join(', ');
+}
+
+/** "Equipar melhorias": o número conta espaços que vão mudar; passar o mouse ou focar mostra o que entra em cada um. */
+export function UpgradeButton({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  if (!state.upgradePlan.length) return null;
+  const byId = new Map(state.inventory.map((i) => [i.id, i]));
+  return (
+    <div class="acoes">
+      <button type="button" class="melhorias" aria-describedby="melhorias-lista" onClick={() => void act({ type: 'equipUpgrades' })}>
+        {t('hud.equipUpgrades')}<b class="num">{state.upgrades}</b>
+      </button>
+      <ul id="melhorias-lista" class="melhorias-lista" role="tooltip">
+        {state.upgradePlan.map((p) => {
+          const it = byId.get(p.itemId);
+          return (
+            <li key={p.slot}>
+              <span class="m-slot">{t(`slot.${p.slot}`)}</span>
+              <span class={`rarity-${it?.rarity ?? 0}`}>{it ? itemTitle(it) : ''}</span>
+              <span class="m-ganho">{gainText(p)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function Globe({ value, max, label, kind }: { value: number; max: number; label: string; kind: 'vida' | 'mana' | 'furia' }) {
   const frac = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
@@ -237,7 +286,6 @@ function Globe({ value, max, label, kind }: { value: number; max: number; label:
 
 export function BottomBlock({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
-  const act = useAct();
   const f = client.hud.value;
   const c = state.char;
   if (!c) return null;
@@ -249,11 +297,7 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
   const manaFrac = h && h.maxMana > 0 ? Math.min(1, h.mana / h.maxMana) : 0;
   return (
     <section class="bloco" aria-label={t('tab.skills')}>
-      {state.upgrades > 0 ? (
-        <div class="acoes">
-          <button type="button" class="melhorias" onClick={() => void act({ type: 'equipUpgrades' })}>{t('hud.equipUpgrades')}<b class="num">{state.upgrades}</b></button>
-        </div>
-      ) : null}
+      <UpgradeButton state={state} />
       <Globe kind="vida" value={h?.hp ?? 0} max={h?.maxHp ?? 1} label={t('hud.life')} />
       <img class="ferro" src={barraUrl} alt="" />
       {loadout.map((sid, i) => {

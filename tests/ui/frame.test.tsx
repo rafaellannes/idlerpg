@@ -5,7 +5,8 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RoomTrail, chronText, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, chronText, rateText } from '../../src/ui/frame';
+import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
 import type { Command } from '../../src/bridge/protocol';
@@ -61,6 +62,41 @@ describe('RoomTrail', () => {
     // Assert
     expect(screen.getByText('1:23 no mapa')).toBeTruthy();
     expect(screen.getByText('24 abates')).toBeTruthy();
+  });
+
+  it('"Você está aqui" deve ficar embaixo da sala atual (ficava sempre no meio, em qualquer sala)', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={1} rooms={5} seconds={20} kills={12} />);
+
+    // Assert
+    const here = screen.getByText('Você está aqui').closest('[aria-current="step"]');
+    expect(here?.textContent).toContain('2');
+  });
+
+  it('cada sala deve dizer se foi vencida, se é a atual ou o que vem, e a última se é chefe ou saída', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={2} rooms={4} seconds={20} kills={12} bossRoom={false} />);
+
+    // Assert
+    const names = screen.getAllByRole('listitem').map((li) => li.getAttribute('aria-label'));
+    expect(names).toEqual(['Sala 1: vencida', 'Sala 2: vencida', 'Sala 3: você está aqui', 'Sala 4: saída']);
+  });
+
+  it('deve mostrar quantos inimigos faltam na sala atual', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={0} rooms={4} seconds={20} kills={7} foes={{ left: 5, total: 12 }} />);
+
+    // Assert
+    expect(screen.getByText('Faltam 5 de 12 inimigos nesta sala')).toBeTruthy();
   });
 });
 
@@ -128,5 +164,55 @@ describe('BottomBlock', () => {
     const fury = screen.getByRole('meter', { name: 'Fúria' });
     expect(fury.getAttribute('aria-valuenow')).toBe('30');
     expect(screen.getByRole('meter', { name: /Mana/ }).getAttribute('aria-valuenow')).toBe('12');
+  });
+});
+
+describe('UpgradeButton', () => {
+  it('deve mostrar o que vai ser equipado em cada espaço, com o ganho, antes do clique', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.inventory.push(...[20, 30].map((ilvl) => makeItem({ baseId: 'cuirass', rarity: 1, ilvl })));
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(), sfx: null }}><UpgradeButton state={state} /></RuntimeProvider>);
+
+    // Assert
+    const button = screen.getByRole('button', { name: /Equipar melhorias/ });
+    expect(button.textContent).toContain('1');
+    const list = screen.getByRole('tooltip');
+    expect(list.textContent).toMatch(/Peito/);
+    expect(list.textContent).toMatch(/vida efetiva/);
+  });
+
+  it('o clique deve pedir ao worker para equipar o plano', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.inventory.push(makeItem({ baseId: 'cuirass', rarity: 2, ilvl: 30 }));
+    const sent: Command[] = [];
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(sent), sfx: null }}><UpgradeButton state={buildState(g, [])} /></RuntimeProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /Equipar melhorias/ }));
+
+    // Assert
+    expect(sent).toEqual([{ type: 'equipUpgrades' }]);
+  });
+
+  it('sem melhoria não deve aparecer', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(), sfx: null }}><UpgradeButton state={buildState(g, [])} /></RuntimeProvider>);
+
+    // Assert
+    expect(screen.queryByRole('button', { name: /Equipar melhorias/ })).toBeNull();
   });
 });

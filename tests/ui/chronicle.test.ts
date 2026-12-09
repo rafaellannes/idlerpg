@@ -108,5 +108,5 @@ describe('dropsFromFrame', () => {
 // Helpers
 
 function frame(fx: FrameSnapshot['fx']): Pick<FrameSnapshot, 'fx' | 'map'> {
-  return { fx, map: { content: 'z1', zone: 'z1', circle: 0, level: 1, room: 1, rooms: 4, kills: 0, seconds: 222, boss: null, bossRoom: true } };
+  return { fx, map: { content: 'z1', zone: 'z1', circle: 0, level: 1, room: 1, rooms: 4, kills: 0, seconds: 222, boss: null, foes: { left: 0, total: 0 }, bossRoom: true } };
 }

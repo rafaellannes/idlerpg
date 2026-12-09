@@ -31,6 +31,8 @@ export interface FrameSnapshot {
   fx: FrameFx[];
   cds: number[];
   map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null;
+    /** Inimigos vivos e o total que entrou na sala atual. */
+    foes: { left: number; total: number };
     /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
     bossRoom: boolean };
 }
@@ -175,7 +177,10 @@ export interface StateSnapshot {
   death: DeathSummary | null;
   report: MapReport | null;
   telemetry: { killsPerHour: number; xpPerHour: number; goldPerHour: number; avgMapSeconds: number; deathRate: number; samples: number };
+  /** Quantos espaços "Equipar melhorias" vai trocar (não quantos itens têm seta de melhor). */
   upgrades: number;
+  /** O que o botão vai equipar, por espaço, com o ganho de cada troca (o mesmo cálculo do comando). */
+  upgradePlan: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[];
   /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */
   attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */

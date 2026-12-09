@@ -71,6 +71,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       content: content.key, zone: content.zone.id, circle: content.circle, level: content.level,
       room: run.roomIndex, rooms: run.plan.rooms.length, kills: run.kills, seconds: Math.round(run.ticks / DATA.config.tickRate), boss,
       bossRoom: run.plan.rooms.some((r) => r.boss),
+      foes: { left: run.mon.aliveCount(), total: Math.max(run.roomSpawned, run.mon.aliveCount()) },
     },
   };
 }
@@ -94,6 +95,19 @@ function cmpKey(g: Game, c: Character): string {
   const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}`).join(',');
   return [c.level, eq, JSON.stringify(c.tree), JSON.stringify(c.attrs), c.loadout.join(','), JSON.stringify(c.insignias),
     g.s.settings.equipCriterion, g.currentContent().key].join('|');
+}
+
+const planCaches = new WeakMap<Game, { key: string; plan: StateSnapshot['upgradePlan'] }>();
+
+/** Plano de "Equipar melhorias", recalculado só quando o equipamento, a build ou a bolsa mudam. */
+function upgradePlanOf(g: Game, c: Character, anyBetter: boolean): StateSnapshot['upgradePlan'] {
+  if (!anyBetter) return [];
+  const key = `${cmpKey(g, c)}|${c.inventory.map((i) => `${i.id}:${i.actions}`).join(',')}`;
+  const hit = planCaches.get(g);
+  if (hit && hit.key === key) return hit.plan;
+  const plan = g.upgradePlan();
+  planCaches.set(g, { key, plan });
+  return plan;
 }
 
 export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
@@ -338,6 +352,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
   const totTicks = recent.reduce((s, m) => s + m.ticks, 0);
   const hours = totTicks / tr / 3600;
   const inventory = c ? c.inventory.map((it) => itemView(g, it, true)) : [];
+  const plan = c ? upgradePlanOf(g, c, inventory.some((i) => i.cmp?.better)) : [];
   const equipment: StateSnapshot['equipment'] = {};
   if (c) for (const s of EQUIP_SLOTS) { const it = c.equipment[s]; if (it) equipment[s] = itemView(g, it, false); }
   return {
@@ -378,7 +393,8 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
       deathRate: recent.length ? recent.filter((m) => m.died).length / recent.length : 0,
       samples: recent.length,
     },
-    upgrades: inventory.filter((i) => i.cmp?.better).length,
+    upgrades: plan.length,
+    upgradePlan: plan,
     attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
     guide: guideView(g),
     automation: automationView(g),

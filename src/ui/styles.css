@@ -336,18 +336,31 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .direita { position: absolute; right: 18px; top: 34px; width: 330px; display: grid; gap: 8px; transform: scale(var(--k)); transform-origin: top right; }
 .trilha-caixa { position: relative; padding: 4px 6px 2px; }
 .trilha-titulo { position: absolute; left: 0; right: 0; top: -24px; text-align: center; font: 600 13px var(--t-titulo); }
-.trilha { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 6px; }
-.sala { width: 26px; height: 26px; transform: rotate(45deg); background: #1a1620; border: 2px solid #4a4250; display: grid; place-items: center; flex: none; }
-.sala b { transform: rotate(-45deg); font-size: 12px; color: var(--po); }
-.sala.feita { background: #2a2018; border-color: #8a6a3a; }
-.sala.feita b { color: #c9a98a; }
-.sala.aqui { border-color: var(--brasa); box-shadow: 0 0 10px #f0862aaa; }
-.sala.aqui b { color: #fff3e0; }
-.sala-chefe { border-color: #a8362a; }
-.sala-chefe b { color: #ff9a8a; }
-.liga { flex: 1; height: 2px; margin: 0 6px; background: repeating-linear-gradient(90deg, #6a5a48 0 6px, transparent 6px 10px); }
-.liga.feita { background: #8a6a3a; }
-.rotulos { display: flex; justify-content: space-between; font-size: 11px; color: var(--po); }
+.trilha { display: flex; align-items: flex-start; margin: 0; padding: 12px 2px 4px; list-style: none; }
+.sala-col { position: relative; flex: 1; display: grid; justify-items: center; row-gap: 5px; min-width: 0; }
+.sala-col:first-child { flex: 0 0 34px; }
+.sala-col:last-child { flex: 0 0 auto; }
+.sala-col .liga { position: absolute; top: 13px; right: calc(50% + 17px); left: -17px; height: 2px; background: repeating-linear-gradient(90deg, #6a5a48 0 6px, transparent 6px 10px); }
+.sala-col:last-child .liga { right: 34px; }
+.sala-col .liga.feita { background: #8a6a3a; }
+.sala { width: 24px; height: 24px; transform: rotate(45deg); background: #1a1620; border: 2px solid #4a4250; display: grid; place-items: center; flex: none; }
+.sala b { transform: rotate(-45deg); font-size: 12px; color: var(--po); line-height: 1; }
+.sala.feita { background: #3a2a18; border-color: #b08a4a; }
+.sala.feita b { color: #ffd98a; }
+.sala.aqui { width: 28px; height: 28px; margin-top: -2px; background: #3a1a0c; border-color: var(--brasa); box-shadow: 0 0 12px #f0862acc; }
+.sala.aqui b { color: #fff3e0; font-size: 13px; }
+.sala.aqui::after { content: ''; position: absolute; left: -9px; top: -9px; width: 7px; height: 7px; background: #ffe2b0; transform: rotate(-45deg); box-shadow: 0 0 6px #ffb060; }
+.sala.vem { opacity: 0.75; }
+.sala-chefe { border-color: #a8362a; background: #221012; }
+.sala-chefe b { color: #ff9a8a; font-size: 14px; }
+.sala-saida b { color: #c9b9a0; }
+.sala-rotulo { font-size: 11px; line-height: 1.1; color: var(--po); white-space: nowrap; }
+.aqui-rotulo { color: #ffd0a0; font-weight: 600; }
+.sala-col:last-child .sala-rotulo { justify-self: end; }
+.sala-col:first-child .aqui-rotulo { justify-self: start; }
+.trilha-inimigos { position: relative; margin: 6px 2px 0; padding: 3px 6px; background: #120e10; border: 1px solid #3a3038; font-size: 12px; color: #e8d8c0; overflow: hidden; }
+.trilha-inimigos span { position: relative; z-index: 1; }
+.trilha-inimigos i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5a2a14aa, #8a4a1caa); transition: width 0.25s; }
 .trilha-ritmo { display: flex; justify-content: space-between; margin-top: 4px; padding-top: 4px; border-top: 1px solid #3a3038; font-size: 12px; color: #c9b9a0; }
 .ritmo { margin-left: 6px; font-size: 11px; color: var(--po); }
 .drops { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; align-items: center; font-size: 12px; }
@@ -373,7 +386,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 
 /* bloco de baixo: vida | barra de ferro (habilidades, poção, fúria) | mana, XP embaixo */
 .bloco { position: absolute; left: 50%; bottom: 14px; width: 688px; height: 192px; transform: translateX(-50%) scale(var(--k)); transform-origin: bottom center; }
-.bloco > img.ferro { position: absolute; inset: 0; width: 688px; height: 192px; image-rendering: pixelated; }
+.bloco > img.ferro { position: absolute; inset: 0; width: 688px; height: 192px; image-rendering: pixelated; pointer-events: none; } /* moldura: não engole cliques (cobria "Equipar melhorias") */
 .globo { position: absolute; bottom: 4px; width: 156px; height: 182px; }
 .globo > img { position: absolute; inset: 0; width: 156px; height: 182px; image-rendering: pixelated; }
 .liquido { position: absolute; z-index: 1; left: 24px; top: 22px; width: 108px; height: 108px; border-radius: 50%; overflow: hidden; }
@@ -401,7 +414,13 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .xp { position: absolute; left: -90px; right: -90px; bottom: -10px; height: 5px; background: #120d12; box-shadow: 0 0 0 1px #3a3038; }
 .xp i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #a8741a, var(--primoroso)); }
 .xp span { position: absolute; left: 0; right: 0; top: -17px; text-align: center; font-size: 11px; color: var(--po); }
-.acoes { position: absolute; left: 60px; top: 8px; display: flex; gap: 8px; }
+.acoes { position: absolute; left: 60px; top: 8px; z-index: 2; display: flex; gap: 8px; }
+.melhorias-lista { display: none; position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; padding: 8px 10px; list-style: none; min-width: 300px; background: #0f0d0cf2; border: 1px solid #4f9a60; box-shadow: 0 0 0 1px #000, 0 6px 18px #000a; font: 13px/1.35 var(--t-texto); }
+.acoes:hover .melhorias-lista, .acoes:focus-within .melhorias-lista { display: block; }
+.melhorias-lista li { display: grid; grid-template-columns: 56px 1fr; column-gap: 8px; padding: 3px 0; }
+.melhorias-lista li + li { border-top: 1px solid #2a2622; }
+.melhorias-lista .m-slot { color: #a89a86; }
+.melhorias-lista .m-ganho { grid-column: 2; color: #7cf08a; font-family: var(--t-num); font-size: 12px; }
 .melhorias { font: 600 14px var(--t-titulo); padding: 6px 14px; background: #142218ee; border: 1px solid #4f9a60; color: #d4f5da; box-shadow: 0 0 12px #4f9a6044; cursor: pointer; }
 .melhorias:hover, .melhorias:focus-visible { border-color: #7cf08a; outline: none; }
 .melhorias b { margin-left: 8px; color: #7cf08a; }
