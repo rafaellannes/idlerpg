@@ -23,10 +23,14 @@ pedir revisão antes da Fase 2.
 - [x] Personagens (até 6), atributos, árvore, Renome, Nível de Lenda (contagem), presets + alocação automática
 - [x] Telemetria local (amostras dos últimos 20 mapas por personagem)
 - [x] Simulador de balanceamento (`npm run balance`, `sim/headless.ts`, `sim/bot.ts`) — 3 presets dentro das metas
-- [x] Testes da simulação: 66 (unitários, fast-check, golden, simulador rápido)
-- [ ] Worker + bridge + snapshots + driver de tempo + modo `?test=1`
-- [ ] Save IndexedDB (versionado, backup, migração) + trava de aba
-- [ ] Render Pixi (salas, herói, monstros, efeitos, números, feixes, luz)
+- [x] Testes: 97 (simulação, fast-check, golden, simulador rápido, templates de sprite, trava, migrações, relatório)
+- [x] Skills do Claude Code no projeto (`.claude/skills/`, ver `SOURCES.md`)
+- [x] Worker + bridge + snapshots + driver de tempo (código pronto; falta ligar no navegador e o modo `?test=1` na UI)
+- [x] Save IndexedDB (versionado, backup, migração) + trava de aba com fallback + save por evento + aviso de falha
+      + registro de comandos/relatório de bug (falta mostrar avisos na UI)
+- [ ] ESLint + Playwright (Fase 0 das diretrizes técnicas)
+- [ ] Render Pixi (salas, herói, monstros, efeitos, números, feixes, luz) — base pronta: `render/pixel.ts`,
+      `templates.ts`, `sprites.ts`, `room.ts`; falta `render/arena.ts`
 - [ ] UI (HUD, abas, tooltip com tiers e comparação, "Equipar melhorias", bancada, filtro, mapas)
 - [ ] CI (`.github/workflows/ci.yml`)
 
@@ -50,16 +54,26 @@ Ver checklist acima, de cima para baixo.
   vender o pior, desmanchar o pior, parar de guardar (só materiais), ou guardar só "melhor que o equipado".
 - **Descarte/venda automática configurável**: regras de auto-venda/auto-desmanche por raridade, item level, slot e
   tier, além dos presets do filtro; resumo do que foi vendido/desmanchado por sessão (liga com RF-40).
+- **Online (Fase 3, decisão futura)**: cada jogador na sua instância, como ARPG comum, com **mercado** e **grupos
+  (party)**. Party em tempo real exige revisar a arquitetura antes (ver `docs/DECISOES.md`).
+- **Versão Windows e Steam** (futuro): empacotar o bundle estático (Tauri ou Electron, a decidir), conquistas e
+  saves na nuvem da Steam atrás de interfaces de plataforma. Hoje: nada de CDN, caminhos relativos, save exportável.
 
 ## Notas para a próxima sessão
 
-Parada em 2026-12-09 (limite de uso). Já existe, mas ainda não ligado/testado no navegador:
-- `src/bridge/snapshots.ts`, `src/bridge/client.ts`, `src/sim/snapshot.ts` (frame + estado), `src/worker/sim.worker.ts`
-- `src/persist/` (save IndexedDB com backup, migrações, trava de aba) — falta teste de migração em `tests/persist/`
+Já existe, mas ainda não ligado/testado no navegador:
+- `src/bridge/snapshots.ts`, `src/bridge/client.ts` (inclui `saveError` e `report()`), `src/sim/snapshot.ts`,
+  `src/worker/sim.worker.ts` (save agrupado por evento, `saveFailed`, relatório)
+- `src/persist/` (save IndexedDB com backup, migrações, trava de aba com fallback) — testado em `tests/persist/`
 - `src/i18n/` (pt-BR completo, en parcial)
 - `src/render/pixel.ts`, `templates.ts`, `sprites.ts` (atlas), `room.ts` (salas + luz em faixas com dithering)
 
-Falta (nesta ordem): `src/render/arena.ts` (Pixi: salas, entidades interpoladas, efeitos, números de dano em
+Antes de escrever código de render/UI, carregar as skills `pixijs` e `preact-ui` (Preact 11: sem `px` automático,
+`useRef` com valor inicial, tipos JSX vindos de `preact`). Atenção, segundo a skill `pixijs`: `Texture.from` só
+lê o cache (usar `Texture.from(canvasSource)` / `CanvasSource`) e redesenhar `Graphics` com `clear()` a cada frame
+custa caro.
+
+Falta (nesta ordem): ESLint + Playwright → `src/render/arena.ts` (Pixi: salas, entidades interpoladas, efeitos, números de dano em
 fonte pixel, feixes de drop) → `index.html` + `src/main.tsx` (trava de aba, `?test=1`, `window.__TEST__`) →
 UI Preact (`src/ui/`: HUD com globos, abas Inventário/Personagem/Skills/Filtro/Bancada/Mapas/Ruptura/Opções,
 tooltip com tiers, seletor de personagem, resumo da morte) → teste no navegador → CI (`.github/workflows/ci.yml`)

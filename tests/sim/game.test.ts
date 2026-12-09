@@ -167,6 +167,46 @@ describe('Game: comandos', () => {
   });
 });
 
+describe('Game: save por evento e registro de comandos', () => {
+  it('should request a save after an important command', () => {
+    const g = makeGame();
+    g.takeSaveHint();
+    const it = makeItem({ baseId: 'broadsword', rarity: 2, ilvl: 20 });
+    g.char!.inventory.push(it);
+    g.apply({ type: 'equip', itemId: it.id });
+    expect(g.takeSaveHint()).toBe(true);
+    expect(g.takeSaveHint()).toBe(false);
+  });
+
+  it('should not request a save for screen-only commands or failures', () => {
+    const g = makeGame();
+    g.takeSaveHint();
+    g.apply({ type: 'benchSelect', itemId: null });
+    g.apply({ type: 'equip', itemId: 'nope' });
+    expect(g.takeSaveHint()).toBe(false);
+  });
+
+  it('should request a save when a map is completed', () => {
+    const g = makeGame(5);
+    g.takeSaveHint();
+    let guard = 0;
+    while (g.char!.stats.maps === 0 && guard++ < 5000) g.tick();
+    expect(g.char!.stats.maps).toBe(1);
+    expect(g.takeSaveHint()).toBe(true);
+  });
+
+  it('should keep the last 100 commands with their tick and result', () => {
+    const g = makeGame();
+    for (let i = 0; i < 120; i++) {
+      g.s.tick = i;
+      g.apply({ type: 'markTip', id: `t${i}` });
+    }
+    expect(g.commandLog.length).toBe(100);
+    expect(g.commandLog[0]).toMatchObject({ tick: 20, ok: true });
+    expect(g.commandLog.at(-1)?.cmd).toEqual({ type: 'markTip', id: 't119' });
+  });
+});
+
 describe('Game: simulação', () => {
   it('determinismo: mesma seed e mesmos comandos = mesmo estado', () => {
     const a = makeGame(99);

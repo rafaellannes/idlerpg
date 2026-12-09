@@ -19,6 +19,10 @@ import {
 
 export const BASE_TABS = ['inventory', 'character', 'maps', 'settings'] as const;
 
+const COMMAND_LOG_SIZE = 100;
+/** Comandos que só mudam estado de tela (não precisam disparar save). */
+const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissDeath']);
+
 export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
 
 export interface CheckResult { key: keyof Checks; need: number; have: number; ok: boolean }
@@ -83,6 +87,10 @@ export class Game {
   death: DeathSummary | null = null;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
+  readonly commandLog: { tick: number; cmd: Command; ok: boolean }[] = [];
+  /** Marcado quando algo importante mudou (equipar, craft, avanço de mapa...): o driver salva logo em seguida. */
+  private saveHint = false;
   private toastId = 1;
   private lootRng: Rng | null = null;
   private dropped = new Set<string>();
@@ -311,6 +319,7 @@ export class Game {
     }
     if (c.level >= max) c.xp = 0;
     if (leveled) {
+      this.saveHint = true;
       this.toast('toast.levelUp', 'good', { level: c.level });
       this.run?.pushFx({ t: 'level', level: c.level });
       if (this.s.settings.autoAllocate) this.suggestAllocation();
@@ -431,6 +440,7 @@ export class Game {
     this.tryAdvance(c, content, firstClear);
     if (this.s.settings.autoEquip) this.equipUpgrades();
     this.run = null;
+    this.saveHint = true;
     this.touch();
   }
 
@@ -593,9 +603,20 @@ export class Game {
 
   apply(cmd: Command): CommandResult {
     const r = this.applyInner(cmd);
-    if (r.ok) this.touch();
-    else if (r.err && !r.needsConfirm) this.toast(r.err, 'warn');
+    this.commandLog.push({ tick: this.s.tick, cmd, ok: r.ok });
+    if (this.commandLog.length > COMMAND_LOG_SIZE) this.commandLog.shift();
+    if (r.ok) {
+      this.touch();
+      if (!RUNTIME_ONLY_COMMANDS.has(cmd.type)) this.saveHint = true;
+    } else if (r.err && !r.needsConfirm) this.toast(r.err, 'warn');
     return r;
+  }
+
+  /** Lê e limpa o pedido de save (usado pelo driver no worker). */
+  takeSaveHint(): boolean {
+    const h = this.saveHint;
+    this.saveHint = false;
+    return h;
   }
 
   private applyInner(cmd: Command): CommandResult {

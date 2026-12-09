@@ -63,6 +63,12 @@ SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStat
 - Itens: `{ id, baseId, rarity, ilvl, seed, actions, origin, era, tradable, implicits, affixes, temper,
   reforgeCount, ashInvested, locked }`. Afixo = `{ id, tier, roll }` com `roll` percentil 0–1.
 - Mapa em andamento não é salvo (ao carregar, o mapa reinicia).
+- Quando salvar: autosave a cada 30 s, ao ocultar a aba e 2 s depois de eventos importantes (comando que muda o save,
+  mapa concluído, subida de nível — `Game.takeSaveHint()`). Falha de gravação → mensagem `saveFailed` para a UI.
+- Trava de aba: Web Locks; sem Web Locks, posse no localStorage com pulsação (`persist/lock.ts`). Sem posse = aviso,
+  a aba não simula.
+- Relatório de bug local: `Game.commandLog` (últimos 100 comandos com tick) + erros + seed (`worker/report.ts`),
+  pedido pela UI com `SimClient.report()`. Nada sai do dispositivo.
 
 ## Economia
 

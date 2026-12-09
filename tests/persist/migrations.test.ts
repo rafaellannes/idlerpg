@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { makeSaveFile, migrateSave, SAVE_VERSION, SaveError, type Migration } from '../../src/persist/migrations';
+import { makeGame } from '../sim/helpers';
+
+function playedSave() {
+  const g = makeGame(42);
+  for (let i = 0; i < 3000; i++) g.tick();
+  return makeSaveFile(structuredClone(g.s), 1_700_000_000_000);
+}
+
+describe('migrateSave', () => {
+  it('should load a save of the current version unchanged', () => {
+    const file = playedSave();
+    const loaded = migrateSave(JSON.parse(JSON.stringify(file)));
+    expect(loaded.version).toBe(SAVE_VERSION);
+    expect(loaded.state).toEqual(file.state);
+  });
+
+  it('should refuse a save from a newer version of the game', () => {
+    const file = { ...playedSave(), version: SAVE_VERSION + 1 };
+    expect(() => migrateSave(file)).toThrow(SaveError);
+  });
+
+  it('should refuse a save that fails the schema', () => {
+    const file = playedSave();
+    const broken = { ...file, state: { ...file.state, tick: -5 } };
+    expect(() => migrateSave(broken)).toThrow(SaveError);
+    expect(() => migrateSave(null)).toThrow(SaveError);
+  });
+
+  it('should apply migrations in order up to the target version', () => {
+    const file = playedSave();
+    const order: number[] = [];
+    // Simula um save antigo (v1) onde o ouro era guardado fora da carteira.
+    const old = { ...file, version: 1, state: { ...file.state, legacyGold: 77 } as Record<string, unknown> };
+    const migrations: Record<number, Migration> = {
+      1: (s) => { order.push(1); const w = { ...(s.wallet as Record<string, number>), gold: Number(s.legacyGold) }; const { legacyGold: _, ...rest } = s; void _; return { ...rest, wallet: w }; },
+      2: (s) => { order.push(2); return s; },
+    };
+    const loaded = migrateSave(old, migrations, 3);
+    expect(order).toEqual([1, 2]);
+    expect(loaded.version).toBe(3);
+    expect(loaded.state.wallet.gold).toBe(77);
+  });
+
+  it('should refuse when a migration step is missing', () => {
+    const file = { ...playedSave(), version: 1 };
+    expect(() => migrateSave(file, {}, 2)).toThrow(/migração/);
+  });
+});

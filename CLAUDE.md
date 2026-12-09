@@ -28,6 +28,20 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 - Fase atual: **Fase 1 (MVP)**. Fora do escopo agora: ver "FORA DO INÍCIO" em `docs/design.md`.
   Ao terminar a Fase 1 + simulador: **parar e pedir revisão antes da Fase 2**.
 
+## Skills do projeto (`.claude/skills/`)
+
+Carregue a skill antes de mexer na área: `pixijs` (arena, `src/render`), `preact-ui` (`src/ui`, Preact 11 + signals),
+`browser-platform` (worker, save, trava de aba, PWA, empacotamento), `zod-v4` (schemas), `vite`, `vitest`,
+`javascript-testing-expert` (testes e fast-check), `arpg-balance` (qualquer número em `src/data`).
+Origem e licença de cada uma: `.claude/skills/SOURCES.md`. Skills só no projeto, nunca globais; skill de terceiros só
+depois de ler o conteúdo e conferir a licença.
+
+## Plataformas
+
+Agora: navegador (desktop e mobile) + PWA, 100% local, sem backend. Futuro: versão Windows/Steam (empacotar o bundle
+estático) e online na Fase 3 (instâncias por jogador, mercado, grupos). Por isso: nada de CDN, caminhos relativos,
+recursos de plataforma atrás de interfaces, simulação determinística. Backend só com aprovação explícita.
+
 ## Comandos
 
 ```powershell

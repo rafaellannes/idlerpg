@@ -9,7 +9,10 @@ export class SimClient {
   readonly ready = signal(false);
   readonly errors = signal<string[]>([]);
   readonly lastSaved = signal<number | null>(null);
+  /** Última falha de gravação (null depois de um save bem-sucedido): a UI mostra aviso enquanto houver. */
+  readonly saveError = signal<string | null>(null);
   private nextId = 1;
+  private reportWaiters: ((text: string) => void)[] = [];
   private pending = new Map<number, (r: CommandResult) => void>();
   private frameListeners = new Set<(f: FrameSnapshot) => void>();
   private readonly worker: Worker;
@@ -44,7 +47,20 @@ export class SimClient {
         cb?.(m.result);
         break;
       }
-      case 'saved': this.lastSaved.value = m.at; break;
+      case 'saved':
+        this.lastSaved.value = m.at;
+        this.saveError.value = null;
+        break;
+      case 'saveFailed':
+        this.saveError.value = m.message;
+        this.pushError(`save: ${m.message}`);
+        break;
+      case 'report': {
+        const waiters = this.reportWaiters;
+        this.reportWaiters = [];
+        for (const w of waiters) w(m.text);
+        break;
+      }
       case 'error': this.pushError(m.message); break;
     }
   }
@@ -66,4 +82,12 @@ export class SimClient {
   save(): void { this.post({ type: 'save' }); }
   wipe(): void { this.post({ type: 'wipe' }); }
   advance(ticks: number): void { this.post({ type: 'advance', ticks }); }
+
+  /** Relatório de bug local (seed, tick, últimos comandos e erros) para o jogador copiar. */
+  report(): Promise<string> {
+    return new Promise((resolve) => {
+      this.reportWaiters.push((text) => resolve(`${text}\n\n--- erros da interface ---\n${this.errors.value.join('\n')}`));
+      this.post({ type: 'report' });
+    });
+  }
 }

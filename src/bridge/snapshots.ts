@@ -181,6 +181,8 @@ export type WorkerMessage =
   | { type: 'state'; state: StateSnapshot }
   | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; needsConfirm?: boolean } }
   | { type: 'saved'; at: number }
+  | { type: 'saveFailed'; message: string }
+  | { type: 'report'; text: string }
   | { type: 'error'; message: string };
 
 /** Mensagens UI → worker. */
@@ -190,4 +192,5 @@ export type UiMessage =
   | { type: 'visibility'; hidden: boolean }
   | { type: 'save' }
   | { type: 'wipe' }
+  | { type: 'report' }
   | { type: 'advance'; ticks: number };

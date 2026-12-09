@@ -5,6 +5,7 @@ import { DATA } from '../sim/data';
 import { Game, newGameState } from '../sim/game';
 import { buildFrame, buildState, roomView } from '../sim/snapshot';
 import { loadGame, saveGame, wipeSaves } from '../persist/save';
+import { buildReport } from './report';
 
 /**
  * Driver da simulação: delta de tempo real (relógio monotônico) → N ticks de passo fixo.
@@ -25,9 +26,24 @@ let lastSaveAt = 0;
 let ticksSinceFrame = 0;
 let saving = false;
 let loop: ReturnType<typeof setInterval> | null = null;
+/** Save agrupado depois de eventos importantes (equipar, craft, avanço de mapa...). */
+const SAVE_DEBOUNCE_MS = 2000;
+let pendingSaveAt = 0;
+const errors: string[] = [];
 
 function post(m: WorkerMessage): void {
   ctx.postMessage(m);
+}
+
+function reportError(message: string): void {
+  errors.push(`${new Date().toISOString()} ${message}`);
+  if (errors.length > 20) errors.shift();
+  post({ type: 'error', message });
+}
+
+/** Agenda o save se a simulação pediu; o primeiro pedido fixa o prazo (agrupa rajadas de comandos). */
+function scheduleSaveIfHinted(now: number): void {
+  if (game?.takeSaveHint() && pendingSaveAt === 0) pendingSaveAt = now + SAVE_DEBOUNCE_MS;
 }
 
 function sendFrame(force = false): void {
@@ -62,7 +78,9 @@ async function persist(): Promise<void> {
     await saveGame(game.s);
     post({ type: 'saved', at: Date.now() });
   } catch (e) {
-    post({ type: 'error', message: `save: ${e instanceof Error ? e.message : String(e)}` });
+    const message = e instanceof Error ? e.message : String(e);
+    errors.push(`${new Date().toISOString()} save: ${message}`);
+    post({ type: 'saveFailed', message });
   } finally {
     saving = false;
   }
@@ -91,12 +109,16 @@ function frameLoop(): void {
       sendFrame();
     }
     sendState();
-    if (now - lastSaveAt > DATA.config.autosaveSeconds * 1000) {
+    scheduleSaveIfHinted(now);
+    const autosaveDue = now - lastSaveAt > DATA.config.autosaveSeconds * 1000;
+    const eventSaveDue = pendingSaveAt > 0 && now >= pendingSaveAt;
+    if (autosaveDue || eventSaveDue) {
       lastSaveAt = now;
+      pendingSaveAt = 0;
       void persist();
     }
   } catch (e) {
-    post({ type: 'error', message: e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e) });
+    reportError(e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e));
   }
 }
 
@@ -105,7 +127,7 @@ async function init(seed: number): Promise<void> {
   if (!testMode) {
     const r = await loadGame();
     if (r.file) state = r.file.state;
-    if (r.error) post({ type: 'error', message: `Save: ${r.error} (carregado: ${r.source})` });
+    if (r.error) reportError(`Save: ${r.error} (carregado: ${r.source})`);
   }
   game = new Game(state);
   lastReal = performance.now();
@@ -134,10 +156,11 @@ ctx.onmessage = (e: MessageEvent<UiMessage>) => {
       try {
         result = game.apply(parsed.data);
       } catch (err) {
-        post({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+        reportError(err instanceof Error ? err.message : String(err));
         result = { ok: false, err: 'err.unknown' };
       }
       post({ type: 'cmdResult', id: msg.id, result });
+      scheduleSaveIfHinted(performance.now());
       sendState(true);
       sendFrame(true);
       return;
@@ -158,6 +181,9 @@ ctx.onmessage = (e: MessageEvent<UiMessage>) => {
         sendState(true);
         if (!testMode) loop = setInterval(frameLoop, 50);
       });
+      return;
+    case 'report':
+      if (game) post({ type: 'report', text: buildReport(game, errors, { testMode, userAgent: navigator.userAgent }) });
       return;
     case 'advance':
       if (!game) return;

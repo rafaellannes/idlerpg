@@ -28,5 +28,21 @@ Formato: data — decisão — por quê.
   — "Progresso sempre": o herói nunca fica preso morrendo enquanto o jogador está fora.
 - 2026-12-09 — Herói sai de golpes marcados de chefe depois de 0,5 s de reação (se não estiver atacando).
   — "O herói se posiciona sozinho"; golpe marcado continua ignorando esquiva/bloqueio.
+- 2026-12-09 — **Skills do Claude Code só no projeto** (`.claude/skills/`, nunca globais). Terceiros copiados sem
+  alteração e só de fontes oficiais/mantenedores com licença: `pixijs` (PixiJS), `vite` e `vitest` (antfu),
+  `javascript-testing-expert` (fast-check). Locais: `preact-ui`, `browser-platform`, `zod-v4`, `arpg-balance`.
+  Origem, commit e motivos de recusa em `.claude/skills/SOURCES.md`. — Pedido do usuário; diretrizes técnicas §12.
+- 2026-12-09 — **Trava de aba sem Web Locks**: posse no localStorage com pulsação (5 s); outra aba viva = aviso,
+  não simula. Sem Web Locks e sem storage = não simula. — Diretrizes: nunca duas simulações do mesmo save.
+- 2026-12-09 — **Save por evento**: comandos que mudam o save, mapa concluído e subida de nível pedem save; o worker
+  agrupa e grava 2 s depois (além do autosave de 30 s e ao ocultar a aba). Falha de save vira mensagem própria
+  (`saveFailed`) para a UI avisar. — Diretrizes §6.
+- 2026-12-09 — **Registro de comandos** (últimos 100, com tick) + relatório de bug local (seed, tick, comandos, erros).
+  Não vai para o save. — Reproduzir bugs com a simulação determinística.
+- 2026-12-09 — **Plataformas futuras** (pedido do usuário): versão Windows e Steam depois; online com instâncias
+  separadas por jogador, mercado e grupos (party) na Fase 3. Hoje isso só impõe: bundle estático com caminhos
+  relativos, nada de CDN, recursos de plataforma (conquistas, nuvem) atrás de interfaces como o `EconomyService`,
+  e simulação determinística por seed + comandos (base para validação no servidor). Party em tempo real exigirá
+  revisar a arquitetura (instância hospedada no servidor ou no anfitrião) — decisão em aberto.
 - 2026-12-09 — Vida efetiva pesa o **pior** elemento (50% pior + 50% média). — Faz "Equipar melhorias" corrigir o
   furo de resistência que mata, em vez de empilhar a resistência que já sobra.
