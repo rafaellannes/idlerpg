@@ -158,8 +158,18 @@ Detalhes e números em `docs/jornada-progressiva.md` → "Implementado".
       a zona 1 antes da primeira tela, a seguinte em pré-carga. Testes em `tests/render/zoneArt.test.ts` e
       `tests/render/roomKit.test.ts`.
 - [ ] Kits das outras zonas (cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-salao.json`).
-- [ ] Orçamento do download: com a zona 2 o total passou de 3 MB (3,26 MB; o build falha). Decisão do usuário
-      pendente: medir o download inicial e limitar cada pacote de zona, subir o total ou reduzir os atlas.
+- [x] Orçamento do download: total subiu para 6 MB (decisão do usuário), com relatório por parte no build.
+- [x] **Desempenho com a zona 2** (2026-12-09, build de produção):
+      - download: inicial 2,58 MB (código 1,37, zona 1 0,74, arte da heroína/HUD/efeitos 0,33, fontes 0,12);
+        a zona 2 (0,72 MB) vem durante a zona 1. Em 3G (1,6 Mbit/s) a tela inicial aparece em 3,7 s e a arena
+        2 a 3 s depois de criar a heroína; a zona 2 leva ~4 s para baixar, contra minutos de jogo na zona 1. A
+        emulação de rede do Chrome não freia as imagens (o PixiJS as busca num worker), então o tempo das imagens
+        é estimado pelo tamanho;
+      - quadros na zona 2 com até 12 monstros: 144 fps e 95% dos quadros abaixo de 7 ms; com CPU 4× mais lenta,
+        igual, com um único quadro de 69 ms (troca de sala). Heap JS 16–18 MB;
+      - memória de textura decodificada: zona 1 14 MB, zona 2 14 MB, arte inicial 6 MB. Nada é descarregado:
+        com as 5 zonas seriam ~75 MB. **Próximo passo de desempenho:** descarregar as texturas das zonas que
+        ficaram duas ou mais para trás (manter a atual, a anterior e a seguinte).
 - [ ] Ícone "fúria liberada" perde a silhueta em 48 px. (Os 35 ícones de item estão completos.)
 
 ## Checklist da Fase 1

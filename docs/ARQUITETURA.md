@@ -95,4 +95,4 @@ SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStat
   (invariantes do crafting), golden (seed X por N ticks = resultado Y; receitas), migração de save.
 - UI: Vitest + Testing Library (kit e tooltip).
 - Simulador de balanceamento: `npm run balance` (e teste rápido no Vitest com as metas de ritmo).
-- CI (`.github/workflows/ci.yml`): typecheck → testes → build + orçamento de bundle (< 2 MB).
+- CI (`.github/workflows/ci.yml`): typecheck → testes → build + orçamento de bundle (6 MB no total; `scripts/bundle-budget.ts` mostra o peso por parte, o download inicial e a memória de textura).
