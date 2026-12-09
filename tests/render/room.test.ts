@@ -24,6 +24,20 @@ describe('lightLevel', () => {
     expect(L).toBeCloseTo(0.9);
   });
 
+  it('com queda quadrática deve formar poça: a meio raio vale um quarto da luz, não a metade', () => {
+    // Arrange
+    const poca: Light = { ...TORCH, fall: 2 };
+    const meio = { x: TORCH.x + TORCH.r / 2, y: TORCH.y };
+
+    // Act
+    const linear = lightLevel(meio.x, meio.y, 0, [TORCH]);
+    const quad = lightLevel(meio.x, meio.y, 0, [poca]);
+
+    // Assert
+    expect(linear).toBeCloseTo(TORCH.i / 2);
+    expect(quad).toBeCloseTo(TORCH.i / 4);
+  });
+
   it('nunca deve passar de 1 nem ficar abaixo de 0', async () => {
     await fc.assert(fc.property(fc.double({ noNaN: true, min: -1e3, max: 1e3 }), fc.double({ noNaN: true, min: -1e3, max: 1e3 }), fc.double({ noNaN: true, min: -2, max: 3 }), (x, y, ambient) => {
       // Act

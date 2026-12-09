@@ -537,3 +537,38 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .boneco .slot-label { font-size: 10px; }
 @media (max-width: 760px) { .boneco { --u: 34px; gap: 4px; } :is(.b-helm, .b-weapon, .b-shield, .b-chest, .b-gloves, .b-boots) .slot-icon { transform: scale(1.5); } }
 :is(.b-amulet, .b-ring1, .b-ring2) .slot-label { font-size: 8px; letter-spacing: -0.2px; }
+
+/* ══════════════════ Janela de Mapas: rota do Ato ══════════════════ */
+.mapas-modo { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
+.mapas-modo label { font-size: 13px; color: var(--po); }
+.mapas-modo .input { flex: 1; }
+.mapas-ato { font: 600 16px var(--t-titulo); color: var(--bronze); margin: 14px 0 10px; }
+.rota { list-style: none; margin: 0; padding: 0; position: relative; }
+.rota-no { position: relative; display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: start; padding: 8px 8px 14px 0; }
+/* linha da rota ligando os medalhões; bronze nos trechos vencidos */
+.rota-no::before { content: ''; position: absolute; left: 22px; top: 40px; bottom: -6px; width: 2px; background: #3a3038; }
+.rota-no:last-child::before { display: none; }
+.rota-no.zona-cleared::before { background: linear-gradient(var(--bronze), #6a4a2a); }
+.rota-medalha { width: 34px; height: 34px; margin: 2px 6px; transform: rotate(45deg); display: grid; place-items: center;
+  background: #1b1620; border: 2px solid #4a4250; box-shadow: inset 0 0 0 2px #0e0b12; }
+.rota-medalha b { transform: rotate(-45deg); font: 600 14px var(--t-num); color: var(--po); }
+.zona-cleared .rota-medalha { border-color: var(--bronze); background: #2a2018; }
+.zona-cleared .rota-medalha b { color: var(--osso); }
+.zona-open .rota-medalha { border-color: #8a7a64; }
+.zona-atual .rota-medalha { border-color: var(--brasa); background: #3a1a10; box-shadow: inset 0 0 0 2px #0e0b12, 0 0 12px #ff7a3088; }
+.zona-atual .rota-medalha b { color: #fff0dc; }
+.zona-locked { opacity: 0.5; }
+.zona-locked .rota-medalha { border-style: dashed; }
+.rota-info { display: grid; gap: 3px; min-width: 0; }
+.rota-linha { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rota-nome { font: 600 16px var(--t-titulo); color: var(--osso); }
+.zona-atual .rota-nome { color: #ffd9a8; }
+.rota-selo { font-size: 12px; color: #1a0e08; background: var(--brasa); padding: 0 6px; }
+.rota-feito { font-size: 12px; color: var(--bronze); }
+.rota-chefe { font-size: 13px; color: var(--po); }
+.rota-trava { font-size: 12px; color: #7a7080; }
+.rota-no .checks { font-size: 12px; }
+.rota-no .checks ul { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0 0; padding: 0; list-style: none; }
+.rota-no .btn { align-self: center; }
+.circulos .circle { border-top: 1px solid #3a3038; padding: 8px 0; }
+.mapas-trancado { font-size: 13px; color: var(--po); border-left: 2px solid #4a4250; padding-left: 10px; }

@@ -20,7 +20,13 @@ const PALETTES: Record<string, Palette> = {
   rupture: { floor: ['#140b1c', '#221336', '#331d50', '#4a2b6c'], wall: ['#0d0715', '#1a0e2a', '#2a1742', '#3e225e'], accent: ['#2a0e3e', '#561c78', '#8a34b8', '#c07af0'], deco: ['#561c78', '#8a34b8', '#c07af0'] },
 };
 
-export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' }
+/** `fall`: expoente da queda (1 linear, 2 forma poça de luz; as salas com kit HD usam 2). */
+export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' | 'ember'; fall?: number }
+
+/** Quanto uma luz soma à distância d (0 fora do raio). Mesma conta na escuridão e na tinta dos personagens. */
+function lightAt(l: Light, d: number): number {
+  return d < l.r ? (1 - d / l.r) ** (l.fall ?? 1) * l.i : 0;
+}
 
 /** `hd`: pixels de arte por pixel lógico do canvas `floor` (1 nas salas desenhadas por código, 4 com kit). */
 export interface BuiltRoom { floor: HTMLCanvasElement; dark: HTMLCanvasElement; glow: HTMLCanvasElement; lights: Light[]; hd: number }
@@ -268,16 +274,25 @@ export interface RoomKitData {
   floor: (KitRect & { name: string; weight: number; cells: number })[];
   objects: Record<string, KitRect & { ax: number; ay: number }>;
   chars: Record<string, { obj?: string; floor?: string }>;
+  /** Portão da muralha do fundo: peça esquerda e direita (cada uma troca topo + face de meia casa). */
+  gate?: (KitRect & { part: string })[];
 }
 export interface RoomKit { data: RoomKitData; image: CanvasImageSource }
 
+/** Peças de chão do kit com brasa pintada (acendem uma luz fraca onde caem). */
+const EMBER_FLOORS: ReadonlySet<string> = new Set(['brasas', 'cinzas', 'fuligem']);
+
 /** Luz de cada caractere da sala (a posição sai da casa); igual nas salas por código e com kit. */
 function lightFor(ch: string, ox: number, oy: number, hd: boolean): Light | null {
+  // Com kit HD: queda quadrática (poças de luz) e a tocha lança a luz para baixo, no chão em frente à parede.
+  const fall = hd ? 2 : 1;
   switch (ch) {
-    case 'l': return { x: ox + 8, y: oy + 8, r: 42, i: 0.55, color: '#ff6a20', kind: 'lava' };
-    case 'r': return { x: ox + 8, y: oy + 8, r: 30, i: 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune' };
-    case 'k': return { x: ox + 8, y: oy + 6, r: 36, i: 0.55, color: '#ffb060', kind: 'candle' };
-    case 't': return { x: ox + 8, y: oy + (hd ? 6 : 12), r: 84, i: 0.95, color: '#ffa850', kind: 'torch' };
+    case 'l': return { x: ox + 8, y: oy + 8, r: hd ? 48 : 42, i: hd ? 0.8 : 0.55, color: '#ff6a20', kind: 'lava', fall };
+    case 'r': return { x: ox + 8, y: oy + 8, r: hd ? 40 : 30, i: hd ? 0.65 : 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune', fall };
+    case 'k': return { x: ox + 8, y: oy + 6, r: hd ? 44 : 36, i: hd ? 0.8 : 0.55, color: '#ffb060', kind: 'candle', fall };
+    case 't': return hd
+      ? { x: ox + 8, y: oy + 18, r: 82, i: 1.25, color: '#ffa850', kind: 'torch', fall }
+      : { x: ox + 8, y: oy + 12, r: 84, i: 0.95, color: '#ffa850', kind: 'torch' };
     default: return null;
   }
 }
@@ -312,11 +327,16 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
   // 1) Muralhas e lajes, na grade deslocada meia casa.
   const placed = layoutPieces(terrainOf(tiles), data.walls);
   const free: boolean[][] = Array.from({ length: H + 1 }, () => Array.from({ length: W + 1 }, () => false));
+  const lights: Light[] = [];
+  // Brasas pintadas no chão (lajes e blocos com brasa) emitem uma luz fraca: espalha calor pelo pátio inteiro.
+  const ember = (cx: number, cy: number, r: number, i: number) => lights.push({ x: cx, y: cy, r, i, color: '#ff6a24', kind: 'ember', fall: 2 });
   for (const p of placed) {
     const dx = (p.i - 0.5) * S;
     const dy = (p.j - 0.5) * S;
     if (p.floor) {
-      blit(singles[pickWeighted(singles, rng.next())]!, dx, dy);
+      const tile = singles[pickWeighted(singles, rng.next())]!;
+      blit(tile, dx, dy);
+      if (EMBER_FLOORS.has(tile.name)) ember(p.i * TILE, p.j * TILE, 20, 0.22);
       free[p.j]![p.i] = true;
     } else if (p.piece >= 0) {
       // Trechos retos repetem a mesma peça: espelhar por sorteio quebra o ritmo sem mudar o encaixe.
@@ -329,11 +349,44 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
     if (at(tiles, x, y) === '.') continue;
     for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) if (free[y + dj]) free[y + dj]![x + di] = false;
   }
-  // 2) Blocos 2×2 espalhados (2 a 4 por sala).
-  for (const [i, j] of placeBlocks(free, rng.int(2, 4), rng)) blit(blocks[pickWeighted(blocks, rng.next())]!, (i - 0.5) * S, (j - 0.5) * S);
+  // 2) Blocos 2×2 espalhados (3 a 5 por sala).
+  for (const [i, j] of placeBlocks(free, rng.int(3, 5), rng)) {
+    const block = blocks[pickWeighted(blocks, rng.next())]!;
+    blit(block, (i - 0.5) * S, (j - 0.5) * S);
+    if (EMBER_FLOORS.has(block.name)) ember((i + 0.5) * TILE, (j + 0.5) * TILE, 28, 0.3);
+  }
+
+  // 2b) Marco: portão de grade na muralha do fundo. Sempre na sala do chefe (a que não tem saída 'D'), no meio;
+  // nas outras, às vezes, num trecho liso de face (três casas 'w' seguidas, longe das tochas).
+  const isBoss = !tiles.some((row) => row.includes('D'));
+  const left = data.gate?.find((p) => p.part === 'left');
+  const right = data.gate?.find((p) => p.part === 'right');
+  const plain = (x: number) => at(tiles, x, 1) === 'w';
+  const spots: number[] = [];
+  for (let x = 2; x < W - 2; x++) if (plain(x - 1) && plain(x) && plain(x + 1)) spots.push(x);
+  let gateAt = -1;
+  if (left && right && spots.length && (isBoss || rng.chance(0.35))) {
+    gateAt = isBoss ? spots.reduce((a, b) => (Math.abs(b - W / 2) < Math.abs(a - W / 2) ? b : a)) : spots[rng.int(0, spots.length - 1)]!;
+    blit(left, gateAt * S - S / 2, S / 2);
+    blit(right, gateAt * S + S / 2, S / 2);
+  }
+
+  // 2c) Saídas laterais: a passagem escurece rumo à rocha, para ler como saída e não como entalhe na parede.
+  for (let y = 0; y < H; y++) {
+    for (const [x, ch] of [[0, 'E'], [W - 1, 'D']] as const) {
+      if (at(tiles, x, y) !== ch) continue;
+      const x0 = ch === 'E' ? 0 : W * S;
+      const x1 = ch === 'E' ? S * 1.6 : W * S - S * 1.6;
+      const grad = g.createLinearGradient(x0, 0, x1, 0);
+      grad.addColorStop(0, 'rgba(6,5,12,0.96)');
+      grad.addColorStop(0.55, 'rgba(6,5,12,0.55)');
+      grad.addColorStop(1, 'rgba(6,5,12,0)');
+      g.fillStyle = grad;
+      g.fillRect(Math.min(x0, x1), y * S, S * 1.6, S);
+    }
+  }
 
   // 3) Chão especial por caractere (alinhado à casa: as juntas das lajes têm período de meia peça).
-  const lights: Light[] = [];
   const objs: { y: number; draw: () => void }[] = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -353,10 +406,36 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
       objs.push({ y: py, draw: () => blit(o, px - o.ax, py - o.ay) });
     }
   }
+  // Às vezes um estandarte extra num trecho liso da muralha (fora do portão): quebra a repetição da face.
+  const banner = data.objects.estandarte;
+  if (banner && !isBoss && !tiles[1]?.includes('b') && rng.chance(0.5)) {
+    const free1 = spots.filter((x) => Math.abs(x - gateAt) > 2);
+    if (free1.length) {
+      const x = free1[rng.int(0, free1.length - 1)]!;
+      const px = (x + 0.5) * S;
+      const py = 1.5 * S;
+      objs.push({ y: py, draw: () => blit(banner, px - banner.ax, py - banner.ay) });
+    }
+  }
+
   // 4) Objetos de cima para baixo (o de baixo cobre o de cima).
   for (const o of objs.toSorted((a, b) => a.y - b.y)) o.draw();
 
-  const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights, true);
+  // A muralha (topo '#') recebe só parte da luz das tochas: sem isso o brilho vazava por cima da parede e pintava
+  // a rocha acima dela. Mistura bilinear entre casas para não marcar a borda.
+  const cellShade = (cx: number, cy: number) => (at(tiles, cx, cy) === '#' ? 0.25 : 1);
+  const shade = (x: number, y: number) => {
+    const fx = x / TILE - 0.5;
+    const fy = y / TILE - 0.5;
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const top = cellShade(x0, y0) * (1 - tx) + cellShade(x0 + 1, y0) * tx;
+    const bottom = cellShade(x0, y0 + 1) * (1 - tx) + cellShade(x0 + 1, y0 + 1) * tx;
+    return top * (1 - ty) + bottom * ty;
+  };
+  const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights, true, shade);
   return { floor: c, dark, glow, lights, hd };
 }
 
@@ -384,8 +463,7 @@ export function buildSurroundHD(kit: RoomKit, seed: number): HTMLCanvasElement {
 export function lightLevel(x: number, y: number, ambient: number, lights: readonly Light[]): number {
   let L = ambient;
   for (const l of lights) {
-    const d = Math.hypot(x - l.x, (y - l.y) * 1.15);
-    if (d < l.r) L += (1 - d / l.r) * l.i;
+    L += lightAt(l, Math.hypot(x - l.x, (y - l.y) * 1.15));
   }
   return Math.max(0, Math.min(1, L));
 }
@@ -396,7 +474,8 @@ export function shadeFor(level: number, floor: number): number {
 }
 
 /** Escuridão em faixas com pontilhado + brilho colorido aditivo. */
-export function bakeLight(w: number, h: number, ambient: number, lights: Light[], smooth = false): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
+/** `shade(x, y)`: quanto da luz chega ao ponto (1 = toda; a muralha bloqueia parte), opcional. */
+export function bakeLight(w: number, h: number, ambient: number, lights: Light[], smooth = false, shade?: (x: number, y: number) => number): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
   const dark = makeCanvas(w, h);
   const glow = makeCanvas(w, h);
   const dx = ctx2d(dark);
@@ -417,7 +496,7 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
         const ddy = (y - l.y) * 1.15;
         const d = Math.sqrt(ddx * ddx + ddy * ddy);
         if (d >= l.r) continue;
-        const f = (1 - d / l.r) * l.i;
+        const f = lightAt(l, d) * (shade ? shade(x, y) : 1);
         L += f;
         const c = rgb[k]!;
         gr += c[0] * f; gg += c[1] * f; gb += c[2] * f;
@@ -429,9 +508,10 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
       // Sala com kit HD: luz contínua (o pontilhado de 1 px lógico vira xadrez sobre a arte de 4 px por px).
       const lit = smooth ? Math.min(1, L) : band / (BANDS - 1);
       const idx = (y * w + x) * 4;
-      di.data[idx] = 6; di.data[idx + 1] = 2; di.data[idx + 2] = 14;
+      // Noite: com kit HD a penumbra puxa para o azul (contrasta com o calor das tochas e brasas).
+      if (smooth) { di.data[idx] = 8; di.data[idx + 1] = 12; di.data[idx + 2] = 30; } else { di.data[idx] = 6; di.data[idx + 1] = 2; di.data[idx + 2] = 14; }
       // Arte do kit já vem pintada escura: escuridão máxima mais leve, para o chão continuar legível.
-      di.data[idx + 3] = Math.round((1 - lit) * (smooth ? 0.7 : 0.86) * 255);
+      di.data[idx + 3] = Math.round((1 - lit) * (smooth ? 0.68 : 0.86) * 255);
       const gl = Math.min(1, (gr + gg + gb) / 765);
       const gband = smooth ? gl : Math.floor(gl * 4 + (thr - 0.5) * 0.9) / 4;
       if (gband > 0) {
@@ -439,7 +519,7 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
         gi.data[idx] = Math.min(255, (gr / n) * 120);
         gi.data[idx + 1] = Math.min(255, (gg / n) * 120);
         gi.data[idx + 2] = Math.min(255, (gb / n) * 120);
-        gi.data[idx + 3] = Math.round(Math.max(0, gband) * 0.45 * 255);
+        gi.data[idx + 3] = Math.round(Math.max(0, gband) * (smooth ? 0.34 : 0.45) * 255);
       }
     }
   }

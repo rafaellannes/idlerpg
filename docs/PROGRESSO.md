@@ -61,7 +61,14 @@ pedir revisão antes da Fase 2.
       sorteadas com 3 variações e blocos 2×2 (cinza, fuligem, mato, ossos, corrente) que emendam sem costura,
       objetos por caractere (pilar, entulho, mato, runa de brasa, velas, tocheiro, estandarte, fenda de lava) e
       rocha HD em volta e no miolo da muralha. Pixel inteiro em 1080p (escala 4); escuridão lisa nas salas HD.
-- [ ] Kits das outras zonas (salão, cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-patio.json`).
+- [x] **Ajustes das salas do Pátio** (2026-12-09): iluminação em poças (queda quadrática, tochas que lançam luz no
+      chão em frente à parede, muralha que bloqueia a luz, penumbra azulada de noite, brasas do chão com luz fraca);
+      saídas laterais que escurecem rumo à rocha; portão de grade do kit como marco (sempre na sala do chefe, às vezes
+      nas outras); 3 a 5 blocos 2×2 por sala e estandarte extra às vezes. Teste da queda em `tests/render/room.test.ts`.
+- [x] **Janela de Mapas como rota do Ato** (`ui/panels/maps.tsx`): medalhões de nível ligados por uma linha (bronze
+      até onde já se venceu), zona atual em brasa, bloqueadas apagadas, modo automático numa linha.
+- [ ] Kits das outras zonas (salão, cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-patio.json`), com
+      carregamento sob demanda por zona.
 - [ ] Ícone "fúria liberada" perde a silhueta em 48 px. (Os 35 ícones de item estão completos.)
 
 ## Checklist da Fase 1

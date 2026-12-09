@@ -7,37 +7,187 @@
     "sheet": "art/raw/pl/salas/patio/kit/patio-em-cinzas-tileset15-64px.png",
     "meta": "art/raw/pl/salas/patio/kit/patio-em-cinzas-tileset15-64px.json"
   },
-  "rock": { "dir": "art/raw/pl/salas/patio/rocha" },
+  "rock": {
+    "dir": "art/raw/pl/salas/patio/rocha"
+  },
   "floor": [
-    { "name": "laje", "src": "art/raw/pl/salas/patio/piso/laje-base.png", "weight": 30 },
-    { "name": "rachada", "src": "art/raw/pl/salas/patio/piso/var1.png", "crop": [64, 64, 64, 64], "weight": 3 },
-    { "name": "brasas", "src": "art/raw/pl/salas/patio/piso/var2.png", "crop": [64, 64, 64, 64], "weight": 4 },
-    { "name": "quebrada", "src": "art/raw/pl/salas/patio/piso/var3.png", "crop": [64, 64, 64, 64], "weight": 2 },
-    { "name": "lava", "src": "art/raw/pl/salas/patio/piso/lava.png", "crop": [64, 64, 64, 64], "weight": 0 },
-    { "name": "cinzas", "src": "art/raw/pl/salas/patio/piso/m1.png", "crop": [64, 64, 128, 128], "weight": 3 },
-    { "name": "fuligem", "src": "art/raw/pl/salas/patio/piso/m2.png", "crop": [64, 64, 128, 128], "weight": 2 },
-    { "name": "mato", "src": "art/raw/pl/salas/patio/piso/m3.png", "crop": [64, 64, 128, 128], "weight": 2 },
-    { "name": "ossos", "src": "art/raw/pl/salas/patio/piso/m4.png", "crop": [64, 64, 128, 128], "weight": 1 },
-    { "name": "corrente", "src": "art/raw/pl/salas/patio/piso/m5.png", "crop": [64, 64, 128, 128], "weight": 1 }
+    {
+      "name": "laje",
+      "src": "art/raw/pl/salas/patio/piso/laje-base.png",
+      "weight": 30
+    },
+    {
+      "name": "rachada",
+      "src": "art/raw/pl/salas/patio/piso/var1.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 3
+    },
+    {
+      "name": "brasas",
+      "src": "art/raw/pl/salas/patio/piso/var2.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 4
+    },
+    {
+      "name": "quebrada",
+      "src": "art/raw/pl/salas/patio/piso/var3.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 2
+    },
+    {
+      "name": "lava",
+      "src": "art/raw/pl/salas/patio/piso/lava.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 0
+    },
+    {
+      "name": "cinzas",
+      "src": "art/raw/pl/salas/patio/piso/m1.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 3,
+      "mul": [
+        0.78,
+        0.78,
+        0.82
+      ]
+    },
+    {
+      "name": "fuligem",
+      "src": "art/raw/pl/salas/patio/piso/m2.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 2
+    },
+    {
+      "name": "mato",
+      "src": "art/raw/pl/salas/patio/piso/m3.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 2
+    },
+    {
+      "name": "ossos",
+      "src": "art/raw/pl/salas/patio/piso/m4.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 1
+    },
+    {
+      "name": "corrente",
+      "src": "art/raw/pl/salas/patio/piso/m5.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 1
+    }
   ],
   "objects": {
-    "pilar": { "src": "art/raw/pl/salas/patio/obj/pilar2b.png", "anchor": "pes" },
-    "entulho": { "src": "art/raw/pl/salas/patio/obj/entulho.png", "anchor": "pes" },
-    "mato": { "src": "art/raw/pl/salas/patio/obj/mato.png", "anchor": "pes" },
-    "runa": { "src": "art/raw/pl/salas/patio/obj/runa.png", "anchor": "centro" },
-    "velas": { "src": "art/raw/pl/salas/patio/obj/velas.png", "anchor": "pes", "mul": [0.9, 0.85, 0.8], "desat": 0.25 },
-    "tocha": { "src": "art/raw/pl/salas/patio/obj/tocha.png", "anchor": "centro" },
-    "estandarte": { "src": "art/raw/pl/salas/patio/obj/estandarte.png", "anchor": "centro" }
+    "pilar": {
+      "src": "art/raw/pl/salas/patio/obj/pilar2b.png",
+      "anchor": "pes"
+    },
+    "entulho": {
+      "src": "art/raw/pl/salas/patio/obj/entulho.png",
+      "anchor": "pes"
+    },
+    "mato": {
+      "src": "art/raw/pl/salas/patio/obj/mato.png",
+      "anchor": "pes"
+    },
+    "runa": {
+      "src": "art/raw/pl/salas/patio/obj/runa.png",
+      "anchor": "centro"
+    },
+    "velas": {
+      "src": "art/raw/pl/salas/patio/obj/velas.png",
+      "anchor": "pes",
+      "mul": [
+        0.9,
+        0.85,
+        0.8
+      ],
+      "desat": 0.25
+    },
+    "tocha": {
+      "src": "art/raw/pl/salas/patio/obj/tocha.png",
+      "anchor": "centro"
+    },
+    "estandarte": {
+      "src": "art/raw/pl/salas/patio/obj/estandarte.png",
+      "anchor": "centro"
+    }
   },
   "chars": {
-    "p": { "obj": "pilar" },
-    "x": { "obj": "entulho" },
-    "g": { "obj": "mato" },
-    "r": { "obj": "runa" },
-    "k": { "obj": "velas" },
-    "t": { "obj": "tocha" },
-    "b": { "obj": "estandarte" },
-    "l": { "floor": "lava" },
-    "c": { "floor": "brasas" }
+    "p": {
+      "obj": "pilar"
+    },
+    "x": {
+      "obj": "entulho"
+    },
+    "g": {
+      "obj": "mato"
+    },
+    "r": {
+      "obj": "runa"
+    },
+    "k": {
+      "obj": "velas"
+    },
+    "t": {
+      "obj": "tocha"
+    },
+    "b": {
+      "obj": "estandarte"
+    },
+    "l": {
+      "floor": "lava"
+    },
+    "c": {
+      "floor": "brasas"
+    }
+  },
+  "gate": {
+    "sheet": "art/raw/pl/salas/patio/kit/patio-em-cinzas-door-tiles-64px.png",
+    "meta": "art/raw/pl/salas/patio/kit/patio-em-cinzas-doors-64px.json"
   }
 }

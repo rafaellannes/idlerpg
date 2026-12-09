@@ -83,11 +83,18 @@ const rock = rockMeta.map((t) => ({
   pattern: Object.values(t.pattern_4x4).flat(),
 }));
 
+// Portão da muralha do fundo (duas peças altas, esquerda e direita, que trocam topo + face da muralha).
+const gate = cfg.gate ? (() => {
+  const sheet = read(cfg.gate.sheet);
+  const meta = JSON.parse(readFileSync(cfg.gate.meta, 'utf8')).door_tiles.tiles;
+  return meta.map((t) => ({ name: add(`portao/${t.part}`, crop(sheet, t.x, t.y, t.width, t.height)), part: t.part }));
+})() : [];
+
 // Lajes (1×1) e blocos de chão (2×2), cada um com peso no sorteio.
 const floor = cfg.floor.map((f) => {
   const src = read(f.src);
   const [x, y, w, h] = f.crop ?? [0, 0, src.width, src.height];
-  return { name: add(`chao/${f.name}`, crop(src, x, y, w, h)), weight: f.weight, size: Math.round(w / T) };
+  return { name: add(`chao/${f.name}`, adjust(crop(src, x, y, w, h), f.mul, f.desat)), weight: f.weight, size: Math.round(w / T) };
 });
 
 // Objetos: em pé (âncora nos pés) ou rentes ao chão (âncora no centro).
@@ -129,6 +136,7 @@ const json = {
   rock: rock.map((p) => ({ ...rect(p.name), pattern: p.pattern })),
   floor: floor.map((f) => ({ name: f.name.slice(5), ...rect(f.name), weight: f.weight, cells: f.size })),
   objects: Object.fromEntries(Object.entries(objects).map(([k, o]) => [k, { ...rect(o.name), ax: o.ax, ay: o.ay }])),
+  gate: gate.map((g) => ({ ...rect(g.name), part: g.part })),
   chars: cfg.chars,
 };
 mkdirSync(dirname(cfg.out), { recursive: true });

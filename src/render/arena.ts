@@ -219,7 +219,7 @@ export class Arena {
   private kinds: string[] = [];
   private roomKey = '';
   private roomTextures: Texture[] = [];
-  private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number }[] = [];
+  private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number; base: number }[] = [];
   private roomLights: Light[] = [];
   private ambient = 1;
   private shake = 0;
@@ -566,8 +566,10 @@ export class Arena {
       const g = new Sprite(this.atlas.glow);
       g.anchor.set(0.5);
       g.tint = hexNum(light.color);
-      g.scale.set((light.r * 1.1) / 24);
-      g.alpha = 0.18;
+      // Brasa no chão: disco pequeno e fraco (a cor já vem na camada de brilho); tochas e runas tremeluzem forte.
+      const ember = light.kind === 'ember';
+      g.scale.set((light.r * (ember ? 0.7 : 1.1)) / 24);
+      g.alpha = ember ? 0.06 : 0.18;
       this.lightAdd.addChild(g);
       g.position.set(light.x, light.y);
       let flame: Sprite | null = null;
@@ -579,7 +581,7 @@ export class Arena {
         if (light.kind === 'candle') flame.scale.set(0.5);
         this.decor.addChild(flame);
       }
-      this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10 });
+      this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10, base: ember ? 0.05 : 0.16 });
     }
     this.fade.alpha = 1;
     this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
@@ -995,7 +997,7 @@ export class Arena {
     // Luzes: chamas e tremulação em degraus
     for (const l of this.lights) {
       const flick = Math.sin(this.time * 9 + l.seed) * 0.5 + Math.sin(this.time * 23 + l.seed * 3) * 0.5;
-      l.glow.alpha = 0.16 + Math.round(flick * 2) * 0.03;
+      l.glow.alpha = l.base + Math.round(flick * 2) * (l.base / 5);
       if (l.flame) l.flame.texture = this.fx.flame[Math.floor(this.time * 8 + l.seed) % 3] ?? this.fx.flame[0]!;
     }
 

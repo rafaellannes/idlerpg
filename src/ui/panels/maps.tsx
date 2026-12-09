@@ -1,7 +1,7 @@
 import type { StateSnapshot, ZoneCard } from '../../bridge/snapshots';
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
-import { Button, Panel } from '../kit';
+import { Button } from '../kit';
 import { askConfirm, useAct } from '../runtime';
 
 export function Checks({ list }: { list: readonly CheckResult[] }) {
@@ -32,38 +32,40 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
   const isCurrent = (zone: string, circle: number) => m.choice.zone === zone && m.choice.circle === circle;
   return (
     <div class="maps">
-      <Panel title={t('maps.title')}>
-        <label class="field">
-          {t('maps.auto')}
-          <select class="input" value={m.autoMode} onChange={(e) => void act({ type: 'setAutoMode', mode: (e.target as HTMLSelectElement).value === 'repeat' ? 'repeat' : 'advance' })}>
-            <option value="advance">{t('maps.auto.advance')}</option>
-            <option value="repeat">{t('maps.auto.repeat')}</option>
-          </select>
-        </label>
-        {m.current ? <Checks list={m.current.checks} /> : null}
-      </Panel>
+      <div class="mapas-modo">
+        <label for="mapas-auto">{t('maps.auto')}</label>
+        <select id="mapas-auto" class="input" value={m.autoMode} onChange={(e) => void act({ type: 'setAutoMode', mode: (e.target as HTMLSelectElement).value === 'repeat' ? 'repeat' : 'advance' })}>
+          <option value="advance">{t('maps.auto.advance')}</option>
+          <option value="repeat">{t('maps.auto.repeat')}</option>
+        </select>
+      </div>
+      {m.current ? <Checks list={m.current.checks} /> : null}
 
-      <Panel title={t('maps.act1')}>
-        <ul class="zones">
-          {m.campaign.map((z) => (
-            <li key={z.zone} class={`zone zone-${z.state} ${isCurrent(z.zone, 0) ? 'zone-current' : ''}`}>
-              <div class="row gap">
-                <b>{names.zone(z.zone)}</b>
-                <span class="muted small">{t('maps.level', { n: z.level })} · {t('maps.boss', { boss: names.mon(z.boss) })}</span>
+      {/* Rota do Ato: zonas em sequência, ligadas por uma linha que fica bronze até onde já se venceu. */}
+      <h2 class="mapas-ato">{t('maps.act1')}</h2>
+      <ol class="rota">
+        {m.campaign.map((z) => {
+          const current = isCurrent(z.zone, 0);
+          return (
+            <li key={z.zone} class={`rota-no zona-${z.state} ${current ? 'zona-atual' : ''}`}>
+              <span class="rota-medalha" aria-hidden="true"><b>{z.level}</b></span>
+              <div class="rota-info">
+                <div class="rota-linha">
+                  <b class="rota-nome">{names.zone(z.zone)}</b>
+                  {current ? <span class="rota-selo">{t('maps.current')}</span> : null}
+                  {z.state === 'cleared' ? <span class="rota-feito">✓ {t('maps.cleared')}</span> : null}
+                </div>
+                <span class="rota-chefe">{t('maps.level', { n: z.level })} · {t('maps.boss', { boss: names.mon(z.boss) })}</span>
+                {z.state === 'locked' ? <span class="rota-trava">{t('maps.locked')}</span> : <Checks list={z.checks} />}
               </div>
-              <div class="row gap">
-                <span class="small">{z.state === 'locked' ? t('maps.locked') : z.state === 'cleared' ? `✓ ${t('maps.cleared')}` : ''}</span>
-                {isCurrent(z.zone, 0) ? <b class="small">{t('maps.current')}</b> : (
-                  <Button small disabled={z.state === 'locked'} onClick={() => go(z.zone, 0, z)}>{t('maps.go')}</Button>
-                )}
-              </div>
-              {z.state !== 'locked' ? <Checks list={z.checks} /> : null}
+              {!current && z.state !== 'locked' ? <Button small onClick={() => go(z.zone, 0, z)}>{t('maps.go')}</Button> : null}
             </li>
-          ))}
-        </ul>
-      </Panel>
+          );
+        })}
+      </ol>
 
-      <Panel title={t('maps.circles')}>
+      <h2 class="mapas-ato">{t('maps.circles')}</h2>
+      <div class="circulos">
         {m.circlesUnlocked ? (
           <>
             <p class="small">{t('maps.bonus', { zone: names.zone(m.bonusZone), m: m.bonusMinutesLeft })}</p>
@@ -82,8 +84,8 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
               </div>
             ))}
           </>
-        ) : <p class="muted">{t('maps.circlesLocked')}</p>}
-      </Panel>
+        ) : <p class="mapas-trancado">{t('maps.circlesLocked')}</p>}
+      </div>
     </div>
   );
 }
