@@ -263,6 +263,39 @@ Heroína atual: `b7e04b09-615e-4498-9868-cebc1800798f` (`art/raw/pl/heroi-v2`). 
 inpaint e as outras 7 vistas vieram do estado anterior. Perdas a retocar: a rachadura em brasa na frente, a
 trança e a cicatriz.
 
+## Mockup 2 de layout (2026-12-09), aguardando aprovação
+
+`art/raw/mockup2/index.html`, servido pelo Vite em `http://localhost:5174/art/raw/mockup2/index.html`
+(`#inventario` abre a janela; `?x=&y=&w=` amplia uma região para revisão). Fora do git, como toda a pasta `art/raw`.
+
+- **Mundo em tela cheia**, cena composta com os sprites do PixelLab em tamanho nativo (1920×1080).
+- **Cantos:**
+  - superior esquerdo: retrato, nível, vida, fúria e efeitos;
+  - topo central: zona, sala e barra do chefe;
+  - superior direito: moedas, minimapa em moldura, Caçada (tempo, abates, XP e ouro por hora) e últimos drops
+    com a borda da raridade;
+  - inferior esquerdo: Crônica (drops, chefe, santuário, nível);
+  - inferior direito: menu das janelas em 2 colunas, com atalho de teclado.
+- **Peça marcante:** a barra de habilidades de ferro, com correntes e o selo de brasa (PixelLab `generate-ui-v2`,
+  ~25 gerações), entre dois globos (vida e fúria). O selo veio com letras e foi redesenhado por inpaint, com uma
+  chama no lugar.
+- **Janelas** com moldura de pixel art em nove partes (cantos com brasa, plaqueta de título esticada), presas à
+  direita para o combate continuar visível.
+- **Tokens:** osso `#e8d8bc` (texto), bronze `#c4894a` (títulos e bordas, o mesmo dos espaços da barra), brasa
+  `#f0862a`, sangue `#b3312c`, raridades Comum `#cfc6b8`, Encantado `#79a6ff`, Primoroso `#e9b64c`. Tipos:
+  Palatino (nomes e títulos), Segoe (texto), Bahnschrift (números, sem fonte monoespaçada).
+- **Corrigido antes de mostrar:**
+  - teclas de atalho escondidas na borda;
+  - objetivo atrás do selo;
+  - líquido dos globos escondido pelo vidro opaco da moldura;
+  - "Ouro por hora" quebrando a linha;
+  - menu encostando no globo;
+  - bolsa vazando a moldura;
+  - janela cobrindo o combate.
+- **Para implementar:** a arena passa a ocupar a janela inteira. Em 1080p a escala inteira da arena de 320×192 é
+  5 (heroína a 1,25 com suavização); a escala 4 deixa a heroína pixel a pixel com margens de 160 px. Decidir
+  junto com o tamanho do mapa (câmera que segue o herói).
+
 ## Decisão pendente
 
 Geração local escolhida e instalada (sem custo). Falta o usuário escolher o acabamento dos sprites: "HD" (~110 px,

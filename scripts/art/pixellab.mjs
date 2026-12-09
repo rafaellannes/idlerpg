@@ -256,9 +256,25 @@ async function inpaint(o) {
   console.log(`${o.out}: saldo ${bal.subscription?.generations} gerações`);
 }
 
+// Peça de interface (moldura, barra, botão) a partir de texto.
+async function ui(o) {
+  if (!o.desc || !o.out) throw new Error('use --desc "..." --out peca.png [--w 512 --h 192 --palette "..." --seed]');
+  const r = await call('POST', '/generate-ui-v2', {
+    description: o.desc, image_size: { width: Number(o.w ?? 512), height: Number(o.h ?? 512) },
+    color_palette: o.palette, seed: o.seed ? Number(o.seed) : undefined, no_background: o.nobg !== '0',
+  });
+  const job = await waitJob(r.background_job_id);
+  const imgs = job.last_response?.images ?? (job.last_response?.image ? [job.last_response.image] : []);
+  if (!imgs.length) throw new Error(`ui sem imagem: ${Object.keys(job.last_response ?? {})}`);
+  imgs.forEach((img, i) => writeFileSync(imgs.length > 1 ? o.out.replace(/\.png$/, `-${i + 1}.png`) : o.out, PNG.sync.write(decode(img))));
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: ${imgs.length} imagem(ns), saldo ${bal.subscription?.generations} gerações`);
+}
+
 const cmd = process.argv[2];
 if (cmd === 'balance') console.log(JSON.stringify(await call('GET', '/balance')));
 else if (cmd === 'inpaint') await inpaint(args(process.argv));
+else if (cmd === 'ui') await ui(args(process.argv));
 else if (cmd === 'animate') await animate(args(process.argv));
 else if (cmd === 'character') await character(args(process.argv));
 else if (cmd === 'anim-char') await animChar(args(process.argv));
