@@ -89,13 +89,15 @@ pedir revisão antes da Fase 2.
 - [x] Simulador de balanceamento (`npm run balance`, `sim/headless.ts`, `sim/bot.ts`) — 3 presets dentro das metas
 - [x] Testes: 97 (simulação, fast-check, golden, simulador rápido, templates de sprite, trava, migrações, relatório)
 - [x] Skills do Claude Code no projeto (`.claude/skills/`, ver `SOURCES.md`)
-- [x] Worker + bridge + snapshots + driver de tempo (código pronto; falta ligar no navegador e o modo `?test=1` na UI)
+- [x] Worker + bridge + snapshots + driver de tempo, ligados no navegador; modo `?test=1` com `window.__TEST__`
 - [x] Save IndexedDB (versionado, backup, migração) + trava de aba com fallback + save por evento + aviso de falha
       + registro de comandos/relatório de bug (falta mostrar avisos na UI)
-- [ ] ESLint + Playwright (Fase 0 das diretrizes técnicas)
-- [ ] Render Pixi (salas, herói, monstros, efeitos, números, feixes, luz) — base pronta: `render/pixel.ts`,
-      `templates.ts`, `sprites.ts`, `room.ts`; falta `render/arena.ts`
-- [ ] UI (HUD, abas, tooltip com tiers e comparação, "Equipar melhorias", bancada, filtro, mapas)
+- [x] Lint (oxlint, `npm run lint`, sem avisos)
+- [ ] Playwright (testes ponta a ponta no navegador)
+- [x] Render Pixi (`render/arena.ts`): salas, heroína e monstros HD no Pátio (outras zonas ainda com arte por
+      código), efeitos, números, luz
+- [x] UI (HUD sobre o mundo, janelas, inventário, tooltip com tiers e comparação, "Equipar melhorias", bancada,
+      filtro, mapas)
 - [ ] CI (`.github/workflows/ci.yml`)
 
 ## Resultado do simulador (10 h, seeds 1 e 3)

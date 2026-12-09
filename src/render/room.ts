@@ -288,7 +288,7 @@ function lightFor(ch: string, ox: number, oy: number, hd: boolean): Light | null
   const fall = hd ? 2 : 1;
   switch (ch) {
     case 'l': return { x: ox + 8, y: oy + 8, r: hd ? 48 : 42, i: hd ? 0.8 : 0.55, color: '#ff6a20', kind: 'lava', fall };
-    case 'r': return { x: ox + 8, y: oy + 8, r: hd ? 40 : 30, i: hd ? 0.65 : 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune', fall };
+    case 'r': return { x: ox + 8, y: oy + 8, r: hd ? 34 : 30, i: 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune', fall };
     case 'k': return { x: ox + 8, y: oy + 6, r: hd ? 44 : 36, i: hd ? 0.8 : 0.55, color: '#ffb060', kind: 'candle', fall };
     case 't': return hd
       ? { x: ox + 8, y: oy + 18, r: 82, i: 1.25, color: '#ffa850', kind: 'torch', fall }

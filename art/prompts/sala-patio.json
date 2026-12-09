@@ -119,6 +119,17 @@
         128
       ],
       "weight": 1
+    },
+    {
+      "name": "runa",
+      "src": "art/raw/pl/salas/patio/piso/runa-b.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 0
     }
   ],
   "objects": {
@@ -133,10 +144,6 @@
     "mato": {
       "src": "art/raw/pl/salas/patio/obj/mato.png",
       "anchor": "pes"
-    },
-    "runa": {
-      "src": "art/raw/pl/salas/patio/obj/runa.png",
-      "anchor": "centro"
     },
     "velas": {
       "src": "art/raw/pl/salas/patio/obj/velas.png",
@@ -168,7 +175,7 @@
       "obj": "mato"
     },
     "r": {
-      "obj": "runa"
+      "floor": "runa"
     },
     "k": {
       "obj": "velas"
