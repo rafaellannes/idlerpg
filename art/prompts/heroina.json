@@ -1,0 +1,46 @@
+{
+  "personagem": "Heroína (Juramentada), conceito A1 escolhido pelo usuário em 2026-12-09: PixelLab 6d73adeb-3ec8-4016-baab-9d042dfd783a, criada no estilo da versão anterior; aço escuro com bronze, trança cinza-cinza, marca do juramento em brasa no peito e na capa, montante com runas.",
+  "saida": "src/assets/sprites/heroi",
+  "tela": 320,
+  "pe": [
+    160,
+    292
+  ],
+  "clipes": {
+    "parada": {
+      "south": "art/raw/pl/heroina2/a1/parada/south",
+      "south-east": "art/raw/pl/heroina2/a1/parada/south-east",
+      "east": "art/raw/pl/heroina2/a1/parada/east",
+      "north-east": "art/raw/pl/heroina2/a1/parada/north-east",
+      "north": "art/raw/pl/heroina2/a1/parada/north"
+    },
+    "andar": {
+      "south": "art/raw/pl/heroina2/a1/andar-south/south",
+      "south-east": "art/raw/pl/heroina2/a1/andar-south-east/south-east",
+      "east": "art/raw/pl/heroina2/a1/andar-east/east",
+      "north-east": "art/raw/pl/heroina2/a1/andar-north-east/north-east",
+      "north": "art/raw/pl/heroina2/a1/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/heroina2/a1/ataque/south",
+      "south-east": "art/raw/pl/heroina2/a1/ataque/south-east",
+      "east": "art/raw/pl/heroina2/a1/ataque-leste/east",
+      "north-east": "art/raw/pl/heroina2/a1/ataque-costas/north-east",
+      "north": "art/raw/pl/heroina2/a1/ataque-costas/north"
+    },
+    "dano": {
+      "south": "art/raw/pl/heroina2/a1/dano/south",
+      "south-east": "art/raw/pl/heroina2/a1/dano/south-east",
+      "east": "art/raw/pl/heroina2/a1/dano/east",
+      "north-east": "art/raw/pl/heroina2/a1/dano/north-east",
+      "north": "art/raw/pl/heroina2/a1/dano/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/heroina2/a1/morte/south",
+      "south-east": "art/raw/pl/heroina2/a1/morte/south-east",
+      "east": "art/raw/pl/heroina2/a1/morte/east",
+      "north-east": "art/raw/pl/heroina2/a1/morte/north-east",
+      "north": "art/raw/pl/heroina2/a1/morte/north"
+    }
+  }
+}

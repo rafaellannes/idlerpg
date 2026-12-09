@@ -207,7 +207,11 @@ describe('atlas da heroína', () => {
 
     // Assert
     expect(missing).toEqual([]);
-    for (const f of Object.values(frames)) expect(f.anchor).toEqual({ x: 0.5, y: 176 / 192 });
+    // A arena usa uma âncora só (a do primeiro quadro): todos precisam ter a mesma, centrada e perto do pé.
+    const first = Object.values(frames)[0]!.anchor;
+    expect(first.x).toBe(0.5);
+    expect(first.y).toBeGreaterThan(0.8);
+    for (const f of Object.values(frames)) expect(f.anchor).toEqual(first);
   });
 });
 

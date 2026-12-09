@@ -33,7 +33,8 @@ export const ARENA_H = 192;
  */
 const HD = 4;
 /** Pés da heroína na tela de 192 px do atlas (ver scripts/art/atlas.mjs). */
-const HERO_FOOT = { x: 0.5, y: 176 / 192 };
+/** Ponto do pé no quadro da heroína (vem do atlas: o empacotador grava a âncora em cada quadro). */
+const HERO_FOOT = (Object.values(heroiData.frames)[0] as { anchor?: { x: number; y: number } } | undefined)?.anchor ?? { x: 0.5, y: 1 };
 const FRAME_MS = 100;
 const ELEMENTS = ['phys', 'fire', 'cold', 'light'] as const;
 const ELEMENT_HEX: Record<(typeof ELEMENTS)[number], string> = { phys: '#f2ead8', fire: '#ff8a3a', cold: '#7ad8ff', light: '#ffe866' };

@@ -17,7 +17,9 @@ o modo automático para no Salão. A Bancada passou a destravar na zona 2, para 
 simulador de balanceamento continua medindo a campanha inteira (`new Game(state, { zoneLimit: Infinity })`). Tudo
 abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
 
-1. **Heroína com mais detalhe e identidade** (em andamento): silhueta, cores próprias, arma legível, tamanho na tela.
+1. [x] **Heroína com mais detalhe e identidade** (2026-12-09): conceito A1 escolhido pelo usuário entre três (trança
+   cinza-cinza, aço escuro com bronze, marca do juramento em brasa no peito e na capa, montante com runas); atlas por
+   `art/prompts/heroina.json`, retrato do cartão recortado de novo.
 2. **Arte das zonas 1 e 2**: monstros de evento ainda com arte antiga (filhote da Ruptura, guarda do Cofre
    Selado); kit do Salão do Trono Caído, cavaleiro, espectro e a Castelã Gélida. Cada zona carregando sob demanda.
 3. **Sensação de impacto (efeitos)**: efeitos das skills (hoje traços e círculos simples; bolas de fogo do diabrete
@@ -32,6 +34,8 @@ abaixo é o polimento **dentro** desse limite; só depois se abre a zona 3.
    faz, ranks, Insígnias) e as demais janelas (personagem, bancada, filtro, Era, opções) no estilo novo.
    Inclui a **tela inicial** e a **seleção de personagem** (hoje dois quadros simples): abertura com a identidade do
    jogo, heróis da Era com retrato, classe, nível e onde pararam.
+   Análise tela por tela, com prioridades: `docs/revisao-telas.md` (achado principal: Insígnias guardadas e não
+   usadas, vagas de Buff e Suprema vazias sem aviso).
 6. **Sistemas de combate** (etapa de desenvolvimento, ver backlog):
    - **Monstros raros "amarelos" mais visíveis e mais recompensadores**: já existem (4% no Pátio, drop ×10,
      afixos veloz/ardente/blindado/frenético), mas só ganham um tom dourado. Placa com nome e afixos, contorno

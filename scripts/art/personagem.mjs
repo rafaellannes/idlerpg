@@ -71,7 +71,7 @@ function trim(png) {
 const frames = [];
 const byHash = new Map();
 const animations = {};
-let cut = 0;
+const cut = [];
 for (const [clip, dirs] of Object.entries(map.clipes)) {
   for (const [dir, src] of Object.entries(dirs)) {
     const names = readdirSync(src).filter((n) => /^frame_\d+\.png$/.test(n)).toSorted();
@@ -81,7 +81,7 @@ for (const [clip, dirs] of Object.entries(map.clipes)) {
     const dy = PY - b0.y1;
     animations[`${clip}/${dir}`] = pngs.map((png, i) => {
       const b = bbox(png);
-      if (b && (b.x0 + dx < 0 || b.y0 + dy < 0 || b.x1 + dx >= T || b.y1 + dy >= T)) cut++;
+      if (b && (b.x0 + dx < 0 || b.y0 + dy < 0 || b.x1 + dx >= T || b.y1 + dy >= T)) cut.push(`${clip}/${dir}/${i}`);
       const t = trim(place(png, dx, dy));
       const key = `${t.x},${t.y},${t.w},${t.h},${t.px.toString('base64')}`;
       if (!byHash.has(key)) {
@@ -122,4 +122,4 @@ const png = indexedPng(W, H, idx, pal.colors);
 writeFileSync(`${map.saida}.png`, png);
 writeFileSync(`${map.saida}.json`, `${JSON.stringify(json)}\n`);
 const total = Object.values(animations).flat().length;
-console.log(`${map.saida}: ${frames.length} quadros únicos de ${total}, atlas ${W}x${H}, ${(png.length / 1024).toFixed(0)} KB, ${pal.colors.length} cores (${pal.merged} fundidas)${cut ? `, ${cut} quadros cortados pela tela (aumente "tela")` : ''}`);
+console.log(`${map.saida}: ${frames.length} quadros únicos de ${total}, atlas ${W}x${H}, ${(png.length / 1024).toFixed(0)} KB, ${pal.colors.length} cores (${pal.merged} fundidas)${cut.length ? `, ${cut.length} quadros cortados pela tela (aumente "tela"): ${cut.join(' ')}` : ''}`);
