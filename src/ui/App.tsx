@@ -118,7 +118,7 @@ function ArenaView() {
   return <div class="arena-host" ref={host} />;
 }
 
-/** Caixa 16:9 do HUD e a escala dos grupos, em variáveis CSS (ver ui/layout.ts). */
+/** Caixa do HUD (16:9 a 4:3) e a escala dos grupos, em variáveis CSS (ver ui/layout.ts). */
 function useHudBox(): void {
   useEffect(() => {
     const apply = () => {

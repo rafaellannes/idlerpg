@@ -402,7 +402,8 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* avisos e cartões sobre o mundo */
 .hud-raiz .death-card { left: 50%; right: auto; top: 30%; bottom: auto; transform: translateX(-50%); }
 .hud-raiz .report-card { left: 50%; bottom: auto; top: 120px; transform: translateX(-50%); }
-.toasts { right: auto; left: 18px; bottom: calc(250px * var(--k)); }
+/* avisos presos ao canto da caixa do HUD (não ao da tela), acima da Crônica */
+.toasts { right: auto; left: calc((100vw - var(--box-w, 100vw)) / 2 + 18px); bottom: calc((100vh - var(--box-h, 100vh)) / 2 + 250px * var(--k)); }
 .hud-raiz .save-warning { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); }
 
 /* celular: o HUD encolhe e a janela vira folha de baixo */
