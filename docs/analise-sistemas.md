@@ -316,6 +316,34 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 - **As Insígnias passam a ser a terceira camada** (como as gemas de suporte do PoE): uma escolha de 2 encaixes por
   skill, com a descrição e o ganho na tela.
 
+### 3.1 Proposta de subárvore por skill (para revisão)
+
+- **Como funciona:**
+  - Cada skill ganha 4 marcos de rank (2, 4, 6 e 8) além dos de hoje (5 e 10).
+  - Os marcos 4 e 8 são **escolha entre 2** e não custam ponto (como os tiers do Torchlight, mas com escolha, como
+    o Last Epoch e as subárvores do Hero Siege).
+  - Trocar a escolha é de graça fora do mapa.
+  - Toda escolha muda algo **visível**: alvo, forma, elemento ou doença.
+- **No idle**, a IA usa a skill do mesmo jeito; quem decide é o jogador, na janela de Skills.
+- **Elementos:** as escolhas com elemento usam as doenças e a conversão que soma (passo 2).
+
+| Skill | Rank 2 | Rank 4 (escolha) | Rank 6 | Rank 8 (escolha) |
+| --- | --- | --- | --- | --- |
+| Golpe Cortante | +10% de crítico na skill | **Corte Largo** (+2 alvos em arco) ou **Sangria** (+40% de chance de sangrar) | **Ritmo**: o 3º golpe seguido dá +60% de dano | **Lâmina de Brasa** (50% vira fogo e queima mais; crescente vermelho) ou **Lâmina de Gelo** (50% vira frio e congela mais; crescente azul) |
+| Golpe Pesado | +15% de chance de atordoar | **Esmagar** (onda de choque em volta do alvo atordoado) ou **Quebra-Armadura** (o alvo toma +15% de dano físico por 4 s) | +20% de dano contra chefes nesta skill | **Martelo do Trovão** (vira raio e o choque é garantido; relâmpago no impacto) ou **Abalo** (deixa uma fenda que queima o chão por 3 s) |
+| Redemoinho | +15% de velocidade de giro | **Tornado** (solta 2 redemoinhos que andam sozinhos) ou **Giro Sangrento** (+1% de roubo de vida nesta skill) | +20% de área | **Ciclone de Brasa** (fogo; rastro que queima) ou **Nevasca** (frio; tudo em volta fica lento) |
+| Fissura | +1 onda | **Rachadura Larga** (fenda 50% mais larga) ou **Tremor** (atordoa por 0,5 s quem a onda pega) | a fenda dura +50% | **Fissura de Lava** (fogo; a fenda queima) ou **Fissura de Gelo** (frio; a fenda congela quem para nela) |
+| Grito de Guerra | +20% de duração | **Grito de Batalha** (os próximos 3 golpes dão +50%) ou **Grito Intimidador** (os monstros em volta dão −20% de dano) | +15 de Fúria ao gritar | **Grito do Sangue** (todos em volta sangram) ou **Grito do Trovão** (todos em volta ficam chocados) |
+| Pele de Ferro | +10% de bloqueio no buff | **Casca de Espinhos** (espinhos ×3 durante o buff) ou **Pele de Pedra** (+15% de dano reduzido) | +2 s de duração | **Explosão de Ferro** (ao acabar, explode e causa dano em área) ou **Pele Gelada** (quem bate em você fica lento) |
+| Fúria Desencadeada | +20% de dano | **Frenesi** (+30% de velocidade de ataque por 5 s depois) ou **Fúria Imortal** (não cai abaixo de 1 de vida por 3 s) | os tremores dão +30% de dano | **Inferno** (fogo; o chão queima em volta) ou **Tempestade** (raio; descargas em 5 inimigos) |
+| Lâminas Espectrais | +2 lâminas | **Lâminas Afiadas** (as lâminas fazem sangrar) ou **Lâminas Velozes** (+40% de velocidade das lâminas) | as lâminas atravessam +1 inimigo | **Lâminas de Gelo** (frio; deixam lento) ou **Lâminas de Raio** (raio; chocam e pulam para outro alvo) |
+
+- **Na tela de Skills:**
+  - ícones para os 4 marcos, com a linha acesa até o rank atual;
+  - as escolhas como dois medalhões lado a lado;
+  - a dica mostra "agora" e "no próximo marco", como no Hero Siege;
+  - as Insígnias como os 2 encaixes de cada skill, com o efeito e o ganho escritos.
+
 ## 4. Árvore da Brasa (passivas)
 
 - **Hoje:**
