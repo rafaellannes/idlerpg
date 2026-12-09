@@ -2,6 +2,7 @@ import { DATA } from './data';
 import type { DmgType, InsigniaDef, SkillDef } from '../data/schemas';
 import { classOf, rankSets, skillDef, type HeroStats } from './stats';
 import type { Character } from './state';
+import type { AilmentChances } from './ailments';
 
 export type DmgPacket = Record<DmgType, number>;
 
@@ -44,9 +45,14 @@ export interface ResolvedSkill {
   minEnemies: number;
   more: DmgPacket;
   areaMore: number;
+  /** Chance somada de sangrar (fração). */
   bleed: number;
   convert: { to: DmgType; pct: number } | null;
+  /** Chance somada de congelar com o frio no máximo (fração). */
   chill: number;
+  /** Chance somada de queimar e de chocar (fração). */
+  ignite: number;
+  shock: number;
   speedMore: number;
   executeMore: number;
   executeMoreBelow: number;
@@ -107,6 +113,8 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     bleed: 0,
     convert: null,
     chill: 0,
+    ignite: 0,
+    shock: 0,
     speedMore: 0,
     executeMore: 0,
     executeMoreBelow: 0,
@@ -125,6 +133,8 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     r.bleed += ins.bleed ?? 0;
     if (ins.convert) r.convert = r.convert ? { to: r.convert.to, pct: Math.min(1, r.convert.pct + ins.convert.pct) } : { ...ins.convert };
     r.chill += ins.chill ?? 0;
+    r.ignite += ins.ignite ?? 0;
+    r.shock += ins.shock ?? 0;
     r.targets += ins.addTargets ?? 0;
     r.pierce += ins.addTargets ?? 0;
     r.speedMore += ins.speedMore ?? 0;
@@ -167,30 +177,48 @@ export interface HitContext {
 }
 
 /** Dano médio por acerto (antes do crítico), por tipo. Fórmula: Base × (1+Σaumentado) × Π(1+mais). */
+/**
+ * Dano de um acerto, na ordem fixa (docs/analise-sistemas.md, regra 3): base e somado → conversão → aumentado (soma
+ * por grupo) → "mais" (multiplica). O dano convertido usa os aumentos e os "mais" do tipo de origem **e** do de destino
+ * (como no PoE): converter abre escala nova sem tirar a antiga.
+ */
 export function hitDamage(stats: HeroStats, s: ResolvedSkill, ctx: HitContext = {}): DmgPacket {
   const m = stats.mods;
   const w = stats.weapon;
-  const pk: DmgPacket = {
-    phys: ((w.min + w.max) / 2 + m.physAdd) * s.eff,
-    fire: m.fireAdd * s.eff,
-    cold: m.coldAdd * s.eff,
-    light: m.lightAdd * s.eff,
-  };
-  if (s.convert) {
-    const moved = pk.phys * s.convert.pct;
-    pk.phys -= moved;
-    pk[s.convert.to] += moved;
-  }
   const furyInc = ctx.furyHigh ? m.furyDamageInc : 0;
-  const physMult = 1 + (m.physInc + m.damageInc + furyInc) / 100;
-  const eleMult = 1 + (m.eleInc + m.damageInc + furyInc) / 100;
+  const generic = m.damageInc + furyInc;
+  const incOf: DmgPacket = {
+    phys: m.physInc,
+    fire: m.eleInc + m.fireInc,
+    cold: m.eleInc + m.coldInc,
+    light: m.eleInc + m.lightInc,
+  };
   let more = 1 + (s.furyMorePer * (ctx.furyConsumed ?? 0)) / 100;
   if (ctx.targetLowLife && s.executeMore) more *= 1 + s.executeMore;
-  pk.phys *= physMult * (1 + s.more.phys) * more;
-  pk.fire *= eleMult * (1 + s.more.fire) * more;
-  pk.cold *= eleMult * (1 + s.more.cold) * more;
-  pk.light *= eleMult * (1 + s.more.light) * more;
+  let phys = ((w.min + w.max) / 2 + m.physAdd) * s.eff;
+  const added: DmgPacket = { phys: 0, fire: m.fireAdd * s.eff, cold: m.coldAdd * s.eff, light: m.lightAdd * s.eff };
+  const scale = (t: DmgType, v: number) => v * (1 + (incOf[t] + generic) / 100) * (1 + s.more[t]) * more;
+  const pk: DmgPacket = { phys: 0, fire: scale('fire', added.fire), cold: scale('cold', added.cold), light: scale('light', added.light) };
+  if (s.convert && s.convert.to !== 'phys') {
+    const moved = phys * s.convert.pct;
+    phys -= moved;
+    const to = s.convert.to;
+    pk[to] += moved * (1 + (incOf.phys + incOf[to] + generic) / 100) * (1 + s.more.phys) * (1 + s.more[to]) * more;
+  }
+  pk.phys = scale('phys', phys);
   return pk;
+}
+
+/** Chances de doença de um acerto (fração): base dos dados + afixos (pontos %) + skill e Insígnias. */
+export function ailmentChances(stats: HeroStats, s: ResolvedSkill | null): AilmentChances {
+  const A = DATA.progression.ailments;
+  const m = stats.mods;
+  return {
+    bleed: A.bleed.baseChance + m.bleedChance / 100 + (s?.bleed ?? 0),
+    ignite: A.ignite.baseChance + m.igniteChance / 100 + (s?.ignite ?? 0),
+    shock: A.shock.baseChance + m.shockChance / 100 + (s?.shock ?? 0),
+    freeze: A.chill.freezeChance + m.freezeChance / 100 + (s?.chill ?? 0),
+  };
 }
 
 export function packetTotal(p: DmgPacket): number {
@@ -211,9 +239,17 @@ export function attackTime(stats: HeroStats, s: ResolvedSkill): number {
 /** DPS contra alvo único da skill principal (o número que a UI mostra). */
 export function mainDps(stats: HeroStats, s: ResolvedSkill | null): number {
   if (!s) return 0;
-  const hit = packetTotal(hitDamage(stats, s, { furyHigh: true })) * critFactor(stats);
-  const bleed = s.bleed * hit;
-  return (hit + bleed) / attackTime(stats, s);
+  const A = DATA.progression.ailments;
+  const pk = hitDamage(stats, s, { furyHigh: true });
+  const cf = critFactor(stats);
+  const hit = packetTotal(pk) * cf;
+  const time = attackTime(stats, s);
+  const ch = ailmentChances(stats, s);
+  // Dano ao longo do tempo esperado por acerto: sangramento (acumula) e queimadura (a mais forte vale; aproximada).
+  const dots = Math.min(1, ch.bleed) * A.bleed.dotFrac * pk.phys * cf + Math.min(1, ch.ignite) * A.ignite.dotFrac * pk.fire * cf;
+  // Choque: acúmulos médios num alvo que apanha sem parar.
+  const shockStacks = pk.light > 0 ? Math.min(A.shock.maxStacks, (Math.min(1, ch.shock) * A.shock.duration) / time) : 0;
+  return ((hit + dots) * (1 + A.shock.takenPerStack * shockStacks)) / time;
 }
 
 /**

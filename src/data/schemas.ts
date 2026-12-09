@@ -5,7 +5,8 @@ export const STAT_KEYS = [
   'armor', 'armorInc', 'evade', 'block',
   'resFire', 'resCold', 'resLight', 'resAll',
   'physAdd', 'fireAdd', 'coldAdd', 'lightAdd',
-  'physInc', 'eleInc', 'damageInc', 'furyDamageInc', 'attackSpeedInc', 'critChanceInc', 'critMulti',
+  'physInc', 'eleInc', 'fireInc', 'coldInc', 'lightInc', 'damageInc', 'furyDamageInc', 'attackSpeedInc', 'critChanceInc', 'critMulti',
+  'bleedChance', 'igniteChance', 'shockChance', 'freezeChance',
   'str', 'dex', 'int', 'vit',
   'moveSpeedInc', 'itemFind', 'goldFind', 'cdr', 'areaInc', 'furyOnHit', 'furyMax',
 ] as const;
@@ -74,6 +75,13 @@ export const progressionSchema = z.object({
   }),
   armorConstant: z.number(),
   baseCritMulti: z.number(),
+  /** Doença de cada tipo de dano (docs/analise-sistemas.md, regra 1). Chances em fração; o afixo soma em pontos %. */
+  ailments: z.object({
+    bleed: z.object({ baseChance: z.number(), dotFrac: z.number(), duration: z.number(), maxStacks: z.number().int().min(1) }),
+    ignite: z.object({ baseChance: z.number(), dotFrac: z.number(), duration: z.number() }),
+    chill: z.object({ slowPerStack: z.number(), maxStacks: z.number().int().min(1), duration: z.number(), freezeChance: z.number(), freezeDuration: z.number() }),
+    shock: z.object({ baseChance: z.number(), takenPerStack: z.number(), maxStacks: z.number().int().min(1), duration: z.number() }),
+  }),
   itemFind: z.object({ softCap: z.number(), max: z.number() }),
 });
 
@@ -195,9 +203,13 @@ const insigniaDef = z.object({
   cooldownOnly: z.boolean().optional(),
   more: z.partialRecord(dmgType, z.number()).optional(),
   areaMore: z.number().optional(),
+  /** Chance somada de sangrar (fração). */
   bleed: z.number().optional(),
   convert: z.object({ to: dmgType, pct: z.number() }).optional(),
+  /** Chance somada de congelar quando o frio está no máximo (fração). */
   chill: z.number().optional(),
+  ignite: z.number().optional(),
+  shock: z.number().optional(),
   addTargets: z.number().optional(),
   speedMore: z.number().optional(),
   cdMore: z.number().optional(),
@@ -232,7 +244,10 @@ const monsterKind = z.object({
   projectile: z.number().optional(),
   xp: z.number(),
   size: z.number(),
+  /** Redução de dano físico (armadura do monstro). */
   dr: z.number().optional(),
+  /** Resistência por elemento (fração). */
+  res: z.object({ fire: z.number().optional(), cold: z.number().optional(), light: z.number().optional() }).optional(),
   abilities: z.array(ability).optional(),
 });
 export type MonsterKindDef = z.infer<typeof monsterKind>;

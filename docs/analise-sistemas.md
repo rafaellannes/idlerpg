@@ -343,7 +343,7 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 ## 7. Ordem de trabalho
 
 1. [x] Pontos por nível e movimento (feito em 2026-12-09; simulador dentro das metas antes e depois).
-2. Doenças por elemento e conversões com sentido. Isso conserta as Insígnias de conversão e dá o efeito visual.
+2. [x] Doenças por elemento, resistência dos monstros e conversão que soma (feito em 2026-12-09; afixos de chance e de % por elemento ficam para o passo 3).
 3. Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam.
 4. Subárvore por skill (4 nós, com escolha) e a tela de Skills nova com ícones, ligações e Insígnias explicadas.
 5. Efeitos que seguem a build (elemento, rank e escolha) e efeitos dos monstros (golpe, projétil, aviso, raro).

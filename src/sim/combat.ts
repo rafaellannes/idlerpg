@@ -4,9 +4,10 @@ import type { DmgType, StatKey } from '../data/schemas';
 import type { MapPlan, MonsterTier, RoomPlan } from './map';
 import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef } from './monsters';
 import {
-  attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type ResolvedSkill,
+  ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type ResolvedSkill,
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
+import { applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
 import type { AiConfig } from './state';
 import type { MapEvent } from './events/types';
 
@@ -549,10 +550,11 @@ export class MapRun {
     const st = this.stats;
     const crit = canCrit && this.rng.chance(st.critChance / 100);
     const low = m.hp[i] / m.maxHp[i] < (s?.executeMoreBelow ?? 0);
-    let total = packetTotal(pk);
-    if (low && s?.executeMore) total *= 1 + s.executeMore;
-    const spread = 0.85 + this.rng.next() * 0.3;
-    let dmg = total * spread * (crit ? st.critMulti / 100 : 1) * (1 - m.dr[i]);
+    // Armadura só no físico, resistência por elemento; depois crítico, execução, choque e variação (regra 3).
+    const dealt = mitigate(pk, m.dr[i], { fire: m.resFire[i], cold: m.resCold[i], light: m.resLight[i] });
+    const k = (crit ? st.critMulti / 100 : 1) * (low && s?.executeMore ? 1 + s.executeMore : 1) * takenMult(m, i) * (0.85 + this.rng.next() * 0.3);
+    for (const t of ['phys', 'fire', 'cold', 'light'] as const) dealt[t] *= k;
+    let dmg = packetTotal(dealt);
     if (dmg < 0.1) dmg = 0.1;
     m.hp[i] -= dmg;
     m.flash[i] = 0.12;
@@ -562,9 +564,8 @@ export class MapRun {
     const leech = (st.leech + (s?.leech ?? 0)) / 100;
     if (leech > 0) this.hero.hp = Math.min(st.life, this.hero.hp + dmg * leech);
     this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit);
+    applyAilments(m, i, dealt, ailmentChances(st, s), () => this.rng.next());
     if (s) {
-      if (s.bleed > 0) { m.bleedDps[i] = Math.max(m.bleedDps[i], (dmg * s.bleed) / 3); m.bleedT[i] = 3; }
-      if (s.chill > 0 && this.rng.chance(s.chill + 0.5)) m.chill[i] = 2;
       if (s.stunChance > 0 && this.rng.chance(s.stunChance) && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.stunDuration);
       if (s.executeBelow > 0 && m.tier[i] < 3 && m.hp[i] / m.maxHp[i] < s.executeBelow) m.hp[i] = 0;
     }
@@ -640,15 +641,15 @@ export class MapRun {
     for (let i = 0; i < m.n; i++) {
       if (!m.alive[i]) continue;
       m.flash[i] = Math.max(0, m.flash[i] - DT);
-      if (m.chill[i] > 0) m.chill[i] -= DT;
       if (m.stun[i] > 0) { m.stun[i] -= DT; m.windup[i] = -1; continue; }
+      if (m.freezeT[i] > 0) { m.windup[i] = -1; continue; }
       const dist = this.heroDist(i);
       if (!m.aggro[i]) {
         if (dist < aggroR) this.aggroPack(m.pack[i]);
         else continue;
       }
       if (this.phase === 'dead') continue;
-      const slow = m.chill[i] > 0 ? 0.7 : 1;
+      const slow = slowMult(m, i);
       if (m.tier[i] === 3) this.tickBossAbilities(i);
       if (m.windup[i] >= 0) {
         m.windup[i] -= DT * slow;
@@ -842,9 +843,10 @@ export class MapRun {
   private tickDots(): void {
     const m = this.mon;
     for (let i = 0; i < m.n; i++) {
-      if (!m.alive[i] || m.bleedT[i] <= 0) continue;
-      m.bleedT[i] -= DT;
-      m.hp[i] -= m.bleedDps[i] * DT;
+      if (!m.alive[i]) continue;
+      const dot = tickAilments(m, i, DT);
+      if (dot <= 0) continue;
+      m.hp[i] -= dot;
       if (m.hp[i] <= 0) this.kill(i);
     }
   }

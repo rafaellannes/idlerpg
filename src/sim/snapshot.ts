@@ -29,7 +29,10 @@ export function buildFrame(g: Game): FrameSnapshot | null {
   let boss: { kind: string; frac: number } | null = null;
   for (let i = 0; i < m.n; i++) {
     if (!m.alive[i]) continue;
-    const flags = (m.stun[i] > 0 ? 1 : 0) | (m.windup[i] >= 0 ? 2 : 0) | (m.flash[i] > 0 ? 4 : 0) | (m.chill[i] > 0 ? 8 : 0) | (m.aggro[i] ? 16 : 0);
+    // Estado do monstro em bits: 1 atordoado, 2 preparando golpe, 4 acertado, 8 lento (frio), 16 em alerta,
+    // 32 queimando, 64 chocado, 128 congelado, 256 sangrando (a arena desenha cada doença).
+    const flags = (m.stun[i] > 0 ? 1 : 0) | (m.windup[i] >= 0 ? 2 : 0) | (m.flash[i] > 0 ? 4 : 0) | (m.chillStacks[i] > 0 ? 8 : 0) | (m.aggro[i] ? 16 : 0)
+      | (m.burnT[i] > 0 ? 32 : 0) | (m.shockStacks[i] > 0 ? 64 : 0) | (m.freezeT[i] > 0 ? 128 : 0) | (m.bleedT[i] > 0 ? 256 : 0);
     const frac = m.hp[i] / m.maxHp[i];
     mons.push(m.id[i], m.kind[i], m.tier[i], Math.round(m.x[i] * 100) / 100, Math.round(m.y[i] * 100) / 100, Math.round(frac * 100) / 100, flags, m.size[i], m.event[i]);
     if (m.tier[i] === 3) boss = { kind: KIND_IDS[m.kind[i]] ?? '', frac };

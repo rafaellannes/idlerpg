@@ -83,6 +83,8 @@ interface MonsterView {
   face: number; attackAt: number | null; windup: boolean;
   px: number; py: number; x: number; y: number;
   tier: number; size: number; seen: number;
+  /** Congelado (a doença do frio no máximo): animação parada e gelo forte. */
+  iced: boolean;
 }
 
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
@@ -481,7 +483,18 @@ export class Arena {
       v.seen = this.frameStamp;
       const flags = m[i + 6]!;
       const shade = this.shadeAt(v.x * TILE, v.y * TILE, 0.4);
-      const frozen = flags & 8 ? 0xa8dcff : 0xffffff;
+      // Doenças: congelado (gelo forte e parado), lento (azulado), queimando e chocado (piscam), com partículas.
+      v.iced = (flags & 128) !== 0;
+      const blink = (this.frameStamp & 1) === 0;
+      const frozen = v.iced ? 0x8fd0ff : flags & 8 ? 0xb8dcff : flags & 32 && blink ? 0xffc49a : flags & 64 && blink ? 0xfff2b0 : 0xffffff;
+      if (!this.opts.reduceFx()) {
+        const px = v.x * TILE;
+        const py = v.y * TILE - 10;
+        if (flags & 32 && this.rng.next() < 0.6) this.burst(px, py, 0xff8a3a, 1, 18);
+        if (flags & 64 && this.rng.next() < 0.5) this.burst(px, py - 4, 0xffe866, 1, 42);
+        if (flags & 256 && this.rng.next() < 0.35) this.burst(px, py + 6, 0xb3312c, 1, 10);
+        if (v.iced && this.rng.next() < 0.3) this.burst(px, py, 0xd8f4ff, 1, 12);
+      }
       if (v.art) {
         // Olha para onde anda; na preparação do golpe, para a heroína. O golpe começa quando a preparação começa.
         const windup = (flags & 2) !== 0;
@@ -563,7 +576,7 @@ export class Arena {
     root.addChild(body, flash, hpBg, hpFill, stun);
     const v: MonsterView = {
       root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, stun, skin, art,
-      face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0,
+      face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0, iced: false,
     };
     this.setMonsterScale(v, false);
     this.entities.addChild(root);
@@ -1150,7 +1163,7 @@ export class Arena {
       if (v.stun.visible) v.stun.rotation = this.time * 6;
       if (v.art) {
         const pose = monsterFrame({
-          face: v.face, moving, time: this.time + v.x, frozen: this.opts.testMode, deadFor: null,
+          face: v.face, moving: moving && !v.iced, time: this.time + v.x, frozen: this.opts.testMode || v.iced, deadFor: null,
           attackFor: v.attackAt === null ? null : this.time - v.attackAt,
         }, v.art.counts);
         v.body.texture = v.art.clips[pose.clip][pose.dir]?.[pose.frame] ?? v.body.texture;
