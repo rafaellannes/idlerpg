@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { Arena } from '../render/arena';
 import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
-import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
+import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
 import { DeathCard, MapReportCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale } from './layout';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
@@ -140,12 +140,13 @@ function GameScreen({ state }: { state: StateSnapshot }) {
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
   return (
-    <div class="jogo">
+    <div class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
       <section class="mundo" aria-label="Arena">
         <ArenaView />
       </section>
       <div class="hud-raiz">
         <MenuDock state={state} tabs={visibleTabs} dots={dots} />
+        <GuideBubble state={state} tabs={visibleTabs} />
         <HeroCard state={state} />
         <ZoneBoss />
         <RightColumn state={state} />

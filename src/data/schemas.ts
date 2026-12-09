@@ -271,6 +271,12 @@ const zoneDef = z.object({
   rareChance: z.number(),
   checks,
   unlocks: z.array(z.string()),
+  /** O chefe só aparece a partir deste mapa na zona (antes, o mapa termina na última sala): dá tempo de aprender. */
+  bossFromMap: z.number().int().min(1).optional(),
+  /** Raridade máxima que cai na zona (0 Comum, 1 Encantado, 2 Primoroso): escada de raridade do começo. */
+  rarityMax: z.number().int().min(0).max(2).optional(),
+  /** A primeira vitória na zona garante uma Insígnia (ensina o encaixe). */
+  firstClearInsignia: z.boolean().optional(),
   actBoss: z.boolean().optional(),
   resPenalty: z.number().optional(),
 });
@@ -353,3 +359,34 @@ export const eventsSchema = z.object({
     chance: z.number(), triggerDistance: z.number(), guards: range, items: range, rarityBonus: z.number(), goldMult: z.number(),
   }),
 });
+
+// ─────────────── primeira hora: passos guiados (docs/jornada-progressiva.md) ───────────────
+
+/** Contadores de ações feitas à mão pelo jogador (a automação e os passos olham para eles). */
+export const onboardingCounter = z.enum(['equip', 'attr', 'skill', 'craft', 'filter', 'socket']);
+export type OnboardingCounter = z.infer<typeof onboardingCounter>;
+export const onboardingSchema = z.object({
+  /** Fração da bolsa que abre o Filtro. */
+  bagFill: z.number().min(0).max(1),
+  /** A automação libera depois de N ações à mão ("o que o jogador repete vira automação"). */
+  automation: z.object({
+    autoEquip: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
+    // Alocar automaticamente gasta atributos E skills: só libera depois de o jogador fazer os dois à mão.
+    autoAllocate: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
+  }),
+  steps: z.array(z.object({
+    id: z.string(),
+    when: z.enum(['upgradeInBag', 'attrPoints', 'skillPoints', 'ascensionStone', 'bagFill', 'insigniaFits']),
+    /** O passo só começa depois de vencer esta zona. */
+    afterCleared: z.string().optional(),
+    /** ...e a partir deste nível (espaça os passos: a Bancada não chega junto com as Skills). */
+    minLevel: z.number().int().min(1).optional(),
+    /** Janela que o passo abre (some do jogo até lá). */
+    unlock: z.enum(['skills', 'bench', 'filter']).optional(),
+    /** Janela que o passo aponta no menu. */
+    target: z.enum(['inventory', 'character', 'skills', 'bench', 'filter']),
+    done: z.object({ counter: onboardingCounter, min: z.number().int().min(1) }),
+  })).min(1),
+});
+export type OnboardingStep = z.infer<typeof onboardingSchema>['steps'][number];
+

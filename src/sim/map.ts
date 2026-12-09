@@ -107,7 +107,8 @@ export function isWalkable(tiles: readonly string[], x: number, y: number): bool
   return ch !== undefined && WALKABLE.has(ch);
 }
 
-export function buildMapPlan(content: ContentInfo, seed: number): MapPlan {
+/** `withBoss` falso: o mapa termina na última sala comum (zona com `bossFromMap`, antes do mapa do chefe). */
+export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true): MapPlan {
   const rng = new Rng(hash32(seed, 0x6d6170));
   const zone = content.zone;
   const biome = DATA.rooms.biomes[zone.biome];
@@ -115,7 +116,7 @@ export function buildMapPlan(content: ContentInfo, seed: number): MapPlan {
   const nRooms = rng.int(content.rooms[0], content.rooms[1]);
   const rooms: RoomPlan[] = [];
   for (let i = 0; i < nRooms; i++) {
-    const boss = i === nRooms - 1;
+    const boss = withBoss && i === nRooms - 1;
     const prefab = boss ? biome.boss : rng.pick(biome.rooms);
     const raw = DATA.rooms.prefabs[prefab];
     if (!raw) throw new Error(`Sala desconhecida ${prefab}`);

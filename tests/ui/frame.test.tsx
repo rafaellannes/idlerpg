@@ -5,7 +5,9 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
-import { HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+import { GuideBubble, HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+import { fireEvent } from '@testing-library/preact';
+import type { Command } from '../../src/bridge/protocol';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 afterEach(() => cleanup());
@@ -64,12 +66,32 @@ describe('HeroCard', () => {
   });
 });
 
+describe('GuideBubble', () => {
+  it('deve dizer o que fazer, com a tecla da janela, e oferecer pular no primeiro passo', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.attrPoints = 5;
+    const state = buildState(g, []);
+    const sent: Command[] = [];
+    render(<RuntimeProvider value={{ client: idleClient(sent), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Já conheço ARPG/ }));
+
+    // Assert
+    expect(screen.getByText(/abra Personagem \(C\)/i)).toBeTruthy();
+    expect(sent).toEqual([{ type: 'skipOnboarding' }]);
+  });
+});
+
 // Helpers
 
-function idleClient(): GameClient {
+function idleClient(sent: Command[] = []): GameClient {
   return {
     testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null),
-    lastRoom: null, send: () => Promise.resolve({ ok: true }), onFrame: () => () => undefined, save: () => undefined,
+    lastRoom: null, send: (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); }, onFrame: () => () => undefined, save: () => undefined,
     wipe: () => undefined, report: () => Promise.resolve(''),
   };
 }

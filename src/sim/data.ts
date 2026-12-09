@@ -11,9 +11,10 @@ import roomsJson from '../data/rooms.json';
 import economyJson from '../data/economy.json';
 import filtersJson from '../data/filters.json';
 import eventsJson from '../data/events.json';
+import onboardingJson from '../data/onboarding.json';
 import {
   affixesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
-  insigniasSchema, itemsSchema, monstersSchema, progressionSchema, roomsSchema, zonesSchema,
+  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, progressionSchema, roomsSchema, zonesSchema,
   type AffixDef, type BaseDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
 } from '../data/schemas';
 
@@ -37,6 +38,7 @@ function loadData() {
   const economy = parse('economy', economySchema, economyJson);
   const filters = parse('filters', filtersSchema, filtersJson);
   const events = parse('events', eventsSchema, eventsJson);
+  const onboarding = parse('onboarding', onboardingSchema, onboardingJson);
 
   const affixById = new Map<string, AffixDef>();
   for (const a of [...affixes.affixes, ...affixes.implicits]) affixById.set(a.id, a);
@@ -70,7 +72,7 @@ function loadData() {
   }
 
   return {
-    config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events,
+    config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById,
   };
 }

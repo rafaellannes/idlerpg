@@ -597,3 +597,27 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* zona fora desta versão: medalhão vazado e texto discreto */
 .zona-soon { opacity: 0.42; }
 .zona-soon .rota-medalha { border-style: dotted; background: transparent; }
+
+/* ══════════════════ passo guiado da primeira hora (docs/jornada-progressiva.md) ══════════════════ */
+/* Balão acima do menu de janelas, com a seta para baixo; o ícone da janela alvo pulsa. */
+.guia-balao { position: absolute; right: 18px; bottom: calc(190px * var(--k)); width: 300px; padding: 10px 14px 12px; z-index: 6;
+  background: #1a1210f2; border: 2px solid var(--brasa); box-shadow: 0 0 16px #f0862a55, 0 2px 0 #000; color: var(--osso);
+  transform: scale(var(--k)); transform-origin: bottom right; }
+.guia-balao::after { content: ''; position: absolute; right: var(--seta, 120px); bottom: -9px; width: 14px; height: 14px; background: #1a1210; border-right: 2px solid var(--brasa); border-bottom: 2px solid var(--brasa); transform: rotate(45deg); }
+.guia-balao b { font: 700 15px var(--t-titulo); color: var(--primoroso); }
+.guia-balao p { margin: 4px 0 0; font: 14px/1.35 var(--t-texto); }
+.guia-pular { margin-top: 8px; background: none; border: 0; padding: 0; color: var(--po); font: 12px var(--t-texto); text-decoration: underline; cursor: pointer; }
+@keyframes guia-pulso { 0%, 100% { box-shadow: 0 0 0 0 #f0862a00; } 50% { box-shadow: 0 0 0 3px #f0862acc, 0 0 16px #f0862a; } }
+.menu button.guia-alvo { animation: guia-pulso 1.2s ease-in-out infinite; }
+/* Dentro da janela: o que fazer pulsa (item melhor, botão de atributo, nó aceso, receita, preset, encaixe). */
+.guia-equip .bolsa .slot:has(.slot-better),
+.guia-attrs .attrs .btn,
+.guia-skills .node-available,
+.guia-bench .recipe:not(.recipe-off) .btn-primary,
+.guia-filter .preset,
+.guia-insignia .insignias select { animation: guia-pulso 1.2s ease-in-out infinite; }
+.check-travado { opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa .slot:has(.slot-better), .guia-attrs .attrs .btn,
+  .guia-skills .node-available, .guia-bench .recipe .btn-primary, .guia-filter .preset, .guia-insignia .insignias select { animation: none; outline: 2px solid var(--brasa); } }
+@media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
+

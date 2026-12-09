@@ -37,6 +37,27 @@ export function clock(s: number): string {
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 }
 
+// ─────────────────────────────── passo guiado da primeira hora ───────────────────────────────
+
+/**
+ * Balão do passo guiado (docs/jornada-progressiva.md): o que fazer agora, com a tecla da janela. O ícone da janela
+ * pulsa no menu e o alvo pulsa dentro dela (classe `guia-<passo>` na raiz). O worker decide o passo; aqui só desenha.
+ */
+export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?: readonly TabId[] }) {
+  const act = useAct();
+  const g = state.guide;
+  if (!g) return null;
+  // A seta aponta o ícone da janela alvo na grade 4×N do menu (célula de 56 px + 4 de vão).
+  const col = Math.max(0, tabs.indexOf(g.target)) % 4;
+  return (
+    <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': `${(3 - col) * 60 + 21}px` }}>
+      <b>{t(`onb.${g.id}.title`)}</b>
+      <p>{t(`onb.${g.id}`, { key: KEY_OF[g.target] })}</p>
+      {g.first ? <button type="button" class="guia-pular" onClick={() => void act({ type: 'skipOnboarding' })}>{t('onb.skip')}</button> : null}
+    </section>
+  );
+}
+
 // ─────────────────────────────── menu de janelas (canto inferior direito) ───────────────────────────────
 
 /** Moedas (com o ouro por hora) sobre uma grade de botões de ícone com a tecla no canto, como no PoE e no Hero Siege. */
@@ -56,7 +77,7 @@ export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: re
           const icon = menuIcon(id);
           return (
             <button key={id} type="button" aria-pressed={open === id} aria-label={t(`tab.${id}`)} title={`${t(`tab.${id}`)} (${KEY_OF[id]})`}
-              class={open === id ? 'ativo' : ''} onClick={() => toggleWindow(id)}>
+              class={`${open === id ? 'ativo' : ''} ${state.guide?.target === id ? 'guia-alvo' : ''}`} onClick={() => toggleWindow(id)}>
               {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${id}`).slice(0, 2)}</span>}
               <kbd>{KEY_OF[id]}</kbd>
               {dots[id] ? <span class={`ponto ponto-${dots[id]}`} title={t(`hud.attention.${id}.${dots[id]}`)} /> : null}
@@ -130,21 +151,21 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const m = client.hud.value?.map;
   return (
     <aside class="direita">
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} /> : null}
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
     </aside>
   );
 }
 
 /** Trilha das salas do mapa: as salas são fixas, então é um mapa em linha (não um minimapa livre). */
-export function RoomTrail({ room, rooms, seconds, kills }: { room: number; rooms: number; seconds: number; kills: number }) {
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true }: { room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean }) {
   const n = Math.max(1, rooms);
   return (
     <section class="moldura trilha-caixa">
       <span class="trilha-titulo">{t('hud.trail', { room: room + 1, rooms: n })}</span>
       <div class="trilha">
         {Array.from({ length: n }, (_, i) => {
-          const boss = i === n - 1;
+          const boss = bossRoom && i === n - 1;
           const cls = ['sala', i < room ? 'feita' : '', i === room ? 'aqui' : '', boss ? 'sala-chefe' : ''].filter(Boolean).join(' ');
           return (
             <Fragment key={i}>
@@ -154,7 +175,7 @@ export function RoomTrail({ room, rooms, seconds, kills }: { room: number; rooms
           );
         })}
       </div>
-      <div class="rotulos"><span>{t('hud.trail.start')}</span><span>{t('hud.trail.here')}</span><span>{t('hud.trail.boss')}</span></div>
+      <div class="rotulos"><span>{t('hud.trail.start')}</span><span>{t('hud.trail.here')}</span><span>{t(bossRoom ? 'hud.trail.boss' : 'hud.trail.exit')}</span></div>
       <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
   );

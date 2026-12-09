@@ -1,0 +1,108 @@
+/**
+ * Primeira hora guiada (docs/jornada-progressiva.md): um sistema por vez, ensinado fazendo.
+ * - Passos (src/data/onboarding.json): começam por um gatilho do jogo, apontam uma janela e terminam quando o jogador
+ *   faz a ação à mão. Alguns abrem a janela que ensinam (Skills, Bancada, Filtro), em vez de ela abrir por zona.
+ * - Automação conquistada: "Equipar melhorias" e "Alocar pontos" automáticos liberam depois de N ações à mão.
+ * Regras puras sobre o estado; o Game chama `bump` nas ações e `refreshOnboarding` depois delas e no fim do mapa.
+ */
+import { DATA } from './data';
+import type { OnboardingCounter, OnboardingStep } from '../data/schemas';
+import type { Character, GameStateData } from './state';
+
+export type Automation = 'autoEquip' | 'autoAllocate';
+
+/** O que o resto do jogo precisa saber (o Game implementa). */
+export interface OnboardingHost {
+  readonly s: GameStateData;
+  hasUpgradeInBag(c: Character): boolean;
+  hasFittingInsignia(c: Character): boolean;
+  balance(kind: string): number;
+  toast(key: string, kind: 'info' | 'good' | 'warn' | 'tip', params?: Record<string, string | number>): void;
+}
+
+export function bump(s: GameStateData, counter: OnboardingCounter, n = 1): void {
+  s.onboarding.counters[counter] = (s.onboarding.counters[counter] ?? 0) + n;
+}
+
+/** Quanto falta para liberar a automação (soma das exigências, cada uma contada até o seu mínimo). */
+export function automationProgress(s: GameStateData, key: Automation): { have: number; need: number } {
+  let have = 0;
+  let need = 0;
+  for (const r of DATA.onboarding.automation[key]) {
+    have += Math.min(r.min, s.onboarding.counters[r.counter] ?? 0);
+    need += r.min;
+  }
+  return { have, need };
+}
+
+export function automationUnlocked(s: GameStateData, key: Automation): boolean {
+  return s.onboarding.skipped || s.onboarding.unlocked.includes(key);
+}
+
+/** Janelas abertas pela primeira hora (somam com as que as zonas abrem). */
+export function onboardingTabs(s: GameStateData): string[] {
+  const tabs = DATA.onboarding.steps.flatMap((st) => (st.unlock ? [st.unlock] : []));
+  return s.onboarding.skipped ? tabs : tabs.filter((t) => s.onboarding.unlocked.includes(t));
+}
+
+function triggered(h: OnboardingHost, c: Character, st: OnboardingStep): boolean {
+  if (st.afterCleared && !c.progress.cleared.includes(st.afterCleared)) return false;
+  if (st.minLevel && c.level < st.minLevel) return false;
+  switch (st.when) {
+    case 'upgradeInBag': return h.hasUpgradeInBag(c);
+    case 'attrPoints': return c.attrPoints > 0;
+    case 'skillPoints': return c.skillPoints > 0;
+    case 'ascensionStone': return h.balance('ascension') > 0;
+    case 'bagFill': return c.inventory.length >= Math.ceil(DATA.config.inventorySize * DATA.onboarding.bagFill);
+    case 'insigniaFits': return h.hasFittingInsignia(c);
+  }
+}
+
+function finished(s: GameStateData, st: OnboardingStep): boolean {
+  return (s.onboarding.counters[st.done.counter] ?? 0) >= st.done.min;
+}
+
+/**
+ * Atualiza a primeira hora: libera automações pelas contagens, abre janelas cujo passo começou e marca passos feitos.
+ * Avisa cada liberação uma vez. Idempotente.
+ */
+export function refreshOnboarding(h: OnboardingHost, c: Character): void {
+  const o = h.s.onboarding;
+  if (o.skipped) return;
+  for (const key of ['autoEquip', 'autoAllocate'] as const) {
+    if (!o.unlocked.includes(key) && automationProgress(h.s, key).have >= automationProgress(h.s, key).need) {
+      o.unlocked.push(key);
+      h.s.settings[key] = true;
+      h.toast(`onb.auto.${key}`, 'good');
+    }
+  }
+  for (const st of DATA.onboarding.steps) {
+    if (o.done.includes(st.id)) continue;
+    const started = triggered(h, c, st) || (st.unlock !== undefined && o.unlocked.includes(st.unlock));
+    if (started && st.unlock && !o.unlocked.includes(st.unlock)) {
+      o.unlocked.push(st.unlock);
+      h.toast('toast.unlock', 'good', { tab: st.unlock });
+    }
+    // Feito quando a ação à mão chegou ao mínimo, mesmo que o gatilho já tenha passado (pontos gastos).
+    if ((started || st.unlock === undefined) && finished(h.s, st)) o.done.push(st.id);
+  }
+}
+
+/** Passo a mostrar agora: o primeiro não feito que já começou. */
+export function activeStep(h: OnboardingHost, c: Character): OnboardingStep | null {
+  const o = h.s.onboarding;
+  if (o.skipped) return null;
+  for (const st of DATA.onboarding.steps) {
+    if (o.done.includes(st.id) || finished(h.s, st)) continue;
+    if (triggered(h, c, st)) return st;
+  }
+  return null;
+}
+
+/** "Já conheço ARPG": tudo liberado, automações como o padrão antigo (ligadas). */
+export function skipOnboarding(s: GameStateData): void {
+  s.onboarding.skipped = true;
+  s.onboarding.unlocked = [...new Set([...s.onboarding.unlocked, ...onboardingTabs({ ...s, onboarding: { ...s.onboarding, skipped: true } }), 'autoEquip', 'autoAllocate'])];
+  s.settings.autoEquip = true;
+  s.settings.autoAllocate = true;
+}

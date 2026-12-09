@@ -30,7 +30,9 @@ export interface FrameSnapshot {
   events: EventView[];
   fx: FrameFx[];
   cds: number[];
-  map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null };
+  map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null;
+    /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
+    bossRoom: boolean };
 }
 
 /** Enviado só quando a sala muda. `kinds` traduz o índice de tipo de monstro dos arrays de frame. */
@@ -176,6 +178,10 @@ export interface StateSnapshot {
   upgrades: number;
   /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */
   attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
+  /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
+  guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'bench' | 'filter'; first: boolean } | null;
+  /** Automações conquistadas: travada até N ações à mão. */
+  automation: Record<'autoEquip' | 'autoAllocate', { unlocked: boolean; have: number; need: number }>;
   seenTips: string[];
 }
 

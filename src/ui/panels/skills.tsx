@@ -119,9 +119,11 @@ export function SkillsPanel({ state }: { state: StateSnapshot }) {
             {tree.presets.map((p) => <option key={p} value={p}>{t(`preset.${p}`)}</option>)}
           </select>
         </label>
-        <label class="check">
-          <input type="checkbox" checked={state.settings.autoAllocate} onChange={(e) => void act({ type: 'setSettings', settings: { autoAllocate: (e.target as HTMLInputElement).checked } })} />
+        <label class={`check ${state.automation.autoAllocate.unlocked ? '' : 'check-travado'}`}>
+          <input type="checkbox" checked={state.settings.autoAllocate && state.automation.autoAllocate.unlocked} disabled={!state.automation.autoAllocate.unlocked}
+            onChange={(e) => void act({ type: 'setSettings', settings: { autoAllocate: (e.target as HTMLInputElement).checked } })} />
           {t('skills.autoAllocate')}
+          {state.automation.autoAllocate.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoAllocate', { have: state.automation.autoAllocate.have, need: state.automation.autoAllocate.need })}</span>}
         </label>
       </Panel>
 

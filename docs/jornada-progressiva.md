@@ -133,6 +133,52 @@ nenhum texto longo e sem nenhum sistema sem explicação.
    - (b) novato que segue as dicas, por roteiro no navegador.
    Mede o tempo de cada marco, as mortes, o tempo preso e os sistemas sem explicação.
 
+## Implementado (2026-12-09)
+
+- **Motor de passos:**
+  - `src/data/onboarding.json` (esquema em `src/data/schemas.ts`) e `src/sim/onboarding.ts`;
+  - progresso no save, versão 2, com migração: quem já jogava fica com tudo liberado;
+  - o snapshot manda `guide` e `automation`;
+  - o balão fica no canto de baixo, com a seta no ícone da janela; o alvo pulsa dentro da janela (classe
+    `guia-<passo>`);
+  - "Já conheço ARPG" libera tudo (o simulador de balanceamento usa isso).
+- **Passos:**
+  - equipar (até 3 peças à mão, e aí libera a automação);
+  - atributos (2 distribuições);
+  - Skills (abre no 1º ponto e termina no 1º rank à mão);
+  - Bancada (1ª Pedra de Ascensão, depois do Pátio e a partir do nível 4);
+  - Filtro (bolsa a 75%);
+  - Insígnia (a 1ª vitória no Salão dá uma que cabe na skill principal).
+- **Automação conquistada:**
+  - "Equipar melhorias" automático libera com 3 equipadas à mão;
+  - "Alocar pontos" automático libera com 2 distribuições de atributo **e** 1 rank de skill à mão, para não pular
+    o passo de Skills;
+  - em Opções e em Skills, a opção aparece travada com a contagem.
+- **Ritmo:**
+  - o Pátio tem 4–5 salas, com 3–4 grupos por sala;
+  - o chefe vem no 5º mapa (antes, o mapa termina numa "Saída");
+  - o Pátio não dá Primoroso.
+
+### Medição por persona (`art/raw/playtest/personas.ts`, 40 min, seeds 1 e 3)
+
+| Marco | Antes (todos) | Novato guiado | Veterano (pula) |
+| --- | --- | --- | --- |
+| Equipar (3 à mão) / automação | automático no minuto 0 | 0,6–4,3 min | — |
+| Skills | 0,9 min (com o Pátio) | 2,4–3,1 min | — |
+| Pátio vencido | 0,9 min | 5,9–6,4 min | 5,5 min |
+| Atributos (2) / alocação automática | automático | 6,3–7,2 min | — |
+| Bancada | 5,9 min (com o Salão) | 10–12 min | — |
+| Salão vencido | 5,9 min | 20–21 min (2 mortes no começo) | 9,6 min (0 mortes) |
+| Filtro | 5,9 min | 30–32 min | — |
+
+O novato passivo (não mexe em nada) continua morrendo no Salão e fica com 1 peça equipada. O balão e o selo do
+menu dizem o que fazer, e "Já conheço ARPG" libera tudo. Fica a avaliar se, depois de N mortes sem agir, o balão
+deve oferecer "Equipar melhorias" num clique (já existe no HUD).
+
+**Ainda não feito:**
+- o Salão leva 20 min para o guiado (a meta era 45–60) e o Filtro chega aos 30 min;
+- o ajuste fino fica para o balanceamento (decisão do usuário: "pode ser ajustado depois").
+
 ## Fontes
 
 - Revelação progressiva e ensinar fazendo:

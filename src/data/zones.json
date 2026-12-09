@@ -1,12 +1,12 @@
 {
   "acts": [ { "id": "act1", "zones": ["z1", "z2", "z3", "z4", "z5"] } ],
   "zones": [
-    { "id": "z1", "biome": "courtyard", "level": 1, "rooms": [3, 4], "packs": [2, 3], "packSize": [2, 4],
+    { "id": "z1", "biome": "courtyard", "level": 1, "rooms": [4, 5], "packs": [3, 4], "packSize": [2, 4],
       "families": ["skeleton", "imp"], "boss": "jailer", "eliteChance": 0.1, "rareChance": 0.04,
-      "checks": {}, "unlocks": ["skills"] },
+      "checks": {}, "unlocks": [], "bossFromMap": 5, "rarityMax": 1 },
     { "id": "z2", "biome": "hall", "level": 4, "rooms": [4, 5], "packs": [3, 4], "packSize": [3, 5],
       "families": ["skeleton", "knight", "wraith"], "boss": "frost_lady", "eliteChance": 0.12, "rareChance": 0.05,
-      "checks": { "life": 120, "resCold": 0 }, "unlocks": ["filter", "league", "bench"] },
+      "checks": { "life": 120, "resCold": 0 }, "unlocks": ["league"], "firstClearInsignia": true },
     { "id": "z3", "biome": "crypt", "level": 7, "rooms": [4, 5], "packs": [3, 5], "packSize": [3, 6],
       "families": ["skeleton", "wraith", "gargoyle"], "boss": "elder_gargoyle", "eliteChance": 0.12, "rareChance": 0.05,
       "checks": { "life": 220, "resLight": 10, "dps": 40 }, "unlocks": [] },

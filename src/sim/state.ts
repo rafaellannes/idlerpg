@@ -66,7 +66,11 @@ export const characterSchema = z.object({
   ai: aiSchema,
   equipment: z.partialRecord(equipSlot, itemSchema),
   inventory: z.array(itemSchema),
-  progress: z.object({ cleared: z.array(z.string()), bosses: z.array(z.string()), circles: z.boolean() }),
+  progress: z.object({
+    cleared: z.array(z.string()), bosses: z.array(z.string()), circles: z.boolean(),
+    /** Mapas concluídos por zona da campanha (o chefe do Pátio só aparece no 3º). */
+    zoneMaps: z.record(z.string(), z.number().int().min(0)),
+  }),
   mapChoice: z.object({ zone: z.string(), circle: z.number().int().min(0) }),
   autoMode: z.enum(['repeat', 'advance']),
   /** Preset de build usado pela "sugestão" / alocação automática de pontos. */
@@ -119,6 +123,14 @@ export const gameStateSchema = z.object({
   trash: z.array(trashEntrySchema),
   pity: z.record(z.string(), z.number().min(0)),
   seenTips: z.array(z.string()),
+  /** Primeira hora (docs/jornada-progressiva.md): ações à mão, passos feitos, janelas e automações liberadas. */
+  onboarding: z.object({
+    counters: z.record(z.string(), z.number().int().min(0)),
+    done: z.array(z.string()),
+    unlocked: z.array(z.string()),
+    /** "Já conheço ARPG": tudo liberado de uma vez. */
+    skipped: z.boolean(),
+  }),
   pendingLair: z.boolean(),
 });
 export type GameStateData = z.infer<typeof gameStateSchema>;

@@ -29,9 +29,9 @@ export function rollRarity(ctx: LootCtx, bonus: number): Rarity {
   const ench = w[1] * mf * (1 + bonus);
   const exq = w[2] * mf * (1 + bonus * 2) * pityMult(ctx.pity, 'exquisite');
   const r = ctx.rng.next() * (w[0] + ench + exq);
-  if (r < w[0]) return 0;
-  if (r < w[0] + ench) return 1;
-  return 2;
+  const rolled: Rarity = r < w[0] ? 0 : r < w[0] + ench ? 1 : 2;
+  // Escada de raridade do começo: a zona pode limitar (o Pátio não dá Primoroso).
+  return Math.min(rolled, ctx.content.zone.rarityMax ?? 2) as Rarity;
 }
 
 function goldAmount(ctx: LootCtx, level: number, mult: number): number {

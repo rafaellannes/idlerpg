@@ -157,8 +157,9 @@ describe('Game: comandos', () => {
     expect(c.skillPoints).toBe(2);
   });
 
-  it('alocação automática gasta os pontos pelo preset ao subir de nível', () => {
+  it('alocação automática (depois de liberada) gasta os pontos pelo preset ao subir de nível', () => {
     const g = makeGame();
+    g.apply({ type: 'skipOnboarding' });
     const c = g.char!;
     g.addXp(c, xpToNext(1) + xpToNext(2));
     expect(c.attrPoints).toBe(0);
@@ -227,9 +228,9 @@ describe('Game: simulação', () => {
     }).toMatchSnapshot();
   });
 
-  it('herói limpa a primeira zona sozinho sem ajuda', () => {
+  it('herói limpa a primeira zona sozinho sem ajuda (o chefe do Pátio vem no 5º mapa)', () => {
     const g = makeGame(5);
-    runTicks(g, 3000);
+    runTicks(g, 9000);
     expect(g.char!.progress.cleared).toContain('z1');
   });
 
@@ -292,16 +293,18 @@ describe('Game: limite de zonas desta versão', () => {
     expect(content.zone.id).toBe('z2');
   });
 
-  it('deve abrir a bancada ao vencer a zona 2 (crafting dentro do limite)', () => {
+  it('a bancada deve abrir dentro do limite, com a 1ª Pedra de Ascensão depois do Pátio', () => {
     // Arrange
     const g = gameWithLimit(2);
-    g.char!.progress.cleared.push('z1', 'z2');
+    g.char!.progress.cleared.push('z1');
+    g.char!.level = 10;
+    g.eco.grant('ascension', 1, 'test');
 
     // Act
-    const tabs = g.unlockedTabs(g.char!);
+    g.apply({ type: 'markTip', id: 'qualquer' });
 
     // Assert
-    expect(tabs.has('bench')).toBe(true);
+    expect(g.unlockedTabs(g.char!).has('bench')).toBe(true);
   });
 
   it('não deve apontar o objetivo para uma zona fora desta versão depois de vencer a última', () => {

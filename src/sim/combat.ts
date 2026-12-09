@@ -854,7 +854,8 @@ export class MapRun {
       if (p) this.moveHero(p.x, p.y);
       return;
     }
-    if (this.room.boss) {
+    // Mapa termina na sala do chefe ou, nos mapas sem chefe (Pátio antes do 3º mapa), na última sala.
+    if (this.room.boss || this.roomIndex === this.plan.rooms.length - 1) {
       this.phase = 'done';
       this.phaseT = DATA.config.mapEndTicks;
       return;

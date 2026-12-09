@@ -27,8 +27,14 @@ mecânica pode ficar numa área intermediária." Análise com medição por pers
 Equipar e distribuir pontos vêm automáticos desde o minuto 1, então o jogador não aprende nada fazendo. Com a
 automação desligada, um novato morre 16 vezes em 1 h sem que o jogo diga o que fazer.
 
+**Feito em 2026-12-09:**
+- primeira hora guiada (passos, automação conquistada, aberturas por gatilho, Pátio com chefe no 5º mapa);
+- teste visual jogando (`scripts/playtest/visual.mjs`, `docs/teste-visual.md`);
+- medição por persona.
+Detalhes e números em `docs/jornada-progressiva.md` → "Implementado".
+
 **Ordem:**
-1. As zonas 1 e 2 viram "Fundamentos", com um sistema por vez:
+1. [x] As zonas 1 e 2 viram "Fundamentos", com um sistema por vez:
    - um motor de passos guiados (`src/data/onboarding.json`; o worker decide, a interface destaca);
    - ritmo e escada de raridade por dados;
    - automação que se conquista depois de 2 ou 3 ações à mão;

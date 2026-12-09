@@ -10,6 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
+import { activeStep, automationUnlocked, bump, onboardingTabs, refreshOnboarding, skipOnboarding, type OnboardingHost } from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
@@ -73,11 +74,13 @@ export function newGameState(seed: number): GameStateData {
     campaignDone: false,
     freeResetUsed: false,
     filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
-    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: true, autoAllocate: true },
+    // Automações começam desligadas e travadas: liberam depois de o jogador fazer à mão (src/sim/onboarding.ts).
+    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false },
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
     seenTips: [],
+    onboarding: { counters: {}, done: [], unlocked: [], skipped: false },
     pendingLair: false,
   };
 }
@@ -192,7 +195,10 @@ export class Game {
     this.s.mapCounter++;
     const content = this.currentContent();
     const seed = hash32(this.s.seed, this.s.mapCounter, 0x6d6170);
-    const plan = buildMapPlan(content, seed);
+    const z = content.zone;
+    const bossLater = content.circle === 0 && !content.lair && z.bossFromMap !== undefined && !c.progress.cleared.includes(z.id)
+      && (c.progress.zoneMaps[z.id] ?? 0) < z.bossFromMap - 1;
+    const plan = buildMapPlan(content, seed, !bossLater);
     const events = rollEvents(plan, () => this.s.settings.ruptureChoice, this.unlockedTabs(c).has('league'));
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
     this.dropped.clear();
@@ -353,7 +359,8 @@ export class Game {
       this.saveHint = true;
       this.toast('toast.levelUp', 'good', { level: c.level });
       this.run?.pushFx({ t: 'level', level: c.level });
-      if (this.s.settings.autoAllocate) this.suggestAllocation();
+      if (this.autoOn('autoAllocate')) this.suggestAllocation();
+      refreshOnboarding(this.onbHost(), c);
       this.refreshRun();
       if (this.run) this.run.hero.hp = this.run.stats.life;
     }
@@ -364,7 +371,7 @@ export class Game {
       c.progress.bosses.push(kind);
       c.skillPoints += 1; // Renome
       this.toast('toast.renown', 'good', { boss: kind });
-      if (this.s.settings.autoAllocate) this.suggestAllocation();
+      if (this.autoOn('autoAllocate')) this.suggestAllocation();
     }
   }
 
@@ -458,10 +465,13 @@ export class Game {
     c.fails = 0;
     c.streak++;
     let firstClear = false;
+    if (content.circle === 0 && !content.lair) c.progress.zoneMaps[content.zone.id] = (c.progress.zoneMaps[content.zone.id] ?? 0) + 1;
+    const hadBoss = run.plan.rooms.some((r) => r.boss);
     if (content.lair) {
       this.s.pendingLair = false;
-    } else if (content.circle === 0 && !c.progress.cleared.includes(content.zone.id)) {
+    } else if (content.circle === 0 && hadBoss && !c.progress.cleared.includes(content.zone.id)) {
       firstClear = true;
+      if (content.zone.firstClearInsignia) this.grantInsignia('firstClear');
       c.progress.cleared.push(content.zone.id);
       for (const tab of content.zone.unlocks) {
         if (tab === 'circles') {
@@ -473,7 +483,8 @@ export class Game {
       }
     }
     this.tryAdvance(c, content, firstClear);
-    if (this.s.settings.autoEquip) this.equipUpgrades();
+    if (this.autoOn('autoEquip')) this.equipUpgrades();
+    refreshOnboarding(this.onbHost(), c);
     this.run = null;
     this.saveHint = true;
     this.touch();
@@ -501,7 +512,7 @@ export class Game {
   }
 
   unlockedTabs(c: Character): Set<string> {
-    const tabs = new Set<string>(BASE_TABS);
+    const tabs = new Set<string>([...BASE_TABS, ...onboardingTabs(this.s)]);
     if (c.progress.circles) {
       for (const z of DATA.zones.zones) for (const u of z.unlocks) tabs.add(u);
     } else {
@@ -559,6 +570,45 @@ export class Game {
     }
     if (!best) throw new Error('Item sem slot');
     return best;
+  }
+
+  /** Automação ligada E já conquistada (a opção salva sozinha não basta: src/sim/onboarding.ts). */
+  autoOn(key: 'autoEquip' | 'autoAllocate'): boolean {
+    return this.s.settings[key] && automationUnlocked(this.s, key);
+  }
+
+  /** Conta a ação à mão do jogador quando ela deu certo. */
+  private counted(r: CommandResult, counter: Parameters<typeof bump>[1]): CommandResult {
+    if (r.ok) bump(this.s, counter);
+    return r;
+  }
+
+  /** Ponte para as regras da primeira hora. */
+  onbHost(): OnboardingHost {
+    return {
+      s: this.s,
+      hasUpgradeInBag: (c) => c.inventory.some((it) => this.isBetter(it)),
+      hasFittingInsignia: (c) => this.hasFittingInsignia(c),
+      balance: (kind) => this.eco.balance(kind),
+      toast: (key, kind, params) => this.toast(key, kind, params),
+    };
+  }
+
+  /** Passo da primeira hora a mostrar agora (ou null). */
+  onboardingStep(): ReturnType<typeof activeStep> {
+    const c = this.char;
+    return c ? activeStep(this.onbHost(), c) : null;
+  }
+
+  /** Há Insígnia guardada que cabe num encaixe livre de skill equipada? */
+  hasFittingInsignia(c: Character): boolean {
+    return c.loadout.some((sid) => {
+      if (!sid) return false;
+      const pair = c.insignias[sid] ?? [null, null];
+      if (pair[0] && pair[1]) return false;
+      const def = skillDef(sid);
+      return DATA.insignias.insignias.some((ins) => this.eco.balance(`ins:${ins.id}`) > 0 && insigniaFits(ins, def));
+    });
   }
 
   isBetter(item: Item): boolean {
@@ -642,6 +692,7 @@ export class Game {
     if (this.commandLog.length > COMMAND_LOG_SIZE) this.commandLog.shift();
     if (r.ok) {
       this.touch();
+      if (this.char) refreshOnboarding(this.onbHost(), this.char);
       if (!RUNTIME_ONLY_COMMANDS.has(cmd.type)) this.saveHint = true;
     } else if (r.err && !r.needsConfirm) this.toast(r.err, 'warn');
     return r;
@@ -675,13 +726,21 @@ export class Game {
         return { ok: true };
       }
       case 'setSettings': {
+        for (const key of ['autoEquip', 'autoAllocate'] as const) {
+          if (cmd.settings[key] && !automationUnlocked(this.s, key)) return { ok: false, err: 'err.automationLocked' };
+        }
         Object.assign(this.s.settings, cmd.settings);
+        return { ok: true };
+      }
+      case 'skipOnboarding': {
+        skipOnboarding(this.s);
         return { ok: true };
       }
       case 'setFilter': {
         if (cmd.preset !== 'custom' && !DATA.filters.presets[cmd.preset]) return { ok: false, err: 'err.badFilter' };
         this.s.filter.preset = cmd.preset;
         if (cmd.custom) this.s.filter.custom = cmd.custom;
+        bump(this.s, 'filter');
         return { ok: true };
       }
       case 'undoTrash': return this.undoTrash(cmd.index);
@@ -702,11 +761,12 @@ export class Game {
     const c = this.char;
     if (!c) return { ok: false, err: 'err.noChar' };
     switch (cmd.type) {
-      case 'equip': return this.equip(cmd.itemId, cmd.slot);
+      case 'equip': return this.counted(this.equip(cmd.itemId, cmd.slot), 'equip');
       case 'unequip': return this.unequip(cmd.slot);
       case 'equipUpgrades': {
         const n = this.equipUpgrades();
         this.toast(n > 0 ? 'toast.upgraded' : 'toast.noUpgrades', n > 0 ? 'good' : 'info', { n });
+        if (n > 0) bump(this.s, 'equip');
         return { ok: true };
       }
       case 'sell':
@@ -759,7 +819,7 @@ export class Game {
         }
         return { ok: false, err: 'err.noItem' };
       }
-      case 'craft': return this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false);
+      case 'craft': return this.counted(this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false), 'craft');
       case 'benchSelect': {
         this.benchItem = cmd.itemId;
         return { ok: true };
@@ -769,14 +829,16 @@ export class Game {
         if (n <= 0) return { ok: false, err: 'err.noPoints' };
         c.attrs[cmd.attr as AttrKey] += n;
         c.attrPoints -= n;
+        bump(this.s, 'attr');
         this.refreshRun();
         return { ok: true };
       }
       case 'resetAttrs': return this.resetAttrs(c);
-      case 'allocNode': return this.allocNode(c, cmd.nodeId);
+      case 'allocNode': return this.counted(this.allocNode(c, cmd.nodeId), 'skill');
       case 'resetTree': return this.resetTree(c);
       case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
-      case 'setInsignia': return this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId);
+      case 'setInsignia': return cmd.insigniaId ? this.counted(this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId), 'socket')
+        : this.setInsignia(c, cmd.skillId, cmd.index, null);
       case 'setAi': {
         c.ai = cmd.ai;
         this.refreshRun();
@@ -805,6 +867,8 @@ export class Game {
       }
       case 'suggest': {
         if (c.attrPoints <= 0 && c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
+        if (c.attrPoints > 0) bump(this.s, 'attr');
+        if (c.skillPoints > 0) bump(this.s, 'skill');
         this.suggestAllocation();
         return { ok: true };
       }
@@ -834,7 +898,7 @@ export class Game {
       ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive' },
       equipment: {},
       inventory: [],
-      progress: { cleared: [], bosses: [], circles: skipCampaign },
+      progress: { cleared: [], bosses: [], circles: skipCampaign, zoneMaps: {} },
       mapChoice: { zone: 'z1', circle: 0 },
       autoMode: 'advance',
       preset: PRESETS.find((p) => p.classId === cls.id)?.id ?? '',
@@ -865,6 +929,17 @@ export class Game {
     this.s.trash.splice(index, 1);
     c.inventory.push(e.item);
     return { ok: true };
+  }
+
+  /** Insígnia de presente (1ª vitória no Salão): uma que caiba na skill principal, para ensinar o encaixe. */
+  private grantInsignia(source: string): void {
+    const c = this.needChar();
+    const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
+    const main = c.loadout[0] ? skillDef(c.loadout[0]) : null;
+    const fits = main ? DATA.insignias.insignias.filter((i) => insigniaFits(i, main)) : [];
+    const ins = rng.pick(fits.length ? fits : DATA.insignias.insignias);
+    this.eco.grant(`ins:${ins.id}`, 1, source);
+    this.toast('toast.gotInsignia', 'good', { id: ins.id });
   }
 
   private buy(id: 'polish' | 'reforge' | 'ascension' | 'insignia'): CommandResult {

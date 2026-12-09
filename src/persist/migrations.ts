@@ -1,7 +1,7 @@
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveFile {
   version: number;
@@ -13,8 +13,22 @@ export interface SaveFile {
 type Json = Record<string, unknown>;
 export type Migration = (state: Json) => Json;
 
+/** Tudo que a primeira hora libera aos poucos (para saves de quem já jogou antes dela existir). */
+const ONBOARDING_ALL = ['skills', 'bench', 'filter', 'autoEquip', 'autoAllocate'];
+
 /** migrations[n] leva um save da versão n para n+1. */
-export const MIGRATIONS: Record<number, Migration> = {};
+export const MIGRATIONS: Record<number, Migration> = {
+  // 1 → 2: primeira hora guiada (docs/jornada-progressiva.md). Quem já jogava continua com tudo liberado e com as
+  // automações como estavam; cada herói ganha a contagem de mapas por zona (o chefe do Pátio só vem no 3º mapa).
+  1: (state) => ({
+    ...state,
+    onboarding: { counters: {}, done: [], unlocked: ONBOARDING_ALL, skipped: true },
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+      const c = ch as Json;
+      return { ...c, progress: { ...(c.progress as Json), zoneMaps: {} } };
+    }),
+  }),
+};
 
 export class SaveError extends Error {}
 

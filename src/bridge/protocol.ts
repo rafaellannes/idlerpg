@@ -38,6 +38,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setPreset'), presetId: z.string() }),
   z.object({ type: z.literal('suggest') }),
   z.object({ type: z.literal('markTip'), id: z.string() }),
+  z.object({ type: z.literal('skipOnboarding') }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 

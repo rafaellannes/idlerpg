@@ -22,13 +22,17 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
             {(['balanced', 'dps', 'ehp'] as const).map((k) => <option key={k} value={k}>{t(`settings.equip.${k}`)}</option>)}
           </select>
         </label>
-        <label class="check">
-          <input type="checkbox" checked={state.settings.autoEquip} onChange={(e) => void act({ type: 'setSettings', settings: { autoEquip: (e.target as HTMLInputElement).checked } })} />
+        <label class={`check ${state.automation.autoEquip.unlocked ? '' : 'check-travado'}`}>
+          <input type="checkbox" checked={state.settings.autoEquip && state.automation.autoEquip.unlocked} disabled={!state.automation.autoEquip.unlocked}
+            onChange={(e) => void act({ type: 'setSettings', settings: { autoEquip: (e.target as HTMLInputElement).checked } })} />
           {t('settings.autoEquip')}
+          {state.automation.autoEquip.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoEquip', { have: state.automation.autoEquip.have, need: state.automation.autoEquip.need })}</span>}
         </label>
-        <label class="check">
-          <input type="checkbox" checked={state.settings.autoAllocate} onChange={(e) => void act({ type: 'setSettings', settings: { autoAllocate: (e.target as HTMLInputElement).checked } })} />
+        <label class={`check ${state.automation.autoAllocate.unlocked ? '' : 'check-travado'}`}>
+          <input type="checkbox" checked={state.settings.autoAllocate && state.automation.autoAllocate.unlocked} disabled={!state.automation.autoAllocate.unlocked}
+            onChange={(e) => void act({ type: 'setSettings', settings: { autoAllocate: (e.target as HTMLInputElement).checked } })} />
           {t('settings.autoAllocate')}
+          {state.automation.autoAllocate.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoAllocate', { have: state.automation.autoAllocate.have, need: state.automation.autoAllocate.need })}</span>}
         </label>
       </Panel>
 

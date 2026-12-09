@@ -10,6 +10,7 @@ import {
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
+import { automationProgress, automationUnlocked } from './onboarding';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
@@ -69,6 +70,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     map: {
       content: content.key, zone: content.zone.id, circle: content.circle, level: content.level,
       room: run.roomIndex, rooms: run.plan.rooms.length, kills: run.kills, seconds: Math.round(run.ticks / DATA.config.tickRate), boss,
+      bossRoom: run.plan.rooms.some((r) => r.boss),
     },
   };
 }
@@ -298,12 +300,28 @@ export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnap
   return a;
 }
 
+function guideView(g: Game): StateSnapshot['guide'] {
+  const st = g.onboardingStep();
+  if (!st) return null;
+  return { id: st.id, target: st.target, first: g.s.onboarding.done.length === 0 };
+}
+
+function automationView(g: Game): StateSnapshot['automation'] {
+  const view = (key: 'autoEquip' | 'autoAllocate') => ({ unlocked: automationUnlocked(g.s, key), ...automationProgress(g.s, key) });
+  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate') };
+}
+
 function objective(g: Game, c: Character): StateSnapshot['objective'] {
   if (g.s.pendingLair) return { key: 'obj.lair', params: {} };
   const next = (DATA.zones.acts[0]?.zones ?? []).find((z) => !c.progress.cleared.includes(z));
   // Zona fora desta versão não vira objetivo: o jogador não teria como cumprir.
   if (next && g.inLimit(next)) {
     const z = DATA.zoneById.get(next);
+    // Antes do mapa do chefe (Pátio): explorar, com a contagem até ele aparecer.
+    const seen = c.progress.zoneMaps[next] ?? 0;
+    if (z?.bossFromMap && seen < z.bossFromMap - 1) {
+      return { key: 'obj.zoneScout', params: { zone: next, boss: z.boss, n: seen + 1, need: z.bossFromMap } };
+    }
     return { key: 'obj.zone', params: { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 } };
   }
   if (next || !g.circlesAvailable) return { key: 'obj.versionDone', params: {} };
@@ -362,6 +380,8 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     },
     upgrades: inventory.filter((i) => i.cmp?.better).length,
     attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
+    guide: guideView(g),
+    automation: automationView(g),
     seenTips: [...g.s.seenTips],
   };
 }

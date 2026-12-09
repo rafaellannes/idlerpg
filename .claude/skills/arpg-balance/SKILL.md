@@ -41,7 +41,10 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
 - An event that extends its own timer per kill can run forever: cap total duration.
 - A full inventory silently stopped all progression: always check what happens when containers fill up.
 - Effective HP must weight the worst resistance, or "equip upgrades" ignores the hole that kills.
-- Unspent points and unequipped items make the idle hero die: automations default ON, configurable OFF.
+- Unspent points and unequipped items make the idle hero die. Since 2026-12-09 automations are *earned* (docs/jornada-progressiva.md):
+  locked until the player equips 3 times and allocates by hand, which happens within the first ~7 min for a guided
+  novice. The balance simulator plays as a veteran (`skipOnboarding`). Measure the journey per persona
+  (`art/raw/playtest/personas.ts`) after touching early-game data.
 - Checks must reflect real danger (the lair passed its checks and still killed): validate checks against simulated
   deaths, not intuition.
 
