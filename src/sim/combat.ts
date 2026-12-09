@@ -1,0 +1,919 @@
+import { DATA } from './data';
+import { Rng, hash32 } from './rng';
+import type { DmgType, StatKey } from '../data/schemas';
+import type { MapPlan, MonsterTier, RoomPlan } from './map';
+import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef } from './monsters';
+import {
+  attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type ResolvedSkill,
+} from './skills';
+import { armorReduction, effectiveRes, type HeroStats } from './stats';
+import type { AiConfig } from './state';
+import type { MapEvent } from './events/types';
+
+const DT = 1 / DATA.config.tickRate;
+
+export type FrameFx =
+  | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h' }
+  | { t: 'miss'; x: number; y: number; kind: 'evade' | 'block' }
+  | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number }
+  | { t: 'die'; x: number; y: number; kind: string; tier: number }
+  | { t: 'drop'; x: number; y: number; r: number; label: string; better: boolean }
+  | { t: 'heal'; x: number; y: number; v: number }
+  | { t: 'slam'; x: number; y: number; r: number; dt: DmgType }
+  | { t: 'spawn'; x: number; y: number; kind: string }
+  | { t: 'event'; id: string; state: string; x: number; y: number }
+  | { t: 'level'; level: number }
+  | { t: 'pickup'; x: number; y: number };
+
+export interface KillInfo {
+  kind: string;
+  tier: MonsterTier;
+  level: number;
+  x: number;
+  y: number;
+  xp: number;
+  event: number;
+  boss: boolean;
+}
+
+export interface DeathInfo { killer: string; tier: MonsterTier; dmgType: DmgType; amount: number }
+
+export interface RunHooks {
+  onKill(run: MapRun, info: KillInfo): void;
+  onDeath(run: MapRun, info: DeathInfo): void;
+  onRestart(run: MapRun): void;
+  onComplete(run: MapRun): void;
+  grant(kind: string, amount: number, reason: string): void;
+  dropFromEvent(run: MapRun, req: { x: number; y: number; items: number; rarityBonus: number; baseId?: string; gold?: number }): void;
+  ruptureChoice(): 'enter' | 'ignore';
+  statsWith(extra: Partial<Record<StatKey, number>>): HeroStats;
+}
+
+interface Buff { id: string; mods: Partial<Record<StatKey, number>>; t: number; max: number }
+interface HeroProj { x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket }
+interface MonProj { x: number; y: number; vx: number; vy: number; ttl: number; dmg: number; type: DmgType; src: number; kind: string; tier: MonsterTier }
+interface Telegraph { x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean }
+interface Ground { x: number; y: number; x2: number; y2: number; w: number; dps: number; t: number }
+
+export type RunPhase = 'fight' | 'toExit' | 'transition' | 'done' | 'dead';
+
+export interface HeroRt {
+  x: number; y: number; face: number;
+  hp: number; mana: number; fury: number;
+  potions: number; potionCd: number; killCounter: number;
+  castT: number; castMax: number; castSkill: string | null;
+  cds: number[];
+  buffs: Buff[];
+  attackCount: number;
+  target: number;
+  channel: { slot: number; pulses: number; t: number } | null;
+  hurtT: number;
+  moving: boolean;
+  lastHit: DeathInfo | null;
+}
+
+export class MapRun {
+  readonly plan: MapPlan;
+  readonly rng: Rng;
+  readonly mon = new MonsterPool(256);
+  readonly hero: HeroRt;
+  readonly events: MapEvent[];
+  phase: RunPhase = 'fight';
+  roomIndex = 0;
+  roomVersion = 0;
+  phaseT = 0;
+  ticks = 0;
+  bossTicks = 0;
+  kills = 0;
+  xpGained = 0;
+  goldGained = 0;
+  fx: FrameFx[] = [];
+  proj: HeroProj[] = [];
+  mproj: MonProj[] = [];
+  telegraphs: Telegraph[] = [];
+  ground: Ground[] = [];
+  stats: HeroStats;
+  private baseStats: HeroStats;
+  private packCounter = 0;
+
+  constructor(
+    plan: MapPlan,
+    stats: HeroStats,
+    public skills: (ResolvedSkill | null)[],
+    public ai: AiConfig,
+    private readonly hooks: RunHooks,
+    events: MapEvent[],
+  ) {
+    this.plan = plan;
+    this.rng = new Rng(hash32(plan.seed, 0x636f6d62));
+    this.baseStats = stats;
+    this.stats = stats;
+    this.events = events;
+    this.hero = {
+      x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
+      potions: DATA.config.potion.maxCharges, potionCd: 0, killCounter: 0,
+      castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, target: -1,
+      channel: null, hurtT: 0, moving: false, lastHit: null,
+    };
+    for (const e of this.events) e.onMapStart(this);
+    this.enterRoom(0);
+  }
+
+  get room(): RoomPlan {
+    const r = this.plan.rooms[this.roomIndex];
+    if (!r) throw new Error('Sala inválida');
+    return r;
+  }
+
+  get level(): number { return this.plan.content.level; }
+
+  /** Atualiza stats (equipamento mudou no meio do mapa) mantendo a fração de vida. */
+  setStats(stats: HeroStats, skills: (ResolvedSkill | null)[], ai: AiConfig): void {
+    const lifeFrac = this.hero.hp / Math.max(1, this.stats.life);
+    this.baseStats = stats;
+    this.skills = skills;
+    this.ai = ai;
+    this.recomputeStats();
+    this.hero.hp = Math.min(this.stats.life, lifeFrac * this.stats.life);
+    this.hero.mana = Math.min(this.hero.mana, this.stats.mana);
+  }
+
+  private recomputeStats(): void {
+    if (this.hero.buffs.length === 0) { this.stats = this.baseStats; return; }
+    const extra: Partial<Record<StatKey, number>> = {};
+    for (const b of this.hero.buffs) for (const [k, v] of Object.entries(b.mods)) {
+      const key = k as StatKey;
+      extra[key] = (extra[key] ?? 0) + (v ?? 0);
+    }
+    this.stats = this.hooks.statsWith(extra);
+  }
+
+  addBuff(id: string, mods: Partial<Record<StatKey, number>>, seconds: number): void {
+    const existing = this.hero.buffs.find((b) => b.id === id);
+    if (existing) { existing.t = seconds; existing.max = seconds; return; }
+    this.hero.buffs.push({ id, mods, t: seconds, max: seconds });
+    this.recomputeStats();
+  }
+
+  hasBuff(id: string): boolean { return this.hero.buffs.some((b) => b.id === id); }
+
+  grantFromEvent(kind: string, amount: number, reason: string): void {
+    this.hooks.grant(kind, amount, reason);
+  }
+
+  dropFromEvent(req: { x: number; y: number; items: number; rarityBonus: number; baseId?: string; gold?: number }): void {
+    this.hooks.dropFromEvent(this, req);
+  }
+
+  pushFx(f: FrameFx): void {
+    if (this.fx.length < DATA.config.frameEventCap) this.fx.push(f);
+  }
+
+  private enterRoom(i: number): void {
+    this.roomIndex = i;
+    this.roomVersion++;
+    this.mon.clear();
+    this.proj = [];
+    this.mproj = [];
+    this.telegraphs = [];
+    this.ground = [];
+    this.hero.x = 1.5;
+    this.hero.y = 6;
+    this.hero.target = -1;
+    this.hero.channel = null;
+    this.phase = 'fight';
+    for (const p of this.room.packs) {
+      const pack = this.packCounter++;
+      for (let k = 0; k < p.count; k++) {
+        const ang = (k / Math.max(1, p.count)) * Math.PI * 2;
+        const rad = p.count > 1 ? 0.8 : 0;
+        const tier: MonsterTier = p.tier === 'rare' && k > 0 ? 'normal' : p.tier;
+        const x = clamp(p.x + Math.cos(ang) * rad, 1.5, 18.5);
+        const y = clamp(p.y + Math.sin(ang) * rad, 2.6, 10.4);
+        this.mon.spawn(p.kind, tier, this.level, x, y, pack, tier === 'rare' ? p.mods : []);
+      }
+    }
+    for (const e of this.events) e.onRoomStart(this, i);
+  }
+
+  spawnMonster(kind: string, tier: MonsterTier, x: number, y: number, event: number, aggro = true): number {
+    const i = this.mon.spawn(kind, tier, this.level, clamp(x, 1.5, 18.5), clamp(y, 2.6, 10.4), this.packCounter++, [], event);
+    if (i >= 0) {
+      this.mon.aggro[i] = aggro ? 1 : 0;
+      this.pushFx({ t: 'spawn', x: this.mon.x[i], y: this.mon.y[i], kind });
+    }
+    return i;
+  }
+
+  heroDist(i: number): number {
+    return Math.hypot(this.mon.x[i] - this.hero.x, this.mon.y[i] - this.hero.y);
+  }
+
+  // ───────────────────────────────── tick ─────────────────────────────────
+
+  tick(): void {
+    this.ticks++;
+    switch (this.phase) {
+      case 'dead':
+        if (--this.phaseT <= 0) this.hooks.onRestart(this);
+        return;
+      case 'transition':
+        if (--this.phaseT <= 0) this.enterRoom(this.roomIndex + 1);
+        return;
+      case 'done':
+        if (--this.phaseT <= 0) {
+          for (const e of this.events) e.onMapEnd(this);
+          this.hooks.onComplete(this);
+        }
+        return;
+      default:
+        break;
+    }
+    if (this.room.boss) this.bossTicks++;
+    this.tickHeroUpkeep();
+    for (const e of this.events) e.onTick(this);
+    if (this.phase === 'fight') this.tickHeroAi();
+    else if (this.phase === 'toExit') this.tickToExit();
+    this.tickMonsters();
+    this.tickProjectiles();
+    this.tickTelegraphs();
+    this.tickGround();
+    this.tickDots();
+    if (this.hero.hp <= 0) {
+      this.die();
+      return;
+    }
+    if (this.phase === 'fight') this.checkRoomClear();
+  }
+
+  private tickHeroUpkeep(): void {
+    const h = this.hero;
+    const s = this.stats;
+    for (let i = 0; i < 4; i++) h.cds[i] = Math.max(0, (h.cds[i] ?? 0) - DT);
+    h.potionCd = Math.max(0, h.potionCd - DT);
+    h.hurtT = Math.max(0, h.hurtT - DT);
+    let changed = false;
+    for (const b of h.buffs) b.t -= DT;
+    if (h.buffs.some((b) => b.t <= 0)) { h.buffs = h.buffs.filter((b) => b.t > 0); changed = true; }
+    if (changed) this.recomputeStats();
+    h.hp = Math.min(s.life, h.hp + s.lifeRegen * DT);
+    h.mana = Math.min(s.mana, h.mana + s.manaRegen * DT);
+    if (!this.inCombat(6)) h.fury = Math.max(0, h.fury - s.furyDecay * DT);
+    h.fury = Math.min(s.furyMax, h.fury);
+    const P = DATA.config.potion;
+    if (h.hp > 0 && h.hp / s.life < this.ai.potionAt && h.potions > 0 && h.potionCd <= 0) {
+      const heal = s.life * P.healPct;
+      h.hp = Math.min(s.life, h.hp + heal);
+      h.potions--;
+      h.potionCd = P.cooldown;
+      this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(heal) });
+    }
+  }
+
+  inCombat(radius: number): boolean {
+    const m = this.mon;
+    for (let i = 0; i < m.n; i++) if (m.alive[i] && m.aggro[i] && this.heroDist(i) < radius) return true;
+    return false;
+  }
+
+  private countNear(x: number, y: number, r: number): number {
+    const m = this.mon;
+    let c = 0;
+    for (let i = 0; i < m.n; i++) if (m.alive[i] && Math.hypot(m.x[i] - x, m.y[i] - y) <= r + m.size[i] * 0.3) c++;
+    return c;
+  }
+
+  private bossNear(r: number): boolean {
+    const m = this.mon;
+    for (let i = 0; i < m.n; i++) if (m.alive[i] && m.tier[i] >= 2 && this.heroDist(i) <= r) return true;
+    return false;
+  }
+
+  private pickTarget(): number {
+    const m = this.mon;
+    const cur = this.hero.target;
+    if (cur >= 0 && m.alive[cur]) return cur;
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i]) continue;
+      const d = this.heroDist(i) - (m.aggro[i] ? 1.5 : 0);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  private tickHeroAi(): void {
+    const h = this.hero;
+    h.moving = false;
+    if (h.channel) { this.tickChannel(); return; }
+    if (h.castT > 0) { h.castT -= DT; return; }
+    h.castSkill = null;
+
+    // Golpe marcado: depois do tempo de reação, sai do círculo pelo caminho mais curto.
+    const danger = this.telegraphs.find((t) => !t.fromHero && t.max - t.t >= DATA.config.aiReactTime && Math.hypot(h.x - t.x, h.y - t.y) < t.r + 0.3);
+    if (danger) {
+      const d = Math.hypot(h.x - danger.x, h.y - danger.y) || 0.01;
+      const ax = d > 0.05 ? (h.x - danger.x) / d : 1;
+      const ay = d > 0.05 ? (h.y - danger.y) / d : 0;
+      this.moveHero(danger.x + ax * (danger.r + 0.8), danger.y + ay * (danger.r + 0.8));
+      return;
+    }
+
+    // Modo cauteloso: recua quando a vida está baixa e não há poção.
+    if (this.ai.mode === 'cautious' && h.hp / this.stats.life < this.ai.potionAt && (h.potions === 0 || h.potionCd > 0)) {
+      const t = this.pickTarget();
+      if (t >= 0 && this.heroDist(t) < 3) {
+        this.moveHero(h.x - (this.mon.x[t] - h.x), h.y - (this.mon.y[t] - h.y));
+        return;
+      }
+    }
+
+    const target = this.pickTarget();
+    h.target = target;
+    if (target < 0) return;
+    const tx = this.mon.x[target];
+    const ty = this.mon.y[target];
+    const dist = this.heroDist(target);
+    const tr = this.mon.size[target] * 0.35;
+
+    for (const slot of this.ai.order) {
+      const s = this.skills[slot];
+      if (!s || s.def.shape === 'aura') continue;
+      if ((h.cds[slot] ?? 0) > 0 || h.mana < s.mana || h.fury < s.furyMin) continue;
+      if (!this.skillWanted(s, dist, tr)) continue;
+      const inRange = this.skillInRange(s, dist, tr);
+      if (!inRange) continue;
+      this.cast(slot, s, target);
+      return;
+    }
+    // Nenhuma skill pronta no alcance: aproxima-se do alvo.
+    const main = this.skills[0];
+    const reach = (main?.range ?? 1.4) + tr;
+    if (dist > reach * 0.9) this.moveHero(tx, ty);
+  }
+
+  private skillWanted(s: ResolvedSkill, dist: number, tr: number): boolean {
+    switch (s.def.kind) {
+      case 'main': return true;
+      case 'buff': return this.inCombat(6) && !this.hasBuff(s.def.id);
+      case 'area': {
+        const r = s.def.shape === 'wave' ? s.length * 0.6 : s.radius * this.stats.areaMult;
+        return this.countNear(this.hero.x, this.hero.y, Math.max(r, 1.5)) >= s.minEnemies || this.bossNear(Math.max(r, 1.6) + tr);
+      }
+      case 'ultimate':
+        return this.bossNear(4) || this.countNear(this.hero.x, this.hero.y, 4) >= 5 || (dist < 3 && this.mon.tier[this.hero.target] >= 1);
+    }
+  }
+
+  private skillInRange(s: ResolvedSkill, dist: number, tr: number): boolean {
+    switch (s.def.shape) {
+      case 'melee':
+      case 'slam': return dist <= s.range + tr;
+      case 'nova': return dist <= s.radius * this.stats.areaMult + tr;
+      case 'wave': return dist <= s.length * 0.8 + tr;
+      case 'projectile': return dist <= s.range * 0.8;
+      case 'buff': return true;
+      case 'aura': return false;
+    }
+  }
+
+  private cast(slot: number, s: ResolvedSkill, target: number): void {
+    const h = this.hero;
+    const st = this.stats;
+    const tx = this.mon.x[target];
+    const ty = this.mon.y[target];
+    h.face = Math.atan2(ty - h.y, tx - h.x);
+    h.mana -= s.mana;
+    h.cds[slot] = s.cooldown * (1 - st.cdr / 100);
+    const at = attackTime(st, s);
+    h.castT = at;
+    h.castMax = at;
+    h.castSkill = s.def.id;
+    let furyConsumed = 0;
+    if (s.furyCost > 0) {
+      furyConsumed = Math.min(h.fury, s.furyCost);
+      h.fury -= furyConsumed;
+    }
+    h.fury = Math.min(st.furyMax, h.fury + s.furyGain);
+    const furyHigh = h.fury >= 50;
+    const area = st.areaMult;
+    switch (s.def.shape) {
+      case 'melee': {
+        h.attackCount++;
+        const hitList = this.nearestTargets(target, s.range + 0.6, s.targets);
+        const pk = hitDamage(st, s, { furyConsumed, furyHigh });
+        for (const i of hitList) this.hitMonster(i, pk, s, true);
+        if (s.splash > 0) {
+          const r = s.splash * area;
+          for (let i = 0; i < this.mon.n; i++) {
+            if (!this.mon.alive[i] || hitList.includes(i)) continue;
+            if (Math.hypot(this.mon.x[i] - tx, this.mon.y[i] - ty) <= r) this.hitMonster(i, scalePk(pk, 0.6), s, true);
+          }
+        }
+        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.range, len: 0, w: s.splash * area });
+        if (s.projectileEvery > 0 && h.attackCount % s.projectileEvery === 0) {
+          this.fireProjectiles(slot, s, h.face, 1, scalePk(pk, 0.8));
+        }
+        break;
+      }
+      case 'nova': {
+        h.channel = { slot, pulses: s.pulses, t: 0 };
+        h.castT = 0;
+        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0 });
+        if (s.pull) this.pullMonsters(s.radius * area * 1.6);
+        break;
+      }
+      case 'wave': {
+        const pk = hitDamage(st, s, { furyConsumed, furyHigh });
+        const spreadA = [0, -0.45, 0.45].slice(0, s.waves);
+        for (const da of spreadA) {
+          const a = h.face + da;
+          const len = s.length;
+          const w = s.width * area;
+          for (let i = 0; i < this.mon.n; i++) {
+            if (!this.mon.alive[i]) continue;
+            if (inLine(h.x, h.y, a, len, w + this.mon.size[i] * 0.3, this.mon.x[i], this.mon.y[i])) this.hitMonster(i, pk, s, true);
+          }
+          if (s.fissure > 0) {
+            this.ground.push({ x: h.x, y: h.y, x2: h.x + Math.cos(a) * len, y2: h.y + Math.sin(a) * len, w, dps: packetTotal(pk) * s.fissure, t: 3 });
+          }
+          this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a, r: 0, len, w });
+        }
+        break;
+      }
+      case 'slam': {
+        const pk = hitDamage(st, s, { furyConsumed, furyHigh });
+        const r = s.radius * area;
+        this.slamAt(tx, ty, r, pk, s);
+        for (let k = 0; k < s.aftershocks; k++) {
+          this.telegraphs.push({ x: tx, y: ty, r: r + 1 + k * 0.6, t: 0.5 * (k + 1), max: 0.5 * (k + 1), dmg: packetTotal(pk) * 0.5, type: 'phys', kind: 'hero', tier: 'normal', fromHero: true });
+        }
+        this.pushFx({ t: 'cast', skill: s.def.id, x: tx, y: ty, a: h.face, r, len: 0, w: 0 });
+        break;
+      }
+      case 'projectile': {
+        const pk = hitDamage(st, s, { furyConsumed, furyHigh });
+        this.fireProjectiles(slot, s, h.face, s.projectiles, pk);
+        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread });
+        break;
+      }
+      case 'buff': {
+        const mods: Partial<Record<StatKey, number>> = {};
+        for (const [k, v] of Object.entries(s.def.mods ?? {})) if (v) mods[k as StatKey] = v[0] + v[1] * (s.rank - 1);
+        this.addBuff(s.def.id, mods, s.duration);
+        if (s.furyGrant > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyGrant);
+        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
+        break;
+      }
+      case 'aura':
+        break;
+    }
+  }
+
+  private tickChannel(): void {
+    const h = this.hero;
+    const ch = h.channel;
+    if (!ch) return;
+    const s = this.skills[ch.slot];
+    if (!s) { h.channel = null; return; }
+    h.castSkill = s.def.id;
+    ch.t -= DT;
+    if (ch.t <= 0) {
+      const r = s.radius * this.stats.areaMult;
+      const pk = hitDamage(this.stats, s, { furyHigh: h.fury >= 50 });
+      for (let i = 0; i < this.mon.n; i++) {
+        if (this.mon.alive[i] && this.heroDist(i) <= r + this.mon.size[i] * 0.3) this.hitMonster(i, pk, s, true);
+      }
+      ch.pulses--;
+      ch.t = s.pulseInterval;
+      if (ch.pulses <= 0) { h.channel = null; h.castSkill = null; }
+    }
+  }
+
+  private nearestTargets(primary: number, range: number, n: number): number[] {
+    const list = [primary];
+    if (n <= 1) return list;
+    const cand: { i: number; d: number }[] = [];
+    for (let i = 0; i < this.mon.n; i++) {
+      if (i === primary || !this.mon.alive[i]) continue;
+      const d = this.heroDist(i);
+      if (d <= range) cand.push({ i, d });
+    }
+    cand.sort((a, b) => a.d - b.d);
+    for (const c of cand.slice(0, n - 1)) list.push(c.i);
+    return list;
+  }
+
+  private pullMonsters(r: number): void {
+    for (let i = 0; i < this.mon.n; i++) {
+      if (!this.mon.alive[i] || this.mon.tier[i] === 3) continue;
+      const d = this.heroDist(i);
+      if (d > 0.9 && d < r) {
+        const k = (d - 0.9) / d;
+        this.mon.x[i] -= (this.mon.x[i] - this.hero.x) * k * 0.7;
+        this.mon.y[i] -= (this.mon.y[i] - this.hero.y) * k * 0.7;
+      }
+    }
+  }
+
+  private slamAt(x: number, y: number, r: number, pk: DmgPacket, s: ResolvedSkill | null): void {
+    for (let i = 0; i < this.mon.n; i++) {
+      if (!this.mon.alive[i]) continue;
+      if (Math.hypot(this.mon.x[i] - x, this.mon.y[i] - y) <= r + this.mon.size[i] * 0.3) {
+        this.hitMonster(i, pk, s, true);
+        if (s && s.stunAll > 0 && this.mon.alive[i]) this.mon.stun[i] = Math.max(this.mon.stun[i], this.mon.tier[i] === 3 ? s.stunAll * 0.3 : s.stunAll);
+      }
+    }
+  }
+
+  private fireProjectiles(slot: number, s: ResolvedSkill, angle: number, count: number, pk: DmgPacket): void {
+    const spread = (s.spread * Math.PI) / 180;
+    for (let k = 0; k < count; k++) {
+      const a = count === 1 ? angle : angle - spread / 2 + (spread * k) / (count - 1);
+      this.proj.push({
+        x: this.hero.x, y: this.hero.y, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed, dist: 0, max: s.range,
+        slot, hits: new Set(), pierce: Math.max(1, s.pierce || 1), returning: s.returning, back: false, pk,
+      });
+    }
+  }
+
+  /** Aplica um acerto do herói no monstro i. */
+  hitMonster(i: number, pk: DmgPacket, s: ResolvedSkill | null, canCrit: boolean): void {
+    const m = this.mon;
+    if (!m.alive[i]) return;
+    const st = this.stats;
+    const crit = canCrit && this.rng.chance(st.critChance / 100);
+    const low = m.hp[i] / m.maxHp[i] < (s?.executeMoreBelow ?? 0);
+    let total = packetTotal(pk);
+    if (low && s?.executeMore) total *= 1 + s.executeMore;
+    const spread = 0.85 + this.rng.next() * 0.3;
+    let dmg = total * spread * (crit ? st.critMulti / 100 : 1) * (1 - m.dr[i]);
+    if (dmg < 0.1) dmg = 0.1;
+    m.hp[i] -= dmg;
+    m.flash[i] = 0.12;
+    if (!m.aggro[i]) this.aggroPack(m.pack[i]);
+    const mainType: DmgType = pk.phys >= Math.max(pk.fire, pk.cold, pk.light) ? 'phys' : pk.fire >= Math.max(pk.cold, pk.light) ? 'fire' : pk.cold >= pk.light ? 'cold' : 'light';
+    this.pushFx({ t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' });
+    const leech = (st.leech + (s?.leech ?? 0)) / 100;
+    if (leech > 0) this.hero.hp = Math.min(st.life, this.hero.hp + dmg * leech);
+    this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit);
+    if (s) {
+      if (s.bleed > 0) { m.bleedDps[i] = Math.max(m.bleedDps[i], (dmg * s.bleed) / 3); m.bleedT[i] = 3; }
+      if (s.chill > 0 && this.rng.chance(s.chill + 0.5)) m.chill[i] = 2;
+      if (s.stunChance > 0 && this.rng.chance(s.stunChance) && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.stunDuration);
+      if (s.executeBelow > 0 && m.tier[i] < 3 && m.hp[i] / m.maxHp[i] < s.executeBelow) m.hp[i] = 0;
+    }
+    if (m.hp[i] <= 0) this.kill(i);
+  }
+
+  private aggroPack(pack: number): void {
+    const m = this.mon;
+    for (let k = 0; k < m.n; k++) if (m.alive[k] && m.pack[k] === pack) m.aggro[k] = 1;
+  }
+
+  kill(i: number): void {
+    const m = this.mon;
+    if (!m.alive[i]) return;
+    m.alive[i] = 0;
+    m.hp[i] = 0;
+    this.kills++;
+    const kind = KIND_IDS[m.kind[i]] ?? 'skeleton';
+    const tier = TIER_CODES[m.tier[i]] ?? 'normal';
+    this.pushFx({ t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
+    const h = this.hero;
+    h.killCounter++;
+    if (h.killCounter >= DATA.config.potion.killsPerCharge) {
+      h.killCounter = 0;
+      h.potions = Math.min(DATA.config.potion.maxCharges, h.potions + 1);
+    }
+    for (const e of this.events) e.onKill(this, i);
+    this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
+  }
+
+  /** Remove um monstro sem recompensa (ex.: Ruptura fechando). */
+  vanish(i: number): void {
+    if (!this.mon.alive[i]) return;
+    this.mon.alive[i] = 0;
+    this.pushFx({ t: 'die', x: this.mon.x[i], y: this.mon.y[i], kind: KIND_IDS[this.mon.kind[i]] ?? '', tier: -1 });
+  }
+
+  moveHero(tx: number, ty: number): void {
+    const h = this.hero;
+    const dx = tx - h.x;
+    const dy = ty - h.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 0.05) return;
+    const step = Math.min(d, this.stats.moveSpeed * DT);
+    h.x += (dx / d) * step;
+    h.y += (dy / d) * step;
+    h.face = Math.atan2(dy, dx);
+    h.moving = true;
+    this.pushOutOfObstacles(h, DATA.config.heroRadius);
+    h.x = clamp(h.x, 1.3, 18.7);
+    h.y = clamp(h.y, 2.4, 10.6);
+  }
+
+  private pushOutOfObstacles(p: { x: number; y: number }, radius: number): void {
+    for (const o of this.room.obstacles) {
+      const dx = p.x - o.x;
+      const dy = p.y - o.y;
+      const d = Math.hypot(dx, dy);
+      const min = 0.55 + radius;
+      if (d < min && d > 0.0001) {
+        p.x = o.x + (dx / d) * min;
+        p.y = o.y + (dy / d) * min;
+      }
+    }
+  }
+
+  // ─────────────────────────────── monstros ───────────────────────────────
+
+  private tickMonsters(): void {
+    const m = this.mon;
+    const h = this.hero;
+    const aggroR = DATA.config.aggroRadius;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i]) continue;
+      m.flash[i] = Math.max(0, m.flash[i] - DT);
+      if (m.chill[i] > 0) m.chill[i] -= DT;
+      if (m.stun[i] > 0) { m.stun[i] -= DT; m.windup[i] = -1; continue; }
+      const dist = this.heroDist(i);
+      if (!m.aggro[i]) {
+        if (dist < aggroR) this.aggroPack(m.pack[i]);
+        else continue;
+      }
+      if (this.phase === 'dead') continue;
+      const slow = m.chill[i] > 0 ? 0.7 : 1;
+      if (m.tier[i] === 3) this.tickBossAbilities(i);
+      if (m.windup[i] >= 0) {
+        m.windup[i] -= DT * slow;
+        if (m.windup[i] <= 0) {
+          m.windup[i] = -1;
+          m.atkCd[i] = m.atkTime[i];
+          this.monsterAttack(i, dist);
+        }
+        continue;
+      }
+      m.atkCd[i] -= DT * slow;
+      const reach = m.range[i] + DATA.config.heroRadius + m.size[i] * 0.25;
+      if (dist > reach) {
+        const sp = m.speed[i] * slow * DT;
+        const dx = h.x - m.x[i];
+        const dy = h.y - m.y[i];
+        m.x[i] += (dx / dist) * sp;
+        m.y[i] += (dy / dist) * sp;
+      } else if (m.atkCd[i] <= 0) {
+        m.windup[i] = m.windupMax[i];
+      }
+    }
+    // Separação simples entre monstros (O(n²), n pequeno por sala).
+    const r = DATA.config.monsterRadius;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i]) continue;
+      for (let j = i + 1; j < m.n; j++) {
+        if (!m.alive[j]) continue;
+        const dx = m.x[j] - m.x[i];
+        const dy = m.y[j] - m.y[i];
+        const min = r * (m.size[i] + m.size[j]) * 0.6;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < min * min && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          const push = (min - d) * 0.5;
+          const ux = dx / d;
+          const uy = dy / d;
+          m.x[i] -= ux * push; m.y[i] -= uy * push;
+          m.x[j] += ux * push; m.y[j] += uy * push;
+        }
+      }
+      const p = { x: m.x[i], y: m.y[i] };
+      this.pushOutOfObstacles(p, r * m.size[i] * 0.5);
+      m.x[i] = clamp(p.x, 1.3, 18.7);
+      m.y[i] = clamp(p.y, 2.4, 10.6);
+    }
+  }
+
+  private tickBossAbilities(i: number): void {
+    const m = this.mon;
+    const def = kindDef(m.kind[i]);
+    const abs = def.abilities ?? [];
+    for (let k = 0; k < abs.length && k < 2; k++) {
+      const ab = abs[k];
+      if (!ab) continue;
+      const arr = k === 0 ? m.ab0 : m.ab1;
+      arr[i] -= DT;
+      if (arr[i] > 0) continue;
+      arr[i] = ab.cooldown;
+      if (ab.type === 'slam') {
+        const delay = ab.delay ?? 1.2;
+        this.telegraphs.push({
+          x: this.hero.x, y: this.hero.y, r: ab.radius ?? 2.4, t: delay, max: delay, dmg: m.dmg[i] * (ab.mult ?? 2.5),
+          type: ab.dmgType ?? 'phys', kind: def.id, tier: 'boss', fromHero: false,
+        });
+      } else if (ab.type === 'summon' && ab.kind) {
+        const n = ab.count ?? 2;
+        for (let s = 0; s < n; s++) {
+          const a = (s / n) * Math.PI * 2;
+          this.spawnMonster(ab.kind, 'normal', m.x[i] + Math.cos(a) * 1.5, m.y[i] + Math.sin(a) * 1.5, EV_NONE);
+        }
+      }
+    }
+  }
+
+  private monsterAttack(i: number, dist: number): void {
+    const m = this.mon;
+    const kind = KIND_IDS[m.kind[i]] ?? '';
+    const tier = TIER_CODES[m.tier[i]] ?? 'normal';
+    const type = dmgTypeOf(m.dmgType[i]);
+    if (m.projSpeed[i] > 0) {
+      const dx = this.hero.x - m.x[i];
+      const dy = this.hero.y - m.y[i];
+      const d = Math.max(0.01, Math.hypot(dx, dy));
+      const sp = m.projSpeed[i];
+      this.mproj.push({ x: m.x[i], y: m.y[i], vx: (dx / d) * sp, vy: (dy / d) * sp, ttl: (d + 1.5) / sp, dmg: m.dmg[i], type, src: i, kind, tier });
+      return;
+    }
+    if (dist <= m.range[i] + DATA.config.heroRadius + m.size[i] * 0.25 + 0.6) {
+      this.heroHit(m.dmg[i], type, kind, tier, false, i);
+      if (m.extraType[i] >= 0) this.heroHit(m.extraDmg[i], dmgTypeOf(m.extraType[i]), kind, tier, false, -1);
+    }
+  }
+
+  /** Dano no herói: esquiva → bloqueio → armadura/resistência. `marked` = golpe marcado de boss (não esquiva). */
+  heroHit(raw: number, type: DmgType, kind: string, tier: MonsterTier, marked: boolean, src: number): void {
+    const h = this.hero;
+    const st = this.stats;
+    if (h.hp <= 0) return;
+    if (!marked && this.rng.chance(st.evade / 100)) { this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'evade' }); return; }
+    if (!marked && this.rng.chance(st.block / 100)) { this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'block' }); return; }
+    let dmg = raw;
+    if (type === 'phys') dmg *= 1 - armorReduction(st.armor, this.level);
+    else dmg *= 1 - effectiveRes(st, type, this.plan.content.resPenalty) / 100;
+    dmg = Math.max(0, dmg);
+    h.hp -= dmg;
+    h.hurtT = 0.2;
+    h.lastHit = { killer: kind, tier, dmgType: type, amount: Math.round(dmg) };
+    this.pushFx({ t: 'hit', x: h.x, y: h.y, v: Math.round(dmg), crit: false, dt: type, who: 'h' });
+    if (st.reflect > 0 && type === 'phys' && src >= 0 && this.mon.alive[src]) {
+      this.hitMonster(src, { phys: raw * st.reflect, fire: 0, cold: 0, light: 0 }, null, false);
+    }
+  }
+
+  private tickProjectiles(): void {
+    const m = this.mon;
+    const keep: HeroProj[] = [];
+    for (const p of this.proj) {
+      const step = Math.hypot(p.vx, p.vy) * DT;
+      p.x += p.vx * DT;
+      p.y += p.vy * DT;
+      p.dist += step;
+      let dead = false;
+      for (let i = 0; i < m.n; i++) {
+        if (!m.alive[i] || p.hits.has(m.id[i])) continue;
+        if (Math.hypot(m.x[i] - p.x, m.y[i] - p.y) <= 0.45 + m.size[i] * 0.3) {
+          p.hits.add(m.id[i]);
+          this.hitMonster(i, p.pk, this.skills[p.slot] ?? null, true);
+          if (--p.pierce <= 0 && !p.returning) { dead = true; break; }
+        }
+      }
+      if (p.dist >= p.max || p.x < 0.5 || p.x > 19.5 || p.y < 1.5 || p.y > 11.5) {
+        if (p.returning && !p.back) {
+          p.back = true;
+          p.vx = -p.vx; p.vy = -p.vy; p.dist = 0; p.hits.clear();
+        } else dead = true;
+      }
+      if (!dead) keep.push(p);
+    }
+    this.proj = keep;
+
+    const h = this.hero;
+    const mk: MonProj[] = [];
+    for (const p of this.mproj) {
+      p.x += p.vx * DT;
+      p.y += p.vy * DT;
+      p.ttl -= DT;
+      if (Math.hypot(h.x - p.x, h.y - p.y) <= DATA.config.heroRadius + 0.25) {
+        this.heroHit(p.dmg, p.type, p.kind, p.tier, false, -1);
+        continue;
+      }
+      if (p.ttl > 0) mk.push(p);
+    }
+    this.mproj = mk;
+  }
+
+  private tickTelegraphs(): void {
+    const keep: Telegraph[] = [];
+    for (const t of this.telegraphs) {
+      t.t -= DT;
+      if (t.t > 0) { keep.push(t); continue; }
+      this.pushFx({ t: 'slam', x: t.x, y: t.y, r: t.r, dt: t.type });
+      if (t.fromHero) {
+        this.slamAt(t.x, t.y, t.r, { phys: t.dmg, fire: 0, cold: 0, light: 0 }, null);
+      } else if (Math.hypot(this.hero.x - t.x, this.hero.y - t.y) <= t.r) {
+        this.heroHit(t.dmg, t.type, t.kind, t.tier, true, -1);
+      }
+    }
+    this.telegraphs = keep;
+  }
+
+  private tickGround(): void {
+    if (this.ground.length === 0) return;
+    const keep: Ground[] = [];
+    for (const g of this.ground) {
+      g.t -= DT;
+      const a = Math.atan2(g.y2 - g.y, g.x2 - g.x);
+      const len = Math.hypot(g.x2 - g.x, g.y2 - g.y);
+      for (let i = 0; i < this.mon.n; i++) {
+        if (!this.mon.alive[i]) continue;
+        if (inLine(g.x, g.y, a, len, g.w, this.mon.x[i], this.mon.y[i])) {
+          this.mon.hp[i] -= g.dps * DT;
+          if (this.mon.hp[i] <= 0) this.kill(i);
+        }
+      }
+      if (g.t > 0) keep.push(g);
+    }
+    this.ground = keep;
+  }
+
+  private tickDots(): void {
+    const m = this.mon;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i] || m.bleedT[i] <= 0) continue;
+      m.bleedT[i] -= DT;
+      m.hp[i] -= m.bleedDps[i] * DT;
+      if (m.hp[i] <= 0) this.kill(i);
+    }
+  }
+
+  // ──────────────────────────── fluxo da sala ────────────────────────────
+
+  private checkRoomClear(): void {
+    if (this.mon.aliveCount() > 0) return;
+    if (this.events.some((e) => e.room === this.roomIndex && e.blocking(this))) {
+      const p = this.events.map((e) => (e.room === this.roomIndex ? e.attractPoint(this) : null)).find((x) => x !== null);
+      if (p) this.moveHero(p.x, p.y);
+      return;
+    }
+    if (this.room.boss) {
+      this.phase = 'done';
+      this.phaseT = DATA.config.mapEndTicks;
+      return;
+    }
+    this.phase = 'toExit';
+  }
+
+  private tickToExit(): void {
+    this.hero.castSkill = null;
+    if (this.mon.aliveCount() > 0) { this.phase = 'fight'; return; }
+    this.moveHero(18.6, 6);
+    if (this.hero.x >= 18.4) {
+      this.phase = 'transition';
+      this.phaseT = DATA.config.roomTransitionTicks;
+      this.pushFx({ t: 'pickup', x: this.hero.x, y: this.hero.y });
+    }
+  }
+
+  private die(): void {
+    this.phase = 'dead';
+    this.phaseT = DATA.config.deathRestartTicks;
+    this.hero.hp = 0;
+    this.hero.channel = null;
+    this.hooks.onDeath(this, this.hero.lastHit ?? { killer: 'unknown', tier: 'normal', dmgType: 'phys', amount: 0 });
+  }
+
+  /** Para testes e simulador: barra de progresso do mapa (0..1). */
+  progress(): number {
+    const n = this.plan.rooms.length;
+    return Math.min(1, (this.roomIndex + (this.phase === 'done' ? 1 : 0)) / n);
+  }
+
+  /** Tempo da skill principal para o HUD. */
+  cooldownFractions(): number[] {
+    return this.hero.cds.map((c, i) => {
+      const s = this.skills[i];
+      if (!s || s.cooldown <= 0) return 0;
+      return Math.min(1, c / (s.cooldown * (1 - this.stats.cdr / 100)));
+    });
+  }
+
+  critFactor(): number { return critFactor(this.stats); }
+}
+
+function clamp(v: number, a: number, b: number): number {
+  return v < a ? a : v > b ? b : v;
+}
+
+function scalePk(pk: DmgPacket, k: number): DmgPacket {
+  return { phys: pk.phys * k, fire: pk.fire * k, cold: pk.cold * k, light: pk.light * k };
+}
+
+/** Ponto (px,py) dentro do retângulo que sai de (x,y) no ângulo a, comprimento len, meia-largura w. */
+export function inLine(x: number, y: number, a: number, len: number, w: number, px: number, py: number): boolean {
+  const dx = px - x;
+  const dy = py - y;
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  const along = dx * ca + dy * sa;
+  const perp = Math.abs(-dx * sa + dy * ca);
+  return along >= -0.3 && along <= len && perp <= w;
+}

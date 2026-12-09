@@ -1,0 +1,17 @@
+{
+  "insignias": [
+    { "id": "brutality", "anyTags": ["physical"], "more": { "phys": 0.3 } },
+    { "id": "wide", "anyTags": ["area"], "areaMore": 0.4 },
+    { "id": "bleed", "allTags": ["attack", "physical"], "bleed": 0.3 },
+    { "id": "conv_light", "anyTags": ["attack"], "convert": { "to": "light", "pct": 0.6 }, "more": { "light": 0.1 } },
+    { "id": "conv_fire", "anyTags": ["attack"], "convert": { "to": "fire", "pct": 0.6 }, "more": { "fire": 0.1 } },
+    { "id": "conv_cold", "anyTags": ["attack"], "convert": { "to": "cold", "pct": 0.6 }, "chill": 0.25 },
+    { "id": "chain", "anyTags": ["melee", "projectile"], "addTargets": 1 },
+    { "id": "haste", "anyTags": ["attack"], "speedMore": 0.2 },
+    { "id": "quick_cd", "cooldownOnly": true, "cdMore": -0.25 },
+    { "id": "execute", "anyTags": ["attack"], "executeMore": 0.5, "executeBelow": 0.35 },
+    { "id": "stun", "anyTags": ["melee"], "stunChance": 0.2 },
+    { "id": "vamp", "anyTags": ["attack"], "leech": 2 },
+    { "id": "duration", "anyTags": ["duration", "buff"], "durationMore": 0.4 }
+  ]
+}

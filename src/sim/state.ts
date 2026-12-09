@@ -1,0 +1,124 @@
+import { z } from 'zod';
+import { filterConfigSchema } from '../data/schemas';
+
+/** Esquema do estado persistente (fonte única dos tipos do save). O mapa em andamento não é salvo. */
+
+export const EQUIP_SLOTS = ['weapon', 'shield', 'helm', 'chest', 'gloves', 'boots', 'belt', 'amulet', 'ring1', 'ring2'] as const;
+export const equipSlot = z.enum(EQUIP_SLOTS);
+export type EquipSlot = z.infer<typeof equipSlot>;
+
+export const affixRollSchema = z.object({
+  id: z.string(),
+  tier: z.number().int().min(1).max(5),
+  roll: z.number().min(0).max(1),
+});
+export type AffixRoll = z.infer<typeof affixRollSchema>;
+
+export const raritySchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+export type Rarity = z.infer<typeof raritySchema>;
+
+export const itemSchema = z.object({
+  id: z.string(),
+  baseId: z.string(),
+  rarity: raritySchema,
+  ilvl: z.number().int().min(1),
+  seed: z.number().int(),
+  actions: z.number().int().min(0),
+  origin: z.object({ src: z.string(), tick: z.number() }),
+  era: z.number().int(),
+  tradable: z.boolean(),
+  implicits: z.array(affixRollSchema),
+  affixes: z.array(affixRollSchema),
+  temper: z.number().int().min(0).max(5),
+  reforgeCount: z.number().int().min(0),
+  ashInvested: z.number().min(0),
+  locked: z.boolean(),
+  name: z.tuple([z.number().int(), z.number().int()]).nullable(),
+});
+export type Item = z.infer<typeof itemSchema>;
+
+const attrsSchema = z.object({ str: z.number().int(), dex: z.number().int(), int: z.number().int(), vit: z.number().int() });
+export type Attrs = z.infer<typeof attrsSchema>;
+export type AttrKey = keyof Attrs;
+
+export const aiSchema = z.object({
+  order: z.array(z.number().int().min(0).max(3)).length(4),
+  potionAt: z.number().min(0).max(0.9),
+  mode: z.enum(['aggressive', 'cautious']),
+});
+export type AiConfig = z.infer<typeof aiSchema>;
+
+const mapSampleSchema = z.object({ ticks: z.number(), kills: z.number(), xp: z.number(), gold: z.number(), died: z.boolean() });
+export type MapSample = z.infer<typeof mapSampleSchema>;
+
+export const characterSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1).max(24),
+  classId: z.string(),
+  level: z.number().int().min(1),
+  xp: z.number().min(0),
+  attrs: attrsSchema,
+  attrPoints: z.number().int().min(0),
+  skillPoints: z.number().int().min(0),
+  tree: z.record(z.string(), z.number().int().min(0)),
+  loadout: z.array(z.string().nullable()).length(4),
+  insignias: z.record(z.string(), z.tuple([z.string().nullable(), z.string().nullable()])),
+  ai: aiSchema,
+  equipment: z.partialRecord(equipSlot, itemSchema),
+  inventory: z.array(itemSchema),
+  progress: z.object({ cleared: z.array(z.string()), bosses: z.array(z.string()), circles: z.boolean() }),
+  mapChoice: z.object({ zone: z.string(), circle: z.number().int().min(0) }),
+  autoMode: z.enum(['repeat', 'advance']),
+  /** Preset de build usado pela "sugestão" / alocação automática de pontos. */
+  preset: z.string(),
+  /** Mapas concluídos seguidos e mortes seguidas no conteúdo atual (avançar / recuar automático). */
+  streak: z.number().int().min(0),
+  fails: z.number().int().min(0),
+  stats: z.object({ kills: z.number(), deaths: z.number(), maps: z.number(), createdTick: z.number() }),
+  recentMaps: z.array(mapSampleSchema),
+});
+export type Character = z.infer<typeof characterSchema>;
+
+export const ledgerEventSchema = z.object({ t: z.number(), k: z.string(), d: z.number(), r: z.string() });
+export type LedgerEvent = z.infer<typeof ledgerEventSchema>;
+export const ledgerSummarySchema = z.object({ day: z.number().int(), k: z.string(), gained: z.number(), spent: z.number() });
+export type LedgerSummary = z.infer<typeof ledgerSummarySchema>;
+
+export const trashEntrySchema = z.object({
+  item: itemSchema,
+  action: z.enum(['sell', 'disenchant']),
+  got: z.object({ kind: z.string(), amount: z.number() }),
+  tick: z.number(),
+});
+export type TrashEntry = z.infer<typeof trashEntrySchema>;
+
+export const settingsSchema = z.object({
+  equipCriterion: z.enum(['dps', 'ehp', 'balanced']),
+  ruptureChoice: z.enum(['enter', 'ignore']),
+  autoEquip: z.boolean(),
+  autoAllocate: z.boolean(),
+});
+export type GameSettings = z.infer<typeof settingsSchema>;
+
+export const gameStateSchema = z.object({
+  seed: z.number().int(),
+  tick: z.number().int().min(0),
+  mapCounter: z.number().int().min(0),
+  idCounter: z.number().int().min(0),
+  era: z.object({ id: z.number().int(), startTick: z.number() }),
+  wallet: z.record(z.string(), z.number().min(0)),
+  chest: z.array(z.array(itemSchema)),
+  characters: z.array(characterSchema),
+  active: z.string(),
+  legend: z.object({ level: z.number().int().min(0), xp: z.number().min(0), points: z.number().int().min(0) }),
+  campaignDone: z.boolean(),
+  freeResetUsed: z.boolean(),
+  filter: z.object({ preset: z.string(), custom: filterConfigSchema }),
+  settings: settingsSchema,
+  ledger: z.object({ events: z.array(ledgerEventSchema), summaries: z.array(ledgerSummarySchema) }),
+  trash: z.array(trashEntrySchema),
+  pity: z.record(z.string(), z.number().min(0)),
+  seenTips: z.array(z.string()),
+  pendingLair: z.boolean(),
+});
+export type GameStateData = z.infer<typeof gameStateSchema>;

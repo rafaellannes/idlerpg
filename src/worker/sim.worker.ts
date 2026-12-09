@@ -1,0 +1,169 @@
+/// <reference lib="webworker" />
+import { commandSchema } from '../bridge/protocol';
+import type { UiMessage, WorkerMessage } from '../bridge/snapshots';
+import { DATA } from '../sim/data';
+import { Game, newGameState } from '../sim/game';
+import { buildFrame, buildState, roomView } from '../sim/snapshot';
+import { loadGame, saveGame, wipeSaves } from '../persist/save';
+
+/**
+ * Driver da simulação: delta de tempo real (relógio monotônico) → N ticks de passo fixo.
+ * Catch-up limitado; saltos para trás são ignorados. A simulação em si só conhece ticks.
+ */
+const ctx = self as unknown as { postMessage(m: WorkerMessage): void; onmessage: ((e: MessageEvent<UiMessage>) => void) | null };
+const TICK_MS = 1000 / DATA.config.tickRate;
+
+let game: Game | null = null;
+let testMode = false;
+let hidden = false;
+let lastReal = 0;
+let acc = 0;
+let lastRoomKey = '';
+let lastStateRev = -1;
+let lastStateAt = 0;
+let lastSaveAt = 0;
+let ticksSinceFrame = 0;
+let saving = false;
+let loop: ReturnType<typeof setInterval> | null = null;
+
+function post(m: WorkerMessage): void {
+  ctx.postMessage(m);
+}
+
+function sendFrame(force = false): void {
+  if (!game) return;
+  if (!force && hidden && ticksSinceFrame < DATA.config.hiddenFrameEvery) return;
+  const frame = buildFrame(game);
+  ticksSinceFrame = 0;
+  if (!frame) return;
+  if (frame.roomKey !== lastRoomKey || force) {
+    frame.room = roomView(game);
+    lastRoomKey = frame.roomKey;
+  }
+  post({ type: 'frame', frame });
+}
+
+function sendState(force = false): void {
+  if (!game) return;
+  const now = performance.now();
+  const minGap = hidden ? 2000 : 250;
+  if (!force && (game.rev === lastStateRev || now - lastStateAt < minGap)) return;
+  const toasts = game.toasts;
+  game.toasts = [];
+  post({ type: 'state', state: buildState(game, toasts) });
+  lastStateRev = game.rev;
+  lastStateAt = now;
+}
+
+async function persist(): Promise<void> {
+  if (!game || testMode || saving) return;
+  saving = true;
+  try {
+    await saveGame(game.s);
+    post({ type: 'saved', at: Date.now() });
+  } catch (e) {
+    post({ type: 'error', message: `save: ${e instanceof Error ? e.message : String(e)}` });
+  } finally {
+    saving = false;
+  }
+}
+
+function step(n: number): void {
+  if (!game) return;
+  for (let i = 0; i < n; i++) {
+    game.tick();
+    ticksSinceFrame++;
+  }
+}
+
+function frameLoop(): void {
+  if (!game) return;
+  try {
+    const now = performance.now();
+    const delta = now - lastReal;
+    lastReal = now;
+    if (delta > 0) acc += delta;
+    let n = Math.floor(acc / TICK_MS);
+    acc -= n * TICK_MS;
+    if (n > DATA.config.maxCatchUpTicks) n = DATA.config.maxCatchUpTicks;
+    if (n > 0) {
+      step(n);
+      sendFrame();
+    }
+    sendState();
+    if (now - lastSaveAt > DATA.config.autosaveSeconds * 1000) {
+      lastSaveAt = now;
+      void persist();
+    }
+  } catch (e) {
+    post({ type: 'error', message: e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e) });
+  }
+}
+
+async function init(seed: number): Promise<void> {
+  let state = newGameState(seed);
+  if (!testMode) {
+    const r = await loadGame();
+    if (r.file) state = r.file.state;
+    if (r.error) post({ type: 'error', message: `Save: ${r.error} (carregado: ${r.source})` });
+  }
+  game = new Game(state);
+  lastReal = performance.now();
+  lastSaveAt = lastReal;
+  post({ type: 'ready', testMode });
+  sendFrame(true);
+  sendState(true);
+  if (!testMode) loop = setInterval(frameLoop, 50);
+}
+
+ctx.onmessage = (e: MessageEvent<UiMessage>) => {
+  const msg = e.data;
+  switch (msg.type) {
+    case 'init':
+      testMode = msg.testMode;
+      void init(msg.seed);
+      return;
+    case 'cmd': {
+      if (!game) return;
+      const parsed = commandSchema.safeParse(msg.cmd);
+      if (!parsed.success) {
+        post({ type: 'cmdResult', id: msg.id, result: { ok: false, err: 'err.badCommand' } });
+        return;
+      }
+      let result;
+      try {
+        result = game.apply(parsed.data);
+      } catch (err) {
+        post({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+        result = { ok: false, err: 'err.unknown' };
+      }
+      post({ type: 'cmdResult', id: msg.id, result });
+      sendState(true);
+      sendFrame(true);
+      return;
+    }
+    case 'visibility':
+      hidden = msg.hidden;
+      if (hidden) void persist();
+      return;
+    case 'save':
+      void persist();
+      return;
+    case 'wipe':
+      if (loop) clearInterval(loop);
+      void wipeSaves().then(() => {
+        game = new Game(newGameState(crypto.getRandomValues(new Uint32Array(1))[0] ?? 1));
+        lastRoomKey = '';
+        lastReal = performance.now();
+        sendState(true);
+        if (!testMode) loop = setInterval(frameLoop, 50);
+      });
+      return;
+    case 'advance':
+      if (!game) return;
+      step(Math.max(0, Math.min(100000, msg.ticks)));
+      sendFrame(true);
+      sendState(true);
+      return;
+  }
+};

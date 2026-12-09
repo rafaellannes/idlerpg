@@ -1,0 +1,16 @@
+{
+  "xpCurve": { "base": 303, "levelExp": 0.5, "growth": 1.1227 },
+  "legendXp": { "base": 4000000, "growth": 1.05 },
+  "levelDiff": { "freeRange": 4, "penaltyPerLevel": 0.12, "minMult": 0.1 },
+  "attrEffects": {
+    "str": { "life": 2, "physInc": 0.5 },
+    "dex": { "critChanceInc": 0.4, "evade": 0.12, "attackSpeedInc": 0.15 },
+    "int": { "mana": 2, "eleInc": 0.5 },
+    "vit": { "life": 5, "lifeRegen": 0.05 }
+  },
+  "resetCost": { "perLevel": 12, "cheapUntil": 60, "expensiveMult": 5 },
+  "caps": { "res": 75, "evade": 50, "block": 50, "crit": 75, "armorReduction": 0.75, "cdr": 40 },
+  "armorConstant": 25,
+  "baseCritMulti": 150,
+  "itemFind": { "softCap": 150, "max": 250 }
+}

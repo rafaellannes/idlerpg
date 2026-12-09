@@ -1,0 +1,209 @@
+import { DATA } from './data';
+import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey } from '../data/schemas';
+import { affixValue, baseStats, resolveAffix } from './items';
+import { EQUIP_SLOTS, type Attrs, type Character, type EquipSlot, type Item } from './state';
+
+export type Mods = Record<StatKey, number>;
+
+export function zeroMods(): Mods {
+  const m = {} as Mods;
+  for (const k of STAT_KEYS) m[k] = 0;
+  return m;
+}
+
+export function addMods(target: Mods, src: Partial<Record<StatKey, number>>, mult = 1): void {
+  for (const k in src) {
+    const key = k as StatKey;
+    target[key] += (src[key] ?? 0) * mult;
+  }
+}
+
+export interface WeaponInfo { min: number; max: number; aps: number; crit: number }
+
+export interface HeroStats {
+  level: number;
+  attrs: Attrs;
+  mods: Mods;
+  life: number;
+  mana: number;
+  lifeRegen: number;
+  manaRegen: number;
+  leech: number;
+  armor: number;
+  evade: number;
+  block: number;
+  res: Record<Exclude<DmgType, 'phys'>, number>;
+  weapon: WeaponInfo;
+  critChance: number;
+  critMulti: number;
+  attackSpeedMult: number;
+  moveSpeed: number;
+  itemFind: number;
+  goldFind: number;
+  cdr: number;
+  areaMult: number;
+  furyOnHit: number;
+  furyMax: number;
+  furyDecay: number;
+  reflect: number;
+}
+
+export function classOf(c: Character): ClassDef {
+  const d = DATA.classById.get(c.classId);
+  if (!d) throw new Error(`Classe desconhecida: ${c.classId}`);
+  return d;
+}
+
+export function skillDef(id: string): SkillDef {
+  const s = DATA.skillById.get(id);
+  if (!s) throw new Error(`Skill desconhecida: ${id}`);
+  return s;
+}
+
+/** Aplica os "set" de rank (5 e 10) sobre a definição. */
+export function rankSets(def: SkillDef, rank: number): Record<string, number | boolean> {
+  const out: Record<string, number | boolean> = {};
+  for (const r of def.ranks) if (rank >= r.at) Object.assign(out, r.set);
+  return out;
+}
+
+export function auraMods(def: SkillDef, rank: number): { mods: Partial<Record<StatKey, number>>; reflect: number } {
+  const mods: Partial<Record<StatKey, number>> = {};
+  for (const [k, v] of Object.entries(def.mods ?? {})) {
+    if (!v) continue;
+    mods[k as StatKey] = v[0] + v[1] * (rank - 1);
+  }
+  const sets = rankSets(def, rank);
+  if (typeof sets.auraBlock === 'number') mods.block = (mods.block ?? 0) + sets.auraBlock;
+  return { mods, reflect: typeof sets.reflect === 'number' ? sets.reflect : 0 };
+}
+
+export type Equipment = Partial<Record<EquipSlot, Item>>;
+
+export interface StatsOpts {
+  equipment?: Equipment;
+  extraMods?: Partial<Record<StatKey, number>>;
+}
+
+/** Stats finais do herói: classe + atributos + itens + árvore + auras (+ mods extras, ex.: buffs). */
+export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
+  const cls = classOf(c);
+  const P = DATA.progression;
+  const equipment = opts.equipment ?? c.equipment;
+  const mods = zeroMods();
+  let weapon: WeaponInfo = { min: cls.base.unarmed.dmg[0], max: cls.base.unarmed.dmg[1], aps: cls.base.unarmed.aps, crit: cls.base.unarmed.crit };
+
+  for (const slot of EQUIP_SLOTS) {
+    const it = equipment[slot];
+    if (!it) continue;
+    const bs = baseStats(it);
+    if (bs.dmg && bs.aps !== undefined) weapon = { min: bs.dmg[0], max: bs.dmg[1], aps: bs.aps, crit: bs.crit ?? 5 };
+    if (bs.armor) mods.armor += bs.armor;
+    if (bs.block) mods.block += bs.block;
+    if (bs.life) mods.life += bs.life;
+    for (const a of [...it.implicits, ...it.affixes]) {
+      const { stat } = resolveAffix(a, it);
+      mods[stat] += affixValue(a, it);
+    }
+  }
+
+  for (const node of cls.nodes) {
+    const rank = c.tree[node.id] ?? 0;
+    if (rank > 0) addMods(mods, node.mods, rank);
+  }
+
+  let reflect = 0;
+  for (const sid of c.loadout) {
+    if (!sid) continue;
+    const def = skillDef(sid);
+    if (def.shape !== 'aura') continue;
+    const rank = c.tree[sid] ?? 0;
+    if (rank <= 0) continue;
+    const a = auraMods(def, rank);
+    addMods(mods, a.mods);
+    reflect += a.reflect;
+  }
+
+  if (opts.extraMods) addMods(mods, opts.extraMods);
+
+  const attrs: Attrs = {
+    str: c.attrs.str + mods.str,
+    dex: c.attrs.dex + mods.dex,
+    int: c.attrs.int + mods.int,
+    vit: c.attrs.vit + mods.vit,
+  };
+  addMods(mods, P.attrEffects.str, attrs.str);
+  addMods(mods, P.attrEffects.dex, attrs.dex);
+  addMods(mods, P.attrEffects.int, attrs.int);
+  addMods(mods, P.attrEffects.vit, attrs.vit);
+
+  const lvl = c.level;
+  const life = (cls.base.life + cls.base.lifePerLevel * (lvl - 1) + mods.life) * (1 + mods.lifeInc / 100);
+  const mana = cls.base.mana + cls.base.manaPerLevel * (lvl - 1) + mods.mana;
+  const mf = mods.itemFind;
+  const mfEff = Math.min(P.itemFind.max, mf <= P.itemFind.softCap ? mf : P.itemFind.softCap + (mf - P.itemFind.softCap) * 0.5);
+
+  return {
+    level: lvl,
+    attrs,
+    mods,
+    life: Math.round(life),
+    mana: Math.round(mana),
+    lifeRegen: cls.base.lifeRegen + mods.lifeRegen + (life * mods.lifeRegenPct) / 100,
+    manaRegen: cls.base.manaRegen + mods.manaRegen,
+    leech: mods.lifeLeech,
+    armor: Math.round(mods.armor * (1 + mods.armorInc / 100)),
+    evade: Math.min(P.caps.evade, mods.evade),
+    block: Math.min(P.caps.block, mods.block),
+    res: {
+      fire: mods.resFire + mods.resAll,
+      cold: mods.resCold + mods.resAll,
+      light: mods.resLight + mods.resAll,
+    },
+    weapon,
+    critChance: Math.min(P.caps.crit, weapon.crit * (1 + mods.critChanceInc / 100)),
+    critMulti: P.baseCritMulti + mods.critMulti,
+    attackSpeedMult: 1 + mods.attackSpeedInc / 100,
+    moveSpeed: cls.base.moveSpeed * (1 + mods.moveSpeedInc / 100),
+    itemFind: mfEff,
+    goldFind: mods.goldFind,
+    cdr: Math.min(P.caps.cdr, mods.cdr),
+    areaMult: 1 + mods.areaInc / 100,
+    furyOnHit: mods.furyOnHit,
+    furyMax: cls.base.furyMax + mods.furyMax,
+    furyDecay: cls.base.furyDecay,
+    reflect,
+  };
+}
+
+/** Resistência efetiva (com penalidade do Círculo), limitada ao teto. */
+export function effectiveRes(stats: HeroStats, type: Exclude<DmgType, 'phys'>, penalty: number): number {
+  return Math.min(DATA.progression.caps.res, stats.res[type] - penalty);
+}
+
+export function armorReduction(armor: number, monsterLevel: number): number {
+  const P = DATA.progression;
+  return Math.min(P.caps.armorReduction, armor / (armor + P.armorConstant * Math.max(1, monsterLevel)));
+}
+
+export interface EhpInfo { total: number; phys: number; fire: number; cold: number; light: number }
+
+/** Vida efetiva contra o conteúdo (nível do monstro e penalidade de resistência). */
+export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: number): EhpInfo {
+  const avoid = (1 - stats.evade / 100) * (1 - stats.block / 100);
+  const physTaken = (1 - armorReduction(stats.armor, monsterLevel)) * avoid;
+  const taken = (t: Exclude<DmgType, 'phys'>) => (1 - effectiveRes(stats, t, resPenalty) / 100) * avoid;
+  const f = taken('fire');
+  const c = taken('cold');
+  const l = taken('light');
+  // Metade físico, metade elemental; o elemental pesa o pior elemento (o furo que mata).
+  const ele = 0.5 * Math.max(f, c, l) + 0.5 * ((f + c + l) / 3);
+  const avg = physTaken * 0.5 + ele * 0.5;
+  return {
+    total: Math.round(stats.life / avg),
+    phys: Math.round(stats.life / physTaken),
+    fire: Math.round(stats.life / f),
+    cold: Math.round(stats.life / c),
+    light: Math.round(stats.life / l),
+  };
+}

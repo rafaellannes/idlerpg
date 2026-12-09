@@ -1,0 +1,81 @@
+# Arquitetura (Fase 1)
+
+## Camadas e fluxo
+
+```
+ UI (Preact + signals)          Worker (simulação)                    Arena (PixiJS)
+ ─────────────────────          ──────────────────                    ──────────────
+ clique ──► Command (zod) ──►   valida + aplica no GameState
+                                passo fixo 10/s (tick)
+                                ├─ FrameSnapshot (todo tick) ───────► interpola posições, efeitos,
+                                │                                      números de dano, feixes de drop
+                                └─ StateSnapshot (só quando rev muda) ► painéis (inventário, stats...)
+                                autosave 30 s ──► IndexedDB
+```
+
+- **Um caminho só para o estado**: a UI nunca muda estado; manda `Command` e recebe snapshot.
+- `FrameSnapshot` é leve (posições, vida, eventos do tick). `StateSnapshot` é pesado (itens, stats,
+  comparações "e se", mapas, checks) e só vai quando `rev` muda.
+- Aba em segundo plano: UI avisa o worker (`setVisibility`), que manda frames a 1/s; a simulação segue.
+- Driver de tempo: delta real acumulado → N ticks, catch-up limitado (`data/config.json`), saltos de
+  relógio para trás ignorados. A simulação em si só conhece ticks (determinística).
+- **Trava de aba**: `navigator.locks.request('ashbound-sim', {ifAvailable:true})`. Sem trava → tela de aviso,
+  worker não sobe.
+
+## Pastas
+
+```
+src/
+  sim/          regras puras, sem DOM
+    rng.ts        PRNG com seed (sfc32) + derivação de sub-seeds
+    data.ts       carrega e valida src/data/*.json (zod)
+    items.ts      geração de item, afixos, tiers, nomes
+    stats.ts      atributos + equipamento + árvore → stats finais, DPS, vida efetiva
+    economy.ts    EconomyService (local) + ledger + compactação
+    crafting.ts   Ascensão, Reforja, Polimento, Desmanche, Têmpera (RNG = seed do item + contador)
+    filter.ts     filtro de loot (presets + regras) → guardar / vender / desmanchar
+    combat.ts     monstros em struct-of-arrays, IA do herói, skills, dano
+    map.ts        mapa = 4–6 salas prefab + boss, sorteadas/espelhadas pela seed
+    events/       MapEvent (onMapStart, onTick, onKill, onMapEnd, rewards): Ruptura, Santuário, Cofre Selado
+    game.ts       GameState, aplica comandos, tick, gera snapshots
+    telemetry.ts  kills/h, tempo por mapa, mortes
+  bridge/       protocol.ts (Commands zod, tipos de snapshot), client.ts (lado UI)
+  worker/       sim.worker.ts (driver de tempo, autosave, modo teste)
+  persist/      save.ts (IndexedDB, backup), migrations.ts, schema.ts (zod), lock.ts
+  render/       arena.ts (Pixi), sprites.ts (pixel art gerada por código), tiles.ts, light.ts, font.ts
+  ui/           App.tsx, kit/, panels/, hooks/, styles.css
+  data/         *.json + schemas.ts
+  i18n/         pt-BR.json, en.json, index.ts
+scripts/        balance.ts (simulador sem tela)
+tests/          testes Vitest (sim, persist, ui)
+```
+
+## Formato do save
+
+```ts
+SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStateData }
+```
+
+- Chaves no IndexedDB `ashbound` / store `saves`: `current` e `backup` (última cópia boa).
+  Ao salvar: `current` válido vira `backup`, novo vira `current`.
+- Ao carregar: valida com zod + roda migrações (`persist/migrations.ts`, `version` → `version+1`).
+  Se `current` falhar, usa `backup`.
+- Itens: `{ id, baseId, rarity, ilvl, seed, actions, origin, era, tradable, implicits, affixes, temper,
+  reforgeCount, ashInvested, locked }`. Afixo = `{ id, tier, roll }` com `roll` percentil 0–1.
+- Mapa em andamento não é salvo (ao carregar, o mapa reinicia).
+
+## Economia
+
+- `EconomyService`: `canAfford`, `grant(kind, n, source)`, `spend(kind, n, reason)` → nunca deixa saldo
+  negativo. Toda mudança vira `LedgerEvent { tick, kind, delta, reason }`.
+- Ledger compacta eventos mais antigos que N ticks em resumos (por dia de jogo) — limite em `config.json`.
+- Preços e custos em `data/economy.json`. Carteira (ouro + materiais) e baú são da **Era** (compartilhados
+  entre personagens).
+
+## Testes e CI
+
+- Vitest: unitários (rng, itens, stats, crafting, economia, filtro), propriedades com fast-check
+  (invariantes do crafting), golden (seed X por N ticks = resultado Y; receitas), migração de save.
+- UI: Vitest + Testing Library (kit e tooltip).
+- Simulador de balanceamento: `npm run balance` (e teste rápido no Vitest com as metas de ritmo).
+- CI (`.github/workflows/ci.yml`): typecheck → testes → build + orçamento de bundle (< 2 MB).

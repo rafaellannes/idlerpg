@@ -1,0 +1,213 @@
+import { describe, expect, it } from 'vitest';
+import { DATA } from '../../src/sim/data';
+import { Game, newGameState, xpToNext } from '../../src/sim/game';
+import { gameStateSchema } from '../../src/sim/state';
+import { makeGame, makeItem } from './helpers';
+
+function runTicks(g: Game, n: number): void {
+  for (let i = 0; i < n; i++) g.tick();
+}
+
+describe('Game: comandos', () => {
+  it('cria personagem com arma inicial e estado válido pelo schema', () => {
+    const g = makeGame();
+    expect(g.char?.equipment.weapon?.baseId).toBe('short_sword');
+    expect(gameStateSchema.safeParse(g.s).success).toBe(true);
+  });
+
+  it('limite de 6 personagens e pular campanha só depois de concluir', () => {
+    const g = new Game(newGameState(1));
+    expect(g.apply({ type: 'createChar', name: 'a', skipCampaign: true }).ok).toBe(false);
+    for (let i = 0; i < DATA.config.maxCharacters; i++) expect(g.apply({ type: 'createChar', name: `c${i}`, skipCampaign: false }).ok).toBe(true);
+    expect(g.apply({ type: 'createChar', name: 'x', skipCampaign: false }).err).toBe('err.maxChars');
+  });
+
+  it('equipar troca com o inventário e recalcula stats', () => {
+    const g = makeGame();
+    const c = g.char!;
+    const sword = makeItem({ baseId: 'broadsword', rarity: 2, ilvl: 20 });
+    c.inventory.push(sword);
+    const old = c.equipment.weapon!.id;
+    expect(g.apply({ type: 'equip', itemId: sword.id }).ok).toBe(true);
+    expect(c.equipment.weapon?.id).toBe(sword.id);
+    expect(c.inventory.some((i) => i.id === old)).toBe(true);
+  });
+
+  it('"Equipar melhorias" equipa o que é melhor', () => {
+    const g = makeGame();
+    const c = g.char!;
+    c.inventory.push(makeItem({ baseId: 'cuirass', rarity: 2, ilvl: 30 }), makeItem({ baseId: 'broadsword', rarity: 2, ilvl: 30 }));
+    const n = g.equipUpgrades();
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(c.equipment.chest?.baseId).toBe('cuirass');
+  });
+
+  it('vender vai para a lixeira e desfazer devolve item e cobra o ouro de volta', () => {
+    const g = makeGame();
+    const c = g.char!;
+    const it = makeItem({ rarity: 1, ilvl: 10 });
+    c.inventory.push(it);
+    g.apply({ type: 'sell', itemId: it.id });
+    const gold = g.eco.balance('gold');
+    expect(gold).toBeGreaterThan(0);
+    expect(g.s.trash[0]?.item.id).toBe(it.id);
+    expect(g.apply({ type: 'undoTrash', index: 0 }).ok).toBe(true);
+    expect(c.inventory.some((i) => i.id === it.id)).toBe(true);
+    expect(g.eco.balance('gold')).toBe(0);
+  });
+
+  it('desfazer falha se o ouro já foi gasto (nunca fica negativo)', () => {
+    const g = makeGame();
+    const it = makeItem({ rarity: 2, ilvl: 30 });
+    g.char!.inventory.push(it);
+    g.apply({ type: 'sell', itemId: it.id });
+    g.eco.spend([{ kind: 'gold', amount: g.eco.balance('gold') }], 'test');
+    expect(g.apply({ type: 'undoTrash', index: 0 }).err).toBe('err.undoCost');
+  });
+
+  it('lixeira guarda só as últimas 20', () => {
+    const g = makeGame();
+    for (let i = 0; i < 30; i++) {
+      const it = makeItem({ rarity: 0, ilvl: 1 });
+      g.char!.inventory.push(it);
+      g.apply({ type: 'sell', itemId: it.id });
+    }
+    expect(g.s.trash.length).toBe(DATA.config.trashSize);
+  });
+
+  it('desmanchar item temperado pede confirmação e devolve 50% da Cinza investida', () => {
+    const g = makeGame();
+    const it = makeItem({ rarity: 0, ilvl: 10 });
+    it.temper = 2;
+    it.ashInvested = 30;
+    g.char!.inventory.push(it);
+    expect(g.apply({ type: 'disenchant', itemId: it.id }).needsConfirm).toBe(true);
+    expect(g.apply({ type: 'disenchant', itemId: it.id, confirm: true }).ok).toBe(true);
+    expect(g.eco.balance('ash')).toBeGreaterThanOrEqual(15);
+  });
+
+  it('inventário cheio: item melhor entra e o pior sai para a lixeira', () => {
+    const g = makeGame();
+    const c = g.char!;
+    for (let i = 0; i < DATA.config.inventorySize; i++) c.inventory.push(makeItem({ rarity: 0, ilvl: 1 }));
+    const better = makeItem({ baseId: 'broadsword', rarity: 2, ilvl: 30 });
+    expect(g.receiveItem(null, better, 0, 0)).toBe('keep');
+    expect(c.inventory.length).toBe(DATA.config.inventorySize);
+    expect(c.inventory.some((i) => i.id === better.id)).toBe(true);
+    expect(g.s.trash.length).toBe(1);
+  });
+
+  it('item travado não é vendido nem desmanchado em lote', () => {
+    const g = makeGame();
+    const a = makeItem({ rarity: 0 });
+    const b = makeItem({ rarity: 0 });
+    g.char!.inventory.push(a, b);
+    g.apply({ type: 'lock', itemId: a.id, locked: true });
+    g.apply({ type: 'disenchantAll', rarityMax: 2 });
+    expect(g.char!.inventory.map((i) => i.id)).toEqual([a.id]);
+  });
+
+  it('árvore: pontos, tiers, rank máximo pelo nível e reset grátis 1 vez por Era', () => {
+    const g = makeGame();
+    g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
+    const c = g.char!;
+    expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.noPoints');
+    c.skillPoints = 30;
+    c.level = 40;
+    expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).err).toBe('err.tierLocked');
+    for (let i = 0; i < 5; i++) expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).ok).toBe(true);
+    expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.maxRank');
+    expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).ok).toBe(true);
+    expect(c.loadout[1]).toBe('seismic');
+    expect(g.apply({ type: 'resetTree' }).ok).toBe(true);
+    expect(c.skillPoints).toBe(30);
+    expect(g.s.freeResetUsed).toBe(true);
+    c.skillPoints = 0;
+    c.tree.brute = 1;
+    expect(g.apply({ type: 'resetTree' }).err).toBe('err.cost');
+  });
+
+  it('Insígnia: sai da bolsa ao engastar, volta ao trocar, e respeita tags', () => {
+    const g = makeGame();
+    g.eco.grant('ins:brutality', 1, 'test');
+    g.eco.grant('ins:duration', 1, 'test');
+    expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'duration' }).err).toBe('err.insigniaTags');
+    expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' }).ok).toBe(true);
+    expect(g.eco.balance('ins:brutality')).toBe(0);
+    expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: null }).ok).toBe(true);
+    expect(g.eco.balance('ins:brutality')).toBe(1);
+  });
+
+  it('mapas: zona bloqueada até limpar a anterior; Círculos só depois do ato', () => {
+    const g = makeGame();
+    expect(g.apply({ type: 'selectMap', zone: 'z3', circle: 0 }).err).toBe('err.zoneLocked');
+    expect(g.apply({ type: 'selectMap', zone: 'z1', circle: 1 }).err).toBe('err.circlesLocked');
+    g.char!.progress.cleared.push('z1', 'z2');
+    expect(g.apply({ type: 'selectMap', zone: 'z3', circle: 0 }).ok).toBe(true);
+  });
+
+  it('XP sobe nível, dá 5 pontos de atributo e 1 de skill', () => {
+    const g = makeGame();
+    g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
+    const c = g.char!;
+    g.addXp(c, xpToNext(1) + xpToNext(2));
+    expect(c.level).toBe(3);
+    expect(c.attrPoints).toBe(10);
+    expect(c.skillPoints).toBe(2);
+  });
+
+  it('alocação automática gasta os pontos pelo preset ao subir de nível', () => {
+    const g = makeGame();
+    const c = g.char!;
+    g.addXp(c, xpToNext(1) + xpToNext(2));
+    expect(c.attrPoints).toBe(0);
+    expect(c.skillPoints).toBe(0);
+    expect(g.apply({ type: 'setPreset', presetId: 'living_wall' }).ok).toBe(true);
+    expect(c.preset).toBe('living_wall');
+  });
+});
+
+describe('Game: simulação', () => {
+  it('determinismo: mesma seed e mesmos comandos = mesmo estado', () => {
+    const a = makeGame(99);
+    const b = makeGame(99);
+    runTicks(a, 6000);
+    runTicks(b, 6000);
+    expect(JSON.stringify(a.s)).toBe(JSON.stringify(b.s));
+  });
+
+  it('golden: seed 2024 por 10 min de jogo', () => {
+    const g = makeGame(2024);
+    runTicks(g, 6000);
+    const c = g.char!;
+    expect({
+      level: c.level, kills: c.stats.kills, deaths: c.stats.deaths, maps: c.stats.maps,
+      gold: g.eco.balance('gold'), inv: c.inventory.length, cleared: c.progress.cleared,
+    }).toMatchSnapshot();
+  });
+
+  it('herói limpa a primeira zona sozinho sem ajuda', () => {
+    const g = makeGame(5);
+    runTicks(g, 3000);
+    expect(g.char!.progress.cleared).toContain('z1');
+  });
+
+  it('2 mortes seguidas recuam um nível de conteúdo', () => {
+    const g = makeGame(3);
+    const c = g.char!;
+    c.progress.cleared.push('z1', 'z2', 'z3');
+    g.apply({ type: 'selectMap', zone: 'z4', circle: 0 });
+    let guard = 0;
+    while (c.mapChoice.zone === 'z4' && guard++ < 20000) g.tick();
+    expect(c.mapChoice.zone).toBe('z3');
+    expect(c.stats.deaths).toBeGreaterThanOrEqual(2);
+    expect(g.death?.killer).toBeTruthy();
+  });
+
+  it('estado continua válido pelo schema depois de jogar', () => {
+    const g = makeGame(11);
+    runTicks(g, 4000);
+    const r = gameStateSchema.safeParse(g.s);
+    if (!r.success) throw new Error(String(r.error));
+  });
+});

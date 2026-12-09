@@ -1,0 +1,27 @@
+{
+  "sell": { "rarityBase": [4, 14, 40], "ilvlFactor": 0.1, "temperFactor": 0.25 },
+  "ash": { "rarityBase": [2, 6, 15], "ilvlDiv": 15, "temperRefund": 0.5 },
+  "recipes": {
+    "ascension": { "gold": 40, "material": "ascension" },
+    "reforge": { "gold": 90, "material": "reforge", "growth": 0.5 },
+    "polish": { "gold": 30, "material": "polish" },
+    "temper": { "ashPerLevel": 10, "goldPerLevel": 60 }
+  },
+  "ilvlCostFactor": 0.1,
+  "vendor": [
+    { "id": "polish", "price": 600 },
+    { "id": "reforge", "price": 2200 },
+    { "id": "ascension", "price": 3000 },
+    { "id": "insignia", "price": 2500 }
+  ],
+  "drops": {
+    "itemChance": 0.012,
+    "goldChance": 0.18,
+    "materials": { "ascension": 0.0025, "reforge": 0.002, "polish": 0.005, "insignia": 0.0015 },
+    "bossItems": [2, 3],
+    "bossRarityBonus": 1.5,
+    "rareRarityBonus": 0.8,
+    "pity": { "perMap": 0.2, "max": 4 }
+  },
+  "itemsPerHourHint": 120
+}

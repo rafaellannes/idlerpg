@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`geração de itens > golden: item fixo pela seed 1`] = `
+{
+  "affixes": [
+    {
+      "id": "goldFind",
+      "roll": 0.7,
+      "tier": 4,
+    },
+    {
+      "id": "resLight",
+      "roll": 0.512,
+      "tier": 4,
+    },
+    {
+      "id": "moveSpeed",
+      "roll": 0.141,
+      "tier": 4,
+    },
+    {
+      "id": "itemFind",
+      "roll": 0.791,
+      "tier": 5,
+    },
+  ],
+  "base": "leather_boots",
+  "implicits": [
+    {
+      "id": "impResFire",
+      "roll": 0.369,
+      "tier": 5,
+    },
+    {
+      "id": "impArmor",
+      "roll": 0.301,
+      "tier": 2,
+    },
+  ],
+  "name": [
+    5,
+    7,
+  ],
+}
+`;

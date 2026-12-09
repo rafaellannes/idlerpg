@@ -1,0 +1,193 @@
+import type { DmgType, FilterConfig, SlotId, StatKey } from '../data/schemas';
+import type { FrameFx, RunPhase } from '../sim/combat';
+import type { EventView } from '../sim/events/types';
+import type { CheckResult, DeathSummary, MapReport, Toast } from '../sim/game';
+import type { EhpInfo } from '../sim/stats';
+import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
+
+/** Snapshot leve, todo tick (10/s; 1/s com a aba oculta). Arrays planos para não alocar objetos por monstro. */
+export interface FrameSnapshot {
+  tick: number;
+  roomKey: string;
+  room: RoomView | null;
+  phase: RunPhase;
+  phaseFrac: number;
+  hero: {
+    x: number; y: number; face: number; hp: number; maxHp: number; mana: number; maxMana: number;
+    fury: number; furyMax: number; cast: string | null; castFrac: number; moving: boolean; hurt: boolean;
+    potions: number; potionsMax: number; buffs: { id: string; frac: number }[];
+  };
+  /** id, kind, tier, x, y, hpFrac, flags (1 stun, 2 windup, 4 flash, 8 chill, 16 aggro), size, event */
+  mons: number[];
+  /** x, y, vx, vy */
+  proj: number[];
+  /** x, y, dmgType(0-3) */
+  mproj: number[];
+  /** x, y, r, frac(0..1), dmgType, fromHero */
+  tele: number[];
+  /** x, y, x2, y2, w */
+  ground: number[];
+  events: EventView[];
+  fx: FrameFx[];
+  cds: number[];
+  map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null };
+}
+
+export interface RoomView { biome: string; palette: string; tiles: string[]; ambient: number; seed: number }
+
+export interface AffixView { id: string; stat: StatKey; tier: number; value: number; min: number; max: number; fixed: boolean }
+
+export interface ItemView {
+  id: string;
+  baseId: string;
+  slot: SlotId;
+  rarity: 0 | 1 | 2;
+  ilvl: number;
+  temper: number;
+  name: [number, number] | null;
+  locked: boolean;
+  implicits: AffixView[];
+  affixes: AffixView[];
+  base: { dmg?: [number, number]; aps?: number; crit?: number; armor?: number; block?: number; life?: number };
+  sell: number;
+  ash: number;
+  bestTier: number;
+  reforgeCount: number;
+  cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot } | null;
+}
+
+export interface StatsView {
+  dps: number;
+  ehp: EhpInfo;
+  life: number;
+  mana: number;
+  lifeRegen: number;
+  manaRegen: number;
+  leech: number;
+  armor: number;
+  armorReduction: number;
+  evade: number;
+  block: number;
+  res: { fire: number; cold: number; light: number };
+  resEff: { fire: number; cold: number; light: number };
+  resPenalty: number;
+  critChance: number;
+  critMulti: number;
+  aps: number;
+  weapon: { min: number; max: number };
+  moveSpeed: number;
+  itemFind: number;
+  goldFind: number;
+  cdr: number;
+  furyMax: number;
+  attrs: { str: number; dex: number; int: number; vit: number };
+  baseAttrs: { str: number; dex: number; int: number; vit: number };
+  breakdown: { added: Record<DmgType, number>; physInc: number; eleInc: number; damageInc: number; attackSpeedInc: number; critChanceInc: number };
+}
+
+export interface TreeEntryView {
+  id: string;
+  isSkill: boolean;
+  kind: string | null;
+  tier: number;
+  rank: number;
+  max: number;
+  available: boolean;
+  err: string | null;
+  tags: string[];
+  preview: { dps: number; ehp: number } | null;
+  req: Record<string, number> | null;
+}
+
+export interface TreeView {
+  points: number;
+  attrPoints: number;
+  spent: number;
+  tiers: number[];
+  rankCap: number;
+  entries: TreeEntryView[];
+  loadout: (string | null)[];
+  slotKinds: string[];
+  insignias: Record<string, [string | null, string | null]>;
+  bag: { id: string; count: number; fits: string[] }[];
+  presets: string[];
+  preset: string;
+  resetCost: number;
+  freeReset: boolean;
+}
+
+export interface ZoneCard { zone: string; level: number; state: 'locked' | 'open' | 'cleared'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean }
+
+export interface MapsView {
+  campaign: ZoneCard[];
+  circlesUnlocked: boolean;
+  circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[] }[];
+  choice: { zone: string; circle: number };
+  autoMode: 'repeat' | 'advance';
+  lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[] };
+  bonusZone: string;
+  bonusMinutesLeft: number;
+  current: { key: string; level: number; checks: CheckResult[] } | null;
+}
+
+export interface BenchView {
+  item: ItemView;
+  recipes: { id: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number }[]; needsConfirm: boolean }[];
+  preview: { bestTier: number; tiers: { tier: number; chance: number }[]; pool: { id: string; stat: StatKey; chance: number }[] };
+}
+
+export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean }
+
+export interface StateSnapshot {
+  rev: number;
+  tick: number;
+  characters: CharSummary[];
+  canSkipCampaign: boolean;
+  maxCharacters: number;
+  char: null | {
+    id: string; name: string; classId: string; level: number; xp: number; xpNext: number;
+    ai: AiConfig; autoMode: 'repeat' | 'advance';
+    kills: number; deaths: number; maps: number;
+  };
+  legend: { level: number; xp: number; next: number; points: number };
+  wallet: Record<string, number>;
+  inventory: ItemView[];
+  inventorySize: number;
+  equipment: Partial<Record<EquipSlot, ItemView>>;
+  chest: ItemView[][];
+  chestTabSize: number;
+  stats: StatsView | null;
+  tree: TreeView | null;
+  maps: MapsView | null;
+  tabs: string[];
+  objective: { key: string; params: Record<string, string | number> };
+  filter: { preset: string; custom: FilterConfig; presets: string[] };
+  settings: GameSettings;
+  trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
+  bench: BenchView | null;
+  vendor: { id: string; price: number }[];
+  toasts: Toast[];
+  death: DeathSummary | null;
+  report: MapReport | null;
+  telemetry: { killsPerHour: number; xpPerHour: number; goldPerHour: number; avgMapSeconds: number; deathRate: number; samples: number };
+  upgrades: number;
+  seenTips: string[];
+}
+
+/** Mensagens worker → UI. */
+export type WorkerMessage =
+  | { type: 'ready'; testMode: boolean }
+  | { type: 'frame'; frame: FrameSnapshot }
+  | { type: 'state'; state: StateSnapshot }
+  | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; needsConfirm?: boolean } }
+  | { type: 'saved'; at: number }
+  | { type: 'error'; message: string };
+
+/** Mensagens UI → worker. */
+export type UiMessage =
+  | { type: 'init'; testMode: boolean; seed: number }
+  | { type: 'cmd'; id: number; cmd: unknown }
+  | { type: 'visibility'; hidden: boolean }
+  | { type: 'save' }
+  | { type: 'wipe' }
+  | { type: 'advance'; ticks: number };

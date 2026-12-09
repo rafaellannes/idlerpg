@@ -1,0 +1,353 @@
+import { z } from 'zod';
+
+export const STAT_KEYS = [
+  'life', 'lifeInc', 'lifeRegen', 'lifeRegenPct', 'lifeLeech', 'mana', 'manaRegen',
+  'armor', 'armorInc', 'evade', 'block',
+  'resFire', 'resCold', 'resLight', 'resAll',
+  'physAdd', 'fireAdd', 'coldAdd', 'lightAdd',
+  'physInc', 'eleInc', 'damageInc', 'furyDamageInc', 'attackSpeedInc', 'critChanceInc', 'critMulti',
+  'str', 'dex', 'int', 'vit',
+  'moveSpeedInc', 'itemFind', 'goldFind', 'cdr', 'areaInc', 'furyOnHit', 'furyMax',
+] as const;
+export const statKey = z.enum(STAT_KEYS);
+export type StatKey = z.infer<typeof statKey>;
+
+export const SLOT_IDS = ['weapon', 'shield', 'helm', 'chest', 'gloves', 'boots', 'belt', 'amulet', 'ring'] as const;
+export const slotId = z.enum(SLOT_IDS);
+export type SlotId = z.infer<typeof slotId>;
+
+export const DMG_TYPES = ['phys', 'fire', 'cold', 'light'] as const;
+export const dmgType = z.enum(DMG_TYPES);
+export type DmgType = z.infer<typeof dmgType>;
+
+const range = z.tuple([z.number(), z.number()]);
+const statMods = z.partialRecord(statKey, z.number());
+
+export const configSchema = z.object({
+  tickRate: z.number().int().positive(),
+  tileSize: z.number().int().positive(),
+  room: z.object({ w: z.number().int(), h: z.number().int() }),
+  autosaveSeconds: z.number().positive(),
+  maxCatchUpTicks: z.number().int().positive(),
+  hiddenFrameEvery: z.number().int().positive(),
+  inventorySize: z.number().int().positive(),
+  chestTabs: z.number().int().positive(),
+  chestTabSize: z.number().int().positive(),
+  maxCharacters: z.number().int().positive(),
+  trashSize: z.number().int().positive(),
+  ledger: z.object({ maxEvents: z.number().int(), keepRecentTicks: z.number().int() }),
+  maxLevel: z.number().int(),
+  attrPointsPerLevel: z.number().int(),
+  skillPointsPerLevel: z.number().int(),
+  deathRestartTicks: z.number().int(),
+  roomTransitionTicks: z.number().int(),
+  mapEndTicks: z.number().int(),
+  maxEventsPerMap: z.number().int(),
+  aggroRadius: z.number(),
+  heroRadius: z.number(),
+  monsterRadius: z.number(),
+  potion: z.object({ maxCharges: z.number().int(), healPct: z.number(), cooldown: z.number(), killsPerCharge: z.number().int() }),
+  combatLogSize: z.number().int(),
+  frameEventCap: z.number().int(),
+  telemetryMapWindow: z.number().int(),
+  bonusZoneMinutes: z.number(),
+  aiReactTime: z.number(),
+  autoProgress: z.object({
+    advanceAfter: z.number().int(), fallbackAfter: z.number().int(), maxFailedChecks: z.number().int(), levelSlack: z.number().int(),
+  }),
+});
+
+export const flagsSchema = z.object({
+  events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean() }),
+});
+
+export const progressionSchema = z.object({
+  xpCurve: z.object({ base: z.number(), levelExp: z.number(), growth: z.number() }),
+  legendXp: z.object({ base: z.number(), growth: z.number() }),
+  levelDiff: z.object({ freeRange: z.number(), penaltyPerLevel: z.number(), minMult: z.number() }),
+  attrEffects: z.object({ str: statMods, dex: statMods, int: statMods, vit: statMods }),
+  resetCost: z.object({ perLevel: z.number(), cheapUntil: z.number(), expensiveMult: z.number() }),
+  caps: z.object({
+    res: z.number(), evade: z.number(), block: z.number(), crit: z.number(), armorReduction: z.number(), cdr: z.number(),
+  }),
+  armorConstant: z.number(),
+  baseCritMulti: z.number(),
+  itemFind: z.object({ softCap: z.number(), max: z.number() }),
+});
+
+const affixDef = z.object({
+  id: z.string(),
+  stat: statKey,
+  int: z.boolean().optional(),
+  weight: z.number().positive(),
+  slots: z.array(slotId).min(1),
+  tiers: z.array(range).length(5),
+});
+export type AffixDef = z.infer<typeof affixDef>;
+
+export const affixesSchema = z.object({
+  tierIlvl: z.array(z.number().int()).length(5),
+  affixes: z.array(affixDef),
+  implicits: z.array(affixDef),
+});
+
+const baseDef = z.object({
+  id: z.string(),
+  slot: slotId,
+  dl: z.number().int(),
+  dmg: range.optional(),
+  aps: z.number().optional(),
+  crit: z.number().optional(),
+  armor: z.number().optional(),
+  block: z.number().optional(),
+  life: z.number().optional(),
+  special: z.string().optional(),
+  fixedImplicits: z.array(z.object({ stat: statKey, range })).optional(),
+});
+export type BaseDef = z.infer<typeof baseDef>;
+
+export const itemsSchema = z.object({
+  slotWeights: z.record(slotId, z.number()),
+  rarityWeights: z.tuple([z.number(), z.number(), z.number()]),
+  affixCount: z.object({ common: range, enchanted: range, exquisite: range }),
+  maxAffixes: z.tuple([z.number(), z.number(), z.number()]),
+  implicitCount: range,
+  temper: z.object({ max: z.number().int(), basePctPerLevel: z.number() }),
+  bases: z.array(baseDef),
+  exquisiteNameCount: range,
+});
+
+const rankStep = z.object({ at: z.number().int(), set: z.record(z.string(), z.union([z.number(), z.boolean()])) });
+export const skillDef = z.object({
+  id: z.string(),
+  kind: z.enum(['main', 'area', 'buff', 'ultimate']),
+  shape: z.enum(['melee', 'nova', 'wave', 'buff', 'aura', 'slam', 'projectile']),
+  role: z.enum(['single', 'clear', 'survive']),
+  tier: z.number().int(),
+  tags: z.array(z.string()),
+  cooldown: z.number(),
+  mana: z.number(),
+  eff: z.number().optional(),
+  effPerRank: z.number().optional(),
+  attackTimeMult: z.number().optional(),
+  range: z.number().optional(),
+  targets: z.number().optional(),
+  radius: z.number().optional(),
+  pulses: z.number().optional(),
+  pulseInterval: z.number().optional(),
+  length: z.number().optional(),
+  width: z.number().optional(),
+  projectiles: z.number().optional(),
+  spread: z.number().optional(),
+  speed: z.number().optional(),
+  pierce: z.number().optional(),
+  furyGain: z.number().optional(),
+  furyCost: z.number().optional(),
+  furyMin: z.number().optional(),
+  furyMorePer: z.number().optional(),
+  stunChance: z.number().optional(),
+  stunDuration: z.number().optional(),
+  minEnemies: z.number().optional(),
+  duration: z.number().optional(),
+  mods: z.partialRecord(statKey, range).optional(),
+  ranks: z.array(rankStep),
+});
+export type SkillDef = z.infer<typeof skillDef>;
+
+const nodeDef = z.object({
+  id: z.string(),
+  tier: z.number().int(),
+  max: z.number().int().positive(),
+  mods: statMods,
+  req: z.record(z.string(), z.number().int()).optional(),
+});
+export type NodeDef = z.infer<typeof nodeDef>;
+
+const classDef = z.object({
+  id: z.string(),
+  resource: z.string(),
+  base: z.object({
+    life: z.number(), lifePerLevel: z.number(), mana: z.number(), manaPerLevel: z.number(),
+    lifeRegen: z.number(), manaRegen: z.number(), furyMax: z.number(), furyDecay: z.number(), moveSpeed: z.number(),
+    unarmed: z.object({ dmg: range, aps: z.number(), crit: z.number() }),
+  }),
+  startAttrs: z.object({ str: z.number(), dex: z.number(), int: z.number(), vit: z.number() }),
+  startSkills: z.record(z.string(), z.number().int()),
+  startLoadout: z.array(z.string().nullable()).length(4),
+  skillRankCap: z.object({ base: z.number(), perLevels: z.number(), max: z.number() }),
+  slotKinds: z.array(z.enum(['main', 'area', 'buff', 'ultimate'])).length(4),
+  skills: z.array(skillDef),
+  nodes: z.array(nodeDef),
+});
+export type ClassDef = z.infer<typeof classDef>;
+
+export const classesSchema = z.object({
+  treeTiers: z.array(z.number().int()),
+  classes: z.array(classDef).min(1),
+});
+
+const insigniaDef = z.object({
+  id: z.string(),
+  anyTags: z.array(z.string()).optional(),
+  allTags: z.array(z.string()).optional(),
+  cooldownOnly: z.boolean().optional(),
+  more: z.partialRecord(dmgType, z.number()).optional(),
+  areaMore: z.number().optional(),
+  bleed: z.number().optional(),
+  convert: z.object({ to: dmgType, pct: z.number() }).optional(),
+  chill: z.number().optional(),
+  addTargets: z.number().optional(),
+  speedMore: z.number().optional(),
+  cdMore: z.number().optional(),
+  executeMore: z.number().optional(),
+  executeBelow: z.number().optional(),
+  stunChance: z.number().optional(),
+  leech: z.number().optional(),
+  durationMore: z.number().optional(),
+});
+export type InsigniaDef = z.infer<typeof insigniaDef>;
+export const insigniasSchema = z.object({ insignias: z.array(insigniaDef) });
+
+const ability = z.object({
+  type: z.enum(['slam', 'summon']),
+  cooldown: z.number(),
+  radius: z.number().optional(),
+  mult: z.number().optional(),
+  delay: z.number().optional(),
+  dmgType: dmgType.optional(),
+  kind: z.string().optional(),
+  count: z.number().int().optional(),
+});
+const monsterKind = z.object({
+  id: z.string(),
+  hp: z.number(),
+  dmg: z.number(),
+  dmgType: dmgType,
+  speed: z.number(),
+  range: z.number(),
+  attackTime: z.number(),
+  windup: z.number(),
+  projectile: z.number().optional(),
+  xp: z.number(),
+  size: z.number(),
+  dr: z.number().optional(),
+  abilities: z.array(ability).optional(),
+});
+export type MonsterKindDef = z.infer<typeof monsterKind>;
+const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), scale: z.number(), loot: z.number() });
+export const monstersSchema = z.object({
+  scaling: z.object({
+    hpBase: z.number(), hpPow: z.number(), hpGrowth: z.number(),
+    dmgBase: z.number(), dmgPow: z.number(), dmgGrowth: z.number(),
+    xpBase: z.number(), xpPow: z.number(), xpGrowth: z.number(),
+    goldBase: z.number(), goldGrowth: z.number(),
+  }),
+  tiers: z.object({ normal: tierMult, elite: tierMult, rare: tierMult, boss: tierMult }),
+  rareMods: z.array(z.object({
+    id: z.string(), speed: z.number().optional(), attackSpeed: z.number().optional(), extraType: dmgType.optional(),
+    extraDmg: z.number().optional(), hp: z.number().optional(), dr: z.number().optional(), dmg: z.number().optional(),
+  })),
+  kinds: z.array(monsterKind),
+  bosses: z.array(monsterKind),
+});
+
+const checks = z.object({
+  life: z.number().optional(), dps: z.number().optional(),
+  resFire: z.number().optional(), resCold: z.number().optional(), resLight: z.number().optional(),
+});
+export type Checks = z.infer<typeof checks>;
+const zoneDef = z.object({
+  id: z.string(),
+  biome: z.string(),
+  level: z.number().int(),
+  rooms: range,
+  packs: range,
+  packSize: range,
+  families: z.array(z.string()).min(1),
+  boss: z.string(),
+  eliteChance: z.number(),
+  rareChance: z.number(),
+  checks,
+  unlocks: z.array(z.string()),
+  actBoss: z.boolean().optional(),
+  resPenalty: z.number().optional(),
+});
+export type ZoneDef = z.infer<typeof zoneDef>;
+export const zonesSchema = z.object({
+  acts: z.array(z.object({ id: z.string(), zones: z.array(z.string()) })),
+  zones: z.array(zoneDef),
+  circleZones: z.array(z.string()),
+  circles: z.array(z.object({
+    n: z.number().int(), level: z.number().int(), resPenalty: z.number(), quant: z.number(), rarity: z.number(),
+    packBonus: z.number().int(), rooms: range, packs: range, packSize: range, checks,
+  })),
+  bonusZone: z.object({ quant: z.number(), rarity: z.number() }),
+  ruptureBoss: zoneDef,
+});
+
+export const roomsSchema = z.object({
+  legend: z.record(z.string(), z.string()),
+  prefabs: z.record(z.string(), z.array(z.string())),
+  biomes: z.record(z.string(), z.object({
+    rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(), ambient: z.number(),
+  })),
+});
+
+export const MATERIAL_IDS = ['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart'] as const;
+export type MaterialId = (typeof MATERIAL_IDS)[number];
+
+export const economySchema = z.object({
+  sell: z.object({ rarityBase: z.array(z.number()).length(3), ilvlFactor: z.number(), temperFactor: z.number() }),
+  ash: z.object({ rarityBase: z.array(z.number()).length(3), ilvlDiv: z.number(), temperRefund: z.number() }),
+  recipes: z.object({
+    ascension: z.object({ gold: z.number(), material: z.string() }),
+    reforge: z.object({ gold: z.number(), material: z.string(), growth: z.number() }),
+    polish: z.object({ gold: z.number(), material: z.string() }),
+    temper: z.object({ ashPerLevel: z.number(), goldPerLevel: z.number() }),
+  }),
+  ilvlCostFactor: z.number(),
+  vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension', 'insignia']), price: z.number() })),
+  drops: z.object({
+    itemChance: z.number(),
+    goldChance: z.number(),
+    materials: z.object({ ascension: z.number(), reforge: z.number(), polish: z.number(), insignia: z.number() }),
+    bossItems: range,
+    bossRarityBonus: z.number(),
+    rareRarityBonus: z.number(),
+    pity: z.object({ perMap: z.number(), max: z.number() }),
+  }),
+});
+
+const filterRule = z.object({
+  minRarity: z.number().int().min(0).max(2).optional(),
+  maxRarity: z.number().int().min(0).max(2).optional(),
+  slots: z.array(slotId).optional(),
+  tierAtMost: z.number().int().min(1).max(5).optional(),
+  tierCount: z.number().int().min(1).optional(),
+  stats: z.array(statKey).optional(),
+  better: z.boolean().optional(),
+  action: z.enum(['keep', 'sell', 'disenchant']),
+});
+export type FilterRule = z.infer<typeof filterRule>;
+export const filterRuleSchema = filterRule;
+export const filterConfigSchema = z.object({ rules: z.array(filterRule), fallback: z.enum(['keep', 'sell', 'disenchant']) });
+export type FilterConfig = z.infer<typeof filterConfigSchema>;
+export const filtersSchema = z.object({ presets: z.record(z.string(), filterConfigSchema) });
+
+export const eventsSchema = z.object({
+  rupture: z.object({
+    chance: z.number(), circleChanceBonus: z.number(), triggerDistance: z.number(),
+    radiusStart: z.number(), radiusPerKill: z.number(), radiusMax: z.number(),
+    durationStart: z.number(), durationPerKill: z.number(), durationMax: z.number(),
+    spawnInterval: z.number(), spawnCount: range, rareEvery: z.number().int(), maxAlive: z.number().int(),
+    maxAlivePerCircle: z.number().int(),
+    shardsPerKill: range, ringChance: z.number(), heartCost: z.number().int(),
+  }),
+  shrine: z.object({
+    chance: z.number(), duration: z.number(), triggerDistance: z.number(),
+    kinds: z.array(z.object({ id: z.string(), mods: statMods })),
+  }),
+  coffer: z.object({
+    chance: z.number(), triggerDistance: z.number(), guards: range, items: range, rarityBonus: z.number(), goldMult: z.number(),
+  }),
+});

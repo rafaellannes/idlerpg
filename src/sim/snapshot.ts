@@ -1,0 +1,340 @@
+import { DATA } from './data';
+import type { BenchView, FrameSnapshot, ItemView, MapsView, StateSnapshot, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { StatKey } from '../data/schemas';
+import { PRESETS } from './bot';
+import { checkCraft, craftPreview, RECIPES } from './crafting';
+import { DMG_CODE, KIND_IDS } from './monsters';
+import { bonusZoneAt, contentFor } from './map';
+import {
+  affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, resolveAffix, sellPrice,
+} from './items';
+import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { armorReduction, classOf, computeEhp, effectiveRes } from './stats';
+import { EQUIP_SLOTS, type Character, type Item } from './state';
+import { legendXpToNext, xpToNext, type Game } from './game';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// ─────────────────────────────── frame ───────────────────────────────
+
+export function buildFrame(g: Game): FrameSnapshot | null {
+  const run = g.run;
+  const c = g.char;
+  if (!run || !c) return null;
+  const h = run.hero;
+  const st = run.stats;
+  const m = run.mon;
+  const mons: number[] = [];
+  let boss: { kind: string; frac: number } | null = null;
+  for (let i = 0; i < m.n; i++) {
+    if (!m.alive[i]) continue;
+    const flags = (m.stun[i] > 0 ? 1 : 0) | (m.windup[i] >= 0 ? 2 : 0) | (m.flash[i] > 0 ? 4 : 0) | (m.chill[i] > 0 ? 8 : 0) | (m.aggro[i] ? 16 : 0);
+    const frac = m.hp[i] / m.maxHp[i];
+    mons.push(m.id[i], m.kind[i], m.tier[i], Math.round(m.x[i] * 100) / 100, Math.round(m.y[i] * 100) / 100, Math.round(frac * 100) / 100, flags, m.size[i], m.event[i]);
+    if (m.tier[i] === 3) boss = { kind: KIND_IDS[m.kind[i]] ?? '', frac };
+  }
+  const proj: number[] = [];
+  for (const p of run.proj) proj.push(p.x, p.y, p.vx, p.vy);
+  const mproj: number[] = [];
+  for (const p of run.mproj) mproj.push(p.x, p.y, DMG_CODE[p.type]);
+  const tele: number[] = [];
+  for (const t of run.telegraphs) tele.push(t.x, t.y, t.r, 1 - t.t / t.max, DMG_CODE[t.type], t.fromHero ? 1 : 0);
+  const ground: number[] = [];
+  for (const gr of run.ground) ground.push(gr.x, gr.y, gr.x2, gr.y2, gr.w);
+  const content = run.plan.content;
+  const phaseMax = run.phase === 'dead' ? DATA.config.deathRestartTicks : run.phase === 'transition' ? DATA.config.roomTransitionTicks : DATA.config.mapEndTicks;
+  const fx = run.fx;
+  run.fx = [];
+  return {
+    tick: g.s.tick,
+    roomKey: `${run.plan.seed}:${run.roomIndex}`,
+    room: null,
+    phase: run.phase,
+    phaseFrac: run.phase === 'fight' || run.phase === 'toExit' ? 0 : 1 - run.phaseT / phaseMax,
+    hero: {
+      x: h.x, y: h.y, face: h.face, hp: Math.max(0, h.hp), maxHp: st.life, mana: h.mana, maxMana: st.mana,
+      fury: h.fury, furyMax: st.furyMax, cast: h.castSkill ?? (h.channel ? (run.skills[h.channel.slot]?.def.id ?? null) : null),
+      castFrac: h.castMax > 0 ? 1 - h.castT / h.castMax : 0, moving: h.moving, hurt: h.hurtT > 0,
+      potions: h.potions, potionsMax: DATA.config.potion.maxCharges,
+      buffs: h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
+    },
+    mons,
+    proj,
+    mproj,
+    tele,
+    ground,
+    events: run.events.map((e) => e.view(run)).filter((v): v is NonNullable<typeof v> => v !== null),
+    fx,
+    cds: run.cooldownFractions(),
+    map: {
+      content: content.key, zone: content.zone.id, circle: content.circle, level: content.level,
+      room: run.roomIndex, rooms: run.plan.rooms.length, kills: run.kills, seconds: Math.round(run.ticks / DATA.config.tickRate), boss,
+    },
+  };
+}
+
+export function roomView(g: Game): FrameSnapshot['room'] {
+  const run = g.run;
+  if (!run) return null;
+  const biome = DATA.rooms.biomes[run.plan.biome];
+  return { biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient ?? 0.4, seed: run.plan.seed + run.roomIndex };
+}
+
+// ─────────────────────────────── estado ───────────────────────────────
+
+type CmpCache = Map<string, ItemView['cmp']>;
+const cmpCaches = new WeakMap<Game, { key: string; map: CmpCache }>();
+
+function cmpKey(g: Game, c: Character): string {
+  const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}`).join(',');
+  return [c.level, eq, JSON.stringify(c.tree), JSON.stringify(c.attrs), c.loadout.join(','), JSON.stringify(c.insignias),
+    g.s.settings.equipCriterion, g.currentContent().key].join('|');
+}
+
+export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
+  const c = g.char;
+  let cmp: ItemView['cmp'] = null;
+  if (withCmp && c) {
+    let cache = cmpCaches.get(g);
+    const key = cmpKey(g, c);
+    if (!cache || cache.key !== key) {
+      cache = { key, map: new Map() };
+      cmpCaches.set(g, cache);
+    }
+    const k = `${it.id}:${it.actions}`;
+    if (cache.map.has(k)) cmp = cache.map.get(k) ?? null;
+    else {
+      const r = g.compare(it);
+      cmp = { dps: r.dps, ehp: r.ehp, better: r.gain > 0.005, slot: r.slot };
+      cache.map.set(k, cmp);
+    }
+  }
+  const affView = (a: Item['affixes'][number]) => {
+    const { stat, range } = resolveAffix(a, it);
+    return { id: a.id, stat, tier: a.tier, value: affixValue(a, it), min: range[0], max: range[1], fixed: a.id.startsWith('fx') };
+  };
+  return {
+    id: it.id,
+    baseId: it.baseId,
+    slot: baseOf(it).slot,
+    rarity: it.rarity,
+    ilvl: it.ilvl,
+    temper: it.temper,
+    name: it.name,
+    locked: it.locked,
+    implicits: it.implicits.map(affView),
+    affixes: it.affixes.map(affView),
+    base: baseStats(it),
+    sell: sellPrice(it),
+    ash: ashValue(it),
+    bestTier: bestTierForIlvl(it.ilvl),
+    reforgeCount: it.reforgeCount,
+    cmp,
+  };
+}
+
+function statsView(g: Game, c: Character): StatsView {
+  const st = g.stats();
+  const content = g.currentContent();
+  const m = st.mods;
+  return {
+    dps: Math.round(mainDps(st, loadoutSkills(c)[0] ?? null)),
+    ehp: computeEhp(st, content.level, content.resPenalty),
+    life: st.life,
+    mana: st.mana,
+    lifeRegen: r1(st.lifeRegen),
+    manaRegen: r1(st.manaRegen),
+    leech: r1(st.leech),
+    armor: st.armor,
+    armorReduction: Math.round(armorReduction(st.armor, content.level) * 100),
+    evade: r1(st.evade),
+    block: r1(st.block),
+    res: { fire: st.res.fire, cold: st.res.cold, light: st.res.light },
+    resEff: {
+      fire: effectiveRes(st, 'fire', content.resPenalty),
+      cold: effectiveRes(st, 'cold', content.resPenalty),
+      light: effectiveRes(st, 'light', content.resPenalty),
+    },
+    resPenalty: content.resPenalty,
+    critChance: r1(st.critChance),
+    critMulti: Math.round(st.critMulti),
+    aps: Math.round(st.weapon.aps * st.attackSpeedMult * 100) / 100,
+    weapon: { min: st.weapon.min, max: st.weapon.max },
+    moveSpeed: r1(st.moveSpeed),
+    itemFind: Math.round(st.itemFind),
+    goldFind: Math.round(st.goldFind),
+    cdr: Math.round(st.cdr),
+    furyMax: st.furyMax,
+    attrs: st.attrs,
+    baseAttrs: { ...c.attrs },
+    breakdown: {
+      added: { phys: r1(m.physAdd), fire: r1(m.fireAdd), cold: r1(m.coldAdd), light: r1(m.lightAdd) },
+      physInc: Math.round(m.physInc), eleInc: Math.round(m.eleInc), damageInc: Math.round(m.damageInc),
+      attackSpeedInc: Math.round(m.attackSpeedInc), critChanceInc: Math.round(m.critChanceInc),
+    },
+  };
+}
+
+function treeView(g: Game, c: Character): TreeView {
+  const cls = classOf(c);
+  const entries: TreeView['entries'] = [];
+  for (const s of cls.skills) {
+    const av = g.nodeAvailability(c, s.id);
+    entries.push({
+      id: s.id, isSkill: true, kind: s.kind, tier: s.tier, rank: c.tree[s.id] ?? 0, max: 10, available: av.ok && c.skillPoints > 0,
+      err: av.ok ? null : av.err ?? null, tags: s.tags, preview: c.skillPoints > 0 ? g.previewNode(s.id) : null, req: null,
+    });
+  }
+  for (const n of cls.nodes) {
+    const av = g.nodeAvailability(c, n.id);
+    entries.push({
+      id: n.id, isSkill: false, kind: null, tier: n.tier, rank: c.tree[n.id] ?? 0, max: n.max, available: av.ok && c.skillPoints > 0,
+      err: av.ok ? null : av.err ?? null, tags: [], preview: c.skillPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
+    });
+  }
+  const bag: TreeView['bag'] = [];
+  for (const ins of DATA.insignias.insignias) {
+    const count = g.eco.balance(`ins:${ins.id}`);
+    const used = Object.values(c.insignias).some((p) => p.includes(ins.id));
+    if (count <= 0 && !used) continue;
+    bag.push({ id: ins.id, count, fits: cls.skills.filter((s) => insigniaFits(ins, s)).map((s) => s.id) });
+  }
+  return {
+    points: c.skillPoints,
+    attrPoints: c.attrPoints,
+    spent: g.treeSpent(c),
+    tiers: DATA.classes.treeTiers,
+    rankCap: skillRankCap(c),
+    entries,
+    loadout: [...c.loadout],
+    slotKinds: cls.slotKinds,
+    insignias: c.insignias,
+    bag,
+    presets: PRESETS.filter((p) => p.classId === c.classId).map((p) => p.id),
+    preset: c.preset,
+    resetCost: g.resetCost(c),
+    freeReset: !g.s.freeResetUsed,
+  };
+}
+
+function zoneCard(g: Game, c: Character, zoneId: string, circle: number): ZoneCard {
+  const z = DATA.zoneById.get(zoneId);
+  if (!z) throw new Error(`zona ${zoneId}`);
+  const content = contentFor(zoneId, circle, g.s.tick, g.s.seed);
+  const state: ZoneCard['state'] = circle > 0 ? (c.progress.circles ? 'open' : 'locked')
+    : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
+  return { zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus };
+}
+
+function mapsView(g: Game, c: Character): MapsView {
+  const act = DATA.zones.acts[0]?.zones ?? [];
+  const lair = DATA.zones.ruptureBoss;
+  const lairContent = contentFor(lair.id, 0, g.s.tick, g.s.seed);
+  const period = DATA.config.bonusZoneMinutes * 60 * DATA.config.tickRate;
+  const current = g.run ? g.run.plan.content : null;
+  return {
+    campaign: act.map((z) => zoneCard(g, c, z, 0)),
+    circlesUnlocked: c.progress.circles,
+    circles: DATA.zones.circles.map((ci) => ({
+      n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
+      zones: DATA.zones.circleZones.map((z) => zoneCard(g, c, z, ci.n)),
+      checks: g.evaluateChecks(contentFor(DATA.zones.circleZones[0] ?? 'z1', ci.n, g.s.tick, g.s.seed)),
+    })),
+    choice: { ...c.mapChoice },
+    autoMode: c.autoMode,
+    lair: {
+      shards: g.eco.balance('shard'), hearts: g.eco.balance('heart'), cost: DATA.events.rupture.heartCost, pending: g.s.pendingLair,
+      level: lair.level, checks: g.evaluateChecks(lairContent),
+    },
+    bonusZone: bonusZoneAt(g.s.tick, g.s.seed),
+    bonusMinutesLeft: Math.ceil((period - (g.s.tick % period)) / DATA.config.tickRate / 60),
+    current: current ? { key: current.key, level: current.level, checks: g.evaluateChecks(current) } : null,
+  };
+}
+
+function benchView(g: Game): BenchView | null {
+  const id = g.benchItem;
+  const c = g.char;
+  if (!id || !c) return null;
+  const it = [...c.inventory, ...EQUIP_SLOTS.map((s) => c.equipment[s])].find((x): x is Item => !!x && x.id === id);
+  if (!it) return null;
+  const pv = craftPreview('reforge', it);
+  const pvAsc = craftPreview('ascension', it);
+  return {
+    item: itemView(g, it, false),
+    recipes: RECIPES.map((r) => {
+      const chk = checkCraft(r, it, g.eco);
+      return { id: r, ok: chk.ok, reason: chk.reason ?? null, costs: chk.costs, needsConfirm: chk.needsConfirm };
+    }),
+    preview: {
+      bestTier: pv.bestTier,
+      tiers: pv.tiers,
+      pool: (it.rarity === 0 ? pvAsc.pool : pv.pool).map((p) => ({ id: p.id, stat: (DATA.affixById.get(p.id)?.stat ?? 'life') as StatKey, chance: p.chance })),
+    },
+  };
+}
+
+function objective(g: Game, c: Character): StateSnapshot['objective'] {
+  if (g.s.pendingLair) return { key: 'obj.lair', params: {} };
+  const next = (DATA.zones.acts[0]?.zones ?? []).find((z) => !c.progress.cleared.includes(z));
+  if (next) {
+    const z = DATA.zoneById.get(next);
+    return { key: 'obj.zone', params: { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 } };
+  }
+  const nextCircle = DATA.zones.circles.find((x) => x.n > c.mapChoice.circle);
+  if (nextCircle) return { key: 'obj.circle', params: { n: nextCircle.n } };
+  if (g.eco.balance('heart') > 0) return { key: 'obj.useHeart', params: {} };
+  return { key: 'obj.shards', params: { have: g.eco.balance('shard'), need: DATA.events.rupture.heartCost } };
+}
+
+export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnapshot {
+  const c = g.char;
+  const tr = DATA.config.tickRate;
+  const recent = c?.recentMaps ?? [];
+  const totTicks = recent.reduce((s, m) => s + m.ticks, 0);
+  const hours = totTicks / tr / 3600;
+  const inventory = c ? c.inventory.map((it) => itemView(g, it, true)) : [];
+  const equipment: StateSnapshot['equipment'] = {};
+  if (c) for (const s of EQUIP_SLOTS) { const it = c.equipment[s]; if (it) equipment[s] = itemView(g, it, false); }
+  return {
+    rev: g.rev,
+    tick: g.s.tick,
+    characters: g.s.characters.map((x) => ({ id: x.id, name: x.name, classId: x.classId, level: x.level, active: x.id === g.s.active })),
+    canSkipCampaign: g.s.campaignDone,
+    maxCharacters: DATA.config.maxCharacters,
+    char: c ? {
+      id: c.id, name: c.name, classId: c.classId, level: c.level, xp: Math.floor(c.xp), xpNext: xpToNext(c.level),
+      ai: c.ai, autoMode: c.autoMode, kills: c.stats.kills, deaths: c.stats.deaths, maps: c.stats.maps,
+    } : null,
+    legend: { level: g.s.legend.level, xp: Math.floor(g.s.legend.xp), next: legendXpToNext(g.s.legend.level), points: g.s.legend.points },
+    wallet: { ...g.s.wallet },
+    inventory,
+    inventorySize: DATA.config.inventorySize,
+    equipment,
+    chest: g.s.chest.map((tab) => tab.map((it) => itemView(g, it, !!c))),
+    chestTabSize: DATA.config.chestTabSize,
+    stats: c ? statsView(g, c) : null,
+    tree: c ? treeView(g, c) : null,
+    maps: c ? mapsView(g, c) : null,
+    tabs: c ? [...g.unlockedTabs(c)] : [],
+    objective: c ? objective(g, c) : { key: 'obj.create', params: {} },
+    filter: { preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets) },
+    settings: { ...g.s.settings },
+    trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),
+    bench: benchView(g),
+    vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
+    toasts,
+    death: g.death,
+    report: g.lastReport,
+    telemetry: {
+      killsPerHour: hours > 0 ? Math.round(recent.reduce((s, m) => s + m.kills, 0) / hours) : 0,
+      xpPerHour: hours > 0 ? Math.round(recent.reduce((s, m) => s + m.xp, 0) / hours) : 0,
+      goldPerHour: hours > 0 ? Math.round(recent.reduce((s, m) => s + m.gold, 0) / hours) : 0,
+      avgMapSeconds: recent.length ? Math.round(totTicks / recent.length / tr) : 0,
+      deathRate: recent.length ? recent.filter((m) => m.died).length / recent.length : 0,
+      samples: recent.length,
+    },
+    upgrades: inventory.filter((i) => i.cmp?.better).length,
+    seenTips: [...g.s.seenTips],
+  };
+}

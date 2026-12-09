@@ -1,0 +1,122 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 1`] = `
+{
+  "ascension": {
+    "actions": 1,
+    "affixes": [
+      {
+        "id": "attackSpeed",
+        "roll": 0.274,
+        "tier": 5,
+      },
+      {
+        "id": "resCold",
+        "roll": 0.697,
+        "tier": 5,
+      },
+      {
+        "id": "vit",
+        "roll": 0.621,
+        "tier": 5,
+      },
+      {
+        "id": "physAdd",
+        "roll": 0.834,
+        "tier": 4,
+      },
+    ],
+    "implicits": [
+      {
+        "id": "impPhys",
+        "roll": 0.075,
+        "tier": 3,
+      },
+    ],
+    "rarity": 2,
+    "temper": 0,
+  },
+  "polish": {
+    "actions": 1,
+    "affixes": [
+      {
+        "id": "attackSpeed",
+        "roll": 0.109,
+        "tier": 5,
+      },
+      {
+        "id": "resCold",
+        "roll": 0.548,
+        "tier": 5,
+      },
+      {
+        "id": "vit",
+        "roll": 0.537,
+        "tier": 5,
+      },
+    ],
+    "implicits": [
+      {
+        "id": "impPhys",
+        "roll": 0.642,
+        "tier": 3,
+      },
+    ],
+    "rarity": 1,
+    "temper": 0,
+  },
+  "reforge": {
+    "actions": 1,
+    "affixes": [
+      {
+        "id": "lifeRegen",
+        "roll": 0.537,
+        "tier": 4,
+      },
+      {
+        "id": "dex",
+        "roll": 0.317,
+        "tier": 5,
+      },
+    ],
+    "implicits": [
+      {
+        "id": "impPhys",
+        "roll": 0.075,
+        "tier": 3,
+      },
+    ],
+    "rarity": 1,
+    "temper": 0,
+  },
+  "temper": {
+    "actions": 1,
+    "affixes": [
+      {
+        "id": "attackSpeed",
+        "roll": 0.274,
+        "tier": 5,
+      },
+      {
+        "id": "resCold",
+        "roll": 0.697,
+        "tier": 5,
+      },
+      {
+        "id": "vit",
+        "roll": 0.621,
+        "tier": 5,
+      },
+    ],
+    "implicits": [
+      {
+        "id": "impPhys",
+        "roll": 0.075,
+        "tier": 3,
+      },
+    ],
+    "rarity": 1,
+    "temper": 1,
+  },
+}
+`;

@@ -1,0 +1,53 @@
+# Ashbound — Idle ARPG de Eras (codinome)
+
+Idle ARPG de temporadas ("Eras") no navegador: combate automático, loot e crafting com receitas fixas,
+pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estrutura, crafting) + Torchlight (QoL).
+
+## Leia antes de trabalhar
+
+1. `docs/PROGRESSO.md` — estado atual, o que está pronto, o que falta, próximos passos. **Atualize ao fim de cada sistema.**
+2. `docs/DECISOES.md` — decisões tomadas durante a implementação (e por quê). Adicione uma linha a cada decisão nova.
+3. `docs/ARQUITETURA.md` — pastas, fluxo simulação → render, formato do save, comandos.
+4. `docs/design.md` — documento de design original (fonte da verdade do jogo). A seção "O prompt" define a Fase 1.
+
+## Regras do projeto
+
+- **Glossário obrigatório**: nunca usar nomes de PoE/Hero Siege no jogo. Era, Crônica, Círculo Infernal I–X,
+  Carta das Cinzas, Selo de Mapa, Espiral, Nível de Lenda, Árvore da Brasa, Juramento, Renome, Insígnia,
+  Ruptura (Lascas/Coração), Comum/Encantado/Primoroso, Pedra de Ascensão, Martelo de Reforja,
+  Óleo de Polimento, Cinza Arcana, Têmpera 0–5. Tabela completa em `docs/design.md` → "Nomes do jogo".
+- **A UI nunca altera estado nem calcula regra de jogo.** Clique → comando tipado (zod) → worker valida →
+  snapshot → UI. DPS, vida efetiva, comparação "e se" vêm prontos do worker.
+- **Simulação determinística**: todo aleatório vem de `sim/rng.ts` com seed. Nada de `Math.random()` ou
+  `Date.now()` dentro de `src/sim/` (o tempo da simulação é o contador de ticks; o tempo real só entra pelo driver).
+- **Dados separados da lógica**: números de balanceamento ficam em `src/data/*.json`, validados por zod em
+  `src/data/schemas.ts`. Nunca hardcode número de balanceamento em código.
+- **Afixos guardam percentil (0–1)**, o valor é calculado pela tabela atual (permite rebalancear itens antigos).
+- TypeScript estrito, **sem `any`**. Textos de UI via `src/i18n` (PT-BR primeiro).
+- **Nenhuma tarefa está pronta sem teste.** Bug corrigido começa com teste que falha.
+- Fase atual: **Fase 1 (MVP)**. Fora do escopo agora: ver "FORA DO INÍCIO" em `docs/design.md`.
+  Ao terminar a Fase 1 + simulador: **parar e pedir revisão antes da Fase 2**.
+
+## Comandos
+
+```powershell
+npm install
+npm run dev          # servidor Vite (http://localhost:5173)
+npm test             # Vitest (unitários, propriedades, golden)
+npm run typecheck    # tsc --noEmit
+npm run build        # build de produção + checagem do orçamento de bundle
+npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts)
+```
+
+Modo de teste no navegador: `?test=1` (seed fixa, tempo congelado, `window.__TEST__`).
+
+## Mapa rápido do código
+
+- `src/sim/` regras puras (sem DOM): rng, itens, stats, combate, crafting, economia, filtro, eventos de mapa, game.
+- `src/bridge/` protocolo de comandos (zod) e tipos de snapshot.
+- `src/worker/` Web Worker que roda a simulação, autosave e snapshots.
+- `src/render/` arena PixiJS + gerador de sprites pixel art.
+- `src/ui/` Preact + signals: `kit/` (componentes), `panels/` (abas), `hooks/`.
+- `src/persist/` IndexedDB, migrações de save, trava de aba (Web Locks).
+- `src/data/` JSON de balanceamento + schemas zod. `src/i18n/` traduções.
+- `scripts/balance.ts` simulador sem tela.

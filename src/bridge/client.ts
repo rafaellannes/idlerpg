@@ -1,0 +1,69 @@
+import { signal } from '@preact/signals';
+import type { Command, CommandResult } from './protocol';
+import type { FrameSnapshot, StateSnapshot, UiMessage, WorkerMessage } from './snapshots';
+
+/** Lado da UI da ponte: manda comandos, recebe snapshots. A UI nunca muda estado de jogo diretamente. */
+export class SimClient {
+  readonly state = signal<StateSnapshot | null>(null);
+  readonly hud = signal<FrameSnapshot | null>(null);
+  readonly ready = signal(false);
+  readonly errors = signal<string[]>([]);
+  readonly lastSaved = signal<number | null>(null);
+  private nextId = 1;
+  private pending = new Map<number, (r: CommandResult) => void>();
+  private frameListeners = new Set<(f: FrameSnapshot) => void>();
+  private readonly worker: Worker;
+
+  constructor(readonly testMode: boolean, seed: number) {
+    this.worker = new Worker(new URL('../worker/sim.worker.ts', import.meta.url), { type: 'module' });
+    this.worker.onmessage = (e: MessageEvent<WorkerMessage>) => this.onMessage(e.data);
+    this.worker.onerror = (e) => this.pushError(`worker: ${e.message}`);
+    this.post({ type: 'init', testMode, seed });
+  }
+
+  private post(m: UiMessage): void {
+    this.worker.postMessage(m);
+  }
+
+  private pushError(msg: string): void {
+    this.errors.value = [...this.errors.value.slice(-19), `${new Date().toISOString()} ${msg}`];
+    console.warn('[ashbound]', msg);
+  }
+
+  private onMessage(m: WorkerMessage): void {
+    switch (m.type) {
+      case 'ready': this.ready.value = true; break;
+      case 'frame':
+        this.hud.value = m.frame;
+        for (const l of this.frameListeners) l(m.frame);
+        break;
+      case 'state': this.state.value = m.state; break;
+      case 'cmdResult': {
+        const cb = this.pending.get(m.id);
+        this.pending.delete(m.id);
+        cb?.(m.result);
+        break;
+      }
+      case 'saved': this.lastSaved.value = m.at; break;
+      case 'error': this.pushError(m.message); break;
+    }
+  }
+
+  send(cmd: Command): Promise<CommandResult> {
+    const id = this.nextId++;
+    return new Promise((resolve) => {
+      this.pending.set(id, resolve);
+      this.post({ type: 'cmd', id, cmd });
+    });
+  }
+
+  onFrame(fn: (f: FrameSnapshot) => void): () => void {
+    this.frameListeners.add(fn);
+    return () => this.frameListeners.delete(fn);
+  }
+
+  setHidden(hidden: boolean): void { this.post({ type: 'visibility', hidden }); }
+  save(): void { this.post({ type: 'save' }); }
+  wipe(): void { this.post({ type: 'wipe' }); }
+  advance(ticks: number): void { this.post({ type: 'advance', ticks }); }
+}

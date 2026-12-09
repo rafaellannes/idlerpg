@@ -1,0 +1,197 @@
+import { DATA } from './data';
+import { DMG_TYPES, type DmgType, type MonsterKindDef } from '../data/schemas';
+import type { MonsterTier } from './map';
+
+/** Tabela de tipos de monstro (índice estável usado nos arrays). */
+export const KIND_IDS: string[] = [...DATA.monsters.kinds, ...DATA.monsters.bosses].map((k) => k.id);
+const KIND_INDEX = new Map(KIND_IDS.map((id, i) => [id, i]));
+export function kindIndex(id: string): number {
+  const i = KIND_INDEX.get(id);
+  if (i === undefined) throw new Error(`Monstro desconhecido: ${id}`);
+  return i;
+}
+export function kindDef(i: number): MonsterKindDef {
+  const id = KIND_IDS[i];
+  const d = id ? DATA.monsterById.get(id) : undefined;
+  if (!d) throw new Error(`Índice de monstro inválido: ${i}`);
+  return d;
+}
+
+/** Curvas por nível de área: base × L^pot × cresc^L (dados em monsters.json → scaling). */
+export function monsterHp(level: number): number {
+  const S = DATA.monsters.scaling;
+  return S.hpBase * Math.pow(level, S.hpPow) * Math.pow(S.hpGrowth, level);
+}
+export function monsterDmg(level: number): number {
+  const S = DATA.monsters.scaling;
+  return S.dmgBase * Math.pow(level, S.dmgPow) * Math.pow(S.dmgGrowth, level);
+}
+export function monsterXp(level: number): number {
+  const S = DATA.monsters.scaling;
+  return S.xpBase * Math.pow(level, S.xpPow) * Math.pow(S.xpGrowth, level);
+}
+
+export const TIER_CODES: MonsterTier[] = ['normal', 'elite', 'rare', 'boss'];
+export const DMG_CODE: Record<DmgType, number> = { phys: 0, fire: 1, cold: 2, light: 3 };
+export function dmgTypeOf(code: number): DmgType {
+  return DMG_TYPES[code] ?? 'phys';
+}
+
+export const EV_NONE = 0;
+export const EV_RUPTURE = 1;
+export const EV_COFFER = 2;
+
+/** Monstros da sala em struct-of-arrays (aguenta centenas sem alocar objetos por tick). */
+export class MonsterPool {
+  readonly cap: number;
+  n = 0;
+  private nextId = 1;
+  id: Int32Array;
+  alive: Uint8Array;
+  kind: Uint16Array;
+  tier: Uint8Array;
+  aggro: Uint8Array;
+  pack: Int16Array;
+  event: Uint8Array;
+  dmgType: Uint8Array;
+  extraType: Int8Array;
+  x: Float32Array;
+  y: Float32Array;
+  hp: Float32Array;
+  maxHp: Float32Array;
+  dmg: Float32Array;
+  extraDmg: Float32Array;
+  speed: Float32Array;
+  range: Float32Array;
+  atkTime: Float32Array;
+  atkCd: Float32Array;
+  windup: Float32Array;
+  windupMax: Float32Array;
+  projSpeed: Float32Array;
+  dr: Float32Array;
+  size: Float32Array;
+  stun: Float32Array;
+  chill: Float32Array;
+  bleedDps: Float32Array;
+  bleedT: Float32Array;
+  flash: Float32Array;
+  xp: Float32Array;
+  level: Uint16Array;
+  ab0: Float32Array;
+  ab1: Float32Array;
+
+  constructor(cap = 256) {
+    this.cap = cap;
+    this.id = new Int32Array(cap);
+    this.alive = new Uint8Array(cap);
+    this.kind = new Uint16Array(cap);
+    this.tier = new Uint8Array(cap);
+    this.aggro = new Uint8Array(cap);
+    this.pack = new Int16Array(cap);
+    this.event = new Uint8Array(cap);
+    this.dmgType = new Uint8Array(cap);
+    this.extraType = new Int8Array(cap);
+    this.x = new Float32Array(cap);
+    this.y = new Float32Array(cap);
+    this.hp = new Float32Array(cap);
+    this.maxHp = new Float32Array(cap);
+    this.dmg = new Float32Array(cap);
+    this.extraDmg = new Float32Array(cap);
+    this.speed = new Float32Array(cap);
+    this.range = new Float32Array(cap);
+    this.atkTime = new Float32Array(cap);
+    this.atkCd = new Float32Array(cap);
+    this.windup = new Float32Array(cap);
+    this.windupMax = new Float32Array(cap);
+    this.projSpeed = new Float32Array(cap);
+    this.dr = new Float32Array(cap);
+    this.size = new Float32Array(cap);
+    this.stun = new Float32Array(cap);
+    this.chill = new Float32Array(cap);
+    this.bleedDps = new Float32Array(cap);
+    this.bleedT = new Float32Array(cap);
+    this.flash = new Float32Array(cap);
+    this.xp = new Float32Array(cap);
+    this.level = new Uint16Array(cap);
+    this.ab0 = new Float32Array(cap);
+    this.ab1 = new Float32Array(cap);
+  }
+
+  clear(): void {
+    this.alive.fill(0);
+    this.n = 0;
+  }
+
+  aliveCount(): number {
+    let c = 0;
+    for (let i = 0; i < this.n; i++) c += this.alive[i] ?? 0;
+    return c;
+  }
+
+  /** Cria um monstro escalado pelo nível da área. Retorna o índice ou -1 se lotado. */
+  spawn(kindId: string, tier: MonsterTier, level: number, x: number, y: number, pack: number, mods: readonly string[], event = EV_NONE): number {
+    let i = -1;
+    for (let k = 0; k < this.n; k++) if (!this.alive[k]) { i = k; break; }
+    if (i < 0) {
+      if (this.n >= this.cap) return -1;
+      i = this.n++;
+    }
+    const def = DATA.monsterById.get(kindId);
+    if (!def) throw new Error(`Monstro desconhecido: ${kindId}`);
+    const T = DATA.monsters.tiers[tier];
+    let hpM = def.hp * T.hp;
+    let dmgM = def.dmg * T.dmg;
+    let spdM = 1;
+    let atkM = 1;
+    let dr = def.dr ?? 0;
+    let extraType = -1;
+    let extraDmg = 0;
+    for (const mid of mods) {
+      const m = DATA.monsters.rareMods.find((r) => r.id === mid);
+      if (!m) continue;
+      hpM *= m.hp ?? 1;
+      dmgM *= m.dmg ?? 1;
+      spdM *= m.speed ?? 1;
+      atkM *= m.attackSpeed ?? 1;
+      dr = Math.max(dr, m.dr ?? 0);
+      if (m.extraType) { extraType = DMG_CODE[m.extraType]; extraDmg = m.extraDmg ?? 0; }
+    }
+    const hp = monsterHp(level) * hpM;
+    const dmg = monsterDmg(level) * dmgM;
+    this.id[i] = this.nextId++;
+    this.alive[i] = 1;
+    this.kind[i] = kindIndex(kindId);
+    this.tier[i] = TIER_CODES.indexOf(tier);
+    this.aggro[i] = 0;
+    this.pack[i] = pack;
+    this.event[i] = event;
+    this.dmgType[i] = DMG_CODE[def.dmgType];
+    this.extraType[i] = extraType;
+    this.x[i] = x;
+    this.y[i] = y;
+    this.hp[i] = hp;
+    this.maxHp[i] = hp;
+    this.dmg[i] = dmg;
+    this.extraDmg[i] = dmg * extraDmg;
+    this.speed[i] = def.speed * spdM;
+    this.range[i] = def.range;
+    this.atkTime[i] = def.attackTime / atkM;
+    this.atkCd[i] = 0.3 + (i % 5) * 0.15;
+    this.windup[i] = -1;
+    this.windupMax[i] = def.windup / atkM;
+    this.projSpeed[i] = def.projectile ?? 0;
+    this.dr[i] = dr;
+    this.size[i] = def.size * T.scale;
+    this.stun[i] = 0;
+    this.chill[i] = 0;
+    this.bleedDps[i] = 0;
+    this.bleedT[i] = 0;
+    this.flash[i] = 0;
+    this.xp[i] = monsterXp(level) * def.xp * T.xp;
+    this.level[i] = level;
+    const ab = def.abilities ?? [];
+    this.ab0[i] = (ab[0]?.cooldown ?? 0) * 0.5;
+    this.ab1[i] = (ab[1]?.cooldown ?? 0) * 0.7;
+    return i;
+  }
+}

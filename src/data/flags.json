@@ -1,0 +1,7 @@
+{
+  "events": {
+    "rupture": true,
+    "shrine": true,
+    "coffer": true
+  }
+}

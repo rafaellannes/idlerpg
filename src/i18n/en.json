@@ -1,0 +1,23 @@
+{
+  "game.subtitle": "The Age of Ash",
+  "tab.inventory": "Inventory",
+  "tab.character": "Character",
+  "tab.skills": "Skills",
+  "tab.filter": "Filter",
+  "tab.bench": "Bench",
+  "tab.maps": "Maps",
+  "tab.league": "Rupture",
+  "tab.settings": "Settings",
+  "hud.life": "Life",
+  "hud.mana": "Mana",
+  "hud.fury": "Fury",
+  "hud.equipUpgrades": "Equip upgrades",
+  "rarity.0": "Common",
+  "rarity.1": "Enchanted",
+  "rarity.2": "Exquisite",
+  "mat.gold": "Gold", "mat.ascension": "Ascension Stone", "mat.reforge": "Reforge Hammer", "mat.polish": "Polishing Oil",
+  "mat.ash": "Arcane Ash", "mat.shard": "Rupture Shards", "mat.heart": "Rupture Heart",
+  "recipe.ascension": "Ascension", "recipe.reforge": "Reforge", "recipe.polish": "Polish", "recipe.temper": "Temper",
+  "settings.language": "Language",
+  "loading": "Lighting the torches…"
+}

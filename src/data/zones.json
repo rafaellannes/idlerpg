@@ -1,0 +1,36 @@
+{
+  "acts": [ { "id": "act1", "zones": ["z1", "z2", "z3", "z4", "z5"] } ],
+  "zones": [
+    { "id": "z1", "biome": "courtyard", "level": 1, "rooms": [3, 4], "packs": [2, 3], "packSize": [2, 4],
+      "families": ["skeleton", "imp"], "boss": "jailer", "eliteChance": 0.1, "rareChance": 0.04,
+      "checks": {}, "unlocks": ["skills"] },
+    { "id": "z2", "biome": "hall", "level": 4, "rooms": [4, 5], "packs": [3, 4], "packSize": [3, 5],
+      "families": ["skeleton", "knight", "wraith"], "boss": "frost_lady", "eliteChance": 0.12, "rareChance": 0.05,
+      "checks": { "life": 120, "resCold": 0 }, "unlocks": ["filter", "league"] },
+    { "id": "z3", "biome": "crypt", "level": 7, "rooms": [4, 5], "packs": [3, 5], "packSize": [3, 6],
+      "families": ["skeleton", "wraith", "gargoyle"], "boss": "elder_gargoyle", "eliteChance": 0.12, "rareChance": 0.05,
+      "checks": { "life": 220, "resLight": 10, "dps": 40 }, "unlocks": ["bench"] },
+    { "id": "z4", "biome": "forge", "level": 11, "rooms": [5, 6], "packs": [3, 5], "packSize": [3, 6],
+      "families": ["imp", "knight", "gargoyle"], "boss": "forge_master", "eliteChance": 0.13, "rareChance": 0.06,
+      "checks": { "life": 330, "resFire": 15, "dps": 70 }, "unlocks": [] },
+    { "id": "z5", "biome": "throne", "level": 14, "rooms": [2, 2], "packs": [3, 4], "packSize": [4, 6],
+      "families": ["imp", "knight"], "boss": "ember_lord", "eliteChance": 0.15, "rareChance": 0.08,
+      "checks": { "life": 420, "resFire": 30, "dps": 100 }, "unlocks": ["circles"], "actBoss": true }
+  ],
+  "circleZones": ["z1", "z2", "z3", "z4"],
+  "circles": [
+    { "n": 1, "level": 22, "resPenalty": 5, "quant": 0.15, "rarity": 0.2, "packBonus": 0,
+      "rooms": [5, 6], "packs": [4, 5], "packSize": [3, 6],
+      "checks": { "life": 600, "resFire": 20, "resCold": 20, "resLight": 20, "dps": 180 } },
+    { "n": 2, "level": 30, "resPenalty": 10, "quant": 0.3, "rarity": 0.4, "packBonus": 1,
+      "rooms": [5, 6], "packs": [4, 5], "packSize": [4, 6],
+      "checks": { "life": 850, "resFire": 35, "resCold": 35, "resLight": 35, "dps": 250 } },
+    { "n": 3, "level": 38, "resPenalty": 15, "quant": 0.45, "rarity": 0.6, "packBonus": 1,
+      "rooms": [5, 6], "packs": [4, 6], "packSize": [4, 7],
+      "checks": { "life": 1150, "resFire": 50, "resCold": 50, "resLight": 50, "dps": 420 } }
+  ],
+  "bonusZone": { "quant": 0.5, "rarity": 0.25 },
+  "ruptureBoss": { "id": "rupture_lair", "biome": "rupture", "level": 44, "rooms": [2, 2], "packs": [4, 5], "packSize": [4, 6],
+    "families": ["rupture_spawn"], "boss": "rupture_herald", "eliteChance": 0.2, "rareChance": 0.1, "resPenalty": 15,
+    "checks": { "life": 2000, "resLight": 60, "dps": 650 }, "unlocks": [] }
+}

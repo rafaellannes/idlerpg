@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { DATA } from '../../src/sim/data';
+import { evaluateFilter } from '../../src/sim/filter';
+import { makeItem } from './helpers';
+
+describe('filtro de loot', () => {
+  const beginner = DATA.filters.presets.beginner!;
+  const balanced = DATA.filters.presets.balanced!;
+  const strict = DATA.filters.presets.strict!;
+
+  it('Iniciante guarda Encantado+ e vende Comum', () => {
+    expect(evaluateFilter(beginner, makeItem({ rarity: 0 }), false).action).toBe('sell');
+    expect(evaluateFilter(beginner, makeItem({ rarity: 1 }), false).action).toBe('keep');
+  });
+
+  it('"melhor que o equipado" sempre guarda', () => {
+    for (const f of [beginner, balanced, strict]) expect(evaluateFilter(f, makeItem({ rarity: 0 }), true).action).toBe('keep');
+  });
+
+  it('Estrito desmancha Encantado e guarda Primoroso com 2 afixos T2+', () => {
+    expect(evaluateFilter(strict, makeItem({ rarity: 1 }), false).action).toBe('disenchant');
+    const good = makeItem({ rarity: 2, ilvl: 50 });
+    good.affixes = good.affixes.map((a, i) => ({ ...a, tier: i < 2 ? 1 : a.tier }));
+    expect(evaluateFilter(strict, good, false).action).toBe('keep');
+  });
+
+  it('primeira regra que casa decide', () => {
+    const cfg = { rules: [{ minRarity: 1, action: 'sell' as const }, { minRarity: 1, action: 'keep' as const }], fallback: 'disenchant' as const };
+    expect(evaluateFilter(cfg, makeItem({ rarity: 2 }), false)).toEqual({ action: 'sell', rule: 0 });
+    expect(evaluateFilter(cfg, makeItem({ rarity: 0 }), false)).toEqual({ action: 'disenchant', rule: -1 });
+  });
+});

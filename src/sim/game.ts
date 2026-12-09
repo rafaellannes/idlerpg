@@ -1,0 +1,987 @@
+import { DATA } from './data';
+import { Rng, hash32 } from './rng';
+import type { Checks, DmgType, SlotId, StatKey } from '../data/schemas';
+import type { Command, CommandResult } from '../bridge/protocol';
+import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
+import { LocalEconomy } from './economy';
+import { applyCraft, checkCraft, type RecipeId } from './crafting';
+import { activeFilter, evaluateFilter, type FilterAction } from './filter';
+import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './items';
+import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
+import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
+import { rollEvents } from './events';
+import { PRESETS, spendAttrs, spendSkills } from './bot';
+import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
+import {
+  EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
+} from './state';
+
+export const BASE_TABS = ['inventory', 'character', 'maps', 'settings'] as const;
+
+export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
+
+export interface CheckResult { key: keyof Checks; need: number; have: number; ok: boolean }
+
+export interface DeathSummary {
+  killer: string;
+  tier: MonsterTier;
+  dmgType: DmgType;
+  amount: number;
+  content: string;
+  failed: CheckResult[];
+}
+
+export interface MapReport { content: string; ticks: number; kills: number; xp: number; gold: number; items: number; rewards: { key: string; amount: number }[] }
+
+export function xpToNext(level: number): number {
+  const c = DATA.progression.xpCurve;
+  return Math.round(c.base * Math.pow(level, c.levelExp) * Math.pow(c.growth, level - 1));
+}
+
+export function legendXpToNext(level: number): number {
+  const c = DATA.progression.legendXp;
+  return Math.round(c.base * Math.pow(c.growth, level));
+}
+
+/** Valor aproximado de um item para decidir o que sai quando o inventário enche (raridade, depois item level). */
+export function itemRank(it: Item): number {
+  return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (6 - a.tier), 0);
+}
+
+export function newGameState(seed: number): GameStateData {
+  return {
+    seed: seed >>> 0,
+    tick: 0,
+    mapCounter: 0,
+    idCounter: 0,
+    era: { id: 1, startTick: 0 },
+    wallet: { gold: 0 },
+    chest: Array.from({ length: DATA.config.chestTabs }, () => []),
+    characters: [],
+    active: '',
+    legend: { level: 0, xp: 0, points: 0 },
+    campaignDone: false,
+    freeResetUsed: false,
+    filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
+    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: true, autoAllocate: true },
+    ledger: { events: [], summaries: [] },
+    trash: [],
+    pity: {},
+    seenTips: [],
+    pendingLair: false,
+  };
+}
+
+/** Orquestrador da simulação: estado persistente + mapa em andamento + comandos. Sem DOM, determinístico. */
+export class Game {
+  readonly s: GameStateData;
+  readonly eco: LocalEconomy;
+  run: MapRun | null = null;
+  rev = 1;
+  toasts: Toast[] = [];
+  death: DeathSummary | null = null;
+  lastReport: MapReport | null = null;
+  benchItem: string | null = null;
+  private toastId = 1;
+  private lootRng: Rng | null = null;
+  private dropped = new Set<string>();
+  private mapItems = 0;
+  private statsCache: { key: number; stats: HeroStats } | null = null;
+
+  constructor(state: GameStateData) {
+    this.s = state;
+    this.eco = new LocalEconomy(state);
+  }
+
+  // ───────────────────────────── acesso ─────────────────────────────
+
+  get char(): Character | null {
+    return this.s.characters.find((c) => c.id === this.s.active) ?? null;
+  }
+
+  private needChar(): Character {
+    const c = this.char;
+    if (!c) throw new Error('Sem personagem ativo');
+    return c;
+  }
+
+  touch(): void {
+    this.rev++;
+    this.statsCache = null;
+  }
+
+  stats(): HeroStats {
+    const c = this.needChar();
+    if (this.statsCache && this.statsCache.key === this.rev) return this.statsCache.stats;
+    const st = computeStats(c);
+    this.statsCache = { key: this.rev, stats: st };
+    return st;
+  }
+
+  currentContent(): ContentInfo {
+    const c = this.needChar();
+    if (this.s.pendingLair) return contentFor(DATA.zones.ruptureBoss.id, 0, this.s.tick, this.s.seed);
+    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed);
+  }
+
+  /** No modo automático dentro dos Círculos, segue a zona com bônus de drop (gira a cada 30 min). */
+  private followBonusZone(c: Character): void {
+    if (c.autoMode !== 'advance' || c.mapChoice.circle <= 0 || this.s.pendingLair) return;
+    const z = bonusZoneAt(this.s.tick, this.s.seed);
+    if (z !== c.mapChoice.zone) c.mapChoice = { zone: z, circle: c.mapChoice.circle };
+  }
+
+  toast(key: string, kind: Toast['kind'] = 'info', params?: Record<string, string | number>): void {
+    this.toasts.push({ id: this.toastId++, key, kind, params });
+    if (this.toasts.length > 20) this.toasts.shift();
+  }
+
+  private nextId(): string {
+    this.s.idCounter++;
+    return `i${this.s.idCounter}`;
+  }
+
+  // ───────────────────────────── loop ─────────────────────────────
+
+  tick(): void {
+    this.s.tick++;
+    if (!this.char) return;
+    if (!this.run) this.startMap();
+    this.run?.tick();
+  }
+
+  startMap(): void {
+    const c = this.needChar();
+    this.followBonusZone(c);
+    this.s.mapCounter++;
+    const content = this.currentContent();
+    const seed = hash32(this.s.seed, this.s.mapCounter, 0x6d6170);
+    const plan = buildMapPlan(content, seed);
+    const events = rollEvents(plan, () => this.s.settings.ruptureChoice, this.unlockedTabs(c).has('league'));
+    this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
+    this.dropped.clear();
+    this.mapItems = 0;
+    this.run = new MapRun(plan, this.stats(), loadoutSkills(c), c.ai, this.hooks, events);
+  }
+
+  /** Reaplica stats no mapa em andamento depois de equipar/alocar algo. */
+  private refreshRun(): void {
+    const c = this.char;
+    if (!c || !this.run) return;
+    this.touch();
+    this.run.setStats(this.stats(), loadoutSkills(c), c.ai);
+  }
+
+  private readonly hooks: RunHooks = {
+    onKill: (run, info) => this.onKill(run, info),
+    onDeath: (run, info) => this.onDeath(run, info),
+    onRestart: () => this.startMap(),
+    onComplete: (run) => this.onComplete(run),
+    grant: (kind, amount, reason) => {
+      this.eco.grant(kind, amount, reason);
+      this.touch();
+    },
+    dropFromEvent: (run, req) => this.dropFromEvent(run, req),
+    ruptureChoice: () => this.s.settings.ruptureChoice,
+    statsWith: (extra) => computeStats(this.needChar(), { extraMods: extra }),
+  };
+
+  private lootCtx(run: MapRun): LootCtx {
+    if (!this.lootRng) this.lootRng = new Rng(hash32(run.plan.seed, 0x6c6f6f74));
+    return { rng: this.lootRng, content: run.plan.content, stats: run.stats, pity: this.s.pity };
+  }
+
+  private onKill(run: MapRun, info: KillInfo): void {
+    const c = this.needChar();
+    c.stats.kills++;
+    const diff = Math.abs(c.level - info.level);
+    const L = DATA.progression.levelDiff;
+    const mult = diff <= L.freeRange ? 1 : Math.max(L.minMult, 1 - (diff - L.freeRange) * L.penaltyPerLevel);
+    const xp = info.xp * mult;
+    run.xpGained += xp;
+    this.addXp(c, xp);
+    const loot = rollKillLoot(this.lootCtx(run), info.tier, info.level);
+    if (loot.gold > 0) {
+      this.eco.grant('gold', loot.gold, 'drop');
+      run.goldGained += loot.gold;
+    }
+    for (const m of loot.materials) {
+      this.eco.grant(m.kind, m.amount, 'drop');
+      this.markDropped(m.kind);
+      run.pushFx({ t: 'drop', x: info.x, y: info.y, r: -1, label: m.kind, better: false });
+    }
+    for (const d of loot.items) {
+      const item = generateItem({
+        id: this.nextId(), seed: d.seed, ilvl: d.ilvl, rarity: d.rarity, src: run.plan.content.key, tick: this.s.tick, era: this.s.era.id,
+      });
+      this.receiveItem(run, item, info.x, info.y);
+    }
+    if (info.boss) this.onBossKilled(c, info.kind);
+    this.touch();
+  }
+
+  private markDropped(kind: string): void {
+    if (kind === 'ascension' || kind === 'reforge') this.dropped.add(kind);
+  }
+
+  private dropFromEvent(run: MapRun, req: { x: number; y: number; items: number; rarityBonus: number; baseId?: string; gold?: number }): void {
+    const ctx = this.lootCtx(run);
+    for (let i = 0; i < req.items; i++) {
+      const rarity = rollRarity(ctx, req.rarityBonus);
+      const item = generateItem({
+        id: this.nextId(), seed: ctx.rng.u32(), ilvl: run.level, rarity: req.baseId ? (Math.max(1, rarity) as Rarity) : rarity,
+        baseId: req.baseId, src: `${run.plan.content.key}:event`, tick: this.s.tick, era: this.s.era.id,
+      });
+      this.receiveItem(run, item, req.x, req.y);
+    }
+    if (req.gold) {
+      const S = DATA.monsters.scaling;
+      const g = Math.round(S.goldBase * Math.pow(S.goldGrowth, run.level - 1) * req.gold);
+      this.eco.grant('gold', g, 'event');
+      run.goldGained += g;
+    }
+    this.touch();
+  }
+
+  /** Item caiu: passa pelo filtro (guardar / vender / desmanchar). Inventário cheio → vende (recuperável na lixeira). */
+  receiveItem(run: MapRun | null, item: Item, x: number, y: number): FilterAction {
+    const c = this.needChar();
+    if (item.rarity === 2) this.dropped.add('exquisite');
+    const better = this.isBetter(item);
+    let { action } = evaluateFilter(activeFilter(this.s), item, better);
+    if (action === 'keep' && c.inventory.length >= DATA.config.inventorySize) {
+      // Inventário cheio: abre espaço vendendo o pior item destravado, se o novo valer mais. Tudo vai para a lixeira.
+      const worst = this.worstInventoryItem(c);
+      if (worst && (better || itemRank(item) > itemRank(worst))) {
+        this.removeFromInventory(c, worst.id);
+        this.destroyItem(worst, 'sell');
+      } else {
+        action = 'sell';
+      }
+      this.toast('toast.invFull', 'warn');
+    }
+    if (action === 'keep') {
+      c.inventory.push(item);
+      this.mapItems++;
+      run?.pushFx({ t: 'drop', x, y, r: item.rarity, label: item.baseId, better });
+    } else {
+      this.destroyItem(item, action);
+    }
+    return action;
+  }
+
+  private worstInventoryItem(c: Character): Item | null {
+    let worst: Item | null = null;
+    for (const it of c.inventory) {
+      if (it.locked || it.temper > 0) continue;
+      if (!worst || itemRank(it) < itemRank(worst)) worst = it;
+    }
+    return worst;
+  }
+
+  private destroyItem(item: Item, action: 'sell' | 'disenchant'): { kind: string; amount: number } {
+    const got = action === 'sell' ? { kind: 'gold', amount: sellPrice(item) } : { kind: 'ash', amount: ashValue(item) };
+    this.eco.grant(got.kind, got.amount, action === 'sell' ? 'sell' : 'disenchant');
+    this.s.trash.unshift({ item, action, got, tick: this.s.tick });
+    if (this.s.trash.length > DATA.config.trashSize) this.s.trash.length = DATA.config.trashSize;
+    return got;
+  }
+
+  addXp(c: Character, amount: number): void {
+    const max = DATA.config.maxLevel;
+    if (c.level >= max) {
+      this.s.legend.xp += amount;
+      while (this.s.legend.xp >= legendXpToNext(this.s.legend.level)) {
+        this.s.legend.xp -= legendXpToNext(this.s.legend.level);
+        this.s.legend.level++;
+        this.s.legend.points++;
+        this.toast('toast.legend', 'good', { level: this.s.legend.level });
+      }
+      return;
+    }
+    c.xp += amount;
+    let leveled = false;
+    while (c.level < max && c.xp >= xpToNext(c.level)) {
+      c.xp -= xpToNext(c.level);
+      c.level++;
+      c.attrPoints += DATA.config.attrPointsPerLevel;
+      c.skillPoints += DATA.config.skillPointsPerLevel;
+      leveled = true;
+    }
+    if (c.level >= max) c.xp = 0;
+    if (leveled) {
+      this.toast('toast.levelUp', 'good', { level: c.level });
+      this.run?.pushFx({ t: 'level', level: c.level });
+      if (this.s.settings.autoAllocate) this.suggestAllocation();
+      this.refreshRun();
+      if (this.run) this.run.hero.hp = this.run.stats.life;
+    }
+  }
+
+  private onBossKilled(c: Character, kind: string): void {
+    if (!c.progress.bosses.includes(kind)) {
+      c.progress.bosses.push(kind);
+      c.skillPoints += 1; // Renome
+      this.toast('toast.renown', 'good', { boss: kind });
+      if (this.s.settings.autoAllocate) this.suggestAllocation();
+    }
+  }
+
+  /** "Sugestão": gasta pontos livres seguindo o preset de build do personagem. */
+  suggestAllocation(): void {
+    const c = this.char;
+    if (!c) return;
+    const p = PRESETS.find((x) => x.id === c.preset) ?? PRESETS.find((x) => x.classId === c.classId);
+    if (!p) return;
+    spendAttrs(this, p);
+    spendSkills(this, p);
+  }
+
+  private onDeath(run: MapRun, info: DeathInfo): void {
+    const c = this.needChar();
+    c.stats.deaths++;
+    this.death = {
+      killer: info.killer, tier: info.tier, dmgType: info.dmgType, amount: info.amount, content: run.plan.content.key,
+      failed: this.evaluateChecks(run.plan.content).filter((x) => !x.ok),
+    };
+    this.pushSample(c, run, true);
+    this.toast('toast.death', 'warn', { killer: info.killer });
+    c.streak = 0;
+    c.fails++;
+    if (c.fails >= DATA.config.autoProgress.fallbackAfter) this.stepBack(c, run.plan.content);
+    this.touch();
+  }
+
+  /** Recuo automático depois de N mortes seguidas (o herói nunca fica preso morrendo). */
+  private stepBack(c: Character, content: ContentInfo): void {
+    c.fails = 0;
+    c.streak = 0;
+    if (content.lair) {
+      this.s.pendingLair = false;
+      this.toast('toast.lairFailed', 'warn');
+      return;
+    }
+    if (c.autoMode !== 'advance') return;
+    if (content.circle > 1) c.mapChoice = { zone: c.mapChoice.zone, circle: content.circle - 1 };
+    else if (content.circle === 1) c.mapChoice = { zone: 'z4', circle: 0 };
+    else {
+      const zones = DATA.zones.acts[0]?.zones ?? [];
+      const idx = zones.indexOf(content.zone.id);
+      if (idx <= 0) return;
+      c.mapChoice = { zone: zones[idx - 1] ?? 'z1', circle: 0 };
+    }
+    this.toast('toast.fallback', 'warn');
+  }
+
+  /** Avanço automático: zona nova logo após o 1º clear; conteúdo já visto depois de N mapas seguidos sem morrer. */
+  private tryAdvance(c: Character, content: ContentInfo, firstClear: boolean): void {
+    if (c.autoMode !== 'advance' || content.lair) return;
+    const AP = DATA.config.autoProgress;
+    const ready = firstClear || c.streak >= AP.advanceAfter;
+    if (!ready) return;
+    let next: { zone: string; circle: number } | null = null;
+    if (content.circle === 0) {
+      const z = this.nextCampaignZone(c);
+      if (z) next = { zone: z, circle: 0 };
+      else if (c.progress.circles) {
+        const zone = DATA.zones.circleZones.includes(content.zone.id) ? content.zone.id : DATA.zones.circleZones[0] ?? 'z1';
+        next = { zone, circle: 1 };
+      }
+    } else {
+      const nc = DATA.zones.circles.find((x) => x.n === content.circle + 1);
+      if (nc) next = { zone: content.zone.id, circle: nc.n };
+    }
+    if (!next) return;
+    const nextContent = contentFor(next.zone, next.circle, this.s.tick, this.s.seed);
+    if (c.level < nextContent.level - AP.levelSlack) return;
+    if (!firstClear && this.evaluateChecks(nextContent).filter((r) => !r.ok).length > AP.maxFailedChecks) return;
+    c.mapChoice = next;
+    c.streak = 0;
+    this.toast('toast.advance', 'good');
+  }
+
+  private onComplete(run: MapRun): void {
+    const c = this.needChar();
+    const content = run.plan.content;
+    c.stats.maps++;
+    this.pushSample(c, run, false);
+    this.lastReport = {
+      content: content.key, ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained,
+      items: this.mapItems, rewards: run.events.flatMap((e) => e.rewards()),
+    };
+    for (const k of PITY_KEYS) this.s.pity[k] = this.dropped.has(k) ? 0 : (this.s.pity[k] ?? 0) + 1;
+    c.fails = 0;
+    c.streak++;
+    let firstClear = false;
+    if (content.lair) {
+      this.s.pendingLair = false;
+    } else if (content.circle === 0 && !c.progress.cleared.includes(content.zone.id)) {
+      firstClear = true;
+      c.progress.cleared.push(content.zone.id);
+      for (const tab of content.zone.unlocks) {
+        if (tab === 'circles') {
+          c.progress.circles = true;
+          this.s.campaignDone = true;
+        }
+        this.toast('toast.unlock', 'good', { tab });
+        if (!this.s.seenTips.includes(tab)) this.toast(`tip.${tab}`, 'tip');
+      }
+    }
+    this.tryAdvance(c, content, firstClear);
+    if (this.s.settings.autoEquip) this.equipUpgrades();
+    this.run = null;
+    this.touch();
+  }
+
+  private pushSample(c: Character, run: MapRun, died: boolean): void {
+    const sample: MapSample = { ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained, died };
+    c.recentMaps.push(sample);
+    if (c.recentMaps.length > DATA.config.telemetryMapWindow) c.recentMaps.shift();
+  }
+
+  nextCampaignZone(c: Character): string | null {
+    const zones = DATA.zones.acts[0]?.zones ?? [];
+    for (const z of zones) if (!c.progress.cleared.includes(z)) return this.zoneUnlocked(c, z) ? z : null;
+    return null;
+  }
+
+  zoneUnlocked(c: Character, zoneId: string): boolean {
+    const zones = DATA.zones.acts[0]?.zones ?? [];
+    const idx = zones.indexOf(zoneId);
+    if (idx < 0) return false;
+    if (idx === 0 || c.progress.circles) return true;
+    const prev = zones[idx - 1];
+    return prev !== undefined && c.progress.cleared.includes(prev);
+  }
+
+  unlockedTabs(c: Character): Set<string> {
+    const tabs = new Set<string>(BASE_TABS);
+    if (c.progress.circles) {
+      for (const z of DATA.zones.zones) for (const u of z.unlocks) tabs.add(u);
+    } else {
+      for (const zid of c.progress.cleared) for (const u of DATA.zoneById.get(zid)?.unlocks ?? []) tabs.add(u);
+    }
+    return tabs;
+  }
+
+  evaluateChecks(content: ContentInfo, stats: HeroStats = this.stats()): CheckResult[] {
+    const out: CheckResult[] = [];
+    const ch = content.checks;
+    const dps = mainDps(stats, loadoutSkills(this.needChar())[0] ?? null);
+    if (ch.life !== undefined) out.push({ key: 'life', need: ch.life, have: stats.life, ok: stats.life >= ch.life });
+    if (ch.dps !== undefined) out.push({ key: 'dps', need: ch.dps, have: Math.round(dps), ok: dps >= ch.dps });
+    const resKeys = [['resFire', 'fire'], ['resCold', 'cold'], ['resLight', 'light']] as const;
+    for (const [k, t] of resKeys) {
+      const need = ch[k];
+      if (need === undefined) continue;
+      const have = effectiveRes(stats, t, content.resPenalty);
+      out.push({ key: k, need, have, ok: have >= need });
+    }
+    return out;
+  }
+
+  // ───────────────────────── comparação e equipar ─────────────────────────
+
+  private score(stats: HeroStats): { dps: number; ehp: number } {
+    const content = this.currentContent();
+    return {
+      dps: mainDps(stats, loadoutSkills(this.needChar())[0] ?? null),
+      ehp: computeEhp(stats, content.level, content.resPenalty).total,
+    };
+  }
+
+  private criterionGain(d: number, e: number): number {
+    switch (this.s.settings.equipCriterion) {
+      case 'dps': return d;
+      case 'ehp': return e;
+      case 'balanced': return Math.sqrt(Math.max(0, (1 + d) * (1 + e))) - 1;
+    }
+  }
+
+  /** Simulação "e se": ganho relativo de DPS e vida efetiva equipando o item (melhor slot possível). */
+  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number } {
+    const c = this.needChar();
+    const base = this.score(this.stats());
+    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number } | null = null;
+    for (const slot of equipSlotsFor(slotOf(item))) {
+      const eq: Equipment = { ...c.equipment, [slot]: item };
+      const sc = this.score(computeStats(c, { equipment: eq }));
+      const d = base.dps > 0 ? sc.dps / base.dps - 1 : sc.dps > 0 ? 1 : 0;
+      const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
+      const gain = this.criterionGain(d, e);
+      if (!best || gain > best.gain) best = { dps: d, ehp: e, slot, gain };
+    }
+    if (!best) throw new Error('Item sem slot');
+    return best;
+  }
+
+  isBetter(item: Item): boolean {
+    return this.compare(item).gain > 0.005;
+  }
+
+  private findItem(id: string): { item: Item; where: 'inv' | 'equip' | 'chest'; slot?: EquipSlot; tab?: number } | null {
+    const c = this.needChar();
+    const inv = c.inventory.find((i) => i.id === id);
+    if (inv) return { item: inv, where: 'inv' };
+    for (const slot of EQUIP_SLOTS) if (c.equipment[slot]?.id === id) return { item: c.equipment[slot] as Item, where: 'equip', slot };
+    for (let t = 0; t < this.s.chest.length; t++) {
+      const it = this.s.chest[t]?.find((i) => i.id === id);
+      if (it) return { item: it, where: 'chest', tab: t };
+    }
+    return null;
+  }
+
+  private removeFromInventory(c: Character, id: string): void {
+    c.inventory = c.inventory.filter((i) => i.id !== id);
+  }
+
+  equip(itemId: string, slot?: EquipSlot): CommandResult {
+    const c = this.needChar();
+    const item = c.inventory.find((i) => i.id === itemId);
+    if (!item) return { ok: false, err: 'err.noItem' };
+    const slots = equipSlotsFor(slotOf(item));
+    const target = slot && slots.includes(slot) ? slot : slot ? null : this.compare(item).slot;
+    if (!target) return { ok: false, err: 'err.wrongSlot' };
+    const old = c.equipment[target];
+    this.removeFromInventory(c, itemId);
+    c.equipment[target] = item;
+    if (old) c.inventory.push(old);
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  unequip(slot: EquipSlot): CommandResult {
+    const c = this.needChar();
+    const it = c.equipment[slot];
+    if (!it) return { ok: false, err: 'err.noItem' };
+    if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    delete c.equipment[slot];
+    c.inventory.push(it);
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  /** "Equipar melhorias": troca o que for melhor pelo critério escolhido. Retorna quantas trocas fez. */
+  equipUpgrades(): number {
+    const c = this.needChar();
+    let swaps = 0;
+    for (let pass = 0; pass < 2; pass++) {
+      for (const slot of EQUIP_SLOTS) {
+        let best: { id: string; gain: number } | null = null;
+        for (const it of c.inventory) {
+          if (!equipSlotsFor(slotOf(it)).includes(slot)) continue;
+          const eq: Equipment = { ...c.equipment, [slot]: it };
+          const base = this.score(computeStats(c));
+          const sc = this.score(computeStats(c, { equipment: eq }));
+          const d = base.dps > 0 ? sc.dps / base.dps - 1 : 0;
+          const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
+          const gain = this.criterionGain(d, e);
+          if (gain > 0.005 && (!best || gain > best.gain)) best = { id: it.id, gain };
+        }
+        if (best) {
+          this.equip(best.id, slot);
+          swaps++;
+        }
+      }
+    }
+    if (swaps > 0) this.touch();
+    return swaps;
+  }
+
+  // ───────────────────────────── comandos ─────────────────────────────
+
+  apply(cmd: Command): CommandResult {
+    const r = this.applyInner(cmd);
+    if (r.ok) this.touch();
+    else if (r.err && !r.needsConfirm) this.toast(r.err, 'warn');
+    return r;
+  }
+
+  private applyInner(cmd: Command): CommandResult {
+    switch (cmd.type) {
+      case 'createChar': return this.createChar(cmd.name, cmd.skipCampaign);
+      case 'selectChar': {
+        if (!this.s.characters.some((c) => c.id === cmd.id)) return { ok: false, err: 'err.noChar' };
+        this.s.active = cmd.id;
+        this.run = null;
+        this.death = null;
+        return { ok: true };
+      }
+      case 'deleteChar': {
+        const idx = this.s.characters.findIndex((c) => c.id === cmd.id);
+        if (idx < 0) return { ok: false, err: 'err.noChar' };
+        this.s.characters.splice(idx, 1);
+        if (this.s.active === cmd.id) {
+          this.s.active = this.s.characters[0]?.id ?? '';
+          this.run = null;
+        }
+        return { ok: true };
+      }
+      case 'setSettings': {
+        Object.assign(this.s.settings, cmd.settings);
+        return { ok: true };
+      }
+      case 'setFilter': {
+        if (cmd.preset !== 'custom' && !DATA.filters.presets[cmd.preset]) return { ok: false, err: 'err.badFilter' };
+        this.s.filter.preset = cmd.preset;
+        if (cmd.custom) this.s.filter.custom = cmd.custom;
+        return { ok: true };
+      }
+      case 'undoTrash': return this.undoTrash(cmd.index);
+      case 'markTip': {
+        if (!this.s.seenTips.includes(cmd.id)) this.s.seenTips.push(cmd.id);
+        return { ok: true };
+      }
+      case 'buy': return this.buy(cmd.id);
+      case 'forgeHeart': {
+        const cost = DATA.events.rupture.heartCost;
+        if (!this.eco.spend([{ kind: 'shard', amount: cost }], 'forgeHeart')) return { ok: false, err: 'err.cost' };
+        this.eco.grant('heart', 1, 'forgeHeart');
+        return { ok: true };
+      }
+      default:
+        break;
+    }
+    const c = this.char;
+    if (!c) return { ok: false, err: 'err.noChar' };
+    switch (cmd.type) {
+      case 'equip': return this.equip(cmd.itemId, cmd.slot);
+      case 'unequip': return this.unequip(cmd.slot);
+      case 'equipUpgrades': {
+        const n = this.equipUpgrades();
+        this.toast(n > 0 ? 'toast.upgraded' : 'toast.noUpgrades', n > 0 ? 'good' : 'info', { n });
+        return { ok: true };
+      }
+      case 'sell':
+      case 'disenchant': {
+        const it = c.inventory.find((i) => i.id === cmd.itemId);
+        if (!it) return { ok: false, err: 'err.noItem' };
+        if (it.locked) return { ok: false, err: 'err.locked' };
+        if (cmd.type === 'disenchant' && it.temper > 0 && !cmd.confirm) return { ok: false, err: 'confirm.disenchantTempered', needsConfirm: true };
+        this.removeFromInventory(c, it.id);
+        this.destroyItem(it, cmd.type);
+        if (this.benchItem === it.id) this.benchItem = null;
+        return { ok: true };
+      }
+      case 'disenchantAll':
+      case 'sellAll': {
+        const action = cmd.type === 'sellAll' ? 'sell' : 'disenchant';
+        const victims = c.inventory.filter((i) => !i.locked && i.rarity <= cmd.rarityMax && i.temper === 0);
+        for (const it of victims) {
+          this.removeFromInventory(c, it.id);
+          this.destroyItem(it, action);
+        }
+        this.toast('toast.batch', 'info', { n: victims.length });
+        return { ok: true };
+      }
+      case 'lock': {
+        const f = this.findItem(cmd.itemId);
+        if (!f) return { ok: false, err: 'err.noItem' };
+        f.item.locked = cmd.locked;
+        return { ok: true };
+      }
+      case 'toChest': {
+        const tab = this.s.chest[cmd.tab];
+        if (!tab) return { ok: false, err: 'err.badTab' };
+        if (tab.length >= DATA.config.chestTabSize) return { ok: false, err: 'err.chestFull' };
+        const it = c.inventory.find((i) => i.id === cmd.itemId);
+        if (!it) return { ok: false, err: 'err.noItem' };
+        this.removeFromInventory(c, it.id);
+        tab.push(it);
+        return { ok: true };
+      }
+      case 'fromChest': {
+        if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+        for (const tab of this.s.chest) {
+          const idx = tab.findIndex((i) => i.id === cmd.itemId);
+          if (idx >= 0) {
+            const [it] = tab.splice(idx, 1);
+            if (it) c.inventory.push(it);
+            return { ok: true };
+          }
+        }
+        return { ok: false, err: 'err.noItem' };
+      }
+      case 'craft': return this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false);
+      case 'benchSelect': {
+        this.benchItem = cmd.itemId;
+        return { ok: true };
+      }
+      case 'allocAttr': {
+        const n = Math.min(cmd.n, c.attrPoints);
+        if (n <= 0) return { ok: false, err: 'err.noPoints' };
+        c.attrs[cmd.attr as AttrKey] += n;
+        c.attrPoints -= n;
+        this.refreshRun();
+        return { ok: true };
+      }
+      case 'resetAttrs': return this.resetAttrs(c);
+      case 'allocNode': return this.allocNode(c, cmd.nodeId);
+      case 'resetTree': return this.resetTree(c);
+      case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
+      case 'setInsignia': return this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId);
+      case 'setAi': {
+        c.ai = cmd.ai;
+        this.refreshRun();
+        return { ok: true };
+      }
+      case 'selectMap': return this.selectMap(c, cmd.zone, cmd.circle);
+      case 'setAutoMode': {
+        c.autoMode = cmd.mode;
+        return { ok: true };
+      }
+      case 'enterLair': {
+        if (this.s.pendingLair) return { ok: false, err: 'err.lairPending' };
+        if (!this.eco.spend([{ kind: 'heart', amount: 1 }], 'enterLair')) return { ok: false, err: 'err.cost' };
+        this.s.pendingLair = true;
+        this.run = null;
+        return { ok: true };
+      }
+      case 'dismissDeath': {
+        this.death = null;
+        return { ok: true };
+      }
+      case 'setPreset': {
+        if (!PRESETS.some((p) => p.id === cmd.presetId && p.classId === c.classId)) return { ok: false, err: 'err.unknown' };
+        c.preset = cmd.presetId;
+        return { ok: true };
+      }
+      case 'suggest': {
+        if (c.attrPoints <= 0 && c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
+        this.suggestAllocation();
+        return { ok: true };
+      }
+      default:
+        return { ok: false, err: 'err.unknown' };
+    }
+  }
+
+  createChar(name: string, skipCampaign: boolean): CommandResult {
+    if (this.s.characters.length >= DATA.config.maxCharacters) return { ok: false, err: 'err.maxChars' };
+    if (skipCampaign && !this.s.campaignDone) return { ok: false, err: 'err.noSkip' };
+    const cls = DATA.classes.classes[0];
+    if (!cls) return { ok: false, err: 'err.unknown' };
+    const id = `c${hash32(this.s.seed, this.s.tick, this.s.characters.length, this.s.idCounter).toString(36)}`;
+    const ch: Character = {
+      id,
+      name: name.trim().slice(0, 24) || 'Exilado',
+      classId: cls.id,
+      level: 1,
+      xp: 0,
+      attrs: { ...cls.startAttrs },
+      attrPoints: 0,
+      skillPoints: 0,
+      tree: { ...cls.startSkills },
+      loadout: [...cls.startLoadout],
+      insignias: {},
+      ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive' },
+      equipment: {},
+      inventory: [],
+      progress: { cleared: [], bosses: [], circles: skipCampaign },
+      mapChoice: { zone: 'z1', circle: 0 },
+      autoMode: 'advance',
+      preset: PRESETS.find((p) => p.classId === cls.id)?.id ?? '',
+      streak: 0,
+      fails: 0,
+      stats: { kills: 0, deaths: 0, maps: 0, createdTick: this.s.tick },
+      recentMaps: [],
+    };
+    ch.equipment.weapon = generateItem({
+      id: this.nextId(), seed: hash32(this.s.seed, this.s.idCounter, 0x73776f72), ilvl: 1, rarity: 0, baseId: 'short_sword',
+      src: 'start', tick: this.s.tick, era: this.s.era.id,
+    });
+    this.s.characters.push(ch);
+    this.s.active = id;
+    this.run = null;
+    this.death = null;
+    this.toast('tip.start', 'tip');
+    return { ok: true };
+  }
+
+  private undoTrash(index: number): CommandResult {
+    const c = this.needChar();
+    const e = this.s.trash[index];
+    if (!e) return { ok: false, err: 'err.noItem' };
+    if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    // Devolve o que o jogador recebeu; se já gastou, não dá para desfazer (saldo nunca negativo).
+    if (!this.eco.spend([{ kind: e.got.kind, amount: e.got.amount }], 'undo')) return { ok: false, err: 'err.undoCost' };
+    this.s.trash.splice(index, 1);
+    c.inventory.push(e.item);
+    return { ok: true };
+  }
+
+  private buy(id: 'polish' | 'reforge' | 'ascension' | 'insignia'): CommandResult {
+    const v = DATA.economy.vendor.find((x) => x.id === id);
+    if (!v) return { ok: false, err: 'err.unknown' };
+    if (!this.eco.spend([{ kind: 'gold', amount: v.price }], `vendor:${id}`)) return { ok: false, err: 'err.cost' };
+    if (id === 'insignia') {
+      const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
+      const ins = rng.pick(DATA.insignias.insignias);
+      this.eco.grant(`ins:${ins.id}`, 1, 'vendor');
+      this.toast('toast.gotInsignia', 'good', { id: ins.id });
+    } else {
+      this.eco.grant(id, 1, 'vendor');
+    }
+    return { ok: true };
+  }
+
+  private craft(recipe: RecipeId, itemId: string, confirm: boolean): CommandResult {
+    const f = this.findItem(itemId);
+    if (!f) return { ok: false, err: 'err.noItem' };
+    const chk = checkCraft(recipe, f.item, this.eco);
+    if (!chk.ok) return { ok: false, err: chk.reason };
+    if (chk.needsConfirm && !confirm) return { ok: false, err: 'confirm.reforgeTempered', needsConfirm: true };
+    const r = applyCraft(recipe, f.item, this.eco);
+    if (!r.ok) return { ok: false, err: r.reason };
+    if (f.where === 'equip') this.refreshRun();
+    return { ok: true };
+  }
+
+  resetCost(c: Character): number {
+    const R = DATA.progression.resetCost;
+    return Math.round(R.perLevel * c.level * (c.level > R.cheapUntil ? R.expensiveMult : 1));
+  }
+
+  private payReset(c: Character): boolean {
+    if (!this.s.freeResetUsed) {
+      this.s.freeResetUsed = true;
+      return true;
+    }
+    return this.eco.spend([{ kind: 'gold', amount: this.resetCost(c) }], 'reset');
+  }
+
+  private resetAttrs(c: Character): CommandResult {
+    const cls = classOf(c);
+    const spent = (c.attrs.str - cls.startAttrs.str) + (c.attrs.dex - cls.startAttrs.dex) + (c.attrs.int - cls.startAttrs.int) + (c.attrs.vit - cls.startAttrs.vit);
+    if (spent <= 0) return { ok: false, err: 'err.nothingToReset' };
+    if (!this.payReset(c)) return { ok: false, err: 'err.cost' };
+    c.attrs = { ...cls.startAttrs };
+    c.attrPoints += spent;
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  treeSpent(c: Character): number {
+    const cls = classOf(c);
+    let n = 0;
+    for (const [id, r] of Object.entries(c.tree)) n += r - (cls.startSkills[id] ?? 0);
+    return n;
+  }
+
+  private resetTree(c: Character): CommandResult {
+    const spent = this.treeSpent(c);
+    if (spent <= 0) return { ok: false, err: 'err.nothingToReset' };
+    if (!this.payReset(c)) return { ok: false, err: 'err.cost' };
+    const cls = classOf(c);
+    // Insígnias voltam para a bolsa.
+    for (const [, pair] of Object.entries(c.insignias)) for (const id of pair) if (id) this.eco.grant(`ins:${id}`, 1, 'resetTree');
+    c.insignias = {};
+    c.tree = { ...cls.startSkills };
+    c.loadout = [...cls.startLoadout];
+    c.skillPoints += spent;
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  nodeAvailability(c: Character, id: string): { ok: boolean; err?: string } {
+    const cls = classOf(c);
+    const tiers = DATA.classes.treeTiers;
+    const spent = this.treeSpent(c);
+    const skill = cls.skills.find((s) => s.id === id);
+    const node = cls.nodes.find((n) => n.id === id);
+    if (!skill && !node) return { ok: false, err: 'err.unknown' };
+    const tier = skill?.tier ?? node?.tier ?? 0;
+    const max = skill ? skillRankCap(c) : node?.max ?? 0;
+    const rank = c.tree[id] ?? 0;
+    if (spent < (tiers[tier] ?? 0)) return { ok: false, err: 'err.tierLocked' };
+    if (rank >= max) return { ok: false, err: skill ? 'err.rankCap' : 'err.maxRank' };
+    for (const [rid, need] of Object.entries(node?.req ?? {})) if ((c.tree[rid] ?? 0) < need) return { ok: false, err: 'err.needReq' };
+    return { ok: true };
+  }
+
+  private allocNode(c: Character, id: string): CommandResult {
+    if (c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
+    const av = this.nodeAvailability(c, id);
+    if (!av.ok) return { ok: false, err: av.err };
+    c.tree[id] = (c.tree[id] ?? 0) + 1;
+    c.skillPoints--;
+    // Primeira skill de um tipo: equipa automaticamente no slot vazio.
+    const skill = classOf(c).skills.find((s) => s.id === id);
+    if (skill) {
+      const slot = classOf(c).slotKinds.indexOf(skill.kind);
+      if (slot >= 0 && !c.loadout[slot]) c.loadout[slot] = id;
+    }
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  private setLoadout(c: Character, slot: number, skillId: string | null): CommandResult {
+    const cls = classOf(c);
+    if (skillId === null) {
+      if (slot === 0) return { ok: false, err: 'err.needMain' };
+      c.loadout[slot] = null;
+      this.refreshRun();
+      return { ok: true };
+    }
+    const sk = cls.skills.find((s) => s.id === skillId);
+    if (!sk) return { ok: false, err: 'err.unknown' };
+    if (cls.slotKinds[slot] !== sk.kind) return { ok: false, err: 'err.wrongSlot' };
+    if ((c.tree[skillId] ?? 0) <= 0) return { ok: false, err: 'err.skillLocked' };
+    c.loadout[slot] = skillId;
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  private setInsignia(c: Character, skillId: string, index: number, insId: string | null): CommandResult {
+    const def = skillDef(skillId);
+    const pair: [string | null, string | null] = c.insignias[skillId] ?? [null, null];
+    const old = pair[index] ?? null;
+    if (insId) {
+      const ins = DATA.insigniaById.get(insId);
+      if (!ins) return { ok: false, err: 'err.unknown' };
+      if (!insigniaFits(ins, def)) return { ok: false, err: 'err.insigniaTags' };
+      if (!this.eco.spend([{ kind: `ins:${insId}`, amount: 1 }], 'socketInsignia')) return { ok: false, err: 'err.noInsignia' };
+    }
+    if (old) this.eco.grant(`ins:${old}`, 1, 'unsocketInsignia');
+    pair[index as 0 | 1] = insId;
+    c.insignias[skillId] = pair;
+    this.refreshRun();
+    return { ok: true };
+  }
+
+  private selectMap(c: Character, zone: string, circle: number): CommandResult {
+    if (circle > 0) {
+      if (!c.progress.circles) return { ok: false, err: 'err.circlesLocked' };
+      if (!DATA.zones.circleZones.includes(zone)) return { ok: false, err: 'err.badZone' };
+      if (!DATA.zones.circles.some((x) => x.n === circle)) return { ok: false, err: 'err.badZone' };
+    } else if (!this.zoneUnlocked(c, zone)) return { ok: false, err: 'err.zoneLocked' };
+    c.mapChoice = { zone, circle };
+    c.streak = 0;
+    c.fails = 0;
+    if (!this.s.pendingLair) this.run = null;
+    return { ok: true };
+  }
+
+  /** Ganho de stats ao alocar um nó (prévia antes de confirmar pontos). */
+  previewNode(id: string): { dps: number; ehp: number } | null {
+    const c = this.needChar();
+    if (!this.nodeAvailability(c, id).ok) return null;
+    const copy: Character = { ...c, tree: { ...c.tree, [id]: (c.tree[id] ?? 0) + 1 } };
+    const base = this.score(this.stats());
+    const content = this.currentContent();
+    const st = computeStats(copy);
+    const dps = mainDps(st, loadoutSkills(copy)[0] ?? null);
+    const ehp = computeEhp(st, content.level, content.resPenalty).total;
+    return { dps: base.dps > 0 ? dps / base.dps - 1 : 0, ehp: base.ehp > 0 ? ehp / base.ehp - 1 : 0 };
+  }
+
+  /** Para testes: aplica stats extras temporários. */
+  statsWithExtra(extra: Partial<Record<StatKey, number>>): HeroStats {
+    return computeStats(this.needChar(), { extraMods: extra });
+  }
+
+  slotFor(item: Item): SlotId {
+    return slotOf(item);
+  }
+}

@@ -1,0 +1,48 @@
+import { z } from 'zod';
+import { filterConfigSchema } from '../data/schemas';
+import { aiSchema, equipSlot, settingsSchema } from '../sim/state';
+
+/** Comandos UI → worker. O worker valida com zod antes de aplicar. */
+export const commandSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('equip'), itemId: z.string(), slot: equipSlot.optional() }),
+  z.object({ type: z.literal('unequip'), slot: equipSlot }),
+  z.object({ type: z.literal('equipUpgrades') }),
+  z.object({ type: z.literal('sell'), itemId: z.string() }),
+  z.object({ type: z.literal('disenchant'), itemId: z.string(), confirm: z.boolean().optional() }),
+  z.object({ type: z.literal('disenchantAll'), rarityMax: z.number().int().min(0).max(2) }),
+  z.object({ type: z.literal('sellAll'), rarityMax: z.number().int().min(0).max(2) }),
+  z.object({ type: z.literal('lock'), itemId: z.string(), locked: z.boolean() }),
+  z.object({ type: z.literal('toChest'), itemId: z.string(), tab: z.number().int().min(0) }),
+  z.object({ type: z.literal('fromChest'), itemId: z.string() }),
+  z.object({ type: z.literal('craft'), recipe: z.enum(['ascension', 'reforge', 'polish', 'temper']), itemId: z.string(), confirm: z.boolean().optional() }),
+  z.object({ type: z.literal('benchSelect'), itemId: z.string().nullable() }),
+  z.object({ type: z.literal('allocAttr'), attr: z.enum(['str', 'dex', 'int', 'vit']), n: z.number().int().min(1).max(500) }),
+  z.object({ type: z.literal('resetAttrs') }),
+  z.object({ type: z.literal('allocNode'), nodeId: z.string() }),
+  z.object({ type: z.literal('resetTree') }),
+  z.object({ type: z.literal('setLoadout'), slot: z.number().int().min(0).max(3), skillId: z.string().nullable() }),
+  z.object({ type: z.literal('setInsignia'), skillId: z.string(), index: z.number().int().min(0).max(1), insigniaId: z.string().nullable() }),
+  z.object({ type: z.literal('setAi'), ai: aiSchema }),
+  z.object({ type: z.literal('setFilter'), preset: z.string(), custom: filterConfigSchema.optional() }),
+  z.object({ type: z.literal('undoTrash'), index: z.number().int().min(0) }),
+  z.object({ type: z.literal('selectMap'), zone: z.string(), circle: z.number().int().min(0) }),
+  z.object({ type: z.literal('setAutoMode'), mode: z.enum(['repeat', 'advance']) }),
+  z.object({ type: z.literal('setSettings'), settings: settingsSchema.partial() }),
+  z.object({ type: z.literal('forgeHeart') }),
+  z.object({ type: z.literal('enterLair') }),
+  z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
+  z.object({ type: z.literal('createChar'), name: z.string().min(1).max(24), skipCampaign: z.boolean() }),
+  z.object({ type: z.literal('selectChar'), id: z.string() }),
+  z.object({ type: z.literal('deleteChar'), id: z.string() }),
+  z.object({ type: z.literal('dismissDeath') }),
+  z.object({ type: z.literal('setPreset'), presetId: z.string() }),
+  z.object({ type: z.literal('suggest') }),
+  z.object({ type: z.literal('markTip'), id: z.string() }),
+]);
+export type Command = z.infer<typeof commandSchema>;
+
+export interface CommandResult {
+  ok: boolean;
+  err?: string;
+  needsConfirm?: boolean;
+}
