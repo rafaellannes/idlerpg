@@ -7,6 +7,20 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 **Fase 1 (MVP) em construção.** Ordem pedida no design: arquitetura → Fase 1 jogável → simulador → parar e
 pedir revisão antes da Fase 2.
 
+## Arte em alta definição (2026-12-09)
+
+- [x] Heroína do PixelLab na arena: 5 clipes (parada, andar, ataque, dano, morte) × 8 direções (5 desenhadas + 3
+      espelhadas), atlas `src/assets/sprites/heroi.{png,json}` gerado por `scripts/art/atlas.mjs` (PNG com paleta,
+      215 KB). Escolha do quadro em `src/render/heroAnim.ts` (testada em `tests/render/heroAnim.test.ts`).
+- [x] Canvas renderiza na escala da tela (× devicePixelRatio); personagens HD a 1/4 (4 px do sprite por px lógico).
+- [x] Personagens acima da escuridão pontilhada, iluminados por tinta contínua (`lightLevel`/`shadeFor` em
+      `render/room.ts`, testados em `tests/render/room.test.ts`).
+- [ ] Monstros no PixelLab (Preso de Cinza, Diabrete, Carcereiro e os demais), mesmo fluxo da heroína.
+- [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
+- [ ] Altura da arena: o layout limita a 600 px (escala 3, heroína a 0,75 com suavização); escala 4 mostra o
+      sprite pixel a pixel. Resolver no redesenho do HUD.
+- [ ] Sala e chão ainda são os desenhados por código (16 px); trocar por mapa montado com peças.
+
 ## Checklist da Fase 1
 
 - [x] Arquitetura curta (`docs/ARQUITETURA.md`)

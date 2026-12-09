@@ -254,7 +254,10 @@ Revisão do pacote da heroína (5 animações × 5 direções, uma grade por ani
 - Modelos prontos do esqueleto "mannequin" não têm golpe de espada (só socos e chutes), mas têm
   `falling-back-death`.
 - `art/raw/montar-personagem.py` junta os clipes aprovados numa tela de 192 px, alinhados pelos pés do quadro 0,
-  espelha O, SO e NO, e gera `previa.gif`.
+  espelha O, SO e NO, e gera `previa.gif`. O mapa da heroína é `art/raw/pl/heroi-final.json`.
+- Na arena, o ataque NE do v3 golpeava para a esquerda com o inimigo à direita. Provisoriamente o setor NE usa o
+  ataque de perfil (leste), definido no mapa de montagem; refazer um NE que corte para cima e para a direita.
+- Atlas para o jogo: `node scripts/art/atlas.mjs --in art/raw/pl/heroi-final --out src/assets/sprites/heroi`.
 
 Heroína atual: `b7e04b09-615e-4498-9868-cebc1800798f` (`art/raw/pl/heroi-v2`). A frente foi corrigida por
 inpaint e as outras 7 vistas vieram do estado anterior. Perdas a retocar: a rachadura em brasa na frente, a

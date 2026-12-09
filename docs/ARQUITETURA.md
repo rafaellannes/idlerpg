@@ -42,11 +42,13 @@ src/
   bridge/       protocol.ts (Commands zod, tipos de snapshot), client.ts (lado UI)
   worker/       sim.worker.ts (driver de tempo, autosave, modo teste)
   persist/      save.ts (IndexedDB, backup), migrations.ts, schema.ts (zod), lock.ts
-  render/       arena.ts (Pixi), sprites.ts (pixel art gerada por código), tiles.ts, light.ts, font.ts
+  render/       arena.ts (Pixi), heroAnim.ts (quadro da heroína HD), sprites.ts (pixel art gerada por código),
+                room.ts (sala e luz), font.ts, fxtex.ts
+  assets/       sprites/*.png + *.json (atlas dos personagens HD, gerados por scripts/art/atlas.mjs)
   ui/           App.tsx, kit/, panels/, hooks/, styles.css
   data/         *.json + schemas.ts
   i18n/         pt-BR.json, en.json, index.ts
-scripts/        balance.ts (simulador sem tela)
+scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas)
 tests/          testes Vitest (sim, persist, ui)
 ```
 

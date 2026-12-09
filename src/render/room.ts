@@ -230,6 +230,25 @@ export function buildRoom(view: RoomView): BuiltRoom {
   return { floor: c, dark, glow, lights };
 }
 
+/**
+ * Luz da sala num ponto (pixels lógicos), contínua e sem faixas: a mesma soma de `bakeLight`
+ * (ambiente + cada luz caindo linearmente até o raio). Usada para tingir os personagens, que ficam
+ * acima da camada de escuridão pontilhada (o pontilhado de 1 px lógico estraga sprites em alta definição).
+ */
+export function lightLevel(x: number, y: number, ambient: number, lights: readonly Light[]): number {
+  let L = ambient;
+  for (const l of lights) {
+    const d = Math.hypot(x - l.x, (y - l.y) * 1.15);
+    if (d < l.r) L += (1 - d / l.r) * l.i;
+  }
+  return Math.max(0, Math.min(1, L));
+}
+
+/** Multiplicador de brilho de um personagem na luz `level` (0..1), com piso para continuar legível. */
+export function shadeFor(level: number, floor: number): number {
+  return Math.max(floor, 1 - (1 - level) * 0.86);
+}
+
 /** Escuridão em faixas com pontilhado + brilho colorido aditivo. */
 export function bakeLight(w: number, h: number, ambient: number, lights: Light[]): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
   const dark = makeCanvas(w, h);

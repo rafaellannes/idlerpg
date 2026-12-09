@@ -1,10 +1,13 @@
-import { Application, Container, Sprite, Texture, TextureStyle, type Ticker } from 'pixi.js';
+import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, type SpritesheetData, type Ticker } from 'pixi.js';
+import heroiData from '../assets/sprites/heroi.json';
+import heroiUrl from '../assets/sprites/heroi.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH_ADVANCE, glyph, shortNumber } from './font';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, hexNum, type Light } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, hexNum, lightLevel, shadeFor, type Light } from './room';
+import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 
 /**
@@ -14,6 +17,13 @@ import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
  */
 export const ARENA_W = 320;
 export const ARENA_H = 192;
+/**
+ * Personagens em alta definição (PixelLab): 4 pixels do sprite por pixel lógico. O canvas renderiza na
+ * resolução da tela (escala inteira × devicePixelRatio), então na escala 4 cada pixel do sprite é um pixel real.
+ */
+const HD = 4;
+/** Pés da heroína na tela de 192 px do atlas (ver scripts/art/atlas.mjs). */
+const HERO_FOOT = { x: 0.5, y: 176 / 192 };
 const FRAME_MS = 100;
 const ELEMENTS = ['phys', 'fire', 'cold', 'light'] as const;
 const ELEMENT_HEX: Record<(typeof ELEMENTS)[number], string> = { phys: '#f2ead8', fire: '#ff8a3a', cold: '#7ad8ff', light: '#ffe866' };
@@ -29,8 +39,6 @@ export interface ArenaOptions {
   reduceFx: () => boolean;
   testMode: boolean;
 }
-
-type HeroDirKey = 'down' | 'up' | 'left' | 'right';
 
 interface MonsterView {
   root: Container;
@@ -72,12 +80,27 @@ class Pool<T extends Container> {
   }
 }
 
-function dirOf(a: number): HeroDirKey {
-  const d = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  if (d < Math.PI / 4 || d >= (7 * Math.PI) / 4) return 'right';
-  if (d < (3 * Math.PI) / 4) return 'down';
-  if (d < (5 * Math.PI) / 4) return 'left';
-  return 'up';
+type HeroClips = Record<HeroClip, Record<HeroFacing, Texture[]>>;
+
+/** Multiplica uma cor 0xRRGGBB por um brilho 0..1 (tinta de luz). */
+function mulTint(color: number, m: number): number {
+  const k = Math.max(0, Math.min(1, m));
+  const r = Math.round(((color >> 16) & 255) * k), g = Math.round(((color >> 8) & 255) * k), b = Math.round((color & 255) * k);
+  return (r << 16) | (g << 8) | b;
+}
+
+/** Clipes da heroína a partir do atlas (o teste do atlas garante que todos existem). */
+function heroClipsOf(sheet: Spritesheet): HeroClips {
+  const out = {} as HeroClips;
+  for (const clip of HERO_CLIPS) {
+    out[clip] = {} as Record<HeroFacing, Texture[]>;
+    for (const dir of HERO_FACINGS) {
+      const frames = sheet.animations[`${clip}/${dir}`];
+      if (!frames?.length) throw new Error(`atlas da heroína sem ${clip}/${dir}`);
+      out[clip][dir] = frames;
+    }
+  }
+  return out;
 }
 
 export class Arena {
@@ -108,7 +131,11 @@ export class Arena {
   private groundInUse: Sprite[] = [];
   private readonly hero = new Container();
   private readonly heroBody = new Sprite();
-  private readonly heroBlade: Sprite;
+  private readonly heroClips: HeroClips;
+  private readonly heroCounts: Record<HeroClip, number>;
+  /** Início do golpe recebido e da morte, no relógio da arena (para tocar os clipes uma vez). */
+  private heroHurtAt: number | null = null;
+  private heroDeadAt: number | null = null;
   private readonly heroShadow: Sprite;
   private readonly heroLight: Sprite;
   private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
@@ -119,6 +146,8 @@ export class Arena {
   private roomKey = '';
   private roomTextures: Texture[] = [];
   private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number }[] = [];
+  private roomLights: Light[] = [];
+  private ambient = 1;
   private shake = 0;
   /** Congela a arena por um instante (peso do golpe): morte de chefe, drop Primoroso. */
   private hitStop = 0;
@@ -131,13 +160,16 @@ export class Arena {
   private readonly rng: Rng;
   private readonly observer: ResizeObserver;
 
-  private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions) {
+  private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet) {
     this.app = app;
+    this.heroClips = heroClipsOf(heroSheet);
+    this.heroCounts = Object.fromEntries(HERO_CLIPS.map((c) => [c, this.heroClips[c].south.length])) as Record<HeroClip, number>;
     this.rng = new Rng(opts.testMode ? 7 : (Date.now() & 0xffffffff));
     this.atlas = buildAtlas();
     this.fx = buildFxTextures();
     for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
-    this.world.addChild(this.floor, this.decor, this.ground, this.shadows, this.entities, this.shots, this.dark, this.lightAdd, this.fxAdd, this.numbers, this.streakLabel);
+    // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
+    this.world.addChild(this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots, this.fxAdd, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
     this.fade.width = ARENA_W;
@@ -154,10 +186,10 @@ export class Arena {
     this.heroShadow = new Sprite(this.atlas.shadow);
     this.heroShadow.anchor.set(0.5);
     this.shadows.addChild(this.heroShadow);
-    this.heroBody.anchor.set(0.5, 1);
-    this.heroBlade = new Sprite(this.atlas.blade);
-    this.heroBlade.anchor.set(0.5, 0.88);
-    this.hero.addChild(this.heroBlade, this.heroBody);
+    this.heroBody.texture = this.heroClips.parada.south[0] ?? Texture.EMPTY;
+    this.heroBody.anchor.set(HERO_FOOT.x, HERO_FOOT.y);
+    this.heroBody.scale.set(1 / HD);
+    this.hero.addChild(this.heroBody);
     this.entities.addChild(this.hero);
     this.heroLight = new Sprite(this.atlas.glow);
     this.heroLight.anchor.set(0.5);
@@ -182,14 +214,24 @@ export class Arena {
       width: ARENA_W, height: ARENA_H, background: '#07040b', antialias: false, resolution: 1, roundPixels: true,
       preference: 'webgl',
     });
-    return new Arena(app, host, opts);
+    const heroTexture = await Assets.load<Texture>(heroiUrl);
+    const heroSheet = new Spritesheet({ texture: heroTexture, data: heroiData as SpritesheetData });
+    await heroSheet.parse();
+    return new Arena(app, host, opts, heroSheet);
   }
 
-  /** Escala inteira que cabe no host (pixel art sem escala fracionada). */
+  /**
+   * Escala inteira que cabe no host (pixel art sem escala fracionada). O canvas renderiza nessa escala
+   * (× devicePixelRatio) em vez de ser ampliado pelo CSS, para os personagens HD mostrarem o detalhe.
+   */
   private fit(): void {
     const w = this.host.clientWidth || ARENA_W;
     const h = this.host.clientHeight || ARENA_H;
     const s = Math.max(1, Math.floor(Math.min(w / ARENA_W, h / ARENA_H)));
+    const res = s * (window.devicePixelRatio || 1);
+    if (this.app.renderer.resolution !== res) this.app.renderer.resize(ARENA_W, ARENA_H, res);
+    // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
+    this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.app.canvas.style.width = `${ARENA_W * s}px`;
     this.app.canvas.style.height = `${ARENA_H * s}px`;
   }
@@ -199,6 +241,14 @@ export class Arena {
     this.app.ticker.remove(this.update, this);
     for (const t of this.roomTextures) t.destroy(true);
     this.app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
+    // Atlas carregado pelo Assets: destruir só os quadros e descarregar a imagem (permite recriar a arena).
+    this.heroSheet.destroy();
+    void Assets.unload(heroiUrl);
+  }
+
+  /** Brilho de um personagem na posição (pixels lógicos) pela luz da sala. */
+  private shadeAt(x: number, y: number, floor: number): number {
+    return shadeFor(lightLevel(x, y, this.ambient, this.roomLights), floor);
   }
 
   // ─────────────────────────────── entrada ───────────────────────────────
@@ -232,7 +282,7 @@ export class Arena {
       v.seen = this.frameStamp;
       const flags = m[i + 6]!;
       v.flash.alpha = flags & 4 ? 0.85 : 0;
-      v.body.tint = flags & 8 ? 0xa8dcff : 0xffffff;
+      v.body.tint = mulTint(flags & 8 ? 0xa8dcff : 0xffffff, this.shadeAt(v.x * TILE, v.y * TILE, 0.4));
       v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
       v.stun.visible = (flags & 1) !== 0;
       const frac = m[i + 5]!;
@@ -313,6 +363,8 @@ export class Arena {
     for (const l of this.lights) { l.glow.destroy(); l.flame?.destroy(); }
     this.lights = [];
     const built = buildRoom(view);
+    this.roomLights = built.lights;
+    this.ambient = view.ambient;
     const floor = Texture.from(built.floor);
     const dark = Texture.from(built.dark);
     const glow = Texture.from(built.glow);
@@ -778,26 +830,26 @@ export class Arena {
     const h = f.hero;
     const hx = (this.hpx + (this.hx - this.hpx) * k) * TILE;
     const hy = (this.hpy + (this.hy - this.hpy) * k) * TILE;
-    const dir = dirOf(h.face);
-    const walk = h.moving && !this.opts.testMode ? (Math.floor(this.time * 7) % 2 === 0 ? 'a' : 'b') : 'stand';
-    const frames = this.atlas.hero[dir];
-    this.heroBody.texture = dir === 'up' || dir === 'down' ? (walk === 'stand' ? frames.stand : walk === 'a' ? frames.a : frames.stand) : frames[walk];
+    const dead = f.phase === 'dead';
+    if (h.hurt) this.heroHurtAt ??= this.time;
+    else this.heroHurtAt = null;
+    if (dead) this.heroDeadAt ??= this.time;
+    else this.heroDeadAt = null;
+    const pose = heroFrame({
+      face: h.face, moving: h.moving, cast: h.cast, castFrac: h.castFrac, time: this.time, frozen: this.opts.testMode,
+      hurtFor: this.heroHurtAt === null ? null : this.time - this.heroHurtAt,
+      deadFor: this.heroDeadAt === null ? null : this.time - this.heroDeadAt,
+    }, this.heroCounts);
+    const clip = this.heroClips[pose.clip][pose.dir];
+    this.heroBody.texture = clip[pose.frame] ?? clip[0] ?? Texture.EMPTY;
+    this.heroBody.scale.set(pose.mirror ? -1 / HD : 1 / HD, 1 / HD);
     this.hero.position.set(Math.round(hx), Math.round(hy + 3));
     this.hero.zIndex = hy;
     this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
+    this.heroShadow.visible = !dead;
     this.heroLight.position.set(Math.round(hx), Math.round(hy - 8));
-    this.heroBody.tint = h.hurt ? 0xff8a8a : 0xffffff;
-    const dead = f.phase === 'dead';
-    this.hero.rotation = dead ? Math.PI / 2 : 0;
-    this.hero.alpha = dead ? 0.6 : 1;
-    // Lâmina: atrás do corpo quando o herói olha para cima.
-    this.hero.setChildIndex(this.heroBlade, dir === 'up' ? 0 : 1);
-    const hand = { right: [4, -9], left: [-4, -9], down: [5, -8], up: [-5, -9] }[dir];
-    this.heroBlade.position.set(hand[0] ?? 0, hand[1] ?? 0);
-    const base = h.face + Math.PI / 2;
-    this.heroBlade.rotation = h.cast && h.castFrac > 0
-      ? base - 1.6 + Math.min(1, h.castFrac * 1.3) * 2.8
-      : (dir === 'left' ? -0.5 : 0.5);
+    // A heroína carrega luz própria (heroLight): piso alto para continuar sendo a primeira coisa que se vê.
+    this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : 0xffffff, this.shadeAt(hx, hy, 0.8));
 
     // Contador de abates em sequência (só a partir de 5, para não virar ruído)
     this.streakT -= dt;
