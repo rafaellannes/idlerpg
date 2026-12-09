@@ -711,6 +711,8 @@
   "hud.levelPct": "Nível {level}, {pct}%",
   "hud.windows": "Janelas",
   "hud.furyOf": "Fúria {cur} de {max}",
+  "hud.manaOf": "Mana {cur} de {max}",
+  "arena.loading": "Preparando a arena…",
   "chron.drop": "{base} caiu ({rarity})",
   "chron.boss": "{boss} foi derrotado",
   "chron.level": "Chegou ao nível {level}",

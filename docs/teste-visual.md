@@ -78,15 +78,15 @@ node scripts/playtest/visual.mjs
 4. [x] **Feixes de drop** (feito em 2026-12-09): coluna de luz desenhada com degradê e poça de luz, tingida pela raridade
    (antes, um retângulo). A subida de nível ganhou a mesma coluna em dourado. As faíscas de impacto e de morte viraram
    estrelinhas de luz (antes, quadradinhos).
-5. **Painel "Último mapa"** no alto da arena, cobrindo a sala. Melhor como relatório curto no fim do mapa, que
-   some sozinho. (interface)
-6. **O globo azul diz "Mana"**, mas o recurso do Guerreiro é a Fúria (a barra laranja fina). O design pede globo de
-   fúria (brasa). (interface)
+5. [x] **Painel "Último mapa"** (feito em 2026-12-09): saiu do alto da sala e foi para a coluna da direita, abaixo
+   do objetivo, com a moldura de ferro. Continua sumindo em 5 s; no celular em pé fica escondido.
+6. [x] **Globo da direita** (feito em 2026-12-09): virou o globo de Fúria (brasa), a identidade do Guerreiro. A
+   mana, que as skills de área, buff e suprema gastam, foi para a barra fina azul embaixo das skills.
 7. **Zona 2 com arte antiga:** o espectro é uma mancha azul de baixa resolução, a sala tem outra escala e os
    círculos roxos com cruz parecem marcadores. (sprites; roteiro item 2)
 8. **Tela inicial:** formulário pequeno num canto escuro. (interface; plano das telas)
-9. **Primeiro segundo no notebook:** a arena aparece preta até o primeiro quadro. Conferir se é só o tempo da
-   captura ou um atraso real ao entrar.
+9. [x] **Primeiro segundo preto** (feito em 2026-12-09): era o tempo de carregar as imagens da arena. Agora aparece
+   "Preparando a arena…" no lugar do vazio, e o teste visual espera a arena ficar pronta.
 
 **Observação sobre as capturas:** no modo de teste, avançar o tempo tick a tick muito rápido acumula efeitos de vários
 segundos de jogo em menos de um segundo real (Redemoinhos sobrepostos viram um clarão). Para revisar efeitos, avance

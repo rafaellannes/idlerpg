@@ -5,7 +5,7 @@ import { Arena } from '../render/arena';
 import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
-import { DeathCard, MapReportCard, SaveWarning, Toasts, pushToasts } from './hud';
+import { DeathCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
@@ -99,6 +99,8 @@ function CreateScreen({ state }: { state: StateSnapshot }) {
 function ArenaView() {
   const { client } = useRuntime();
   const host = useRef<HTMLDivElement | null>(null);
+  // Enquanto as imagens da arena carregam, um aviso no lugar do vazio preto (o teste visual achou o HUD sobre o nada).
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     let arena: Arena | null = null;
     let off: (() => void) | null = null;
@@ -108,6 +110,7 @@ function ArenaView() {
     void Arena.create(el, { reduceFx: () => prefs.value.reduceFx, damageNumbers: () => prefs.value.damageNumbers, testMode: client.testMode }).then((a) => {
       if (cancelled) { a.destroy(); return; }
       arena = a;
+      setReady(true);
       if (client.testMode && window.__TEST__) window.__TEST__.arena = () => a.debugInfo();
       const last = client.hud.value;
       const room = client.lastRoom;
@@ -116,7 +119,13 @@ function ArenaView() {
     });
     return () => { cancelled = true; off?.(); arena?.destroy(); };
   }, []);
-  return <div class="arena-host" ref={host} />;
+  // O aviso fica ao lado do host, não dentro: o PixiJS põe o canvas no host e o Preact não deve mexer nele.
+  return (
+    <>
+      <div class="arena-host" ref={host} />
+      {ready ? null : <p class="arena-carregando" role="status">{t('arena.loading')}</p>}
+    </>
+  );
 }
 
 /** Caixa do HUD (16:9 a 4:3) e a escala dos grupos, em variáveis CSS (ver ui/layout.ts). */
@@ -157,7 +166,6 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <BottomBlock state={state} />
         <WindowHost>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</WindowHost>
         <DeathCard state={state} />
-        <MapReportCard state={state} />
         <SaveWarning />
       </div>
       <Toasts />

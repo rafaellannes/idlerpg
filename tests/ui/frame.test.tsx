@@ -4,8 +4,9 @@ import { cleanup, render, screen } from '@testing-library/preact';
 import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
-import { buildState } from '../../src/sim/snapshot';
-import { GuideBubble, HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+
+import { BottomBlock, GuideBubble, HeroCard, RoomTrail, rateText } from '../../src/ui/frame';
+import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
 import type { Command } from '../../src/bridge/protocol';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
@@ -95,3 +96,24 @@ function idleClient(sent: Command[] = []): GameClient {
     wipe: () => undefined, report: () => Promise.resolve(''),
   };
 }
+
+describe('BottomBlock', () => {
+  it('o globo da direita deve mostrar a Fúria do Guerreiro, e a mana vira a barra fina', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const state = buildState(g, []);
+    const client = idleClient();
+    client.hud.value = { ...buildFrame(g)!, hero: { ...buildFrame(g)!.hero, fury: 30, furyMax: 100, mana: 12, maxMana: 40 } };
+
+    // Act
+    render(<RuntimeProvider value={{ client, sfx: null }}><BottomBlock state={state} /></RuntimeProvider>);
+
+    // Assert
+    const fury = screen.getByRole('meter', { name: 'Fúria' });
+    expect(fury.getAttribute('aria-valuenow')).toBe('30');
+    expect(screen.getByRole('meter', { name: /Mana/ }).getAttribute('aria-valuenow')).toBe('12');
+  });
+});

@@ -10,7 +10,7 @@ import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
 import { itemIcon, menuIcon, skillIcon } from './icons';
-import { Objective } from './hud';
+import { MapReportCard, Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
 import { useAct, useRuntime } from './runtime';
@@ -158,6 +158,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
     <aside class="direita">
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
+      <MapReportCard state={state} />
     </aside>
   );
 }
@@ -222,7 +223,7 @@ function chronText(e: ChronEntry): string {
 
 // ─────────────────────────────── bloco de baixo ───────────────────────────────
 
-function Globe({ value, max, label, kind }: { value: number; max: number; label: string; kind: 'vida' | 'mana' }) {
+function Globe({ value, max, label, kind }: { value: number; max: number; label: string; kind: 'vida' | 'mana' | 'furia' }) {
   const frac = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
     <div class={`globo g-${kind}`} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={Math.round(max)} aria-valuenow={Math.round(value)}>
@@ -244,7 +245,8 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
   const loadout = state.tree?.loadout ?? [null, null, null, null];
   const xpFrac = c.xpNext > 0 ? Math.min(1, c.xp / c.xpNext) : 0;
   const xpRate = rateText(state.telemetry.samples, state.telemetry.xpPerHour, 'hud.rate.xp');
-  const furyFrac = h && h.furyMax > 0 ? Math.min(1, h.fury / h.furyMax) : 0;
+  // O globo da direita é a Fúria (identidade do Guerreiro, ux-hud.md); a mana, que as skills gastam, é a barra fina.
+  const manaFrac = h && h.maxMana > 0 ? Math.min(1, h.mana / h.maxMana) : 0;
   return (
     <section class="bloco" aria-label={t('tab.skills')}>
       {state.upgrades > 0 ? (
@@ -269,12 +271,14 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
         {(h?.potions ?? 0) > 0 ? <img src={pocao} alt="" /> : null}
         <span class="qtd num">{h?.potions ?? 0}</span>
       </Slot>
-      <div class="furia" title={t('hud.furyOf', { cur: Math.round(h?.fury ?? 0), max: Math.round(h?.furyMax ?? 100) })}><i style={{ width: `${(furyFrac * 100).toFixed(1)}%` }} /></div>
+      <div class="furia mana-barra" role="meter" aria-label={t('hud.manaOf', { cur: Math.round(h?.mana ?? 0), max: Math.round(h?.maxMana ?? 1) })}
+        aria-valuemin={0} aria-valuemax={Math.round(h?.maxMana ?? 1)} aria-valuenow={Math.round(h?.mana ?? 0)}
+        title={t('hud.manaOf', { cur: Math.round(h?.mana ?? 0), max: Math.round(h?.maxMana ?? 1) })}><i style={{ width: `${(manaFrac * 100).toFixed(1)}%` }} /></div>
       <div class="xp" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(xpFrac * 100)} aria-label={t('hud.levelPct', { level: c.level, pct: Math.floor(xpFrac * 100) })}>
         <i style={{ width: `${(xpFrac * 100).toFixed(1)}%` }} />
         <span class="num">{t('hud.levelPct', { level: c.level, pct: Math.floor(xpFrac * 100) })}{xpRate ? ` · ${xpRate}` : ''}</span>
       </div>
-      <Globe kind="mana" value={h?.mana ?? 0} max={h?.maxMana ?? 1} label={t('hud.mana')} />
+      <Globe kind="furia" value={h?.fury ?? 0} max={h?.furyMax ?? 100} label={t('hud.fury')} />
     </section>
   );
 }

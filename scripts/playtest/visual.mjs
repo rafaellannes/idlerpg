@@ -31,7 +31,7 @@ const TELAS = [
 const MOMENTOS = [
   { nome: 'Tela inicial', olhar: 'Identidade do jogo, o que fazer primeiro, escolha de classe.', acao: '' },
   { nome: 'Primeiro segundo', olhar: 'Dá para achar a heroína, a vida, o nível e o que ela está fazendo?',
-    acao: "await T.send({ type: 'createChar', name: 'Ysra', skipCampaign: false }); await T.advance(30);" },
+    acao: "await T.send({ type: 'createChar', name: 'Ysra', skipCampaign: false }); __ESPERA__ await T.advance(30);" },
   { nome: 'Combate', olhar: 'Golpe legível, número de dano, monstro reage ao golpe, morte do monstro.', acao: 'await T.advance(170);' },
   { nome: 'Primeiro drop', olhar: 'O drop chama atenção? Cor da raridade, nome, onde ele foi parar.',
     acao: 'await ate(() => (T.state()?.inventory.length ?? 0) > 0, 900);' },
@@ -60,8 +60,10 @@ const inicio = `${PREP}
 for (let i = 0; i < 80 && !T?.ready(); i++) await pausa(100);
 await pausa(800);
 return true;`;
+// Depois de criar o herói, espera a arena carregar as imagens (o primeiro quadro saía preto no notebook).
+const esperaArena = 'for (let i = 0; i < 100 && !T.arena; i++) await pausa(100);';
 const passo = `${PREP}
-const M = ${JSON.stringify(MOMENTOS.map((m) => m.acao))};
+const M = ${JSON.stringify(MOMENTOS.map((m) => m.acao.replace('__ESPERA__', esperaArena)))};
 window.__m = (window.__m ?? -1) + 1;
 const codigo = M[window.__m] ?? '';
 await (new (Object.getPrototypeOf(async function () {}).constructor)('T', 'pausa', 'tecla', 'ate', codigo))(T, pausa, tecla, ate);

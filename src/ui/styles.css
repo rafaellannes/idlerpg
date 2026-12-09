@@ -385,6 +385,10 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .g-vida .liquido i { background: radial-gradient(circle at 35% 30%, #ff8a72, var(--sangue) 45%, #4a0c10); }
 .g-mana { right: -162px; }
 .g-mana .liquido i { background: radial-gradient(circle at 35% 25%, #9cc4ff, #2f56b8 45%, #101c4a); }
+.g-furia { right: -162px; }
+.g-furia .liquido i { background: radial-gradient(circle at 35% 25%, #ffd27a, var(--brasa) 45%, #5a1a08); }
+/* a barra fina embaixo das skills agora é a mana (azul) */
+.furia.mana-barra i { background: linear-gradient(90deg, #2f56b8, #8ab8ff); box-shadow: 0 0 6px #5a8cff99; }
 .hab { position: absolute; top: 71px; width: 49px; height: 49px; overflow: visible; }
 .hab img { width: 48px; height: 48px; display: block; image-rendering: auto; }
 .hab kbd { position: absolute; left: -11px; top: 1px; font: 11px var(--t-num); color: #b9ab98; }
@@ -413,7 +417,10 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 
 /* avisos e cartões sobre o mundo */
 .hud-raiz .death-card { left: 50%; right: auto; top: 30%; bottom: auto; transform: translateX(-50%); }
-.hud-raiz .report-card { left: 50%; bottom: auto; top: 120px; transform: translateX(-50%); }
+/* relatório do mapa: na coluna da direita, abaixo do objetivo (antes cobria o alto da sala); some em 5 s */
+.hud-raiz .direita .report-card { position: static; left: auto; top: auto; transform: none; max-width: none; background: #292e32 padding-box; padding: 0 4px 2px;
+  border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; image-rendering: pixelated; border-radius: 0; font-size: 12px; }
+.retrato .direita .report-card { display: none; }
 /* avisos presos ao canto da caixa do HUD (não ao da tela), acima da Crônica */
 .toasts { right: auto; left: calc((100vw - var(--box-w, 100vw)) / 2 + 18px); bottom: calc((100vh - var(--box-h, 100vh)) / 2 + 250px * var(--k)); }
 .hud-raiz .save-warning { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); }
@@ -643,3 +650,5 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 @media (max-height: 520px) and (orientation: landscape) {
   html:not(.retrato) .janela { top: 6px; bottom: 6px; }
 }
+/* aviso enquanto a arena carrega as imagens */
+.arena-carregando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 400 24px var(--t-display); color: var(--bronze); text-shadow: 2px 2px 0 #000; }
