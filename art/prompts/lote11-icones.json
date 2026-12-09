@@ -1,0 +1,40 @@
+{
+  "styles": {
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols",
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "hand_axe_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 2902,
+      "prompt": "a small woodcutter hatchet seen from the side: short straight wooden handle, one small iron axe head fixed at the top end with a slightly curved cutting edge on one side only, diagonal from bottom-left to top-right"
+    },
+    {
+      "id": "hand_axe_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 2912,
+      "prompt": "a small woodcutter hatchet seen from the side: short straight wooden handle, one small iron axe head fixed at the top end with a slightly curved cutting edge on one side only, diagonal from bottom-left to top-right"
+    },
+    {
+      "id": "war_mace_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 2904,
+      "prompt": "a medieval flanged mace seen from the side: straight wooden handle with a leather-wrapped grip at the lower end, a short cylindrical iron head with vertical flanges at the very top end, nothing beyond the head, diagonal from bottom-left to top-right"
+    },
+    {
+      "id": "war_mace_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 2914,
+      "prompt": "a medieval flanged mace seen from the side: straight wooden handle with a leather-wrapped grip at the lower end, a short cylindrical iron head with vertical flanges at the very top end, nothing beyond the head, diagonal from bottom-left to top-right"
+    }
+  ]
+}

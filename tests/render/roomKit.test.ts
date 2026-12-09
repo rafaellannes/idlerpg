@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
+import patio from '../../src/assets/rooms/patio.json';
+import rooms from '../../src/data/rooms.json';
+import { Rng } from '../../src/sim/rng';
+import {
+  FACE, PISO, QUALQUER, TOPO, layoutPieces, matchPiece, mirrorable, pickWeighted, placeBlocks, rockBlock, terrainOf, type KitPiece,
+} from '../../src/render/roomKit';
+
+describe('terrainOf', () => {
+  it('deve ler muralha, face e chão dos caracteres da sala', () => {
+    // Act
+    const T = terrainOf(['###', '#w#', '#.#', '###']);
+
+    // Assert
+    expect(T[0]).toEqual([TOPO, TOPO, TOPO]);
+    expect(T[1]).toEqual([TOPO, FACE, TOPO]);
+    expect(T[2]).toEqual([TOPO, PISO, TOPO]);
+  });
+
+  it('deve mostrar a face da parede lateral logo acima de uma passagem aberta', () => {
+    // Arrange: passagem 'E' na parede da esquerda, nas linhas 2 e 3
+    const tiles = ['####', '#ww#', 'E..#', 'E..#', '####'];
+
+    // Act
+    const T = terrainOf(tiles);
+
+    // Assert
+    expect(T[1]![0]).toBe(FACE);
+    expect(T[2]![0]).toBe(PISO);
+    expect(T[4]![0]).toBe(TOPO);
+  });
+});
+
+describe('matchPiece', () => {
+  it('deve preferir a peça mais específica entre as que servem', () => {
+    // Arrange: duas peças com os mesmos cantos; a segunda também exige chão acima
+    const pieces: KitPiece[] = [
+      { pattern: pattern([QUALQUER, QUALQUER], [0, 1], [0, 1], [QUALQUER, QUALQUER]) },
+      { pattern: pattern([0, 0], [0, 1], [0, 1], [QUALQUER, QUALQUER]) },
+    ];
+    const sample = pattern([0, 0], [0, 1], [0, 1], [0, 1]);
+
+    // Act
+    const k = matchPiece(sample, pieces);
+
+    // Assert
+    expect(k).toBe(1);
+  });
+
+  it('deve devolver -1 quando nenhuma peça serve', () => {
+    // Act
+    const k = matchPiece(pattern([0, 0], [1, 1], [1, 1], [0, 0]), [{ pattern: pattern([QUALQUER, QUALQUER], [0, 0], [0, 0], [QUALQUER, QUALQUER]) }]);
+
+    // Assert
+    expect(k).toBe(-1);
+  });
+});
+
+describe('layoutPieces', () => {
+  it('deve achar peça do kit do Pátio para toda posição de toda sala pré-desenhada', () => {
+    for (const [name, tiles] of Object.entries(rooms.prefabs)) {
+      // Act
+      const placed = layoutPieces(terrainOf(tiles), patio.walls);
+
+      // Assert
+      const missing = placed.filter((p) => p.piece < 0).map((p) => `${name} ${p.i},${p.j}`);
+      expect(missing).toEqual([]);
+      expect(placed).toHaveLength((tiles[0]!.length + 1) * (tiles.length + 1));
+    }
+  });
+
+  it('deve marcar como chão só as peças com os quatro cantos de chão', () => {
+    // Act
+    const placed = layoutPieces(terrainOf(rooms.prefabs.pillars), patio.walls);
+
+    // Assert
+    expect(placed.find((p) => p.i === 10 && p.j === 6)?.floor).toBe(true);
+    expect(placed.find((p) => p.i === 0 && p.j === 0)?.floor).toBe(false);
+  });
+});
+
+describe('mirrorable', () => {
+  it('deve aceitar espelhar um trecho reto de muralha e recusar uma quina', () => {
+    // Arrange
+    const reto = pattern([QUALQUER, QUALQUER], [1, 1], [2, 2], [0, 0]);
+    const quina = pattern([QUALQUER, QUALQUER], [1, 1], [1, 2], [QUALQUER, 0]);
+
+    // Act + Assert
+    expect(mirrorable(reto)).toBe(true);
+    expect(mirrorable(quina)).toBe(false);
+  });
+
+  it('a peça espelhada deve servir nos mesmos lugares que a original', async () => {
+    await fc.assert(fc.property(fc.constantFrom(...patio.walls.filter((p) => mirrorable(p.pattern))), fc.array(fc.constantFrom(0, 1, 2), { minLength: 16, maxLength: 16 }), (piece, sample) => {
+      // Arrange: amostra espelhada
+      const mirrored = [0, 1, 2, 3].flatMap((r) => [3, 2, 1, 0].map((c) => sample[r * 4 + c]!));
+
+      // Act
+      const fits = matchPiece(sample, [piece]) === 0;
+      const fitsMirrored = matchPiece(mirrored, [piece]) === 0;
+
+      // Assert
+      expect(fitsMirrored).toBe(fits);
+    }));
+  });
+});
+
+describe('rockBlock', () => {
+  it('deve achar peça de rocha para todo o bloco, com qualquer semente', async () => {
+    await fc.assert(fc.property(fc.integer(), (seed) => {
+      // Act
+      const block = rockBlock(8, patio.rock, new Rng(seed));
+
+      // Assert
+      expect(block.flat().every((k) => k >= 0)).toBe(true);
+    }));
+  });
+});
+
+describe('pickWeighted', () => {
+  it('deve sortear pelo peso', () => {
+    // Arrange
+    const items = [{ weight: 3 }, { weight: 1 }];
+
+    // Act
+    const picks = [0, 0.5, 0.74, 0.76, 0.99].map((r) => pickWeighted(items, r));
+
+    // Assert
+    expect(picks).toEqual([0, 0, 0, 1, 1]);
+  });
+
+  it('nunca deve sortear item de peso zero', async () => {
+    await fc.assert(fc.property(fc.array(fc.nat(), { minLength: 1 }), fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), (weights, r) => {
+      // Arrange
+      const items = [...weights.map((weight) => ({ weight })), { weight: 1 }];
+
+      // Act
+      const k = pickWeighted(items, r);
+
+      // Assert
+      expect(items[k]!.weight).toBeGreaterThan(0);
+    }));
+  });
+});
+
+describe('placeBlocks', () => {
+  it('nunca deve sobrepor blocos nem usar casa ocupada', async () => {
+    await fc.assert(fc.property(fc.array(fc.array(fc.boolean(), { minLength: 6, maxLength: 6 }), { minLength: 6, maxLength: 6 }), fc.integer(), fc.nat({ max: 9 }), (grid, seed, count) => {
+      // Arrange
+      const free = grid.map((row) => [...row]);
+
+      // Act
+      const blocks = placeBlocks(free, count, new Rng(seed));
+
+      // Assert
+      const used = new Set<string>();
+      for (const [i, j] of blocks) {
+        for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+          const key = `${i + di},${j + dj}`;
+          expect(used.has(key)).toBe(false);
+          expect(grid[j + dj]![i + di]).toBe(true);
+          used.add(key);
+        }
+      }
+      expect(blocks.length).toBeLessThanOrEqual(count);
+    }));
+  });
+});
+
+// Helpers
+
+/** Padrão 4×4 a partir de quatro linhas de 2 valores do meio (as pontas de cada linha ficam "qualquer"). */
+function pattern(r0: number[], r1: number[], r2: number[], r3: number[]): number[] {
+  return [r0, r1, r2, r3].flatMap((r) => [QUALQUER, r[0]!, r[1]!, QUALQUER]);
+}

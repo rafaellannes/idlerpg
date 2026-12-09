@@ -8,9 +8,20 @@
 //   node scripts/art/pixellab.mjs anim-char --id <personagem> --out art/raw/pl/heroi --name ataque
 //        --action "..." | --template walking  [--dirs south,east,north --frames 8 --mode pixminimax|v3|template]
 //   node scripts/art/pixellab.mjs pull --id <personagem> --out art/raw/pl/heroi
+//   node scripts/art/pixellab.mjs room --theme "..." --out art/raw/pl/salas/patio [--doors w:0:2,e:6:2 --tile 64
+//        --style <sala> --cells "#######/..."]   sala inteira + kit de construção (25 gerações com --tile 48/64)
+//   node scripts/art/pixellab.mjs object --desc "..." --out art/raw/pl/obj/pilar.png [--w 64 --h 128
+//        --view "high top-down" --seed 7]   objeto de mapa com fundo transparente
+//   node scripts/art/pixellab.mjs tileset --lower "..." --upper "..." --out art/raw/pl/rocha [--tile 64 --trans 0
+//        --style kit.png --seed 7]   conjunto de transição (16 peças de canto) no modo pro
+//   node scripts/art/pixellab.mjs objects --list lista.json --dir art/raw/pl/obj [--par 3 --colors paleta.png]
+//        vários objetos em fila (o Tier 1 aceita 8 trabalhos ao mesmo tempo; 429 espera e tenta de novo)
 // Chave: variável PIXELLAB_TOKEN ou o arquivo pixellabtoken.json na raiz (fora do git). Nunca é impressa.
 // Cada chamada gasta gerações da conta: conferir o saldo antes de lotes grandes.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { PNG } from 'pngjs';
 
 const API = 'https://api.pixellab.ai/v2';
@@ -18,7 +29,9 @@ const API = 'https://api.pixellab.ai/v2';
 function token() {
   const env = process.env.PIXELLAB_TOKEN?.trim();
   if (env) return env;
-  if (existsSync('pixellabtoken.json')) return readFileSync('pixellabtoken.json', 'utf8').trim();
+  // A chave fica na raiz do projeto, qualquer que seja a pasta de onde o comando roda.
+  const file = fileURLToPath(new URL('../../pixellabtoken.json', import.meta.url));
+  if (existsSync(file)) return readFileSync(file, 'utf8').trim();
   throw new Error('sem chave: defina PIXELLAB_TOKEN ou crie pixellabtoken.json (fora do git)');
 }
 
@@ -271,6 +284,150 @@ async function ui(o) {
   console.log(`${o.out}: ${imgs.length} imagem(ns), saldo ${bal.subscription?.generations} gerações`);
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function download(url, auth = false) {
+  let r = await fetch(url, auth ? { headers: { Authorization: `Bearer ${token()}` } } : undefined);
+  if ((r.status === 401 || r.status === 403) && !auth) r = await fetch(url, { headers: { Authorization: `Bearer ${token()}` } });
+  if (!r.ok) throw new Error(`download ${r.status}: ${url.replace(/\?.*/, '').slice(0, 90)}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+// Sala inteira (vista de cima, 7×6 células de 32 px) e o kit de construção dela (paredes, quinas, porta e piso
+// em peças, também no --tile pedido). Grava <out>/sala.png, sala.json e o kit extraído em <out>/kit/.
+async function room(o) {
+  if (!o.theme || !o.out) throw new Error('use --theme "..." --out pasta [--doors w:0:2,e:6:2 --tile 64 --style id]');
+  const doors = (o.doors ?? 'w:0:2,e:6:2').split(',').map((d) => {
+    const [side, col, row] = d.split(':');
+    return { side, col: Number(col), row: Number(row) };
+  });
+  const body = {
+    theme: o.theme, doors, view: 'top-down', tile_size: Number(o.tile ?? 64), name: o.name,
+    style_room_id: o.style, style_room_floor: o.stylefloor === '0' ? false : undefined,
+    cells: o.cells ? o.cells.split('/') : undefined,
+  };
+  mkdirSync(o.out, { recursive: true });
+  const r = await call('POST', '/create-room', body);
+  const id = r.room_id ?? r.id;
+  if (!id) throw new Error(`sala sem id: ${JSON.stringify(r).slice(0, 300)}`);
+  writeFileSync(`${o.out}/pedido.json`, JSON.stringify({ id, body }, null, 2));
+  console.log(`sala ${id} pedida; leva ~4 min`);
+  const t0 = Date.now();
+  let info;
+  for (;;) {
+    info = await call('GET', `/rooms/${id}`);
+    if (info.status === 'completed') break;
+    if (info.status === 'failed') throw new Error(`sala falhou: ${info.error}`);
+    if (Date.now() - t0 > 20 * 60_000) throw new Error('sala passou de 20 min');
+    process.stdout.write(`  ${info.stage ?? '...'} ${info.progress_percent ?? ''}%
+`);
+    await sleep(20_000);
+  }
+  writeFileSync(`${o.out}/sala.json`, JSON.stringify(info, null, 2));
+  if (info.image_url) writeFileSync(`${o.out}/sala.png`, await download(info.image_url));
+  if (info.building_kit) {
+    let zip;
+    for (let i = 0; i < 6 && !zip; i++) {
+      try { zip = await download(`${API}/rooms/${id}/kit.zip`, true); } catch (e) { if (!String(e).includes('409')) throw e; await sleep(15_000); }
+    }
+    if (zip) {
+      writeFileSync(`${o.out}/kit.zip`, zip);
+      mkdirSync(`${o.out}/kit`, { recursive: true });
+      execFileSync('tar', ['-xf', 'kit.zip', '-C', 'kit'], { cwd: o.out });
+    }
+  }
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: sala ${info.picture_size?.width}x${info.picture_size?.height}, kit ${info.kit_tile_sizes}, saldo ${bal.subscription?.generations} gerações`);
+}
+
+// Objeto de mapa (pilar, entulho, runa...) com fundo transparente.
+async function object(o) {
+  if (!o.desc || !o.out) throw new Error('use --desc "..." --out obj.png [--w 64 --h 64 --view "high top-down" --seed 7]');
+  const r = await call('POST', '/map-objects', {
+    description: o.desc, image_size: { width: Number(o.w ?? 64), height: Number(o.h ?? 64) },
+    view: o.view ?? 'high top-down', outline: o.outline ?? 'selective outline', shading: o.shading ?? 'detailed shading',
+    detail: o.detail ?? 'high detail', seed: o.seed ? Number(o.seed) : undefined,
+    color_image: o.colors ? { type: 'base64', base64: readFileSync(o.colors).toString('base64') } : undefined,
+  });
+  const t0 = Date.now();
+  let info;
+  for (;;) {
+    try {
+      info = await call('GET', `/map-objects/${r.object_id}`);
+    } catch (e) {
+      if (!String(e).includes(': 423 ')) throw e; // ainda gerando
+      await sleep(8000);
+      continue;
+    }
+    if (info.status === 'completed' && info.download_url) break;
+    if (info.status === 'failed') throw new Error(`objeto falhou: ${JSON.stringify(info).slice(0, 300)}`);
+    if (Date.now() - t0 > 10 * 60_000) throw new Error('objeto passou de 10 min');
+    await sleep(5000);
+  }
+  mkdirSync(dirname(o.out), { recursive: true });
+  writeFileSync(o.out, await download(info.download_url));
+  console.log(`${o.out}: ${info.width}x${info.height}`);
+}
+
+// Conjunto de transição em cantos (Wang): grava cada peça em <out>/<id>.png e os padrões em <out>/tileset.json.
+async function tileset(o) {
+  if (!o.lower || !o.upper || !o.out) throw new Error('use --lower "..." --upper "..." --out pasta [--tile 64 --trans 0 --style img.png]');
+  const size = Number(o.tile ?? 64);
+  const body = {
+    lower_description: o.lower, upper_description: o.upper, transition_description: o.transdesc ?? '',
+    tile_size: { width: size, height: size }, mode: 'pro', view: o.view ?? 'high top-down',
+    transition_size: Number(o.trans ?? 0), seed: o.seed ? Number(o.seed) : undefined,
+    style_image: o.style ? { type: 'base64', base64: readFileSync(o.style).toString('base64'), format: 'png' } : undefined,
+  };
+  const r = await call('POST', '/create-tileset', body);
+  const id = r.tileset_id ?? r.id ?? r.tileset?.id;
+  if (!id) throw new Error(`tileset sem id: ${JSON.stringify(r).slice(0, 300)}`);
+  console.log(`tileset ${id} pedido`);
+  mkdirSync(o.out, { recursive: true });
+  const t0 = Date.now();
+  let info;
+  for (;;) {
+    try {
+      info = await call('GET', `/tilesets/${id}`);
+      if (info.tileset?.tiles?.length) break;
+    } catch (e) {
+      if (!String(e).includes(': 423 ')) throw e;
+    }
+    if (Date.now() - t0 > 15 * 60_000) throw new Error('tileset passou de 15 min');
+    await sleep(10_000);
+  }
+  const meta = info.tileset.tiles.map((t) => {
+    writeFileSync(`${o.out}/${t.id}.png`, PNG.sync.write(decode(t.image)));
+    return { id: t.id, name: t.name, corners: t.corners, pattern_4x4: t.pattern_4x4 };
+  });
+  writeFileSync(`${o.out}/tileset.json`, JSON.stringify({ id, request: { ...body, style_image: undefined }, tiles: meta }, null, 2));
+  const bal = await call('GET', '/balance');
+  console.log(`${o.out}: ${meta.length} peças, saldo ${bal.subscription?.generations} gerações`);
+}
+
+// Lista: [{ "name": "pilar", "desc": "...", "w": 64, "h": 128, "view": "high top-down", "seed": 51 }, ...]
+async function objects(o) {
+  if (!o.list || !o.dir) throw new Error('use --list lista.json --dir pasta [--par 3 --colors paleta.png]');
+  const list = JSON.parse(readFileSync(o.list, 'utf8'));
+  const queue = list.filter((it) => o.force === '1' || !existsSync(`${o.dir}/${it.name}.png`));
+  const worker = async () => {
+    for (let it = queue.shift(); it; it = queue.shift()) {
+      for (let tries = 0; ; tries++) {
+        try {
+          await object({ desc: it.desc, out: `${o.dir}/${it.name}.png`, w: it.w, h: it.h, view: it.view, seed: it.seed, colors: o.colors });
+          break;
+        } catch (e) {
+          if (!String(e).includes('429') || tries > 30) { console.log(`${it.name}: ${String(e).slice(0, 200)}`); break; }
+          await sleep(20_000);
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Number(o.par ?? 3) }, worker));
+  const bal = await call('GET', '/balance');
+  console.log(`lote pronto; saldo ${bal.subscription?.generations} gerações`);
+}
+
 const cmd = process.argv[2];
 if (cmd === 'balance') console.log(JSON.stringify(await call('GET', '/balance')));
 else if (cmd === 'inpaint') await inpaint(args(process.argv));
@@ -279,5 +436,9 @@ else if (cmd === 'animate') await animate(args(process.argv));
 else if (cmd === 'character') await character(args(process.argv));
 else if (cmd === 'anim-char') await animChar(args(process.argv));
 else if (cmd === 'state') await state(args(process.argv));
+else if (cmd === 'room') await room(args(process.argv));
+else if (cmd === 'object') await object(args(process.argv));
+else if (cmd === 'objects') await objects(args(process.argv));
+else if (cmd === 'tileset') await tileset(args(process.argv));
 else if (cmd === 'pull') { const o = args(process.argv); await pull(o.id, o.out); console.log('ok', o.out); }
 else throw new Error('comandos: balance | animate | character | anim-char | state | pull');

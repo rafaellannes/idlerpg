@@ -1,6 +1,7 @@
 import { Rng, hashStr } from '../sim/rng';
 import type { RoomView } from '../bridge/snapshots';
 import { BAYER4, ctx2d, darken, hexToRgb, lighten, makeCanvas } from './pixel';
+import { layoutPieces, mirrorable, pickWeighted, placeBlocks, rockBlock, terrainOf, type KitPiece } from './roomKit';
 
 /**
  * Sala pré-desenhada → canvas estático (chão, paredes, decoração) + camada de escuridão em faixas
@@ -21,7 +22,8 @@ const PALETTES: Record<string, Palette> = {
 
 export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' }
 
-export interface BuiltRoom { floor: HTMLCanvasElement; dark: HTMLCanvasElement; glow: HTMLCanvasElement; lights: Light[] }
+/** `hd`: pixels de arte por pixel lógico do canvas `floor` (1 nas salas desenhadas por código, 4 com kit). */
+export interface BuiltRoom { floor: HTMLCanvasElement; dark: HTMLCanvasElement; glow: HTMLCanvasElement; lights: Light[]; hd: number }
 
 const at = (tiles: readonly string[], x: number, y: number): string => tiles[y]?.[x] ?? '#';
 
@@ -179,7 +181,7 @@ export function buildRoom(view: RoomView): BuiltRoom {
           px(ox + 1, oy + 1, fire[1]!, TILE - 2, TILE - 2);
           for (let k = 0; k < 10; k++) px(ox + rng.int(2, 13), oy + rng.int(2, 13), fire[2]!, 2, 1);
           for (let k = 0; k < 4; k++) px(ox + rng.int(3, 12), oy + rng.int(3, 12), fire[3]!);
-          lights.push({ x: ox + 8, y: oy + 8, r: 42, i: 0.55, color: '#ff6a20', kind: 'lava' });
+          lights.push(lightFor(ch, ox, oy, false)!);
           break;
         }
         case 'r': {
@@ -193,7 +195,7 @@ export function buildRoom(view: RoomView): BuiltRoom {
           px(ox + 4, oy + 8, v[3]!, 8, 1);
           px(ox + 6, oy + 5, v[3]!);
           px(ox + 10, oy + 11, v[3]!);
-          lights.push({ x: ox + 8, y: oy + 8, r: 30, i: 0.4, color: '#b070ff', kind: 'rune' });
+          lights.push(lightFor(ch, ox, oy, false)!);
           break;
         }
         case 'p': {
@@ -215,14 +217,14 @@ export function buildRoom(view: RoomView): BuiltRoom {
             px(ox + dx, oy + 14 - hgt, '#e8dcc0', 2, hgt);
             px(ox + dx, oy + 14 - hgt, '#fff2b0', 1, 1);
           }
-          lights.push({ x: ox + 8, y: oy + 6, r: 36, i: 0.55, color: '#ffb060', kind: 'candle' });
+          lights.push(lightFor(ch, ox, oy, false)!);
           break;
         }
         case 't': {
           px(ox + 6, oy + 7, '#4a4a5e', 4, 2);
           px(ox + 7, oy + 4, '#76768e', 2, 6);
           px(ox + 7, oy + 3, '#2a2a36', 2, 1);
-          lights.push({ x: ox + 8, y: oy + 12, r: 84, i: 0.95, color: '#ffa850', kind: 'torch' });
+          lights.push(lightFor(ch, ox, oy, false)!);
           break;
         }
         case 'b': {
@@ -254,7 +256,124 @@ export function buildRoom(view: RoomView): BuiltRoom {
   }
 
   const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights);
-  return { floor: c, dark, glow, lights };
+  return { floor: c, dark, glow, lights, hd: 1 };
+}
+
+interface KitRect { x: number; y: number; w: number; h: number }
+/** Atlas de uma zona gerado por scripts/art/roomkit.mjs (src/assets/rooms/<zona>.json). */
+export interface RoomKitData {
+  tile: number;
+  walls: (KitRect & KitPiece)[];
+  rock: (KitRect & KitPiece)[];
+  floor: (KitRect & { name: string; weight: number; cells: number })[];
+  objects: Record<string, KitRect & { ax: number; ay: number }>;
+  chars: Record<string, { obj?: string; floor?: string }>;
+}
+export interface RoomKit { data: RoomKitData; image: CanvasImageSource }
+
+/** Luz de cada caractere da sala (a posição sai da casa); igual nas salas por código e com kit. */
+function lightFor(ch: string, ox: number, oy: number, hd: boolean): Light | null {
+  switch (ch) {
+    case 'l': return { x: ox + 8, y: oy + 8, r: 42, i: 0.55, color: '#ff6a20', kind: 'lava' };
+    case 'r': return { x: ox + 8, y: oy + 8, r: 30, i: 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune' };
+    case 'k': return { x: ox + 8, y: oy + 6, r: 36, i: 0.55, color: '#ffb060', kind: 'candle' };
+    case 't': return { x: ox + 8, y: oy + (hd ? 6 : 12), r: 84, i: 0.95, color: '#ffa850', kind: 'torch' };
+    default: return null;
+  }
+}
+
+/**
+ * Sala montada com o kit da zona, em alta definição (64 px de arte por casa de 16 px lógicos):
+ * muralhas pelas peças de canto (roomKit.ts), chão com lajes sorteadas e alguns blocos 2×2 (cinza, fuligem,
+ * mato, ossos, corrente), objetos por caractere. O miolo da muralha fica transparente: a rocha aparece por trás.
+ */
+export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
+  const { data, image } = kit;
+  const S = data.tile;
+  const hd = S / TILE;
+  const tiles = view.tiles;
+  const H = tiles.length;
+  const W = tiles[0]?.length ?? 20;
+  const c = makeCanvas(W * S, H * S);
+  const g = ctx2d(c);
+  g.imageSmoothingEnabled = false;
+  const rng = new Rng(view.seed ^ hashStr(`${view.palette}:kit`));
+  const blit = (r: KitRect, dx: number, dy: number, flip = false) => {
+    if (!flip) { g.drawImage(image, r.x, r.y, r.w, r.h, Math.round(dx), Math.round(dy), r.w, r.h); return; }
+    g.save();
+    g.translate(Math.round(dx) + r.w, Math.round(dy));
+    g.scale(-1, 1);
+    g.drawImage(image, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    g.restore();
+  };
+  const singles = data.floor.filter((f) => f.cells === 1);
+  const blocks = data.floor.filter((f) => f.cells === 2);
+
+  // 1) Muralhas e lajes, na grade deslocada meia casa.
+  const placed = layoutPieces(terrainOf(tiles), data.walls);
+  const free: boolean[][] = Array.from({ length: H + 1 }, () => Array.from({ length: W + 1 }, () => false));
+  for (const p of placed) {
+    const dx = (p.i - 0.5) * S;
+    const dy = (p.j - 0.5) * S;
+    if (p.floor) {
+      blit(singles[pickWeighted(singles, rng.next())]!, dx, dy);
+      free[p.j]![p.i] = true;
+    } else if (p.piece >= 0) {
+      // Trechos retos repetem a mesma peça: espelhar por sorteio quebra o ritmo sem mudar o encaixe.
+      const piece = data.walls[p.piece]!;
+      blit(piece, dx, dy, mirrorable(piece.pattern) && rng.chance(0.5));
+    }
+  }
+  // Casas com decoração não recebem bloco 2×2 por baixo (cada casa toca 4 peças da grade deslocada).
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (at(tiles, x, y) === '.') continue;
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) if (free[y + dj]) free[y + dj]![x + di] = false;
+  }
+  // 2) Blocos 2×2 espalhados (2 a 4 por sala).
+  for (const [i, j] of placeBlocks(free, rng.int(2, 4), rng)) blit(blocks[pickWeighted(blocks, rng.next())]!, (i - 0.5) * S, (j - 0.5) * S);
+
+  // 3) Chão especial por caractere (alinhado à casa: as juntas das lajes têm período de meia peça).
+  const lights: Light[] = [];
+  const objs: { y: number; draw: () => void }[] = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const ch = at(tiles, x, y);
+      const light = lightFor(ch, x * TILE, y * TILE, true);
+      if (light) lights.push(light);
+      const m = data.chars[ch];
+      if (!m) continue;
+      const floorTile = m.floor ? data.floor.find((f) => f.name === m.floor) : undefined;
+      if (floorTile) blit(floorTile, x * S, y * S);
+      const o = m.obj ? data.objects[m.obj] : undefined;
+      if (!o) continue;
+      // Objetos em pé com os pés perto da base da casa; os de parede e os rentes ao chão, no centro.
+      const standing = o.ay > o.h * 0.75;
+      const px = (x + 0.5) * S;
+      const py = standing ? (y + 0.9) * S : (y + 0.5) * S;
+      objs.push({ y: py, draw: () => blit(o, px - o.ax, py - o.ay) });
+    }
+  }
+  // 4) Objetos de cima para baixo (o de baixo cobre o de cima).
+  for (const o of objs.toSorted((a, b) => a.y - b.y)) o.draw();
+
+  const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights, true);
+  return { floor: c, dark, glow, lights, hd };
+}
+
+/** Rocha em alta definição que se repete sem emenda (bloco de 16×16 peças), para o entorno e o miolo da muralha. */
+export function buildSurroundHD(kit: RoomKit, seed: number): HTMLCanvasElement {
+  const { data, image } = kit;
+  const S = data.tile;
+  const N = 16;
+  const block = rockBlock(N, data.rock, new Rng(seed ^ 0x51ab));
+  const c = makeCanvas(N * S, N * S);
+  const g = ctx2d(c);
+  g.imageSmoothingEnabled = false;
+  block.forEach((row, j) => row.forEach((k, i) => {
+    const r = data.rock[k];
+    if (r) g.drawImage(image, r.x, r.y, r.w, r.h, i * S, j * S, S, S);
+  }));
+  return c;
 }
 
 /**
@@ -277,7 +396,7 @@ export function shadeFor(level: number, floor: number): number {
 }
 
 /** Escuridão em faixas com pontilhado + brilho colorido aditivo. */
-export function bakeLight(w: number, h: number, ambient: number, lights: Light[]): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
+export function bakeLight(w: number, h: number, ambient: number, lights: Light[], smooth = false): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
   const dark = makeCanvas(w, h);
   const glow = makeCanvas(w, h);
   const dx = ctx2d(dark);
@@ -307,12 +426,14 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
       // Quantiza em faixas, usando o Bayer para decidir a faixa nas transições.
       const lv = Math.min(1, L) * (BANDS - 1);
       const band = Math.floor(lv) + (lv - Math.floor(lv) > thr ? 1 : 0);
-      const lit = band / (BANDS - 1);
+      // Sala com kit HD: luz contínua (o pontilhado de 1 px lógico vira xadrez sobre a arte de 4 px por px).
+      const lit = smooth ? Math.min(1, L) : band / (BANDS - 1);
       const idx = (y * w + x) * 4;
       di.data[idx] = 6; di.data[idx + 1] = 2; di.data[idx + 2] = 14;
-      di.data[idx + 3] = Math.round((1 - lit) * 0.86 * 255);
+      // Arte do kit já vem pintada escura: escuridão máxima mais leve, para o chão continuar legível.
+      di.data[idx + 3] = Math.round((1 - lit) * (smooth ? 0.7 : 0.86) * 255);
       const gl = Math.min(1, (gr + gg + gb) / 765);
-      const gband = Math.floor(gl * 4 + (thr - 0.5) * 0.9) / 4;
+      const gband = smooth ? gl : Math.floor(gl * 4 + (thr - 0.5) * 0.9) / 4;
       if (gband > 0) {
         const n = Math.max(1, gr + gg + gb) / 3;
         gi.data[idx] = Math.min(255, (gr / n) * 120);

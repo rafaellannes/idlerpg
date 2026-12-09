@@ -38,12 +38,20 @@ pedir revisão antes da Fase 2.
       `tests/ui/icons.test.ts` garante que todo arquivo corresponde a um id dos dados. Sem ícone, mostra a sigla.
 - [ ] Ícones que faltam ou foram reprovados na revisão (machadinha, maça e machado do carrasco refeitos no
       lote 10); ícones das habilidades novas (heavy, ironskin, unleash, blades).
-- [ ] Escurecimento longo da arena depois de pular muitos ticks de uma vez no modo de teste (`advance(420)`):
-      investigar se acontece também ao voltar de outra aba.
+- [x] Escurecimento longo depois de `advance(420)` no modo de teste: é a fila de 420 quadros (com 4 trocas de sala
+      e o escurecimento de cada uma) sendo processada na tela; no jogo normal chegam 10 quadros por segundo. Para
+      capturas, avançar menos ou esperar ~15 s.
 - [ ] Monstros no PixelLab (Preso de Cinza, Diabrete, Carcereiro e os demais), mesmo fluxo da heroína.
 - [ ] Ataque NE da heroína: hoje usa o de perfil (leste), porque o NE gerado golpeava para o lado errado.
 - [x] Altura da arena: com o HUD sobre o mundo a arena ocupa a tela (escala 5 em 1080p).
-- [ ] Sala e chão ainda são os desenhados por código (16 px); trocar por mapa montado com peças.
+- [x] **Salas do Pátio em Cinzas com arte HD** (`src/render/roomKit.ts`, `buildRoomHD` em `render/room.ts`, atlas
+      `src/assets/rooms/patio.{png,json}` de 102 KB): muralhas montadas com o kit de peças de canto do PixelLab
+      (todas as combinações das salas de `rooms.json` cobertas, teste em `tests/render/roomKit.test.ts`), lajes
+      sorteadas com 3 variações e blocos 2×2 (cinza, fuligem, mato, ossos, corrente) que emendam sem costura,
+      objetos por caractere (pilar, entulho, mato, runa de brasa, velas, tocheiro, estandarte, fenda de lava) e
+      rocha HD em volta e no miolo da muralha. Pixel inteiro em 1080p (escala 4); escuridão lisa nas salas HD.
+- [ ] Kits das outras zonas (salão, cripta, forja, trono, ruptura): mesmo fluxo (`art/prompts/sala-patio.json`).
+- [ ] Ícone "fúria liberada" perde a silhueta em 48 px; cinto de placa refeito no lote 13 (aguardando revisão).
 
 ## Checklist da Fase 1
 
@@ -97,6 +105,12 @@ Ver checklist acima, de cima para baixo.
   vender o pior, desmanchar o pior, parar de guardar (só materiais), ou guardar só "melhor que o equipado".
 - **Descarte/venda automática configurável**: regras de auto-venda/auto-desmanche por raridade, item level, slot e
   tier, além dos presets do filtro; resumo do que foi vendido/desmanchado por sessão (liga com RF-40).
+- **Builds com variação de verdade** (pedido em 2026-12-09): pelo menos **3 builds viáveis por classe** (ex.: no
+  Guerreiro, um de golpe único pesado, um de giro/área e um de sangramento ou brasa), cada uma com caminho próprio
+  na **Árvore da Brasa** (pontos de passiva, notáveis e keystones que mudam a regra, não só +%), habilidades e
+  Juramento que combinem, e itens que puxem para cada uma. Validar no simulador (`npm run balance`) que as 3 chegam
+  ao fim do conteúdo em tempo parecido (nenhuma obrigatória), com a skill `arpg-balance`. Revisar o que a Fase 1
+  já tem (árvore de ~40 nós, Encarnação depois do nível 100 em `docs/design.md`) antes de propor nós novos.
 - **Online (Fase 3, decisão futura)**: cada jogador na sua instância, como ARPG comum, com **mercado** e **grupos
   (party)**. Party em tempo real exige revisar a arquitetura antes (ver `docs/DECISOES.md`).
 - **Versão Windows e Steam** (futuro): empacotar o bundle estático (Tauri ou Electron, a decidir), conquistas e

@@ -58,6 +58,16 @@ Etapa do inventário (pesquisa de 2026-12-09: apresentação do loot e leitura d
 - [ ] **Coleta que se sente**: faísca do drop voando para a bolsa e som curto por raridade (o "baú que não parece
       diferente" é a queixa mais citada em devlogs).
 
+Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
+
+- [x] **Mesma planta, sala diferente**: a montagem pelo kit sorteia lajes, blocos 2×2 e o espelho das muralhas pela
+      semente da sala, então os 9 modelos de `rooms.json` não se repetem iguais (evita a fadiga de cenário).
+- [ ] **Marco por zona** (sala de destaque feita à mão no meio das sorteadas, como nos jogos com níveis gerados):
+      no Pátio, o tronco de prisioneiros e o portão de grade da pintura do kit; ajuda a lembrar "onde estou" e quebra
+      a monotonia. Ordem fixa entrada → miolo → chefe já existe.
+- [ ] **Re-tema barato ao avançar**: segunda camada de decoração trocando o clima (mais brasa, mais ossos) a cada
+      Círculo Infernal, para o jogador sentir território novo sem um kit novo por Círculo.
+
 ### Fase 2
 
 - [ ] Relatório de retorno (progresso offline) como "abrir o saque": itens revelados do melhor para o pior.
@@ -87,6 +97,8 @@ Etapa do inventário (pesquisa de 2026-12-09: apresentação do loot e leitura d
 - Legibilidade do inventário com selos empilhados (fórum do Diablo IV):
   https://us.forums.blizzard.com/en/d4/t/inventory-item-visual-clarity-is-a-growing-issue/177655
 - Logística do loot em ARPG: https://www.gamedeveloper.com/design/the-devil-is-in-the-details-of-action-rpgs---part-one-the-logistics-of-loot
+- Salas feitas à mão como marcos entre salas sorteadas (Minecraft Dungeons): https://www.minecraft.net/en-us/article/the-road-dungeons
+- Marcos como chamada à ação: https://arxiv.org/html/2509.19030v1
 - Seta de melhoria e comparação por cor (devlog): https://caprog.itch.io/emoji-battle-clicker/devlog/1029688/inventory-ui-improvements-equipment-quality-of-life-improvements
 - Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
   https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739

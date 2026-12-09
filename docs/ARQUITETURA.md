@@ -43,16 +43,18 @@ src/
   worker/       sim.worker.ts (driver de tempo, autosave, modo teste)
   persist/      save.ts (IndexedDB, backup), migrations.ts, schema.ts (zod), lock.ts
   render/       arena.ts (Pixi), heroAnim.ts (quadro da heroína HD), sprites.ts (pixel art gerada por código),
-                room.ts (sala, rocha em volta e luz), viewport.ts (enquadramento da sala na janela), font.ts, fxtex.ts
+                room.ts (sala por código ou por kit HD, rocha em volta e luz), roomKit.ts (montagem das salas com
+                as peças de canto do kit), viewport.ts (enquadramento da sala na janela), font.ts, fxtex.ts
   assets/       sprites/*.png + *.json (atlas dos personagens HD, gerados por scripts/art/atlas.mjs),
-                ui/ (molduras e peças do HUD), items/<base>.png e skills/<id>.png (ícones com o id do dado,
+                rooms/<zona>.{png,json} (kit da zona, gerado por scripts/art/roomkit.mjs a partir de
+                art/prompts/sala-<zona>.json), ui/ (molduras e peças do HUD), items/<base>.png e skills/<id>.png (ícones com o id do dado,
                 juntados por import.meta.glob em ui/icons.ts; gerados por scripts/art/icons.mjs)
   ui/           App.tsx, frame.tsx (HUD sobre o mundo), chronicle.ts (Crônica e drops recentes), nav.ts (janelas),
                 layout.ts (caixa do HUD de 16:9 a 4:3 e escala), icons.ts, portrait.ts (retrato do atlas),
                 hud.tsx (cartões e avisos), kit.tsx, panels/, styles.css
   data/         *.json + schemas.ts
   i18n/         pt-BR.json, en.json, index.ts
-scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas, ícones;
+scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas, ícones, kits de sala;
                 shot.mjs captura a tela em tamanho real com o Chromium do Playwright, para revisar pixel a pixel)
 tests/          testes Vitest (sim, persist, ui)
 ```

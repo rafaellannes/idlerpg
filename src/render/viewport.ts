@@ -14,10 +14,17 @@ export interface Viewport {
   offsetY: number;
 }
 
-export function fitViewport(hostW: number, hostH: number, roomW: number, roomH: number): Viewport {
+/**
+ * `crispStep`: com arte em alta definição, a escala que põe cada pixel da arte em pixel inteiro de tela (4 com
+ * kit de 64 px e devicePixelRatio 1). Usa o maior múltiplo dela que caiba, se não encolher a sala para menos de
+ * 80% do tamanho possível; senão fica a escala maior (a arena suaviza a arte nesse caso).
+ */
+export function fitViewport(hostW: number, hostH: number, roomW: number, roomH: number, crispStep = 1): Viewport {
   const w = Math.max(1, hostW);
   const h = Math.max(1, hostH);
-  const scale = Math.max(1, Math.floor(Math.min(w / roomW, h / roomH)));
+  const fit = Math.max(1, Math.floor(Math.min(w / roomW, h / roomH)));
+  const crisp = crispStep > 1 && Number.isInteger(crispStep) ? Math.floor(fit / crispStep) * crispStep : fit;
+  const scale = crisp >= 1 && crisp >= fit * 0.8 ? crisp : fit;
   const logicalW = w / scale;
   const logicalH = h / scale;
   return {

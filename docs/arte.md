@@ -331,3 +331,19 @@ tamanho real) ou pixel art ampliada 2×. Pagos (Time Elements, artista) só se o
   (saiu picareta).
 - **Revisão em tamanho real**: `node scripts/art/shot.mjs --w 1920 --h 1080 --out art/raw/shots/x.png --js roteiro.js`
   (roteiros de exemplo em `art/raw/shots/`, que é ignorado pelo git).
+
+## Salas por kit (2026-12-09): Pátio em Cinzas
+
+Fluxo, todo pelo `scripts/art/pixellab.mjs` (Tier 1 aceita 8 trabalhos ao mesmo tempo; `objects` faz fila):
+
+1. `room --theme "..." --tile 64` → sala de referência e o kit de construção (25 peças de canto com piso, topo e
+   face da muralha; 25 gerações). O miolo da muralha vem preto puro: o empacotador o torna transparente.
+2. `tileset --lower ... --upper ... --style <recorte do kit>` → rocha (entulho e blocos) para o entorno e o miolo.
+3. Lajes: mosaico 3×3 (ou 4×4) da laje base + `inpaint` só no miolo → variações e blocos 2×2 que emendam sem costura
+   (10 gerações cada). Fuligem clara demais foi reprovada.
+4. `objects --list ... --colors <pintura do kit>` → pilar, entulho, mato, runa, tocheiro, estandarte, velas.
+   Reprovados: tudo que devia ser rente ao chão (viraram bolhas), lava em forma de chama, estandarte que parecia
+   espada, velas e corrente com cor de desenho animado, pilar claro em forma de cantoneira.
+5. `node scripts/art/roomkit.mjs art/prompts/sala-patio.json` → atlas com paleta em `src/assets/rooms/`.
+
+Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/raw/pl/salas/patio/`.

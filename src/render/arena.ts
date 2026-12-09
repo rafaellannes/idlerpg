@@ -1,12 +1,14 @@
 import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
+import patioData from '../assets/rooms/patio.json';
+import patioUrl from '../assets/rooms/patio.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH_ADVANCE, glyph, shortNumber } from './font';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildSurround, hexNum, lightLevel, shadeFor, type Light } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit, type RoomKitData } from './room';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, roomRect } from './viewport';
@@ -125,6 +127,8 @@ export class Arena {
   private readonly backdrop = new TilingSprite({ texture: Texture.EMPTY, width: 1, height: 1 });
   /** Onde a sala começa dentro do canvas (pixels lógicos) e o tamanho lógico do canvas. */
   private ox = 0; private oy = 0; private lw: number = ARENA_W; private lh: number = ARENA_H;
+  /** Resolução do canvas (escala × devicePixelRatio) e px de arte por px lógico da sala atual (1 ou 4). */
+  private res = 1; private roomHd = 1;
   private readonly monsters = new Map<number, MonsterView>();
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
@@ -165,7 +169,9 @@ export class Arena {
   private readonly rng: Rng;
   private readonly observer: ResizeObserver;
 
-  private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet) {
+  private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet,
+    /** Kits de sala em alta definição por paleta de zona (as outras zonas seguem com a sala desenhada por código). */
+    private readonly kits: Readonly<Record<string, RoomKit>>) {
     this.app = app;
     this.heroClips = heroClipsOf(heroSheet);
     this.heroCounts = Object.fromEntries(HERO_CLIPS.map((c) => [c, this.heroClips[c].south.length])) as Record<HeroClip, number>;
@@ -223,7 +229,10 @@ export class Arena {
     const heroTexture = await Assets.load<Texture>(heroiUrl);
     const heroSheet = new Spritesheet({ texture: heroTexture, data: heroiData as SpritesheetData });
     await heroSheet.parse();
-    return new Arena(app, host, opts, heroSheet);
+    const patio = new Image();
+    patio.src = patioUrl;
+    await patio.decode();
+    return new Arena(app, host, opts, heroSheet, { courtyard: { data: patioData as RoomKitData, image: patio } });
   }
 
   /**
@@ -233,11 +242,14 @@ export class Arena {
   private fit(): void {
     const w = this.host.clientWidth || ARENA_W;
     const h = this.host.clientHeight || ARENA_H;
-    const v = fitViewport(w, h, ARENA_W, ARENA_H);
-    const res = v.scale * (window.devicePixelRatio || 1);
+    const dpr = window.devicePixelRatio || 1;
+    const v = fitViewport(w, h, ARENA_W, ARENA_H, this.roomHd / dpr);
+    const res = v.scale * dpr;
     this.app.renderer.resize(v.logicalW, v.logicalH, res);
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
+    this.res = res;
     this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
     this.ox = v.offsetX; this.oy = v.offsetY; this.lw = v.logicalW; this.lh = v.logicalH;
@@ -253,10 +265,19 @@ export class Arena {
     this.host.style.setProperty('--sala-h', `${r.h}px`);
   }
 
-  /** Rocha cobrindo o canvas inteiro, com o tijolo alinhado ao da borda da sala (continua sem emenda). */
+  /** Rocha cobrindo o canvas inteiro, alinhada à sala (continua sem emenda pela borda e pelo miolo da muralha). */
   private layoutBackdrop(): void {
     this.backdrop.setSize(Math.ceil(this.lw), Math.ceil(this.lh));
     this.backdrop.tilePosition.set(this.ox, this.oy);
+  }
+
+  /** Arte HD da sala em pixel inteiro quando a resolução é múltipla dela; fora disso, suaviza (como a heroína). */
+  private applyRoomFilter(): void {
+    if (this.roomHd <= 1) return;
+    const mode = this.res % this.roomHd === 0 ? 'nearest' : 'linear';
+    for (const t of [this.floor.texture, this.backdrop.texture]) if (t && t !== Texture.EMPTY) t.source.scaleMode = mode;
+    // Escuridão e brilho lisos (1 px lógico por amostra) ficam melhores suavizados.
+    for (const t of [this.dark.texture, this.roomGlow.texture]) if (t && t !== Texture.EMPTY) t.source.scaleMode = 'linear';
   }
 
   destroy(): void {
@@ -385,19 +406,26 @@ export class Arena {
     for (const t of this.roomTextures) t.destroy(true);
     for (const l of this.lights) { l.glow.destroy(); l.flame?.destroy(); }
     this.lights = [];
-    const built = buildRoom(view);
+    const kit = this.kits[view.palette];
+    const built = kit ? buildRoomHD(view, kit) : buildRoom(view);
+    const hdChanged = this.roomHd !== built.hd;
+    this.roomHd = built.hd;
     this.roomLights = built.lights;
     this.ambient = view.ambient;
     const floor = Texture.from(built.floor);
     const dark = Texture.from(built.dark);
     const glow = Texture.from(built.glow);
-    const surround = Texture.from(buildSurround(view));
+    const surround = Texture.from(kit ? buildSurroundHD(kit, view.seed) : buildSurround(view));
     this.roomTextures = [floor, dark, glow, surround];
     this.floor.texture = floor;
+    this.floor.scale.set(1 / built.hd);
     this.backdrop.texture = surround;
+    this.backdrop.tileScale.set(1 / built.hd);
     this.layoutBackdrop();
     this.dark.texture = dark;
     this.roomGlow.texture = glow;
+    this.applyRoomFilter();
+    if (hdChanged) this.fit();
     for (const light of built.lights) {
       const g = new Sprite(this.atlas.glow);
       g.anchor.set(0.5);
@@ -407,7 +435,8 @@ export class Arena {
       this.lightAdd.addChild(g);
       g.position.set(light.x, light.y);
       let flame: Sprite | null = null;
-      if (light.kind === 'torch' || light.kind === 'candle') {
+      // Chama animada por código só nas salas por código (no kit HD a tocha e as velas já vêm pintadas).
+      if (built.hd === 1 && (light.kind === 'torch' || light.kind === 'candle')) {
         flame = new Sprite(this.fx.flame[0]);
         flame.anchor.set(0.5, 1);
         flame.position.set(light.x, light.kind === 'torch' ? light.y - 9 : light.y + 2);

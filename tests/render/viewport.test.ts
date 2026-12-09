@@ -67,3 +67,37 @@ describe('roomRect', () => {
     }));
   });
 });
+
+describe('fitViewport com arte HD', () => {
+  it('deve preferir a escala de pixel inteiro em 1080p', () => {
+    // Act
+    const v = fitViewport(1920, 1080, 320, 192, 4);
+
+    // Assert
+    expect(v.scale).toBe(4);
+  });
+
+  it('deve manter a escala maior quando a nítida encolheria demais a sala', () => {
+    // Act
+    const qhd = fitViewport(2560, 1440, 320, 192, 4);
+    const alta = fitViewport(1179, 1264, 320, 192, 4);
+
+    // Assert
+    expect(qhd.scale).toBe(7);
+    expect(alta.scale).toBe(3);
+  });
+
+  it('nunca deve passar da escala que cabe nem ficar abaixo de 80% dela', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 320, max: 8000 }), fc.integer({ min: 192, max: 8000 }), fc.constantFrom(1, 2, 4), (w, h, step) => {
+      // Arrange
+      const fit = fitViewport(w, h, 320, 192).scale;
+
+      // Act
+      const v = fitViewport(w, h, 320, 192, step);
+
+      // Assert
+      expect(v.scale).toBeLessThanOrEqual(fit);
+      expect(v.scale).toBeGreaterThanOrEqual(fit * 0.8);
+    }));
+  });
+});

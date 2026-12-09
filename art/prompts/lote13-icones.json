@@ -1,0 +1,24 @@
+{
+  "styles": {
+    "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols",
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "plate_belt_a",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 4928,
+      "prompt": "a heavy belt of riveted iron plates on dark leather, coiled into a loose circle, the whole belt fully inside the frame with empty margin around it"
+    },
+    {
+      "id": "plate_belt_b",
+      "style": "item",
+      "w": 384,
+      "h": 384,
+      "seed": 4938,
+      "prompt": "a heavy belt of riveted iron plates on dark leather, coiled into a loose circle, the whole belt fully inside the frame with empty margin around it"
+    }
+  ]
+}
