@@ -31,3 +31,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Arte paga: a licença proíbe redistribuir os arquivos-fonte
+art/licensed/

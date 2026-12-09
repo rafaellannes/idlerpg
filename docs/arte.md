@@ -50,7 +50,31 @@ Descartados: 0x72 DungeonTileset II (16 px simples demais para a tela cheia; fic
   arte como parte do jogo"), mas não podemos oferecer exportar a arte.
 - Toda peça usada entra no `CREDITOS.txt` com autor, link e licença.
 
+## Rodada 2 (2026-12-09): arte desenhada por código reprovada
+
+Tentei pintar a zona 1 ("Pátio em Cinzas") e os ícones só com código (formas com volume, contorno, luz). A composição
+ficou próxima das referências (mundo em tela cheia, poças de luz, barras de vida, feixe de loot), mas o usuário achou
+"genérico demais" e pouco detalhado. Formas geométricas não chegam ao detalhe de pixel art feita à mão. **Não usar arte
+gerada por código como arte final.**
+
+Alvo declarado pelo usuário: personagens "algo Chrono Trigger", isto é, **estilo de JRPG 16-bit de SNES** (sprites
+16×32 ricos em detalhe, paleta viva, animação expressiva). Só o estilo: personagens, cenários e nomes continuam originais.
+
+| Pack (finalbossblues.itch.io) | O que cobre | Preço (2026-12-09) |
+| --- | --- | --- |
+| Time Elements: Character Core Set | Herói modular (roupa, armadura, arma, cabelo), 4 direções, andar e atacar para combate de ação, gerador de personagem, grade 16×16 | US$ 20 |
+| Time Elements: Character Expansion 1–3 | Mais peças de armadura, armas, magos, esqueleto etc. | US$ 15 cada |
+| Action RPG Monsters | 20+ monstros com animações próprias de ARPG, variantes de cor, efeitos; paleta "full color" compatível com Elements | US$ 50 |
+| Time Elements: Castle and Catacombs / Caves and Mines | Tilesets no mesmo estilo (castelo, catacumbas, minas) | US$ 15 cada |
+| Time Elements: Church | Tileset | Grátis |
+| 1000+ Fantasy RPG Icons | Ícones (conferir se o estilo combina) | US$ 6 |
+
+Licença (FAQ do autor): pode vender jogo feito com os assets; não pode redistribuir os arquivos. Szadi usa tiles 32×32
+e não casa com a grade 16×16 do Time Elements; se for Time Elements, usar os tilesets da própria série.
+
+Alternativa sem pack: contratar pixel artist para herói, 6–8 monstros e 2 chefes com andar/atacar/dano/morte.
+
 ## Decisão pendente
 
-Recomendação: cenário Szadi (lava/cinza, 32 px) + herói e monstros humanoides LPC (equipamento visível) + ícones
-Raven ou CraftPix pintados; chefes grandes por artista contratado depois. O usuário escolhe.
+Escolher entre comprar a linha Time Elements (mínimo: Core Set + Action RPG Monsters, US$ 70) ou contratar artista.
+Os arquivos pagos ficam em `art/licensed/` (no `.gitignore`), nunca no repositório.
