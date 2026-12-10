@@ -174,7 +174,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     await openTab(page, 'Equipamento');
     await shot(page, 'inventario', w, 'inicio');
     await layoutAudit(page, `inventario-${w}`);
-    const first = page.locator('.grid.bolsa button.slot:not(.slot-empty)').first();
+    const first = page.locator('.bolsa-grade .item').first();
     if (await first.count()) {
       await first.click();
       await sleep(200);
@@ -250,7 +250,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
 
   await step('desmanche e lixeira (desfazer)', async () => {
     await openTab(page, 'Equipamento');
-    const it = page.locator('.grid.bolsa button.slot.rarity-1, .grid.bolsa button.slot.rarity-0').first();
+    const it = page.locator('.bolsa-grade .item.r1, .bolsa-grade .item.r0').first();
     if (await it.count()) {
       await it.click();
       await page.getByRole('button', { name: /^Desmanchar \(/ }).click();
@@ -338,7 +338,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
 
   await step('erro: desequipar com a bolsa cheia', async () => {
     await openTab(page, 'Equipamento');
-    await page.locator('.boneco button.slot:not(.slot-empty)').first().click();
+    await page.locator('.boneco .espaco:not(.vazio)').first().click();
     await sleep(150);
     await page.getByRole('button', { name: 'Desequipar' }).click();
     await sleep(400);
