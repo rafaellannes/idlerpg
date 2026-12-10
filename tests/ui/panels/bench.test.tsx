@@ -206,6 +206,23 @@ describe('BenchPanel', () => {
     expect(sent).toContainEqual({ type: 'merchantBuy', index: offer.index });
   });
 
+  it('a barra de Calor oferece Avivar com o preço quando o item não está cheio, e pede a receita ao worker', () => {
+    // Arrange
+    const { state, weaponId } = forge(true, (g) => {
+      const w = g.char!.equipment.weapon!;
+      w.heat = 0;
+      g.eco.grant('gold', 1_000_000, 'teste');
+    });
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /^Avivar \(/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'craft', recipe: 'kindle', itemId: weaponId });
+  });
+
   it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {
     // Arrange
     const { state } = forge(false, (g) => g.eco.grant('ins:brutality', 5, 'teste'));

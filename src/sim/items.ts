@@ -164,6 +164,7 @@ export function generateItem(o: GenerateOpts): Item {
     ashInvested: 0,
     locked: false,
     name: o.rarity === 2 ? rollName(rng) : null,
+    kindled: 0,
     heat,
     heatMax: heat,
     clamp: null,

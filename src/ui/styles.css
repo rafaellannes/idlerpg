@@ -1068,6 +1068,10 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 
 /* Calor do item e ações por afixo (Afinar, Grampo). */
 .bc-calor { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 8px 2px 0; font-size: 12px; color: var(--po); }
+/* Calor com o botão de Avivar ao lado quando o item não está cheio */
+.bc-calor-linha { display: flex; align-items: center; gap: 8px; }
+.bc-calor-linha .bc-calor { flex: 1; }
+.bc-calor-linha .btn { margin-top: 8px; white-space: nowrap; }
 .bc-calor span { font: 600 12px var(--t-titulo); color: #ffb070; }
 .bc-calor i { position: relative; height: 8px; background: #0e0b10; border: 1px solid #3a2a20; }
 .bc-calor i b { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #7a2a10, #f0862a, #ffd38a); box-shadow: 0 0 6px #f0862a88; }

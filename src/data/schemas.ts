@@ -454,6 +454,11 @@ export const economySchema = z.object({
     refine: z.object({ gold: z.number(), ashPerTier: z.number(), heat: z.tuple([z.number().int(), z.number().int()]) }),
     /** Grampo: prende 1 afixo na Reforja; a Reforja custa goldMult × o ouro e gasta Calor em faixa. */
     clamp: z.object({ goldMult: z.number(), heat: z.tuple([z.number().int(), z.number().int()]) }),
+    /**
+     * Avivar o Calor (nome provisório): devolve o Calor cheio por ouro = `gold` × nível do item × `growth` elevado às
+     * vezes que o item já foi avivado (dobra no mesmo item). O gasto de ouro que cresce com a renda.
+     */
+    kindle: z.object({ gold: z.number().positive(), growth: z.number().min(1) }),
   }),
   ilvlCostFactor: z.number(),
   vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension', 'insignia']), price: z.number() })),

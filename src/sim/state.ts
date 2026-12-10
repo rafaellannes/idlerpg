@@ -39,6 +39,8 @@ export const itemSchema = z.object({
   heatMax: z.number().int().min(0),
   /** Afixo preso pelo Grampo para a próxima Reforja (id do afixo), ou null. */
   clamp: z.string().nullable(),
+  /** Vezes que o Calor do item foi avivado com ouro (o preço dobra a cada uma). */
+  kindled: z.number().int().min(0),
 });
 export type Item = z.infer<typeof itemSchema>;
 

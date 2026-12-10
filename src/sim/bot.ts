@@ -93,6 +93,9 @@ export function craftEquipped(game: Game): void {
     const it = c.equipment[slot];
     if (it && checkCraft('temper', it, game.eco).ok) game.apply({ type: 'craft', recipe: 'temper', itemId: it.id });
   }
+  // Avivar o Calor, pela mesma regra das ordens de forja do jogo (guardando a mesma parte do ouro).
+  const cold = game.kindleTarget(c, game.eco.balance('gold') * (1 - DATA.config.autoForge.keepGold));
+  if (cold) game.apply({ type: 'craft', recipe: 'kindle', itemId: cold.id });
   // Afinar: o afixo de pior tier de cada equipado, uma vez por passo, enquanto houver Calor e dinheiro.
   for (const slot of EQUIP_SLOTS) {
     const it = c.equipment[slot];

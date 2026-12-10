@@ -86,15 +86,27 @@ export const MIGRATIONS: Record<number, Migration> = {
   // forja do Coração (ligada para quem pulou a primeira hora, como as outras) e contagem das tarefas pendentes.
   9: (state) => {
     const onb = (state.onboarding ?? {}) as Json;
+    // Avivar o Calor: todo item começa sem ter sido avivado.
+    const kindled = (it: unknown): unknown => (it && typeof it === 'object' ? { ...(it as Json), kindled: 0 } : it);
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(kindled) : v);
     return {
       ...state,
+      chest: Array.isArray(state.chest) ? state.chest.map(list) : state.chest,
+      trash: Array.isArray(state.trash) ? state.trash.map((e) => ({ ...(e as Json), item: kindled((e as Json).item) })) : state.trash,
       settings: {
         ...(state.settings as Json), autoHeart: onb.skipped === true, autoShop: onb.skipped === true,
         shopList: { stock: true, insignias: true, shards: true, materials: true },
       },
       onboarding: { ...onb, pending: {} },
       shop: { maps: 0, gen: 0, bought: {} },
-      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0, lairWait: 0 })),
+      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+        const c = ch as Json;
+        const eq = (c.equipment ?? {}) as Json;
+        return {
+          ...c, bagSold: 0, lairWait: 0, inventory: list(c.inventory),
+          equipment: Object.fromEntries(Object.entries(eq).map(([k, v]) => [k, kindled(v)])),
+        };
+      }),
     };
   },
 };

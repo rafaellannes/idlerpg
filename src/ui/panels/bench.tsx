@@ -63,7 +63,7 @@ function ForgeTab({ state }: { state: StateSnapshot }) {
               <ItemCard item={b.item} equipped={b.equipped} />
               <i class="bc-faiscas" aria-hidden="true" />
             </div>
-            <HeatBar item={b.item} />
+            <HeatBar item={b.item} kindle={b.recipes.find((r) => r.id === 'kindle') ?? null} />
             {lastTool.value === 'refine' || lastTool.value === 'reforge' ? <AffixActions b={b} tool={lastTool.value} /> : null}
             {b.last ? <BeforeAfter b={b} /> : null}
           </>
@@ -93,14 +93,28 @@ function ItemPicker({ state, selected }: { state: StateSnapshot; selected: strin
   );
 }
 
-/** Calor do item: quanto ainda dá para Afinar e prender com Grampo. */
-function HeatBar({ item }: { item: ItemView }) {
+/**
+ * Calor do item: quanto ainda dá para Afinar e prender com Grampo. Quando falta Calor, "Avivar" devolve o Calor cheio
+ * por ouro (o preço dobra a cada vez no mesmo item; custo e motivo vêm do worker).
+ */
+function HeatBar({ item, kindle }: { item: ItemView; kindle: BenchView['recipes'][number] | null }) {
+  const act = useAct();
   const frac = item.heatMax > 0 ? item.heat / item.heatMax : 0;
+  const gold = kindle?.costs.find((c) => c.kind === 'gold')?.amount ?? 0;
+  const show = kindle !== null && item.rarity > 0 && item.heat < item.heatMax;
   return (
-    <div class={`bc-calor ${item.heat === 0 ? 'frio' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={item.heatMax} aria-valuenow={item.heat} aria-label={t('bench.heat')}>
-      <span>{t('bench.heat')}</span>
-      <i aria-hidden="true"><b style={{ width: `${Math.round(frac * 100)}%` }} /></i>
-      <small class="num">{item.heat}/{item.heatMax}</small>
+    <div class="bc-calor-linha">
+      <div class={`bc-calor ${item.heat === 0 ? 'frio' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={item.heatMax} aria-valuenow={item.heat} aria-label={t('bench.heat')}>
+        <span>{t('bench.heat')}</span>
+        <i aria-hidden="true"><b style={{ width: `${Math.round(frac * 100)}%` }} /></i>
+        <small class="num">{item.heat}/{item.heatMax}</small>
+      </div>
+      {show ? (
+        <Button small disabled={!kindle.ok} title={kindle.reason ? t(kindle.reason) : t('recipeDesc.kindle')}
+          onClick={() => void act({ type: 'craft', recipe: 'kindle', itemId: item.id })}>
+          {t('bench.kindle', { gold: fmt(gold) })}
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -463,7 +477,7 @@ function InsigniaTrade({ state }: { state: StateSnapshot }) {
 function RecipesTab() {
   return (
     <dl class="journal bc-receitas">
-      {[...TOOLS, 'disenchant'].map((r) => (
+      {[...TOOLS, 'kindle', 'disenchant'].map((r) => (
         <div key={r}>
           <dt>{matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool]) ? <img src={matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool])} alt="" /> : null}{t(`recipe.${r}`)}</dt>
           <dd class="small">{t(`recipeDesc.${r}`)}</dd>

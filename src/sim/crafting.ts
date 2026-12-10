@@ -6,7 +6,7 @@ import {
 } from './items';
 import type { Item, Rarity } from './state';
 
-export const RECIPES = ['ascension', 'reforge', 'polish', 'temper', 'refine'] as const;
+export const RECIPES = ['ascension', 'reforge', 'polish', 'temper', 'refine', 'kindle'] as const;
 export type RecipeId = (typeof RECIPES)[number];
 
 export interface CraftCheck {
@@ -57,6 +57,8 @@ export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[
     }
     case 'polish':
       return [{ kind: R.polish.material, amount: 1 }, { kind: 'gold', amount: Math.round(R.polish.gold * ilvlMult(item)) }];
+    case 'kindle':
+      return [{ kind: 'gold', amount: Math.round(R.kindle.gold * ilvlMult(item) * Math.pow(R.kindle.growth, item.kindled)) }];
     case 'temper': {
       const nextLevel = item.temper + 1;
       return [
@@ -92,6 +94,10 @@ export function checkCraft(recipe: RecipeId, item: Item, eco: EconomyService, ta
       break;
     case 'temper':
       if (item.temper >= DATA.items.temper.max) return fail('craft.err.maxTemper');
+      break;
+    case 'kindle':
+      if (item.rarity === 0) return fail('craft.err.needMagic');
+      if (item.heat >= item.heatMax) return fail('craft.err.heatFull');
       break;
   }
   if (!eco.canAfford(costs)) return fail('craft.err.cost');
@@ -142,6 +148,11 @@ export function applyCraft(recipe: RecipeId, item: Item, eco: EconomyService, ta
       const ash = chk.costs.find((c) => c.kind === 'ash')?.amount ?? 0;
       item.temper += 1;
       item.ashInvested += ash;
+      break;
+    }
+    case 'kindle': {
+      item.heat = item.heatMax;
+      item.kindled += 1;
       break;
     }
   }

@@ -160,6 +160,10 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     delete ch.lairWait;
     delete (save.state.settings as unknown as Record<string, unknown>).autoHeart;
     delete (save.state.onboarding as unknown as Record<string, unknown>).pending;
+    delete (save.state.settings as unknown as Record<string, unknown>).autoShop;
+    delete (save.state.settings as unknown as Record<string, unknown>).shopList;
+    delete (save.state as unknown as Record<string, unknown>).shop;
+    delete (save.state.characters[0]!.equipment.weapon as unknown as Record<string, unknown>).kindled;
     save.state.onboarding.skipped = true;
     const raw = { ...save, version: 9 };
 
@@ -168,7 +172,9 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
 
     // Assert
     expect(out.state.characters[0]).toMatchObject({ bagSold: 0, lairWait: 0 });
-    expect(out.state.settings.autoHeart).toBe(true);
+    expect(out.state.settings).toMatchObject({ autoHeart: true, autoShop: true, shopList: { stock: true, insignias: true, shards: true, materials: true } });
     expect(out.state.onboarding.pending).toEqual({});
+    expect(out.state.shop).toEqual({ maps: 0, gen: 0, bought: {} });
+    expect(out.state.characters[0]?.equipment.weapon?.kindled).toBe(0);
   });
 });

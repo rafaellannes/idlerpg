@@ -4,9 +4,9 @@ import type { Checks, DmgType, SlotId, StatKey, TradeId } from '../data/schemas'
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import { LocalEconomy } from './economy';
-import { applyCraft, checkCraft, type RecipeId } from './crafting';
+import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
-import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './items';
+import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, sellPrice, slotOf } from './items';
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
@@ -439,6 +439,7 @@ export class Game {
     if (!this.autoOn('autoForge')) return;
     let tempers = 0;
     let refines = 0;
+    let kindles = 0;
     let gold = 0;
     const tryCraft = (recipe: RecipeId, it: Item, affixId?: string): boolean => {
       const chk = checkCraft(recipe, it, this.eco, affixId);
@@ -455,7 +456,27 @@ export class Game {
       const worst = it.affixes.filter((a) => checkCraft('refine', it, this.eco, a.id).ok).toSorted((a, b) => b.tier - a.tier)[0];
       if (worst && tryCraft('refine', it, worst.id)) refines++;
     }
-    if (tempers + refines > 0) this.toast('toast.forgeOrders', 'info', { tempers, refines, gold });
+    // Avivar o Calor (gasto de ouro que cresce com a renda): um por mapa, no equipado que só não afina por falta de Calor.
+    const cold = this.kindleTarget(c, this.eco.balance('gold') * (1 - DATA.config.autoForge.keepGold));
+    if (cold && tryCraft('kindle', cold)) kindles++;
+    if (tempers + refines + kindles > 0) this.toast('toast.forgeOrders', 'info', { tempers, refines, kindles, gold });
+  }
+
+  /**
+   * Equipado que mais vale avivar agora (o de Avivar mais barato entre os que cabem em `budget`): tem afixo abaixo do
+   * teto do nível do item e o Calor não dá nem para o Afinar mais leve. Item com tudo no teto não é avivado.
+   */
+  kindleTarget(c: Character, budget: number): Item | null {
+    let best: { it: Item; cost: number } | null = null;
+    for (const slot of EQUIP_SLOTS) {
+      const it = c.equipment[slot];
+      if (!it || it.rarity === 0 || it.heat >= DATA.economy.recipes.refine.heat[0]) continue;
+      const cap = bestTierForIlvl(it.ilvl);
+      if (!it.affixes.some((a) => a.tier > cap)) continue;
+      const cost = craftCosts('kindle', it).find((x) => x.kind === 'gold')?.amount ?? Infinity;
+      if (cost <= budget && (!best || cost < best.cost)) best = { it, cost };
+    }
+    return best?.it ?? null;
   }
 
   /**
