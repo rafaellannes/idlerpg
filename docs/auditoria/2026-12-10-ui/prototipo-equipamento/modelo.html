@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto da tela de Equipamento</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --comum: #e8e8e8; --encantado: #5a8cff; --primoroso: #ffd84a; --bom: #7cf08a; --ruim: #ff7a6a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px 1fr 230px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho bau bau";
+  background: radial-gradient(ellipse 38% 46% at 42% 52%, #3a1a10 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+
+/* trilho de janelas: ícones grandes, a janela aberta acesa */
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho button { width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; }
+nav.trilho button img { width: 44px; height: 44px; filter: grayscale(.5) brightness(.8); }
+nav.trilho button.ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho button.ativo img, nav.trilho button:hover img { filter: none; }
+nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho button .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho button:hover .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 16px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+
+/* palco: a heroína grande e os espaços em volta do corpo */
+.palco { grid-area: palco; position: relative; display: grid; place-items: center; }
+.boneco { position: relative; width: 600px; height: 560px; }
+.plataforma { position: absolute; left: 50%; bottom: 58px; width: 300px; height: 70px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); }
+.heroi { position: absolute; left: 50%; bottom: 82px; width: calc({{heroiW}}px * 4); height: calc({{heroiH}}px * 4); transform: translateX(-50%);
+  background: url('{{heroi}}') 0 0 / calc({{heroiW}}px * 4 * {{heroiN}}) 100% no-repeat; image-rendering: pixelated; animation: respira 1s steps({{heroiN}}) infinite; }
+@keyframes respira { to { background-position-x: calc({{heroiW}}px * -4 * {{heroiN}}); } }
+.heroi.brilho { animation: respira 1s steps({{heroiN}}) infinite, brilho .45s ease-out; }
+@keyframes brilho { 0% { filter: brightness(2.2) drop-shadow(0 0 18px #ffc04a); } 100% { filter: none; } }
+.heroi.alvo { filter: drop-shadow(0 0 10px #ffc04a); }
+
+.espaco { position: absolute; width: 76px; height: 76px; display: grid; place-items: center; background: #120e18; cursor: pointer;
+  border: 3px solid #3b3248; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000; }
+.espaco.alto { height: 132px; }
+.espaco img.vazio { height: 44px; width: auto; opacity: .18; filter: grayscale(1) brightness(1.8); }
+.espaco img.peca { height: 44px; width: auto; }
+.espaco.alto img.peca, .espaco.alto img.vazio { height: 88px; width: auto; }
+.espaco.r0 { border-color: #8d8d8d; } .espaco.r1 { border-color: var(--encantado); box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 10px #5a8cff66; }
+.espaco.r2 { border-color: var(--primoroso); box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 14px #ffd84a88; }
+.espaco.mira { animation: mira .7s ease-in-out infinite alternate; }
+@keyframes mira { from { outline: 2px solid #ffc04a00; outline-offset: 2px; } to { outline: 3px solid #ffc04a; outline-offset: 5px; } }
+.espaco.pisca { animation: pisca .5s ease-out; }
+@keyframes pisca { 0% { background: #ffc04a; } 100% { background: #120e18; } }
+
+/* os três números que importam */
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; color: var(--osso); }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); letter-spacing: .02em; }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); }
+
+/* baú e fornalha */
+.bau { grid-area: bau; display: grid; grid-template-columns: 1fr 170px; gap: 18px; padding: 10px 28px 18px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.bau-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.bau-topo h2 { margin: 0; font: 400 30px 'Jacquard 12'; color: var(--bronze); }
+.bau-topo .conta { font: 16px 'Alegreya SC'; color: var(--pedra); }
+.filtros { display: flex; gap: 6px; margin-left: auto; }
+.filtros button { width: 40px; height: 34px; background: #15111b; border: 2px solid #2e2440; color: var(--osso); font-size: 18px; cursor: pointer; }
+.filtros button.on { border-color: var(--brasa); }
+.filtros .f1 { color: var(--encantado); } .filtros .f2 { color: var(--primoroso); }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, 64px); gap: 8px; }
+.item { width: 64px; height: 64px; display: grid; place-items: center; background: #120e18; border: 2px solid #3b3248; cursor: grab; position: relative;
+  box-shadow: inset 0 0 12px #000; }
+.item img { height: 44px; width: auto; pointer-events: none; }
+.item.r1 { border-color: var(--encantado); box-shadow: inset 0 0 12px #000, 0 0 8px #5a8cff55; }
+.item.r2 { border-color: var(--primoroso); box-shadow: inset 0 0 12px #000, 0 0 12px #ffd84a77; }
+.item .seta { position: absolute; right: 2px; top: 0; font-size: 15px; color: var(--bom); text-shadow: 0 0 6px #7cf08a; }
+.item:focus-visible { outline: 2px solid #6fe3ff; }
+.item.some { animation: some .45s ease-in forwards; }
+@keyframes some { to { transform: scale(.2) translateY(-40px); opacity: 0; filter: brightness(3) sepia(1) hue-rotate(-20deg); } }
+.fornalha { display: grid; place-items: center; align-content: center; gap: 4px; border: 2px dashed #3b3248; }
+.fornalha img { width: 72px; filter: drop-shadow(0 0 10px #f07a2488); }
+.fornalha b { font: 700 26px 'Alegreya SC'; color: var(--osso); }
+.fornalha small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.fornalha.alvo { border-color: var(--brasa); background: #3a1a1044; }
+.dica-unica { font: 15px 'Alegreya'; color: var(--pedra); margin-left: 10px; transition: opacity .6s; }
+
+/* a carta do item */
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; }
+.carta .nome { font: 700 21px 'Alegreya SC'; }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta.r0 .faixa { background: linear-gradient(90deg, #2a2a2a, #0e0c12); } .carta.r0 .nome { color: var(--comum); }
+.carta.r1 { border-color: var(--encantado); } .carta.r1 .faixa { background: linear-gradient(90deg, #1a2050, #0e0c12); } .carta.r1 .nome { color: #8ab8ff; }
+.carta.r2 { border-color: var(--primoroso); } .carta.r2 .faixa { background: linear-gradient(90deg, #4a3810, #0e0c12); } .carta.r2 .nome { color: var(--primoroso); }
+.carta ul { list-style: none; margin: 0; padding: 10px 14px; display: grid; gap: 4px; font-size: 16px; }
+.carta li::before { content: '◆ '; color: #6e5f80; font-size: 11px; }
+.carta .comp { display: flex; gap: 14px; padding: 8px 14px 10px; border-top: 1px solid #2e2440; font: 16px 'Alegreya SC'; }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <button class="ativo" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></button>
+    <button aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos (no protótipo, só Equipamento)</span></button>
+    <button aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills (no protótipo, só Equipamento)</span></button>
+    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (no protótipo, só Equipamento)</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (no protótipo, só Equipamento)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (no protótipo, só Equipamento)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (no protótipo, só Equipamento)</span></button>
+  </nav>
+  <div class="titulo"><h1>Equipamento</h1></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="boneco" id="boneco">
+      <div class="plataforma"></div>
+      <div class="heroi" id="heroi" aria-label="Heroína: solte uma peça aqui"></div>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img src="{{material:heart}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="bau">
+    <div>
+      <div class="bau-topo"><h2>Baú</h2><span class="conta" id="conta"></span><span class="dica-unica" id="dica">Arraste uma peça até a heroína, ou dê dois cliques nela</span>
+        <div class="filtros" role="group" aria-label="Filtrar por raridade">
+          <button class="on" data-f="todos" aria-label="Todas">✦</button><button data-f="0" aria-label="Comum">■</button><button class="f1" data-f="1" aria-label="Encantado">◆</button><button class="f2" data-f="2" aria-label="Primoroso">★</button>
+        </div>
+      </div>
+      <div class="grade" id="grade"></div>
+    </div>
+    <div class="fornalha" id="fornalha" aria-label="Fornalha: solte uma peça para desmanchar em Cinza"><img src="{{material:ash}}" alt=""><b id="cinza">42</b><small>Cinza · solte aqui</small></div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<script>
+const ICONES = {
+  short_sword: '{{item:short_sword}}', broadsword: '{{item:broadsword}}', war_mace: '{{item:war_mace}}', iron_helm: '{{item:iron_helm}}', horned_helm: '{{item:horned_helm}}',
+  tunic: '{{item:tunic}}', chainmail: '{{item:chainmail}}', cuirass: '{{item:cuirass}}', leather_gloves: '{{item:leather_gloves}}', spiked_gauntlets: '{{item:spiked_gauntlets}}',
+  rope_belt: '{{item:rope_belt}}', leather_belt: '{{item:leather_belt}}', leather_boots: '{{item:leather_boots}}', plate_greaves: '{{item:plate_greaves}}',
+  gold_ring: '{{item:gold_ring}}', silver_ring: '{{item:silver_ring}}', rupture_ring: '{{item:rupture_ring}}', iron_ring: '{{item:iron_ring}}',
+  crimson_amulet: '{{item:crimson_amulet}}', bone_amulet: '{{item:bone_amulet}}', buckler: '{{item:buckler}}', tower_shield: '{{item:tower_shield}}',
+};
+const RARIDADE = ['Comum', 'Encantado', 'Primoroso'];
+// Espaços em volta do corpo: elmo em cima, arma, peito e luvas à esquerda, escudo, amuleto e cinto à direita, anéis e botas embaixo.
+const ESPACOS = [
+  { id: 'elmo', nome: 'Elmo', x: 262, y: 0, sil: 'iron_helm' },
+  { id: 'arma', nome: 'Arma', x: 40, y: 92, alto: true, sil: 'short_sword' },
+  { id: 'peito', nome: 'Peito', x: 40, y: 244, sil: 'chainmail' },
+  { id: 'luvas', nome: 'Luvas', x: 40, y: 340, sil: 'leather_gloves' },
+  { id: 'escudo', nome: 'Escudo', x: 484, y: 92, alto: true, sil: 'tower_shield' },
+  { id: 'amuleto', nome: 'Amuleto', x: 484, y: 244, sil: 'bone_amulet' },
+  { id: 'cinto', nome: 'Cinto', x: 484, y: 340, sil: 'leather_belt' },
+  { id: 'anel1', nome: 'Anel', x: 150, y: 470, sil: 'iron_ring' },
+  { id: 'botas', nome: 'Botas', x: 262, y: 470, sil: 'leather_boots' },
+  { id: 'anel2', nome: 'Anel', x: 374, y: 470, sil: 'iron_ring' },
+];
+let uid = 0;
+const peca = (icone, nome, base, espaco, r, dano, vida, def, afixos) => ({ id: ++uid, icone, nome, base, espaco, r, dano, vida, def, afixos });
+const equipado = {
+  arma: peca('short_sword', 'Espada Curta', 'Espada · nível 1', 'arma', 0, 9, 0, 0, ['Dano 4–8', '1,3 ataques por segundo']),
+  peito: peca('tunic', 'Túnica Remendada', 'Peitoral · nível 1', 'peito', 0, 0, 20, 6, ['+20 de vida']),
+  luvas: peca('leather_gloves', 'Luvas de Couro', 'Luvas · nível 2', 'luvas', 1, 2, 10, 3, ['+6% de velocidade de ataque', '+10 de vida']),
+  cinto: peca('rope_belt', 'Cinto de Corda', 'Cinto · nível 1', 'cinto', 0, 0, 12, 0, ['+12 de vida']),
+};
+let bau = [
+  peca('iron_helm', 'Elmo de Ferro', 'Elmo · nível 3', 'elmo', 1, 0, 28, 8, ['+28 de vida', '+8% de armadura']),
+  peca('horned_helm', 'Coroa dos Chifres', 'Elmo · nível 5', 'elmo', 2, 3, 40, 10, ['+40 de vida', '+3 de dano por segundo', '+12% de resistência ao fogo']),
+  peca('broadsword', 'Espada Larga', 'Espada · nível 4', 'arma', 1, 15, 0, 0, ['Dano 7–13', '+10% de dano físico']),
+  peca('war_mace', 'Maça da Ruína', 'Maça · nível 6', 'arma', 2, 22, 0, 0, ['Dano 12–19', '+15% de crítico', 'Atordoa em golpes pesados']),
+  peca('chainmail', 'Cota de Malha', 'Peitoral · nível 3', 'peito', 1, 0, 45, 14, ['+45 de vida', '+14 de armadura']),
+  peca('cuirass', 'Couraça da Brasa', 'Peitoral · nível 6', 'peito', 2, 2, 70, 20, ['+70 de vida', '+20 de armadura', '+10% de resistência a tudo']),
+  peca('spiked_gauntlets', 'Manoplas de Espinho', 'Luvas · nível 3', 'luvas', 0, 1, 6, 2, ['+1 de dano por segundo']),
+  peca('leather_belt', 'Cinto de Couro', 'Cinto · nível 3', 'cinto', 1, 0, 30, 0, ['+30 de vida', '+1 carga de poção']),
+  peca('leather_boots', 'Botas de Couro', 'Botas · nível 1', 'botas', 0, 0, 8, 2, ['+10% de velocidade de movimento']),
+  peca('plate_greaves', 'Grevas de Placa', 'Botas · nível 4', 'botas', 1, 0, 22, 9, ['+22 de vida', '+9 de armadura']),
+  peca('gold_ring', 'Anel de Ouro', 'Anel · nível 2', 'anel', 1, 2, 10, 0, ['+2 de dano por segundo', '+10 de vida']),
+  peca('silver_ring', 'Anel de Prata', 'Anel · nível 1', 'anel', 0, 0, 6, 0, ['+6 de vida']),
+  peca('rupture_ring', 'Anel da Fenda', 'Anel · nível 6', 'anel', 2, 6, 15, 0, ['+6 de dano por segundo', '+15 de vida', 'Lascas +20%']),
+  peca('crimson_amulet', 'Amuleto Carmesim', 'Amuleto · nível 5', 'amuleto', 2, 4, 25, 4, ['+25 de vida', '+4 de dano por segundo', '+5% de roubo de vida']),
+  peca('buckler', 'Broquel', 'Escudo · nível 1', 'escudo', 0, 0, 10, 8, ['+8% de bloqueio']),
+  peca('tower_shield', 'Escudo-Torre', 'Escudo · nível 4', 'escudo', 1, 0, 25, 22, ['+22% de bloqueio', '+25 de vida']),
+];
+const BASE = { dano: 2, vida: 150, def: 10 };
+let filtro = 'todos';
+let cinza = 42;
+const $ = (s) => document.querySelector(s);
+
+function soma(eq) {
+  const t = { ...BASE };
+  for (const p of Object.values(eq)) { if (!p) continue; t.dano += p.dano; t.vida += p.vida; t.def += p.def; }
+  return t;
+}
+function destino(p, eq) {
+  if (p.espaco !== 'anel') return p.espaco;
+  if (!eq.anel1) return 'anel1';
+  if (!eq.anel2) return 'anel2';
+  const v = (q) => q.dano * 3 + q.vida + q.def;
+  return v(eq.anel1) <= v(eq.anel2) ? 'anel1' : 'anel2';
+}
+function comMudanca(p) {
+  const eq = { ...equipado };
+  eq[destino(p, equipado)] = p;
+  return eq;
+}
+function anima(el, de, para) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 320); el.textContent = Math.round(de + (para - de) * k); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+let ultimo = soma(equipado);
+function desenhaNumeros(previa) {
+  const t = soma(equipado);
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (t[k] !== ultimo[k]) anima(el, ultimo[k], t[k]); else el.textContent = t[k];
+    const d = $('#d-' + k);
+    if (previa) { const v = previa[k] - t[k]; d.textContent = v === 0 ? '' : (v > 0 ? '▲' + v : '▼' + -v); d.className = 'delta ' + (v > 0 ? 'sobe' : 'desce'); }
+    else d.textContent = '';
+  }
+  ultimo = t;
+}
+function desenhaEspacos() {
+  const b = $('#boneco');
+  b.querySelectorAll('.espaco').forEach((e) => e.remove());
+  for (const s of ESPACOS) {
+    const p = equipado[s.id];
+    const el = document.createElement('div');
+    el.className = 'espaco' + (s.alto ? ' alto' : '') + (p ? ' r' + p.r : '');
+    el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+    el.dataset.espaco = s.id; el.tabIndex = 0;
+    el.setAttribute('aria-label', p ? s.nome + ': ' + p.nome : s.nome + ' vazio');
+    el.innerHTML = p ? `<img class="peca" src="${ICONES[p.icone]}" alt="">` : `<img class="vazio" src="${ICONES[s.sil]}" alt="">`;
+    if (p) liga(el, p, 'equipado');
+    el.addEventListener('dragover', (e) => { e.preventDefault(); });
+    el.addEventListener('drop', (e) => { e.preventDefault(); const id = Number(e.dataTransfer.getData('text')); const q = bau.find((x) => x.id === id); if (q && destino(q, equipado).startsWith(s.id.replace(/[12]$/, '')) ) equipa(q, s.id); });
+    b.appendChild(el);
+  }
+}
+function melhor(p) { const t = soma(equipado), n = soma(comMudanca(p)); return (n.dano - t.dano) * 3 + (n.vida - t.vida) + (n.def - t.def) > 0; }
+function desenhaBau() {
+  const g = $('#grade');
+  g.innerHTML = '';
+  const lista = bau.filter((p) => filtro === 'todos' || String(p.r) === filtro);
+  for (const p of lista) {
+    const el = document.createElement('div');
+    el.className = 'item r' + p.r; el.draggable = true; el.tabIndex = 0;
+    el.setAttribute('aria-label', p.nome + ', ' + RARIDADE[p.r]);
+    el.innerHTML = `<img src="${ICONES[p.icone]}" alt="">` + (melhor(p) ? '<span class="seta" aria-hidden="true">▲</span>' : '');
+    el.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text', String(p.id)); esconde(); marca(p, true); });
+    el.addEventListener('dragend', () => marca(p, false));
+    el.addEventListener('dblclick', () => equipa(p));
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); equipa(p); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') equipa(p); if (e.key === 'Delete') queima(p, el); });
+    liga(el, p, 'bau');
+    g.appendChild(el);
+  }
+  $('#conta').textContent = bau.length + ' de 60';
+}
+function marca(p, on) {
+  const alvo = destino(p, equipado);
+  document.querySelectorAll('.espaco').forEach((e) => e.classList.toggle('mira', on && e.dataset.espaco === alvo));
+  $('#heroi').classList.toggle('alvo', on);
+}
+function liga(el, p, onde) {
+  el.addEventListener('mouseenter', (e) => { mostra(p, e); if (onde === 'bau') { marca(p, true); desenhaNumeros(soma(comMudanca(p))); } });
+  el.addEventListener('mousemove', (e) => posiciona(e));
+  el.addEventListener('mouseleave', () => { esconde(); if (onde === 'bau') { marca(p, false); desenhaNumeros(null); } });
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); mostra(p, { clientX: r.right, clientY: r.top }); if (onde === 'bau') desenhaNumeros(soma(comMudanca(p))); });
+  el.addEventListener('blur', () => { esconde(); desenhaNumeros(null); });
+}
+function mostra(p, e) {
+  const c = $('#carta');
+  const t = soma(equipado), n = soma(comMudanca(p));
+  const atual = equipado[destino(p, equipado)];
+  const chip = (rot, v) => v === 0 ? '' : `<span style="color:${v > 0 ? 'var(--bom)' : 'var(--ruim)'}">${rot} ${v > 0 ? '+' : ''}${v}</span>`;
+  c.className = 'carta r' + p.r;
+  c.innerHTML = `<div class="faixa"><div class="nome">${RARIDADE[p.r] === 'Comum' ? '■' : p.r === 1 ? '◆' : '★'} ${p.nome}</div><div class="base">${RARIDADE[p.r]} · ${p.base}</div></div>` +
+    `<ul>${p.afixos.map((a) => `<li>${a}</li>`).join('')}</ul>` +
+    (bau.includes(p) ? `<div class="comp">${chip('Dano', n.dano - t.dano)}${chip('Vida', n.vida - t.vida)}${chip('Defesa', n.def - t.def)}${atual ? '' : '<span style="color:var(--pedra)">espaço vazio</span>'}</div>` : '');
+  c.style.display = 'block';
+  posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  const x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18), y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  c.style.left = x + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+let audio;
+function som(f, dur, tipo) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.15, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function equipa(p, alvo) {
+  const s = alvo ?? destino(p, equipado);
+  const velho = equipado[s];
+  equipado[s] = p;
+  bau = bau.filter((x) => x !== p);
+  if (velho) bau.unshift(velho);
+  esconde(); marca(p, false);
+  desenhaEspacos(); desenhaBau(); desenhaNumeros(null);
+  const el = document.querySelector(`.espaco[data-espaco="${s}"]`); el?.classList.add('pisca');
+  const h = $('#heroi'); h.classList.remove('brilho'); void h.offsetWidth; h.classList.add('brilho');
+  som(220, .12, 'square'); setTimeout(() => som(440, .18, 'triangle'), 60);
+  $('#dica').style.opacity = 0;
+}
+function queima(p, el) {
+  el.classList.add('some');
+  som(110, .35, 'sawtooth');
+  setTimeout(() => { bau = bau.filter((x) => x !== p); cinza += 2 + p.r * 3; anima($('#cinza'), cinza - 2 - p.r * 3, cinza); esconde(); desenhaBau(); }, 420);
+}
+const h = $('#heroi');
+h.addEventListener('dragover', (e) => e.preventDefault());
+h.addEventListener('drop', (e) => { e.preventDefault(); const id = Number(e.dataTransfer.getData('text')); const q = bau.find((x) => x.id === id); if (q) equipa(q); });
+const f = $('#fornalha');
+f.addEventListener('dragover', (e) => { e.preventDefault(); f.classList.add('alvo'); });
+f.addEventListener('dragleave', () => f.classList.remove('alvo'));
+f.addEventListener('drop', (e) => { e.preventDefault(); f.classList.remove('alvo'); const id = Number(e.dataTransfer.getData('text')); const q = bau.find((x) => x.id === id);
+  const el = [...document.querySelectorAll('.item')].find((x) => x.getAttribute('aria-label')?.startsWith(q?.nome ?? '¬')); if (q && el) queima(q, el); });
+document.querySelectorAll('.filtros button').forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.f; document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('on', x === b)); desenhaBau(); }));
+desenhaEspacos(); desenhaBau(); desenhaNumeros(null);
+</script>
+</body>
+</html>
