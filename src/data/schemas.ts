@@ -130,7 +130,19 @@ export const itemsSchema = z.object({
   exquisiteNameCount: range,
 });
 
-const rankStep = z.object({ at: z.number().int(), set: z.record(z.string(), z.union([z.number(), z.boolean()])) });
+const stepSet = z.record(z.string(), z.union([z.number(), z.boolean()]));
+const stepAdd = z.record(z.string(), z.number());
+/**
+ * Marco de rank da skill: `set` substitui, `add` soma. Marcos com `id` têm nome na tela (2 e 6); `options` é a escolha
+ * entre 2 (4 e 8), sem custo, guardada em `character.branches` (sem escolha vale a primeira). Ver docs/analise-sistemas.md.
+ */
+const rankStep = z.object({
+  at: z.number().int(),
+  id: z.string().optional(),
+  set: stepSet.optional(),
+  add: stepAdd.optional(),
+  options: z.array(z.object({ id: z.string(), set: stepSet.optional(), add: stepAdd.optional() })).length(2).optional(),
+});
 export const skillDef = z.object({
   id: z.string(),
   kind: z.enum(['main', 'area', 'buff', 'ultimate']),

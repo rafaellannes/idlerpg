@@ -84,6 +84,11 @@ export class MonsterPool {
   resFire: Float32Array;
   resCold: Float32Array;
   resLight: Float32Array;
+  /** Quebra-Armadura: toma `vulnAmt` a mais enquanto `vulnT` > 0. Grito Intimidador: causa `weakAmt` a menos. */
+  vulnT: Float32Array;
+  vulnAmt: Float32Array;
+  weakT: Float32Array;
+  weakAmt: Float32Array;
   flash: Float32Array;
   xp: Float32Array;
   level: Uint16Array;
@@ -130,6 +135,10 @@ export class MonsterPool {
     this.resFire = new Float32Array(cap);
     this.resCold = new Float32Array(cap);
     this.resLight = new Float32Array(cap);
+    this.vulnT = new Float32Array(cap);
+    this.vulnAmt = new Float32Array(cap);
+    this.weakT = new Float32Array(cap);
+    this.weakAmt = new Float32Array(cap);
     this.flash = new Float32Array(cap);
     this.xp = new Float32Array(cap);
     this.level = new Uint16Array(cap);
@@ -216,6 +225,10 @@ export class MonsterPool {
     this.resFire[i] = def.res?.fire ?? 0;
     this.resCold[i] = def.res?.cold ?? 0;
     this.resLight[i] = def.res?.light ?? 0;
+    this.vulnT[i] = 0;
+    this.vulnAmt[i] = 0;
+    this.weakT[i] = 0;
+    this.weakAmt[i] = 0;
     this.flash[i] = 0;
     this.xp[i] = monsterXp(level) * def.xp * T.xp;
     this.level[i] = level;

@@ -52,7 +52,7 @@ export function slowMult(m: MonsterPool, i: number): number {
 
 /** Quanto a mais o monstro toma por estar chocado. */
 export function takenMult(m: MonsterPool, i: number): number {
-  return 1 + DATA.progression.ailments.shock.takenPerStack * m.shockStacks[i];
+  return 1 + DATA.progression.ailments.shock.takenPerStack * m.shockStacks[i] + (m.vulnT[i] > 0 ? m.vulnAmt[i] : 0);
 }
 
 /** Passa o tempo das doenças; devolve o dano ao longo do tempo deste passo (sangramento + queimadura). */
@@ -63,5 +63,7 @@ export function tickAilments(m: MonsterPool, i: number, dt: number): number {
   if (m.chill[i] > 0) { m.chill[i] -= dt; if (m.chill[i] <= 0) m.chillStacks[i] = 0; }
   if (m.shockT[i] > 0) { m.shockT[i] -= dt; if (m.shockT[i] <= 0) m.shockStacks[i] = 0; }
   if (m.freezeT[i] > 0) m.freezeT[i] = Math.max(0, m.freezeT[i] - dt);
+  if (m.vulnT[i] > 0) m.vulnT[i] = Math.max(0, m.vulnT[i] - dt);
+  if (m.weakT[i] > 0) m.weakT[i] = Math.max(0, m.weakT[i] - dt);
   return dmg;
 }

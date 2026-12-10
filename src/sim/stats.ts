@@ -78,21 +78,48 @@ export function skillDef(id: string): SkillDef {
 }
 
 /** Aplica os "set" de rank (5 e 10) sobre a definição. */
-export function rankSets(def: SkillDef, rank: number): Record<string, number | boolean> {
-  const out: Record<string, number | boolean> = {};
-  for (const r of def.ranks) if (rank >= r.at) Object.assign(out, r.set);
+/** Escolha em cada marco (rank do marco → id da opção). */
+export type BranchChoices = Readonly<Record<string, string>>;
+
+/** Os marcos que valem no rank, com a opção escolhida (sem escolha, a primeira). */
+function activeSteps(def: SkillDef, rank: number, choices: BranchChoices): { set?: Record<string, number | boolean>; add?: Record<string, number> }[] {
+  const out: { set?: Record<string, number | boolean>; add?: Record<string, number> }[] = [];
+  for (const r of def.ranks) {
+    if (rank < r.at) continue;
+    if (r.options) out.push(r.options.find((o) => o.id === choices[String(r.at)]) ?? r.options[0]!);
+    else out.push(r);
+  }
   return out;
 }
 
-export function auraMods(def: SkillDef, rank: number): { mods: Partial<Record<StatKey, number>>; reflect: number } {
+/** Valores que os marcos substituem (`set`), em ordem de rank. */
+export function rankSets(def: SkillDef, rank: number, choices: BranchChoices = {}): Record<string, number | boolean> {
+  const out: Record<string, number | boolean> = {};
+  for (const r of activeSteps(def, rank, choices)) Object.assign(out, r.set ?? {});
+  return out;
+}
+
+/** Valores que os marcos somam (`add`). */
+export function rankAdds(def: SkillDef, rank: number, choices: BranchChoices = {}): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of activeSteps(def, rank, choices)) for (const [k, v] of Object.entries(r.add ?? {})) out[k] = (out[k] ?? 0) + v;
+  return out;
+}
+
+export function auraMods(def: SkillDef, rank: number, choices: BranchChoices = {}): { mods: Partial<Record<StatKey, number>>; reflect: number } {
   const mods: Partial<Record<StatKey, number>> = {};
   for (const [k, v] of Object.entries(def.mods ?? {})) {
     if (!v) continue;
     mods[k as StatKey] = v[0] + v[1] * (rank - 1);
   }
-  const sets = rankSets(def, rank);
-  if (typeof sets.auraBlock === 'number') mods.block = (mods.block ?? 0) + sets.auraBlock;
-  return { mods, reflect: typeof sets.reflect === 'number' ? sets.reflect : 0 };
+  const sets = rankSets(def, rank, choices);
+  const adds = rankAdds(def, rank, choices);
+  const n = (v: number | boolean | undefined) => (typeof v === 'number' ? v : 0);
+  const block = n(sets.auraBlock) + (adds.auraBlock ?? 0);
+  if (block) mods.block = (mods.block ?? 0) + block;
+  if (n(sets.auraThornsPerRank)) mods.thorns = (mods.thorns ?? 0) + n(sets.auraThornsPerRank) * rank;
+  if (n(sets.auraDtr)) mods.damageTakenRed = (mods.damageTakenRed ?? 0) + n(sets.auraDtr);
+  return { mods, reflect: n(sets.reflect) + (adds.reflect ?? 0) };
 }
 
 export type Equipment = Partial<Record<EquipSlot, Item>>;
@@ -136,7 +163,7 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     if (def.shape !== 'aura') continue;
     const rank = c.tree[sid] ?? 0;
     if (rank <= 0) continue;
-    const a = auraMods(def, rank);
+    const a = auraMods(def, rank, c.branches[sid] ?? {});
     addMods(mods, a.mods);
     reflect += a.reflect;
   }

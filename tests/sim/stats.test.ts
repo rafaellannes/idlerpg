@@ -49,8 +49,9 @@ describe('stats e fórmulas', () => {
   });
 
   it('ranks 5 e 10 mudam o comportamento da skill', () => {
-    expect(resolveSkill(skillDef('cleave'), 4, [null, null]).targets).toBe(1);
-    expect(resolveSkill(skillDef('cleave'), 5, [null, null]).targets).toBe(3);
+    // Com a Sangria no marco 4 (a outra opção, Corte Largo, soma alvos), o rank 5 é quem leva a 3 alvos.
+    expect(resolveSkill(skillDef('cleave'), 4, [null, null], { 4: 'cleave_bleed' }).targets).toBe(1);
+    expect(resolveSkill(skillDef('cleave'), 5, [null, null], { 4: 'cleave_bleed' }).targets).toBe(3);
     expect(resolveSkill(skillDef('cleave'), 10, [null, null]).projectileEvery).toBe(3);
   });
 

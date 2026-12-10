@@ -859,6 +859,15 @@ export class Game {
       case 'allocNode': return this.counted(this.allocNode(c, cmd.nodeId), 'skill');
       case 'resetTree': return this.resetTree(c);
       case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
+      case 'chooseBranch': {
+        // Escolha de marco: grátis e a qualquer hora (pode até planejar antes de chegar ao rank).
+        const def = DATA.classes.classes.find((k) => k.id === c.classId)?.skills.find((sk) => sk.id === cmd.skillId);
+        const step = def?.ranks.find((r) => r.at === cmd.at);
+        if (!step?.options?.some((o) => o.id === cmd.optionId)) return { ok: false, err: 'err.unknown' };
+        c.branches[cmd.skillId] = { ...c.branches[cmd.skillId], [String(cmd.at)]: cmd.optionId };
+        this.refreshRun();
+        return { ok: true };
+      }
       case 'setInsignia': return cmd.insigniaId ? this.counted(this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId), 'socket')
         : this.setInsignia(c, cmd.skillId, cmd.index, null);
       case 'setAi': {
@@ -917,6 +926,7 @@ export class Game {
       tree: { ...cls.startSkills },
       loadout: [...cls.startLoadout],
       insignias: {},
+      branches: {},
       ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive' },
       equipment: {},
       inventory: [],

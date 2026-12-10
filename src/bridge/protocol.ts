@@ -21,6 +21,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('allocNode'), nodeId: z.string() }),
   z.object({ type: z.literal('resetTree') }),
   z.object({ type: z.literal('setLoadout'), slot: z.number().int().min(0).max(3), skillId: z.string().nullable() }),
+  z.object({ type: z.literal('chooseBranch'), skillId: z.string(), at: z.number().int(), optionId: z.string() }),
   z.object({ type: z.literal('setInsignia'), skillId: z.string(), index: z.number().int().min(0).max(1), insigniaId: z.string().nullable() }),
   z.object({ type: z.literal('setAi'), ai: aiSchema }),
   z.object({ type: z.literal('setFilter'), preset: z.string(), custom: filterConfigSchema.optional() }),

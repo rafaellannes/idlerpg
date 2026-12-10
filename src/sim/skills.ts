@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import type { DmgType, InsigniaDef, SkillDef } from '../data/schemas';
-import { classOf, rankSets, skillDef, type HeroStats } from './stats';
+import { classOf, rankAdds, rankSets, skillDef, type BranchChoices, type HeroStats } from './stats';
 import type { Character } from './state';
 import type { AilmentChances } from './ailments';
 import { affixValue, resolveAffix } from './items';
@@ -54,6 +54,36 @@ export interface ResolvedSkill {
   /** Chance somada de queimar e de chocar (fração). */
   ignite: number;
   shock: number;
+  // ── marcos das skills (docs/analise-sistemas.md, 3.1) ──
+  /** Aumento da chance de crítico só nesta skill (fração). */
+  critMore: number;
+  /** A cada N golpes, o golpe dá `comboMore` a mais (Ritmo). */
+  comboEvery: number;
+  comboMore: number;
+  /** "Mais" contra chefes nesta skill. */
+  bossMore: number;
+  /** O alvo atingido toma `vuln` a mais por `vulnDur` s (Quebra-Armadura). */
+  vuln: number;
+  vulnDur: number;
+  /** Segundos extras da fenda no chão. */
+  fissureDur: number;
+  /** Grito: os monstros em volta sangram, ficam chocados ou causam menos dano (fração). */
+  cryBleed: boolean;
+  cryShock: boolean;
+  cryWeak: number;
+  /** Grito de Batalha: os próximos N golpes dão `empowerMore` a mais. */
+  empowerHits: number;
+  empowerMore: number;
+  /** Depois da suprema: s de +`frenzyAs`% de velocidade de ataque; s sem cair abaixo de 1 de vida. */
+  frenzy: number;
+  frenzyAs: number;
+  undying: number;
+  /** Redemoinhos que saem andando ao girar (Tornado). */
+  tornado: number;
+  /** Aura: onda em volta a cada N s com `pulseEff` do golpe principal; quem bate fica lento. */
+  pulseEvery: number;
+  pulseEff: number;
+  chillAttackers: boolean;
   speedMore: number;
   executeMore: number;
   executeMoreBelow: number;
@@ -71,56 +101,77 @@ export function insigniaFits(ins: InsigniaDef, def: SkillDef): boolean {
 
 const num = (v: number | boolean | undefined, d: number): number => (typeof v === 'number' ? v : d);
 
-export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly (string | null)[]): ResolvedSkill {
-  const sets = rankSets(def, rank);
+export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly (string | null)[], choices: BranchChoices = {}): ResolvedSkill {
+  const sets = rankSets(def, rank, choices);
+  const adds = rankAdds(def, rank, choices);
+  const add = (k: string) => adds[k] ?? 0;
   const r: ResolvedSkill = {
     def,
     rank,
-    eff: (def.eff ?? 1) + (def.effPerRank ?? 0) * (rank - 1),
+    eff: ((def.eff ?? 1) + (def.effPerRank ?? 0) * (rank - 1)) * (1 + add('effMore')),
     cooldown: def.cooldown,
     mana: def.mana,
     attackTimeMult: def.attackTimeMult ?? 1,
     range: num(sets.range, def.range ?? 1.4),
-    targets: num(sets.targets, def.targets ?? 1),
-    radius: num(sets.radius, def.radius ?? 0),
-    pulses: num(sets.pulses, def.pulses ?? 1),
+    targets: num(sets.targets, def.targets ?? 1) + add('targets'),
+    radius: num(sets.radius, def.radius ?? 0) + add('radius'),
+    pulses: num(sets.pulses, def.pulses ?? 1) + add('pulses'),
     pulseInterval: def.pulseInterval ?? 0.3,
-    length: def.length ?? 0,
-    width: def.width ?? 0,
+    length: (def.length ?? 0) + add('length'),
+    width: (def.width ?? 0) + add('width'),
     waves: num(sets.waves, 1),
-    projectiles: num(sets.projectiles, def.projectiles ?? 0),
+    projectiles: num(sets.projectiles, def.projectiles ?? 0) + add('projectiles'),
     spread: def.spread ?? 0,
-    speed: def.speed ?? 10,
+    speed: (def.speed ?? 10) * (1 + add('projSpeedMore')),
     pierce: def.pierce ?? 0,
     returning: sets.returning === true,
     furyGain: def.furyGain ?? 0,
     furyCost: def.furyCost ?? 0,
     furyMin: def.furyMin ?? 0,
     furyMorePer: def.furyMorePer ?? 0,
-    stunChance: def.stunChance ?? 0,
-    stunDuration: def.stunDuration ?? 1,
+    stunChance: (def.stunChance ?? 0) + add('stunChance'),
+    stunDuration: num(sets.stunDuration, def.stunDuration ?? 1),
     stunAll: num(sets.stunAll, 0),
-    splash: num(sets.splash, 0),
+    splash: num(sets.splash, 0) + add('splash'),
     pull: sets.pull === true,
-    fissure: num(sets.fissure, 0),
+    fissure: num(sets.fissure, 0) + add('fissure'),
     aftershocks: num(sets.aftershocks, 0),
     projectileEvery: num(sets.projectileEvery, 0),
     executeBelow: num(sets.executeBelow, 0),
-    furyGrant: num(sets.furyGrant, 0),
-    duration: (def.duration ?? 0) * num(sets.durationMult, 1),
+    furyGrant: num(sets.furyGrant, 0) + add('furyGrant'),
+    duration: (def.duration ?? 0) * num(sets.durationMult, 1) * (1 + add('durationMore')),
     minEnemies: def.minEnemies ?? 1,
     more: { phys: 0, fire: 0, cold: 0, light: 0 },
     areaMore: 0,
-    bleed: 0,
-    convert: null,
-    chill: 0,
-    ignite: 0,
-    shock: 0,
-    speedMore: 0,
+    bleed: add('bleed'),
+    convert: branchConvert(sets),
+    chill: add('chill'),
+    ignite: add('ignite'),
+    shock: add('shock'),
+    speedMore: add('speedMore'),
     executeMore: 0,
     executeMoreBelow: 0,
-    leech: 0,
+    leech: add('leech'),
     insignias: [],
+    critMore: add('critMore'),
+    comboEvery: num(sets.comboEvery, 0),
+    comboMore: num(sets.comboMore, 0),
+    bossMore: add('bossMore'),
+    vuln: add('vuln'),
+    vulnDur: num(sets.vulnDur, 4),
+    fissureDur: add('fissureDur'),
+    cryBleed: sets.cryBleed === true,
+    cryShock: sets.cryShock === true,
+    cryWeak: num(sets.cryWeak, 0),
+    empowerHits: num(sets.empowerHits, 0),
+    empowerMore: num(sets.empowerMore, 0),
+    frenzy: num(sets.frenzy, 0),
+    frenzyAs: num(sets.frenzyAs, 0),
+    undying: num(sets.undying, 0),
+    tornado: num(sets.tornado, 0),
+    pulseEvery: num(sets.pulseEvery, 0),
+    pulseEff: num(sets.pulseEff, 0),
+    chillAttackers: sets.chillAttackers === true,
   };
   let cdMore = 0;
   let durMore = 0;
@@ -132,7 +183,8 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     for (const [t, v] of Object.entries(ins.more ?? {})) r.more[t as DmgType] += v ?? 0;
     r.areaMore += ins.areaMore ?? 0;
     r.bleed += ins.bleed ?? 0;
-    if (ins.convert) r.convert = r.convert ? { to: r.convert.to, pct: Math.min(1, r.convert.pct + ins.convert.pct) } : { ...ins.convert };
+    // Conversão do marco e da Insígnia: para o mesmo elemento somam; para elementos diferentes, vale a maior.
+    if (ins.convert) r.convert = !r.convert ? { ...ins.convert } : r.convert.to === ins.convert.to ? { to: r.convert.to, pct: Math.min(1, r.convert.pct + ins.convert.pct) } : ins.convert.pct > r.convert.pct ? { ...ins.convert } : r.convert;
     r.chill += ins.chill ?? 0;
     r.ignite += ins.ignite ?? 0;
     r.shock += ins.shock ?? 0;
@@ -161,6 +213,15 @@ export function skillRankCap(c: Character): number {
   return Math.min(cap.max, cap.base + Math.floor(c.level / cap.perLevels));
 }
 
+/** Conversão escolhida num marco (convertFire / convertCold / convertLight). */
+function branchConvert(sets: Record<string, number | boolean>): { to: DmgType; pct: number } | null {
+  for (const to of ['fire', 'cold', 'light'] as const) {
+    const v = sets[`convert${to[0]!.toUpperCase()}${to.slice(1)}`];
+    if (typeof v === 'number' && v > 0) return { to, pct: v };
+  }
+  return null;
+}
+
 /** Skills equipadas e resolvidas (null quando o slot está vazio ou a skill não tem rank). */
 export function loadoutSkills(c: Character): (ResolvedSkill | null)[] {
   const bonus = itemSkillRanks(c);
@@ -172,7 +233,7 @@ export function loadoutSkills(c: Character): (ResolvedSkill | null)[] {
     const def = skillDef(sid);
     // "+rank" de item só vale em skill aprendida e passa do teto do nível, até max + itemBonusMax (como "+skills").
     const extra = bonus.all + (slot === 0 ? bonus.main : 0) + (def.kind === 'area' ? bonus.area : 0);
-    return resolveSkill(def, Math.min(cap.max + cap.itemBonusMax, rank + extra), c.insignias[sid] ?? [null, null]);
+    return resolveSkill(def, Math.min(cap.max + cap.itemBonusMax, rank + extra), c.insignias[sid] ?? [null, null], c.branches[sid] ?? {});
   });
 }
 
@@ -195,6 +256,8 @@ export interface HitContext {
   furyConsumed?: number;
   furyHigh?: boolean;
   targetLowLife?: boolean;
+  /** "Mais" de momento: golpe fortalecido pelo Grito de Batalha, 3º golpe do Ritmo. */
+  extraMore?: number;
 }
 
 /** Dano médio por acerto (antes do crítico), por tipo. Fórmula: Base × (1+Σaumentado) × Π(1+mais). */
@@ -216,6 +279,7 @@ export function hitDamage(stats: HeroStats, s: ResolvedSkill, ctx: HitContext = 
   };
   let more = 1 + (s.furyMorePer * (ctx.furyConsumed ?? 0)) / 100;
   if (ctx.targetLowLife && s.executeMore) more *= 1 + s.executeMore;
+  more *= 1 + (ctx.extraMore ?? 0);
   let phys = ((w.min + w.max) / 2 + m.physAdd) * s.eff;
   const added: DmgPacket = { phys: 0, fire: m.fireAdd * s.eff, cold: m.coldAdd * s.eff, light: m.lightAdd * s.eff };
   const scale = (t: DmgType, v: number) => v * (1 + (incOf[t] + generic) / 100) * (1 + s.more[t]) * more;

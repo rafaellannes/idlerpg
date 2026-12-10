@@ -46,6 +46,9 @@ const KIND_PARTICLE: Record<string, number> = {
 };
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
 const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
+/** Tinta do golpe por elemento (a arte do crescente é brasa; o tinto puxa para gelo ou raio). */
+const EL_TINT: Record<string, number> = { fire: 0xffa060, cold: 0x9fdcff, light: 0xfff29a };
+
 /** Toque de cor no corpo HD de elite (azul) e raro (dourado). */
 const TIER_TINT: Record<number, number> = { 1: 0xc4d2ff, 2: 0xffe2a0 };
 
@@ -865,8 +868,11 @@ export class Arena {
       case 'heavy': {
         const big = e.skill === 'heavy';
         // Crescente de brasa varrendo na direção do golpe (arte desenhada; a lâmina da heroína tem runas em brasa).
-        const reach = ((e.r + 0.4) * TILE * 2 * (big ? 1.2 : 1)) / this.fxArt.slash.width;
-        this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.5, y + Math.sin(e.a) * TILE * 0.4, big ? 0xffd8a0 : 0xffffff, big ? 0.24 : 0.18, (s, k) => {
+        // Elemento do marco ou da Insígnia tinge o golpe; o golpe forte do Ritmo sai maior, com impacto.
+        const reach = ((e.r + 0.4) * TILE * 2 * (big ? 1.2 : 1) * (e.big ? 1.35 : 1)) / this.fxArt.slash.width;
+        const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : big ? 0xffd8a0 : 0xffffff;
+        if (e.big) this.burst(x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, e.el && e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffd8a0 : 0xffd8a0, 8, 50);
+        this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.5, y + Math.sin(e.a) * TILE * 0.4, tint, big ? 0.24 : 0.18, (s, k) => {
           s.rotation = e.a - 0.9 + k * 1.4;
           s.scale.set(reach * (0.85 + k * 0.2), reach * 0.75 * (0.85 + k * 0.2));
           s.alpha = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
@@ -880,13 +886,14 @@ export class Arena {
         break;
       }
       case 'whirlwind': {
+        const wtint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : 0xffffff;
         // Dois crescentes de brasa girando em volta da heroína (achatados: a câmera olha de cima, em ângulo) e
         // um anel de poeira nos pés. Antes: anel branco grosso desenhado em código, que cobria a heroína.
         const life = Math.max(0.3, e.len);
         const d = (e.r * TILE * 2) / this.fxArt.slash.width;
         const turns = Math.max(2, life * 2.5);
         for (const phase of [0, Math.PI]) {
-          this.addSprite(this.fxArt.slash, x, y, 0xffffff, life, (s, k) => {
+          this.addSprite(this.fxArt.slash, x, y, wtint, life, (s, k) => {
             s.position.set(this.heroPx, this.heroPy - 6);
             s.rotation = phase + k * Math.PI * 2 * turns;
             s.scale.set(d, d * 0.62);

@@ -2,7 +2,7 @@ import { DATA } from '../sim/data';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveFile {
   version: number;
@@ -39,6 +39,11 @@ export const MIGRATIONS: Record<number, Migration> = {
       const level = typeof c.level === 'number' ? c.level : 1;
       return { ...c, attrs: { ...cls.startAttrs }, attrPoints: Math.max(0, level - 1) * DATA.config.attrPointsPerLevel };
     }),
+  }),
+  // 3 → 4: escolhas nos marcos das skills (sem escolha vale a primeira opção).
+  3: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), branches: {} })),
   }),
 };
 

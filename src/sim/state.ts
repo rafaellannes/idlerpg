@@ -63,6 +63,8 @@ export const characterSchema = z.object({
   tree: z.record(z.string(), z.number().int().min(0)),
   loadout: z.array(z.string().nullable()).length(4),
   insignias: z.record(z.string(), z.tuple([z.string().nullable(), z.string().nullable()])),
+  /** Escolha em cada marco de skill: skill → rank do marco → opção. */
+  branches: z.record(z.string(), z.record(z.string(), z.string())),
   ai: aiSchema,
   equipment: z.partialRecord(equipSlot, itemSchema),
   inventory: z.array(itemSchema),

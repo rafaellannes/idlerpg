@@ -1,6 +1,6 @@
 {
   "scaling": {
-    "hpBase": 2.42, "hpPow": 1.1, "hpGrowth": 1.037,
+    "hpBase": 2.42, "hpPow": 1.1, "hpGrowth": 1.041,
     "dmgBase": 4.7, "dmgPow": 0.55, "dmgGrowth": 1.027,
     "xpBase": 2, "xpPow": 0.5, "xpGrowth": 1.03,
     "goldBase": 3, "goldGrowth": 1.06
