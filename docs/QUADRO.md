@@ -20,24 +20,30 @@ ajustar e delega pra outras num fluxo organizado".
 | --- | --- | --- | --- | --- | --- | --- |
 | F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita** até `40bc227`; faltam os ícones de talento |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
-| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | em andamento |
+| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** em `28ad4bf` (partes 1–8, save 10); parte 9 aberta: Primoroso nos Círculos sobre o Pátio |
 | F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
 | F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | em andamento |
 | F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `claude/admiring-taussig-9b603d` | parte A em andamento |
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Abrasado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
 | F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | partes 4 e lâmina em andamento |
-| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 em andamento (porta 5178) |
+| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 em andamento (porta 5178); cada tela depois do Equipamento começa por um esqueleto em HTML aprovado pelo usuário |
 | F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
-| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | cartão proposto ao usuário (sessão própria) | aguardando início |
+| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | Reauditoria completa do master (`local_034d6680-504f-4b00-9566-59ed66f89fd6`), `claude/determined-morse-0df8db` | em andamento, medindo o `master` em `1503936` (antes da F1) |
 
 ## Decisões que esperam o usuário
 
-Nenhuma no momento.
+Da F1 (nada trava; o jogo segue com o provisório):
+- nomes provisórios: Calor, Afinar, Grampo, ordens de forja, Mercador Errante, Avivar o Calor, Lista de compras;
+- regra da tarefa parada: 5 mapas com Lascas ou sobras paradas ligam a automação daquela tarefa, com aviso;
+- proteção contra azar para o Primoroso da aposta (o item 4 do contrato de `docs/retencao.md` pede para raro que importa).
 
 
 Decididas em 2026-12-10:
+- cada tela nova da interface começa por um esqueleto clicável em HTML, como o do Equipamento, que o usuário aprova
+  antes de a F10 escrever o código (pergunta do usuário: "vai gerar em html antes igual essa?"); a coordenação monta os
+  esqueletos em `docs/auditoria/2026-12-10-ui/` enquanto a F10 faz a base;
 - **estrutura nova da interface aprovada** ("Sim, é esse"), pelo esqueleto `docs/auditoria/2026-12-10-ui/prototipo-equipamento/`:
   uma Tela do Herói em tela cheia no lugar das janelas soltas, a heroína grande com os espaços em volta do corpo, três números
   grandes com prévia, baú, fornalha, ação direta (arrastar, dois cliques, botão direito) e nada de botão com verbo, lista ou
@@ -46,7 +52,7 @@ Decididas em 2026-12-10:
   da especificação ficam "sim" (Polimento em Abrasado, efeito `grant`, aposta só dá os do Arauto depois de achados);
 - Fervor do mapa na Fase 1; a bênção de 1 entre 3 fica para a Fase 2 (os Jurados já trazem escolha e crescimento);
 - partes 3 e 4 da identidade visual entram na fila (F8), com ~25–50 gerações do PixelLab para a abertura;
-- a raridade nova se chama **Jurado**, e os únicos entram na Fase 1 (avisadas F2 e F1);
+- os únicos entram na Fase 1 (avisadas F2 e F1); o nome Jurado, decidido antes, foi trocado por Abrasado;
 - a aposta com ouro no Mercador entra (parte 8 da F1);
 - as metas de diversão da seção 8 do parecer são metas do projeto (`docs/DECISOES.md`).
 
@@ -74,6 +80,12 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: F1 integrada no `master` (`28ad4bf`, 13 commits: objetivo, bolsa, Covil, trocas, lista de compras, estoque,
+  Mercador Errante, Avivar o Calor e aposta; save 10; 590 testes, 55 de navegador, build e orçamento ok). Dreno de ouro
+  ainda fora de 80–90% em 4 de 6 corridas: sobra ouro depois do Círculo X, o que pede conteúdo da Fase 2, não outro
+  gasto. Parte 9 da F1: os Círculos sobre o Pátio nunca dão Primoroso (`rollRarity` usa o teto da zona base). F3, F4,
+  F8, F10 e a reauditoria pararam no limite de uso e foram retomadas; as que mexem no save renumeram para a 11.
 
 - 2026-12-10: as sessões antigas terminaram; o branch da coordenação entrou no master por `scripts/git/integrar.mjs`
   (`1503936`: fluxo, quadro, portas, pareceres e ferramentas; 498 testes, build e orçamento ok). Frentes avisadas para
