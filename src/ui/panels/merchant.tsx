@@ -1,0 +1,419 @@
+import { signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
+import type { SlotId } from '../../data/schemas';
+import { fmt, names, t } from '../../i18n';
+import { Button, Choice, ItemCarta, Modal, Numero } from '../kit';
+import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
+import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { askConfirm, useAct, useRuntime } from '../runtime';
+import { canHover, isTouch } from '../touch';
+
+/**
+ * Mercador (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-mercador): o Mercador
+ * Errante (só quando passou no mapa), o estoque da área numa prateleira com etiqueta de preço, a aposta com as chances em
+ * barras e a garantia em gomos, os três números com a prévia da peça sob o mouse (ou escolhida) e, embaixo, o balcão de
+ * comprar materiais, trocar com taxa fixa e desmanchar em lote. Preços, chances, garantias, prévias e o rendimento do
+ * desmanche vêm prontos do worker (`shop`, `merchant`, `vendor`, `trades`, `disenchantBatch`).
+ */
+
+/** Materiais da carteira ao lado do título, na ordem do esqueleto. */
+const POCKET = ['gold', 'shard', 'ash', 'ascension', 'reforge', 'polish', 'heart'] as const;
+/** Silhueta de cada espaço da aposta (as mesmas do Equipamento). */
+const SILHOUETTE: Record<SlotId, string> = {
+  weapon: 'short_sword', shield: 'tower_shield', helm: 'iron_helm', chest: 'chainmail', gloves: 'leather_gloves',
+  boots: 'leather_boots', belt: 'leather_belt', amulet: 'bone_amulet', ring: 'iron_ring',
+};
+/** Tempo da peça girando entre as cores antes de parar na raridade sorteada (ms; só aparência). */
+const SPIN_MS = 900;
+
+/** Espaço escolhido na aposta (preferência da tela, não estado de jogo). */
+const gambleSlot = signal<SlotId>('weapon');
+/** Para testes: volta ao espaço inicial. */
+export function resetMerchant(): void {
+  gambleSlot.value = 'weapon';
+}
+
+/** Carteira ao lado do título: o que muda pisca. */
+export function MerchantPocket({ state }: { state: StateSnapshot }) {
+  const w = state.wallet;
+  const prev = useRef<Record<string, number>>({ ...w });
+  const [moved, setMoved] = useState<{ keys: string[]; n: number }>({ keys: [], n: 0 });
+  useEffect(() => {
+    const keys = POCKET.filter((k) => (w[k] ?? 0) !== (prev.current[k] ?? 0));
+    prev.current = { ...w };
+    if (keys.length) setMoved((m) => ({ keys, n: m.n + 1 }));
+  }, [state.rev]);
+  return (
+    <span class="mc-bolso" role="list" aria-label={t('merchant.pocket')}>
+      {POCKET.map((k) => (
+        <span key={k} role="listitem" class={`mc-bolso-mat ${moved.keys.includes(k) ? `mexeu b${moved.n % 2}` : ''}`}>
+          {matIcon(k) ? <img src={matIcon(k)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(w[k] ?? 0)}</b>
+          <span class="so-leitor">{names.mat(k)}: {fmt(w[k] ?? 0)}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Peça escolhida para comprar: do estoque (índice da área) ou do Errante (índice da oferta). */
+interface Pick { src: 'stock' | 'wanderer'; index: number }
+/** Peça sob o mouse (ou em foco): a carta abre ao lado e os três números mostram a prévia. */
+interface Hover { item: ItemView; at: DOMRect }
+
+export function MerchantPanel({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const { sfx } = useRuntime();
+  const touch = isTouch();
+  const [hover, setHover] = useState<Hover | null>(null);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [reveal, setReveal] = useState<{ item: ItemView; spinning: boolean; n: number } | null>(null);
+  const before = useRef<Set<string> | null>(null);
+  const gold = state.wallet.gold ?? 0;
+  const s = state.shop;
+
+  // A peça da aposta: a que entrou na bolsa depois do comando (a tela só compara as listas, o sorteio é do worker).
+  useEffect(() => {
+    const prev = before.current;
+    if (!prev) return;
+    const item = state.inventory.find((i) => !prev.has(i.id));
+    if (!item) return;
+    before.current = null;
+    setReveal((r) => ({ item, spinning: true, n: (r?.n ?? 0) + 1 }));
+  }, [state.rev]);
+  useEffect(() => {
+    if (!reveal?.spinning) return;
+    const id = setTimeout(() => {
+      setReveal((r) => (r ? { ...r, spinning: false } : r));
+      sfx?.play(reveal.item.rarity >= 2 ? 'drop2' : reveal.item.rarity === 1 ? 'drop1' : 'click');
+    }, SPIN_MS);
+    return () => clearTimeout(id);
+  }, [reveal?.n, reveal?.spinning]);
+
+  const run = async (cmd: Parameters<typeof act>[0]) => {
+    const r = await act(cmd);
+    if (r.ok) { sfx?.play('material'); setHover(null); }
+    return r;
+  };
+  const buyStock = (index: number) => void run({ type: 'shopBuy', area: s.area, index }).then((r) => { if (r.ok) setPick(null); });
+  const buyOffer = (index: number) => void run({ type: 'merchantBuy', index }).then((r) => { if (r.ok) setPick(null); });
+
+  const enter = (item: ItemView, el: Element) => { if (canHover()) setHover({ item, at: el.getBoundingClientRect() }); };
+  const leave = () => setHover(null);
+
+  const stockPick = pick?.src === 'stock' ? s.items.find((e) => e.index === pick.index && !e.bought) ?? null : null;
+  const offerPick = pick?.src === 'wanderer' ? state.merchant?.offers.find((o) => o.index === pick.index && !o.bought && o.item) ?? null : null;
+  const chosen = stockPick ? { item: stockPick.item, price: stockPick.price } : offerPick?.item ? { item: offerPick.item, price: offerPick.price } : null;
+  // prévia nos três números: a peça sob o mouse; sem mouse (toque), a escolhida
+  const preview = (hover?.item ?? chosen?.item ?? null)?.cmp?.delta ?? null;
+  const st = state.stats;
+
+  return (
+    <div class="mercador">
+      <section class="mc-mesa" aria-label={t('tab.merchant')}>
+        <div class="mc-esquerda">
+          {state.merchant ? (
+            <section class="mc-errante" aria-labelledby="mc-errante-titulo">
+              <div class="mc-topo"><h3 id="mc-errante-titulo">{t('merchant.wanderer')}</h3><span class="mc-sub">{t('merchant.wanderer.sub')}</span></div>
+              <div class="mc-ofertas">
+                {state.merchant.offers.map((o) => {
+                  const cant = o.bought || gold < o.price;
+                  const label = o.item
+                    ? t('merchant.offer.aria', { name: itemTitle(o.item), rarity: rarityLabel(o.item), price: fmt(o.price) })
+                    : t('merchant.offer.ash', { n: fmt(o.amount), price: fmt(o.price) });
+                  return (
+                    <button key={o.index} type="button" class={`mc-oferta ${o.bought ? 'vendida' : ''} ${pick?.src === 'wanderer' && pick.index === o.index ? 'on' : ''}`}
+                      aria-label={o.bought ? `${label}. ${t('merchant.sold')}` : label} aria-disabled={cant}
+                      aria-describedby={o.item && hover?.item.id === o.item.id ? 'carta-item' : undefined}
+                      onClick={() => {
+                        if (o.bought) return;
+                        // com mouse, um clique compra (a carta já é a prévia); no toque, o primeiro toque escolhe
+                        if (o.item && !canHover()) setPick({ src: 'wanderer', index: o.index });
+                        else buyOffer(o.index);
+                      }}
+                      onMouseEnter={(e) => { if (o.item) enter(o.item, e.currentTarget); }} onMouseLeave={leave}
+                      onFocus={(e) => { if (o.item) enter(o.item, e.currentTarget); }} onBlur={leave}>
+                      {o.item ? <Cell item={o.item} small /> : <span class="mc-saco" aria-hidden="true">{matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}</span>}
+                      <span class="mc-oferta-texto" aria-hidden="true">
+                        {o.item ? null : <b>{t('merchant.wanderer.ash', { n: fmt(o.amount) })}</b>}
+                        {o.bought ? <span class="mc-vendida">{t('merchant.sold')}</span> : <Price v={o.price} gold={gold} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          <section class="mc-estoque" aria-labelledby="mc-estoque-titulo">
+            <div class="mc-topo">
+              <h3 id="mc-estoque-titulo">{t('merchant.stock')}</h3>
+              <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}{refreshText(s.refreshIn)}</span>
+            </div>
+            {s.areas.length > 1 ? (
+              <div class="mc-areas">
+                <Choice label={t('bench.stockArea')} value={s.area} options={s.areas.map((a) => a.key)} text={areaName}
+                  onChange={(k) => { setPick(null); setReveal(null); void act({ type: 'shopView', area: k }); }} />
+              </div>
+            ) : null}
+            <div class="mc-prateleira">
+              {s.items.map((e) => (
+                <button key={`${s.area}:${e.index}`} type="button" class={`mc-peca ${e.bought ? 'vendida' : ''} ${stockPick?.index === e.index ? 'on' : ''}`}
+                  aria-label={e.bought ? t('merchant.tile.sold', { name: itemTitle(e.item) }) : t('merchant.offer.aria', { name: itemTitle(e.item), rarity: rarityLabel(e.item), price: fmt(e.price) })}
+                  aria-pressed={stockPick?.index === e.index}
+                  aria-describedby={hover?.item.id === e.item.id ? 'carta-item' : undefined}
+                  onClick={() => { if (!e.bought) setPick({ src: 'stock', index: e.index }); }}
+                  onDblClick={() => { if (!e.bought) buyStock(e.index); }}
+                  onMouseEnter={(ev) => { if (!e.bought) enter(e.item, ev.currentTarget); }} onMouseLeave={leave}
+                  onFocus={(ev) => { if (!e.bought) enter(e.item, ev.currentTarget); }} onBlur={leave}>
+                  <Cell item={e.item} />
+                  <span aria-hidden="true">{e.bought ? <span class="mc-vendida">{t('merchant.sold')}</span> : <Price v={e.price} gold={gold} />}</span>
+                </button>
+              ))}
+              {s.items.length === 0 || s.items.every((e) => e.bought) ? <p class="mc-vazio">{t('bench.stockEmpty', { n: s.refreshIn })}</p> : null}
+            </div>
+            <div class="mc-comprar">
+              {chosen ? (
+                <button type="button" class="mc-acao" disabled={gold < chosen.price}
+                  onClick={() => { if (stockPick) buyStock(stockPick.index); else if (offerPick) buyOffer(offerPick.index); }}>
+                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}
+                  <span>{t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}</span>
+                </button>
+              ) : <span class="mc-sub">{t(touch ? 'merchant.pick.hint.touch' : 'merchant.pick.hint')}</span>}
+            </div>
+          </section>
+        </div>
+
+        {s.gamble ? <Gamble state={state} reveal={reveal} onHover={enter} onLeave={leave} hover={hover}
+          onBet={async (slot) => {
+            before.current = new Set(state.inventory.map((i) => i.id));
+            setReveal(null);
+            const r = await act({ type: 'gamble', area: s.area, slot });
+            if (!r.ok) before.current = null;
+          }} /> : null}
+      </section>
+
+      {st ? (
+        <section class="numeros" aria-label={t('equip.numbers')}>
+          <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(st.dps)} delta={preview?.dps ?? 0} />
+          <Numero k="vida" icon={glyphIcon('blood')} label={t('equip.life')} value={Math.round(st.life)} delta={preview?.life ?? 0} />
+          <Numero k="defesa" icon={itemIcon('tower_shield')} label={t('equip.defense')} value={st.ehp.total} delta={preview?.ehp ?? 0} hint={t('equip.defense.hint')} />
+        </section>
+      ) : null}
+
+      <Counter state={state} />
+
+      {hover ? <ItemCarta item={hover.item} compare style={place(hover.at)} /> : null}
+    </div>
+  );
+}
+
+/** A peça numa cela com a borda da raridade (estoque, Errante, resultado da aposta). */
+function Cell({ item, small }: { item: ItemView; small?: boolean }) {
+  const icon = itemIcon(item.baseId);
+  return (
+    <span class={`mc-cela r${item.rarity} ${small ? 'pequena' : ''}`} aria-hidden="true">
+      {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla">{names.base(item.baseId).slice(0, 2)}</span>}
+      {item.cmp?.better ? <span class="melhor">▲</span> : null}
+    </span>
+  );
+}
+
+/** Etiqueta de preço: a moeda e o valor; em vermelho quando falta ouro. */
+function Price({ v, gold }: { v: number; gold: number }) {
+  return <span class={`mc-preco ${gold < v ? 'caro' : ''}`}>{matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<b class="num">{fmt(v)}</b></span>;
+}
+
+/**
+ * Aposta: os espaços com silhueta, a chance de cada raridade em barras (a tabela do espaço, com o Abrasado quando ele pode
+ * sair), a garantia de Primoroso em gomos, quantas apostas restam e o botão com o preço. A peça gira entre as cores e para
+ * na raridade sorteada (o sorteio é do worker; o giro é só aparência).
+ */
+function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
+  state: StateSnapshot; reveal: { item: ItemView; spinning: boolean; n: number } | null; hover: Hover | null;
+  onBet: (slot: SlotId) => Promise<void>; onHover: (item: ItemView, el: Element) => void; onLeave: () => void;
+}) {
+  const gb = state.shop.gamble!;
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const slot = gb.slots.includes(gambleSlot.value) ? gambleSlot.value : gb.slots[0] ?? 'weapon';
+  const table = gb.bySlot[slot] ?? { chances: gb.chances, uniqueGuaranteeIn: 0 };
+  const gold = state.wallet.gold ?? 0;
+  const move = (i: number, dir: number) => {
+    const next = (i + dir + gb.slots.length) % gb.slots.length;
+    const k = gb.slots[next];
+    if (!k) return;
+    gambleSlot.value = k;
+    refs.current[next]?.focus();
+  };
+  const filled = gb.exquisiteIn === null ? 0 : gb.exquisiteAt - gb.exquisiteIn;
+  return (
+    <section class="mc-aposta" aria-labelledby="mc-aposta-titulo">
+      <h3 id="mc-aposta-titulo">{t('merchant.gamble')}</h3>
+      <p class="mc-sub">{t('merchant.gamble.sub')}</p>
+      <div class="mc-espacos" role="radiogroup" aria-label={t('bench.gambleSlot')}>
+        {gb.slots.map((k, i) => (
+          <button key={k} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={slot === k} tabIndex={slot === k ? 0 : -1}
+            class={`mc-espaco ${slot === k ? 'on' : ''}`} aria-label={t(`slot.${k}`)} onClick={() => { gambleSlot.value = k; }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); }
+              else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }
+            }}>
+            {itemIcon(SILHOUETTE[k]) ? <img src={itemIcon(SILHOUETTE[k])} alt="" /> : null}
+          </button>
+        ))}
+      </div>
+      <ul class="mc-chances" aria-label={t('bench.gambleChances')}>
+        {table.chances.map((c) => (
+          <li key={c.rarity} class={`r${c.rarity} ${c.chance === 0 ? 'zero' : ''}`}>
+            <span><i aria-hidden="true">{RARITY_SHAPE[c.rarity] ?? '●'}</i> {t(`rarity.${c.rarity}`)}</span>
+            <span class="mc-barra" aria-hidden="true"><i style={{ width: `${Math.round(c.chance * 1000) / 10}%` }} /></span>
+            <b class="num">{dec1(c.chance * 100)}%</b>
+          </li>
+        ))}
+      </ul>
+      {gb.exquisiteIn === null ? <p class="mc-garantia sem">{t('merchant.gamble.noExquisite')}</p> : (
+        <div class="mc-garantia">
+          <span>★ {gb.exquisiteIn <= 1 ? t('merchant.gamble.guaranteeNow') : t('merchant.gamble.guarantee', { n: gb.exquisiteIn })}</span>
+          <span class="mc-gomos" role="meter" aria-valuemin={0} aria-valuemax={gb.exquisiteAt} aria-valuenow={filled}
+            aria-label={t('merchant.gamble.meter', { n: filled, m: gb.exquisiteAt })} style={{ gridTemplateColumns: `repeat(${gb.exquisiteAt}, minmax(0, 1fr))` }}>
+            {Array.from({ length: gb.exquisiteAt }, (_, i) => <i key={i} class={i < filled ? 'cheio' : ''} />)}
+          </span>
+        </div>
+      )}
+      {table.uniqueGuaranteeIn > 0 ? <p class="mc-garantia abrasado">{RARITY_SHAPE[3]} {t('bench.gambleUnique', { n: table.uniqueGuaranteeIn })}</p> : null}
+      <p class="mc-sub">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
+      <button type="button" class="mc-acao" disabled={gb.left <= 0 || gold < gb.price} onClick={() => void onBet(slot)}>
+        {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t(`merchant.gamble.do.${slot}`, { price: fmt(gb.price) })}</span>
+      </button>
+      <div class={`mc-resultado ${reveal ? (reveal.spinning ? 'gira' : `r${reveal.item.rarity}`) : ''}`} aria-live="polite">
+        {reveal ? (
+          <button type="button" key={reveal.n} class="mc-resultado-peca" aria-label={reveal.spinning ? t('merchant.gamble.spinning') : `${itemTitle(reveal.item)} (${rarityLabel(reveal.item)})`}
+            aria-describedby={hover?.item.id === reveal.item.id ? 'carta-item' : undefined}
+            onMouseEnter={(e) => { if (!reveal.spinning) onHover(reveal.item, e.currentTarget); }} onMouseLeave={onLeave}
+            onFocus={(e) => { if (!reveal.spinning) onHover(reveal.item, e.currentTarget); }} onBlur={onLeave}>
+            <Cell item={reveal.item} />
+            {reveal.spinning ? null : <b class={`mc-resultado-nome r${reveal.item.rarity}`} aria-hidden="true">{RARITY_SHAPE[reveal.item.rarity]} {itemTitle(reveal.item)}</b>}
+          </button>
+        ) : <span class="mc-sub">{t('merchant.gamble.empty')}</span>}
+      </div>
+    </section>
+  );
+}
+
+/** Balcão: comprar materiais, trocar com taxa fixa (conta de ícones) e desmanchar em lote com a Cinza à vista. */
+function Counter({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const gold = state.wallet.gold ?? 0;
+  const [insOpen, setInsOpen] = useState(false);
+  const ins = state.trades.insignia;
+  return (
+    <section class="mc-balcao" aria-label={t('merchant.counter')}>
+      <div class="mc-coluna">
+        <h3>{t('merchant.counter.buy')}</h3>
+        <ul class="mc-linhas">
+          {state.vendor.map((v) => {
+            const icon = v.id === 'insignia' ? glyphIcon('power') : matIcon(v.id);
+            return (
+              <li key={v.id} class="mc-linha">
+                {icon ? <img src={icon} alt="" /> : null}<span class="mc-nome">{t(`vendor.${v.id}`)}</span>
+                <button type="button" class="mc-mini" disabled={gold < v.price} aria-label={t('merchant.vendor.aria', { name: t(`vendor.${v.id}`), price: fmt(v.price) })}
+                  onClick={() => void act({ type: 'buy', id: v.id as 'polish' | 'reforge' | 'ascension' | 'insignia' })}>
+                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(v.price)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div class="mc-coluna">
+        <h3>{t('merchant.counter.trade')}</h3>
+        <ul class="mc-linhas">
+          {state.trades.rates.map((r) => (
+            <li key={r.id} class="mc-linha mc-troca">
+              <span class="mc-conta" aria-hidden="true">
+                <b class="num">{fmt(r.give)}</b>{matIcon(r.from) ? <img src={matIcon(r.from)} alt="" /> : null}<span class="mc-seta">→</span>
+                <b class="num">{fmt(r.get)}</b>{matIcon(r.to) ? <img src={matIcon(r.to)} alt="" /> : null}
+              </span>
+              <span class="so-leitor">{t('bench.tradeRate', { give: fmt(r.give), from: names.mat(r.from), get: fmt(r.get), to: names.mat(r.to) })}</span>
+              <small class="mc-tem">{t('merchant.trade.have', { n: fmt(r.have) })}</small>
+              <button type="button" class="mc-mini" disabled={r.max < 1} onClick={() => void act({ type: 'trade', id: r.id, times: 1 })}>{t('bench.tradeOne')}</button>
+              {r.max > 1 ? <button type="button" class="mc-mini" onClick={() => void act({ type: 'trade', id: r.id, times: r.max })}>{t('merchant.trade.all', { n: fmt(r.max) })}</button> : null}
+            </li>
+          ))}
+          {ins.owned.some((x) => x.max > 0) ? (
+            <li class="mc-linha mc-troca">
+              <span class="mc-nome">{t('bench.tradeIns', { n: ins.give })}</span>
+              <button type="button" class="mc-mini" onClick={() => setInsOpen(true)}>{t('merchant.ins.open')}</button>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+      <div class="mc-coluna">
+        <h3>{t('merchant.counter.scrap')}</h3>
+        <ul class="mc-linhas">
+          {state.disenchantBatch.map((b) => (
+            <li key={b.rarityMax} class="mc-linha">
+              <span class="mc-nome">{t(`merchant.scrap.${b.rarityMax}`)}</span><small class="mc-tem">({fmt(b.count)})</small>
+              <button type="button" class="mc-mini" disabled={b.count === 0}
+                aria-label={t('merchant.scrap.aria', { what: t(`merchant.scrap.${b.rarityMax}`), n: fmt(b.count), ash: fmt(b.ash) })}
+                onClick={() => askConfirm(t('merchant.scrap.confirm', { n: fmt(b.count), ash: fmt(b.ash) }), () => void act({ type: 'disenchantAll', rarityMax: b.rarityMax }))}>
+                <span class="num">+{fmt(b.ash)}</span>{matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {insOpen ? <InsigniaTrade state={state} onClose={() => setInsOpen(false)} /> : null}
+    </section>
+  );
+}
+
+/**
+ * Troca de Insígnias iguais por uma à escolha. Provisória aqui: o esqueleto do Mercador a leva para a tela de Skills,
+ * junto da sacola de Insígnias; até lá, abre numa janela do kit a partir do balcão.
+ */
+function InsigniaTrade({ state, onClose }: { state: StateSnapshot; onClose: () => void }) {
+  const act = useAct();
+  const ins = state.trades.insignia;
+  const ready = ins.owned.filter((x) => x.max > 0);
+  const [pickFrom, setFrom] = useState<string | null>(null);
+  const [pickTo, setTo] = useState<string | null>(null);
+  const from = ready.find((x) => x.id === pickFrom)?.id ?? ready[0]?.id ?? null;
+  const targets = ins.all.filter((id) => id !== from);
+  const to = pickTo && targets.includes(pickTo) ? pickTo : targets[0] ?? null;
+  return (
+    <Modal title={t('bench.tradeIns', { n: ins.give })} onClose={onClose} actions={<>
+      <Button onClick={onClose}>{t('act.cancel')}</Button>
+      <Button primary disabled={!from || !to} onClick={() => { if (from && to) void act({ type: 'trade', id: 'insignia', times: 1, from, to }).then((r) => { if (r.ok) onClose(); }); }}>
+        {t('bench.tradeIns.do', { n: ins.give })}
+      </Button>
+    </>}>
+      {from && to ? (
+        <div class="mc-ins">
+          <p>{t('bench.tradeIns.give', { n: ins.give })}</p>
+          <Choice label={t('bench.tradeIns.give', { n: ins.give })} value={from} options={ready.map((x) => x.id)}
+            text={(id) => `${names.ins(id)} ×${ready.find((x) => x.id === id)?.count ?? 0}`} onChange={setFrom} />
+          <p>{t('bench.tradeIns.get')}</p>
+          <Choice label={t('bench.tradeIns.get')} value={to} options={targets} text={(id) => names.ins(id)} onChange={setTo} />
+        </div>
+      ) : <p>{t('bench.tradeIns.none', { n: ins.give })}</p>}
+    </Modal>
+  );
+}
+
+/** Nome da área do estoque: zona da campanha ou Círculo (c3 → "Círculo III"). */
+function areaName(key: string): string {
+  return key.startsWith('c') ? t('maps.circle', { n: roman(Number(key.slice(1))) }) : names.zone(key);
+}
+
+function refreshText(n: number): string {
+  return n <= 1 ? t('merchant.refresh1') : t('merchant.refresh', { n });
+}
+
+/** Carta ao lado da peça, dentro da tela, sem cobri-la; na metade de baixo da tela, cresce para cima. */
+function place(r: DOMRect): Record<string, string> {
+  const w = typeof innerWidth === 'number' ? innerWidth : 1440;
+  const h = typeof innerHeight === 'number' ? innerHeight : 900;
+  const left = r.right + 10 + 320 <= w - 8 ? r.right + 10 : Math.max(8, r.left - 330);
+  return r.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - r.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, r.top)}px` };
+}

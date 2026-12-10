@@ -55,8 +55,8 @@ export function skillIcon(id: string): string | undefined {
 }
 
 export function menuIcon(tab: string): string | undefined {
-  // Talentos ainda sem ícone de menu: o talento "Coração Selvagem", como no esqueleto aprovado
-  return MENU_ICON[tab] ?? (tab === 'talents' ? TALENT_ICON.wild_heart : undefined);
+  // Talentos e Mercador ainda sem ícone de menu: o talento "Coração Selvagem" e a moeda de ouro, como nos esqueletos aprovados
+  return MENU_ICON[tab] ?? (tab === 'talents' ? TALENT_ICON.wild_heart : tab === 'merchant' ? MAT_ICON.gold : undefined);
 }
 
 const attrs = import.meta.glob<string>('../assets/attrs/*.png', { eager: true, query: '?url', import: 'default' });

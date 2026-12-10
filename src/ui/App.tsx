@@ -15,6 +15,7 @@ import { keyAction } from './hotkeys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel, BenchPocket } from './panels/bench';
+import { MerchantPanel, MerchantPocket } from './panels/merchant';
 import { AttributesPanel } from './panels/attributes';
 import { Heroes } from './panels/heroes';
 import { FilterPanel } from './panels/filter';
@@ -27,7 +28,7 @@ import { SkillsScreen } from './panels/skillScreen';
 
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
 const TAB_UNLOCK: Record<TabId, string> = {
-  inventory: 'inventory', character: 'character', skills: 'skills', talents: 'skills', filter: 'filter', bench: 'bench', maps: 'maps',
+  inventory: 'inventory', character: 'character', skills: 'skills', talents: 'skills', filter: 'filter', bench: 'bench', merchant: 'bench', maps: 'maps',
   league: 'league', settings: 'settings',
 };
 
@@ -172,7 +173,8 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <ArenaView />
       </section>
       <div class="hud-raiz" inert={menuOpen}>
-        <MenuDock state={state} tabs={visibleTabs} dots={dots} />
+        {/* o Mercador abre pelo trilho da Tela do Herói e pela tecla V: a barra do HUD em pé só cabe 8 botões de 44 px */}
+        <MenuDock state={state} tabs={visibleTabs.filter((id) => id !== 'merchant')} dots={dots} />
         <GuideBubble state={state} tabs={visibleTabs} />
         <HeroCard state={state} />
         <ZoneBoss />
@@ -207,6 +209,7 @@ function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
     case 'talents': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
+    case 'merchant': return <MerchantPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;
     case 'league': return <LeaguePanel state={state} />;
     case 'settings': return <SettingsPanel state={state} />;

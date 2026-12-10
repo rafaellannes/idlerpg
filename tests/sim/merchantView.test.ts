@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
+import { DATA } from '../../src/sim/data';
+import { generateUnique } from '../../src/sim/items';
+import { buildState } from '../../src/sim/snapshot';
+import type { Game } from '../../src/sim/game';
+import { makeGame, makeItem } from './helpers';
+
+describe('Mercador: desmanche em lote com o rendimento à vista (esqueleto do Mercador)', () => {
+  it.each([0, 1] as const)('a prévia até a raridade %i diz quantas peças saem e a Cinza que entra, igual ao comando', (rarityMax) => {
+    // Arrange
+    const g = bagGame();
+    const preview = buildState(g, []).disenchantBatch.find((b) => b.rarityMax === rarityMax)!;
+    const bag = g.char!.inventory.length;
+    const ash = g.eco.balance('ash');
+
+    // Act
+    const r = g.apply({ type: 'disenchantAll', rarityMax });
+
+    // Assert
+    expect(r.ok).toBe(true);
+    expect(preview.count).toBeGreaterThan(0);
+    expect(bag - g.char!.inventory.length).toBe(preview.count);
+    expect(g.eco.balance('ash') - ash).toBe(preview.ash);
+  });
+
+  it('a prévia nunca conta peça travada, temperada ou Abrasado', () => {
+    // Arrange
+    const g = makeGame(5);
+    const locked = makeItem({ rarity: 0 });
+    locked.locked = true;
+    const tempered = makeItem({ rarity: 1 });
+    tempered.temper = 2;
+    const uid = DATA.uniques.uniques[0]!.id;
+    g.char!.inventory.push(locked, tempered, generateUnique({ id: 'abr', uniqueId: uid, seed: 3, level: 20, src: 'teste', tick: 0, era: 1 }));
+
+    // Act
+    const batch = buildState(g, []).disenchantBatch;
+
+    // Assert
+    expect(batch).toEqual([{ rarityMax: 0, count: 0, ash: 0 }, { rarityMax: 1, count: 0, ash: 0 }]);
+  });
+
+  it('propriedade: para qualquer bolsa, a prévia é exatamente o que o desmanche em lote faz', () => {
+    fc.assert(fc.property(
+      fc.array(fc.record({ rarity: fc.constantFrom(0, 1, 2) as fc.Arbitrary<0 | 1 | 2>, locked: fc.boolean(), temper: fc.constantFrom(0, 0, 1) }), { maxLength: 12 }),
+      fc.constantFrom(0, 1) as fc.Arbitrary<0 | 1>,
+      (bag, rarityMax) => {
+        const g = makeGame(9);
+        for (const x of bag) {
+          const it = makeItem({ rarity: x.rarity });
+          it.locked = x.locked;
+          it.temper = x.temper;
+          g.char!.inventory.push(it);
+        }
+        const preview = buildState(g, []).disenchantBatch.find((b) => b.rarityMax === rarityMax)!;
+        const before = { n: g.char!.inventory.length, ash: g.eco.balance('ash') };
+        g.apply({ type: 'disenchantAll', rarityMax });
+        expect(before.n - g.char!.inventory.length).toBe(preview.count);
+        expect(g.eco.balance('ash') - before.ash).toBe(preview.ash);
+      },
+    ), { numRuns: 40 });
+  });
+});
+
+describe('Mercador: garantia de Primoroso da aposta', () => {
+  it('a aposta diz em quantas apostas a garantia fecha (os gomos), o mesmo número dos dados', () => {
+    // Arrange
+    const g = makeGame(5);
+    g.char!.progress.cleared.push('z1');
+    g.apply({ type: 'shopView', area: 'z2' });
+
+    // Act
+    const gb = buildState(g, []).shop.gamble!;
+
+    // Assert
+    expect(gb.exquisiteAt).toBe(DATA.economy.gamble.exquisite.guaranteeAt);
+    expect(gb.exquisiteIn).toBeLessThanOrEqual(gb.exquisiteAt);
+  });
+});
+
+// Helpers
+
+/** Bolsa com Comuns e Encantados soltos (rendem) e um Primoroso (não entra em nenhum dos dois lotes). */
+function bagGame(): Game {
+  const g = makeGame(5);
+  for (let i = 0; i < 3; i++) g.char!.inventory.push(makeItem({ rarity: 0 }));
+  for (let i = 0; i < 2; i++) g.char!.inventory.push(makeItem({ rarity: 1 }));
+  g.char!.inventory.push(makeItem({ rarity: 2 }));
+  return g;
+}

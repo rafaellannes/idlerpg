@@ -800,16 +800,6 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 /* Glifos dos medalhões e talentos: contorno claro de 1 px (os glifos escuros, como lanças e gota, sumiam no fundo). */
 .skl .medalhao img, .tal-no img { filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }
 
-/* ─────────────── Mercador antigo (provisório, dentro da Bancada até a tela própria do Mercador) ─────────────── */
-.bc-mercador h3 { margin: 0 0 6px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
-.bc-icone { display: grid; place-items: center; width: 34px; height: 34px; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 1px solid #4a4048; }
-.bc-icone img { width: 28px; height: 28px; image-rendering: pixelated; }
-.bc-mercador { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.bc-mercador section:last-child { grid-column: 1 / -1; }
-.bc-mercador .bc-icone { width: 26px; height: 26px; }
-.bc-mercador .bc-icone img { width: 22px; height: 22px; }
-@media (max-width: 760px) { .bc-mercador { grid-template-columns: 1fr; } }
-
 /* Moedas da barra com o ícone do material (o losango fica só como reserva, sem arte). */
 .moedas .com-icone::before { display: none; }
 .moedas span { display: inline-flex; align-items: center; }
@@ -826,47 +816,6 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 /* objetivo: o que falta nos checks numa linha própria; meta curta com o rótulo em brasa */
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
-/* Mercador: trocas com taxa fixa (linha por troca) e troca de Insígnias (dar N iguais, receber 1 à escolha) */
-.bc-trocas { grid-column: 1 / -1; }
-.bc-troca-ins h4 { margin: 8px 0 4px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
-.bc-troca-ins .escolha { flex-wrap: wrap; }
-/* Mercador Errante: as ofertas do mapa lado a lado (cartão + botão), acima do estoque */
-.bc-errante { grid-column: 1 / -1; border: 1px solid #6a4a2a; background: #1a120c; padding: 8px 10px; }
-.bc-errante-ofertas { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.bc-errante-ofertas > li { display: grid; gap: 6px; align-content: start; }
-.bc-errante-ofertas > li.vendida { opacity: 0.5; }
-.bc-errante-cinza { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px; border: 1px solid #3a3038; background: #120e14; }
-.bc-errante-cinza img { width: 22px; height: 22px; image-rendering: pixelated; }
-/* estoque da área: grade de peças com o preço embaixo; a escolhida mostra o cartão, a comparação e o botão de compra */
-.bc-estoque { grid-column: 1 / -1; }
-.bc-estoque .escolha { flex-wrap: wrap; margin-bottom: 6px; }
-.bc-estoque-grade { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
-.bc-estoque-peca { display: grid; justify-items: center; gap: 2px; width: 52px; }
-.bc-estoque-peca .slot { width: 48px; height: 48px; }
-.bc-estoque-peca small { font-size: var(--fs-s); color: var(--gold); }
-.bc-estoque-peca.vendida { opacity: 0.45; }
-.bc-estoque-peca.vendida small { color: var(--po); }
-.bc-estoque-escolha { display: grid; gap: 6px; max-width: 420px; }
-/* aposta: espaço escolhido, a chance de cada raridade com a cor e a forma dela, e o botão com o preço */
-.bc-aposta { grid-column: 1 / -1; }
-.bc-aposta .escolha { flex-wrap: wrap; }
-.bc-aposta-chances { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.bc-aposta-chances li { display: flex; gap: 6px; align-items: baseline; }
-.bc-aposta-chances li.rarity-0 span { color: #d8d0c4; }
-.bc-aposta-chances li.rarity-1 span { color: var(--encantado); }
-.bc-aposta-chances li.rarity-2 span { color: var(--primoroso); }
-.bc-aposta-chances li.zero, .bc-aposta-chances li.zero span, .bc-aposta-chances li.zero b, .bc-aposta-chances li.zero i { color: var(--pedra); font-style: italic; } /* chance zero: itálico e cor de pedra, não opacidade (contraste 2,9:1 com 0,45) */
-.bc-aposta-garantia { margin: 0 0 4px; color: var(--primoroso); }
-/* linha da troca em grade (colunas fixas para os botões ficarem alinhados entre as linhas): ícone | taxa | quanto tem |
-   Trocar | Trocar tudo; no celular a taxa ocupa a linha de cima e o resto desce alinhado */
-.bc-trocas .vendor li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px 72px 136px; gap: 4px 8px; align-items: center; }
-.bc-trocas .vendor small { justify-self: end; white-space: nowrap; }
-.bc-trocas .vendor .btn { width: 100%; white-space: nowrap; }
-@media (max-width: 760px) {
-  .bc-trocas .vendor li { grid-template-columns: 26px minmax(0, 1fr) 72px 136px; }
-  .bc-trocas .vendor li > span:nth-child(2) { grid-column: 2 / -1; }
-  .bc-trocas .vendor li > small { grid-column: 2; justify-self: start; }
-}
 /* regras da lista de compras: chaves recuadas logo abaixo da automação */
 .regras-lista { display: grid; gap: 2px; margin: 4px 0 0 18px; padding-left: 10px; border-left: 1px solid #3a3038; }
 
@@ -1258,7 +1207,6 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .janela .slot.rarity-3 { border: 0 solid transparent; outline: 1px solid #f07a24ee; outline-offset: -11px; box-shadow: 0 0 10px #f07a2466; }
 .item-card.rarity-3 { border: 3px double var(--abrasado); }
 .item-card.rarity-3 .item-name { color: var(--abrasado); text-shadow: 0 0 8px #f07a2477; }
-.bc-aposta-chances li.rarity-3 span { color: var(--abrasado); }
 .item-unique { margin-top: 6px; border-top: 1px solid #f07a2455; padding-top: 4px; }
 .unique-mech { list-style: none; margin: 0; padding: 0; color: #ffd9b8; }
 .unique-mech li + li { margin-top: 3px; }
@@ -1388,11 +1336,6 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .bc-pecas-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
 .bc-pecas-topo h3 { margin: 0; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
 .bc-pecas-topo small { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
-.bc-mercador-abrir { margin-left: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; color: var(--osso);
-  background: #15111b; border: 2px solid #3b3248; font: 700 var(--fs-m) var(--t-titulo); }
-.bc-mercador-abrir img { width: auto; height: auto; max-height: 39px; image-rendering: pixelated; }
-.bc-mercador-abrir:hover { border-color: var(--bronze); }
-.bc-mercador-abrir:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .bc-pecas-linha { display: flex; gap: 22px; min-width: 0; }
 .bc-grupo h4 { margin: 0 0 4px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
 .bc-grupo.g-bolsa { flex: 1 1 auto; min-width: 0; }
@@ -1403,10 +1346,6 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .forja .item { cursor: pointer; touch-action: manipulation; }
 .forja .item.na { outline: 3px solid var(--brasa); outline-offset: 2px; }
 .forja .item.na:focus-visible { outline-color: var(--cyan); }
-/* o Mercador antigo, provisório, numa coluna de ferro centrada */
-.bc-velho { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 0 24px 16px; }
-.bc-velho-corpo { justify-self: center; width: min(1060px, 100%); min-height: 0; overflow: auto; padding: 4px; border-style: solid; border-width: 28px;
-  border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch; image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) {
   .bc-peca.alvo, button.bc-afixo.alvo { animation: none; }
   .bc-peca-arte.golpe img, .bc-faiscas i, .bc-afixos .novo0, .bc-afixos .novo1 { animation: none; }
@@ -1448,8 +1387,6 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .bc-pecas-linha { flex-direction: column; gap: 8px; }
 .retrato .bc-grade, .retrato .g-heroina .bc-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); grid-auto-flow: row; gap: 4px; max-height: none; }
 .retrato .forja .item { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
-.retrato .bc-velho { padding: 0 4px 6px; }
-.retrato .bc-velho-corpo { border-width: 14px; border-image-width: 14px; }
 @media (pointer: coarse) { .bc-grampo { width: 44px; height: 44px; } .bc-afixo, .bc-avivar { min-height: 44px; } }
 /* ══════════════════ Skills (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
    docs/auditoria/2026-12-10-ui/prototipo-skills: a barra com as 4 vagas embaixo, a heroína à esquerda com o poço, a skill
@@ -1699,3 +1636,147 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .retrato .skl .teto { left: calc(50% - 30px); top: calc(var(--y0) + (var(--i) - 0.5) * var(--passo)); width: 60px; height: 0; border-left: 0; border-top: 2px dashed #6e5f80; }
 }
 .retrato .skl .gema { width: 52px; height: 52px; }
+
+/* ══════════════════ Mercador (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-mercador: o Errante e o estoque à esquerda, a aposta à direita, os três números
+   na coluna e o balcão (comprar, trocar, desmanchar) embaixo. */
+.mc-bolso { display: flex; align-items: center; gap: 14px; min-width: 0; overflow: hidden; }
+.mc-bolso-mat { display: flex; align-items: center; gap: 4px; }
+.mc-bolso-mat img { width: auto; height: auto; max-height: 39px; image-rendering: pixelated; }
+.mc-bolso-mat b { font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.mc-bolso-mat.mexeu.b0 b { animation: mc-mexeu0 0.6s ease-out; } .mc-bolso-mat.mexeu.b1 b { animation: mc-mexeu1 0.6s ease-out; }
+@keyframes mc-mexeu0 { 0% { color: #ffc04a; transform: translateY(-3px); } 100% { color: var(--osso); transform: none; } }
+@keyframes mc-mexeu1 { 0% { color: #ffc04a; transform: translateY(-3px); } 100% { color: var(--osso); transform: none; } }
+.mercador { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "mesa numeros" "balcao balcao"; user-select: none; }
+/* a mesa no meio da altura que sobra; cada lado rola por dentro se não couber (100cqh: a altura da mesa) */
+.mc-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: minmax(0, 590px) minmax(0, 390px); column-gap: 30px;
+  justify-content: center; align-content: center; align-items: start; padding: 10px 24px; container-type: size; }
+.mc-esquerda { display: grid; gap: 12px; align-content: start; max-height: 100cqh; overflow-y: auto; padding: 2px; }
+.mercador h3 { margin: 0; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
+.mc-sub { margin: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.mc-topo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+/* o Mercador Errante: só quando passou no mapa */
+.mc-errante { padding: 10px 14px; background: linear-gradient(90deg, #2a1a08, #15111b); border: 2px solid #6a4a2a; }
+.mc-errante h3 { color: #ffc04a; }
+.mc-ofertas { display: flex; flex-wrap: wrap; gap: 12px; }
+.mc-oferta { display: grid; grid-template-columns: auto auto; gap: 8px; align-items: center; padding: 4px 10px 4px 4px; cursor: pointer; color: var(--osso);
+  background: #0e0c12; border: 2px solid #3b3248; }
+.mc-oferta:hover, .mc-oferta.on { border-color: #ffc04a; }
+.mc-oferta:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mc-oferta.vendida { opacity: 0.45; cursor: default; }
+.mc-oferta-texto { display: grid; gap: 2px; font: var(--fs-m) var(--t-titulo); }
+.mc-saco { width: 56px; height: 56px; display: grid; place-items: center; }
+.mc-saco img { width: auto; height: auto; image-rendering: pixelated; }
+/* a peça numa cela com a borda da raridade */
+.mc-cela { position: relative; width: 84px; height: 84px; display: grid; place-items: center; background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 14px #000; }
+.mc-cela.pequena { width: 56px; height: 56px; border-width: 2px; }
+.mc-cela img { width: auto; height: auto; image-rendering: pixelated; pointer-events: none; }
+.mc-cela.r1 { border-color: #5a8cff; } .mc-cela.r2 { border-color: #ffd84a; box-shadow: inset 0 0 14px #000, 0 0 10px #ffd84a66; }
+.mc-cela.r3 { border-color: #f07a24; border-style: double; box-shadow: inset 0 0 14px #3a1408, 0 0 12px #f07a24aa; }
+.mc-cela .melhor { position: absolute; right: 3px; top: 1px; font: var(--fs-m)/1 var(--t-titulo); color: #7cf08a; text-shadow: 0 0 6px #7cf08a, 0 1px 0 #000; }
+.mc-preco { display: flex; align-items: center; gap: 4px; }
+.mc-preco img { width: auto; height: auto; max-height: 22px; image-rendering: pixelated; }
+.mc-preco b { font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.mc-preco.caro b { color: #ff8a7a; }
+.mc-vendida { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+/* estoque: abas das áreas, a prateleira com etiqueta de preço e o botão de comprar a escolhida */
+.mc-renova { display: flex; align-items: center; gap: 6px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.mc-renova img { width: auto; height: auto; max-height: 22px; image-rendering: pixelated; }
+.mc-areas { margin-bottom: 10px; }
+.mc-areas .escolha { flex-wrap: wrap; }
+.mc-prateleira { display: grid; grid-template-columns: repeat(auto-fill, 88px); gap: 10px; padding: 14px; justify-content: start;
+  background: linear-gradient(180deg, #2a1d12, #1a120c); border: 3px solid #4a3020; box-shadow: inset 0 -10px 0 #3a2616; }
+.mc-peca { display: grid; justify-items: center; gap: 4px; padding: 0; cursor: pointer; color: var(--osso); background: none; border: 0; }
+.mc-peca.on .mc-cela { outline: 3px solid #ffc04a; outline-offset: 2px; }
+.mc-peca:hover:not(.vendida) .mc-cela { background: #1e1828; }
+.mc-peca:focus-visible .mc-cela { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mc-peca.vendida { opacity: 0.35; cursor: default; }
+.mc-vazio { grid-column: 1 / -1; margin: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.mc-comprar { margin-top: 12px; min-height: 48px; display: flex; align-items: center; }
+.mc-acao { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 18px; cursor: pointer; color: #ffc04a; background: #2a1408;
+  border: 2px solid var(--brasa); font: 700 var(--fs-l) var(--t-titulo); box-shadow: 0 0 12px #f07a2455; text-align: left; }
+.mc-acao img { width: auto; height: auto; max-height: 26px; image-rendering: pixelated; }
+.mc-acao:hover:not(:disabled) { background: #3a1c0c; }
+.mc-acao:disabled { cursor: default; color: var(--pedra); border-color: #4a3d5c; background: #15111b; box-shadow: none; }
+.mc-acao:disabled img { filter: grayscale(1) brightness(0.6); }
+.mc-acao:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* aposta: os espaços, as chances, a garantia em gomos, o botão e a peça que gira e para na raridade */
+.mc-aposta { max-height: 100cqh; overflow-y: auto; display: grid; gap: 8px; align-content: start; padding: 12px 16px; background: #120e18; border: 2px solid #3b3248; }
+.mc-espacos { display: grid; grid-template-columns: repeat(5, 58px); gap: 8px; }
+.mc-espaco { width: 58px; height: 58px; padding: 0; display: grid; place-items: center; cursor: pointer; background: #0e0c12; border: 2px solid #3b3248; }
+.mc-espaco img { width: auto; height: auto; max-height: 44px; image-rendering: pixelated; opacity: 0.5; filter: grayscale(0.6); }
+.mc-espaco:hover { border-color: var(--bronze); }
+.mc-espaco.on { border-color: #ffc04a; } .mc-espaco.on img { opacity: 1; filter: none; }
+.mc-espaco:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mc-chances { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mc-chances li { display: grid; grid-template-columns: 124px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font: var(--fs-l) var(--t-titulo); }
+.mc-chances i { font-style: normal; }
+.mc-chances b { text-align: right; }
+.mc-barra { height: 12px; background: #2e2440; } .mc-barra i { display: block; height: 100%; background: #e8e8e8; }
+.mc-chances .r1 span:first-child { color: #8ab8ff; } .mc-chances .r1 .mc-barra i { background: #5a8cff; }
+.mc-chances .r2 span:first-child { color: #ffd84a; } .mc-chances .r2 .mc-barra i { background: #ffd84a; }
+.mc-chances .r3 span:first-child { color: #f07a24; } .mc-chances .r3 .mc-barra i { background: #f07a24; }
+.mc-chances li.zero, .mc-chances li.zero span:first-child { color: var(--pedra); font-style: italic; }
+.mc-garantia { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--fs-l) var(--t-titulo); color: #ffd84a; }
+.mc-garantia.sem { color: var(--pedra); }
+.mc-garantia.abrasado { color: #f07a24; }
+.mc-gomos { flex: 1; display: grid; gap: 2px; height: 10px; }
+.mc-gomos i { background: #2e2440; } .mc-gomos i.cheio { background: #ffd84a; }
+.mc-resultado { height: 132px; display: grid; place-items: center; border: 2px dashed #3b3248; }
+.mc-resultado-peca { display: grid; justify-items: center; gap: 6px; padding: 0; cursor: default; color: var(--osso); background: none; border: 0; }
+.mc-resultado-peca:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mc-resultado.gira .mc-cela { animation: mc-gira 0.9s steps(9); }
+@keyframes mc-gira { 0% { border-color: #e8e8e8; } 33% { border-color: #5a8cff; } 66% { border-color: #ffd84a; } 100% { border-color: #3b3248; } }
+.mc-resultado.r1 .mc-cela { box-shadow: 0 0 18px #5a8cff88; } .mc-resultado.r2 .mc-cela { box-shadow: 0 0 26px #ffd84aaa; } .mc-resultado.r3 .mc-cela { box-shadow: 0 0 26px #f07a24cc; }
+.mc-resultado-nome { font: 700 var(--fs-l) var(--t-titulo); }
+.mc-resultado-nome.r1 { color: #8ab8ff; } .mc-resultado-nome.r2 { color: #ffd84a; } .mc-resultado-nome.r3 { color: #f07a24; }
+/* balcão: comprar materiais, trocar com taxa fixa e desmanchar em lote */
+.mc-balcao { grid-area: balcao; display: grid; grid-template-columns: 1fr 1.25fr 0.8fr; gap: 26px; padding: 10px 28px 14px;
+  background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.mc-balcao h3 { margin-bottom: 6px; }
+.mc-linhas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mc-linha { display: flex; align-items: center; gap: 8px; min-height: 32px; font: var(--fs-l) var(--t-titulo); }
+.mc-linha > img, .mc-conta img { width: auto; height: auto; max-height: 26px; image-rendering: pixelated; }
+.mc-nome { min-width: 0; }
+.mc-conta { display: flex; align-items: center; gap: 4px; }
+.mc-seta { color: var(--pedra); margin: 0 4px; }
+.mc-tem { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.mc-mini { margin-left: auto; min-height: 30px; display: flex; align-items: center; gap: 4px; padding: 0 10px; cursor: pointer; white-space: nowrap; color: var(--osso);
+  background: #15111b; border: 2px solid #3b3248; font: 700 var(--fs-m) var(--t-titulo); }
+.mc-mini + .mc-mini { margin-left: 0; }
+.mc-mini img { width: auto; height: auto; max-height: 21px; image-rendering: pixelated; }
+.mc-mini:hover:not(:disabled) { border-color: var(--bronze); }
+.mc-mini:disabled { cursor: default; color: var(--pedra); border-style: dashed; }
+.mc-mini:disabled img { filter: grayscale(1) brightness(0.6); }
+.mc-mini:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mc-ins { display: grid; gap: 6px; }
+.mc-ins p { margin: 0; }
+.mc-ins .escolha { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .mc-bolso-mat.mexeu b, .mc-resultado.gira .mc-cela { animation: none; } }
+/* computador baixo (1366 × 768, 1280 × 720): celas e resultado menores, o balcão mais justo */
+@media (max-height: 800px) and (min-width: 901px) {
+  .mc-mesa { column-gap: 20px; padding: 6px 20px; }
+  .mc-prateleira { grid-template-columns: repeat(auto-fill, 64px); gap: 8px; padding: 10px; }
+  .mc-cela { width: 60px; height: 60px; }
+  .mc-resultado { height: 96px; }
+  .mc-espacos { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+  .mc-espaco { width: auto; height: 44px; }
+  .mc-espaco img { max-height: 32px; }
+  .mc-balcao { padding: 6px 20px 8px; gap: 18px; }
+  .mc-linha { min-height: 28px; }
+}
+/* em pé: números numa fileira, o Errante, o estoque, a aposta e o balcão em coluna; rola só na vertical */
+.retrato .tela-merchant .mc-bolso { display: none; }
+.retrato .mercador { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "mesa" "balcao"; }
+.retrato .mc-mesa { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 4px 8px; container-type: normal; }
+.retrato .mc-esquerda, .retrato .mc-aposta { max-height: none; overflow: visible; }
+.retrato .mc-prateleira { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); padding: 8px; gap: 6px; }
+.retrato .mc-cela { width: 60px; height: 60px; }
+.retrato .mc-espacos { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+.retrato .mc-espaco { width: auto; }
+.retrato .mc-chances li { grid-template-columns: 112px minmax(0, 1fr) 50px; }
+.retrato .mc-acao { width: 100%; }
+.retrato .mc-balcao { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 8px 8px 12px; }
+.retrato .mc-linha { flex-wrap: wrap; }
+@media (pointer: coarse) { .mc-mini, .mc-espaco, .mc-oferta { min-height: 44px; } .mc-mini { min-width: 44px; justify-content: center; } }

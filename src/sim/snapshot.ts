@@ -19,7 +19,7 @@ import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
-import { legendXpToNext, xpToNext, type Game } from './game';
+import { batchVictims, legendXpToNext, xpToNext, type Game } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -813,6 +813,7 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
       price: gamblePrice(area), left: DATA.economy.gamble.perArea - (g.s.shop.gambles[area.key] ?? 0), max: DATA.economy.gamble.perArea,
       chances: gambleChances(area, g.s), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
       exquisiteIn: exquisiteIn(g.s, area),
+      exquisiteAt: DATA.economy.gamble.exquisite.guaranteeAt,
       // Com o Abrasado (especificação 3.11): a tabela muda por espaço, e a linha dele diz "garantido em até N apostas".
       bySlot: Object.fromEntries((Object.keys(DATA.items.slotWeights) as SlotId[]).map((sl) => [sl, {
         chances: gambleChances(area, g.s, sl), uniqueGuaranteeIn: gambleUniqueChance(g.s, sl, area.level).guaranteeIn,
@@ -886,6 +887,10 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     bench: benchView(g),
     crucible: crucibleView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
+    disenchantBatch: c ? ([0, 1] as const).map((r) => {
+      const v = batchVictims(c, r);
+      return { rarityMax: r, count: v.length, ash: v.reduce((n, it) => n + ashValue(it), 0) };
+    }) : [],
     trades: tradesView(g),
     merchant: merchantView(g),
     shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps, gamble: null },

@@ -420,6 +420,8 @@ export interface StateSnapshot {
     /** `exquisiteIn`: apostas até o Primoroso garantido pela proteção contra azar (1 = esta), null onde ele não sai. */
     gamble: {
       price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[]; exquisiteIn: number | null;
+      /** A proteção contra azar garante Primoroso na aposta de número `exquisiteAt` sem Primoroso (os gomos da tela). */
+      exquisiteAt: number;
       /** Tabela por espaço (com a linha do Abrasado quando o espaço pode dar um) e em até quantas apostas ele sai garantido (0 = não dá). */
       bySlot: Partial<Record<SlotId, { chances: { rarity: number; chance: number }[]; uniqueGuaranteeIn: number }>>;
     } | null;
@@ -442,6 +444,8 @@ export interface StateSnapshot {
   attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'talents' | 'bench' | 'filter'; first: boolean } | null;
+  /** Desmanche em lote no Mercador: até a raridade `rarityMax` (0 = só Comuns, 1 = Encantados também), quantas peças e a Cinza que rendem. */
+  disenchantBatch: { rarityMax: 0 | 1; count: number; ash: number }[];
   /** Limites da lista de compras (economy.json → shopList), para o texto das regras não ficar com número velho. */
   shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number };
   /** Automações conquistadas: travada até N ações à mão. */

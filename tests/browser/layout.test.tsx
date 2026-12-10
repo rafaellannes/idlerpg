@@ -18,6 +18,7 @@ import { pushToasts } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
 import { userEvent } from 'vitest/browser';
 import { BenchPanel, BenchPocket, resetBenchTool } from '../../src/ui/panels/bench';
+import { MerchantPanel, MerchantPocket, resetMerchant } from '../../src/ui/panels/merchant';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
@@ -307,42 +308,82 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
     expect(c.right <= e.left || c.left >= e.right || c.bottom <= e.top || c.top >= e.bottom).toBe(true);
   });
 
+});
+
+describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetMerchant(); });
+
   it.each([
-    { tela: 'celular', w: 390, h: 844 },
-    { tela: 'computador', w: 1280, h: 720 },
-  ])('Mercador (provisório, dentro da Bancada): as trocas e a troca de Insígnias cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-1366', w: 1366, h: 768 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('ofertas, estoque, espaços da aposta e o balcão cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
-    mountBench(forgeState((g) => {
-      g.eco.grant('ins:brutality', 7, 'teste');
-      g.eco.grant('ins:wide', 3, 'teste');
-      g.eco.grant('ascension', 4, 'teste');
-      g.eco.grant('shard', 260, 'teste');
-      g.tick();
-      const m = new MerchantEvent(11, g.run!.plan.rooms.length, 1, g.run!.roomIndex);
-      m.onMapStart(g.run!);
-      m.met = true;
-      g.run!.events.push(m);
-      g.char!.progress.cleared.push('z1'); // aposta no Salão, onde sai Primoroso: a linha da proteção contra azar aparece
-      g.apply({ type: 'shopView', area: 'z2' });
-      g.s.pity['gamble:exquisite'] = 17;
-    }));
-    const open = (await waitFor(() => document.querySelector<HTMLElement>('.bc-mercador-abrir')))!;
-    await userEvent.click(open);
+    mountMerchant(merchantState());
+    await fontsLoaded();
 
     // Act
     const controls = await waitFor(() => {
-      const l = [...document.querySelectorAll<HTMLElement>('.bc-mercador .btn, .bc-troca-ins .escolha button, .bc-aposta .escolha button')];
-      return l.length >= 10 ? l : null;
+      const l = [...document.querySelectorAll<HTMLElement>('.mc-oferta, .mc-peca, .mc-areas button, .mc-espaco, .mc-acao, .mc-mini')];
+      return l.length >= 30 ? l : null;
     });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector('.tela-corpo .janela-corpo')?.scrollTo(0, 0);
     await page.screenshot({ path: `../../art/raw/telas2/mercador-${tela}.png` });
-    document.querySelector<HTMLElement>('.bc-aposta')!.scrollIntoView({ block: 'start' });
-    await page.screenshot({ path: `../../art/raw/telas2/mercador-aposta-${tela}.png`, element: document.querySelector<HTMLElement>('.bc-aposta')! });
 
     // Assert
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('com o mouse numa peça do estoque, a carta fica dentro da tela, não cobre a peça e os números mostram a prévia ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const state = merchantState();
+    mountMerchant(state);
+    const tile = (await waitFor(() => document.querySelector<HTMLElement>('.mc-peca:not(.vendida)')))!;
+
+    // Act
+    await userEvent.hover(tile);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-carta-${tela}.png` });
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const e = tile.getBoundingClientRect();
+    const d = state.shop.items.find((x) => !x.bought)!.item.cmp!.delta;
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    expect(c.right <= e.left || c.left >= e.right || c.bottom <= e.top || c.top >= e.bottom).toBe(true);
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBe([d.dps, d.life, d.ehp].filter((v) => v !== 0).length);
+  });
+
+  it('clique de ponteiro de verdade escolhe a peça do estoque e o botão compra essa peça pelo preço dela', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    const state = merchantState();
+    mountMerchant(state, c);
+    const first = state.shop.items.find((x) => !x.bought)!;
+    const tile = (await waitFor(() => document.querySelector<HTMLElement>('.mc-peca:not(.vendida)')))!;
+
+    // Act
+    await userEvent.click(tile);
+    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .mc-acao')))!;
+    await userEvent.click(buy);
+
+    // Assert
+    expect(buy.textContent).toContain(first.price.toLocaleString('pt-BR'));
+    expect(sent).toEqual([{ type: 'shopBuy', area: state.shop.area, index: first.index }]);
   });
 });
 
@@ -405,6 +446,40 @@ function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
 async function fontsLoaded(): Promise<void> {
   await document.fonts.ready;
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+}
+
+/** Mercador com o Errante no mapa, o estoque do Salão (aposta com Primoroso), materiais, Insígnias e peças na bolsa. */
+function merchantState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < 6; i++) g.char!.inventory.push(makeItem({ rarity: (i % 2) as 0 | 1 }));
+  g.eco.grant('gold', 20000, 'teste');
+  g.eco.grant('ins:brutality', 7, 'teste');
+  g.eco.grant('ascension', 4, 'teste');
+  g.eco.grant('shard', 260, 'teste');
+  g.tick();
+  const m = new MerchantEvent(11, g.run!.plan.rooms.length, 1, g.run!.roomIndex);
+  m.onMapStart(g.run!);
+  m.met = true;
+  g.run!.events.push(m);
+  g.char!.progress.cleared.push('z1');
+  g.apply({ type: 'shopView', area: 'z2' });
+  g.s.pity['gamble:exquisite'] = 17;
+  return buildState(g, []);
+}
+
+function mountMerchant(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'merchant';
+  render(
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}} subtitle={(id) => (id === 'merchant' ? <MerchantPocket state={state} /> : null)}>
+        {(id) => <PanelOf id={id} state={state} />}
+      </HeroScreen></div>
+    </RuntimeProvider>,
+    host(),
+  );
 }
 
 function mountBench(state: StateSnapshot, c: GameClient = client()): void {
@@ -1194,6 +1269,7 @@ function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
     case 'talents': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
+    case 'merchant': return <MerchantPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;
     case 'league': return <LeaguePanel state={state} />;
     case 'settings': return <SettingsPanel state={state} />;

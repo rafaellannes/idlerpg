@@ -93,6 +93,14 @@ function absDelta(a: HeroStats, sa: { dps: number; ehp: number }, b: HeroStats, 
   return { dps: Math.round(sb.dps) - Math.round(sa.dps), life: Math.round(b.life) - Math.round(a.life), ehp: sb.ehp - sa.ehp };
 }
 
+/**
+ * Peças que vender ou desmanchar em lote leva da bolsa até a raridade `rarityMax`: nunca as travadas, as temperadas nem os
+ * Abrasados. A mesma regra no comando e na prévia do Mercador (quantas e quanta Cinza rendem).
+ */
+export function batchVictims(c: Character, rarityMax: number): Item[] {
+  return c.inventory.filter((i) => !i.locked && i.rarity <= rarityMax && i.rarity !== 3 && i.temper === 0);
+}
+
 export function itemRank(it: Item): number {
   // Os modificadores fixos do Abrasado (`uq`) guardam tier 1 só por formato: não contam como afixo T1.
   return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (isFixedMod(a.id) ? 0 : 6 - a.tier), 0);
@@ -1309,7 +1317,7 @@ export class Game {
       case 'disenchantAll':
       case 'sellAll': {
         const action = cmd.type === 'sellAll' ? 'sell' : 'disenchant';
-        const victims = c.inventory.filter((i) => !i.locked && i.rarity <= cmd.rarityMax && i.rarity !== 3 && i.temper === 0);
+        const victims = batchVictims(c, cmd.rarityMax);
         for (const it of victims) {
           this.removeFromInventory(c, it.id);
           this.destroyItem(it, action);

@@ -2,10 +2,9 @@ import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
-import type { SlotId } from '../../data/schemas';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, ItemCard, ItemCarta, ItemSlot, MaterialList, Numero, UniqueBlock } from '../kit';
-import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, roman } from '../format';
+import { ItemCarta, Numero, UniqueBlock } from '../kit';
+import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
@@ -31,25 +30,12 @@ const RESULT_MS = 2600;
 
 /** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
 const lastTool = signal<Tool>('polish');
-/** Mercador antigo aberto dentro da Bancada (provisório, até o Mercador ganhar a tela própria no trilho). */
-const vendorOpen = signal(false);
-/** Para testes: volta à ferramenta inicial e fecha o Mercador. */
+/** Para testes: volta à ferramenta inicial. */
 export function resetBenchTool(): void {
   lastTool.value = 'polish';
-  vendorOpen.value = false;
 }
 
 export function BenchPanel({ state }: { state: StateSnapshot }) {
-  // sair da Bancada fecha o Mercador: ao voltar, a tela abre na forja
-  useEffect(() => () => { vendorOpen.value = false; }, []);
-  if (vendorOpen.value) {
-    return (
-      <div class="bc-velho">
-        <div class="bc-velho-topo"><Button small onClick={() => { vendorOpen.value = false; }}>{t('bench.vendorBack')}</Button></div>
-        <div class="bc-velho-corpo"><VendorTab state={state} /></div>
-      </div>
-    );
-  }
   return <Forge state={state} />;
 }
 
@@ -438,9 +424,6 @@ function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
       <div class="bc-pecas-topo">
         <h3 id="bc-pecas-titulo">{t('bench.pieces')}</h3>
         <small>{t(touch ? 'bench.pieces.hint.touch' : 'bench.pieces.hint')}</small>
-        <button type="button" class="bc-mercador-abrir" onClick={() => { vendorOpen.value = true; }}>
-          {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t('bench.vendorOpen')}</span>
-        </button>
       </div>
       <div class="bc-pecas-linha">
         <div class="bc-grupo g-heroina">
@@ -487,207 +470,3 @@ function place(r: DOMRect): Record<string, string> {
   const left = r.right + 10 + 320 <= w - 8 ? r.right + 10 : Math.max(8, r.left - 330);
   return r.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - r.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, r.top)}px` };
 }
-
-// ───────────── Mercador (provisório: sai para a tela própria no trilho, esqueleto em prototipo-mercador) ─────────────
-
-function VendorTab({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  return (
-    <div class="bc-mercador">
-      <section>
-        <h3>{t('bench.vendor')}</h3>
-        <ul class="vendor">
-          {state.vendor.map((v) => (
-            <li key={v.id} class="row gap">
-              <span class="bc-icone" aria-hidden="true">{matIcon(v.id) ? <img src={matIcon(v.id)} alt="" /> : null}</span>
-              <span>{t(`vendor.${v.id}`)}</span>
-              <b class="num">{fmt(v.price)} {names.mat('gold')}</b>
-              <Button small disabled={(state.wallet.gold ?? 0) < v.price} onClick={() => void act({ type: 'buy', id: v.id as 'polish' | 'reforge' | 'ascension' | 'insignia' })}>{t('bench.buy')}</Button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h3>{t('bench.wallet')}</h3>
-        <MaterialList wallet={state.wallet} />
-      </section>
-      {state.merchant ? <Wanderer state={state} /> : null}
-      <Stock state={state} />
-      {state.shop.gamble ? <Gamble state={state} /> : null}
-      <Trades state={state} />
-      <section>
-        <h3>{t('recipe.disenchant')}</h3>
-        <p class="small muted">{t('recipeDesc.disenchant')}</p>
-        <div class="row wrap gap">
-          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 0 })}>{t('bench.disenchantAll')} ({t('rarity.0')})</Button>
-          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('bench.disenchantAll')} ({t('rarity.1')})</Button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-/** Mercador Errante do mapa em andamento: as 3 ofertas com preço; somem quando o mapa acaba. */
-function Wanderer({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  const offers = state.merchant?.offers ?? [];
-  const gold = state.wallet.gold ?? 0;
-  return (
-    <section class="bc-errante">
-      <h3>{t('bench.wanderer')}</h3>
-      <p class="small muted">{t('bench.wandererHint')}</p>
-      <ul class="bc-errante-ofertas">
-        {offers.map((o) => (
-          <li key={o.index} class={o.bought ? 'vendida' : ''}>
-            {o.item ? <ItemCard item={o.item} compact /> : (
-              <p class="bc-errante-cinza">
-                {matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}{t('bench.wandererAsh', { n: fmt(o.amount) })}
-              </p>
-            )}
-            <Button small primary disabled={o.bought || gold < o.price} onClick={() => void act({ type: 'merchantBuy', index: o.index })}>
-              {o.bought ? t('bench.soldOut') : t('bench.stockBuy', { price: fmt(o.price) })}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** Nome da área do estoque: zona da campanha ou Círculo (c3 → "Círculo III"). */
-function areaName(key: string): string {
-  return key.startsWith('c') ? t('maps.circle', { n: roman(Number(key.slice(1))) }) : names.zone(key);
-}
-
-/**
- * Estoque da área: itens Encantados e Primorosos do nível dela, renovados por mapas jogados (nunca pelo relógio). Clicar
- * numa peça mostra o cartão e a comparação com o equipado; o preço e tudo o que aparece vêm do worker.
- */
-function Stock({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  const s = state.shop;
-  const [pick, setPick] = useState<number | null>(null);
-  const sel = s.items.find((e) => e.index === pick && !e.bought) ?? s.items.find((e) => !e.bought) ?? null;
-  const gold = state.wallet.gold ?? 0;
-  return (
-    <section class="bc-estoque">
-      <h3>{t('bench.stock', { area: areaName(s.area) })}</h3>
-      <p class="small muted">{t('bench.stockHint', { n: s.refreshIn })}</p>
-      {s.areas.length > 1 ? (
-        <Choice label={t('bench.stockArea')} value={s.area} options={s.areas.map((a) => a.key)} text={areaName}
-          onChange={(k) => { setPick(null); void act({ type: 'shopView', area: k }); }} />
-      ) : null}
-      <div class="bc-estoque-grade">
-        {s.items.map((e) => (
-          <div key={`${s.area}:${e.index}`} class={`bc-estoque-peca ${e.bought ? 'vendida' : ''}`}>
-            <ItemSlot item={e.item} selected={sel?.index === e.index} onClick={() => setPick(e.index)} />
-            <small class="num">{e.bought ? t('bench.soldOut') : `${fmt(e.price)}`}</small>
-          </div>
-        ))}
-      </div>
-      {sel ? (
-        <div class="bc-estoque-escolha">
-          <ItemCard item={sel.item} compact />
-          <Button primary disabled={gold < sel.price} onClick={() => void act({ type: 'shopBuy', area: s.area, index: sel.index })}>
-            {t('bench.stockBuy', { price: fmt(sel.price) })}
-          </Button>
-        </div>
-      ) : <p class="small muted">{t('bench.stockEmpty', { n: s.refreshIn })}</p>}
-    </section>
-  );
-}
-
-/**
- * Aposta: o jogador escolhe o espaço, vê a chance de cada raridade e paga em ouro do jogo; a raridade sai no sorteio.
- * Só à mão (a lista de compras não aposta). Chances, preço e limite vêm do worker (a mesma tabela do sorteio).
- */
-function Gamble({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  const gb = state.shop.gamble;
-  const [slot, setSlot] = useState<SlotId>('weapon');
-  if (!gb) return null;
-  const pick = gb.slots.includes(slot) ? slot : gb.slots[0] ?? 'weapon';
-  const gold = state.wallet.gold ?? 0;
-  return (
-    <section class="bc-aposta">
-      <h3>{t('bench.gamble', { area: areaName(state.shop.area) })}</h3>
-      <p class="small muted">{t('bench.gambleHint')}</p>
-      <div class="field">
-        <span>{t('bench.gambleSlot')}</span>
-        <Choice label={t('bench.gambleSlot')} value={pick} options={gb.slots} text={(s) => t(`slot.${s}`)} onChange={setSlot} />
-      </div>
-      <ul class="bc-aposta-chances" aria-label={t('bench.gambleChances')}>
-        {(gb.bySlot[pick]?.chances ?? gb.chances).map((c) => (
-          <li key={c.rarity} class={`rarity-${c.rarity} ${c.chance === 0 ? 'zero' : ''}`}>
-            <span><i aria-hidden="true">{RARITY_SHAPE[c.rarity] ?? '●'}</i> {t(`rarity.${c.rarity}`)}</span><b class="num">{dec1(c.chance * 100)}%</b>
-          </li>
-        ))}
-      </ul>
-      {gb.exquisiteIn !== null ? (
-        <p class="small bc-aposta-garantia">{gb.exquisiteIn <= 1 ? t('bench.gambleGuaranteeNow') : t('bench.gambleGuarantee', { n: gb.exquisiteIn })}</p>
-      ) : null}
-      {(gb.bySlot[pick]?.uniqueGuaranteeIn ?? 0) > 0 ? <p class="small rarity-3">{t('bench.gambleUnique', { n: gb.bySlot[pick]?.uniqueGuaranteeIn ?? 0 })}</p> : null}
-      <p class="small">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
-      <Button primary disabled={gb.left <= 0 || gold < gb.price} onClick={() => void act({ type: 'gamble', area: state.shop.area, slot: pick })}>
-        {t('bench.gambleDo', { price: fmt(gb.price), slot: t(`slot.${pick}`) })}
-      </Button>
-    </section>
-  );
-}
-
-/** Trocas com taxa fixa e visível, sem sorteio: o jogador vê exatamente o que dá e o que recebe. */
-function Trades({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  const tr = state.trades;
-  return (
-    <section class="bc-trocas">
-      <h3>{t('bench.trades')}</h3>
-      <p class="small muted">{t('bench.tradesHint')}</p>
-      <ul class="vendor">
-        {tr.rates.map((r) => (
-          <li key={r.id} class="row gap">
-            <span class="bc-icone" aria-hidden="true">{matIcon(r.from) ? <img src={matIcon(r.from)} alt="" /> : null}</span>
-            <span>{t('bench.tradeRate', { give: fmt(r.give), from: names.mat(r.from), get: fmt(r.get), to: names.mat(r.to) })}</span>
-            <small class="num">{t('bench.have', { n: fmt(r.have) })}</small>
-            <Button small disabled={r.max < 1} onClick={() => void act({ type: 'trade', id: r.id, times: 1 })}>{t('bench.tradeOne')}</Button>
-            {r.max > 1 ? <Button small onClick={() => void act({ type: 'trade', id: r.id, times: r.max })}>{t('bench.tradeAll', { n: fmt(r.max) })}</Button> : null}
-          </li>
-        ))}
-      </ul>
-      <InsigniaTrade state={state} />
-    </section>
-  );
-}
-
-function InsigniaTrade({ state }: { state: StateSnapshot }) {
-  const act = useAct();
-  const ins = state.trades.insignia;
-  const ready = ins.owned.filter((x) => x.max > 0);
-  const [pickFrom, setFrom] = useState<string | null>(null);
-  const [pickTo, setTo] = useState<string | null>(null);
-  const from = ready.find((x) => x.id === pickFrom)?.id ?? ready[0]?.id ?? null;
-  const targets = ins.all.filter((id) => id !== from);
-  const to = pickTo && targets.includes(pickTo) ? pickTo : targets[0] ?? null;
-  return (
-    <div class="bc-troca-ins">
-      <h4>{t('bench.tradeIns', { n: ins.give })}</h4>
-      {from && to ? (
-        <>
-          <div class="field">
-            <span>{t('bench.tradeIns.give', { n: ins.give })}</span>
-            <Choice label={t('bench.tradeIns.give', { n: ins.give })} value={from} options={ready.map((x) => x.id)}
-              text={(id) => `${names.ins(id)} ×${ready.find((x) => x.id === id)?.count ?? 0}`} onChange={setFrom} />
-          </div>
-          <div class="field">
-            <span>{t('bench.tradeIns.get')}</span>
-            <Choice label={t('bench.tradeIns.get')} value={to} options={targets} text={(id) => names.ins(id)} onChange={setTo} />
-          </div>
-          <Button small primary onClick={() => void act({ type: 'trade', id: 'insignia', times: 1, from, to })}>
-            {t('bench.tradeIns.do', { n: ins.give })}
-          </Button>
-        </>
-      ) : <p class="small muted">{t('bench.tradeIns.none', { n: ins.give })}</p>}
-    </div>
-  );
-}
-
