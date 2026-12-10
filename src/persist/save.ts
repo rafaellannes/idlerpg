@@ -135,38 +135,43 @@ export async function restoreFromQuarantine(key: string, now = Date.now()): Prom
   if (cur !== undefined) await tx.store.put(cur, `arquivo-${now}-current`); // guardado, sem ser oferecido de volta
   await tx.store.put(makeSaveFile(file.state, now), 'current');
   await tx.done;
+  lastWrittenAt = now;
   await archiveQuarantine([key]);
   return file;
 }
 
 /** O backup já foi conferido nesta sessão (evita validar o save inteiro a cada gravação). */
 let backupChecked = false;
+/** `savedAt` da última cópia que este jogo gravou em `current` nesta sessão: a única em que dá para confiar sem validar. */
+let lastWrittenAt: number | null = null;
 
-/** Salva: o `current` válido vira `backup`, o novo vira `current` (numa transação). */
+function savedAtOf(raw: unknown): unknown {
+  return raw && typeof raw === 'object' ? (raw as { savedAt?: unknown }).savedAt : undefined;
+}
+
 /**
  * O que vira backup: o `current` anterior se ele for válido (um inválido nunca sobrescreve o backup bom).
- * `trustCurrent`: o `current` foi escrito ou carregado nesta sessão, então já se sabe que é válido; pula a validação
- * (zod no save inteiro), que atrasava a gravação e fazia a recarga da página perder os últimos segundos.
+ * `trustCurrent`: o worker acredita que o `current` é dele (gravado ou carregado nesta sessão). A crença só vale se o
+ * `current` for mesmo a última cópia que o jogo gravou (`savedAt` igual a `ownSavedAt`): aí pula a validação (zod no save
+ * inteiro, ~3 ms num save cheio), que pesa no save do `pagehide`. Qualquer outra cópia é validada, porque outra versão
+ * aberta sem a trava, ou o disco, pode ter trocado o `current` com o jogo aberto (reauditoria, R4: a cópia ilegível
+ * virava o backup e o backup bom se perdia).
  */
-export function backupToKeep(prev: unknown, trustCurrent: boolean): unknown {
+export function backupToKeep(prev: unknown, trustCurrent: boolean, ownSavedAt: number | null = lastWrittenAt): unknown {
   if (prev === undefined) return null;
-  if (trustCurrent) return prev;
-  try {
-    migrateSave(prev);
-    return prev;
-  } catch {
-    return null;
-  }
+  if (trustCurrent && ownSavedAt !== null && savedAtOf(prev) === ownSavedAt) return prev;
+  return unsafeToOverwrite(prev) ? null : prev;
 }
 
 export async function saveGame(state: GameStateData, now = Date.now(), trustCurrent = false): Promise<void> {
   const d = await db();
   const tx = d.transaction(STORE, 'readwrite');
   const prev: unknown = await tx.store.get('current');
-  // Nunca grava por cima de uma cópia que não abre (save de versão mais nova, corrompido): ela vai antes para a quarentena.
-  if (!trustCurrent && unsafeToOverwrite(prev)) await tx.store.put(prev, `quarentena-${now}-current`);
-  // Grava o atual primeiro (o que importa se a aba fechar agora) e depois o backup.
+  // Uma validação só decide as duas coisas: a cópia que não abre (versão mais nova, corrompida) vai antes para a
+  // quarentena e nunca vira backup.
   const keep = backupToKeep(prev, trustCurrent);
+  if (prev !== undefined && keep === null) await tx.store.put(prev, `quarentena-${now}-current`);
+  // Grava o atual primeiro (o que importa se a aba fechar agora) e depois o backup.
   await tx.store.put(makeSaveFile(state, now), 'current');
   if (keep !== null) {
     if (!backupChecked) {
@@ -177,6 +182,7 @@ export async function saveGame(state: GameStateData, now = Date.now(), trustCurr
     await tx.store.put(keep, 'backup');
   }
   await tx.done;
+  lastWrittenAt = now;
 }
 
 /** "Apagar save": tira o jogo atual e o backup; a quarentena fica (é a rede de segurança de quem perdeu o save). */
@@ -187,4 +193,5 @@ export async function wipeSaves(): Promise<void> {
   await tx.store.delete('backup');
   await tx.done;
   backupChecked = false;
+  lastWrittenAt = null;
 }

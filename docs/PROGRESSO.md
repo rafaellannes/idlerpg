@@ -518,3 +518,6 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
 - Testes: `tests/render/brandMark.test.ts` (posições em todas as salas, regra de acender, clarão) e
   `tests/browser/brandMark.test.ts` (sala limpa na arena de verdade; capturas `art/raw/fx-vitrine/marca-*.png`).
 - Pendente (fora do escopo): som de "sala limpa" (a simulação não emite evento; seria da F3).
+- **Parte 10 da F1: backup do save (R4 da reauditoria)**: uma cópia ilegível em `current` não vira mais o backup, nem com
+  `trustCurrent`; o jogo só pula a validação na cópia que ele mesmo gravou (mesmo `savedAt`). Testes em
+  `tests/persist/save.test.ts`; as 13 invariantes da auditoria passam.

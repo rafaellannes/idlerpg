@@ -17,12 +17,30 @@ describe('backupToKeep', () => {
     expect(backupToKeep({ version: 2, state: { lixo: true } }, false)).toBeNull();
   });
 
-  it('deve pular a validação (cara) quando o save atual foi escrito ou carregado nesta sessão', () => {
-    // Arrange
-    const prev = { version: 2, state: { escrito: 'nesta sessão' } };
+  it('não deve deixar uma cópia ilegível em current virar o backup, mesmo com trustCurrent (reauditoria, R4)', () => {
+    // Arrange: algo de fora (outra versão aberta sem a trava, o disco) trocou o current com o jogo aberto
+    const unreadable = { version: 999, savedAt: 5, state: { lixo: true } };
 
     // Act + Assert
-    expect(backupToKeep(prev, true)).toBe(prev);
+    expect(backupToKeep(unreadable, true)).toBeNull();
+    expect(backupToKeep(unreadable, true, 7)).toBeNull();
+  });
+
+  it('deve pular a validação (zod no save inteiro) só na cópia que o próprio jogo gravou, pelo savedAt', () => {
+    // Arrange: a última gravação do jogo nesta sessão (o conteúdo não é conferido, por isso o estado de mentira)
+    const own = { version: 2, savedAt: 123, state: { escrito: 'nesta sessão' } };
+
+    // Act + Assert
+    expect(backupToKeep(own, true, 123)).toBe(own);
+    expect(backupToKeep(own, false, 123)).toBeNull();
+  });
+
+  it('deve continuar guardando como backup uma cópia válida que não foi o jogo que gravou', () => {
+    // Arrange
+    const prev = JSON.parse(JSON.stringify(makeSaveFile(makeGame(4).s, 5)));
+
+    // Act + Assert
+    expect(backupToKeep(prev, true, 7)).toBe(prev);
   });
 });
 

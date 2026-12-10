@@ -40,6 +40,10 @@ description: Web Worker protocol, IndexedDB (idb) saves, Web Locks tab lock, rea
   Keep it when changing anything in `src/persist`.
 - Loading from `backup` because `current` broke is shown to the player too (worker message `saveNotice`, kinds
   `unreadable`, `backupUsed` and `restorable`; UI in `src/ui/hud.tsx`), not only logged.
+- Skipping validation on save is allowed only for the game's own copy: `backupToKeep` trusts `current` without zod
+  only when its `savedAt` equals the last one this session wrote; any other copy (another build without the lock, the
+  disk) is validated, quarantined if unreadable and never becomes the backup (re-audit R4, 2026-12-10). Full validation
+  of a full save costs ~3 ms.
 - Testing: the decision logic is pure (`pickLoad`, `unsafeToOverwrite`, `restorable`, `backupToKeep`) and has unit tests
   in `tests/persist/save.test.ts`; the IndexedDB path itself needs a real browser
   (`scripts/auditoria/save-downgrade.ts` plays the downgrade end to end). The game also saves on `pagehide`, so a test that
