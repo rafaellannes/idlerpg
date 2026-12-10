@@ -625,10 +625,11 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por
 Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save 12, controle mínimo na janela de Mapas
-(Stepper e Toggle do kit), 24 testes (fast-check: o automático nunca passa do teto e não trava morrendo). Números em
-`docs/DECISOES.md`. Pendente:
-- meta do D2 (+15% em 6 h) não batida só com o Fervor (+8,7% de nível); a bênção (Fase 2) era a outra metade;
-- ritmo do nível 30 um pouco rápido no bot (3,68–4,88 h): reajustar junto com a F5;
+(Stepper e Toggle do kit), 24 testes (fast-check: o automático nunca passa do teto e não trava morrendo); custo de nível
+1,159 → 1,165 para compensar os abates a mais. Números em `docs/DECISOES.md`. Pendente:
+- meta do D2 (+15% em 6 h) não batida só com o Fervor (+2,4% de nível em 6 h, +9% de Círculo em 10 h); a bênção (Fase 2)
+  era a outra metade;
+- 10+ abates em 1 s antes de 2 h: depende de ferramenta de limpeza cedo, não de densidade (medido);
 - banco "pico" com CPU 4× instável nesta máquina (1% pior 9, 52 e 33 fps em 3 rodadas); o cenário não mudou na F6, então
   remedir com a GPU livre e comparar com o master;
-- levar o Fervor ao esqueleto novo de Mapas (F10).
+- levar o Fervor à tela nova de Mapas (o esqueleto já tem o Fervor; dados prontos em `maps.fervor`).
