@@ -15,8 +15,14 @@ Pedido do usuário (2026-12-10): "Sim, monta o esqueleto de Skills", depois de a
   as 2 Insígnias de cada uma. A vaga com ponto para gastar mostra uma brasa. Clicar numa vaga mostra a skill dela.
 - **Skill em foco:** ícone grande, nome, rank (com o que vem dos itens) e como a heroína usa (recarga, mana, quantos
   inimigos), em ícones com número. Ao trocar de skill, a heroína dá o golpe.
-- **As outras opções da vaga** ficam ao lado, pequenas. Clique para ver; dois cliques ou arrastar até a vaga para pôr
-  na barra. Passar o mouse mostra, nos três números, o que muda com a troca.
+- **Opções da vaga:** as 3 skills da vaga ficam no canto, com a que está na barra marcada ("na barra"). Clique numa
+  para ver. Vendo uma skill fora da barra, o botão "Pôr na barra" (com "sai Redemoinho" ao lado) faz a troca; dois
+  cliques na opção ou arrastar até a vaga também trocam. Uma skill não aprendida mostra "Aprender com 1 ponto".
+  Passar o mouse numa opção mostra, nos três números, o que muda com a troca. (Ajuste depois do pedido do usuário:
+  "não ficou muito claro como troco as skills".)
+- **Redistribuir:** a ampulheta ao lado do poço devolve todos os pontos de skill, com confirmação de jogo (1 grátis por
+  Era, depois ouro; as Insígnias voltam para a sacola). O botão direito numa marca devolve só o último ponto posto.
+  (Ajuste pelo mesmo pedido: "como eu redistribuo os pontos".)
 - **Trilha de ranks:** 10 marcas na linha. Laranja são os seus pontos, azul o que vem dos itens. A próxima marca pulsa:
   clique (ou no ícone grande) e uma brasa voa até ela. O botão direito devolve o ponto que você acabou de pôr. Uma
   linha tracejada marca o rank máximo do nível; depois dela, a carta diz em que nível abre.
