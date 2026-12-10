@@ -7,6 +7,7 @@ import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
+import { primeSeen } from './seen';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
@@ -150,6 +151,7 @@ function useHudBox(): void {
 
 function GameScreen({ state }: { state: StateSnapshot }) {
   useHudBox();
+  primeSeen(state.inventory.map((i) => i.id)); // o que já está na bolsa ao abrir o jogo não é "novo"
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
   return (

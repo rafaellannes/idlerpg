@@ -2,11 +2,13 @@ import { useMemo, useState } from 'preact/hooks';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
-import { Button, ItemCard, ItemSlot, MaterialList } from '../kit';
+import { Button, Choice, ItemCard, ItemSlot, MaterialList } from '../kit';
 import { itemTitle } from '../format';
 import { useAct } from '../runtime';
 import { selectTab } from '../nav';
 import { touchKey } from '../touch';
+import { signedPct } from '../format';
+import { isFresh, markSeen } from '../seen';
 
 /**
  * Boneco no arranjo do corpo, como no Path of Exile: elmo no alto, peito no centro, arma e escudo altos dos lados,
@@ -15,6 +17,7 @@ import { touchKey } from '../touch';
  */
 const DOLL: EquipSlot[] = ['helm', 'amulet', 'weapon', 'chest', 'shield', 'ring1', 'ring2', 'gloves', 'belt', 'boots'];
 type SortKey = 'new' | 'rarity' | 'ilvl' | 'slot';
+const SORTS: SortKey[] = ['new', 'rarity', 'ilvl', 'slot'];
 type InvTab = 'bag' | 'materials' | 'trash' | 'chest';
 const INV_TABS: InvTab[] = ['bag', 'materials', 'trash', 'chest'];
 
@@ -22,7 +25,9 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const [tab, setTab] = useState<InvTab>('bag');
   const [selected, setSelected] = useState<string | null>(null);
-  const [hover, setHover] = useState<ItemView | null>(null);
+  const [hover, setHoverRaw] = useState<ItemView | null>(null);
+  // Passar o mouse (ou o foco) num item da bolsa tira a marca de "novo".
+  const setHover = (it: ItemView | null) => { if (it) markSeen(it.id); setHoverRaw(it); };
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('new');
   const [chestTab, setChestTab] = useState(0);
@@ -68,19 +73,24 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
 
       {tab === 'bag' ? (
         <>
-          <section class="boneco" aria-label={t('inv.equipment')}>
-            {DOLL.map((s) => <div key={s} class={`boneco-slot b-${s}`}>{slotOf(s)}</div>)}
-          </section>
+          <div class="inv-topo">
+            <section class="boneco" aria-label={t('inv.equipment')}>
+              {DOLL.map((s) => <div key={s} class={`boneco-slot b-${s}`}>{slotOf(s)}</div>)}
+            </section>
+            <InvSummary state={state} preview={shown && !equippedIds.has(shown.id) ? shown : null} />
+          </div>
           <div class="inv-barra">
             <b>{t('inv.bag', { n: state.inventory.length, max: state.inventorySize })}</b>
+            <span class="inv-lotacao" aria-hidden="true"><i style={{ width: `${Math.min(100, (state.inventory.length / Math.max(1, state.inventorySize)) * 100).toFixed(0)}%` }} /></span>
             <input class="input" type="search" placeholder={t('inv.search')} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={t('inv.search')} />
-            <select class="input" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as SortKey)} aria-label={t('inv.sort')}>
-              {(['new', 'rarity', 'ilvl', 'slot'] as const).map((k) => <option key={k} value={k}>{t(`inv.sort.${k}`)}</option>)}
-            </select>
+          </div>
+          <div class="inv-ordem">
+            <span class="small">{t('inv.sort')}</span>
+            <Choice label={t('inv.sort')} value={sort} options={SORTS} text={(k) => t(`inv.sort.${k}`)} onChange={setSort} />
           </div>
           <div class="grid bolsa">
             {inv.map((it) => (
-              <ItemSlot key={it.id} item={it} selected={it.id === selected} onClick={() => setSelected(it.id)} onHover={setHover}
+              <ItemSlot key={it.id} item={it} selected={it.id === selected} fresh={isFresh(it.id)} onClick={() => setSelected(it.id)} onHover={setHover}
                 onContext={quick({ type: 'equip', itemId: it.id })} />
             ))}
             {Array.from({ length: Math.max(0, state.inventorySize - state.inventory.length) }, (_, i) => <span key={`e${i}`} class="slot slot-empty slot-filler" aria-hidden="true" />)}
@@ -89,6 +99,7 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
             <Button small onClick={() => void act({ type: 'sellAll', rarityMax: 0 })}>{t('act.sellAllCommon')}</Button>
             <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('act.disenchantAllEnchanted')}</Button>
           </div>
+          <p class="inv-rodape small">{t(touchKey('inv.hint.footer', true))}</p>
         </>
       ) : null}
 
@@ -145,6 +156,36 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
         </aside>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Quadro ao lado do boneco: DPS, vida efetiva e resistências do herói (prontos do worker). Com o mouse num item que
+ * não está equipado, mostra quanto cada número muda se ele for equipado (a diferença também vem pronta, em `cmp`).
+ */
+function InvSummary({ state, preview }: { state: StateSnapshot; preview: ItemView | null }) {
+  const st = state.stats;
+  if (!st) return null;
+  const cmp = preview?.cmp ?? null;
+  // `cmp` vem em fração (−0,013 = −1,3%). Diferença só com sinal e cor (verde ganha, vermelho perde): nada de glifo
+  // de fonte no lugar de arte.
+  const delta = (v: number) => (Math.abs(v) < 0.0005 ? null
+    : <span class={`inv-delta ${v > 0 ? 'pos' : 'neg'}`}>{signedPct(v)}</span>);
+  const res = [['fire', st.resEff.fire], ['cold', st.resEff.cold], ['light', st.resEff.light]] as const;
+  return (
+    <section class="inv-ficha" aria-label={t('inv.summary')} aria-live="polite">
+      <div class="inv-ficha-num"><small>{t('hud.dps')}</small><b>{fmt(Math.round(st.dps))}</b>{cmp ? delta(cmp.dps) : null}</div>
+      <div class="inv-ficha-num"><small>{t('hud.ehp')}</small><b>{fmt(Math.round(st.ehp.total))}</b>{cmp ? delta(cmp.ehp) : null}</div>
+      <div class="inv-res">
+        {res.map(([k, v]) => (
+          <span key={k} class={`inv-gema res-${k} ${v >= 75 ? 'teto' : v < 0 ? 'neg' : ''}`} title={t(`dmg.${k}`)}>
+            <i aria-hidden="true" /><b>{Math.round(v)}%</b><small>{t(`dmg.${k}`)}</small>
+          </span>
+        ))}
+      </div>
+      <p class="inv-ficha-extra small">{t('inv.summary.def', { armor: fmt(Math.round(st.armor)), block: Math.round(st.block), evade: Math.round(st.evade) })}</p>
+      {preview ? <p class="inv-ficha-dica small">{cmp ? t('inv.summary.ifEquipped') : t('inv.summary.noCmp')}</p> : null}
+    </section>
   );
 }
 

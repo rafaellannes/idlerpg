@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { StateSnapshot } from '../bridge/snapshots';
+import type { RoomPlanView, StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, pct, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
 import globoUrl from '../assets/ui/globo.png';
@@ -10,8 +10,9 @@ import chefePontaE from '../assets/ui/chefe-ponta-e.png';
 import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
-import { itemIcon, matIcon, menuIcon, skillIcon } from './icons';
+import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from './icons';
 import { MapReportCard, Objective } from './hud';
+import { WindowBoundary } from './kit';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
 import { itemTitle, roman } from './format';
@@ -105,7 +106,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   if (!c) return null;
   return (
     <section class="heroi" aria-label={c.name}>
-      <div class="retrato"><span class="retrato-img" style={portraitStyle(1.95)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
+      <div class="heroi-retrato"><span class="retrato-img" style={portraitStyle(1.95)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
       <div>
         <div class="nome">{c.name}</div>
         <div class="classe">{t(`char.class.${c.classId}`)} · <b class="nivel-txt">{t('hud.level', { level: c.level })}</b></div>
@@ -223,7 +224,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const m = client.hud.value?.map;
   return (
     <aside class="direita">
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} /> : null}
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
     </aside>
@@ -236,11 +237,16 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
  * no meio). Vencida leva ✓, a atual tem a marca da heroína, a última diz se é chefe ou saída, e embaixo vai quantos
  * inimigos faltam na sala atual.
  */
-export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave }: {
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave, plan = [] }: {
   room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number }; wave?: { n: number; of: number };
+  plan?: RoomPlanView[];
 }) {
   const n = Math.max(1, rooms);
   const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
+  const bossIcon = glyphIcon('boss');
+  // O que vem na próxima sala (como os raros e as mecânicas sempre visíveis no minimapa do PoE 2).
+  const ahead = plan[room + 1];
+  const aheadText = ahead ? contentsText(ahead) : '';
   return (
     <section class="moldura trilha-caixa" aria-label={t('hud.trail', { room: room + 1, rooms: n })}>
       <span class="trilha-titulo">{t('hud.trail', { room: room + 1, rooms: n })}</span>
@@ -253,7 +259,10 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
           return (
             <li key={i} class={`sala-col ${state}`} aria-label={t('hud.trail.room', { n: i + 1, state: label.toLowerCase() })} aria-current={state === 'aqui' ? 'step' : undefined}>
               {i > 0 ? <span class={`liga ${i <= room ? 'feita' : ''}`} aria-hidden="true" /> : null}
-              <span class={cls} aria-hidden="true"><b class="num">{state === 'feita' ? '✓' : last && bossRoom ? '☠' : last ? '⇥' : i + 1}</b></span>
+              <span class={cls} aria-hidden="true">
+                {last && bossRoom && bossIcon ? <img src={bossIcon} alt="" /> : <b>{i + 1}</b>}
+              </span>
+              <RoomContents info={plan[i]} done={state === 'feita'} />
               {state === 'aqui' ? <small class="sala-rotulo aqui-rotulo">{t('hud.trail.here')}</small> : last ? <small class="sala-rotulo">{t(endKey)}</small> : null}
             </li>
           );
@@ -265,9 +274,34 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
           <i style={{ width: `${((1 - foes.left / foes.total) * 100).toFixed(1)}%` }} />
         </div>
       ) : null}
+      {aheadText ? <p class="trilha-proxima">{t('hud.trail.ahead', { list: aheadText })}</p> : null}
       <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
   );
+}
+
+/** Marcas do que há na sala: losango dourado do raro (com quantos) e os eventos com o desenho da arena. */
+function RoomContents({ info, done }: { info: RoomPlanView | undefined; done: boolean }) {
+  if (!info || (info.rares === 0 && info.events.length === 0)) return <span class="sala-conteudo vazio" aria-hidden="true" />;
+  return (
+    <span class={`sala-conteudo ${done ? 'feita' : ''}`} aria-label={contentsText(info)}>
+      {info.rares > 0 ? <i class="sala-raro" title={rareText(info.rares)}>{info.rares > 1 ? <b>{info.rares}</b> : null}</i> : null}
+      {info.events.map((id) => (eventIcon(id) ? <img key={id} src={eventIcon(id)} alt="" title={t(`event.${id}`)} /> : null))}
+    </span>
+  );
+}
+
+function rareText(n: number): string {
+  return n === 1 ? t('hud.trail.rare1') : t('hud.trail.rare', { n });
+}
+
+/** "raro, Cofre Selado" — o conteúdo da sala em palavras (para a linha "a seguir" e para quem usa leitor de tela). */
+function contentsText(info: RoomPlanView): string {
+  const parts: string[] = [];
+  if (info.boss) parts.push(t('hud.trail.boss'));
+  if (info.rares > 0) parts.push(rareText(info.rares));
+  for (const id of info.events) parts.push(t(`event.${id}`));
+  return parts.join(', ');
 }
 
 // ─────────────────────────────── esquerda ───────────────────────────────
@@ -421,7 +455,7 @@ export function WindowHost({ children }: { children: (id: TabId) => ComponentChi
         <h2>{t(`tab.${id}`)}</h2>
         <button type="button" class="fechar" aria-label={t('act.close')} onClick={closeWindow}>×</button>
       </header>
-      <div class="janela-corpo">{children(id)}</div>
+      <div class="janela-corpo"><WindowBoundary resetKey={id}>{children(id)}</WindowBoundary></div>
     </section>
   );
 }

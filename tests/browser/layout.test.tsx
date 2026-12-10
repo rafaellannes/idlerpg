@@ -9,10 +9,10 @@ import { setLang } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
-import { ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { BenchPanel } from '../../src/ui/panels/bench';
 import { InventoryPanel } from '../../src/ui/panels/inventory';
-import { isPortrait } from '../../src/ui/layout';
+import { isPortrait, portraitScale } from '../../src/ui/layout';
 import { SkillsPanel } from '../../src/ui/panels/skills';
 import { makeItem } from '../sim/helpers';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
@@ -97,6 +97,114 @@ describe('inventário no navegador', () => {
   });
 });
 
+describe('modo em pé (classe .retrato no <html>)', () => {
+  afterEach(() => document.documentElement.classList.remove('retrato'));
+
+  it('a página usa a largura toda: as regras do retrato da heroína não podem valer para o <html>', async () => {
+    // Arrange
+    await page.viewport(768, 1024);
+
+    // Act
+    document.documentElement.classList.add('retrato'); // como o App faz no celular e no tablet em pé
+    const html = document.documentElement.getBoundingClientRect().width;
+    const body = document.body.getBoundingClientRect().width;
+
+    // Assert
+    expect(html).toBe(innerWidth);
+    expect(body).toBe(innerWidth);
+  });
+});
+
+describe('HUD no celular em pé', () => {
+  afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  it('a rota do mapa e o objetivo terminam acima da barra de skills (o objetivo ficava embaixo dela)', async () => {
+    // Arrange
+    await page.viewport(375, 812);
+    document.documentElement.classList.add('retrato');
+    document.documentElement.style.setProperty('--k', String(portraitScale(375)));
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const c = client();
+    c.hud.value = buildFrame(g)!;
+    const state = buildState(g, []);
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz"><RightColumn state={state} /><BottomBlock state={state} /></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const right = (await waitFor(() => document.querySelector<HTMLElement>('.objetivo-hud')))!.getBoundingClientRect();
+    const bar = (await waitFor(() => document.querySelector<HTMLElement>('.barra-skills, .hab')))!.getBoundingClientRect();
+
+    // Assert
+    expect(right.bottom).toBeLessThanOrEqual(bar.top);
+  });
+});
+
+describe('inventário: boneco, quadro do herói e bolsa inteira', () => {
+  afterEach(() => document.documentElement.classList.remove('retrato'));
+
+  it.each([
+    { tela: 'celular-em-pe', w: 360, h: 740 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'computador', w: 1440, h: 900 },
+  ])('todas as casas da bolsa, a ordem e o boneco cabem e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    const state = fullBagState();
+    const place = portrait ? { position: 'static', maxWidth: '100vw' } : { position: 'fixed', right: '8px', top: '8px', width: '620px', maxHeight: 'calc(100vh - 16px)' };
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="janela janela-inventory" style={place}><div class="janela-corpo"><InventoryPanel state={state} /></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+
+    // Act
+    const cells = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.bolsa .slot')]; return l.length >= state.inventorySize ? l : null; });
+    const controls = [...document.querySelectorAll<HTMLElement>('.escolha button, .boneco .slot, .inv-ficha')];
+    await page.screenshot({ path: `../../art/raw/telas2/inventario-${tela}.png`, element: document.querySelector<HTMLElement>('.janela')! });
+
+    // Assert
+    expect(cells).toHaveLength(state.inventorySize);
+    expect(outside([...cells, ...controls])).toEqual([]);
+    expect(covered(controls.filter((el) => el.tagName === 'BUTTON'))).toEqual([]);
+  });
+});
+
+describe('rota do mapa no navegador', () => {
+  it('as marcas de raro e de evento de cada sala cabem na caixa da rota', async () => {
+    // Arrange
+    await page.viewport(1280, 720);
+    setLang('pt-BR');
+    const plan = [
+      { boss: false, rares: 0, events: [] },
+      { boss: false, rares: 2, events: ['coffer'] },
+      { boss: false, rares: 1, events: ['shrine', 'rupture'] },
+      { boss: false, rares: 0, events: [] },
+      { boss: true, rares: 0, events: [] },
+    ];
+    render(<div class="direita" style={{ position: 'fixed', right: '8px', top: '40px', ['--k' as string]: '1' }}><RoomTrail room={1} rooms={5} seconds={95} kills={31} foes={{ left: 4, total: 11 }} plan={plan} /></div>, host());
+
+    // Act
+    const box = (await waitFor(() => document.querySelector<HTMLElement>('.trilha-caixa')))!;
+    const marks = [...document.querySelectorAll<HTMLElement>('.sala-conteudo img, .sala-raro')];
+    await page.screenshot({ path: '../../art/raw/telas2/rota-do-mapa.png', element: box });
+
+    // Assert
+    const r = box.getBoundingClientRect();
+    expect(marks.length).toBe(5);
+    expect(marks.filter((m) => { const q = m.getBoundingClientRect(); return q.left < r.left || q.right > r.right; })).toEqual([]);
+  });
+});
+
 describe('topo da arena no navegador', () => {
   it('o enfeite da barra do chefe não cobre o nome da área', async () => {
     // Arrange
@@ -148,6 +256,16 @@ function bagState(): StateSnapshot {
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.char!.inventory.push(makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 5 }));
+  return buildState(g, []);
+}
+
+/** Bolsa com metade dos itens (as casas vazias precisam aparecer) e um item novo. */
+function fullBagState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < 30; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
   return buildState(g, []);
 }
 

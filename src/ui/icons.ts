@@ -24,6 +24,22 @@ export function matIcon(kind: string): string | undefined {
   return MAT_ICON[kind];
 }
 
+const events = import.meta.glob<string>('../assets/events/*.png', { eager: true, query: '?url', import: 'default' });
+/** Ícone de cada evento de mapa na rota das salas (os mesmos desenhos da arena). */
+const EVENT_ART: Readonly<Record<string, string>> = { coffer: 'bau-fechado', shrine: 'santuario', rupture: 'fenda' };
+const EVENT_ICON: Readonly<Record<string, string>> = byName(events);
+export function eventIcon(id: string): string | undefined {
+  const art = EVENT_ART[id];
+  return art ? EVENT_ICON[art] : undefined;
+}
+
+const talents = import.meta.glob<string>('../assets/talents/*.png', { eager: true, query: '?url', import: 'default' });
+/** Ícone próprio de cada talento, pelo id do nó (antes todo nó de Sangue tinha a mesma gota). */
+export const TALENT_ICON: Readonly<Record<string, string>> = byName(talents);
+export function talentIcon(nodeId: string): string | undefined {
+  return TALENT_ICON[nodeId];
+}
+
 export function glyphIcon(id: string): string | undefined {
   return GLYPH_ICON[id];
 }

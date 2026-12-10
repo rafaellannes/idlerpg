@@ -1,0 +1,295 @@
+{
+ "styles": {
+  "glyph": "single dark fantasy RPG talent icon object, detailed 16-bit pixel art, rich shading, muted iron bone and deep red palette with ember orange highlights, top-left lighting, centered, plain flat light gray background, dark outline, no text, no letters, no frame"
+ },
+ "items": [
+  {
+   "id": "g_fire",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1950,
+   "count": 2,
+   "prompt": "a single twisting flame rising from a glowing coal"
+  },
+  {
+   "id": "g_cold",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1952,
+   "count": 2,
+   "prompt": "a jagged pale blue ice crystal shard"
+  },
+  {
+   "id": "g_light",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1954,
+   "count": 2,
+   "prompt": "a crackling yellow lightning bolt"
+  },
+  {
+   "id": "g_blood",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1956,
+   "count": 2,
+   "prompt": "a large glossy drop of dark blood"
+  },
+  {
+   "id": "g_targets",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1958,
+   "count": 2,
+   "prompt": "three steel arrowheads spreading out in a fan"
+  },
+  {
+   "id": "g_crit",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1960,
+   "count": 2,
+   "prompt": "a dagger tip with a bright golden starburst spark"
+  },
+  {
+   "id": "g_time",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1962,
+   "count": 2,
+   "prompt": "a small bronze hourglass with red sand"
+  },
+  {
+   "id": "g_shield",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1964,
+   "count": 2,
+   "prompt": "an iron kite shield with a bronze rim and rivets"
+  },
+  {
+   "id": "g_speed",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1966,
+   "count": 2,
+   "prompt": "a winged leather boot"
+  },
+  {
+   "id": "g_area",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1968,
+   "count": 2,
+   "prompt": "a cracked stone ring shockwave glowing orange"
+  },
+  {
+   "id": "g_boss",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1970,
+   "count": 2,
+   "prompt": "a horned demon skull with a cracked bone crown"
+  },
+  {
+   "id": "g_stun",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1972,
+   "count": 2,
+   "prompt": "a dented iron helmet with small yellow stars circling above it"
+  },
+  {
+   "id": "g_fury",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1974,
+   "count": 2,
+   "prompt": "a clenched iron gauntlet fist wreathed in ember fire"
+  },
+  {
+   "id": "g_power",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1976,
+   "count": 2,
+   "prompt": "a heavy iron war hammer head with an impact crack"
+  },
+  {
+   "id": "t_lifeInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1978,
+   "count": 2,
+   "prompt": "a red heart bound with an iron band"
+  },
+  {
+   "id": "t_lifeLeech",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1980,
+   "count": 2,
+   "prompt": "a red crystal goblet with a drop of blood falling into it"
+  },
+  {
+   "id": "t_lifeRegenPct",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1982,
+   "count": 2,
+   "prompt": "a rolled linen bandage with a sprig of red healing herb"
+  },
+  {
+   "id": "t_lifeOnKill",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1984,
+   "count": 2,
+   "prompt": "a small skull with a glowing red heart gem on its forehead"
+  },
+  {
+   "id": "t_bleedChance",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1986,
+   "count": 2,
+   "prompt": "a serrated dagger dripping blood"
+  },
+  {
+   "id": "t_ailingDamageInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1988,
+   "count": 2,
+   "prompt": "a barbed iron hook dripping blood"
+  },
+  {
+   "id": "t_armorInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1990,
+   "count": 2,
+   "prompt": "a riveted steel breastplate"
+  },
+  {
+   "id": "t_resAll",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1992,
+   "count": 2,
+   "prompt": "an iron amulet set with three small gems red blue and yellow"
+  },
+  {
+   "id": "t_block",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1994,
+   "count": 2,
+   "prompt": "a round iron buckler with a deep dent"
+  },
+  {
+   "id": "t_damageTakenRed",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1996,
+   "count": 2,
+   "prompt": "a thick iron pauldron with a broken arrow bouncing off"
+  },
+  {
+   "id": "t_thorns",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1998,
+   "count": 2,
+   "prompt": "a spiked iron gauntlet wrapped in thorny vines"
+  },
+  {
+   "id": "t_physInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2000,
+   "count": 2,
+   "prompt": "a heavy flanged iron mace head"
+  },
+  {
+   "id": "t_attackSpeedInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2002,
+   "count": 2,
+   "prompt": "a short sword with a small bronze wing on the hilt"
+  },
+  {
+   "id": "t_critChanceInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2004,
+   "count": 2,
+   "prompt": "a bronze sight ring with a golden spark at the center"
+  },
+  {
+   "id": "t_critMulti",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2006,
+   "count": 2,
+   "prompt": "a bone shattered by a bright golden spark"
+  },
+  {
+   "id": "t_furyOnHit",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2008,
+   "count": 2,
+   "prompt": "an iron gauntlet fist striking orange sparks"
+  },
+  {
+   "id": "t_furyMax",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2010,
+   "count": 2,
+   "prompt": "a horned iron war helm glowing with ember light"
+  },
+  {
+   "id": "t_furyDamageInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2012,
+   "count": 2,
+   "prompt": "a double bladed axe with burning ember edges"
+  }
+ ]
+}

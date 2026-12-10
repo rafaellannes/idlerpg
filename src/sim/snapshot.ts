@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import type { BenchView, FrameSnapshot, ItemView, MapsView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { StatKey } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -20,6 +20,20 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 // ─────────────────────────────── frame ───────────────────────────────
 
 /** O raro vivo mais perto da heroína, com os afixos (a barra do raro no alto). */
+/** Conteúdo de cada sala, calculado uma vez por mapa (o plano e os eventos não mudam durante o mapa). */
+const planCache = new WeakMap<MapRun, RoomPlanView[]>();
+function planView(run: MapRun): RoomPlanView[] {
+  const cached = planCache.get(run);
+  if (cached) return cached;
+  const view = run.plan.rooms.map((r, i) => ({
+    boss: r.boss,
+    rares: [...r.packs, ...r.waves.flat()].filter((p) => p.tier === 'rare').length,
+    events: run.events.filter((e) => e.room === i).map((e) => e.id),
+  }));
+  planCache.set(run, view);
+  return view;
+}
+
 function rareInRoom(run: MapRun): { kind: string; mods: string[]; frac: number } | null {
   const m = run.mon;
   let best = -1;
@@ -98,6 +112,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       foes: { left: run.mon.aliveCount(), total: Math.max(run.roomSpawned, run.mon.aliveCount()) },
       wave: run.wave,
       rare: rareInRoom(run),
+      plan: planView(run),
     },
   };
 }

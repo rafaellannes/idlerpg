@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
@@ -17,6 +17,67 @@ export function Button(p: {
       {p.children}
       {p.badge !== undefined && p.badge !== null && p.badge !== 0 ? <span class="btn-badge">{p.badge}</span> : null}
     </button>
+  );
+}
+
+/**
+ * Janela que quebra mostra "esta janela falhou" no lugar dela, e o HUD e a arena seguem (auditoria P8.3).
+ * `resetKey` (a janela aberta) zera o erro ao trocar de janela.
+ */
+export class WindowBoundary extends Component<{ resetKey: string; children: ComponentChildren }, { error: string | null }> {
+  override state: { error: string | null } = { error: null };
+
+  static override getDerivedStateFromError(e: unknown): { error: string } {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+
+  override componentDidCatch(e: unknown): void {
+    console.error('janela falhou', e);
+  }
+
+  override componentDidUpdate(prev: { resetKey: string }): void {
+    if (prev.resetKey !== this.props.resetKey && this.state.error !== null) this.setState({ error: null });
+  }
+
+  override render(): ComponentChildren {
+    if (this.state.error === null) return this.props.children;
+    return (
+      <div class="janela-falhou" role="alert">
+        <p>{t('ui.windowFailed')}</p>
+        <small>{this.state.error}</small>
+        <Button small onClick={() => this.setState({ error: null })}>{t('ui.retry')}</Button>
+      </div>
+    );
+  }
+}
+
+/**
+ * Escolha única numa fileira de botões de ferro (no lugar do <select> nativo, que aparece azul de navegador).
+ * Teclado como um grupo de rádio: setas mudam a escolha, Tab entra só no escolhido.
+ */
+export function Choice<K extends string>(p: { label: string; value: K; options: readonly K[]; text: (k: K) => string; onChange: (k: K) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (i: number, dir: number) => {
+    const n = p.options.length;
+    const next = (i + dir + n) % n;
+    const k = p.options[next];
+    if (k === undefined) return;
+    p.onChange(k);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div class="escolha" role="radiogroup" aria-label={p.label}>
+      {p.options.map((k, i) => (
+        <button key={k} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={p.value === k}
+          tabIndex={p.value === k ? 0 : -1} class={p.value === k ? 'on' : ''} onClick={() => p.onChange(k)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); }
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }
+          }}>
+          {p.text(k)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -103,7 +164,7 @@ export function Modal(p: { title: string; children: ComponentChildren; onClose: 
   );
 }
 
-export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void; onContext?: () => void }) {
+export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; fresh?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void; onContext?: () => void }) {
   const it = p.item;
   if (!it) {
     return (
@@ -123,13 +184,14 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       onMouseLeave={() => p.onHover?.(null)}
       onFocus={() => p.onHover?.(it)}
       onBlur={() => p.onHover?.(null)}
-      aria-label={`${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${t(`rarity.${it.rarity}`)})`}
+      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${t(`rarity.${it.rarity}`)})`}
     >
       {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
         : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
       <span class="slot-ilvl">{it.ilvl}</span>
       {it.temper > 0 ? <span class="slot-temper">+{it.temper}</span> : null}
       {better ? <span class="slot-better" title={t('item.better')}>▲</span> : null}
+      {p.fresh ? <span class="slot-novo" title={t('inv.new')} aria-hidden="true" /> : null}
       {it.locked ? <span class="slot-lock" title={t('item.locked')}>🔒</span> : null}
     </button>
   );

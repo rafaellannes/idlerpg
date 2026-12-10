@@ -37,7 +37,7 @@ for a game screen and the defects the audits already found. Screen plans and ref
 ## Controls
 
 No native `<select>`, `<input type=range>`, checkbox or radio styled by the browser: they render Chrome-blue and read as a
-web form (Opções, Filtro, Ruptura, Mapas and the bag's sort still have them: debt). Kit equivalents: a row of iron buttons for choices, an iron
+web form (Opções, Filtro, Ruptura, Mapas and Personagem still have them: debt). Kit equivalents: a row of iron buttons for choices (`Choice` in `kit.tsx`), an iron
 switch with a lit/unlit ember for toggles, a chain track with a bronze lozenge for volumes, "−  value  +" for numbers.
 Text inputs look like an engraved plate. Every control shows focus (`:focus-visible` cyan outline), works with the
 keyboard, and has an accessible name.
@@ -55,7 +55,7 @@ keyboard, and has an accessible name.
 - Toasts: at most 2 visible, never over the arena's center or over an open window; one-time tips are shown once per
   account. The death card goes to a corner, never on top of a window.
 - Every window should be wrapped in an error boundary, so a broken panel shows "this window failed" and the HUD keeps
-  running. None exists yet (debt): add it with the next window you touch.
+  running. `WindowBoundary` (`kit.tsx`) wraps every window in `WindowHost`; use it for any new floating panel too.
 
 ## Text and numbers
 

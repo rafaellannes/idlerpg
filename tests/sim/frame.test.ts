@@ -120,3 +120,25 @@ describe('buildFrame aura ligada', () => {
     expect(hero.aura).toBeNull();
   });
 });
+
+describe('buildFrame map.plan', () => {
+  it('deve dizer o que há em cada sala (chefe, raros e eventos), para a rota do mapa mostrar o que vem', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const run = g.run!;
+    const second = run.plan.rooms[1]!;
+    second.packs[0]!.tier = 'rare';
+    const rares = second.packs.filter((p) => p.tier === 'rare').length + second.waves.flat().filter((p) => p.tier === 'rare').length;
+
+    // Act
+    const plan = buildFrame(g)!.map!.plan;
+
+    // Assert
+    expect(plan).toHaveLength(run.plan.rooms.length);
+    expect(plan[1]!.rares).toBe(rares);
+    expect(plan.map((r) => r.boss)).toEqual(run.plan.rooms.map((r) => r.boss));
+    for (const e of run.events) expect(plan[e.room]!.events).toContain(e.id);
+  });
+});

@@ -1,0 +1,11 @@
+{
+  "styles": {
+    "glyph": "single dark fantasy RPG talent icon object, detailed 16-bit pixel art, rich shading, muted iron bone and deep red palette with ember orange highlights, top-left lighting, centered, plain flat light gray background, dark outline, no text, no letters, no frame"
+  },
+  "items": [
+    { "id": "t_fury", "style": "glyph", "w": 384, "h": 384, "seed": 1901, "count": 2, "prompt": "a clenched iron gauntlet fist wreathed in ember fire" },
+    { "id": "t_boss", "style": "glyph", "w": 384, "h": 384, "seed": 1902, "count": 2, "prompt": "a horned demon skull with a cracked bone crown" },
+    { "id": "t_lifeLeech", "style": "glyph", "w": 384, "h": 384, "seed": 1903, "count": 2, "prompt": "a curved vampire fang dripping a drop of blood" },
+    { "id": "t_armorInc", "style": "glyph", "w": 384, "h": 384, "seed": 1904, "count": 2, "prompt": "a riveted steel breastplate" }
+  ]
+}

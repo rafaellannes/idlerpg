@@ -1,0 +1,34 @@
+{
+ "styles": {
+  "glyph": "single dark fantasy RPG talent icon object, detailed 16-bit pixel art, rich shading, muted iron bone and deep red palette with ember orange highlights, top-left lighting, centered, plain flat light gray background, dark outline, no text, no letters, no frame"
+ },
+ "items": [
+  {
+   "id": "n_wild_heart",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2101,
+   "count": 2,
+   "prompt": "a beast heart wrapped in thorny red vines"
+  },
+  {
+   "id": "n_living_plate",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2103,
+   "count": 2,
+   "prompt": "a steel breastplate with glowing red veins like a living heart"
+  },
+  {
+   "id": "n_battle_trance",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2105,
+   "count": 2,
+   "prompt": "two crossed swords with ember orange motion trails"
+  }
+ ]
+}

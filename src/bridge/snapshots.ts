@@ -43,8 +43,12 @@ export interface FrameSnapshot {
     /** O raro vivo mais perto, com os afixos (barra dourada no alto). */
     rare: { kind: string; mods: string[]; frac: number } | null;
     /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
-    bossRoom: boolean };
+    bossRoom: boolean;
+    /** O que há em cada sala (rota do mapa): chefe, quantos raros e os eventos (cofre, santuário, Ruptura). */
+    plan: RoomPlanView[] };
 }
+
+export interface RoomPlanView { boss: boolean; rares: number; events: string[] }
 
 /** Enviado só quando a sala muda. `kinds` traduz o índice de tipo de monstro dos arrays de frame. */
 export interface RoomView { biome: string; palette: string; tiles: string[]; ambient: number; seed: number; kinds: string[] }

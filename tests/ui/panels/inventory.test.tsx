@@ -10,8 +10,10 @@ import { buildState } from '../../../src/sim/snapshot';
 import { InventoryPanel } from '../../../src/ui/panels/inventory';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 import { toastList } from '../../../src/ui/toasts';
+import { primeSeen, resetSeen } from '../../../src/ui/seen';
+import { makeItem } from '../../sim/helpers';
 
-afterEach(() => { cleanup(); toastList.value = []; });
+afterEach(() => { cleanup(); toastList.value = []; resetSeen(); });
 
 describe('InventoryPanel', () => {
   it('deve mostrar o botão Desequipar logo ao clicar no item equipado, mesmo com o mouse em cima dele', () => {
@@ -89,6 +91,55 @@ describe('InventoryPanel', () => {
   });
 });
 
+describe('InventoryPanel: ordem, novidades e quadro do herói', () => {
+  it('deve ordenar a bolsa por raridade com a fileira de botões (sem lista nativa do navegador)', () => {
+    // Arrange
+    const { game } = heroWithWeapon();
+    game.char!.inventory.push(makeItem({ rarity: 0, baseId: 'short_sword' }), makeItem({ rarity: 2, baseId: 'short_sword' }));
+    renderPanel(buildState(game, []), fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: 'Raridade' }));
+
+    // Assert
+    expect(document.querySelector('select')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Raridade' }).getAttribute('aria-checked')).toBe('true');
+    expect(firstBagSlot().getAttribute('aria-label')).toContain('Primoroso');
+  });
+
+  it('deve marcar como novo o item que chegou depois de abrir o jogo, até o mouse passar por ele', () => {
+    // Arrange
+    const { game } = heroWithWeapon();
+    primeSeen(game.char!.inventory.map((i) => i.id));
+    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'short_sword' }));
+    renderPanel(buildState(game, []), fakeClient().client);
+    const fresh = screen.getByRole('button', { name: /^Novo: / });
+
+    // Act
+    fireEvent.mouseEnter(fresh);
+
+    // Assert
+    expect(screen.queryByRole('button', { name: /^Novo: / })).toBeNull();
+  });
+
+  it('deve mostrar no quadro do herói quanto muda o DPS e a vida efetiva ao passar o mouse numa peça da bolsa', () => {
+    // Arrange
+    const { game } = heroWithWeapon();
+    game.char!.inventory.push(makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 30 }));
+    const state = buildState(game, []);
+    const item = state.inventory.at(-1)!;
+    renderPanel(state, fakeClient().client);
+
+    // Act
+    fireEvent.mouseEnter(lastBagSlot());
+
+    // Assert
+    const summary = screen.getByRole('region', { name: 'Herói agora' }).textContent ?? '';
+    expect(item.cmp).not.toBeNull();
+    expect(summary).toMatch(/[+−-]\d+(,\d)?%/);
+  });
+});
+
 // Helpers
 
 function heroWithWeapon(): { game: Game; state: StateSnapshot } {
@@ -129,6 +180,13 @@ function equippedWeaponSlot(): HTMLElement {
 
 function firstBagSlot(): HTMLElement {
   const el = document.querySelector<HTMLElement>('.bolsa .slot:not(.slot-empty)');
+  if (!el) throw new Error('bolsa vazia');
+  return el;
+}
+
+function lastBagSlot(): HTMLElement {
+  const list = document.querySelectorAll<HTMLElement>('.bolsa .slot:not(.slot-empty)');
+  const el = list[list.length - 1];
   if (!el) throw new Error('bolsa vazia');
   return el;
 }

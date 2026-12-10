@@ -1,0 +1,25 @@
+{
+ "styles": {
+  "glyph": "single dark fantasy RPG talent icon object, detailed 16-bit pixel art, rich shading, muted iron bone and deep red palette with ember orange highlights, top-left lighting, centered, plain flat light gray background, dark outline, no text, no letters, no frame"
+ },
+ "items": [
+  {
+   "id": "g_fire",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2201,
+   "count": 2,
+   "prompt": "a single tall roaring flame filling the frame, bright orange and yellow fire, no coal, no ground"
+  },
+  {
+   "id": "g_light",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2203,
+   "count": 2,
+   "prompt": "a thick bold jagged bright yellow lightning bolt filling the frame"
+  }
+ ]
+}

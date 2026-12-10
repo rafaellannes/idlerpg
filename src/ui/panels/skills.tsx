@@ -9,7 +9,7 @@ import type { SkillView, StateSnapshot, TreeEntryView } from '../../bridge/snaps
 import { fmt, names, t } from '../../i18n';
 import { Button, Panel } from '../kit';
 import { attrHintText, signedPct } from '../format';
-import { glyphIcon, skillIcon } from '../icons';
+import { glyphIcon, skillIcon, talentIcon } from '../icons';
 import { useAct } from '../runtime';
 
 type Tab = 'skills' | 'tree' | 'ai';
@@ -327,7 +327,7 @@ function PassiveTab({ state }: { state: StateSnapshot }) {
                   <div key={tier} class={`tal-fileira ${locked ? 'trancada' : ''} ${deepest(b) >= tier ? 'acesa' : ''}`}>
                     {locked && b === 'blood' ? <span class="tal-tranca">{t('tree.locked', { need })}</span> : null}
                     {row.map((e) => {
-                      const icon = glyphIcon(TALENT_GLYPH[e.mods[0]?.stat ?? ''] ?? 'power');
+                      const icon = talentIcon(e.id) ?? glyphIcon(TALENT_GLYPH[e.mods[0]?.stat ?? ''] ?? 'power');
                       return (
                         <button key={e.id} type="button"
                           class={`tal-no ${e.notable ? 'notavel' : ''} ${e.rank > 0 ? 'on' : ''} ${e.available && tree.points > 0 ? 'livre' : ''} ${shown?.id === e.id ? 'foco' : ''}`}

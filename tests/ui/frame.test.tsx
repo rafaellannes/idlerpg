@@ -99,6 +99,37 @@ describe('RoomTrail', () => {
     expect(screen.getByText('Faltam 5 de 12 inimigos nesta sala')).toBeTruthy();
   });
 
+  it('deve marcar o que há em cada sala e dizer o que vem na próxima (raro, cofre, santuário)', () => {
+    // Arrange
+    setLang('pt-BR');
+    const plan = [
+      { boss: false, rares: 0, events: [] },
+      { boss: false, rares: 2, events: ['coffer'] },
+      { boss: false, rares: 0, events: ['shrine'] },
+      { boss: true, rares: 0, events: [] },
+    ];
+
+    // Act
+    render(<RoomTrail room={0} rooms={4} seconds={20} kills={7} plan={plan} />);
+
+    // Assert
+    expect(screen.getByLabelText('2 raros, Cofre Selado')).toBeTruthy();
+    expect(screen.getByLabelText('Santuário')).toBeTruthy();
+    expect(screen.getByText('Na próxima sala: 2 raros, Cofre Selado')).toBeTruthy();
+  });
+
+  it('na penúltima sala deve avisar que o chefe vem a seguir', () => {
+    // Arrange
+    setLang('pt-BR');
+    const plan = [{ boss: false, rares: 0, events: [] }, { boss: true, rares: 0, events: [] }];
+
+    // Act
+    render(<RoomTrail room={0} rooms={2} seconds={20} kills={7} plan={plan} />);
+
+    // Assert
+    expect(screen.getByText('Na próxima sala: Chefe')).toBeTruthy();
+  });
+
   it('com ondas de reforço deve dizer em que onda está', () => {
     // Arrange
     setLang('pt-BR');
