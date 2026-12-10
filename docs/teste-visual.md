@@ -91,3 +91,14 @@ node scripts/playtest/visual.mjs
 **Observação sobre as capturas:** no modo de teste, avançar o tempo tick a tick muito rápido acumula efeitos de vários
 segundos de jogo em menos de um segundo real (Redemoinhos sobrepostos viram um clarão). Para revisar efeitos, avance
 em passos curtos com pausa (`art/raw/shots/fx-passo.js`).
+
+## Auditoria de controles cobertos (2026-12-09)
+
+Em cada momento e em cada tela, o teste confere se todo controle visível recebe o clique (o elemento no centro dele
+tem de ser ele mesmo). Uma camada de diálogo (janela, alerta) cobrindo outra coisa não conta. O que ela já pegou:
+
+- "Equipar melhorias" coberto pela moldura de ferro da barra (o botão não funcionava);
+- no celular, os avisos cobrindo botões e campos;
+- no celular deitado, o menu de janelas atrás do globo de Fúria, os avisos enormes por cima do cartão de morte, o
+  balão do guia sobre os "+1" da ficha e o cartão de morte atrás das janelas;
+- pendente: no celular em pé, a dica do item cobre a aba "Baú da Era" (entra na reforma do inventário).
