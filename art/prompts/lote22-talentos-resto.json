@@ -1,0 +1,169 @@
+{
+ "styles": {
+  "glyph": "single dark fantasy RPG talent icon object, detailed 16-bit pixel art, rich shading, well lit with bright rim highlights so it reads at small size, iron bone and deep red palette with ember orange highlights, top-left lighting, centered, plain flat light gray background, dark outline, no text, no letters, no frame"
+ },
+ "items": [
+  {
+   "id": "t_resAll",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2400,
+   "count": 2,
+   "prompt": "a bright silver amulet set with three glowing gems, one red, one blue and one yellow"
+  },
+  {
+   "id": "t_block",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2402,
+   "count": 2,
+   "prompt": "a round polished steel buckler with a deep dent and a bronze rim"
+  },
+  {
+   "id": "t_damageTakenRed",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2404,
+   "count": 2,
+   "prompt": "a thick polished steel pauldron with a broken arrow bouncing off it"
+  },
+  {
+   "id": "t_thorns",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2406,
+   "count": 2,
+   "prompt": "a spiked steel gauntlet wrapped in thorny vines"
+  },
+  {
+   "id": "t_physInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2408,
+   "count": 2,
+   "prompt": "a heavy flanged steel mace head"
+  },
+  {
+   "id": "t_attackSpeedInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2410,
+   "count": 2,
+   "prompt": "a short sword with a small bronze wing on the hilt"
+  },
+  {
+   "id": "t_critChanceInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2412,
+   "count": 2,
+   "prompt": "a bronze sight ring with a bright golden spark at the center"
+  },
+  {
+   "id": "t_critMulti",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2414,
+   "count": 2,
+   "prompt": "a bone shattered by a bright golden spark"
+  },
+  {
+   "id": "t_furyOnHit",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2416,
+   "count": 2,
+   "prompt": "a steel gauntlet fist striking bright orange sparks"
+  },
+  {
+   "id": "t_furyMax",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2418,
+   "count": 2,
+   "prompt": "a horned steel war helm glowing with ember light"
+  },
+  {
+   "id": "t_furyDamageInc",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2420,
+   "count": 2,
+   "prompt": "a double bladed axe with burning ember edges"
+  },
+  {
+   "id": "n_wild_heart",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2422,
+   "count": 2,
+   "prompt": "a beast heart wrapped in thorny red vines"
+  },
+  {
+   "id": "n_living_plate",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2424,
+   "count": 2,
+   "prompt": "a steel breastplate with glowing red veins like a living heart"
+  },
+  {
+   "id": "n_battle_trance",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2426,
+   "count": 2,
+   "prompt": "two crossed swords with ember orange motion trails"
+  },
+  {
+   "id": "g_fire",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2428,
+   "count": 2,
+   "prompt": "a single tall roaring flame filling the frame, bright orange and yellow fire, no coal, no ground"
+  },
+  {
+   "id": "g_light",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2430,
+   "count": 2,
+   "prompt": "a thick bold jagged bright yellow lightning bolt filling the frame"
+  },
+  {
+   "id": "g_stun",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2432,
+   "count": 2,
+   "prompt": "three bright golden stars spinning in a circle above a dented steel helmet"
+  },
+  {
+   "id": "g_shield",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2434,
+   "count": 2,
+   "prompt": "a bright polished steel kite shield with a pointed bottom and a bronze rim, light colored metal"
+  }
+ ]
+}

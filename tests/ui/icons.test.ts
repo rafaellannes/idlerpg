@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import classes from '../../src/data/classes.json';
 import items from '../../src/data/items.json';
-import { ITEM_ICON, MENU_ICON, SKILL_ICON, itemIcon, menuIcon, skillIcon } from '../../src/ui/icons';
+import { ITEM_ICON, MENU_ICON, SKILL_ICON, TALENT_ICON, itemIcon, menuIcon, skillIcon, talentIcon } from '../../src/ui/icons';
 import { TAB_ORDER } from '../../src/ui/nav';
 
 const baseIds = new Set(items.bases.map((b) => b.id));
@@ -66,6 +66,37 @@ describe('menuIcon', () => {
 
     // Act
     const orphans = Object.keys(MENU_ICON).filter((id) => !tabs.has(id));
+
+    // Assert
+    expect(orphans).toEqual([]);
+  });
+});
+
+describe('talentIcon', () => {
+  const nodes = classes.classes.flatMap((c) => c.nodes);
+
+  it('todo talento da classe deve ter ícone próprio', () => {
+    // Act
+    const missing = nodes.filter((n) => !talentIcon(n.id)).map((n) => n.id);
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
+  it('nenhum ramo deve repetir ícone (antes todo nó de Sangue tinha a mesma gota)', () => {
+    // Act
+    const repeated = ['blood', 'iron', 'fury'].flatMap((b) => {
+      const urls = nodes.filter((n) => n.branch === b).map((n) => talentIcon(n.id));
+      return urls.filter((u, i) => urls.indexOf(u) !== i);
+    });
+
+    // Assert
+    expect(repeated).toEqual([]);
+  });
+
+  it('todo PNG de talento deve ter o id de um talento existente', () => {
+    // Act
+    const orphans = Object.keys(TALENT_ICON).filter((id) => !nodes.some((n) => n.id === id));
 
     // Assert
     expect(orphans).toEqual([]);

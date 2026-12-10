@@ -69,7 +69,7 @@ visual, registros e commit.
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
      nas janelas (2026-12-10);
-   - [ ] ícones próprios por talento (ramos sem ícone repetido): gerando;
+   - [x] ícones próprios por talento (ramos sem ícone repetido), 2026-12-10;
    - [x] partes 1 e 2 (2026-12-10): ar da Era (cinza e brasas), sala escura com poças de luz quente e fumaça no
      lugar da grade de rocha;
    - [ ] partes 3 (marca em brasa no chão) e 4 (abertura): com a frente F8 do quadro da coordenação.
@@ -85,8 +85,8 @@ visual, registros e commit.
    resistências e quanto muda ao passar o mouse), as 60 casas da bolsa, marca de novo, ordem em botões e rodapé.
 7. [ ] **Ícones:**
    - [x] moedas da barra (ouro, Cinza, Lascas) com ícone desenhado (2026-12-09);
-   - [ ] glifos que destoam nas Skills (punho e chefe): 10 refeitos e instalados em 2026-12-10 (estilo detalhado,
-     no tamanho do medalhão); fogo, raio, atordoar e escudo sendo refeitos.
+   - [x] glifos que destoam nas Skills (punho e chefe): os 14 refeitos em 2026-12-10 (estilo detalhado, no tamanho
+     do medalhão).
 8. [x] **Painel das salas** (2026-12-10): rota do mapa com o que há em cada sala (raro, cofre, santuário, Ruptura,
    chefe) e o que vem na próxima.
 9. [ ] **Monstros e chefes:**
