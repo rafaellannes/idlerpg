@@ -24,18 +24,21 @@ ajustar e delega pra outras num fluxo organizado".
 | F2 | Especificação de únicos e gatilhos (só documento) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
 | F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | F0a e F0b integradas (`arena.ts`) | — | aguardando |
 | F4 | Combate: poções → gatilhos e horda → variedade | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | F0b integrada; spec F2 aprovada | — | aguardando |
-| F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4; nome e escopo decididos | — | aguardando |
+| F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Jurado e Fase 1 decididos) | — | aguardando |
 | F6 | Decisões com troca (Fervor, bênção de 1 entre 3) | D2, D8 | `zones.json`, `game.ts` | decisão do usuário (Fase 1 ou 2) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
 | R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/<data>/` | F0a e F0b integradas | coordenação | aguardando |
 
 ## Decisões que esperam o usuário
 
-1. Nome da raridade nova (sugestão: Jurado) e se os únicos entram na Fase 1.
-2. Aposta com ouro no Mercador (fora da F1 até decidir).
-3. Fervor e bênção na Fase 1 ou na Fase 2.
-4. Metas de diversão da seção 8 do parecer como metas do projeto.
-5. Proposta de identidade visual (com a F0a).
+1. Fervor do mapa e bênção de 1 entre 3: Fase 1 ou Fase 2 (F6).
+2. Identidade visual, partes 3 (marca em brasa no chão das portas e do altar) e 4 (abertura com cena e logotipo;
+   ~25–50 gerações do PixelLab). As partes 1, 2 e 5 já estão com a F0a.
+
+Decididas em 2026-12-10:
+- a raridade nova se chama **Jurado**, e os únicos entram na Fase 1 (avisadas F2 e F1);
+- a aposta com ouro no Mercador entra (parte 8 da F1);
+- as metas de diversão da seção 8 do parecer são metas do projeto (`docs/DECISOES.md`).
 
 ## Registro
 
