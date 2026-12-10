@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto da tela de Atributos</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --fogo: #f07a24; --frio: #8ab8ff; --raio: #ffd84a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 230px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho ficha ficha";
+  background: radial-gradient(ellipse 38% 46% at 42% 52%, #3a1a10 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+
+/* trilho de janelas (igual ao Equipamento) */
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .nivel { font: 18px 'Alegreya SC'; color: var(--pedra); }
+
+/* palco: a heroína no centro e os quatro emblemas em volta */
+.palco { grid-area: palco; position: relative; display: grid; place-items: center; min-height: 0; }
+.roda { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 760px; height: 560px; }
+.plataforma { position: absolute; left: 50%; bottom: 96px; width: 300px; height: 70px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); }
+.heroi { position: absolute; left: 50%; bottom: 120px; width: calc({{heroiW}}px * 4); height: calc({{heroiH}}px * 4); transform: translateX(-50%);
+  background: url('{{heroi}}') 0 0 / calc({{heroiW}}px * 4 * {{heroiN}}) 100% no-repeat; image-rendering: pixelated; animation: respira 1s steps({{heroiN}}) infinite;
+  transition: filter .2s; }
+@keyframes respira { to { background-position-x: calc({{heroiW}}px * -4 * {{heroiN}}); } }
+.heroi.aura { filter: drop-shadow(0 0 16px var(--aura)); }
+.heroi.brilho { animation: respira 1s steps({{heroiN}}) infinite, brilho .45s ease-out; }
+@keyframes brilho { 0% { filter: brightness(2) drop-shadow(0 0 22px var(--aura, #ffc04a)); } 100% { filter: none; } }
+
+.emblema { position: absolute; width: 176px; height: 168px; display: grid; justify-items: center; align-content: center; gap: 2px;
+  background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 22px #000; cursor: pointer; padding: 0; }
+.emblema .icone { height: 56px; display: grid; place-items: center; }
+.emblema .icone img { height: 56px; width: auto; }
+.emblema .icone img.x1 { height: 48px; }
+.emblema b { font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; color: var(--osso); }
+.emblema small { font: 17px 'Alegreya SC'; color: var(--pedra); }
+.emblema:hover, .emblema:focus-visible { border-color: var(--cor); box-shadow: inset 0 0 0 2px #07060a, inset 0 0 22px #000, 0 0 16px var(--cor); outline: none; }
+.emblema:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 3px; }
+.emblema .faisca { position: absolute; right: 8px; top: 6px; width: 18px; height: 30px; display: none; }
+.com-pontos .emblema .faisca { display: block; animation: pulsa 1.1s ease-in-out infinite alternate; }
+@keyframes pulsa { from { opacity: .45; transform: translateY(2px); } to { opacity: 1; transform: translateY(-2px); } }
+.emblema .fantasma { position: absolute; left: 8px; top: 6px; font: 700 20px 'Alegreya SC'; color: var(--ouro); text-shadow: 0 0 8px #f07a24; display: none; }
+.emblema.sugerido .fantasma { display: block; }
+.emblema.recebe { animation: recebe .35s ease-out; }
+@keyframes recebe { 0% { background: var(--cor); } 100% { background: #120e18; } }
+.emblema.nega { animation: nega .3s; }
+@keyframes nega { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* o poço de pontos, aos pés da heroína */
+.poco { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
+.brasas { display: flex; align-items: flex-end; gap: 6px; min-width: 40px; height: 44px; }
+.brasa { width: 24px; height: 40px; }
+.tingida { filter: sepia(1) saturate(9) hue-rotate(-14deg) brightness(1.05) drop-shadow(0 0 6px #f07a24); }
+.poco .conta { font: 700 26px 'Alegreya SC'; color: var(--osso); white-space: nowrap; }
+.poco .conta.zero { color: var(--pedra); font-weight: 400; font-size: 20px; }
+.poco .acao { width: 54px; height: 54px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; padding: 0; }
+.poco .acao:hover, .poco .acao:focus-visible { border-color: var(--bronze); }
+.poco .acao:focus-visible { outline: 2px solid #6fe3ff; }
+.poco .acao[disabled] { opacity: .35; cursor: default; }
+.dica-unica { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); white-space: nowrap; font: 15px 'Alegreya'; color: var(--pedra); transition: opacity .6s; }
+.voo { position: fixed; width: 24px; height: 40px; pointer-events: none; z-index: 30; }
+
+/* os três números (iguais ao Equipamento) */
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; color: var(--osso); }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); letter-spacing: .02em; }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); } .delta.nada { color: var(--pedra); }
+
+/* a ficha: ataque, defesa e o resto, com a origem de cada número na carta */
+.ficha { grid-area: ficha; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 28px; padding: 12px 32px 18px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.grupo h2 { margin: 0 0 6px; font: 400 24px 'Jacquard 12'; color: var(--bronze); }
+.linhas { display: grid; gap: 4px; }
+.linha { display: grid; grid-template-columns: 44px auto 1fr; align-items: center; gap: 10px; padding: 0 6px; height: 46px; cursor: help; border: 1px solid transparent; }
+.linha:hover, .linha:focus-visible { border-color: #4a3d5c; background: #15111b; outline: none; }
+.linha:focus-visible { outline: 2px solid #6fe3ff; }
+.linha .ic { width: 44px; height: 44px; display: grid; place-items: center; }
+.linha b { font: 700 26px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; min-width: 92px; }
+.linha small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.defesa { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+#g-defesa { grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
+#g-defesa .linha { grid-template-columns: 44px 1fr; height: 70px; gap: 8px; }
+#g-defesa .linha b { min-width: 0; }
+#g-defesa .linha small { grid-column: 2; margin-top: -18px; }
+#g-defesa .linha .ic { grid-row: span 2; }
+.res { display: grid; grid-template-columns: 44px 1fr 64px; align-items: center; gap: 10px; padding: 0 6px; height: 46px; cursor: help; border: 1px solid transparent; }
+.res:hover, .res:focus-visible { border-color: #4a3d5c; background: #15111b; outline: none; }
+.res:focus-visible { outline: 2px solid #6fe3ff; }
+.res .ic { width: 44px; height: 44px; display: grid; place-items: center; }
+.barra { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; height: 18px; }
+.barra i { background: #1d1726; box-shadow: inset 0 0 0 1px #07060a; }
+.barra i.cheio { background: var(--el); }
+.barra i.comido { background: repeating-linear-gradient(135deg, #6a1a10 0 3px, #2a0c08 3px 6px); }
+.res b { font: 700 26px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.res b.buraco { color: var(--ruim); text-shadow: 0 0 10px #b8361a; }
+
+/* a carta (igual à do Equipamento, sem a faixa de raridade) */
+.carta { position: fixed; width: 310px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 21px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta ul { list-style: none; margin: 0; padding: 10px 14px; display: grid; gap: 4px; font-size: 16px; }
+.carta li::before { content: '◆ '; color: #6e5f80; font-size: 11px; }
+.carta .comp { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px 10px; border-top: 1px solid #2e2440; font: 16px 'Alegreya SC'; }
+.carta .nota { padding: 0 14px 10px; font-size: 15px; color: var(--pedra); }
+
+/* confirmação de jogo, não do navegador */
+.confirma { position: fixed; inset: 0; display: none; place-items: center; background: #07060aaa; z-index: 40; }
+.confirma.aberta { display: grid; }
+.confirma .quadro { width: 420px; background: #0e0c12; border: 3px solid var(--bronze); box-shadow: inset 0 0 0 2px #07060a, 0 20px 50px #000; padding: 20px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.confirma h2 { margin: 0; font: 400 36px 'Jacquard 12'; color: var(--ouro); }
+.confirma p { margin: 0; font-size: 17px; }
+.confirma .preco { font: 16px 'Alegreya SC'; color: var(--pedra); }
+.confirma .escolhas { display: flex; gap: 14px; margin-top: 6px; }
+.confirma .escolhas button { min-width: 130px; height: 48px; background: #15111b; border: 2px solid #4a3d5c; font: 700 18px 'Alegreya SC'; cursor: pointer; }
+.confirma .escolhas button.sim { border-color: var(--brasa); color: var(--ouro); }
+.confirma .escolhas button:focus-visible { outline: 2px solid #6fe3ff; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <button class="ativo" aria-label="Atributos" aria-current="page"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></button>
+    <button aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills (ainda sem esqueleto)</span></button>
+    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (ainda sem esqueleto)</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Atributos</h1><span class="nivel">Nível 34</span></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final; emblemas provisórios</div>
+  <main class="palco">
+    <div class="roda" id="roda">
+      <div class="plataforma"></div>
+      <div class="heroi" id="heroi" aria-hidden="true"></div>
+      <div class="poco">
+        <button class="acao" id="sugestao" aria-label="Sugestão da build"><img src="{{glyph:stun}}" alt=""></button>
+        <div class="brasas" id="brasas" aria-hidden="true"></div>
+        <span class="conta" id="conta" aria-live="polite"></span>
+        <button class="acao" id="redistribuir" aria-label="Redistribuir os pontos"><img src="{{glyph:time}}" alt=""></button>
+        <span class="dica-unica" id="dica">Clique num emblema para pôr 1 ponto</span>
+      </div>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="ficha">
+    <div class="grupo"><h2>Ataque</h2><div class="linhas" id="g-ataque"></div></div>
+    <div class="grupo"><h2>Defesa</h2><div class="defesa"><div class="linhas" id="g-res"></div><div class="linhas" id="g-defesa"></div></div></div>
+    <div class="grupo"><h2>Outros</h2><div class="linhas" id="g-outros"></div></div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<div class="confirma" id="confirma" role="dialog" aria-modal="true" aria-labelledby="conf-titulo">
+  <div class="quadro">
+    <h2 id="conf-titulo">Redistribuir</h2>
+    <p id="conf-texto"></p>
+    <span class="preco" id="conf-preco"></span>
+    <div class="escolhas"><button class="sim" id="conf-sim">Devolver</button><button id="conf-nao">Manter</button></div>
+  </div>
+</div>
+<script>
+const IC = {
+  power: '{{glyph:power}}', crit: '{{glyph:crit}}', blades: '{{skill:blades}}', blood: '{{glyph:blood}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}',
+  light: '{{glyph:light}}', shield: '{{glyph:shield}}', speed: '{{glyph:speed}}', targets: '{{glyph:targets}}', time: '{{glyph:time}}', mace: '{{item:war_mace}}',
+  buckler: '{{item:buckler}}', boots: '{{item:leather_boots}}', gold: '{{material:gold}}', ember: '{{fx:ember}}',
+};
+// Os números abaixo são de mentira, para o esqueleto: no jogo, o worker manda o total, a origem e a prévia de +1 ponto.
+const ATR = {
+  for: { nome: 'Força', cor: '#f07a24', icone: 'power', x: 0, y: 40, inicial: 3, seus: 19, itens: 6, ganho: ['+10 de vida', '+2,5% de dano físico'] },
+  des: { nome: 'Destreza', cor: '#c07af0', icone: 'crit', x: 0, y: 290, inicial: 2, seus: 6, itens: 0, ganho: ['+2% de crítico aumentado', '+0,6% de esquiva', '+0,75% de velocidade de ataque'] },
+  int: { nome: 'Inteligência', cor: '#8ab8ff', icone: 'blades', x1: true, x: 584, y: 40, inicial: 1, seus: 1, itens: 0, ganho: ['+10 de mana', '+2,5% de dano elemental'],
+    nota: 'Seu dano é físico: o dano elemental não muda o seu dano por segundo.' },
+  vit: { nome: 'Vitalidade', cor: '#e0483a', icone: 'blood', x: 584, y: 290, inicial: 2, seus: 12, itens: 8, ganho: ['+25 de vida', '+0,25 de vida regenerada por segundo'] },
+};
+const ORDEM = ['for', 'des', 'int', 'vit'];
+const SUGESTAO = { for: 1, des: 1, vit: 1 };
+let pontos = 3;
+let resetGratis = true;
+const CIRCULO = { nome: 'Círculo VII', penal: 11 };
+const RES = { fogo: 48, frio: 40, raio: 14 };
+const $ = (s) => document.querySelector(s);
+const br = (v, casas = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const tot = (k, mais = 0) => ATR[k].seus + ATR[k].itens + mais;
+
+function calcula(extra = {}) {
+  const a = Object.fromEntries(ORDEM.map((k) => [k, tot(k, extra[k] ?? 0)]));
+  const fisico = 2.5 * a.for + 40, crit = 5 * (1 + (2 * a.des + 60) / 100), aps = 1.25 * (1 + (0.75 * a.des + 15) / 100);
+  const esquiva = 0.6 * a.des + 4, bloqueio = 12, vida = 300 + 10 * a.for + 25 * a.vit;
+  return { dano: Math.round(31 * (1 + fisico / 100) * aps * (1 + crit / 200) * 2.2), vida, def: Math.round(vida * 1.35 * (1 + esquiva / 100) * (1 + bloqueio / 100)),
+    crit, aps, esquiva, bloqueio, fisico, mana: 60 + 10 * a.int, regen: 1 + 0.25 * a.vit };
+}
+
+function anima(el, de, para, fmt = (v) => br(Math.round(v))) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 320); el.textContent = fmt(de + (para - de) * k); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+let ultimo = calcula();
+function desenhaNumeros(previa) {
+  const t = calcula();
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (t[k] !== ultimo[k]) anima(el, ultimo[k], t[k]); else el.textContent = br(t[k]);
+    const d = $('#d-' + k);
+    if (previa) { const v = previa[k] - t[k]; d.textContent = v === 0 ? '—' : (v > 0 ? '▲' + br(v) : '▼' + br(-v)); d.className = 'delta ' + (v > 0 ? 'sobe' : v < 0 ? 'desce' : 'nada'); }
+    else d.textContent = '';
+  }
+  ultimo = t;
+}
+
+function desenhaEmblemas() {
+  const roda = $('#roda');
+  roda.querySelectorAll('.emblema').forEach((e) => e.remove());
+  for (const k of ORDEM) {
+    const a = ATR[k];
+    const el = document.createElement('button');
+    el.className = 'emblema'; el.dataset.a = k; el.style.left = a.x + 'px'; el.style.top = a.y + 'px'; el.style.setProperty('--cor', a.cor);
+    el.setAttribute('aria-label', `${a.nome} ${tot(k)}`);
+    el.innerHTML = `<img class="faisca tingida" src="${IC.ember}" alt=""><span class="fantasma">+${SUGESTAO[k] ?? 0}</span>` +
+      `<span class="icone"><img class="${a.x1 ? 'x1' : ''}" src="${IC[a.icone]}" alt=""></span><b>${tot(k)}</b><small>${a.nome}</small>`;
+    el.addEventListener('click', (e) => gasta(k, e.shiftKey ? pontos : 1));
+    let segura;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') segura = setTimeout(() => { segura = null; gasta(k, pontos); }, 500); });
+    el.addEventListener('pointerup', () => clearTimeout(segura));
+    el.addEventListener('mouseenter', (e) => entra(k, e));
+    el.addEventListener('mouseleave', sai);
+    el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); entra(k, { clientX: r.right, clientY: r.top }); });
+    el.addEventListener('blur', sai);
+    roda.appendChild(el);
+  }
+  desenhaPoco();
+}
+function desenhaPoco() {
+  const b = $('#brasas');
+  b.innerHTML = '';
+  for (let i = 0; i < Math.min(pontos, 5); i++) b.insertAdjacentHTML('beforeend', `<img class="brasa tingida" src="${IC.ember}" alt="">`);
+  const c = $('#conta');
+  c.textContent = pontos === 0 ? 'nenhum ponto' : pontos === 1 ? '1 ponto' : pontos + ' pontos';
+  c.classList.toggle('zero', pontos === 0);
+  $('#roda').classList.toggle('com-pontos', pontos > 0);
+  $('#sugestao').disabled = pontos === 0;
+}
+
+function entra(k, e) {
+  const a = ATR[k];
+  const h = $('#heroi'); h.style.setProperty('--aura', a.cor); h.classList.add('aura');
+  const t = calcula(), n = calcula({ [k]: 1 });
+  const chip = (rot, v) => `<span style="color:${v > 0 ? 'var(--bom)' : 'var(--pedra)'}">${rot} ${v > 0 ? '+' + br(v) : '—'}</span>`;
+  const origem = (a.seus === 1 ? '1 seu' : a.seus + ' seus') + (a.itens ? ` e ${a.itens} dos itens` : '') + '. Cada ponto dá:';
+  carta(a.cor, `${a.nome} ${tot(k)}`, origem, a.ganho,
+    pontos > 0 ? `<div class="comp">${chip('Dano', n.dano - t.dano)}${chip('Vida', n.vida - t.vida)}${chip('Defesa', n.def - t.def)}${k === 'int' ? chip('Mana', n.mana - t.mana) : ''}</div>` : '',
+    a.nota ?? (pontos === 0 ? 'Sem pontos. Cada nível dá 1.' : ''), e);
+  const r = document.querySelector(`.emblema[data-a="${k}"]`).getBoundingClientRect(), c = $('#carta');
+  c.style.top = r.top + 'px'; c.style.left = (a.x < 300 ? r.right + 12 : r.left - c.offsetWidth - 12) + 'px';
+  if (pontos > 0) desenhaNumeros(n);
+}
+function sai() { esconde(); $('#heroi').classList.remove('aura'); desenhaNumeros(null); }
+
+function carta(cor, nome, base, linhas, comp, nota, e) {
+  const c = $('#carta');
+  c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>` +
+    (linhas.length ? `<ul>${linhas.map((l) => `<li>${l}</li>`).join('')}</ul>` : '') + comp + (nota ? `<div class="nota">${nota}</div>` : '');
+  c.style.display = 'block';
+  posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  const x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18), y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  c.style.left = x + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function voa(de, para, atraso, fim) {
+  const r1 = de.getBoundingClientRect(), r2 = para.getBoundingClientRect();
+  const img = document.createElement('img');
+  img.src = IC.ember; img.className = 'voo tingida'; img.alt = '';
+  img.style.left = (r1.left + r1.width / 2 - 12) + 'px'; img.style.top = (r1.top + r1.height / 2 - 20) + 'px';
+  document.body.appendChild(img);
+  const dx = r2.left + r2.width / 2 - r1.left - r1.width / 2, dy = r2.top + r2.height / 2 - r1.top - r1.height / 2;
+  const anim = img.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx / 2}px, ${dy / 2 - 90}px) scale(1.4)` }, { transform: `translate(${dx}px, ${dy}px) scale(.6)`, opacity: .4 }],
+    { duration: reduzido ? 1 : 380, delay: reduzido ? 0 : atraso, easing: 'ease-in', fill: 'forwards' });
+  anim.onfinish = () => { img.remove(); fim(); };
+}
+
+function gasta(k, n) {
+  const el = document.querySelector(`.emblema[data-a="${k}"]`);
+  if (pontos <= 0 || n <= 0) { el.classList.remove('nega'); void el.offsetWidth; el.classList.add('nega'); som(90, .18, 'square', .1); return; }
+  n = Math.min(n, pontos);
+  const antes = calcula();
+  pontos -= n; ATR[k].seus += n;
+  desenhaPoco();
+  const voos = Math.min(n, 6);
+  for (let i = 0; i < voos; i++) {
+    voa($('#conta'), el, i * 70, () => {
+      som(330 + i * 40, .1, 'triangle');
+      if (i !== voos - 1) return;
+      const b = el.querySelector('b'); anima(b, tot(k) - n, tot(k));
+      el.classList.remove('recebe'); void el.offsetWidth; el.classList.add('recebe');
+      const h = $('#heroi'); h.style.setProperty('--aura', ATR[k].cor); h.classList.remove('brilho'); void h.offsetWidth; h.classList.add('brilho');
+      el.setAttribute('aria-label', `${ATR[k].nome} ${tot(k)}`);
+      ultimo = antes; desenhaNumeros(pontos > 0 && el.matches(':hover') ? calcula({ [k]: 1 }) : null); desenhaFicha();
+      if (el.matches(':hover')) entra(k, { clientX: el.getBoundingClientRect().right, clientY: el.getBoundingClientRect().top });
+    });
+  }
+  $('#dica').style.opacity = 0;
+}
+
+// Sugestão: mostra os pontos fantasmas ao passar o mouse; o clique aplica.
+const sug = $('#sugestao');
+const sugere = (on) => document.querySelectorAll('.emblema').forEach((e) => e.classList.toggle('sugerido', on && (SUGESTAO[e.dataset.a] ?? 0) > 0));
+sug.addEventListener('mouseenter', (e) => { if (pontos === 0) return; sugere(true);
+  carta('#ffc04a', 'Sugestão', 'pela build Redemoinho de Sangue', Object.entries(SUGESTAO).map(([k, v]) => `${ATR[k].nome} +${v}`), '', '', e);
+  const n = calcula(SUGESTAO); desenhaNumeros(n); });
+sug.addEventListener('mousemove', posiciona);
+sug.addEventListener('mouseleave', () => { sugere(false); esconde(); desenhaNumeros(null); });
+sug.addEventListener('click', () => { const s = { ...SUGESTAO }; sugere(false); esconde(); let i = 0; for (const [k, v] of Object.entries(s)) setTimeout(() => gasta(k, v), (i++) * 260); });
+
+// Redistribuir: confirmação de jogo; os pontos voltam para o poço.
+const conf = $('#confirma');
+$('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', resetGratis ? '1 grátis nesta Era' : 'custa 408 de ouro', [], '', '', e));
+$('#redistribuir').addEventListener('mousemove', posiciona);
+$('#redistribuir').addEventListener('mouseleave', esconde);
+$('#redistribuir').addEventListener('click', () => {
+  esconde();
+  const gastos = ORDEM.reduce((s, k) => s + ATR[k].seus - ATR[k].inicial, 0);
+  $('#conf-texto').textContent = `Devolver os ${gastos} pontos para o poço?`;
+  $('#conf-preco').textContent = resetGratis ? 'Grátis desta vez: 1 por Era. Depois, 408 de ouro.' : 'Custa 408 de ouro.';
+  conf.classList.add('aberta'); $('#conf-sim').focus();
+});
+$('#conf-nao').addEventListener('click', () => { conf.classList.remove('aberta'); $('#redistribuir').focus(); });
+conf.addEventListener('keydown', (e) => { if (e.key === 'Escape') { conf.classList.remove('aberta'); $('#redistribuir').focus(); } });
+$('#conf-sim').addEventListener('click', () => {
+  conf.classList.remove('aberta');
+  const antes = calcula();
+  let volta = 0;
+  for (const k of ORDEM) { const g = ATR[k].seus - ATR[k].inicial; if (g > 0) { volta += g; ATR[k].seus = ATR[k].inicial; } }
+  ORDEM.forEach((k, i) => voa(document.querySelector(`.emblema[data-a="${k}"]`), $('#conta'), i * 80, () => {}));
+  setTimeout(() => { pontos += volta; resetGratis = false; desenhaEmblemas(); ultimo = antes; desenhaNumeros(null); desenhaFicha(); som(160, .4, 'sawtooth', .1); }, 520);
+});
+
+// A ficha: cada linha abre a carta com a origem do número.
+function linha(icone, valor, rotulo, origem, extra = '') {
+  return { icone, valor, rotulo, origem, extra };
+}
+function desenhaFicha() {
+  const c = calcula();
+  const ataque = [
+    linha('crit', br(c.crit, 1) + '%', 'Crítico ×150%', ['Base 5%', `+${br(2 * tot('des'))}% aumentado pela Destreza`, '+60% aumentado pelos itens', 'Dano crítico: 150% (base)']),
+    linha('targets', br(c.aps, 2), 'Ataques/s', ['Ataques por segundo', 'Arma: 1,25', `+${br(0.75 * tot('des'), 1)}% pela Destreza`, '+15% pelos itens']),
+    linha('mace', '24–38', 'Dano da arma', ['Maça da Ruína (Primoroso)', `+${br(c.fisico, 1)}% de dano físico: ${br(2.5 * tot('for'), 1)}% da Força, 40% dos itens`]),
+  ];
+  const defesa = [
+    linha('shield', '31%', 'Armadura', ['412 de armadura, dos itens', 'Reduz 31% do dano físico', 'Teto 75%']),
+    linha('speed', br(c.esquiva, 1) + '%', 'Esquiva', [`+${br(0.6 * tot('des'), 1)}% pela Destreza`, '+4% pelos itens', 'Teto 50%']),
+    linha('buckler', br(c.bloqueio) + '%', 'Bloqueio', ['Escudo-Torre', 'Teto 50%']),
+    linha('blood', br(c.regen, 2).replace(/,?0+$/, '') + '/s', 'Regeneração', ['Base 1 por segundo', `+${br(0.25 * tot('vit'), 2)} pela Vitalidade`]),
+  ];
+  const outros = [
+    linha('boots', '3,0', 'Movimento', ['Base 3,0']),
+    linha('gold', '+24%', 'Itens raros', ['Anel da Fenda +14%', 'Talentos +10%', 'Ouro: +18%']),
+    linha('time', '0%', 'Recarga', ['Sem redução de recarga nos itens', 'Teto 40%']),
+  ];
+  const pinta = (id, lista, cor) => {
+    const g = $(id); g.innerHTML = '';
+    for (const l of lista) {
+      const d = document.createElement('div');
+      d.className = 'linha'; d.tabIndex = 0;
+      d.innerHTML = `<span class="ic"><img src="${IC[l.icone]}" alt=""></span><b>${l.valor}</b><small>${l.rotulo}</small>`;
+      d.setAttribute('aria-label', `${l.rotulo}: ${l.valor}`);
+      liga(d, () => [cor, `${l.rotulo} ${l.valor}`, '', l.origem]);
+      g.appendChild(d);
+    }
+  };
+  pinta('#g-ataque', ataque, '#f07a24');
+  pinta('#g-defesa', defesa, '#c4894a');
+  pinta('#g-outros', outros, '#9a8aa6');
+  const g = $('#g-res'); g.innerHTML = '';
+  for (const [k, nome, ic, el] of [['fogo', 'Fogo', 'fire', 'var(--fogo)'], ['frio', 'Frio', 'cold', 'var(--frio)'], ['raio', 'Raio', 'light', 'var(--raio)']]) {
+    const bruto = RES[k], efetivo = Math.max(0, Math.min(75, bruto - CIRCULO.penal));
+    const d = document.createElement('div');
+    d.className = 'res'; d.tabIndex = 0; d.style.setProperty('--el', el);
+    let barra = '';
+    for (let i = 0; i < 15; i++) { const a = i * 5; barra += `<i class="${a < efetivo ? 'cheio' : a < bruto ? 'comido' : ''}"></i>`; }
+    d.innerHTML = `<span class="ic"><img src="${IC[ic]}" alt=""></span><div class="barra">${barra}</div><b class="${efetivo < 20 ? 'buraco' : ''}">${efetivo}%</b>`;
+    d.setAttribute('aria-label', `Resistência a ${nome.toLowerCase()}: ${efetivo}%`);
+    liga(d, () => [el, `${nome} ${efetivo}%`, efetivo < 20 ? 'o ponto fraco: é por aqui que a heroína morre' : '',
+      [`Itens +${bruto}%`, `${CIRCULO.nome} −${CIRCULO.penal}%`, 'Teto 75%']]);
+    g.appendChild(d);
+  }
+}
+function liga(el, dados) {
+  el.addEventListener('mouseenter', (e) => { const [cor, nome, base, linhas] = dados(); carta(cor, nome, base, linhas, '', '', e); });
+  el.addEventListener('mousemove', posiciona);
+  el.addEventListener('mouseleave', esconde);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); const [cor, nome, base, linhas] = dados(); carta(cor, nome, base, linhas, '', '', { clientX: r.right, clientY: r.top - 120 }); });
+  el.addEventListener('blur', esconde);
+}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey && document.activeElement?.classList.contains('emblema')) { e.preventDefault(); gasta(document.activeElement.dataset.a, pontos); } });
+desenhaEmblemas(); desenhaNumeros(null); desenhaFicha();
+// Em telas baixas (1366x768), a roda encolhe para caber no palco. No jogo, a F10 troca por escala inteira da heroína.
+function encaixa() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#roda');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 12) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixa); encaixa();
+</script>
+</body>
+</html>

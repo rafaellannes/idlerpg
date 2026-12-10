@@ -14,28 +14,28 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
 img { image-rendering: pixelated; }
-#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px 1fr 230px;
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 230px;
   grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho bau bau";
   background: radial-gradient(ellipse 38% 46% at 42% 52%, #3a1a10 0%, #1b1012 45%, var(--fundo) 80%); }
 .aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
 
 /* trilho de janelas: ícones grandes, a janela aberta acesa */
 nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
-nav.trilho button { width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; }
-nav.trilho button img { width: 44px; height: 44px; filter: grayscale(.5) brightness(.8); }
+nav.trilho button, nav.trilho a { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; }
+nav.trilho button img, nav.trilho a img { width: 44px; height: 44px; filter: grayscale(.5) brightness(.8); }
 nav.trilho button.ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
-nav.trilho button.ativo img, nav.trilho button:hover img { filter: none; }
-nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
-nav.trilho button .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+nav.trilho button.ativo img, nav.trilho button:hover img, nav.trilho a:hover img { filter: none; }
+nav.trilho button:focus-visible, nav.trilho a:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
   padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
-nav.trilho button:hover .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+nav.trilho button:hover .rotulo, nav.trilho button:focus-visible .rotulo, nav.trilho a:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
 
 .titulo { grid-area: titulo; display: flex; align-items: center; gap: 16px; padding-left: 28px; }
 .titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
 
 /* palco: a heroína grande e os espaços em volta do corpo */
-.palco { grid-area: palco; position: relative; display: grid; place-items: center; }
-.boneco { position: relative; width: 600px; height: 560px; }
+.palco { grid-area: palco; position: relative; display: grid; place-items: center; min-height: 0; }
+.boneco { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 600px; height: 560px; }
 .plataforma { position: absolute; left: 50%; bottom: 58px; width: 300px; height: 70px; transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); }
 .heroi { position: absolute; left: 50%; bottom: 82px; width: calc({{heroiW}}px * 4); height: calc({{heroiH}}px * 4); transform: translateX(-50%);
@@ -110,12 +110,12 @@ nav.trilho button:hover .rotulo, nav.trilho button:focus-visible .rotulo { opaci
 <div id="tela">
   <nav class="trilho" aria-label="Telas do herói">
     <button class="ativo" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></button>
-    <button aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos (no protótipo, só Equipamento)</span></button>
-    <button aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills (no protótipo, só Equipamento)</span></button>
-    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (no protótipo, só Equipamento)</span></button>
-    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (no protótipo, só Equipamento)</span></button>
-    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (no protótipo, só Equipamento)</span></button>
-    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (no protótipo, só Equipamento)</span></button>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <button aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills (ainda sem esqueleto)</span></button>
+    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (ainda sem esqueleto)</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
   </nav>
   <div class="titulo"><h1>Equipamento</h1></div>
   <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
@@ -330,6 +330,13 @@ f.addEventListener('drop', (e) => { e.preventDefault(); f.classList.remove('alvo
   const el = [...document.querySelectorAll('.item')].find((x) => x.getAttribute('aria-label')?.startsWith(q?.nome ?? '¬')); if (q && el) queima(q, el); });
 document.querySelectorAll('.filtros button').forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.f; document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('on', x === b)); desenhaBau(); }));
 desenhaEspacos(); desenhaBau(); desenhaNumeros(null);
+// Em telas baixas (1366x768), a roda encolhe para caber no palco. No jogo, a F10 troca por escala inteira da heroína.
+function encaixa() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#boneco');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 12) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixa); encaixa();
 </script>
 </body>
 </html>
