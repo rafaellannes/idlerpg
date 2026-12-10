@@ -142,11 +142,13 @@ describe('aposta do Mercador', () => {
     const v = buildState(g, []).shop.gamble;
 
     // Assert
-    expect(v).toEqual({
+    expect(v).toMatchObject({
       price: gamblePrice(area(g, 'z2')), left: DATA.economy.gamble.perArea - 1, max: DATA.economy.gamble.perArea,
       chances: gambleChances(area(g, 'z2'), g.s), slots: Object.keys(DATA.items.slotWeights),
       exquisiteIn: exquisiteIn(g.s, area(g, 'z2')),
     });
+    // Por espaço, a tabela é a mesma do sorteio (sem Abrasado no Registro, igual à geral).
+    expect(v?.bySlot.amulet?.chances).toEqual(gambleChances(area(g, 'z2'), g.s, 'amulet'));
   });
 
   it('nunca deve dar raridade com chance 0% na tabela que mostra', async () => {

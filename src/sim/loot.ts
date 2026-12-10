@@ -40,6 +40,12 @@ function goldAmount(ctx: LootCtx, level: number, mult: number): number {
   return Math.max(1, Math.round(base * mult * (1 + ctx.stats.goldFind / 100)));
 }
 
+/** Bônus de raridade do item que o monstro solta, pelo tier (o mesmo do sorteio de raridade e do Abrasado). */
+export function tierRarityBonus(tier: MonsterTier): number {
+  const D = DATA.economy.drops;
+  return tier === 'boss' ? D.bossRarityBonus : tier === 'rare' ? D.rareRarityBonus : tier === 'elite' ? 0.3 : 0;
+}
+
 /** Loot de um monstro morto. Determinístico pelo rng do mapa. */
 export function rollKillLoot(ctx: LootCtx, tier: MonsterTier, level: number): LootRoll {
   const D = DATA.economy.drops;
@@ -47,7 +53,7 @@ export function rollKillLoot(ctx: LootCtx, tier: MonsterTier, level: number): Lo
   const quant = 1 + ctx.content.quant;
   const out: LootRoll = { items: [], gold: 0, materials: [] };
   const ilvl = level;
-  const bonus = tier === 'boss' ? D.bossRarityBonus : tier === 'rare' ? D.rareRarityBonus : tier === 'elite' ? 0.3 : 0;
+  const bonus = tierRarityBonus(tier);
 
   let nItems = 0;
   if (tier === 'boss') nItems = ctx.rng.int(D.bossItems[0], D.bossItems[1]);

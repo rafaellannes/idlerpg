@@ -110,7 +110,7 @@ function rarities(content: ReturnType<typeof contentFor>, kills: number): Record
   const g = new Game(newGameState(1), { zoneLimit: 2 });
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   const ctx: LootCtx = { rng: new Rng(42), content, stats: g.stats(), pity: {} };
-  const counts: Record<Rarity, number> = { 0: 0, 1: 0, 2: 0 };
+  const counts: Record<Rarity, number> = { 0: 0, 1: 0, 2: 0, 3: 0 };
   for (let i = 0; i < kills; i++) for (const it of rollKillLoot(ctx, 'normal', content.level).items) counts[it.rarity]++;
   return counts;
 }

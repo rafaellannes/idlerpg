@@ -2,7 +2,7 @@ import type { FervorView, StateSnapshot, ZoneCard } from '../../bridge/snapshots
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, Panel, Stepper, Toggle } from '../kit';
-import { roman, seconds } from '../format';
+import { dec1, roman, seconds } from '../format';
 import { askConfirm, useAct } from '../runtime';
 
 const AUTO_MODES = ['advance', 'repeat'] as const;
@@ -123,6 +123,11 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
                       : <Button key={z.zone} small onClick={() => go(z.zone, c.n, z)}>{names.zone(z.zone)}{z.bonus ? ` · ${t('maps.bonusTag')}` : ''}</Button>
                   ))}
                 </div>
+                {c.zones.map((z) => (z.unique ? (
+                  <p key={`u-${z.zone}`} class="small rarity-3">
+                    {t('maps.uniqueOdds', { boss: names.mon(z.boss), p: dec1(z.unique.chance * 100), n: z.unique.guaranteeIn })}
+                  </p>
+                ) : null))}
               </div>
             ))}
           </>

@@ -967,7 +967,7 @@ export class MapRun implements TrigHost {
     else this.pushFx({ t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' });
     // Acerto de efeito: roubo de vida, Fúria e chance de doença vêm multiplicados pelo coeficiente.
     const k2 = org ? org.coef : 1;
-    const leech = (st.leech + (s?.leech ?? 0)) / 100 * k2;
+    const leech = st.noLeech ? 0 : (st.leech + (s?.leech ?? 0)) / 100 * k2;
     if (leech > 0) this.hero.hp = Math.min(st.life, this.hero.hp + dmg * leech);
     this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit * k2);
     const chances = ailmentChances(st, s);

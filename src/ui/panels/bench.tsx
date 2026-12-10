@@ -440,7 +440,7 @@ function Gamble({ state }: { state: StateSnapshot }) {
         <Choice label={t('bench.gambleSlot')} value={pick} options={gb.slots} text={(s) => t(`slot.${s}`)} onChange={setSlot} />
       </div>
       <ul class="bc-aposta-chances" aria-label={t('bench.gambleChances')}>
-        {gb.chances.map((c) => (
+        {(gb.bySlot[pick]?.chances ?? gb.chances).map((c) => (
           <li key={c.rarity} class={`rarity-${c.rarity} ${c.chance === 0 ? 'zero' : ''}`}>
             <span><i aria-hidden="true">{RARITY_SHAPE[c.rarity] ?? '●'}</i> {t(`rarity.${c.rarity}`)}</span><b class="num">{dec1(c.chance * 100)}%</b>
           </li>
@@ -449,6 +449,7 @@ function Gamble({ state }: { state: StateSnapshot }) {
       {gb.exquisiteIn !== null ? (
         <p class="small bc-aposta-garantia">{gb.exquisiteIn <= 1 ? t('bench.gambleGuaranteeNow') : t('bench.gambleGuarantee', { n: gb.exquisiteIn })}</p>
       ) : null}
+      {(gb.bySlot[pick]?.uniqueGuaranteeIn ?? 0) > 0 ? <p class="small rarity-3">{t('bench.gambleUnique', { n: gb.bySlot[pick]?.uniqueGuaranteeIn ?? 0 })}</p> : null}
       <p class="small">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
       <Button primary disabled={gb.left <= 0 || gold < gb.price} onClick={() => void act({ type: 'gamble', area: state.shop.area, slot: pick })}>
         {t('bench.gambleDo', { price: fmt(gb.price), slot: t(`slot.${pick}`) })}

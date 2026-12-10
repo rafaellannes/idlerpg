@@ -530,7 +530,7 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
 }
 
 export const ELEMENT_COLOR: Record<string, number> = { phys: 0xf2ead8, fire: 0xff8a3a, cold: 0x7ad8ff, light: 0xffe866 };
-export const RARITY_COLOR = [0xe8e8e8, 0x5a8cff, 0xffd84a];
+export const RARITY_COLOR = [0xe8e8e8, 0x5a8cff, 0xffd84a, 0xf07a24];
 
 export function hexNum(hex: string): number {
   return parseInt(hex.slice(1), 16);

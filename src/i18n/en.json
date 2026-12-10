@@ -33,5 +33,22 @@
   "err.soon": "This content is not in this version yet.",
   "toast.invFull": "Bag full: from now on the worst item is sold automatically. The bag shows how many, and the trash keeps the latest.",
   "inv.bagSold": "{n} sold (bag full)",
-  "inv.bagSold.hint": "Items sold automatically since the bag filled up: the worst leaves so the better one fits. The latest are in the trash; the Filter decides what never comes in."
+  "inv.bagSold.hint": "Items sold automatically since the bag filled up: the worst leaves so the better one fits. The latest are in the trash; the Filter decides what never comes in.",
+  "rarity.3": "Emberwrought",
+  "rarity.3.f": "Emberwrought",
+  "rarity.3.mp": "Emberwrought",
+  "rarity.3.fp": "Emberwrought",
+  "unique.awakened.m": "Awakened",
+  "unique.awakened.f": "Awakened",
+  "unique.awakened.mp": "Awakened",
+  "unique.awakened.fp": "Awakened",
+  "unique.phlegethon.name": "Phlegethon",
+  "unique.gate_of_dis.name": "Gate of Dis",
+  "unique.bellringer.name": "Bellringer's Helm",
+  "unique.pyre_mail.name": "Pyre Mail",
+  "unique.chatelaine_cameo.name": "Chatelaine's Cameo",
+  "unique.charon_ring.name": "Charon's Ring",
+  "unique.rockfall_boots.name": "Rockfall Boots",
+  "unique.penitent_cilice.name": "Penitent's Cilice",
+  "toast.unique": "Emberwrought: {unique}"
 }

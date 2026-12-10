@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -15,6 +15,7 @@ import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, sto
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
+import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
@@ -143,7 +144,8 @@ type CmpCache = Map<string, ItemView['cmp']>;
 const cmpCaches = new WeakMap<Game, { key: string; map: CmpCache }>();
 
 function cmpKey(g: Game, c: Character): string {
-  const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}`).join(',');
+  // O nível do despertar muda a desvantagem do Abrasado (os abates em si não entram, para o cache não cair a cada abate).
+  const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}:${awakenLevel(c.equipment[s]?.unique?.kills ?? 0)}`).join(',');
   return [c.level, eq, JSON.stringify(c.tree), JSON.stringify(c.attrs), c.loadout.join(','), JSON.stringify(c.insignias),
     g.s.settings.equipCriterion, g.currentContent().key].join('|');
 }
@@ -203,6 +205,54 @@ export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
     heatMax: it.heatMax,
     clamp: it.clamp,
     cmp,
+    unique: uniqueView(it),
+  };
+}
+
+/** Números do gatilho para o texto (`trig.<id>`): chance, raio, dano e doença em %, tempo em s, tier como id. */
+export function trigParams(t: TriggerDef): Record<string, number | string> {
+  const pct = (v: number) => Math.round(v * 1000) / 10;
+  const out: Record<string, number | string> = { chance: pct(t.chance), icd: t.icd };
+  if (t.when?.minTier) out.tier = t.when.minTier;
+  for (const [k, v] of Object.entries(t.addAilment ?? {})) out[k] = pct(v ?? 0);
+  switch (t.effect) {
+    case 'explode': out.radius = t.radius; break;
+    case 'shockwave': out.radius = t.radius; out.stun = t.stun; break;
+    case 'arc': out.jumps = t.jumps; out.range = t.range; break;
+    case 'shards': out.count = t.count; out.pierce = t.pierce; out.range = t.range; break;
+    case 'embers': out.radius = t.radius; out.duration = t.duration; break;
+    case 'summon': out.duration = t.duration; out.max = t.max; break;
+    case 'grant': out.potion = t.grant.potion ?? 0; out.fury = t.grant.fury ?? 0; out.heal = pct(t.grant.heal ?? 0); break;
+  }
+  if ('dmg' in t) out.eff = pct(t.dmg.eff);
+  return out;
+}
+
+/** Linhas da mecânica no nível: uma por gatilho e, no `grant` com cura, a linha da cura. */
+export function uniqueMechLines(id: string, level: number): TextLine[] {
+  const out: TextLine[] = [];
+  for (const t of awakened(id, level).triggers) {
+    const params = trigParams(t);
+    out.push({ key: `trig.${t.id}`, params });
+    if (t.effect === 'grant' && (t.grant.heal ?? 0) > 0) out.push({ key: 'trig.extra.heal', params });
+  }
+  return out;
+}
+
+function uniqueView(it: Item): UniqueView | null {
+  const u = uniqueOf(it);
+  if (!u || !it.unique) return null;
+  const a = awakened(u.def.id, u.level);
+  const kills = it.unique.kills;
+  return {
+    id: u.def.id, level: u.level, kills,
+    prev: u.level > 0 ? DATA.uniques.awakenKills[u.level - 1] ?? 0 : 0,
+    next: nextAwakenKills(kills),
+    mech: uniqueMechLines(u.def.id, u.level),
+    drawback: Object.entries(u.def.drawback.mods)
+      .map(([stat, v]) => ({ stat: stat as StatKey, value: Math.round((v ?? 0) * a.drawbackMult * 10) / 10 }))
+      .filter((d) => d.value !== 0),
+    rules: [...uniqueRules(it)],
   };
 }
 
@@ -433,7 +483,21 @@ function zoneCard(g: Game, c: Character, zoneId: string, circle: number): ZoneCa
   const content = contentFor(zoneId, circle, g.s.tick, g.s.seed, g.circleZones());
   const state: ZoneCard['state'] = circle > 0 ? (!g.circlesAvailable ? 'soon' : c.progress.circles ? 'open' : 'locked')
     : !g.inLimit(zoneId) ? 'soon' : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
-  return { zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus };
+  return {
+    zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus,
+    unique: uniqueOdds(g, c, content, z.boss),
+  };
+}
+
+/** Chance de Abrasado do chefe no conteúdo, pelas mesmas funções do sorteio (o 1º garantido conta como 100%). */
+export function uniqueOdds(g: Game, c: Character, content: ContentInfo, boss: string): UniqueOdds | null {
+  const src = sourceFor(content, boss);
+  const first = firstUnique(g.s, content, c.preset);
+  if (first) return { chance: 1, guaranteeIn: 1, ids: [first] };
+  if (!src) return null;
+  const ids = candidatesAt(src.uniques, content.level);
+  if (ids.length === 0) return null;
+  return { ...bossUniqueChance(g.s.pity, src), ids };
 }
 
 function mapsView(g: Game, c: Character): MapsView {
@@ -456,6 +520,7 @@ function mapsView(g: Game, c: Character): MapsView {
     lair: {
       shards: g.eco.balance('shard'), hearts: g.eco.balance('heart'), cost: DATA.events.rupture.heartCost, pending: g.s.pendingLair,
       level: lair.level, checks: g.evaluateChecks(lairContent), auto: c.autoMode === 'advance', wait: c.lairWait,
+      unique: uniqueOdds(g, c, lairContent, lair.boss),
     },
     bonusZone: bonusZoneAt(g.s.tick, g.s.seed, g.circleZones()),
     bonusMinutesLeft: Math.ceil((period - (g.s.tick % period)) / DATA.config.tickRate / 60),
@@ -668,6 +733,10 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
       price: gamblePrice(area), left: DATA.economy.gamble.perArea - (g.s.shop.gambles[area.key] ?? 0), max: DATA.economy.gamble.perArea,
       chances: gambleChances(area, g.s), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
       exquisiteIn: exquisiteIn(g.s, area),
+      // Com o Abrasado (especificação 3.11): a tabela muda por espaço, e a linha dele diz "garantido em até N apostas".
+      bySlot: Object.fromEntries((Object.keys(DATA.items.slotWeights) as SlotId[]).map((sl) => [sl, {
+        chances: gambleChances(area, g.s, sl), uniqueGuaranteeIn: gambleUniqueChance(g.s, sl, area.level).guaranteeIn,
+      }])),
     } : null,
   };
 }

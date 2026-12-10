@@ -14,12 +14,15 @@ import eventsJson from '../data/events.json';
 import onboardingJson from '../data/onboarding.json';
 import potionsJson from '../data/potions.json';
 import triggersJson from '../data/triggers.json';
+import uniquesJson from '../data/uniques.json';
+import presetsJson from '../data/presets.json';
 import {
   affixesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
-  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, triggersDataSchema, progressionSchema, roomsSchema, zonesSchema,
-  type AffixDef, type BaseDef, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
+  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, triggersDataSchema, progressionSchema, roomsSchema, uniquesSchema, zonesSchema,
+  type AffixDef, type BaseDef, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type UniqueDef, type ZoneDef,
 } from '../data/schemas';
 import { raritySchema } from './state';
+import { checkAwaken } from './awaken';
 
 export interface TriggerSource { where: string; list: readonly TriggerDef[] }
 
@@ -35,6 +38,49 @@ export function indexTriggers(sources: readonly TriggerSource[], summonIds: Read
     if (t.effect === 'summon' && !summonIds.has(t.summon)) throw new Error(`Gatilho ${t.id}: invocação desconhecida ${t.summon}`);
     for (const sid of [t.when?.skill, t.when?.heroBuff]) if (sid && !skillIds.has(sid)) throw new Error(`Gatilho ${t.id}: skill desconhecida ${sid}`);
   }
+  return out;
+}
+
+/** Ids dos presets de build (`presets.json`), só para conferir as referências dos Abrasados. */
+const PRESET_IDS: ReadonlySet<string> = new Set(
+  (Array.isArray((presetsJson as { presets?: unknown }).presets) ? (presetsJson as { presets: { id: string }[] }).presets : []).map((p) => p.id),
+);
+
+/**
+ * Referências dos Abrasados (especificação 2.5): base existe e é do espaço; chefe existe; todo id das fontes e do 1º
+ * garantido existe; cada Abrasado cai de alguma fonte; o despertar aponta para campos que existem; `builds` são
+ * presets ou skills. Lança erro legível.
+ */
+export function checkUniques(
+  list: readonly UniqueDef[], data: { sources: readonly { boss: string; uniques: readonly string[] }[]; first: Readonly<Record<string, string>> },
+  baseById: ReadonlyMap<string, BaseDef>, monsterById: ReadonlyMap<string, MonsterKindDef>, skillById: ReadonlyMap<string, SkillDef>,
+): Map<string, UniqueDef> {
+  const out = new Map<string, UniqueDef>();
+  for (const u of list) {
+    if (out.has(u.id)) throw new Error(`Abrasado repetido: ${u.id}`);
+    out.set(u.id, u);
+    for (const b of u.bases) {
+      const base = baseById.get(b);
+      if (!base) throw new Error(`Abrasado ${u.id}: base desconhecida ${b}`);
+      if (base.slot !== u.slot) throw new Error(`Abrasado ${u.id}: base ${b} não é do espaço ${u.slot}`);
+    }
+    for (const b of u.builds) if (!PRESET_IDS.has(b) && !skillById.has(b)) throw new Error(`Abrasado ${u.id}: build desconhecida ${b}`);
+    const err = checkAwaken(u.id, u.mechanic, u.awaken);
+    if (err) throw new Error(err);
+  }
+  const dropped = new Set<string>();
+  for (const s of data.sources) {
+    if (!monsterById.has(s.boss)) throw new Error(`Abrasados: chefe desconhecido ${s.boss}`);
+    for (const id of s.uniques) {
+      if (!out.has(id)) throw new Error(`Abrasados: ${s.boss} solta ${id}, que não existe`);
+      dropped.add(id);
+    }
+  }
+  for (const [preset, id] of Object.entries(data.first)) {
+    if (!out.has(id)) throw new Error(`Abrasados: o 1º de ${preset} é ${id}, que não existe`);
+    if (preset !== '*' && !PRESET_IDS.has(preset)) throw new Error(`Abrasados: preset desconhecido ${preset}`);
+  }
+  for (const id of out.keys()) if (!dropped.has(id)) throw new Error(`Abrasado ${id} não cai de nenhuma fonte`);
   return out;
 }
 
@@ -61,6 +107,7 @@ function loadData() {
   const onboarding = parse('onboarding', onboardingSchema, onboardingJson);
   const potions = parse('potions', potionsSchema, potionsJson);
   const triggers = parse('triggers', triggersDataSchema, triggersJson);
+  const uniques = parse('uniques', uniquesSchema, uniquesJson);
 
   const affixById = new Map<string, AffixDef>();
   for (const a of [...affixes.affixes, ...affixes.implicits]) affixById.set(a.id, a);
@@ -120,12 +167,17 @@ function loadData() {
     }
   }
   if (onboarding.insigniaGift && !insigniaById.has(onboarding.insigniaGift.insignia)) throw new Error(`Presente: Insígnia desconhecida ${onboarding.insigniaGift.insignia}`);
+  for (const u of uniques.uniques) {
+    sources.push({ where: `Abrasado ${u.id}`, list: u.mechanic });
+    for (const st of u.awaken) sources.push({ where: `Abrasado ${u.id} despertar ${st.at}`, list: st.triggers ?? [] });
+  }
   const triggerById = indexTriggers(sources, new Set(triggers.summons.map((x) => x.id)), new Set(skillById.keys()));
+  const uniqueById = checkUniques(uniques.uniques, uniques, baseById, monsterById, skillById);
 
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById, potionTypeById, potionTriggerById,
-    triggers, triggerById,
+    triggers, triggerById, uniques, uniqueById,
   };
 }
 

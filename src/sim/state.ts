@@ -14,7 +14,8 @@ export const affixRollSchema = z.object({
 });
 export type AffixRoll = z.infer<typeof affixRollSchema>;
 
-export const raritySchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+/** 0 Comum, 1 Encantado, 2 Primoroso, 3 Abrasado (o único com mecânica própria, src/data/uniques.json). */
+export const raritySchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 export type Rarity = z.infer<typeof raritySchema>;
 
 export const itemSchema = z.object({
@@ -41,8 +42,19 @@ export const itemSchema = z.object({
   clamp: z.string().nullable(),
   /** Vezes que o Calor do item foi avivado com ouro (o preço dobra a cada uma). */
   kindled: z.number().int().min(0),
+  /** Abrasado: qual (uniques.json) e quantos abates com ele equipado (o nível do despertar sai da tabela atual). */
+  unique: z.object({ id: z.string(), kills: z.number().int().min(0) }).nullable(),
 });
 export type Item = z.infer<typeof itemSchema>;
+
+/** Registro de Abrasados (fora da Era): quantos achou, quando foi o 1º, o melhor nível de item e o maior despertar. */
+export const uniqueLogEntrySchema = z.object({
+  found: z.number().int().min(1),
+  firstTick: z.number().int().min(0),
+  bestLevel: z.number().int().min(1),
+  maxKills: z.number().int().min(0),
+});
+export type UniqueLogEntry = z.infer<typeof uniqueLogEntrySchema>;
 
 const attrsSchema = z.object({ str: z.number().int(), dex: z.number().int(), int: z.number().int(), vit: z.number().int() });
 export type Attrs = z.infer<typeof attrsSchema>;
@@ -172,6 +184,8 @@ export const gameStateSchema = z.object({
   ledger: z.object({ events: z.array(ledgerEventSchema), summaries: z.array(ledgerSummarySchema) }),
   trash: z.array(trashEntrySchema),
   pity: z.record(z.string(), z.number().min(0)),
+  /** Registro de Abrasados por id (não some numa Era nova, como a Crônica). */
+  uniqueLog: z.record(z.string(), uniqueLogEntrySchema),
   seenTips: z.array(z.string()),
   /** Primeira hora (docs/jornada-progressiva.md): ações à mão, passos feitos, janelas e automações liberadas. */
   onboarding: z.object({

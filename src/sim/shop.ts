@@ -12,6 +12,8 @@ import { Rng, hash32 } from './rng';
 import { generateItem } from './items';
 import { contentFor } from './map';
 import type { Character, GameStateData, Item, Rarity } from './state';
+import type { SlotId } from '../data/schemas';
+import { gambleCandidates, gambleUniqueChance } from './uniques';
 import type { Game } from './game';
 
 export interface ShopArea { key: string; level: number }
@@ -96,23 +98,36 @@ export function rarityCap(area: ShopArea): number {
 
 /**
  * Chance de cada raridade na aposta da área, somando 1: os pesos da tabela (economy.json → gamble.rarities), com 0 para
- * o que passa do teto da área. A tela mostra exatamente isto e o sorteio usa exatamente isto. O Abrasado (especificação
- * 3.11) entra antes desta tabela: sai com p, e estas linhas multiplicam por (1 − p). Na aposta garantida pela proteção
- * contra azar, a tabela é Primoroso com 100%: a tela mostra a garantia com o mesmo número que o sorteio usa.
+ * o que passa do teto da área. A tela mostra exatamente isto e o sorteio usa exatamente isto. Na aposta garantida pela
+ * proteção contra azar do Primoroso, a tabela é Primoroso com 100%. Com o espaço (`slot`), o Abrasado (especificação 3.11)
+ * entra antes desta tabela: sai com p, e as outras linhas multiplicam por (1 − p); sem Abrasado possível no espaço, a
+ * linha dele não aparece. A tela mostra a garantia com o mesmo número que o sorteio usa.
  */
-export function gambleChances(area: ShopArea, s: GameStateData): { rarity: number; chance: number }[] {
-  if (exquisiteIn(s, area) === 1) return DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, chance: r.rarity === EXQUISITE ? 1 : 0 }));
+export function gambleChances(area: ShopArea, s: GameStateData, slot?: SlotId): { rarity: number; chance: number }[] {
+  const p = slot ? gambleUniqueChance(s, slot, area.level).chance : 0;
+  const withUnique = (rows: { rarity: number; chance: number }[]) =>
+    (p > 0 ? [...rows.map((r) => ({ rarity: r.rarity, chance: r.chance * (1 - p) })), { rarity: 3, chance: p }] : rows);
+  if (exquisiteIn(s, area) === 1) return withUnique(DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, chance: r.rarity === EXQUISITE ? 1 : 0 })));
   const cap = rarityCap(area);
   const rows = DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, w: r.rarity <= cap ? r.weight : 0 }));
   const total = rows.reduce((sum, r) => sum + r.w, 0) || 1;
-  return rows.map((r) => ({ rarity: r.rarity, chance: r.w / total }));
+  return withUnique(rows.map((r) => ({ rarity: r.rarity, chance: r.w / total })));
 }
 
-/** Sorteio da aposta: raridade pela tabela visível e semente do item, pela renovação, área e número da aposta. */
-export function rollGamble(s: GameStateData, area: ShopArea, n: number): { rarity: Rarity; seed: number } {
+/**
+ * Sorteio da aposta, pela renovação, área e número da aposta: primeiro "sai Abrasado?" (só quando o espaço pode dar um;
+ * sem isso o sorteio é o mesmo de antes), depois a raridade pela tabela visível, e a semente do item.
+ */
+export function rollGamble(s: GameStateData, area: ShopArea, n: number, slot?: SlotId): { rarity: Rarity; seed: number; unique: string | null } {
   const rng = new Rng(hash32(s.seed, s.shop.gen, keyHash(area.key), n, 0x67616d62));
+  const p = slot ? gambleUniqueChance(s, slot, area.level).chance : 0;
+  if (slot && p > 0 && (p >= 1 || rng.next() < p)) {
+    const ids = gambleCandidates(s, slot, area.level);
+    const unique = ids.length === 1 ? ids[0]! : rng.pick(ids);
+    return { rarity: 3, seed: rng.u32(), unique };
+  }
   const row = rng.weighted(gambleChances(area, s).filter((r) => r.chance > 0), (r) => r.chance);
-  return { rarity: row.rarity as Rarity, seed: rng.u32() };
+  return { rarity: row.rarity as Rarity, seed: rng.u32(), unique: null };
 }
 
 /** Chave da proteção contra azar do Primoroso na aposta, no `pity` do save (a do Abrasado será `gamble:unique`). */

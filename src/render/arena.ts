@@ -1743,21 +1743,25 @@ export class Arena {
       for (let i = 0; i < 6; i++) this.spark(x + (this.rng.next() - 0.5) * 8, y - 2, color, 0, -25 - this.rng.next() * 25, 0.6, 10);
       return;
     }
-    if (rarity === 2) {
-      // Antecipação: a luz se junta por um instante antes de revelar o Primoroso.
-      const gather = 0.32;
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        const sx = x + Math.cos(a) * 18;
-        const sy = y - 8 + Math.sin(a) * 12;
-        this.addSprite(this.fx.spark, sx, sy, 0xffd84a, gather, (s, k) => {
+    if (rarity >= 2) {
+      // Antecipação: a luz se junta por um instante antes de revelar o Primoroso (o Abrasado junta mais luz, por mais
+      // tempo, na cor de brasa; versão provisória até o feixe e o escudete próprios da especificação, 2.2).
+      const uq = rarity === 3;
+      const gather = uq ? 0.6 : 0.32;
+      const color = RARITY_COLOR[rarity] ?? 0xffd84a;
+      const n = uq ? 16 : 10;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const sx = x + Math.cos(a) * (uq ? 26 : 18);
+        const sy = y - 8 + Math.sin(a) * (uq ? 16 : 12);
+        this.addSprite(this.fx.spark, sx, sy, color, gather, (s, k) => {
           s.position.set(Math.round(sx + (x - sx) * k), Math.round(sy + (y - 8 - sy) * k));
           s.alpha = 0.4 + k * 0.6;
         });
       }
       this.addEffect(null, gather, () => undefined, () => {
         this.stop.request(FEEL.primoroso.stop, this.time);
-        this.burst(x, y - 8, 0xffd84a, 14, 60);
+        this.burst(x, y - 8, color, uq ? 24 : 14, 60);
         this.revealDrop(x, y, rarity, better);
       });
       return;
@@ -1769,16 +1773,16 @@ export class Arena {
     const color = RARITY_COLOR[rarity] ?? 0xe8e8e8;
     // Feixe de luz por raridade + forma (acessibilidade: cor e forma).
     // Coluna de luz desenhada (forte embaixo, some para cima), tingida pela raridade; Primoroso mais alto e largo.
-    const beamH = (rarity === 2 ? 52 : rarity === 1 ? 38 : 24) / this.fxArt.beam.height;
-    this.addSprite(this.fxArt.beam, x, y + 3, color, rarity === 2 ? 2.2 : 1.6, (s, k) => {
+    const beamH = (rarity === 3 ? 76 : rarity === 2 ? 52 : rarity === 1 ? 38 : 24) / this.fxArt.beam.height;
+    this.addSprite(this.fxArt.beam, x, y + 3, color, rarity === 3 ? 4 : rarity === 2 ? 2.2 : 1.6, (s, k) => {
       s.anchor.set(0.5, 1);
-      s.scale.set(beamH * (rarity === 2 ? 1.1 : 0.9), beamH);
+      s.scale.set(beamH * (rarity >= 2 ? 1.1 : 0.9), beamH);
       s.alpha = (k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92) * (rarity === 0 ? 0.45 : 0.95);
     });
-    const iconTex = rarity === 2 ? this.fx.star : this.fx.spark;
+    const iconTex = rarity >= 2 ? this.fx.star : this.fx.spark;
     this.addSprite(iconTex, x, y - 2, color, 1.6, (s, k) => {
       s.rotation = rarity === 1 ? Math.PI / 4 : 0;
-      s.scale.set(rarity === 2 ? 1.4 : 1.5);
+      s.scale.set(rarity === 3 ? 1.7 : rarity === 2 ? 1.4 : 1.5);
       s.alpha = 1 - k * k;
     });
     if (better) {

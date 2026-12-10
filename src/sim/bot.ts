@@ -2,7 +2,7 @@ import presetsJson from '../data/presets.json';
 import { z } from 'zod';
 import { DATA } from './data';
 import { checkCraft } from './crafting';
-import { bestTierForIlvl } from './items';
+import { bestTierForIlvl, equipSlotsFor } from './items';
 import type { Game } from './game';
 import { classOf } from './stats';
 import { EQUIP_SLOTS, type AttrKey } from './state';
@@ -139,6 +139,29 @@ export function useVendor(game: Game): void {
   }
 }
 
+/**
+ * Abrasados (especificação 2.3, "Bot do simulador"): a automação do jogo nunca troca um Abrasado sozinha, então o bot
+ * equipa à mão o que serve ao preset (`uniques.json → builds`), para medir cada Abrasado na build dele.
+ */
+export function equipUniques(game: Game, p: BuildPreset): void {
+  const c = game.char;
+  if (!c) return;
+  // `equip` troca o array da bolsa (filter): iterar o array de antes é seguro.
+  for (const it of c.inventory) {
+    const def = it.unique ? DATA.uniqueById.get(it.unique.id) : undefined;
+    if (!def || !def.builds.includes(p.id)) continue;
+    const slots = equipSlotsFor(def.slot);
+    const same = slots.find((s) => c.equipment[s]?.unique?.id === def.id);
+    if (same) {
+      // A versão nova começa sem despertar: o bot só troca por um salto de base (10 níveis de item).
+      if ((c.equipment[same]?.ilvl ?? 0) + 10 <= it.ilvl) game.apply({ type: 'equip', itemId: it.id, slot: same });
+      continue;
+    }
+    const free = slots.find((s) => c.equipment[s]?.rarity !== 3);
+    if (free) game.apply({ type: 'equip', itemId: it.id, slot: free });
+  }
+}
+
 /** Rotina do jogador automático entre mapas. */
 export function botStep(game: Game, p: BuildPreset): void {
   const c = game.char;
@@ -147,6 +170,7 @@ export function botStep(game: Game, p: BuildPreset): void {
   spendSkills(game, p);
   socketInsignias(game, p);
   game.equipUpgrades();
+  equipUniques(game, p);
   useVendor(game);
   craftEquipped(game);
   // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.

@@ -1,6 +1,6 @@
 {
-  "sell": { "rarityBase": [4, 14, 40], "ilvlFactor": 0.1, "temperFactor": 0.25 },
-  "ash": { "rarityBase": [2, 6, 15], "ilvlDiv": 15, "temperRefund": 0.5 },
+  "sell": { "rarityBase": [4, 14, 40, 60], "ilvlFactor": 0.1, "temperFactor": 0.25 },
+  "ash": { "rarityBase": [2, 6, 15, 25], "ilvlDiv": 15, "temperRefund": 0.5 },
   "recipes": {
     "ascension": { "gold": 40, "material": "ascension" },
     "reforge": { "gold": 90, "material": "reforge", "growth": 0.5 },
@@ -28,7 +28,8 @@
   "gamble": {
     "price": 300, "perArea": 5,
     "rarities": [{ "rarity": 0, "weight": 55 }, { "rarity": 1, "weight": 35 }, { "rarity": 2, "weight": 10 }],
-    "exquisite": { "guaranteeAt": 20 }
+    "exquisite": { "guaranteeAt": 20 },
+    "unique": { "chance": 0.025, "pity": { "perBet": 0.1, "max": 3 }, "guaranteeAt": 40, "afterFirst": true, "foundOnlyBand": 3 }
   },
   "shop": { "size": [4, 6], "refreshMaps": 10, "exquisiteChance": 0.3, "price": [0, 400, 1500], "priceGrowth": 1.06 },
   "drops": {

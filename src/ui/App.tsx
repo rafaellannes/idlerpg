@@ -52,7 +52,7 @@ export function App() {
         switch (e.t) {
           case 'hit': if (e.who === 'm') sfx?.play(e.crit ? 'crit' : 'hit'); break;
           case 'die': if (e.tier >= 0) sfx?.play(e.tier === 3 ? 'boss' : 'kill'); break;
-          case 'drop': sfx?.play(e.r === 2 ? 'drop2' : e.r === 1 ? 'drop1' : e.r < 0 ? 'material' : 'click'); break;
+          case 'drop': sfx?.play(e.r >= 2 ? 'drop2' : e.r === 1 ? 'drop1' : e.r < 0 ? 'material' : 'click'); break; // Abrasado: drop2 até o som próprio (drop3)
           case 'level': sfx?.play('level'); break;
           case 'heal': sfx?.play('heal'); break;
           // Poção do cinto: o mesmo som do gole até a frente de efeitos dar a cada tipo o seu (a Cura já tocou no `heal`).

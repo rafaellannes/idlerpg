@@ -6,8 +6,9 @@ import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
-import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, sellPrice, slotOf } from './items';
-import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
+import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, sellPrice, slotOf } from './items';
+import { awakenLevel, recordUnique, rollBossUnique, rollGlobalUnique, globalUniqueChance, GAMBLE_PITY, gambleCandidates } from './uniques';
+import { PITY_KEYS, rollKillLoot, rollRarity, tierRarityBonus, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, clampFervor, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
 import { MerchantEvent } from './events/merchant';
@@ -65,7 +66,7 @@ export interface MapReport {
   content: string; ticks: number; kills: number; xp: number; gold: number; items: number;
   rewards: { key: string; amount: number }[];
   /** Melhor item guardado no mapa (destaque no resumo). */
-  best: { id: string; baseId: string; rarity: Rarity; name: [number, number] | null; better: boolean } | null;
+  best: { id: string; baseId: string; rarity: Rarity; name: [number, number] | null; better: boolean; unique: string | null } | null;
 }
 
 export function xpToNext(level: number): number {
@@ -80,7 +81,8 @@ export function legendXpToNext(level: number): number {
 
 /** Valor aproximado de um item para decidir o que sai quando o inventário enche (raridade, depois item level). */
 export function itemRank(it: Item): number {
-  return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (6 - a.tier), 0);
+  // Os modificadores fixos do Abrasado (`uq`) guardam tier 1 só por formato: não contam como afixo T1.
+  return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (isFixedMod(a.id) ? 0 : 6 - a.tier), 0);
 }
 
 export function newGameState(seed: number): GameStateData {
@@ -104,6 +106,7 @@ export function newGameState(seed: number): GameStateData {
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
+    uniqueLog: {},
     seenTips: [],
     onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
     pendingLair: false,
@@ -334,6 +337,7 @@ export class Game {
     const tabs = this.unlockedTabs(c);
     const events = rollEvents(plan, () => this.s.settings.ruptureChoice, tabs.has('league'), tabs.has('bench'), this.s.era.id);
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
+    this.uRng = null;
     this.dropped.clear();
     this.mapItems = 0;
     this.mapBest = null;
@@ -395,14 +399,57 @@ export class Game {
       this.markDropped(m.kind);
       run.pushFx({ t: 'drop', x: info.x, y: info.y, r: -1, label: m.kind, better: false });
     }
+    const uChance = globalUniqueChance(run.plan.content, run.stats.itemFind, tierRarityBonus(info.tier));
     for (const d of loot.items) {
-      const item = generateItem({
-        id: this.nextId(), seed: d.seed, ilvl: d.ilvl, rarity: d.rarity, src: run.plan.content.key, tick: this.s.tick, era: this.s.era.id,
-      });
+      // Qualquer item que cai pode virar Abrasado (fluxo de sorteio próprio: sem Abrasado, o loot sai igual ao de antes).
+      const uid = rollGlobalUnique(this.uniqueRng(run), uChance, d.ilvl, this.s.uniqueLog);
+      const item = uid
+        ? generateUnique({ id: this.nextId(), uniqueId: uid, seed: d.seed, level: d.ilvl, src: run.plan.content.key, tick: this.s.tick, era: this.s.era.id })
+        : generateItem({ id: this.nextId(), seed: d.seed, ilvl: d.ilvl, rarity: d.rarity, src: run.plan.content.key, tick: this.s.tick, era: this.s.era.id });
       this.receiveItem(run, item, info.x, info.y);
     }
-    if (info.boss) this.onBossKilled(c, info.kind);
+    if (info.boss) {
+      this.onBossKilled(c, info.kind);
+      const drop = rollBossUnique(this.s, run.plan.content, info.kind, c.preset, this.uniqueRng(run));
+      if (drop) {
+        const item = generateUnique({
+          id: this.nextId(), uniqueId: drop.id, seed: this.uniqueRng(run).u32(), level: run.plan.content.level, src: run.plan.content.key,
+          tick: this.s.tick, era: this.s.era.id, first: drop.first,
+        });
+        this.receiveItem(run, item, info.x, info.y);
+      }
+    }
+    this.awakenKill(c);
     this.touch();
+  }
+
+  /** Sorteio dos Abrasados no mapa: fluxo próprio, para não mexer no sorteio do loot (os golden ficam iguais). */
+  private uniqueRng(run: MapRun): Rng {
+    if (!this.uRng) this.uRng = new Rng(hash32(run.plan.seed, 0x756e6971));
+    return this.uRng;
+  }
+  private uRng: Rng | null = null;
+
+  /**
+   * Despertar: cada abate soma 1 em todo Abrasado equipado (chefe conta 1, como qualquer abate). Ao subir de nível,
+   * aviso no canto e os gatilhos do mapa passam a usar os números novos.
+   */
+  private awakenKill(c: Character): void {
+    let up = false;
+    for (const slot of EQUIP_SLOTS) {
+      const it = c.equipment[slot];
+      if (!it?.unique) continue;
+      const before = awakenLevel(it.unique.kills);
+      it.unique.kills++;
+      const e = this.s.uniqueLog[it.unique.id];
+      if (e) e.maxKills = Math.max(e.maxKills, it.unique.kills);
+      const after = awakenLevel(it.unique.kills);
+      if (after > before) {
+        up = true;
+        this.toast('toast.awaken', 'good', { unique: it.unique.id, level: after });
+      }
+    }
+    if (up) this.refreshRun();
   }
 
   private markDropped(kind: string): void {
@@ -431,6 +478,7 @@ export class Game {
   /** Item caiu: passa pelo filtro (guardar / vender / desmanchar). Inventário cheio → vende (recuperável na lixeira). */
   receiveItem(run: MapRun | null, item: Item, x: number, y: number): FilterAction {
     const c = this.needChar();
+    if (item.rarity === 3) return this.receiveUnique(run, c, item, x, y);
     if (item.rarity === 2) this.dropped.add('exquisite');
     const better = this.isBetter(item);
     let { action } = evaluateFilter(activeFilter(this.s), item, better);
@@ -465,10 +513,31 @@ export class Game {
     return action;
   }
 
+  /**
+   * Abrasado que caiu (especificação 2.3): sempre guardado, nenhuma regra do filtro o vende ou desmancha. Com a bolsa
+   * cheia vai para o baú; com o baú cheio, a bolsa aceita acima do limite (nunca vai para a lixeira, que apaga).
+   */
+  private receiveUnique(run: MapRun | null, c: Character, item: Item, x: number, y: number): FilterAction {
+    recordUnique(this.s, item);
+    if (c.inventory.length < DATA.config.inventorySize) c.inventory.push(item);
+    else {
+      const tab = this.s.chest.find((t) => t.length < DATA.config.chestTabSize);
+      if (tab) tab.push(item);
+      else c.inventory.push(item);
+    }
+    if (run) {
+      this.mapItems++;
+      this.mapBest = { item, better: this.isBetter(item) };
+      run.pushFx({ t: 'drop', x, y, r: 3, label: item.baseId, better: this.mapBest.better });
+    }
+    this.toast('toast.unique', 'good', { unique: item.unique?.id ?? '' });
+    return 'keep';
+  }
+
   private worstInventoryItem(c: Character): Item | null {
     let worst: Item | null = null;
     for (const it of c.inventory) {
-      if (it.locked || it.temper > 0) continue;
+      if (it.locked || it.temper > 0 || it.rarity === 3) continue;
       if (!worst || itemRank(it) < itemRank(worst)) worst = it;
     }
     return worst;
@@ -565,7 +634,7 @@ export class Game {
     let best: { it: Item; cost: number } | null = null;
     for (const slot of EQUIP_SLOTS) {
       const it = c.equipment[slot];
-      if (!it || it.rarity === 0 || it.heat >= DATA.economy.recipes.refine.heat[0]) continue;
+      if (!it || it.rarity === 0 || it.rarity === 3 || it.heat >= DATA.economy.recipes.refine.heat[0]) continue;
       const cap = bestTierForIlvl(it.ilvl);
       if (!it.affixes.some((a) => a.tier > cap)) continue;
       const cost = craftCosts('kindle', it).find((x) => x.kind === 'gold')?.amount ?? Infinity;
@@ -769,7 +838,7 @@ export class Game {
       items: this.mapItems, rewards: run.events.flatMap((e) => e.rewards()),
       best: this.mapBest ? {
         id: this.mapBest.item.id, baseId: this.mapBest.item.baseId, rarity: this.mapBest.item.rarity,
-        name: this.mapBest.item.name, better: this.mapBest.better,
+        name: this.mapBest.item.name, better: this.mapBest.better, unique: this.mapBest.item.unique?.id ?? null,
       } : null,
     };
     for (const k of PITY_KEYS) this.s.pity[k] = this.dropped.has(k) ? 0 : (this.s.pity[k] ?? 0) + 1;
@@ -1043,10 +1112,12 @@ export class Game {
     const steps: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] = [];
     for (let pass = 0; pass < 2; pass++) {
       for (const slot of EQUIP_SLOTS) {
+        // Nunca troca um Abrasado sozinha: não tira o equipado e não equipa o novo (fica como sugestão na dica).
+        if (eq[slot]?.rarity === 3) continue;
         const base = this.score(computeStats(c, { equipment: eq }), eq);
         let best: { it: Item; gain: number; dps: number; ehp: number } | null = null;
         for (const it of pool.values()) {
-          if (!equipSlotsFor(slotOf(it)).includes(slot)) continue;
+          if (it.rarity === 3 || !equipSlotsFor(slotOf(it)).includes(slot)) continue;
           const withIt: Equipment = { ...eq, [slot]: it };
           const sc = this.score(computeStats(c, { equipment: withIt }), withIt);
           const d = base.dps > 0 ? sc.dps / base.dps - 1 : 0;
@@ -1169,6 +1240,8 @@ export class Game {
         if (!it) return { ok: false, err: 'err.noItem' };
         if (it.locked) return { ok: false, err: 'err.locked' };
         if (cmd.type === 'disenchant' && it.temper > 0 && !cmd.confirm) return { ok: false, err: 'confirm.disenchantTempered', needsConfirm: true };
+        // Abrasado: só à mão e com confirmação (destrói algo difícil de achar de novo).
+        if (it.rarity === 3 && !cmd.confirm) return { ok: false, err: 'confirm.destroyUnique', needsConfirm: true };
         this.removeFromInventory(c, it.id);
         this.destroyItem(it, cmd.type);
         if (this.benchItem === it.id) this.benchItem = null;
@@ -1177,7 +1250,7 @@ export class Game {
       case 'disenchantAll':
       case 'sellAll': {
         const action = cmd.type === 'sellAll' ? 'sell' : 'disenchant';
-        const victims = c.inventory.filter((i) => !i.locked && i.rarity <= cmd.rarityMax && i.temper === 0);
+        const victims = c.inventory.filter((i) => !i.locked && i.rarity <= cmd.rarityMax && i.rarity !== 3 && i.temper === 0);
         for (const it of victims) {
           this.removeFromInventory(c, it.id);
           this.destroyItem(it, action);
@@ -1217,6 +1290,7 @@ export class Game {
       case 'setClamp': {
         const f = this.findItem(cmd.itemId);
         if (!f) return { ok: false, err: 'err.noItem' };
+        if (cmd.affixId !== null && f.item.rarity === 3) return { ok: false, err: 'craft.err.unique' };
         if (cmd.affixId !== null && !f.item.affixes.some((a) => a.id === cmd.affixId)) return { ok: false, err: 'err.unknown' };
         f.item.clamp = cmd.affixId;
         return { ok: true };
@@ -1537,11 +1611,19 @@ export class Game {
     if (done >= DATA.economy.gamble.perArea) return { ok: false, err: 'err.gambleLimit' };
     if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
     if (!this.eco.spend([{ kind: 'gold', amount: gamblePrice(area) }], `gamble:${key}`)) return { ok: false, err: 'err.cost' };
-    const { rarity, seed } = rollGamble(this.s, area, done);
+    const { rarity, seed, unique } = rollGamble(this.s, area, done, slot);
+    // Proteção contra azar: a do Primoroso (F1) e a do Abrasado (especificação 3.11), cada uma no seu contador do `pity`,
+    // sobem só em aposta que podia dar aquela raridade e zeram quando ela sai (um Abrasado também zera a do Primoroso).
     noteGamble(this.s, area, rarity);
+    if (gambleCandidates(this.s, slot, area.level).length > 0) this.s.pity[GAMBLE_PITY] = unique ? 0 : (this.s.pity[GAMBLE_PITY] ?? 0) + 1;
+    this.s.shop.gambles[key] = done + 1;
+    if (unique) {
+      const item = generateUnique({ id: this.nextId(), uniqueId: unique, seed, level: area.level, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
+      this.receiveUnique(null, c, item, 0, 0);
+      return { ok: true };
+    }
     const item = generateItem({ id: this.nextId(), seed, ilvl: area.level, rarity, slot, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
     c.inventory.push(item);
-    this.s.shop.gambles[key] = done + 1;
     this.toast('toast.gamble', rarity >= 2 ? 'good' : 'info', { rarity, base: item.baseId });
     return { ok: true };
   }

@@ -241,11 +241,12 @@ export const itemsSchema = z.object({
   slotWeights: z.record(slotId, z.number()),
   rarityWeights: z.tuple([z.number(), z.number(), z.number()]),
   affixCount: z.object({ common: range, enchanted: range, exquisite: range }),
-  maxAffixes: z.tuple([z.number(), z.number(), z.number()]),
+  /** Por raridade [Comum, Encantado, Primoroso, Abrasado]; o Abrasado não ganha afixo novo (0). */
+  maxAffixes: z.tuple([z.number(), z.number(), z.number(), z.number()]),
   implicitCount: range,
   temper: z.object({ max: z.number().int(), basePctPerLevel: z.number() }),
   /** Calor do item (orçamento das ações dirigidas): base por raridade, mais por nível do item, com variação ± spread. */
-  heat: z.object({ rarity: z.tuple([z.number(), z.number(), z.number()]), perIlvl: z.number(), spread: z.number().min(0).max(1) }),
+  heat: z.object({ rarity: z.tuple([z.number(), z.number(), z.number(), z.number()]), perIlvl: z.number(), spread: z.number().min(0).max(1) }),
   bases: z.array(baseDef),
   exquisiteNameCount: range,
 });
@@ -582,8 +583,9 @@ export type TradeId = (typeof TRADE_IDS)[number];
 const materialId = z.enum(['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart']);
 
 export const economySchema = z.object({
-  sell: z.object({ rarityBase: z.array(z.number()).length(3), ilvlFactor: z.number(), temperFactor: z.number() }),
-  ash: z.object({ rarityBase: z.array(z.number()).length(3), ilvlDiv: z.number(), temperRefund: z.number() }),
+  /** Por raridade [Comum, Encantado, Primoroso, Abrasado]. */
+  sell: z.object({ rarityBase: z.array(z.number()).length(4), ilvlFactor: z.number(), temperFactor: z.number() }),
+  ash: z.object({ rarityBase: z.array(z.number()).length(4), ilvlDiv: z.number(), temperRefund: z.number() }),
   recipes: z.object({
     ascension: z.object({ gold: z.number(), material: z.string() }),
     reforge: z.object({ gold: z.number(), material: z.string(), growth: z.number() }),
@@ -642,6 +644,18 @@ export const economySchema = z.object({
      * para todas as áreas (o do Abrasado, `gamble:unique`, segue a mesma regra).
      */
     exquisite: z.object({ guaranteeAt: z.number().int().min(2) }),
+    /** Abrasado na aposta (especificação 3.11): sorteado antes de `rarities`, com proteção contra azar própria. */
+    unique: z.object({
+      chance: z.number().min(0).max(0.2),
+      /** Chance × min(max, 1 + perBet × apostas seguidas sem Abrasado que podiam dar um). */
+      pity: z.object({ perBet: z.number().min(0), max: z.number().min(1) }),
+      /** A aposta número N seguida sem Abrasado é garantida. */
+      guaranteeAt: z.number().int().min(1),
+      /** A linha do Abrasado só aparece depois do 1º Abrasado no Registro. */
+      afterFirst: z.boolean(),
+      /** Desta faixa para cima, o Abrasado só sai na aposta depois de achado (3 = só os do Arauto). */
+      foundOnlyBand: z.number().int().min(1).max(4),
+    }),
   }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),
@@ -662,8 +676,8 @@ export const economySchema = z.object({
 });
 
 const filterRule = z.object({
-  minRarity: z.number().int().min(0).max(2).optional(),
-  maxRarity: z.number().int().min(0).max(2).optional(),
+  minRarity: z.number().int().min(0).max(3).optional(),
+  maxRarity: z.number().int().min(0).max(3).optional(),
   slots: z.array(slotId).optional(),
   tierAtMost: z.number().int().min(1).max(5).optional(),
   tierCount: z.number().int().min(1).optional(),
@@ -796,3 +810,74 @@ export const potionsSchema = z.object({
   types: z.array(potionTypeSchema).min(1),
 });
 export type PotionsData = z.infer<typeof potionsSchema>;
+
+// ─────────────── Abrasados (docs/especificacao-unicos-gatilhos.md, 2.5) ───────────────
+
+/** Modificador fixo: a faixa do percentil 0 ao 1 (o item guarda só o percentil). */
+const uniqueMod = z.object({ stat: statKey, range, int: z.boolean().default(true) });
+
+/**
+ * Nível do despertar (como os marcos de skill). Chaves de `add`/`set`: "<id do gatilho>.<caminho>", por exemplo
+ * "bellringer_arc.jumps" ou "penitent_toll.grant.fury"; conferidas em `src/sim/data.ts` (o caminho precisa existir
+ * depois de aplicado e o gatilho continuar válido).
+ */
+const awakenStep = z.strictObject({
+  at: z.number().int().min(1).max(3),
+  add: z.record(z.string(), z.number()).optional(),
+  set: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])).optional(),
+  /** Gatilho novo a partir deste nível. */
+  triggers: z.array(triggerSchema).optional(),
+  mods: statMods.optional(),
+  /** Multiplica a desvantagem (0,5 = pela metade; 0 = some). */
+  drawbackMult: z.number().min(0).max(1).optional(),
+});
+export type AwakenStep = z.infer<typeof awakenStep>;
+
+export const UNIQUE_RULES = ['noLeech'] as const;
+
+export const uniqueDefSchema = z.object({
+  id: z.string().min(1),
+  slot: slotId,
+  /** Bases por nível: o drop usa a de maior `dl` ≤ nível da área (a 1ª, se nenhuma couber). */
+  bases: z.array(z.string()).min(1),
+  minLevel: z.number().int().min(1),
+  /** Faixa: 1 frequente, 2 incomum, 3 raríssima. */
+  band: z.number().int().min(1).max(3),
+  mods: z.array(uniqueMod).min(2).max(6),
+  drawback: z.object({
+    mods: z.partialRecord(statKey, z.number().max(0)),
+    rules: z.array(z.enum(UNIQUE_RULES)).default([]),
+  }),
+  mechanic: z.array(triggerSchema).min(1).max(3),
+  awaken: z.tuple([awakenStep, awakenStep, awakenStep]).refine((a) => a.every((s, i) => s.at === i + 1), 'despertar fora de ordem (1, 2, 3)'),
+  /** Presets e skills que ele favorece (o bot equipa no preset listado; a dica cita as skills). */
+  builds: z.array(z.string()).min(1),
+});
+export type UniqueDef = z.infer<typeof uniqueDefSchema>;
+
+export const uniquesSchema = z.object({
+  /** Abates com o item equipado para os níveis 1, 2 e 3 do despertar (crescentes). */
+  awakenKills: z.tuple([z.number().int(), z.number().int(), z.number().int()])
+    .refine(([a, b, c]) => 0 < a && a < b && b < c, 'despertar precisa crescer'),
+  /** Chance de um item que cai virar Abrasado (antes da faixa), × o mesmo multiplicador de raridade do Primoroso. */
+  globalChance: z.number().min(0).max(0.05),
+  bandWeights: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
+  /** Peso a mais para o Abrasado que ainda não está no Registro. */
+  newBias: z.number().min(1),
+  sources: z.array(z.object({
+    boss: z.string(),
+    /** Círculo mínimo (0 = qualquer conteúdo onde o chefe aparece, como o Covil). */
+    minCircle: z.number().int().min(0),
+    chance: z.number().min(0).max(1),
+    pity: z.object({ perWin: z.number().min(0), max: z.number().min(1) }),
+    /** Garantido na N-ésima vitória seguida sem Abrasado deste chefe. */
+    guaranteeAt: z.number().int().min(1),
+    uniques: z.array(z.string()).min(1),
+  })),
+  /** O 1º Abrasado, garantido na 1ª vitória do Círculo I com o Registro vazio, pelo preset do herói ("*" = os outros). */
+  first: z.record(z.string(), z.string()).refine((r) => r['*'] !== undefined, 'falta o padrão "*"'),
+  /** Círculo da 1ª vitória que dá o Abrasado garantido. */
+  firstCircle: z.number().int().min(1),
+  uniques: z.array(uniqueDefSchema).min(1),
+});
+export type UniquesData = z.infer<typeof uniquesSchema>;

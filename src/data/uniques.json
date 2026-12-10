@@ -1,0 +1,193 @@
+{
+  "awakenKills": [500, 2000, 6000],
+  "globalChance": 0.002,
+  "bandWeights": [6, 3, 1],
+  "newBias": 2,
+  "firstCircle": 1,
+  "first": { "blood_whirl": "penitent_cilice", "living_wall": "gate_of_dis", "thunder_hammer": "bellringer", "*": "penitent_cilice" },
+  "sources": [
+    { "boss": "jailer", "minCircle": 1, "chance": 0.015, "pity": { "perWin": 0.1, "max": 3 }, "guaranteeAt": 50,
+      "uniques": ["penitent_cilice", "gate_of_dis", "phlegethon"] },
+    { "boss": "frost_lady", "minCircle": 2, "chance": 0.015, "pity": { "perWin": 0.1, "max": 3 }, "guaranteeAt": 50,
+      "uniques": ["rockfall_boots", "bellringer", "chatelaine_cameo"] },
+    { "boss": "rupture_herald", "minCircle": 0, "chance": 0.08, "pity": { "perWin": 0.25, "max": 3 }, "guaranteeAt": 15,
+      "uniques": ["pyre_mail", "charon_ring"] }
+  ],
+  "uniques": [
+    {
+      "id": "phlegethon", "slot": "weapon", "bases": ["hand_axe", "war_mace", "headsman_axe"], "minLevel": 8, "band": 2,
+      "mods": [
+        { "stat": "physInc", "range": [50, 80] },
+        { "stat": "bleedChance", "range": [15, 25] },
+        { "stat": "attackSpeedInc", "range": [6, 10] },
+        { "stat": "lifeOnKill", "range": [4, 8] }
+      ],
+      "drawback": { "mods": {}, "rules": ["noLeech"] },
+      "mechanic": [
+        { "id": "phlegethon_burst", "on": "kill", "when": { "victim": ["bleed"] }, "effect": "explode",
+          "dmg": { "from": "victimLife", "eff": 0.12, "type": "phys" }, "radius": 1.6, "addAilment": { "bleed": 0.5 },
+          "chance": 1, "icd": 0, "procCoef": 0.5 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "phlegethon_burst.radius": 0.4 } },
+        { "at": 2, "add": { "phlegethon_burst.addAilment.bleed": 0.5, "phlegethon_burst.dmg.eff": 0.03 } },
+        { "at": 3, "triggers": [
+          { "id": "phlegethon_pool", "on": "kill", "when": { "victim": ["bleed"] }, "effect": "embers",
+            "dmg": { "from": "victimLife", "eff": 0.03, "type": "phys" }, "radius": 1.2, "duration": 2,
+            "chance": 1, "icd": 0.5, "procCoef": 0.3 }
+        ] }
+      ],
+      "builds": ["blood_whirl", "whirlwind", "bloodfever"]
+    },
+    {
+      "id": "gate_of_dis", "slot": "shield", "bases": ["tower_shield", "crest_shield", "ashen_aegis"], "minLevel": 12, "band": 1,
+      "mods": [
+        { "stat": "block", "range": [4, 6] },
+        { "stat": "armorInc", "range": [40, 60] },
+        { "stat": "life", "range": [30, 50] },
+        { "stat": "thorns", "range": [8, 14] }
+      ],
+      "drawback": { "mods": { "attackSpeedInc": -10, "moveSpeedInc": -10 } },
+      "mechanic": [
+        { "id": "dis_wave", "on": "block", "effect": "shockwave", "dmg": { "from": "main", "eff": 0.9 },
+          "radius": 2.2, "stun": 0.4, "chance": 1, "icd": 1.0, "procCoef": 0.5 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "dis_wave.radius": 0.4 } },
+        { "at": 2, "add": { "dis_wave.icd": -0.3, "dis_wave.stun": 0.2 } },
+        { "at": 3, "drawbackMult": 0.5, "add": { "dis_wave.dmg.eff": 0.3 } }
+      ],
+      "builds": ["living_wall", "riposte"]
+    },
+    {
+      "id": "bellringer", "slot": "helm", "bases": ["iron_helm", "horned_helm", "exile_helm"], "minLevel": 12, "band": 2,
+      "mods": [
+        { "stat": "lightInc", "range": [20, 30] },
+        { "stat": "shockChance", "range": [10, 15] },
+        { "stat": "rankArea", "range": [1, 1] },
+        { "stat": "life", "range": [25, 40] }
+      ],
+      "drawback": { "mods": { "resCold": -20 } },
+      "mechanic": [
+        { "id": "bellringer_arc", "on": "shock", "effect": "arc", "dmg": { "from": "hit", "eff": 0.4, "type": "light" },
+          "jumps": 3, "range": 3.0, "chance": 0.5, "icd": 0, "procCoef": 0.4 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "bellringer_arc.jumps": 1 } },
+        { "at": 2, "add": { "bellringer_arc.chance": 0.25 } },
+        { "at": 3, "add": { "bellringer_arc.dmg.eff": 0.2, "bellringer_arc.addAilment.shock": 0.25 } }
+      ],
+      "builds": ["thunder_hammer", "heavy", "seismic"]
+    },
+    {
+      "id": "pyre_mail", "slot": "chest", "bases": ["chainmail", "cuirass", "ashen_plate"], "minLevel": 14, "band": 3,
+      "mods": [
+        { "stat": "fireInc", "range": [20, 30] },
+        { "stat": "igniteChance", "range": [10, 15] },
+        { "stat": "life", "range": [40, 60] },
+        { "stat": "resFire", "range": [15, 25] }
+      ],
+      "drawback": { "mods": { "armorInc": -20 } },
+      "mechanic": [
+        { "id": "pyre_embers", "on": "ignite", "effect": "embers", "dmg": { "from": "main", "eff": 0.25, "type": "fire" },
+          "radius": 1.3, "duration": 2.5, "chance": 1, "icd": 0.5, "procCoef": 0.3 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "pyre_embers.duration": 1 } },
+        { "at": 2, "add": { "pyre_embers.radius": 0.4 } },
+        { "at": 3, "triggers": [
+          { "id": "pyre_mark", "on": "kill", "when": { "heroBuff": "awaken" }, "effect": "explode",
+            "dmg": { "from": "main", "eff": 0.6, "type": "fire" }, "radius": 1.6, "chance": 0.3, "icd": 0.3, "procCoef": 0.4 }
+        ] }
+      ],
+      "builds": ["thunder_hammer", "awaken"]
+    },
+    {
+      "id": "chatelaine_cameo", "slot": "amulet", "bases": ["bone_amulet", "onyx_amulet", "crimson_amulet"], "minLevel": 12, "band": 2,
+      "mods": [
+        { "stat": "coldInc", "range": [25, 35] },
+        { "stat": "freezeChance", "range": [6, 10] },
+        { "stat": "resCold", "range": [20, 30] },
+        { "stat": "critChanceInc", "range": [15, 25] }
+      ],
+      "drawback": { "mods": { "resFire": -20 } },
+      "mechanic": [
+        { "id": "cameo_shards", "on": "freeze", "effect": "shards", "dmg": { "from": "hit", "eff": 0.5, "type": "cold" },
+          "count": 6, "speed": 10, "range": 4, "pierce": 0, "chance": 1, "icd": 0, "procCoef": 0.5 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "cameo_shards.count": 2 } },
+        { "at": 2, "add": { "cameo_shards.pierce": 1, "cameo_shards.dmg.eff": 0.1 } },
+        { "at": 3, "add": { "cameo_shards.addAilment.freeze": 0.25 } }
+      ],
+      "builds": ["cleave", "whirlwind"]
+    },
+    {
+      "id": "charon_ring", "slot": "ring", "bases": ["iron_ring", "silver_ring", "gold_ring"], "minLevel": 14, "band": 3,
+      "mods": [
+        { "stat": "physAdd", "range": [4, 8] },
+        { "stat": "critChanceInc", "range": [15, 25] },
+        { "stat": "life", "range": [20, 35] },
+        { "stat": "resLight", "range": [15, 25] }
+      ],
+      "drawback": { "mods": { "lifeInc": -10 } },
+      "mechanic": [
+        { "id": "charon_call", "on": "hit", "when": { "minTier": "rare" }, "effect": "summon",
+          "summon": "wandering_blade", "duration": 6, "max": 2, "chance": 0.15, "icd": 3, "procCoef": 0.4 },
+        { "id": "charon_toll", "on": "minionDeath", "effect": "explode", "dmg": { "from": "main", "eff": 1.0, "type": "phys" },
+          "radius": 1.8, "chance": 1, "icd": 0, "procCoef": 0.5, "fixedChance": true }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "charon_call.max": 1 } },
+        { "at": 2, "add": { "charon_call.chance": 0.1, "charon_call.duration": 2 } },
+        { "at": 3, "set": { "charon_call.when.minTier": "elite" } }
+      ],
+      "builds": ["blood_whirl", "living_wall", "blades"]
+    },
+    {
+      "id": "rockfall_boots", "slot": "boots", "bases": ["leather_boots", "greaves", "plate_greaves"], "minLevel": 12, "band": 1,
+      "mods": [
+        { "stat": "armor", "range": [20, 40] },
+        { "stat": "life", "range": [30, 45] },
+        { "stat": "critMulti", "range": [10, 16] },
+        { "stat": "str", "range": [3, 5] }
+      ],
+      "drawback": { "mods": { "moveSpeedInc": -15 } },
+      "mechanic": [
+        { "id": "rockfall_quake", "on": "crit", "when": { "skillTags": ["area"] }, "effect": "shockwave",
+          "dmg": { "from": "hit", "eff": 0.6, "type": "phys" }, "radius": 2.0, "stun": 0.3,
+          "chance": 0.35, "icd": 0.6, "procCoef": 0.5 }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "rockfall_quake.radius": 0.4 } },
+        { "at": 2, "add": { "rockfall_quake.chance": 0.15 } },
+        { "at": 3, "triggers": [
+          { "id": "rockfall_leap", "on": "hit", "when": { "skill": "leap", "direct": true }, "effect": "shockwave",
+            "dmg": { "from": "hit", "eff": 0.6, "type": "phys" }, "radius": 2.4, "stun": 0.3,
+            "chance": 1, "icd": 1.5, "procCoef": 0.5 }
+        ] }
+      ],
+      "builds": ["living_wall", "leap", "seismic"]
+    },
+    {
+      "id": "penitent_cilice", "slot": "belt", "bases": ["rope_belt", "leather_belt", "plate_belt"], "minLevel": 8, "band": 1,
+      "mods": [
+        { "stat": "life", "range": [35, 55] },
+        { "stat": "potionHealInc", "range": [15, 25] },
+        { "stat": "resAll", "range": [5, 10] },
+        { "stat": "furyMax", "range": [10, 20] }
+      ],
+      "drawback": { "mods": { "potionCharges": -1 } },
+      "mechanic": [
+        { "id": "penitent_toll", "on": "kill", "when": { "minTier": "elite" }, "effect": "grant",
+          "grant": { "potion": 1, "fury": 15, "heal": 0 }, "chance": 1, "icd": 2, "procCoef": 0, "fixedChance": true }
+      ],
+      "awaken": [
+        { "at": 1, "add": { "penitent_toll.icd": -1 } },
+        { "at": 2, "add": { "penitent_toll.grant.fury": 10, "penitent_toll.grant.heal": 0.03 } },
+        { "at": 3, "drawbackMult": 0 }
+      ],
+      "builds": ["blood_whirl", "bloodfever"]
+    }
+  ]
+}

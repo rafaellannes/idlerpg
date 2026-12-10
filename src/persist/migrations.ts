@@ -5,7 +5,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export interface SaveFile {
   version: number;
@@ -126,6 +126,23 @@ export const MIGRATIONS: Record<number, Migration> = {
       ...(ch as Json), fervor: { auto: true, level: {}, best: {}, wait: 0 },
     })),
   }),
+  // v12 → v13 (frente F5, Abrasados): todo item ganha `unique: null` (nenhum item antigo é Abrasado) e o Registro de
+  // Abrasados começa vazio. A proteção contra azar dos chefes e da aposta usa o `pity` que já existe.
+  12: (state) => {
+    const plain = (it: unknown): unknown => (it && typeof it === 'object' ? { ...(it as Json), unique: null } : it);
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(plain) : v);
+    return {
+      ...state,
+      uniqueLog: {},
+      chest: Array.isArray(state.chest) ? state.chest.map(list) : state.chest,
+      trash: Array.isArray(state.trash) ? state.trash.map((e) => ({ ...(e as Json), item: plain((e as Json).item) })) : state.trash,
+      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+        const c = ch as Json;
+        const eq = (c.equipment ?? {}) as Json;
+        return { ...c, inventory: list(c.inventory), equipment: Object.fromEntries(Object.entries(eq).map(([k, v]) => [k, plain(v)])) };
+      }),
+    };
+  },
 };
 
 /** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */

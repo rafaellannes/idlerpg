@@ -71,7 +71,7 @@ export function MapReportCard({ state }: { state: StateSnapshot }) {
       <div>{t('report.line', { content: names.zone(r.content.split('@')[0] ?? r.content), secs: Math.round(r.ticks / 10), kills: r.kills, xp: fmt(r.xp), gold: fmt(r.gold), items: r.items })}</div>
       {r.best ? (
         <div class={`report-best rarity-${r.best.rarity}`}>
-          {t('hud.best')}: <b>{itemTitle({ rarity: r.best.rarity, baseId: r.best.baseId, name: r.best.name, affixes: [] })}</b>
+          {t('hud.best')}: <b>{itemTitle({ rarity: r.best.rarity, baseId: r.best.baseId, name: r.best.name, affixes: [], unique: r.best.unique ? { id: r.best.unique, level: 0 } : null })}</b>
           {r.best.better ? <span class="pos"> ▲ {t('item.better')}</span> : null}
         </div>
       ) : null}
@@ -123,6 +123,7 @@ export function toastParams(params: Toast['params']): Record<string, string | nu
   if (typeof p.zone === 'string') p.zone = names.zone(p.zone);
   if (typeof p.rarity === 'number') p.rarity = t(`rarity.${p.rarity}`);
   if (typeof p.base === 'string') p.base = names.base(p.base);
+  if (typeof p.unique === 'string') p.unique = t(`unique.${p.unique}.name`);
   return p;
 }
 

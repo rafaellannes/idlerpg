@@ -73,7 +73,7 @@ export interface ItemView {
   id: string;
   baseId: string;
   slot: SlotId;
-  rarity: 0 | 1 | 2;
+  rarity: 0 | 1 | 2 | 3;
   ilvl: number;
   temper: number;
   name: [number, number] | null;
@@ -94,6 +94,25 @@ export interface ItemView {
    * diferenças absolutas de DPS, vida e vida efetiva (a Defesa do Equipamento) que a ficha mostraria depois de equipar.
    */
   cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot; delta: { dps: number; life: number; ehp: number } } | null;
+  /** Abrasado: tudo pronto do worker (a tela só traduz e desenha). */
+  unique: UniqueView | null;
+}
+
+/** Linha de texto pronta: chave do i18n e os números dos dados (`tier` é um id de tier, traduzido por `tier.<id>`). */
+export interface TextLine { key: string; params: Record<string, number | string> }
+
+export interface UniqueView {
+  id: string;
+  /** Nível do despertar (0–3), abates com o item equipado e os abates do próximo nível (null no 3). */
+  level: number;
+  kills: number;
+  prev: number;
+  next: number | null;
+  /** Mecânica no nível atual: uma linha por gatilho (`trig.<id>`), mais extras (ex.: a cura do Cilício desperto). */
+  mech: TextLine[];
+  /** Desvantagem no nível atual: mods negativos (já × o despertar) e regras (`unique.rule.<id>`). */
+  drawback: { stat: StatKey; value: number }[];
+  rules: string[];
 }
 
 /** Linhas da ficha de Atributos que mostram a origem do número. */
@@ -223,7 +242,13 @@ export interface TreeView {
   attrSpent: number;
 }
 
-export interface ZoneCard { zone: string; level: number; state: 'locked' | 'open' | 'cleared' | 'soon'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean }
+/** Tabela de Abrasados do chefe no conteúdo: chance por vitória agora (com a proteção), garantia e quais podem sair. */
+export interface UniqueOdds { chance: number; guaranteeIn: number; ids: string[] }
+
+export interface ZoneCard {
+  zone: string; level: number; state: 'locked' | 'open' | 'cleared' | 'soon'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean;
+  unique: UniqueOdds | null;
+}
 
 export interface MapsView {
   campaign: ZoneCard[];
@@ -234,7 +259,7 @@ export interface MapsView {
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';
   /** `auto`: o modo avançar entra sozinho no Covil (quando passa nos checks); `wait`: mapas até ele poder voltar. */
-  lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[]; auto: boolean; wait: number };
+  lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[]; auto: boolean; wait: number; unique: UniqueOdds | null };
   bonusZone: string;
   bonusMinutesLeft: number;
   current: { key: string; level: number; checks: CheckResult[] } | null;
@@ -349,7 +374,11 @@ export interface StateSnapshot {
      * sorteio) e os espaços que dá para escolher.
      */
     /** `exquisiteIn`: apostas até o Primoroso garantido pela proteção contra azar (1 = esta), null onde ele não sai. */
-    gamble: { price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[]; exquisiteIn: number | null } | null;
+    gamble: {
+      price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[]; exquisiteIn: number | null;
+      /** Tabela por espaço (com a linha do Abrasado quando o espaço pode dar um) e em até quantas apostas ele sai garantido (0 = não dá). */
+      bySlot: Partial<Record<SlotId, { chances: { rarity: number; chance: number }[]; uniqueGuaranteeIn: number }>>;
+    } | null;
   };
   trades: {
     rates: { id: TradeId; from: string; give: number; to: string; get: number; have: number; max: number }[];

@@ -206,4 +206,46 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     // Assert
     expect(out.state.characters[0]!.fervor).toEqual({ auto: true, level: {}, best: {}, wait: 0 });
   });
+
+  it('deve abrir um save da versão 12 com itens comuns nos 4 lugares (bolsa, equipado, baú, lixeira) e o Registro vazio', () => {
+    // Arrange: save v12 não conhece Abrasado: nenhum item tem `unique` e o estado não tem `uniqueLog`
+    const save = structuredClone(playedSave());
+    const st = save.state as unknown as Record<string, unknown>;
+    const c = save.state.characters[0]!;
+    const extra = structuredClone(c.equipment.weapon!);
+    c.inventory.push({ ...structuredClone(extra), id: 'inv1' });
+    save.state.chest[0]!.push({ ...structuredClone(extra), id: 'chest1' });
+    save.state.trash.push({ item: { ...structuredClone(extra), id: 'trash1' }, action: 'sell', got: { kind: 'gold', amount: 1 }, tick: 0 });
+    const strip = (it: unknown) => { delete (it as Record<string, unknown>).unique; };
+    for (const it of [...c.inventory, ...Object.values(c.equipment), ...save.state.chest.flat(), ...save.state.trash.map((e) => e.item)]) strip(it);
+    delete st.uniqueLog;
+    const raw = { ...save, version: 12 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    const oc = out.state.characters[0]!;
+    const all = [...oc.inventory, ...Object.values(oc.equipment), ...out.state.chest.flat(), ...out.state.trash.map((e) => e.item)];
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    expect(all.every((it) => it?.unique === null)).toBe(true);
+    expect(out.state.uniqueLog).toEqual({});
+  });
+
+  it('deve manter um Abrasado na ida e volta do save (raridade 3, despertar e Registro)', async () => {
+    // Arrange
+    const { generateUnique } = await import('../../src/sim/items');
+    const save = structuredClone(playedSave());
+    const it = generateUnique({ id: 'uq1', uniqueId: 'bellringer', seed: 9, level: 20, src: 'test', tick: 0, era: 1 });
+    it.unique!.kills = 777;
+    save.state.characters[0]!.equipment.helm = it;
+    save.state.uniqueLog.bellringer = { found: 2, firstTick: 5, bestLevel: 20, maxKills: 777 };
+
+    // Act
+    const out = migrateSave(JSON.parse(JSON.stringify(save)));
+
+    // Assert
+    expect(out.state.characters[0]!.equipment.helm).toEqual(it);
+    expect(out.state.uniqueLog.bellringer).toEqual({ found: 2, firstTick: 5, bestLevel: 20, maxKills: 777 });
+  });
 });

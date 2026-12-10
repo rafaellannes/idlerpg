@@ -36,8 +36,22 @@ export function equipSlotsFor(slot: SlotId): EquipSlot[] {
   return slot === 'ring' ? ['ring1', 'ring2'] : [slot];
 }
 
-/** Definição de um afixo/implícito, incluindo implícitos fixos de bases especiais (`fx0`, `fx1`...). */
+/** Modificador que não é afixo sorteado: implícito fixo de base especial (`fx`) ou modificador fixo do Abrasado (`uq`). */
+export function isFixedMod(id: string): boolean {
+  return id.startsWith('fx') || id.startsWith('uq');
+}
+
+/**
+ * Definição de um afixo/implícito, incluindo implícitos fixos de bases especiais (`fx0`, `fx1`...) e os modificadores
+ * fixos do Abrasado (`uq0`, `uq1`..., lidos de `uniques.json → mods`: o item guarda só o percentil, e mudar a faixa nos
+ * dados muda o valor de todo item já achado).
+ */
 export function resolveAffix(roll: AffixRoll, item: Item): { stat: StatKey; range: [number, number]; int: boolean } {
+  if (roll.id.startsWith('uq')) {
+    const mod = item.unique ? DATA.uniqueById.get(item.unique.id)?.mods[Number(roll.id.slice(2))] : undefined;
+    if (!mod) throw new Error(`Modificador de Abrasado inválido ${roll.id} em ${item.unique?.id ?? item.baseId}`);
+    return { stat: mod.stat, range: mod.range, int: mod.int };
+  }
   if (roll.id.startsWith('fx')) {
     const idx = Number(roll.id.slice(2));
     const fx = baseOf(item).fixedImplicits?.[idx];
@@ -102,6 +116,7 @@ export function maxAffixes(rarity: Rarity): number {
 }
 
 export function affixCountFor(rng: Rng, rarity: Rarity): number {
+  if (rarity === 3) return 0; // o Abrasado nasce pelos modificadores fixos (generateUnique), nunca por sorteio
   const c = DATA.items.affixCount;
   const r = rarity === 0 ? c.common : rarity === 1 ? c.enchanted : c.exquisite;
   return rng.int(r[0], r[1]);
@@ -168,6 +183,53 @@ export function generateItem(o: GenerateOpts): Item {
     heat,
     heatMax: heat,
     clamp: null,
+    unique: null,
+  };
+}
+
+/** Base do Abrasado no nível da área: a de maior `dl` ≤ nível (a 1ª da lista se nenhuma couber, ou se `first`). */
+export function uniqueBase(uniqueId: string, level: number, first = false): string {
+  const def = DATA.uniqueById.get(uniqueId);
+  if (!def) throw new Error(`Abrasado desconhecido: ${uniqueId}`);
+  if (first) return def.bases[0]!;
+  let best = def.bases[0]!;
+  for (const b of def.bases) if ((DATA.baseById.get(b)?.dl ?? Infinity) <= level) best = b;
+  return best;
+}
+
+export interface UniqueOpts { id: string; uniqueId: string; seed: number; level: number; src: string; tick: number; era: number; first?: boolean }
+
+/**
+ * Abrasado reproduzível (especificação 2.4): base pelo nível da área, percentis dos modificadores fixos sorteados pela
+ * semente, travado, sem Calor (o Afinar e o Grampo recusam) e com o despertar zerado.
+ */
+export function generateUnique(o: UniqueOpts): Item {
+  const def = DATA.uniqueById.get(o.uniqueId);
+  if (!def) throw new Error(`Abrasado desconhecido: ${o.uniqueId}`);
+  const rng = new Rng(hash32(o.seed, 0x75716e71));
+  const ilvl = Math.max(1, Math.floor(o.level));
+  return {
+    id: o.id,
+    baseId: uniqueBase(o.uniqueId, ilvl, o.first),
+    rarity: 3,
+    ilvl,
+    seed: o.seed >>> 0,
+    actions: 0,
+    origin: { src: o.src, tick: o.tick },
+    era: o.era,
+    tradable: true,
+    implicits: [],
+    affixes: def.mods.map((_, i) => ({ id: `uq${i}`, tier: 1, roll: Math.round(rng.next() * 1000) / 1000 })),
+    temper: 0,
+    reforgeCount: 0,
+    ashInvested: 0,
+    locked: true,
+    name: null,
+    kindled: 0,
+    heat: 0,
+    heatMax: 0,
+    clamp: null,
+    unique: { id: o.uniqueId, kills: 0 },
   };
 }
 
@@ -217,5 +279,5 @@ export function ashValue(item: Item): number {
 
 /** Quantos afixos estão em tier <= `tier` (T1 é o melhor). */
 export function countTierAtMost(item: Item, tier: number): number {
-  return item.affixes.filter((a) => a.tier <= tier).length;
+  return item.affixes.filter((a) => a.tier <= tier && !isFixedMod(a.id)).length;
 }

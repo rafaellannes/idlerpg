@@ -2,7 +2,7 @@ import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
-import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, signedPct } from './format';
+import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, signedPct } from './format';
 import { itemIcon } from './icons';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
@@ -236,7 +236,7 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       onMouseLeave={() => p.onHover?.(null)}
       onFocus={() => p.onHover?.(it)}
       onBlur={() => p.onHover?.(null)}
-      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${t(`rarity.${it.rarity}`)})`}
+      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${rarityLabel(it)})`}
     >
       {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
         : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
@@ -246,6 +246,38 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       {p.fresh ? <span class="slot-novo" title={t('inv.new')} aria-hidden="true" /> : null}
       {it.locked ? <span class="slot-lock" title={t('item.locked')}>🔒</span> : null}
     </button>
+  );
+}
+
+/** Números da mecânica com vírgula e o tier traduzido (só apresentação: os valores vêm prontos do worker). */
+function mechParams(p: Record<string, number | string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(p)) out[k] = typeof v === 'number' ? dec1(v) : k === 'tier' ? t(`tier.${v}`) : v;
+  return out;
+}
+
+/** Abrasado na carta: a mecânica (números dos dados, prontos do worker), a desvantagem em vermelho e a barra do despertar. */
+function UniqueBlock({ u }: { u: NonNullable<ItemView['unique']> }) {
+  const span = u.next === null ? 1 : Math.max(1, u.next - u.prev);
+  const frac = u.next === null ? 1 : Math.min(1, Math.max(0, (u.kills - u.prev) / span));
+  return (
+    <div class="item-unique">
+      <ul class="unique-mech">
+        {u.mech.map((l) => <li key={l.key}>{t(l.key, mechParams(l.params))}</li>)}
+      </ul>
+      {u.drawback.length || u.rules.length ? (
+        <ul class="unique-drawback" aria-label={t('unique.drawback')}>
+          {u.drawback.map((d) => <li key={d.stat}>{t(`statNeg.${d.stat}`, { v: dec1(Math.abs(d.value)) })}</li>)}
+          {u.rules.map((r) => <li key={r}>{t(`unique.rule.${r}`)}</li>)}
+        </ul>
+      ) : null}
+      <div class="unique-awaken">
+        <span>{u.next === null ? t('unique.awakenMax', { level: u.level }) : t('unique.awaken', { level: u.level, kills: u.kills, next: u.next })}</span>
+        <span class="unique-awaken-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(frac * 100)}>
+          <i style={{ width: `${Math.round(frac * 100)}%` }} />
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -261,7 +293,7 @@ export function ItemCard({ item, compact, equipped }: { item: ItemView; compact?
       </div>
       {sub ? <div class="item-sub">{sub}</div> : null}
       <div class="item-meta">
-        {t(`rarity.${item.rarity}`)} · {t(`slot.${item.slot}`)} · {t('item.ilvl', { ilvl: item.ilvl })} · {t('item.tierCap', { tier: item.bestTier })}
+        {rarityLabel(item)} · {t(`slot.${item.slot}`)} · {t('item.ilvl', { ilvl: item.ilvl })}{item.unique ? null : <> · {t('item.tierCap', { tier: item.bestTier })}</>}
         {equipped ? <> · <b>{t('item.equipped')}</b></> : null}
       </div>
       <div class="item-base">
@@ -283,11 +315,12 @@ export function ItemCard({ item, compact, equipped }: { item: ItemView; compact?
         <ul class="affixes">
           {item.affixes.map((a, i) => (
             <li key={`${a.id}-${a.tier}-${a.value}`} class="affix-new" style={{ animationDelay: `${i * 110}ms` }}>
-              <TierBadge tier={a.tier} /> {affixText(a)} <span class="range">{affixRange(a)}</span>
+              {item.unique ? <span class="tier tier-fx">★</span> : <TierBadge tier={a.tier} />} {affixText(a)} <span class="range">{affixRange(a)}</span>
             </li>
           ))}
         </ul>
       ) : null}
+      {item.unique ? <UniqueBlock u={item.unique} /> : null}
       {item.cmp ? (
         <div class={`item-cmp ${item.cmp.better ? 'cmp-better' : ''}`}>
           {item.cmp.better ? <b>▲ {t('item.better')} · </b> : null}

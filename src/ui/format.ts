@@ -1,11 +1,18 @@
 import type { AffixView, ItemView } from '../bridge/snapshots';
 import { fmt, names, t, tList } from '../i18n';
 
-/** Formas por raridade (acessibilidade: cor + forma). */
-export const RARITY_SHAPE = ['■', '◆', '★'] as const;
+/** Formas por raridade (acessibilidade: cor + forma). O Abrasado é o escudete (provisório até a arte da F5). */
+export const RARITY_SHAPE = ['■', '◆', '★', '⬟'] as const;
 
-export function itemTitle(it: Pick<ItemView, 'rarity' | 'baseId' | 'name' | 'affixes'>): string {
+type TitleItem = Pick<ItemView, 'rarity' | 'baseId' | 'name' | 'affixes'> & { unique?: { id: string; level: number } | null };
+
+export function itemTitle(it: TitleItem): string {
   const base = names.base(it.baseId);
+  if (it.rarity === 3 && it.unique) {
+    const name = t(`unique.${it.unique.id}.name`);
+    // Desperto no nível 3, concordando com a peça (o gênero é do idioma: unique.<id>.gender).
+    return it.unique.level >= 3 ? `${name} ${t(`unique.awakened.${t(`unique.${it.unique.id}.gender`)}`)}` : name;
+  }
   if (it.rarity === 2 && it.name) {
     const a = tList('exq1')[it.name[0]] ?? '';
     const b = tList('exq2')[it.name[1]] ?? '';
@@ -20,7 +27,16 @@ export function itemTitle(it: Pick<ItemView, 'rarity' | 'baseId' | 'name' | 'aff
 
 /** Subtítulo: a base do item (só aparece quando o título é um nome próprio). */
 export function itemSubtitle(it: Pick<ItemView, 'rarity' | 'baseId'>): string | null {
-  return it.rarity === 2 ? names.base(it.baseId) : null;
+  return it.rarity >= 2 ? names.base(it.baseId) : null;
+}
+
+/** Etiqueta da raridade, concordando com a peça no Abrasado (Abrasado, Abrasada, Abrasadas). */
+export function rarityLabel(it: { rarity: number; unique?: { id: string } | null }): string {
+  if (it.rarity === 3 && it.unique) {
+    const g = t(`unique.${it.unique.id}.gender`);
+    return g === 'm' ? t('rarity.3') : t(`rarity.3.${g}`);
+  }
+  return t(`rarity.${it.rarity}`);
 }
 
 function num(v: number): string {

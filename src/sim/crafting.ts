@@ -9,6 +9,9 @@ import type { Item, Rarity } from './state';
 export const RECIPES = ['ascension', 'reforge', 'polish', 'temper', 'refine', 'kindle'] as const;
 export type RecipeId = (typeof RECIPES)[number];
 
+/** Receitas que o Abrasado recusa (ele nasce com Calor 0 e com os modificadores fixos). */
+const UNIQUE_REFUSES: ReadonlySet<RecipeId> = new Set(['ascension', 'reforge', 'refine', 'kindle']);
+
 export interface CraftCheck {
   ok: boolean;
   reason?: string;
@@ -73,6 +76,8 @@ export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[
 export function checkCraft(recipe: RecipeId, item: Item, eco: EconomyService, target?: string): CraftCheck {
   const costs = craftCosts(recipe, item, target);
   const fail = (reason: string): CraftCheck => ({ ok: false, reason, costs, needsConfirm: false });
+  // Abrasado (especificação 2.3): só Têmpera e Polimento; Ascensão, Reforja, Afinar e Avivar o Calor recusam com motivo.
+  if (item.rarity === 3 && UNIQUE_REFUSES.has(recipe)) return fail('craft.err.unique');
   switch (recipe) {
     case 'ascension':
       if (item.rarity === 2 && item.affixes.length >= maxAffixes(2)) return fail('craft.err.full');

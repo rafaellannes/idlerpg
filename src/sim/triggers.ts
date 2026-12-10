@@ -6,13 +6,14 @@
 import { DATA } from './data';
 import { Rng } from './rng';
 import { activeSteps, classOf, skillDef } from './stats';
+import { awakened, equippedUniques } from './uniques';
 import type { Character } from './state';
 import type { ResolvedSkill } from './skills';
 import type { TriggerDef, TriggerOn } from '../data/schemas';
 
 /** Gatilho ativo para a build: a fonte, a definição e a recarga em ticks. */
 export interface ResolvedTrigger {
-  /** Fonte, para ordenar e medir: `ins:<id>@<skill>`, `node:<id>`, `skill:<skill>@<rank>`. */
+  /** Fonte, para ordenar e medir: `ins:<id>@<skill>`, `node:<id>`, `skill:<skill>@<rank>`, `u:<Abrasado>`. */
   key: string;
   def: TriggerDef;
   icdTicks: number;
@@ -20,7 +21,10 @@ export interface ResolvedTrigger {
   scopeSkill: string | null;
 }
 
-/** Gatilhos que valem agora: Insígnias encaixadas nas skills da barra, talentos comprados e marcos alcançados. */
+/**
+ * Gatilhos que valem agora: Insígnias encaixadas nas skills da barra, talentos comprados, marcos alcançados e os
+ * Abrasados equipados, com os números do nível do despertar.
+ */
 export function resolveTriggers(c: Character, skills: readonly (ResolvedSkill | null)[]): ResolvedTrigger[] {
   const out: ResolvedTrigger[] = [];
   const tick = DATA.config.tickRate;
@@ -43,6 +47,7 @@ export function resolveTriggers(c: Character, skills: readonly (ResolvedSkill | 
     if ((c.tree[node.id] ?? 0) <= 0) continue;
     for (const def of node.triggers ?? []) add(`node:${node.id}`, def, null);
   }
+  for (const u of equippedUniques(c.equipment)) for (const def of awakened(u.id, u.level).triggers) add(`u:${u.id}`, def, null);
   return out.toSorted((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.def.id < b.def.id ? -1 : 1));
 }
 

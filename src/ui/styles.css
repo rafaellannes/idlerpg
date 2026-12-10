@@ -1386,3 +1386,19 @@ button.bc-afixo { cursor: pointer; }
 .retrato .g-defense .linhas { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
 .retrato .g-defense .linha { grid-area: auto; }
 .retrato .linha { min-height: 44px; height: auto; }
+/* Abrasado (raridade 3, frente F5): texto em brasa #f07a24, borda de ferro com fio de brasa. Provisório até a arte do
+   escudete e da moldura (especificação 2.2); a F10 decide o lugar final na Tela do Herói. */
+:root { --abrasado: #f07a24; }
+.rarity-3 { color: var(--abrasado); }
+.slot.rarity-3 { border: 3px double var(--abrasado); box-shadow: 0 0 10px #f07a2477, inset 0 0 6px #f07a2444; }
+.janela .slot.rarity-3 { border: 0 solid transparent; outline: 1px solid #f07a24ee; outline-offset: -11px; box-shadow: 0 0 10px #f07a2466; }
+.item-card.rarity-3 { border: 3px double var(--abrasado); }
+.item-card.rarity-3 .item-name { color: var(--abrasado); text-shadow: 0 0 8px #f07a2477; }
+.bc-aposta-chances li.rarity-3 span { color: var(--abrasado); }
+.item-unique { margin-top: 6px; border-top: 1px solid #f07a2455; padding-top: 4px; }
+.unique-mech { list-style: none; margin: 0; padding: 0; color: #ffd9b8; }
+.unique-mech li + li { margin-top: 3px; }
+.unique-drawback { list-style: none; margin: 4px 0 0; padding: 0; color: var(--danger); }
+.unique-awaken { margin-top: 4px; font-size: 0.9em; color: #e8c8a8; }
+.unique-awaken-bar { display: block; height: 4px; margin-top: 2px; background: #2a1a12; border: 1px solid #5a3420; }
+.unique-awaken-bar i { display: block; height: 100%; background: var(--abrasado); }

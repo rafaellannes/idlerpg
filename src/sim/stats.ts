@@ -2,6 +2,7 @@ import { DATA } from './data';
 import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey, type TriggerDef } from '../data/schemas';
 import { affixValue, baseStats, resolveAffix } from './items';
 import { EQUIP_SLOTS, type Attrs, type Character, type EquipSlot, type Item } from './state';
+import { uniqueExtraMods, uniqueRules } from './uniques';
 
 export type Mods = Record<StatKey, number>;
 
@@ -29,6 +30,8 @@ export interface HeroStats {
   lifeRegen: number;
   manaRegen: number;
   leech: number;
+  /** Desvantagem do Flegetonte: nenhum acerto rouba vida (nem o da skill ou da Insígnia). */
+  noLeech: boolean;
   armor: number;
   evade: number;
   block: number;
@@ -141,6 +144,7 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
   const equipment = opts.equipment ?? c.equipment;
   const mods = zeroMods();
   let weapon: WeaponInfo = { min: cls.base.unarmed.dmg[0], max: cls.base.unarmed.dmg[1], aps: cls.base.unarmed.aps, crit: cls.base.unarmed.crit };
+  let noLeech = false;
 
   for (const slot of EQUIP_SLOTS) {
     const it = equipment[slot];
@@ -153,6 +157,11 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     for (const a of [...it.implicits, ...it.affixes]) {
       const { stat } = resolveAffix(a, it);
       mods[stat] += affixValue(a, it);
+    }
+    // Abrasado: desvantagem (encolhe com o despertar) e mods do despertar.
+    if (it.unique) {
+      addMods(mods, uniqueExtraMods(it));
+      if (uniqueRules(it).includes('noLeech')) noLeech = true;
     }
   }
 
@@ -200,7 +209,8 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     mana: Math.round(mana),
     lifeRegen: cls.base.lifeRegen + mods.lifeRegen + (life * mods.lifeRegenPct) / 100,
     manaRegen: cls.base.manaRegen + mods.manaRegen,
-    leech: mods.lifeLeech,
+    leech: noLeech ? 0 : mods.lifeLeech,
+    noLeech,
     armor: Math.round(mods.armor * (1 + mods.armorInc / 100)),
     evade: Math.min(P.caps.evade, mods.evade),
     block: Math.min(P.caps.block, mods.block),
