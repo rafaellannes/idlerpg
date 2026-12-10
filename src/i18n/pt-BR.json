@@ -456,7 +456,7 @@
   "skill.leap.desc": "Pula num grupo que está longe e bate no chão ao cair, atordoando por um instante. Usada quando nada está perto.",
   "skill.bloodfever.desc": "Ataca mais rápido e rouba vida. Cada abate soma um acúmulo de velocidade e dano e estica a duração.",
   "skill.awaken.desc": "A marca em brasa desperta: por alguns segundos a heroína cresce, ataca mais rápido e parte do dano vira fogo. Ao acabar, explode em volta.",
-  "ins.spark": "Faísca",
+  "ins.spark": "Fagulha",
   "ins.spark.desc": "Ao chocar: {trig_chance}% de chance de um arco de raio que salta {trig_jumps} vezes ({trig_eff}% do golpe)",
   "ins.shatter": "Estilhaço",
   "ins.shatter.desc": "Ao acertar crítico: {trig_chance}% de chance de soltar {trig_count} estilhaços ({trig_eff}% do golpe)",
