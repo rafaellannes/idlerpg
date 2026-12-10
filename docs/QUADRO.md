@@ -44,6 +44,7 @@ ajustar e delega pra outras num fluxo organizado".
 Nenhuma no momento.
 
 Decididas em 2026-12-10:
+- **pilar: a build explodindo a tela** é meta do jogo (estouro em massa grande e legível); relatório da volta adiado para depois;
 - tela de **Atributos implementada aprovada** ("Sim, aprovada");
 - esqueleto do **Mercador aprovado** ("Sim, aprovado"); esqueleto dos **Mapas aprovado** ("Sim, aprovado"); esqueleto do **Filtro aprovado** ("Sim, aprovado"); esqueleto das **Opções aprovado** ("Sim, aprovado"): os 9 esqueletos aprovados;
 - esqueleto da **Bancada aprovado** ("Sim, aprovada"): a Bancada fica só com a forja, e o **Mercador vira tela própria** no trilho

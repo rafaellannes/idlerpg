@@ -65,6 +65,11 @@ no survivor) com progressão de ARPG (Eras, Círculos, Abrasados).
 6. **Escolha pequena e frequente** (Fase 2, já decidido): a bênção de 1 entre 3 por Círculo é a nossa versão da escolha de nível
    do survivor e ajuda a meta de quem decide (D2), que ficou em +4,9% contra +15%.
 
+## 5b. Pilar decidido pelo usuário
+
+"É satisfatório a build explodindo a tela assim, é uma meta do nosso game" (2026-12-10). O estouro em massa é o momento
+que os survivors vendem; para nós, ele precisa ser um evento visual próprio, grande e legível, que cresce com a build.
+
 ## 6. O que não copiar
 
 - Controle manual e mira: somos idle; a diversão é ver a build trabalhar.
