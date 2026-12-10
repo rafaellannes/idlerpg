@@ -33,16 +33,16 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
 .titulo .nivel { font: 18px 'Alegreya SC'; color: var(--pedra); }
 
 .palco { grid-area: palco; position: relative; min-height: 0; }
-.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 980px; height: 600px; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1040px; height: 600px; }
 .plataforma { position: absolute; left: 140px; bottom: 106px; width: 240px; height: 60px; transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); }
 .heroi { position: absolute; left: 140px; bottom: 126px; width: calc({{heroiW}}px * 3); height: calc({{heroiH}}px * 3); transform: translateX(-50%);
   background: url('{{heroi}}') 0 0 / calc({{heroiW}}px * 3 * {{heroiN}}) 100% no-repeat; animation: respira 1s steps({{heroiN}}) infinite; transition: filter .2s; }
 @keyframes respira { to { background-position-x: calc({{heroiW}}px * -3 * {{heroiN}}); } }
 .heroi.aura { filter: drop-shadow(0 0 16px var(--aura)); }
-.poco { position: absolute; left: 140px; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; }
-.brasas { display: flex; align-items: flex-end; gap: 6px; height: 44px; }
-.brasa { width: 24px; height: 40px; }
+.poco { position: absolute; left: 140px; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; }
+.brasas { display: flex; align-items: flex-end; gap: 12px; height: 44px; }
+.brasa { width: 18px; height: 30px; }
 .tingida { filter: sepia(1) saturate(9) hue-rotate(-14deg) brightness(1.05) drop-shadow(0 0 6px #f07a24); }
 .poco .conta { font: 700 24px 'Alegreya SC'; white-space: nowrap; }
 .poco .conta.zero { color: var(--pedra); font-weight: 400; font-size: 19px; }
@@ -52,11 +52,11 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
 .voo { position: fixed; width: 24px; height: 40px; pointer-events: none; z-index: 30; }
 
 /* a árvore: três ramos que crescem de baixo para cima, com os andares que abrem pelos pontos gastos */
-.arvore { position: absolute; left: 300px; top: 0; width: 680px; height: 600px; }
+.arvore { position: absolute; left: 300px; top: 0; width: 740px; height: 600px; }
 .arvore svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .arvore line { stroke: #2e2440; stroke-width: 4; }
 .arvore line.acesa { stroke: var(--cor); filter: drop-shadow(0 0 4px var(--cor)); }
-.andar { position: absolute; left: 40px; right: 0; height: 0; border-top: 2px dashed #3b3248; }
+.andar { position: absolute; left: 40px; right: 40px; height: 0; border-top: 2px dashed #3b3248; }
 .andar.aberto { border-top-color: #6a4a2a; }
 .andar span { position: absolute; left: -40px; top: -15px; width: 34px; height: 30px; display: grid; place-items: center; font: 700 16px 'Alegreya SC';
   background: #120e18; border: 2px solid #3b3248; color: var(--pedra); cursor: help; }
@@ -67,7 +67,7 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
 .no.notavel { width: 78px; height: 78px; border-width: 4px; border-color: #6e5f80; }
 .no img { width: 28px; height: auto; }
 .no.notavel img { width: 36px; }
-.no b { position: absolute; right: -8px; bottom: -6px; min-width: 30px; padding: 0 4px; font: 700 14px/18px 'Alegreya SC'; background: #0e0c12; border: 1px solid #3b3248; text-align: center; }
+.no b { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); min-width: 30px; padding: 0 4px; font: 700 14px/18px 'Alegreya SC'; background: #0e0c12; border: 1px solid #3b3248; text-align: center; }
 .no.aceso { border-color: var(--cor); box-shadow: inset 0 0 12px #000, 0 0 12px var(--cor); }
 .no.aceso b { border-color: var(--cor); color: var(--osso); }
 .no.cheio b { color: var(--ouro); }
@@ -173,7 +173,8 @@ const POS = {
   plating: [0, 0], iron_will: [1, 0], raised_guard: [2, 0], spiked_skin: [3, -1], firm_stance: [3, 1], living_plate: [4, 1],
   brute: [0, 0], rhythm: [1, -1], rage: [1, 1], precision: [2, -1], battle_trance: [2, 1], savage: [3, -1], contained: [3, 1], veteran: [4, 1],
 };
-const RAMO_X = { blood: 150, iron: 370, fury: 590 };
+const RAMO_X = { blood: 150, iron: 390, fury: 630 };
+const FAIXA = 58; // distância entre as faixas de um ramo
 const yDe = (d) => 500 - d * 100;
 const T = Object.fromEntries(TALENTOS.map((t) => [t.id, t]));
 // Estado de mentira (nível 34): a árvore e as skills usam os mesmos pontos; os andares abrem pelo total gasto nos dois.
@@ -221,10 +222,10 @@ function estado(t) {
 }
 function desenhaArvore() {
   const a = $('#arvore');
-  let svg = '<svg viewBox="0 0 680 600" aria-hidden="true">';
+  let svg = '<svg viewBox="0 0 740 600" aria-hidden="true">';
   for (const t of TALENTOS) for (const pai of Object.keys(t.req ?? {})) {
     const [d1, l1] = POS[pai], [d2, l2] = POS[t.id], x0 = RAMO_X[t.ramo];
-    svg += `<line x1="${x0 + l1 * 70}" y1="${yDe(d1)}" x2="${x0 + l2 * 70}" y2="${yDe(d2)}" class="${rank[pai] > 0 && rank[t.id] > 0 ? 'acesa' : ''}" style="--cor:${COR[t.ramo]}"/>`;
+    svg += `<line x1="${x0 + l1 * FAIXA}" y1="${yDe(d1)}" x2="${x0 + l2 * FAIXA}" y2="${yDe(d2)}" class="${rank[pai] > 0 && rank[t.id] > 0 ? 'acesa' : ''}" style="--cor:${COR[t.ramo]}"/>`;
   }
   svg += '</svg>';
   let h = svg;
@@ -236,7 +237,7 @@ function desenhaArvore() {
   for (const t of TALENTOS) {
     const [d, l] = POS[t.id], e = estado(t), r = rank[t.id];
     const cls = ['no', t.notavel ? 'notavel' : '', r > 0 ? 'aceso' : '', r >= t.max ? 'cheio' : '', e.pode && pontos > 0 ? 'livre' : '', !e.aberto ? 'trancado' : e.req.length ? 'semreq' : ''].join(' ');
-    h += `<button class="${cls}" data-id="${t.id}" style="left:${RAMO_X[t.ramo] + l * 70}px;top:${yDe(d)}px;--cor:${COR[t.ramo]}" aria-label="${t.nome}${t.notavel ? ', notável' : ''}, ${r} de ${t.max}"><img src="${ICT[t.id]}" alt=""><b>${r}/${t.max}</b></button>`;
+    h += `<button class="${cls}" data-id="${t.id}" style="left:${RAMO_X[t.ramo] + l * FAIXA}px;top:${yDe(d)}px;--cor:${COR[t.ramo]}" aria-label="${t.nome}${t.notavel ? ', notável' : ''}, ${r} de ${t.max}"><img src="${ICT[t.id]}" alt=""><b>${r}/${t.max}</b></button>`;
   }
   a.innerHTML = h;
   a.querySelectorAll('.no').forEach((n) => {
@@ -365,7 +366,7 @@ function posiciona(e) {
 function esconde() { $('#carta').style.display = 'none'; }
 function encaixaTela() {
   const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
-  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 12) / r.offsetWidth);
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
   r.style.scale = k < 1 ? k.toFixed(3) : '';
 }
 addEventListener('resize', encaixaTela);

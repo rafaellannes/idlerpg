@@ -27,7 +27,7 @@ ajustar e delega pra outras num fluxo organizado".
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Abrasado e Fase 1 decididos) | F5: Itens únicos Abrasados (`local_34453eb2-d9f1-4e1b-a7ab-d9741182683d`), `claude/f5-abrasados-ed9054` | em andamento (porta 5176) |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | F6: Fervor do mapa (`local_6ff2e0d9-0af9-4150-8de0-86178880e30e`), `claude/f6-fervor-dec654` | em andamento (porta 5175) |
 | F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | lâmina, marca e os 4 emblemas de atributo **integrados** (`0d3aa21`); abertura (`072bf29`) espera a base da F10 |
-| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | Equipamento **aprovado**; rebase e integração das partes 1–3, depois Atributos e Skills (esqueletos aprovados) |
+| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 (base, Tela do Herói, Equipamento) **integradas** (`80efb78`); agora Atributos, depois Skills e Talentos (esqueletos aprovados); teste de toque instável a corrigir |
 | F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
 | R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | Reauditoria completa do master (`local_034d6680-504f-4b00-9566-59ed66f89fd6`), `claude/determined-morse-0df8db` | **feita** e integrada (`b5f23e4`, `docs/auditoria/2026-12-10-reauditoria/`); a F1 ficou para a próxima rodada |
@@ -37,6 +37,7 @@ ajustar e delega pra outras num fluxo organizado".
 Nenhuma no momento.
 
 Decididas em 2026-12-10:
+- esqueleto de **Talentos aprovado** ("Ficou bom", com o ajuste dos selos colados e da árvore encostando nos números, feito);
 - Equipamento implementado **aprovado**; F5 (Abrasados) e F6 (Fervor) abertas; a F3 desenha as cadeias; cadeias antes das 3 h por
   uma Insígnia de cadeia de presente por volta da 1ª hora; nomes provisórios da F1 ficam; a regra da tarefa parada fica; garantia de
   Primoroso na aposta ligada; próximo esqueleto: Talentos ("1 aprovado, 2 sim, 3 a primeira, 4 como recomendado, 5 pode");
@@ -84,6 +85,10 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: F10 partes 1–3 integradas (`80efb78`, 798 testes e 99 de navegador), por uma worktree temporária para não mexer na
+  worktree dela, que já fazia Atributos. O teste de toque da bolsa falhou uma vez com a máquina carregada e passou depois: a F10 vai
+  torná-lo estável.
 
 - 2026-12-10: F4 parte B integrada (`4b0a248`, 747 testes e 67 de navegador). Pico com CPU 4×: 1% pior 84 → 66 fps, ainda acima de
   60. Cadeias de 3+ elos e abates de 10+ em 1 s só batem a meta depois de 3 h. Ficam livres: F5 (únicos), F6 (Fervor) e
