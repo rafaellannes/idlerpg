@@ -368,7 +368,12 @@ describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () =
         s.run.pushFx({ t: 'trig', e: 'arc', x: pts[0]!, y: pts[1]!, r: 2.5, d: 2, el: 'light', pts });
         s.run.pushFx({ t: 'chain', x: s.run.hero.x + 3.8, y: s.run.hero.y + 0.4, n: 5 });
         // 40 ondas no mesmo frame: a arena desenha no máximo 24 e mostra só os números do resto.
-        for (let k = 0; k < 40; k++) s.run.pushFx({ t: 'trig', e: 'shockwave', x: 3 + (k % 10) * 1.3, y: 3 + Math.floor(k / 10) * 2, r: 1.2, d: 1, el: 'phys' });
+        // Espalhadas pela horda (posições fixas, profundidades 0 a 3), como num pico de verdade.
+        for (let k = 0; k < 40; k++) {
+          const a = k * 2.399;
+          const r = 1.2 + (k % 7) * 0.55;
+          s.run.pushFx({ t: 'trig', e: k % 3 ? 'shockwave' : 'explode', x: s.run.hero.x + Math.cos(a) * r * 1.4, y: s.run.hero.y + Math.sin(a) * r * 0.8, r: 1.1, d: k % 4, el: 'phys' });
+        }
       }
       const info = arena.debugInfo();
       drawnMax = Math.max(drawnMax, info.trigDrawn ?? 0);

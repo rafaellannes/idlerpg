@@ -15,6 +15,7 @@ import fxAshUrl from '../assets/fx/ash.png';
 import fxEmberUrl from '../assets/fx/ember.png';
 import fxSmokeUrl from '../assets/fx/smoke.png';
 import fxBladeUrl from '../assets/fx/blade.png';
+import fxBoomUrl from '../assets/fx/boom.png';
 import markDoorColdUrl from '../assets/marca/marca-apagada-96.png';
 import markDoorLitUrl from '../assets/marca/marca-acesa-96.png';
 import markDoorFlashUrl from '../assets/marca/marca-brilho-96.png';
@@ -30,7 +31,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, MERGE_WINDOW, NUMBER_OVER_HERO_ALPHA, chainColor, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { FEEL, FrameBudget, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
@@ -55,6 +56,8 @@ interface FxArt {
   claw: Texture; coins: Texture; fireball: Texture; iceshard: Texture; icespikes: Texture; warn: Texture;
   /** Lâmina das Lâminas Espectrais (FLUX, lote 22), em cinza: o jogo tinge pelo elemento. */
   blade: Texture;
+  /** Explosão de brasa (FLUX local, lote 23): gatilhos de estouro e onda e o fim de cadeia, tingida pelo elo. */
+  boom: Texture;
 }
 /** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
 interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
@@ -249,7 +252,8 @@ export class Arena {
   private heroPx = 0; private heroPy = 0;
   /** Relógio das brasas e gotas da Marca e da Febre em volta da heroína. */
   private modeSparkT = 0;
-  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number }[] = [];
+  /** Números de golpe vivos (onde nasceram, última soma, grupo, valor, elo e cor): somas por alvo e por aglomerado. */
+  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string }[] = [];
   private liveNumbers = 0;
   private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
@@ -453,7 +457,7 @@ export class Arena {
       claw: await Assets.load<Texture>(fxClawUrl), coins: await Assets.load<Texture>(fxCoinsUrl),
       fireball: await Assets.load<Texture>(fxFireballUrl), iceshard: await Assets.load<Texture>(fxIceshardUrl),
       icespikes: await Assets.load<Texture>(fxIcespikesUrl), warn: await Assets.load<Texture>(fxWarnUrl),
-      blade: await Assets.load<Texture>(fxBladeUrl),
+      blade: await Assets.load<Texture>(fxBladeUrl), boom: await Assets.load<Texture>(fxBoomUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
@@ -724,8 +728,6 @@ export class Arena {
     }
     this.syncShots(f);
     this.syncGround(f);
-    // Números recentes que ainda podem somar: filtrados uma vez por frame (antes, a cada golpe).
-    this.recentNumbers = this.recentNumbers.filter((r) => this.time - r.t <= MERGE_WINDOW);
     this.minorFx.reset();
     this.trigFx.reset();
     this.chainLabels.reset();
@@ -1013,6 +1015,8 @@ export class Arena {
       this.releaseGlyphs(c, 0);
       this.numberPool.give(c);
       this.liveNumbers--;
+      const r = this.recentNumbers.findIndex((n) => n.c === c);
+      if (r >= 0) this.recentNumbers.splice(r, 1);
     });
     return c;
   }
@@ -1021,17 +1025,23 @@ export class Arena {
   private damageNumber(v: number, x: number, y: number, st: NumberStyle): void {
     const mode = this.opts.damageNumbers?.() ?? 'all';
     if (mode === 'off' || (mode === 'crit' && !st.big && st.kind !== 'taken')) return;
-    const i = findMerge(this.recentNumbers, x, y, this.time, st.kind);
+    // Número que nasceria no corpo da heroína vai para o lado dela (dano recebido fica nela).
+    const halfW = ((shortNumber(v) + st.suffix).length * GLYPH7_ADVANCE * glyphScale(this.res, st.big)) / 2;
+    const nx = st.kind === 'taken' ? x : awayFromHero(x, y, this.heroPx, this.heroPy, halfW);
+    // Soma no mesmo alvo (janela curta) ou, com o lugar já cheio de números do mesmo grupo, no mais perto.
+    let i = findMerge(this.recentNumbers, nx, y, this.time, st.kind);
+    if (i < 0 && st.kind !== 'taken') i = crowdMerge(this.recentNumbers, nx, y, st.kind);
     const hit = i >= 0 ? this.recentNumbers[i] : undefined;
     if (hit && hit.c.parent) {
       hit.v += v;
       hit.t = this.time;
-      this.setNumberText(hit.c, shortNumber(hit.v) + st.suffix, st.color);
+      if (st.depth > hit.depth) { hit.depth = st.depth; hit.color = st.color; }
+      this.setNumberText(hit.c, shortNumber(hit.v) + hit.suffix, hit.color);
       return;
     }
     if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
-    const c = this.number(shortNumber(v) + st.suffix, x, y, st.color, st.big, st.kind !== 'taken');
-    this.recentNumbers.push({ x, y, t: this.time, kind: st.kind, c, v });
+    const c = this.number(shortNumber(v) + st.suffix, nx, y, st.color, st.big, st.kind !== 'taken');
+    this.recentNumbers.push({ x: nx, y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix });
   }
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
@@ -1213,7 +1223,7 @@ export class Arena {
     const x = e.x * TILE;
     const y = e.y * TILE;
     const warm = chainColor(e.d);
-    const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xfff0d8;
+    const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xffffff;
     const grow = 1 + Math.min(4, Math.max(0, e.d)) * 0.1;
     switch (e.e) {
       case 'arc': {
@@ -1232,12 +1242,9 @@ export class Arena {
       }
       case 'shockwave':
       case 'explode': {
-        // Onda achatada até o raio; o estouro ganha clarão no miolo e faíscas; a onda, poeira no chão.
-        const d = ((Math.max(0.6, e.r) * TILE * 2) / 64) * grow;
-        this.addSprite(this.fx.ring, x, y, col, 0.32, (s, k) => {
-          s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
-          s.alpha = 0.9 * (1 - k * k);
-        });
+        // Explosão de brasa em pixel art (antes, um anel dourado chapado igual para tudo): cresce e esquenta com o elo;
+        // a onda sai achatada pela câmera, com poeira; o estouro, redondo, com clarão no miolo e faíscas.
+        this.explosion(x, e.e === 'explode' ? y - 6 : y, Math.max(0.6, e.r) * TILE * 2 * grow, col, e.e === 'explode' ? 0.8 : 0.6, 0.4 + Math.min(3, e.d) * 0.05);
         if (e.e === 'explode') {
           const core = 16 / this.fxArt.hit.width;
           this.addSprite(this.fxArt.hit, x, y - 6, 0xffffff, 0.12, (s, k) => {
@@ -1296,6 +1303,21 @@ export class Arena {
     }
   }
 
+  /**
+   * Explosão de brasa (arte do FLUX, `fx/boom.png`): abre rápido de 35% a 100% do diâmetro, segue crescendo um pouco e
+   * some na segunda metade. `squash` achata na vertical (chão visto de cima); `tint` esquenta pelo elo da cadeia.
+   */
+  private explosion(x: number, y: number, diameter: number, tint: number, squash: number, life: number): void {
+    const sc = diameter / this.fxArt.boom.width;
+    const rot = this.rng.next() * Math.PI * 2;
+    this.addSprite(this.fxArt.boom, x, y, tint, life, (s, k) => {
+      const grow = k < 0.3 ? 0.35 + 0.65 * (1 - (1 - k / 0.3) ** 2) : 1 + (k - 0.3) * 0.15;
+      s.rotation = rot;
+      s.scale.set(sc * grow, sc * grow * squash);
+      s.alpha = k < 0.45 ? 1 : 1 - (k - 0.45) / 0.55;
+    });
+  }
+
   /** Raio entre dois pontos: miolo fino em zigue-zague e brilho largo por baixo, que somem rápido. */
   private bolt(ax: number, ay: number, bx: number, by: number, col: number): void {
     const len = Math.hypot(bx - ax, by - ay);
@@ -1337,11 +1359,8 @@ export class Arena {
     const y = e.y * TILE;
     const color = chainColor(Math.max(1, e.n - 2)) ?? '#ffc04a';
     this.number(`x${e.n}`, x, y - 22, color, true);
-    const d = ((TILE * (2 + Math.min(4, e.n - 3) * 0.4)) / 64) * 2;
-    this.addSprite(this.fx.ring, x, y, hexNum(color), 0.45, (s, k) => {
-      s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
-      s.alpha = 0.95 * (1 - k);
-    });
+    // Explosão de brasa maior no fim da cadeia, na cor do contador (mais elos, mais quente e maior).
+    this.explosion(x, y - 4, TILE * (2.6 + Math.min(4, e.n - 3) * 0.5), hexNum(color), 0.75, 0.55);
     if (e.n >= 4) {
       this.stop.request(FEEL.chain.stop, this.time, 'chain', FEEL.chain.cooldown);
       this.kick(FEEL.chain.trauma, FEEL.chain.cap, 'chain', FEEL.chain.cooldown);
@@ -2067,18 +2086,22 @@ export class Arena {
     }
   }
 
-  /** Efeitos de luz (fxAdd) grandes e vivos sobre o corpo da heroína: decidem a cópia por cima e o contorno. */
+  /** Quanto os efeitos de luz (fxAdd) grandes e vivos cobrem o corpo da heroína: decide a cópia por cima e o contorno. */
   private fxNearHero(): number {
     const cx = this.heroPx;
     const cy = this.heroPy - 10;
-    let n = 0;
+    let cover = 0;
     for (const e of this.effects) {
       const o = e.obj;
-      // Só efeitos grandes (crescente, anel, coluna): as faíscas de 4 px não escondem ninguém.
-      if (!o || o.parent !== this.fxAdd || !o.visible || o.alpha < 0.15 || Math.abs(o.width) < 8) continue;
-      if (Math.abs(o.x - cx) < 14 && Math.abs(o.y - cy) < 16) n++;
+      // Cobertura: todo efeito grande cujo retângulo encosta no corpo dela conta pelo alfa (uma explosão centrada num
+      // monstro vizinho também a cobre). As faíscas de 4 px não escondem ninguém.
+      if (!o || o.parent !== this.fxAdd || !o.visible || o.alpha < 0.1) continue;
+      const hw = Math.abs(o.width) / 2;
+      const hh = Math.abs(o.height) / 2;
+      if (hw < 4) continue;
+      if (Math.abs(o.x - cx) < hw + 6 && Math.abs(o.y - cy) < hh + 10) cover += Math.min(1, o.alpha);
     }
-    return n;
+    return cover;
   }
 
   /** Monstros colados na heroína (na horda ela some entre eles). */
@@ -2270,7 +2293,8 @@ export class Arena {
         this.streakLabel.scale.set(glyphScale(this.res, false));
       }
     }
-    this.streakLabel.position.set(Math.round(hx), Math.round(hy - 30));
+    // Acima da cabeça com folga: os números dos monstros colados sobem até ~hy − 28.
+    this.streakLabel.position.set(Math.round(hx), Math.round(hy - 40));
     this.streakLabel.alpha = Math.min(1, this.streakT / 0.4);
 
     // Câmera: tremida por trauma (desligada em "reduzir tremidas e flashes"), em pixel inteiro de tela.

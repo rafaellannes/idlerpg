@@ -1,0 +1,17 @@
+{
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    {
+      "id": "vfx_explosao",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8301,
+      "count": 4,
+      "prompt": "a single round explosion burst of glowing embers seen from slightly above, a bright white-hot core, chunky jagged tongues of flame radiating outward in all directions, small flying ember sparks around the edge, a thin ring of dark smoke at the rim, compact and symmetrical blast shape",
+      "uso": "explosão dos gatilhos (explode, shockwave) e do fim de cadeia na arena; tingida pela profundidade da cadeia (branco → amarelo → laranja → vermelho claro), cresce com a profundidade"
+    }
+  ]
+}

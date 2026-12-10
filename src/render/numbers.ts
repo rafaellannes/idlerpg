@@ -18,7 +18,8 @@ export function glyphScale(res: number, big: boolean): number {
   return px / res;
 }
 
-export interface NumberStyle { color: string; big: boolean; suffix: string; kind: NumberKind }
+/** `depth`: elo da cadeia (0 = golpe direto); um número somado fica com a cor do elo mais fundo. */
+export interface NumberStyle { color: string; big: boolean; suffix: string; kind: NumberKind; depth: number }
 
 const ELEMENT: Record<'phys' | 'fire' | 'cold' | 'light', string> = {
   phys: '#fff4e0', fire: '#ff9a4a', cold: '#8ae4ff', light: '#fff07a',
@@ -45,12 +46,12 @@ export function chainColor(depth: number): string | null {
  * causou o golpe, 0 = golpe direto).
  */
 export function numberStyle(dt: 'phys' | 'fire' | 'cold' | 'light', crit: boolean, who: 'm' | 'h', depth = 0): NumberStyle {
-  if (who === 'h') return { color: '#ff5a4a', big: false, suffix: '', kind: 'taken' };
+  if (who === 'h') return { color: '#ff5a4a', big: false, suffix: '', kind: 'taken', depth: 0 };
   // O crítico só soma com crítico (somado com golpe comum virava um número enorme).
-  if (crit) return { color: '#ffd84a', big: true, suffix: '!', kind: 'crit' };
+  if (crit) return { color: '#ffd84a', big: true, suffix: '!', kind: 'crit', depth: 0 };
   const chain = chainColor(depth);
-  if (chain) return { color: chain, big: false, suffix: '', kind: 'chain' };
-  return { color: ELEMENT[dt], big: false, suffix: '', kind: dt };
+  if (chain) return { color: chain, big: false, suffix: '', kind: 'chain', depth: Math.floor(depth) };
+  return { color: ELEMENT[dt], big: false, suffix: '', kind: dt, depth: 0 };
 }
 
 /** Contraste WCAG entre duas cores #rrggbb (1 a 21). */
@@ -75,14 +76,62 @@ export interface RecentNumber { x: number; y: number; t: number; kind: NumberKin
 export const MERGE_WINDOW = 0.3;
 export const MERGE_RADIUS = 8;
 
-/** Índice do número recente que deve receber a soma, ou -1. */
+/**
+ * Grupo de soma: golpes de qualquer elemento e da cadeia no mesmo alvo viram um número só (skill game-feel: "um número
+ * por alvo por tick" nas cadeias); o crítico só soma com crítico (somado com golpe comum virava um número enorme).
+ */
+export type NumberGroup = 'dmg' | 'crit' | 'taken' | 'heal' | 'info';
+export function numberGroup(kind: NumberKind): NumberGroup {
+  if (kind === 'crit' || kind === 'taken' || kind === 'heal' || kind === 'info') return kind;
+  return 'dmg';
+}
+
+/** Índice do número recente (mesmo alvo, dentro da janela) que deve receber a soma, ou -1. */
 export function findMerge(recent: readonly RecentNumber[], x: number, y: number, t: number, kind: NumberKind): number {
+  const g = numberGroup(kind);
   for (let i = recent.length - 1; i >= 0; i--) {
     const r = recent[i]!;
-    if (r.kind !== kind || t - r.t > MERGE_WINDOW) continue;
+    if (numberGroup(r.kind) !== g || t - r.t > MERGE_WINDOW) continue;
     if (Math.abs(r.x - x) <= MERGE_RADIUS && Math.abs(r.y - y) <= MERGE_RADIUS) return i;
   }
   return -1;
+}
+
+/** Aglomerado: com CROWD_MAX números vivos do mesmo grupo a até CROWD_RADIUS px, o próximo soma no mais perto. */
+export const CROWD_RADIUS = 24;
+export const CROWD_MAX = 2;
+
+/**
+ * Índice do número vivo (de qualquer idade) que deve receber a soma porque o lugar já está cheio, ou -1. Numa horda com
+ * crítico alto, dez alvos vizinhos abriam dez números que subiam para o mesmo espaço (em cima da heroína).
+ */
+export function crowdMerge(live: readonly { x: number; y: number; kind: NumberKind }[], x: number, y: number, kind: NumberKind): number {
+  const g = numberGroup(kind);
+  let near = 0;
+  let best = -1;
+  let bestD = Infinity;
+  for (let i = 0; i < live.length; i++) {
+    const r = live[i]!;
+    if (numberGroup(r.kind) !== g) continue;
+    const d = Math.hypot(r.x - x, r.y - y);
+    if (d > CROWD_RADIUS) continue;
+    near++;
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return near >= CROWD_MAX ? best : -1;
+}
+
+/** Folga entre o lado do corpo da heroína e a borda do número afastado. */
+export const HERO_SIDE = 14;
+
+/**
+ * x do número, afastado para o lado da heroína se ele nasceria em cima do corpo dela (`hx`, `hy` = pés dela). `halfW` é a
+ * meia largura do número: um "65!" grande centrado logo ao lado ainda encostava nela.
+ */
+export function awayFromHero(x: number, y: number, hx: number, hy: number, halfW = 0): number {
+  const dx = x - hx;
+  if (!numberOverHero(dx, y - hy)) return x;
+  return hx + (dx >= 0 ? 1 : -1) * (HERO_SIDE + halfW);
 }
 
 /** No máximo tantos números na tela; acima disso, só críticos e dano recebido aparecem (o Redemoinho atinge muitos). */

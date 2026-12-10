@@ -12,8 +12,12 @@ import { ctx2d, makeCanvas } from './pixel';
 /** Alfa da cópia por cima dos efeitos e força do contorno, pelo que está em volta dela. */
 export interface Legibility { ghost: number; rim: number }
 
-/** Efeitos dela vivos perto do corpo a partir dos quais ela ganha contorno (auditoria: "mais de 6 efeitos"). */
-export const BUSY_FX = 7;
+/**
+ * Cobertura de efeitos sobre o corpo (soma dos alfas dos efeitos grandes que encostam nela) a partir da qual ela fica por
+ * cima, opaca e com contorno. Era "7 efeitos centrados nela"; no fogo do Redemoinho com as explosões da cadeia em volta,
+ * ela sumia antes de chegar lá (parte 7, pedido da coordenação).
+ */
+export const BUSY_FX = 3;
 /** Monstros colados nela a partir dos quais ela ganha contorno (horda em volta, mesmo sem efeito). */
 export const BUSY_MONSTERS = 6;
 /** Alfa mínimo da cópia com algum efeito sobre ela: os efeitos ficam com no máximo 1 − 0,45 = 0,55 sobre o sprite. */

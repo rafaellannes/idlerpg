@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { HARD_MAX, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, chainColor, contrastRatio, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
+import { CROWD_MAX, CROWD_RADIUS, HARD_MAX, HERO_SIDE, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, awayFromHero, chainColor, contrastRatio, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
 
 describe('glyphScale', () => {
   it('deve pôr cada pixel da fonte num número inteiro de pixels da tela (nítido em qualquer resolução)', async () => {
@@ -36,9 +36,14 @@ describe('findMerge', () => {
     expect(findMerge(recent, 103, 52, 1.2, 'fire')).toBe(0);
   });
 
-  it('não deve somar tipos diferentes, alvos distantes ou golpes antigos', () => {
+  it('deve somar elementos diferentes e o golpe da cadeia no mesmo alvo num número só', () => {
     // Act + Assert
-    expect([findMerge(recent, 103, 52, 1.2, 'cold'), findMerge(recent, 130, 50, 1.2, 'fire'), findMerge(recent, 100, 50, 1.6, 'fire')]).toEqual([-1, -1, -1]);
+    expect([findMerge(recent, 103, 52, 1.2, 'cold'), findMerge(recent, 103, 52, 1.2, 'chain')]).toEqual([0, 0]);
+  });
+
+  it('não deve somar o crítico com o golpe comum, alvos distantes ou golpes antigos', () => {
+    // Act + Assert
+    expect([findMerge(recent, 103, 52, 1.2, 'crit'), findMerge(recent, 130, 50, 1.2, 'fire'), findMerge(recent, 100, 50, 1.6, 'fire')]).toEqual([-1, -1, -1]);
   });
 });
 
@@ -142,5 +147,53 @@ describe('numberOverHero', () => {
   it('deve achar o número no peito da heroína e não o que está ao lado ou acima da cabeça', () => {
     // Act + Assert
     expect([numberOverHero(0, -14), numberOverHero(20, -14), numberOverHero(0, -40)]).toEqual([true, false, false]);
+  });
+});
+
+describe('crowdMerge', () => {
+  it('deve somar no número mais perto quando o lugar já tem 2 números do mesmo grupo', () => {
+    // Arrange
+    const live = [{ x: 100, y: 50, kind: 'phys' as const }, { x: 110, y: 52, kind: 'fire' as const }];
+
+    // Act + Assert
+    expect([crowdMerge(live, 108, 50, 'cold'), crowdMerge(live.slice(0, 1), 108, 50, 'cold'), crowdMerge(live, 108, 50, 'crit')]).toEqual([1, -1, -1]);
+  });
+
+  it('nunca deve somar num número de outro grupo nem longe do aglomerado', async () => {
+    const kinds: NumberKind[] = ['phys', 'fire', 'cold', 'light', 'chain', 'crit', 'taken'];
+    const num = fc.record({ x: fc.integer({ min: 0, max: 320 }), y: fc.integer({ min: 0, max: 192 }), kind: fc.constantFrom(...kinds) });
+    await fc.assert(fc.property(fc.array(num), num, (live, n) => {
+      // Act
+      const i = crowdMerge(live, n.x, n.y, n.kind);
+
+      // Assert
+      if (i < 0) return;
+      const r = live[i]!;
+      expect(Math.hypot(r.x - n.x, r.y - n.y)).toBeLessThanOrEqual(CROWD_RADIUS);
+      expect(r.kind === 'crit').toBe(n.kind === 'crit');
+      expect(live.filter((l) => Math.hypot(l.x - n.x, l.y - n.y) <= CROWD_RADIUS).length).toBeGreaterThanOrEqual(CROWD_MAX);
+    }));
+  });
+});
+
+describe('awayFromHero', () => {
+  it('deve tirar do corpo da heroína o número que nasceria em cima dela, para o lado mais perto', () => {
+    // Act + Assert (heroína com os pés em 160, 100)
+    expect([awayFromHero(163, 86, 160, 100), awayFromHero(156, 86, 160, 100), awayFromHero(200, 86, 160, 100)]).toEqual([160 + HERO_SIDE, 160 - HERO_SIDE, 200]);
+  });
+
+  it('deve afastar mais o número largo, para a borda dele não encostar no corpo', () => {
+    // Act + Assert
+    expect(awayFromHero(163, 86, 160, 100, 10)).toBe(160 + HERO_SIDE + 10);
+  });
+
+  it('nunca deve deixar o número em cima do corpo dela', async () => {
+    await fc.assert(fc.property(fc.integer({ min: -40, max: 40 }), fc.integer({ min: -40, max: 20 }), (dx, dy) => {
+      // Act
+      const x = awayFromHero(160 + dx, 100 + dy, 160, 100);
+
+      // Assert
+      expect(numberOverHero(x - 160, dy)).toBe(false);
+    }));
   });
 });
