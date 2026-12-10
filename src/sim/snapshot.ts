@@ -411,8 +411,19 @@ function skillViews(g: Game, c: Character): SkillView[] {
         aura: def.shape === 'aura', cooldown: def.cooldown, mana: def.mana, furyCost: def.furyCost ?? 0, furyMin: def.furyMin ?? 0,
         minEnemies: def.minEnemies ?? 1, duration: live?.duration ?? def.duration ?? 0,
       },
+      rankPreview: av.ok && c.skillPoints > 0 ? g.previewChar((x) => ({ ...x, tree: { ...x.tree, [def.id]: rank + 1 } })) : null,
+      swapPreview: rank > 0 && slot < 0 && cls.slotKinds.includes(def.kind)
+        ? g.previewChar((x) => { const loadout = [...x.loadout]; loadout[cls.slotKinds.indexOf(def.kind)] = def.id; return { ...x, loadout }; })
+        : null,
     };
   });
+}
+
+/** Nível em que o rank máximo das skills sobe (classes.json → skillRankCap), ou null no teto. */
+function rankCapNext(c: Character): number | null {
+  const rc = classOf(c).skillRankCap;
+  if (skillRankCap(c) >= rc.max) return null;
+  return (Math.floor(c.level / rc.perLevels) + 1) * rc.perLevels;
 }
 
 /** Quando a vaga fechada abre, para a dica da skill (o texto vem do i18n com os números dos dados). */
@@ -477,6 +488,7 @@ function treeView(g: Game, c: Character): TreeView {
     resetCost: g.resetCost(c),
     freeReset: !g.s.freeResetUsed,
     ...attrSuggestView(g, c),
+    rankCapNext: rankCapNext(c),
   };
 }
 

@@ -217,6 +217,10 @@ export interface SkillView {
   socketedParams: Record<string, Record<string, number>>;
   /** Como a IA usa a skill e quanto custa (para explicar Área, Buff/Aura e Suprema). */
   use: { aura: boolean; cooldown: number; mana: number; furyCost: number; furyMin: number; minEnemies: number; duration: number };
+  /** Tela de Skills: os três números depois de +1 rank (null sem ponto ou sem poder subir); diferenças absolutas. */
+  rankPreview: { dps: number; life: number; ehp: number } | null;
+  /** Os três números se esta skill entrar na vaga dela (null se já está na barra ou não foi aprendida). */
+  swapPreview: { dps: number; life: number; ehp: number } | null;
 }
 
 export interface TreeView {
@@ -240,6 +244,8 @@ export interface TreeView {
   attrSuggestPreview: { dps: number; life: number; ehp: number };
   /** Pontos de atributo distribuídos (o que Redistribuir devolve). */
   attrSpent: number;
+  /** Nível em que o rank máximo das skills sobe (null no teto da classe), para a marca trancada dizer quando abre. */
+  rankCapNext: number | null;
 }
 
 /** Tabela de Abrasados do chefe no conteúdo: chance por vitória agora (com a proteção), garantia e quais podem sair. */

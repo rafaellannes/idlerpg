@@ -720,13 +720,28 @@ export class Game {
    * de +1 ponto e a da sugestão na tela de Atributos. Diferenças absolutas.
    */
   previewAttrs(add: Partial<Record<AttrKey, number>>): { dps: number; life: number; ehp: number } {
+    return this.previewChar((c) => {
+      const attrs = { ...c.attrs };
+      for (const [k, v] of Object.entries(add) as [AttrKey, number][]) attrs[k] += v;
+      return { ...c, attrs };
+    });
+  }
+
+  /**
+   * Os três números da ficha (DPS e vida arredondados, vida efetiva) num personagem hipotético: diferenças absolutas
+   * contra o de agora. Serve às prévias das telas (+1 ponto de atributo, +1 rank de skill, trocar a skill da vaga).
+   */
+  previewChar(mutate: (c: Character) => Character): { dps: number; life: number; ehp: number } {
     const c = this.needChar();
-    const attrs = { ...c.attrs };
-    for (const [k, v] of Object.entries(add) as [AttrKey, number][]) attrs[k] += v;
+    const next = mutate(c);
     const before = this.stats();
-    const after = computeStats({ ...c, attrs });
-    const a = this.score(before);
-    const b = this.score(after);
+    const after = computeStats(next);
+    const content = this.currentContent();
+    const scoreOf = (who: Character, st: HeroStats) => ({
+      dps: mainDps(st, loadoutSkills(who)[0] ?? null), ehp: computeEhp(st, content.level, content.resPenalty).total,
+    });
+    const a = scoreOf(c, before);
+    const b = scoreOf(next, after);
     return { dps: Math.round(b.dps) - Math.round(a.dps), life: Math.round(after.life) - Math.round(before.life), ehp: b.ehp - a.ehp };
   }
 
