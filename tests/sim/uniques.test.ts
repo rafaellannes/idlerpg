@@ -342,6 +342,23 @@ describe('Abrasados: drop dos chefes', () => {
     expect(sourceFor(contentFor(DATA.zones.ruptureBoss.id, 0, 0, 0), 'rupture_herald')?.boss).toBe('rupture_herald');
   });
 
+  it('os chefes dos Círculos dividem o contador: vitória sem Abrasado em qualquer um deles sobe a proteção dos dois', () => {
+    // Arrange
+    const g = makeGame();
+    g.s.uniqueLog = { x: { found: 1, firstTick: 0, bestLevel: 1, maxKills: 0 } };
+    const jailer = DATA.uniques.sources.find((s) => s.boss === 'jailer')!;
+    const lady = DATA.uniques.sources.find((s) => s.boss === 'frost_lady')!;
+    g.s.pity['u:circles'] = jailer.guaranteeAt - 1;
+
+    // Act: a vitória da garantia sai na Castelã, mesmo com a contagem feita no Carcereiro
+    const drop = rollBossUnique(g.s, { circle: 3, lair: false, level: 44 }, 'frost_lady', 'blood_whirl', new Rng(1));
+
+    // Assert
+    expect(bossUniqueChance({ 'u:circles': 7 }, jailer)).toEqual(bossUniqueChance({ 'u:circles': 7 }, lady));
+    expect(lady.uniques).toContain(drop?.id);
+    expect(g.s.pity['u:circles']).toBe(0);
+  });
+
   it('a proteção contra azar sobe a cada vitória sem Abrasado, zera quando sai e garante na N-ésima', () => {
     // Assert: nunca passa de guaranteeAt vitórias seguidas sem Abrasado do chefe, qualquer semente
     fc.assert(fc.property(fc.integer(), fc.constantFrom(...DATA.uniques.sources), (seed, src) => {
@@ -351,14 +368,15 @@ describe('Abrasados: drop dos chefes', () => {
       const rng = new Rng(seed);
       let dry = 0;
       for (let win = 0; win < src.guaranteeAt * 3; win++) {
-        const before = g.s.pity[`u:${src.boss}`] ?? 0;
+        const key = `u:${src.pityKey ?? src.boss}`;
+        const before = g.s.pity[key] ?? 0;
         const drop = rollBossUnique(g.s, content, src.boss, 'blood_whirl', rng);
         if (drop) {
           expect(src.uniques).toContain(drop.id);
-          expect(g.s.pity[`u:${src.boss}`]).toBe(0);
+          expect(g.s.pity[key]).toBe(0);
           dry = 0;
         } else {
-          expect(g.s.pity[`u:${src.boss}`]).toBe(before + 1);
+          expect(g.s.pity[key]).toBe(before + 1);
           dry++;
         }
         expect(dry).toBeLessThan(src.guaranteeAt);
@@ -372,8 +390,8 @@ describe('Abrasados: drop dos chefes', () => {
 
     // Assert
     expect(bossUniqueChance({}, src)).toEqual({ chance: src.chance, guaranteeIn: src.guaranteeAt });
-    expect(bossUniqueChance({ 'u:jailer': 40 }, src).chance).toBeCloseTo(src.chance * src.pity.max);
-    expect(bossUniqueChance({ 'u:jailer': src.guaranteeAt - 1 }, src)).toEqual({ chance: 1, guaranteeIn: 1 });
+    expect(bossUniqueChance({ 'u:circles': 30 }, src).chance).toBeCloseTo(src.chance * src.pity.max);
+    expect(bossUniqueChance({ 'u:circles': src.guaranteeAt - 1 }, src)).toEqual({ chance: 1, guaranteeIn: 1 });
   });
 
   it('o 1º Abrasado é garantido na 1ª vitória do Círculo I, pelo preset, na primeira base', () => {

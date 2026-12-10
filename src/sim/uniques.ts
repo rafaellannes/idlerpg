@@ -84,8 +84,9 @@ export function equippedUniques(equipment: Partial<Record<EquipSlot, Item>>): { 
 
 export type UniqueSource = (typeof DATA.uniques.sources)[number];
 
-export function bossPityKey(boss: string): string {
-  return `u:${boss}`;
+/** Contador da proteção contra azar da fonte (`u:<pityKey>`, ou `u:<chefe>` sem ele). */
+export function bossPityKey(src: Pick<UniqueSource, 'boss' | 'pityKey'>): string {
+  return `u:${src.pityKey ?? src.boss}`;
 }
 
 /** Tabela do chefe no conteúdo: o chefe e o Círculo mínimo (a campanha, Círculo 0, só vale se a fonte aceitar 0). */
@@ -95,10 +96,10 @@ export function sourceFor(content: Pick<ContentInfo, 'circle'>, boss: string): U
 
 /**
  * Chance por vitória agora (com a proteção contra azar) e em quantas vitórias, no máximo, sai garantido. Vitórias
- * seguidas sem Abrasado deste chefe: `pity['u:<chefe>']`.
+ * seguidas sem Abrasado no contador da fonte: `pity[bossPityKey(src)]`.
  */
 export function bossUniqueChance(pity: Readonly<Record<string, number>>, src: UniqueSource): { chance: number; guaranteeIn: number } {
-  const n = pity[bossPityKey(src.boss)] ?? 0;
+  const n = pity[bossPityKey(src)] ?? 0;
   const guaranteeIn = Math.max(1, src.guaranteeAt - n);
   const chance = guaranteeIn <= 1 ? 1 : Math.min(1, src.chance * Math.min(src.pity.max, 1 + src.pity.perWin * n));
   return { chance, guaranteeIn };
@@ -131,7 +132,7 @@ export interface UniqueDrop { id: string; first: boolean }
 
 /**
  * Vitória sobre um chefe: o 1º garantido, ou a tabela do chefe com a proteção contra azar (sobe a cada vitória que podia
- * dar Abrasado e não deu, zera quando sai). Muta `s.pity`. O sorteio usa um fluxo próprio, então sem Abrasado o loot
+ * dar Abrasado e não deu, zera quando sai; o contador pode ser dividido entre chefes, `pityKey`). Muta `s.pity`. O sorteio usa um fluxo próprio, então sem Abrasado o loot
  * do mapa sai igual ao de antes.
  */
 export function rollBossUnique(s: GameStateData, content: Pick<ContentInfo, 'circle' | 'lair' | 'level'>, boss: string, preset: string, rng: Rng): UniqueDrop | null {
@@ -144,11 +145,12 @@ export function rollBossUnique(s: GameStateData, content: Pick<ContentInfo, 'cir
   if (ids.length === 0) return null;
   const { chance } = bossUniqueChance(s.pity, src);
   const hit = chance >= 1 || rng.next() < chance;
+  const key = bossPityKey(src);
   if (!hit) {
-    s.pity[bossPityKey(boss)] = (s.pity[bossPityKey(boss)] ?? 0) + 1;
+    s.pity[key] = (s.pity[key] ?? 0) + 1;
     return null;
   }
-  s.pity[bossPityKey(boss)] = 0;
+  s.pity[key] = 0;
   return { id: pickUnique(rng, ids, s.uniqueLog), first: false };
 }
 

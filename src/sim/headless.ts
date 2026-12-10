@@ -30,6 +30,8 @@ export interface SimResult {
   gold: { gained: number; spent: number; drain: number };
   ash: { gained: number; spent: number };
   exquisiteKept: number;
+  /** Abrasados: achados, hora do 1º, maior intervalo sem achar (do 1º ao fim), Registro e os equipados no fim. */
+  uniques: { found: number; firstHour: number | null; maxGapHours: number; registry: number; equipped: string[] };
   /** Saldo no fim (ouro, Cinza e materiais da Bancada): mede se sobra material demais. */
   wallet: Record<string, number>;
 }
@@ -71,6 +73,8 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
   let firstHour: SimResult['firstHour'] | null = null;
   let lastRunTicks = 0;
   let lastBossTicks = 0;
+  const foundAt: number[] = [];
+  let foundSeen = 0;
   for (let t = 1; t <= total; t++) {
     game.tick();
     if (game.run !== lastRun) {
@@ -87,6 +91,8 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
       const key = game.lastReport?.content ?? '';
       clears.set(key, (clears.get(key) ?? 0) + 1);
       botStep(game, preset);
+      const found = Object.values(game.s.uniqueLog).reduce((n, e) => n + e.found, 0);
+      for (; foundSeen < found; foundSeen++) foundAt.push(t / ticksPerHour);
     }
     if (c.stats.deaths !== lastDeaths) {
       lastDeaths = c.stats.deaths;
@@ -139,5 +145,12 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
     ash,
     wallet: Object.fromEntries(['gold', 'ash', 'ascension', 'reforge', 'polish', 'shard', 'heart'].map((k) => [k, game.eco.balance(k)])),
     exquisiteKept: c.inventory.filter((i) => i.rarity === 2).length + Object.values(c.equipment).filter((i) => i?.rarity === 2).length,
+    uniques: {
+      found: foundAt.length,
+      firstHour: foundAt[0] ?? null,
+      maxGapHours: foundAt.length === 0 ? hours : Math.max(...[...foundAt, hours].map((h, i, a) => (i === 0 ? 0 : h - a[i - 1]!))),
+      registry: Object.keys(game.s.uniqueLog).length,
+      equipped: Object.values(c.equipment).filter((i) => i?.unique).map((i) => `${i!.unique!.id}@${i!.unique!.kills}`),
+    },
   };
 }

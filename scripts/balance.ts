@@ -52,6 +52,8 @@ for (const id of presets) {
   console.log(`  campanha concluída em: ${r.hoursToCircles === null ? 'não' : `${fmt(r.hoursToCircles, 2)}h`}`);
   console.log(`  ouro +${r.gold.gained} -${r.gold.spent} (dreno ${fmt(r.gold.drain * 100, 0)}%) | cinza +${r.ash.gained} -${r.ash.spent} | primorosos ${r.exquisiteKept}`);
   console.log(`  carteira no fim: ${Object.entries(r.wallet).map(([k, v]) => `${k} ${v}`).join(' | ')}`);
+  const u = r.uniques;
+  console.log(`  Abrasados: ${u.found} achados (${fmt(u.found / hours, 2)}/h) | 1º em ${u.firstHour === null ? 'nunca' : `${fmt(u.firstHour * 60, 0)} min`} | maior intervalo ${fmt(u.maxGapHours, 2)}h | Registro ${u.registry}/${DATA.uniques.uniques.length} | equipados ${u.equipped.join(', ') || '—'}`);
 }
 
 let failures = 0;

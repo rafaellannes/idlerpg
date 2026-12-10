@@ -870,8 +870,13 @@ export const uniquesSchema = z.object({
     minCircle: z.number().int().min(0),
     chance: z.number().min(0).max(1),
     pity: z.object({ perWin: z.number().min(0), max: z.number().min(1) }),
-    /** Garantido na N-ésima vitória seguida sem Abrasado deste chefe. */
+    /** Garantido na N-ésima vitória seguida sem Abrasado deste contador. */
     guaranteeAt: z.number().int().min(1),
+    /**
+     * Contador da proteção contra azar (`pity['u:<pityKey>']`; sem ele, o do chefe). Chefes com o mesmo contador
+     * dividem a contagem: quem alterna de zona nos Círculos não espera o dobro pela garantia. A tabela continua a do chefe.
+     */
+    pityKey: z.string().min(1).optional(),
     uniques: z.array(z.string()).min(1),
   })),
   /** O 1º Abrasado, garantido na 1ª vitória do Círculo I com o Registro vazio, pelo preset do herói ("*" = os outros). */
