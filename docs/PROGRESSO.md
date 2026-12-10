@@ -137,7 +137,7 @@ visual, registros e commit.
    chefe) e o que vem na próxima.
 9. [ ] **Monstros e chefes:**
    - IA e movimentação dos monstros (cercar, recuar, flanquear);
-   - ~~golpes próprios por chefe~~ feito na parte C da F4 (3i);
+   - ~~golpes próprios por chefe~~ feito na parte C da F4 (3j);
    - efeito da Ruptura melhor.
 10. [ ] **Personagem** (tela).
 11. [ ] **Revisão da Fase 1 com o usuário.**
