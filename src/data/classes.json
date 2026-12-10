@@ -57,7 +57,7 @@
           "ranks": [
             { "at": 2, "id": "ww_spin", "add": { "pulses": 1 } },
             { "at": 4, "options": [{ "id": "ww_tornado", "set": { "tornado": 2 } },{ "id": "ww_blood", "add": { "leech": 1 } }] },
-            { "at": 5, "id": "ww_vortex_r", "set": { "radius": 2.4 }, "triggers": [{ "id": "skill_ww_quake", "on": "kill", "when": { "skill": "whirlwind" }, "effect": "shockwave", "dmg": { "from": "victimLife", "eff": 0.25 }, "radius": 1.4, "chance": 0.3, "icd": 0, "procCoef": 0.6 }] },
+            { "at": 5, "id": "ww_vortex_r", "set": { "radius": 2.4 }, "triggers": [{ "id": "skill_ww_quake", "on": "kill", "when": { "skill": "whirlwind" }, "effect": "shockwave", "dmg": { "from": "victimLife", "eff": 0.6 }, "radius": 1.4, "chance": 0.5, "icd": 0, "procCoef": 0.8 }] },
             { "at": 6, "id": "ww_wide", "add": { "radius": 0.4 } },
             { "at": 8, "options": [{ "id": "ww_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "ww_blizzard", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
             { "at": 10, "id": "ww_vortex", "set": { "pull": true } }
