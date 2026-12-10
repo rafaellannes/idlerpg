@@ -1,0 +1,281 @@
+[
+ {
+  "cls": "dock",
+  "tag": "section",
+  "x": 1224,
+  "y": 761,
+  "w": 198,
+  "h": 121,
+  "text": "20,0k500200ICTMO"
+ },
+ {
+  "cls": "moedas num",
+  "tag": "div",
+  "x": 1275,
+  "y": 761,
+  "w": 147,
+  "h": 17,
+  "text": "20,0k500200"
+ },
+ {
+  "cls": "menu",
+  "tag": "nav",
+  "x": 1224,
+  "y": 785,
+  "w": 198,
+  "h": 97,
+  "text": "ICTMO"
+ },
+ {
+  "cls": "guia-balao",
+  "tag": "section",
+  "x": 1170,
+  "y": 629,
+  "w": 252,
+  "h": 112,
+  "text": "Item novoCaiu um item melhor que o seu. Abra a bolsa (I) e c"
+ },
+ {
+  "cls": "",
+  "tag": "b",
+  "x": 1183,
+  "y": 639,
+  "w": 56,
+  "h": 17,
+  "text": "Item novo"
+ },
+ {
+  "cls": "",
+  "tag": "p",
+  "x": 1183,
+  "y": 660,
+  "w": 225,
+  "h": 48,
+  "text": "Caiu um item melhor que o seu. Abra a bolsa (I) e clique com"
+ },
+ {
+  "cls": "guia-pular",
+  "tag": "button",
+  "x": 1183,
+  "y": 714,
+  "w": 123,
+  "h": 13,
+  "text": "Já conheço ARPG: liberar tudo"
+ },
+ {
+  "cls": "heroi",
+  "tag": "section",
+  "x": 18,
+  "y": 14,
+  "w": 211,
+  "h": 95,
+  "text": "11IsoldeGuerreiro · Nível 11DPS 11Vida efetiva 219"
+ },
+ {
+  "cls": "heroi-retrato",
+  "tag": "div",
+  "x": 18,
+  "y": 14,
+  "w": 94,
+  "h": 95,
+  "text": "11"
+ },
+ {
+  "cls": "",
+  "tag": "div",
+  "x": 120,
+  "y": 33,
+  "w": 108,
+  "h": 56,
+  "text": "IsoldeGuerreiro · Nível 11DPS 11Vida efetiva 219"
+ },
+ {
+  "cls": "zona",
+  "tag": "section",
+  "x": 502,
+  "y": 12,
+  "w": 437,
+  "h": 63,
+  "text": "Pátio em CinzasNível 1Mapa concluído!"
+ },
+ {
+  "cls": "nome-zona",
+  "tag": "div",
+  "x": 523,
+  "y": 12,
+  "w": 393,
+  "h": 24,
+  "text": "Pátio em CinzasNível 1"
+ },
+ {
+  "cls": "faixa-aviso bom",
+  "tag": "div",
+  "x": 502,
+  "y": 49,
+  "w": 437,
+  "h": 25,
+  "text": "Mapa concluído!"
+ },
+ {
+  "cls": "direita",
+  "tag": "aside",
+  "x": 1157,
+  "y": 34,
+  "w": 265,
+  "h": 209,
+  "text": "Sala 5 de 512345Você está aquiSala limpa: seguindo para a pr"
+ },
+ {
+  "cls": "moldura trilha-caixa",
+  "tag": "section",
+  "x": 1157,
+  "y": 34,
+  "w": 265,
+  "h": 172,
+  "text": "Sala 5 de 512345Você está aquiSala limpa: seguindo para a pr"
+ },
+ {
+  "cls": "objetivo-hud",
+  "tag": "div",
+  "x": 1157,
+  "y": 211,
+  "w": 265,
+  "h": 32,
+  "text": "Objetivo: Explore Pátio em Cinzas: Carcereiro Ossudo aparece"
+ },
+ {
+  "cls": "cronica",
+  "tag": "section",
+  "x": 18,
+  "y": 789,
+  "w": 277,
+  "h": 93,
+  "text": "Crônica0:30Chegou ao nível 110:30Chegou ao nível 100:30Chego"
+ },
+ {
+  "cls": "drops",
+  "tag": "div",
+  "x": 18,
+  "y": 791,
+  "w": 277,
+  "h": 29,
+  "text": ""
+ },
+ {
+  "cls": "",
+  "tag": "ul",
+  "x": 18,
+  "y": 824,
+  "w": 277,
+  "h": 58,
+  "text": "0:30Chegou ao nível 110:30Chegou ao nível 100:30Chegou ao ní"
+ },
+ {
+  "cls": "bloco",
+  "tag": "section",
+  "x": 431,
+  "y": 725,
+  "w": 578,
+  "h": 161,
+  "text": "Equipar melhorias1CintoCinto de Corda+5% vida efetiva162Vida"
+ },
+ {
+  "cls": "acoes",
+  "tag": "div",
+  "x": 481,
+  "y": 731,
+  "w": 137,
+  "h": 28,
+  "text": "Equipar melhorias1CintoCinto de Corda+5% vida efetiva"
+ },
+ {
+  "cls": "globo g-vida",
+  "tag": "div",
+  "x": 295,
+  "y": 730,
+  "w": 131,
+  "h": 153,
+  "text": "162Vida"
+ },
+ {
+  "cls": "ferro",
+  "tag": "img",
+  "x": 431,
+  "y": 725,
+  "w": 578,
+  "h": 161,
+  "text": ""
+ },
+ {
+  "cls": "hab hab-ativo pronta",
+  "tag": "div",
+  "x": 506,
+  "y": 784,
+  "w": 41,
+  "h": 41,
+  "text": "1"
+ },
+ {
+  "cls": "hab  recarregando",
+  "tag": "div",
+  "x": 583,
+  "y": 784,
+  "w": 41,
+  "h": 41,
+  "text": "22,3"
+ },
+ {
+  "cls": "hab  ",
+  "tag": "div",
+  "x": 660,
+  "y": 784,
+  "w": 41,
+  "h": 41,
+  "text": "3"
+ },
+ {
+  "cls": "hab  ",
+  "tag": "div",
+  "x": 738,
+  "y": 784,
+  "w": 41,
+  "h": 41,
+  "text": "4"
+ },
+ {
+  "cls": "hab  ",
+  "tag": "div",
+  "x": 815,
+  "y": 784,
+  "w": 41,
+  "h": 41,
+  "text": "Q3"
+ },
+ {
+  "cls": "furia mana-barra",
+  "tag": "div",
+  "x": 496,
+  "y": 831,
+  "w": 447,
+  "h": 6,
+  "text": ""
+ },
+ {
+  "cls": "xp",
+  "tag": "div",
+  "x": 355,
+  "y": 890,
+  "w": 729,
+  "h": 4,
+  "text": "Nível 11, 1%"
+ },
+ {
+  "cls": "globo g-furia",
+  "tag": "div",
+  "x": 1014,
+  "y": 730,
+  "w": 131,
+  "h": 153,
+  "text": "100Fúria"
+ }
+]

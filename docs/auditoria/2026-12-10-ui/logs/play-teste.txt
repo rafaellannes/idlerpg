@@ -1,0 +1,55 @@
+
+== modo de teste, 1440px
+  ✓ abertura (carregando) (626 ms)
+  ✓ criar personagem pela tela (1361 ms)
+  ✓ primeiro drop e primeiro mapa (2259 ms)
+  ✓ inventário, dica e equipar (1402 ms)
+  ✓ destravar (pular guia) e laboratório (316 ms)
+  ✓ todas as janelas (estado normal) (4261 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (4415 ms)
+  ✓ desmanche e lixeira (desfazer) (1693 ms)
+  ✓ atributos e Skills (pontos) (2345 ms)
+  ✓ filtro de loot (1181 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (805 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (6214 ms)
+  ✓ erro: desequipar com a bolsa cheia (1156 ms)
+  ✓ nome longo (24 letras) e segundo herói (1761 ms)
+  ✓ confirmação (excluir herói) (733 ms)
+
+== modo de teste, 768px
+  ✓ abertura (carregando) (529 ms)
+  ✓ criar personagem pela tela (1007 ms)
+  ✓ primeiro drop e primeiro mapa (2013 ms)
+  ✓ inventário, dica e equipar (1214 ms)
+  ✓ destravar (pular guia) e laboratório (320 ms)
+  ✓ todas as janelas (estado normal) (4075 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (3920 ms)
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✓ atributos e Skills (pontos) (2072 ms)
+  ✓ filtro de loot (1069 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (891 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (7253 ms)
+  ✓ erro: desequipar com a bolsa cheia (1020 ms)
+  ✓ nome longo (24 letras) e segundo herói (1570 ms)
+  ✓ confirmação (excluir herói) (612 ms)
+
+== modo de teste, 360px
+  ✓ abertura (carregando) (518 ms)
+  ✓ criar personagem pela tela (1028 ms)
+  ✓ primeiro drop e primeiro mapa (2201 ms)
+  ✓ inventário, dica e equipar (1049 ms)
+  ✓ destravar (pular guia) e laboratório (321 ms)
+  ✓ todas as janelas (estado normal) (3863 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (4274 ms)
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✓ atributos e Skills (pontos) (2115 ms)
+  ✓ filtro de loot (1019 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (844 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (5892 ms)
+  ✓ erro: desequipar com a bolsa cheia (1276 ms)
+  ✓ nome longo (24 letras) e segundo herói (1617 ms)
+  ✓ confirmação (excluir herói) (653 ms)
+
+falhas de passo: 2; mensagens de console (erro/aviso): 0
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.

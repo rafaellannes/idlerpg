@@ -1,0 +1,873 @@
+{
+  "results": {
+    "teste-1440": {
+      "firstAnyDropSeconds": 34.5,
+      "firstItemDropSeconds": 34.5,
+      "afterFirstDrop": {
+        "level": 1,
+        "bag": 1,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings"
+      ],
+      "afterLab": {
+        "level": 11,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20017,
+        "attrPoints": 10,
+        "skillPoints": 10
+      },
+      "trancada:Ruptura": true,
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "trashUndo": {
+        "before": 0,
+        "after": 0
+      },
+      "attrClick": {
+        "before": 10,
+        "after": 9
+      },
+      "skillClick": {
+        "before": 10,
+        "after": 9
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 5,
+      "full": {
+        "bag": "60/60",
+        "gold": 111302,
+        "level": 15,
+        "deaths": 2,
+        "zone": "z2@1"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-1440": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Nome 173×30",
+        "Novo herói 97×36"
+      ],
+      "fonts": {
+        "Jacquard 12": 1,
+        "Alegreya SC": 3,
+        "system-ui": 3
+      },
+      "minFontPx": 11.9
+    },
+    "layout:hud-inicio-1440": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 57×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 21,
+        "Alegreya SC": 3,
+        "system-ui": 8
+      },
+      "minFontPx": 11
+    },
+    "layout:inventario-1440": {
+      "overflowX": 0,
+      "smallTargets": 18,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Equipamento e bolsa 139×29",
+        "Materiais 79×29",
+        "Lixeira 65×29",
+        "Baú da Era 85×29",
+        "Amuleto 36×36",
+        "Anel I 36×36",
+        "Anel II 36×36",
+        "Cinto de Corda (Comum) 78×36",
+        "Buscar… 130×30",
+        "Recentes 74×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 39,
+        "Alegreya SC": 21,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 11,
+        "Consolas": 5
+      },
+      "minFontPx": 8
+    },
+    "layout:personagem-1440": {
+      "overflowX": 0,
+      "smallTargets": 15,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Sugestão 66×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "Resetar atributos · 1 reset gr 235×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 33,
+        "Alegreya SC": 11,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 54,
+        "Consolas": 25
+      },
+      "minFontPx": 11
+    },
+    "layout:skills-1440": {
+      "overflowX": 0,
+      "smallTargets": 22,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Skills 69×32",
+        "Talentos 88×32",
+        "IA do herói 101×32",
+        "Sugestão 66×28",
+        "Subir o rank de Golpe Cortante 18×18",
+        "Subir o rank de Golpe Pesado 18×18",
+        "Subir o rank de Revide 18×18",
+        "Subir o rank de Redemoinho 18×18",
+        "Subir o rank de Fissura 18×18",
+        "Subir o rank de Salto Brutal 18×18"
+      ],
+      "fonts": {
+        "Bahnschrift": 58,
+        "Alegreya SC": 19,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 20
+      },
+      "minFontPx": 10
+    },
+    "layout:filtro-1440": {
+      "overflowX": 0,
+      "smallTargets": 92,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Editar uma cópia 109×28",
+        "— 32×28",
+        "Comum 63×28",
+        "Encantado 86×28",
+        "Primoroso 84×28",
+        "— 32×28",
+        "Comum 63×28",
+        "Encantado 86×28",
+        "Primoroso 84×28",
+        "— 32×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 31,
+        "Alegreya SC": 94,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 44
+      },
+      "minFontPx": 11
+    },
+    "layout:bancada-1440": {
+      "overflowX": 0,
+      "smallTargets": 6,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Forjar 72×32",
+        "Mercador 95×32",
+        "Receitas 85×32",
+        "Entendi 57×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 31,
+        "Alegreya SC": 10,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Consolas": 5,
+        "Alegreya": 4
+      },
+      "minFontPx": 10.5
+    },
+    "layout:mapas-1440": {
+      "overflowX": 0,
+      "smallTargets": 5,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "Avançar sozinho (recua após 2  245×28",
+        "Repetir o mapa escolhido 170×28",
+        "Entendi 57×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 36,
+        "Alegreya SC": 14,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 12
+      },
+      "minFontPx": 11
+    },
+    "layout:opcoes-1440": {
+      "overflowX": 0,
+      "smallTargets": 24,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 28×28",
+        "+5 níveis (com os pontos) 157×34",
+        "Materiais da bancada 139×34",
+        "Item Primoroso na bolsa 156×34",
+        "Equilibrado 92×28",
+        "DPS 44×28",
+        "Vida efetiva 92×28",
+        "Equipar melhorias automaticame 576×28",
+        "Alocar pontos automaticamente  576×28",
+        "Normal 59×28",
+        "Grande 57×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 31,
+        "Alegreya SC": 15,
+        "system-ui": 15,
+        "Jacquard 12": 2,
+        "Alegreya": 28
+      },
+      "minFontPx": 11
+    },
+    "layout:morte-1440": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias3 138×28",
+        "Fechar 51×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 35,
+        "Alegreya SC": 12,
+        "system-ui": 22,
+        "Jacquard 12": 2,
+        "Alegreya": 2
+      },
+      "minFontPx": 10
+    },
+    "teste-768": {
+      "firstAnyDropSeconds": 34.5,
+      "firstItemDropSeconds": 34.5,
+      "afterFirstDrop": {
+        "level": 1,
+        "bag": 1,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings"
+      ],
+      "afterLab": {
+        "level": 11,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20017,
+        "attrPoints": 10,
+        "skillPoints": 10
+      },
+      "trancada:Ruptura": true,
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "attrClick": {
+        "before": 10,
+        "after": 9
+      },
+      "skillClick": {
+        "before": 10,
+        "after": 9
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 5,
+      "full": {
+        "bag": "60/60",
+        "gold": 112559,
+        "level": 18,
+        "deaths": 2,
+        "zone": "z2@2"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-768": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Nome 173×30",
+        "Novo herói 97×36"
+      ],
+      "fonts": {
+        "Jacquard 12": 1,
+        "Alegreya SC": 3,
+        "system-ui": 3
+      },
+      "minFontPx": 11.9
+    },
+    "layout:hud-inicio-768": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 57×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 11,
+        "Alegreya SC": 2,
+        "system-ui": 5
+      },
+      "minFontPx": 11
+    },
+    "layout:inventario-768": {
+      "overflowX": 0,
+      "smallTargets": 17,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Equipamento e bolsa 139×29",
+        "Materiais 79×29",
+        "Lixeira 65×29",
+        "Baú da Era 85×29",
+        "Amuleto 36×36",
+        "Anel I 36×36",
+        "Anel II 36×36",
+        "Cinto 78×36",
+        "Buscar… 130×30",
+        "Recentes 74×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 21,
+        "Alegreya SC": 20,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 12,
+        "Consolas": 5
+      },
+      "minFontPx": 8
+    },
+    "layout:personagem-768": {
+      "overflowX": 0,
+      "smallTargets": 14,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Sugestão 66×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "+1 29×28",
+        "+ tudo 52×28",
+        "Resetar atributos · 1 reset gr 235×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 14,
+        "Alegreya SC": 10,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 54,
+        "Consolas": 25
+      },
+      "minFontPx": 11
+    },
+    "layout:skills-768": {
+      "overflowX": 0,
+      "smallTargets": 21,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Skills 69×32",
+        "Talentos 88×32",
+        "IA do herói 101×32",
+        "Sugestão 66×28",
+        "Subir o rank de Golpe Cortante 18×18",
+        "Subir o rank de Golpe Pesado 18×18",
+        "Subir o rank de Revide 18×18",
+        "Subir o rank de Redemoinho 18×18",
+        "Subir o rank de Fissura 18×18",
+        "Subir o rank de Salto Brutal 18×18"
+      ],
+      "fonts": {
+        "Bahnschrift": 39,
+        "Alegreya SC": 18,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 20
+      },
+      "minFontPx": 10
+    },
+    "layout:filtro-768": {
+      "overflowX": 0,
+      "smallTargets": 91,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Editar uma cópia 109×28",
+        "— 32×28",
+        "Comum 63×28",
+        "Encantado 86×28",
+        "Primoroso 84×28",
+        "— 32×28",
+        "Comum 63×28",
+        "Encantado 86×28",
+        "Primoroso 84×28",
+        "— 32×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 93,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 44
+      },
+      "minFontPx": 11
+    },
+    "layout:bancada-768": {
+      "overflowX": 0,
+      "smallTargets": 5,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Forjar 72×32",
+        "Mercador 95×32",
+        "Receitas 85×32"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 9,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Consolas": 5,
+        "Alegreya": 5
+      },
+      "minFontPx": 10.5
+    },
+    "layout:mapas-768": {
+      "overflowX": 0,
+      "smallTargets": 4,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "Avançar sozinho (recua após 2  245×28",
+        "Repetir o mapa escolhido 170×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 17,
+        "Alegreya SC": 13,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 12
+      },
+      "minFontPx": 11
+    },
+    "layout:opcoes-768": {
+      "overflowX": 0,
+      "smallTargets": 24,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 28×28",
+        "+5 níveis (com os pontos) 157×34",
+        "Materiais da bancada 139×34",
+        "Item Primoroso na bolsa 156×34",
+        "Equilibrado 92×28",
+        "DPS 44×28",
+        "Vida efetiva 92×28",
+        "Equipar melhorias automaticame 704×28",
+        "Alocar pontos automaticamente  704×28",
+        "Ordens de forja: temperar e af 704×28",
+        "Normal 59×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 14,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 28
+      },
+      "minFontPx": 11
+    },
+    "layout:morte-768": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias4 132×26",
+        "Fechar 51×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 14,
+        "Alegreya SC": 11,
+        "system-ui": 12,
+        "Jacquard 12": 2,
+        "Alegreya": 2
+      },
+      "minFontPx": 10
+    },
+    "teste-360": {
+      "firstAnyDropSeconds": 34.5,
+      "firstItemDropSeconds": 34.5,
+      "afterFirstDrop": {
+        "level": 1,
+        "bag": 1,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings"
+      ],
+      "afterLab": {
+        "level": 11,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20017,
+        "attrPoints": 10,
+        "skillPoints": 10
+      },
+      "trancada:Ruptura": true,
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "attrClick": {
+        "before": 10,
+        "after": 9
+      },
+      "skillClick": {
+        "before": 10,
+        "after": 9
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 5,
+      "full": {
+        "bag": "60/60",
+        "gold": 112559,
+        "level": 18,
+        "deaths": 2,
+        "zone": "z2@2"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-360": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Nome 173×30"
+      ],
+      "fonts": {
+        "Jacquard 12": 1,
+        "Alegreya SC": 3,
+        "system-ui": 3
+      },
+      "minFontPx": 11.9
+    },
+    "layout:hud-inicio-360": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 57×40"
+      ],
+      "fonts": {
+        "Bahnschrift": 11,
+        "Alegreya SC": 2,
+        "system-ui": 5
+      },
+      "minFontPx": 11
+    },
+    "layout:inventario-360": {
+      "overflowX": 0,
+      "smallTargets": 17,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Equipamento e bolsa 139×29",
+        "Materiais 79×29",
+        "Lixeira 65×29",
+        "Baú da Era 85×29",
+        "Amuleto 36×36",
+        "Anel I 36×36",
+        "Anel II 36×36",
+        "Cinto 76×36",
+        "Buscar… 130×30",
+        "Cinto de Corda (Comum) 27×27"
+      ],
+      "fonts": {
+        "Bahnschrift": 21,
+        "Alegreya SC": 20,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 12,
+        "Consolas": 5
+      },
+      "minFontPx": 8
+    },
+    "layout:personagem-360": {
+      "overflowX": 0,
+      "smallTargets": 13,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Sugestão 66×40",
+        "+1 29×40",
+        "+ tudo 50×43",
+        "+1 29×40",
+        "+ tudo 50×43",
+        "+1 29×40",
+        "+ tudo 50×43",
+        "+1 29×40",
+        "+ tudo 50×43",
+        "Resetar atributos · 1 reset gr 235×40"
+      ],
+      "fonts": {
+        "Bahnschrift": 14,
+        "Alegreya SC": 10,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 54,
+        "Consolas": 25
+      },
+      "minFontPx": 11
+    },
+    "layout:skills-360": {
+      "overflowX": 0,
+      "smallTargets": 21,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Skills 69×32",
+        "Talentos 88×32",
+        "IA do herói 101×32",
+        "Sugestão 66×40",
+        "Subir o rank de Golpe Cortante 26×26",
+        "Subir o rank de Golpe Pesado 26×26",
+        "Subir o rank de Revide 26×26",
+        "Subir o rank de Redemoinho 26×26",
+        "Subir o rank de Fissura 26×26",
+        "Subir o rank de Salto Brutal 26×26"
+      ],
+      "fonts": {
+        "Bahnschrift": 39,
+        "Alegreya SC": 18,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 20
+      },
+      "minFontPx": 10
+    },
+    "layout:filtro-360": {
+      "overflowX": 0,
+      "smallTargets": 40,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Editar uma cópia 109×40",
+        "— 32×44",
+        "— 32×44",
+        "— 32×44",
+        "T1 33×44",
+        "T2 34×44",
+        "T3 34×44",
+        "T4 34×44",
+        "T5 34×44",
+        "Remover 65×40"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 93,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 44
+      },
+      "minFontPx": 11
+    },
+    "layout:bancada-360": {
+      "overflowX": 0,
+      "smallTargets": 5,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Forjar 72×32",
+        "Mercador 95×32",
+        "Receitas 85×32"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 7,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Consolas": 5,
+        "Alegreya": 5
+      },
+      "minFontPx": 10.5
+    },
+    "layout:mapas-360": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28"
+      ],
+      "fonts": {
+        "Bahnschrift": 17,
+        "Alegreya SC": 13,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 12
+      },
+      "minFontPx": 11
+    },
+    "layout:opcoes-360": {
+      "overflowX": 0,
+      "smallTargets": 9,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 28×28",
+        "Normal 59×40",
+        "Grande 57×40",
+        "Maior 50×40",
+        "Todos 49×40",
+        "Só críticos 73×40",
+        "Nenhum 65×40",
+        "Copiar relatório de erros 148×40"
+      ],
+      "fonts": {
+        "Bahnschrift": 12,
+        "Alegreya SC": 14,
+        "system-ui": 4,
+        "Jacquard 12": 2,
+        "Alegreya": 28
+      },
+      "minFontPx": 11
+    },
+    "layout:morte-360": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias4 85×17",
+        "Fechar 51×40"
+      ],
+      "fonts": {
+        "Bahnschrift": 14,
+        "Alegreya SC": 11,
+        "system-ui": 12,
+        "Jacquard 12": 2,
+        "Alegreya": 2
+      },
+      "minFontPx": 10
+    }
+  },
+  "failures": [
+    "desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.",
+    "desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded."
+  ],
+  "console": []
+}

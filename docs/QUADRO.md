@@ -27,7 +27,8 @@ ajustar e delega pra outras num fluxo organizado".
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Jurado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
 | F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 espera a F0a integrada | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | partes 4 e lâmina em andamento |
-| F9 | Acessibilidade: contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
+| F10 | Interface nova (UI/UX): base de fontes, escala e cores, avisos 1 por vez, HUD sem caixas, kit de janela, telas uma a uma, celular; inclui a F9 | `docs/auditoria/2026-12-10-ui/UI.md` | `src/ui`, `styles.css` | aprovação da direção pelo usuário; arte (textura, silhuetas) da frente de arte | — | aguardando aprovação |
+| F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
 | R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/<data>/` | F0a e F0b integradas | coordenação | aguardando |
 
@@ -55,6 +56,8 @@ Decididas em 2026-12-10:
   `combat.ts`, que estão com mudanças grandes ainda sem commit.
 - 2026-12-10: a F4 perguntou sobre o Antídoto; a heroína não sofre doença hoje (`src/sim/ailments.ts` só nos monstros). Decisão da
   coordenação: Antídoto e gatilhos de doença saem da parte A e entram na C, junto com as doenças na heroína e a regra por Círculo.
+- 2026-12-10: análise de UI/UX (`docs/auditoria/2026-12-10-ui/UI.md`), combinada com a sessão de telas: 5 causas medidas,
+  direção "uma âncora, o resto em silêncio", protótipo do HUD antes e depois; frente F10 proposta (inclui a F9).
 - 2026-12-10: auditoria de acessibilidade feita (`docs/auditoria/2026-12-10-acessibilidade/`): 0 críticos, 2 sérios
   (contraste e alvo dos "+"), atalho de uma tecla (nível A). Correção na F9, depois da F0a.
 - 2026-12-10: F0b terminou (`87ee534`, `bdefd73`); `combat.ts` livre, F4 parte A aberta. F3 segue esperando a F0a

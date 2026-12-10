@@ -1,0 +1,34 @@
+
+== 1440px
+┌─────────┬──────────────┬────────┬──────────┬────────────┬────────┬────────┬────────┬─────────┬──────────┬───────────┬──────────────┬────────────┬───────────┬─────────┐
+│ (index) │ tela         │ fontes │ tamanhos │ coresTexto │ fundos │ bordas │ cantos │ sombras │ palavras │ controles │ textoPequeno │ maiusculas │ cobreTela │ nativos │
+├─────────┼──────────────┼────────┼──────────┼────────────┼────────┼────────┼────────┼─────────┼──────────┼───────────┼──────────────┼────────────┼───────────┼─────────┤
+│ 0       │ 'criar'      │ 3      │ 4        │ 5          │ 2      │ 3      │ 1      │ 2       │ 42       │ 2         │ 1            │ 0          │ '100%'    │ 0       │
+│ 1       │ 'hud-inicio' │ 5      │ 10       │ 13         │ 13     │ 10     │ 1      │ 5       │ 105      │ 5         │ 13           │ 0          │ '97%'     │ 0       │
+│ 2       │ 'hud-meio'   │ 5      │ 10       │ 17         │ 16     │ 10     │ 1      │ 8       │ 177      │ 9         │ 15           │ 0          │ '23%'     │ 0       │
+│ 3       │ 'Inventário' │ 6      │ 16       │ 13         │ 23     │ 10     │ 1      │ 16      │ 229      │ 36        │ 37           │ 0          │ '52%'     │ 0       │
+│ 4       │ 'Personagem' │ 6      │ 15       │ 19         │ 15     │ 9      │ 2      │ 8       │ 408      │ 22        │ 23           │ 0          │ '52%'     │ 0       │
+│ 5       │ 'Skills'     │ 5      │ 14       │ 18         │ 23     │ 18     │ 1      │ 13      │ 289      │ 45        │ 41           │ 0          │ '67%'     │ 0       │
+│ 6       │ 'Filtro'     │ 5      │ 14       │ 15         │ 20     │ 11     │ 2      │ 12      │ 344      │ 103       │ 14           │ 0          │ '52%'     │ 0       │
+│ 7       │ 'Bancada'    │ 6      │ 12       │ 14         │ 16     │ 10     │ 1      │ 11      │ 102      │ 18        │ 24           │ 0          │ '75%'     │ 0       │
+│ 8       │ 'Mapas'      │ 5      │ 12       │ 17         │ 17     │ 11     │ 1      │ 11      │ 176      │ 11        │ 13           │ 0          │ '47%'     │ 0       │
+│ 9       │ 'Opções'     │ 5      │ 12       │ 15         │ 20     │ 12     │ 2      │ 12      │ 242      │ 34        │ 13           │ 0          │ '52%'     │ 0       │
+└─────────┴──────────────┴────────┴──────────┴────────────┴────────┴────────┴────────┴─────────┴──────────┴───────────┴──────────────┴────────────┴───────────┴─────────┘
+fontes por tela: criar: Jacquard 12(1), Alegreya SC(3), system-ui(3) | hud-inicio: Jacquard 12(2), Bahnschrift(23), Alegreya SC(5), system-ui(15), Alegreya(1) | hud-meio: Bahnschrift(34), Alegreya SC(6), system-ui(22), Jacquard 12(1), Alegreya(1) | Inventário: Bahnschrift(41), Alegreya SC(21), system-ui(15), Jacquard 12(2), Alegreya(13), Consolas(6) | Personagem: Bahnschrift(34), Alegreya SC(11), system-ui(15), Jacquard 12(2), Alegreya(54), Consolas(25) | Skills: Bahnschrift(59), Alegreya SC(19), system-ui(12), Jacquard 12(2), Alegreya(20) | Filtro: Bahnschrift(32), Alegreya SC(94), system-ui(12), Jacquard 12(2), Alegreya(44) | Bancada: Bahnschrift(32), Alegreya SC(10), system-ui(10), Jacquard 12(2), Consolas(6), Alegreya(6) | Mapas: Bahnschrift(37), Alegreya SC(14), system-ui(10), Jacquard 12(2), Alegreya(12) | Opções: Bahnschrift(32), Alegreya SC(15), system-ui(10), Jacquard 12(2), Alegreya(28)
+
+== 360px
+┌─────────┬──────────────┬────────┬──────────┬────────────┬────────┬────────┬────────┬─────────┬──────────┬───────────┬──────────────┬────────────┬───────────┬─────────┐
+│ (index) │ tela         │ fontes │ tamanhos │ coresTexto │ fundos │ bordas │ cantos │ sombras │ palavras │ controles │ textoPequeno │ maiusculas │ cobreTela │ nativos │
+├─────────┼──────────────┼────────┼──────────┼────────────┼────────┼────────┼────────┼─────────┼──────────┼───────────┼──────────────┼────────────┼───────────┼─────────┤
+│ 0       │ 'criar'      │ 3      │ 4        │ 5          │ 2      │ 3      │ 1      │ 2       │ 42       │ 2         │ 1            │ 0          │ '100%'    │ 0       │
+│ 1       │ 'hud-inicio' │ 5      │ 7        │ 10         │ 14     │ 10     │ 1      │ 6       │ 72       │ 5         │ 7            │ 0          │ '59%'     │ 0       │
+│ 2       │ 'hud-meio'   │ 5      │ 7        │ 11         │ 15     │ 9      │ 1      │ 9       │ 81       │ 8         │ 6            │ 0          │ '58%'     │ 0       │
+│ 3       │ 'Inventário' │ 6      │ 14       │ 10         │ 23     │ 10     │ 1      │ 17      │ 131      │ 35        │ 29           │ 0          │ '90%'     │ 0       │
+│ 4       │ 'Personagem' │ 6      │ 13       │ 15         │ 15     │ 9      │ 2      │ 9       │ 320      │ 21        │ 15           │ 0          │ '90%'     │ 0       │
+│ 5       │ 'Skills'     │ 5      │ 13       │ 14         │ 24     │ 17     │ 1      │ 14      │ 247      │ 44        │ 33           │ 0          │ '84%'     │ 0       │
+│ 6       │ 'Filtro'     │ 5      │ 12       │ 11         │ 20     │ 11     │ 2      │ 13      │ 302      │ 102       │ 6            │ 0          │ '90%'     │ 0       │
+│ 7       │ 'Bancada'    │ 6      │ 11       │ 10         │ 16     │ 9      │ 1      │ 12      │ 77       │ 18        │ 17           │ 0          │ '88%'     │ 0       │
+│ 8       │ 'Mapas'      │ 5      │ 11       │ 13         │ 17     │ 10     │ 1      │ 12      │ 154      │ 11        │ 6            │ 0          │ '90%'     │ 0       │
+│ 9       │ 'Opções'     │ 5      │ 11       │ 11         │ 20     │ 12     │ 2      │ 13      │ 220      │ 34        │ 6            │ 0          │ '90%'     │ 0       │
+└─────────┴──────────────┴────────┴──────────┴────────────┴────────┴────────┴────────┴─────────┴──────────┴───────────┴──────────────┴────────────┴───────────┴─────────┘
+fontes por tela: criar: Jacquard 12(1), Alegreya SC(3), system-ui(3) | hud-inicio: Bahnschrift(11), Alegreya SC(4), system-ui(10), Jacquard 12(1), Alegreya(1) | hud-meio: Bahnschrift(13), Alegreya SC(5), system-ui(10), Jacquard 12(1), Alegreya(1) | Inventário: Bahnschrift(22), Alegreya SC(20), system-ui(4), Jacquard 12(2), Alegreya(13), Consolas(6) | Personagem: Bahnschrift(15), Alegreya SC(10), system-ui(4), Jacquard 12(2), Alegreya(54), Consolas(25) | Skills: Bahnschrift(40), Alegreya SC(18), system-ui(4), Jacquard 12(2), Alegreya(20) | Filtro: Bahnschrift(13), Alegreya SC(93), system-ui(4), Jacquard 12(2), Alegreya(44) | Bancada: Bahnschrift(13), Alegreya SC(7), system-ui(4), Jacquard 12(2), Consolas(6), Alegreya(6) | Mapas: Bahnschrift(18), Alegreya SC(13), system-ui(4), Jacquard 12(2), Alegreya(12) | Opções: Bahnschrift(13), Alegreya SC(14), system-ui(4), Jacquard 12(2), Alegreya(28)

@@ -1,0 +1,44 @@
+/*
+ * Protótipo da direção nova para o HUD (análise de UI/UX de 2026-12-10). Injetado por scripts/auditoria/mock-css.ts
+ * sobre o jogo de verdade, só para comparar antes e depois. Não é código do jogo: a frente de interface implementa.
+ * Princípios: uma âncora (o altar de baixo), o resto subordinado; fontes do jogo em tudo; no máximo 1 aviso; menos caixas.
+ */
+
+/* 1. Fontes do jogo em todo texto: Alegreya no corpo, Alegreya SC com algarismos tabulares nos números
+      (sai a fonte do sistema e a Consolas). */
+:root { --font-body: 'Alegreya', Georgia, serif; --font-num: 'Alegreya SC', Georgia, serif; --t-num: 'Alegreya SC', Georgia, serif; }
+body, .hud-raiz, .toast, .cronica, .objetivo-hud { font-family: var(--font-body); }
+.num, .orb-text, .bar-label, .moedas, .hab { font-family: 'Alegreya SC', Georgia, serif !important; font-variant-numeric: lining-nums tabular-nums; }
+
+/* 2. Herói sem cartão: o retrato com a moldura própria e o nome direto sobre o mundo, com sombra. */
+.heroi { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; padding: 0 !important; }
+.heroi-stats { gap: 10px; }
+
+/* 3. Rota e objetivo viram uma peça só: a trilha de losangos e, embaixo, uma linha de objetivo sem caixa. */
+.objetivo-hud { background: none !important; border: 0 !important; padding: 2px 8px 0 !important; font-size: 14px !important; text-align: right; }
+.objetivo-hud .objective-label { display: none; }
+
+/* 4. Crônica sem moldura: 3 linhas que apagam para cima, como legenda. */
+.cronica { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; padding: 0 !important; width: 330px !important; }
+.cronica h2 { display: none; }
+.cronica li { font-size: 14px; }
+.cronica li:nth-child(n+4) { display: none; }
+.cronica li:nth-child(2) { opacity: 0.7; }
+.cronica li:nth-child(3) { opacity: 0.45; }
+.cronica time { color: #9a8aa6 !important; }
+
+/* 5. Avisos: só o mais novo, em uma faixa centrada acima do altar, sem cartão. O histórico fica na Crônica. */
+.toasts { position: fixed !important; left: 50% !important; right: auto !important; top: auto !important; bottom: 168px !important;
+  transform: translateX(-50%); max-width: 620px !important; align-items: center; }
+.toasts > :not(:last-child) { display: none !important; }
+.toast { background: linear-gradient(90deg, transparent, #0e0c12d0 18%, #0e0c12d0 82%, transparent) !important; border: 0 !important;
+  border-image: none !important; box-shadow: none !important; padding: 6px 48px !important; font-size: 15px; color: #e8d8bc;
+  text-shadow: 0 1px 0 #000; justify-content: center; text-align: center; }
+
+/* 6. Menu sem a letra por cima de cada ícone (o atalho aparece na dica do botão). */
+.dock { gap: 8px; }
+.menu kbd { display: none; }
+
+/* Celular em pé: retrato pequeno no canto, arena com mais altura, rota em uma linha. */
+.retrato .heroi { transform: scale(0.62); transform-origin: top left; }
+.retrato .objetivo-hud { font-size: 13px !important; }
