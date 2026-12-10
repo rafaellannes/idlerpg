@@ -97,6 +97,22 @@ export const progressionSchema = z.object({
     chill: z.object({ slowPerStack: z.number(), maxStacks: z.number().int().min(1), duration: z.number(), freezeChance: z.number(), freezeDuration: z.number() }),
     shock: z.object({ baseChance: z.number(), takenPerStack: z.number(), maxStacks: z.number().int().min(1), duration: z.number() }),
   }),
+  /**
+   * Doenças na heroína (golpe que passou da esquiva e do bloqueio): fogo queima (parte do golpe ao longo do tempo), frio
+   * deixa lenta (move e ataca mais devagar) e às vezes congela (não age), físico de elite/raro/chefe sangra. O Antídoto
+   * tira e protege.
+   */
+  heroAilments: z.object({
+    ignite: z.object({ chance: z.number().min(0).max(1), dotFrac: z.number().min(0), duration: z.number().positive() }),
+    chill: z.object({
+      chance: z.number().min(0).max(1), slow: z.number().min(0).max(0.9), duration: z.number().positive(),
+      freezeChance: z.number().min(0).max(1), freezeDuration: z.number().positive(),
+    }),
+    bleed: z.object({
+      chance: z.number().min(0).max(1), dotFrac: z.number().min(0), duration: z.number().positive(),
+      tiers: z.array(z.enum(['normal', 'elite', 'rare', 'boss'])),
+    }),
+  }),
   itemFind: z.object({ softCap: z.number(), max: z.number() }),
 });
 

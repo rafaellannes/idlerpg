@@ -140,13 +140,13 @@ describe('dados de balanceamento', () => {
   });
 
   it('todo buff que a simulação pode criar tem nome no cartão da heroína (antes "buff.bloodfever" aparecia cru)', async () => {
-    // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários e poções do cinto
+    // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários, poções do cinto e doenças
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
-    const { FLASK_BUFF } = await import('../src/sim/combat');
+    const { AILMENT_EFFECTS, FLASK_BUFF } = await import('../src/sim/combat');
     const skills = DATA.classes.classes.flatMap((c) => c.skills).filter((s) => s.shape === 'buff').map((s) => s.id);
 
     // Act
-    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...Object.values(FLASK_BUFF)].map((id) => `buff.${id}`);
+    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...Object.values(FLASK_BUFF), ...AILMENT_EFFECTS].map((id) => `buff.${id}`);
 
     // Assert
     expect(keys.filter((k) => !pt[k])).toEqual([]);

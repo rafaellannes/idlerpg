@@ -1,7 +1,7 @@
 import { DATA } from './data';
 import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { ClassDef, SkillKind, SlotId, StatKey } from '../data/schemas';
-import type { MapRun } from './combat';
+import { ailmentEffects, type MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
@@ -94,7 +94,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       fury: h.fury, furyMax: st.furyMax, cast: h.castSkill ?? (h.channel ? (run.skills[h.channel.slot]?.def.id ?? null) : null),
       castFrac: h.castMax > 0 ? 1 - h.castT / h.castMax : 0, moving: h.moving, hurt: h.hurtT > 0,
       potions: h.potions, potionsMax: st.potionCharges,
-      buffs: h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
+      buffs: [...h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })), ...ailmentEffects(h)],
       aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
       air: h.leap ? Math.sin(Math.PI * Math.min(1, h.leap.t / h.leap.max)) : 0,
     },

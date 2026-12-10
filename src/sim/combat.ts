@@ -103,6 +103,8 @@ export interface HeroRt {
   ward: number;
   /** Doenças na heroína (s que faltam): queimando, lenta, congelada, sangrando. O Antídoto tira todas. */
   burnT: number; chillT: number; freezeT: number; bleedT: number;
+  /** Dano por segundo da queimadura e do sangramento enquanto duram. */
+  burnDps: number; bleedDps: number;
   castT: number; castMax: number; castSkill: string | null;
   cds: number[];
   buffs: Buff[];
@@ -171,7 +173,7 @@ export class MapRun {
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
-      flasks: buildFlasks(stats, ai, []), ward: 0, burnT: 0, chillT: 0, freezeT: 0, bleedT: 0,
+      flasks: buildFlasks(stats, ai, []), ward: 0, burnT: 0, chillT: 0, freezeT: 0, bleedT: 0, burnDps: 0, bleedDps: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
       channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
     };
@@ -355,12 +357,47 @@ export class MapRun {
     }
   }
 
+  /** Passa o tempo das doenças da heroína; queimadura e sangramento tiram vida enquanto duram. */
   private tickHeroAilments(): void {
     const h = this.hero;
+    const dot = (h.burnT > 0 ? h.burnDps : 0) + (h.bleedT > 0 ? h.bleedDps : 0);
+    if (dot > 0 && h.hp > 0) {
+      h.hp -= dot * DT;
+      if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
+    }
     h.burnT = Math.max(0, h.burnT - DT);
     h.chillT = Math.max(0, h.chillT - DT);
     h.freezeT = Math.max(0, h.freezeT - DT);
     h.bleedT = Math.max(0, h.bleedT - DT);
+    if (h.burnT <= 0) h.burnDps = 0;
+    if (h.bleedT <= 0) h.bleedDps = 0;
+  }
+
+  /**
+   * Golpe que chegou na heroína pode deixar doença (`progression.json → heroAilments`): fogo queima, frio deixa lenta e
+   * às vezes congela, físico de elite/raro/chefe sangra. Com o Antídoto agindo, nada pega.
+   */
+  private heroAilment(dmg: number, type: DmgType, tier: MonsterTier): void {
+    const h = this.hero;
+    if (dmg <= 0 || this.hasBuff(FLASK_BUFF.antidote)) return;
+    const A = DATA.progression.heroAilments;
+    if (type === 'fire' && this.rng.chance(A.ignite.chance)) {
+      const dps = (A.ignite.dotFrac * dmg) / A.ignite.duration;
+      if (h.burnT <= 0 || dps >= h.burnDps) h.burnDps = dps;
+      h.burnT = A.ignite.duration;
+    } else if (type === 'cold' && this.rng.chance(A.chill.chance)) {
+      h.chillT = A.chill.duration;
+      if (this.rng.chance(A.chill.freezeChance)) h.freezeT = A.chill.freezeDuration;
+    } else if (type === 'phys' && A.bleed.tiers.includes(tier) && this.rng.chance(A.bleed.chance)) {
+      const dps = (A.bleed.dotFrac * dmg) / A.bleed.duration;
+      if (h.bleedT <= 0 || dps >= h.bleedDps) h.bleedDps = dps;
+      h.bleedT = A.bleed.duration;
+    }
+  }
+
+  /** Lenta pelo frio: move e ataca mais devagar (1 = normal). */
+  private heroSlow(): number {
+    return this.hero.chillT > 0 ? 1 - DATA.progression.heroAilments.chill.slow : 1;
   }
 
   /** O efeito da poção ainda está agindo (não bebe a mesma de novo por cima). */
@@ -409,7 +446,7 @@ export class MapRun {
         this.addBuff(FLASK_BUFF.guard, {}, T.guard.duration);
         break;
       case 'antidote':
-        h.burnT = 0; h.chillT = 0; h.freezeT = 0; h.bleedT = 0;
+        h.burnT = 0; h.chillT = 0; h.freezeT = 0; h.bleedT = 0; h.burnDps = 0; h.bleedDps = 0;
         this.addBuff(FLASK_BUFF.antidote, {}, T.antidote.immune);
         break;
     }
@@ -453,6 +490,8 @@ export class MapRun {
     const h = this.hero;
     h.moving = false;
     if (h.leap) { this.tickLeap(); return; }
+    // Congelada: não age (a poção continua, pelo `tickHeroUpkeep`).
+    if (h.freezeT > 0) { h.channel = null; h.castSkill = null; return; }
     if (h.channel) { this.tickChannel(); return; }
     if (h.castT > 0) { h.castT -= DT; return; }
     h.castSkill = null;
@@ -538,7 +577,7 @@ export class MapRun {
     h.face = Math.atan2(ty - h.y, tx - h.x);
     h.mana -= s.mana;
     h.cds[slot] = s.cooldown * (1 - st.cdr / 100);
-    const at = attackTime(st, s);
+    const at = attackTime(st, s) / this.heroSlow();
     h.castT = at;
     h.castMax = at;
     h.castSkill = s.def.id;
@@ -1025,7 +1064,7 @@ export class MapRun {
     const dy = ty - h.y;
     const d = Math.hypot(dx, dy);
     if (d < 0.05) return;
-    const step = Math.min(d, this.stats.moveSpeed * DT);
+    const step = Math.min(d, this.stats.moveSpeed * this.heroSlow() * DT);
     h.x += (dx / d) * step;
     h.y += (dy / d) * step;
     h.face = Math.atan2(dy, dx);
@@ -1242,6 +1281,7 @@ export class MapRun {
     }
     h.hp -= dmg;
     if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
+    this.heroAilment(dmg, type, tier);
     if (src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5 && this.skills.some((sk) => sk?.chillAttackers)) applyAilments(this.mon, src, { phys: 0, fire: 0, cold: 1, light: 0 }, { bleed: 0, ignite: 0, shock: 0, freeze: 0 }, () => 1);
     if (st.thorns > 0 && src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5) this.hitMonster(src, { phys: st.thorns, fire: 0, cold: 0, light: 0 }, null, false);
     h.hurtT = 0.2;
@@ -1452,6 +1492,20 @@ export class MapRun {
   }
 
   critFactor(): number { return critFactor(this.stats); }
+}
+
+/** Ids das doenças da heroína no cartão do HUD (texto em `buff.<id>`). */
+export const AILMENT_EFFECTS = ['ail_burn', 'ail_chill', 'ail_freeze', 'ail_bleed'] as const;
+
+/** Doenças da heroína como efeitos para o cartão dela no HUD (id e fração do tempo que falta). */
+export function ailmentEffects(h: HeroRt): { id: string; frac: number }[] {
+  const A = DATA.progression.heroAilments;
+  const out: { id: string; frac: number }[] = [];
+  if (h.burnT > 0) out.push({ id: 'ail_burn', frac: Math.min(1, h.burnT / A.ignite.duration) });
+  if (h.freezeT > 0) out.push({ id: 'ail_freeze', frac: Math.min(1, h.freezeT / A.chill.freezeDuration) });
+  else if (h.chillT > 0) out.push({ id: 'ail_chill', frac: Math.min(1, h.chillT / A.chill.duration) });
+  if (h.bleedT > 0) out.push({ id: 'ail_bleed', frac: Math.min(1, h.bleedT / A.bleed.duration) });
+  return out;
 }
 
 /**
