@@ -898,6 +898,8 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .ai-pocoes .escolha { display: flex; flex-wrap: wrap; max-width: 100%; }
 .ai-vaga { margin: 6px 0; padding-left: 8px; border-left: 2px solid #3b3440; }
 .ai-vaga > p { margin: 2px 0 4px; }
+/* Personagem: o que a vida efetiva conta (inclui a cura esperada das poções), embaixo do número. */
+.dica-ehp { display: block; font-size: 11px; }
 @media (max-width: 700px) {
   .sk-vagas { grid-template-columns: repeat(2, 1fr); }
   .sk-classe { grid-template-columns: repeat(2, minmax(0, 1fr)); }

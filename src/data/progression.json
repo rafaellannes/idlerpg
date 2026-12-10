@@ -17,11 +17,6 @@
     "chill": { "slowPerStack": 0.12, "maxStacks": 3, "duration": 3, "freezeChance": 0.1, "freezeDuration": 1 },
     "shock": { "baseChance": 0.15, "takenPerStack": 0.06, "maxStacks": 3, "duration": 3 }
   },
-  "heroAilments": {
-    "ignite": { "chance": 0.15, "dotFrac": 0.5, "duration": 3 },
-    "chill": { "chance": 0.3, "slow": 0.2, "duration": 2, "freezeChance": 0.06, "freezeDuration": 0.6 },
-    "bleed": { "chance": 0.2, "dotFrac": 0.4, "duration": 4, "tiers": ["elite", "rare", "boss"] }
-  },
   "baseCritMulti": 150,
   "itemFind": { "softCap": 150, "max": 250 }
 }

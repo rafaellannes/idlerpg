@@ -87,10 +87,15 @@ function loadData() {
   for (const baseId of Object.keys(potions.beltSlots)) {
     if (baseById.get(baseId)?.slot !== 'belt') throw new Error(`Poções: ${baseId} não é um cinto`);
   }
+  const potionTypeById = new Map(potions.types.map((p) => [p.id, p]));
+  const potionTriggerById = new Map(potions.triggers.map((p) => [p.id, p]));
+  if (potionTypeById.size !== potions.types.length) throw new Error('Poções: tipo repetido');
+  if (potionTriggerById.size !== potions.triggers.length) throw new Error('Poções: gatilho repetido');
+  if (!potionTriggerById.has(potions.slotDefault.trigger)) throw new Error(`Poções: gatilho padrão desconhecido ${potions.slotDefault.trigger}`);
 
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
-    affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById,
+    affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById, potionTypeById, potionTriggerById,
   };
 }
 

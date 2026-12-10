@@ -78,7 +78,7 @@ describe('SkillsPanel, aba IA do herói: poções', () => {
     openAi(state, fakeClient().client);
 
     // Assert
-    const p = state.potions!.types.regen.params;
+    const p = state.potions!.types.find((x) => x.id === 'regen')!.params;
     expect(screen.getByText(new RegExp(`${p.pct}% da vida em ${p.s} s`))).toBeTruthy();
   });
 });

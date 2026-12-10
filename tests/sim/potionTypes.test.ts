@@ -8,7 +8,8 @@ import type { AiConfig, PotionSlotConfig } from '../../src/sim/state';
 import { makeGame, makeItem } from './helpers';
 
 const DT = 1 / DATA.config.tickRate;
-const T = DATA.potions.types;
+/** Tipo de poção do cinto pelo id (números em `potions.json`). */
+const T = (id: string) => DATA.potionTypeById.get(id)!;
 
 describe('computeStats.potionSlots: vagas de poção do cinto', () => {
   it('sem cinto não deve haver vaga extra', () => {
@@ -63,8 +64,8 @@ describe('MapRun: poções do cinto', () => {
 
     // Assert: regeneração extra × duração = o total da tabela
     expect(run.hero.flasks[0]!.charges).toBe(flaskMax(run, 'regen') - 1);
-    expect((run.stats.lifeRegen - regenBase) * T.regen.duration).toBeCloseTo(life * T.regen.lifeTotal, 0);
-    expect(run.hero.buffs.find((b) => b.id === 'potion_regen')?.max).toBe(T.regen.duration);
+    expect((run.stats.lifeRegen - regenBase) * T('regen').duration).toBeCloseTo(life * T('regen').lifeOverTime!, 0);
+    expect(run.hero.buffs.find((b) => b.id === 'potion_regen')?.max).toBe(T('regen').duration);
   });
 
   it('Fúria: com o chefe na tela, enche a Fúria e dá a velocidade de ataque da tabela', () => {
@@ -78,8 +79,8 @@ describe('MapRun: poções do cinto', () => {
     run.tick();
 
     // Assert
-    expect(run.hero.fury).toBeCloseTo(run.stats.furyMax * T.fury.furyFill, 0);
-    expect(run.stats.attackSpeedMult).toBeCloseTo(aps + (T.fury.mods.attackSpeedInc ?? 0) / 100, 6);
+    expect(run.hero.fury).toBeCloseTo(run.stats.furyMax * T('fury').furyFill!, 0);
+    expect(run.stats.attackSpeedMult).toBeCloseTo(aps + (T('fury').mods?.attackSpeedInc ?? 0) / 100, 6);
   });
 
   it('sem chefe na tela, o gatilho "chefe" não deve disparar', () => {
@@ -101,7 +102,7 @@ describe('MapRun: poções do cinto', () => {
     run.hero.hp = run.stats.life * 0.8;
     run.tick();
     const hp = run.hero.hp;
-    const ward = run.stats.life * T.guard.absorb;
+    const ward = run.stats.life * T('guard').ward!;
 
     // Act: um golpe marcado físico pequeno (cabe no escudo) e depois um enorme
     run.heroHit(1, 'phys', 'skeleton', 'normal', true, -1);
@@ -136,10 +137,10 @@ describe('MapRun: poções do cinto', () => {
     run.hero.potions = 0;
 
     // Act: a vida continua baixa e passa a recarga, mas a Regeneração ainda está agindo
-    for (let k = 0; k < (T.regen.cooldown + 1) / DT; k++) { run.hero.hp = run.stats.life * 0.3; run.tick(); }
+    for (let k = 0; k < (T('regen').cooldown + 1) / DT; k++) { run.hero.hp = run.stats.life * 0.3; run.tick(); }
 
     // Assert
-    expect(T.regen.duration).toBeGreaterThan(T.regen.cooldown + 1);
+    expect(T('regen').duration).toBeGreaterThan(T('regen').cooldown + 1);
     expect(run.hero.flasks[0]!.charges).toBe(flaskMax(run, 'regen') - 1);
   });
 
@@ -153,6 +154,20 @@ describe('MapRun: poções do cinto', () => {
     run.tick();
 
     // Assert
+    expect(potionFx(run)).toEqual([]);
+  });
+
+  it('vaga com tipo ou gatilho que os dados não têm mais fica parada (o save antigo não quebra)', () => {
+    // Arrange
+    const { run } = beltRun([{ type: 'poção-que-saiu', trigger: 'life', at: 0.5 }, { type: 'regen', trigger: 'gatilho-que-saiu', at: 0.5 }]);
+    run.hero.potions = 0;
+    run.hero.hp = run.stats.life * 0.2;
+
+    // Act
+    run.tick();
+
+    // Assert
+    expect(run.hero.flasks).toEqual([]);
     expect(potionFx(run)).toEqual([]);
   });
 
@@ -177,7 +192,7 @@ describe('MapRun: poções do cinto', () => {
     run.setStats(computeStats(g.char!, { extraMods: { potionCharges: 2 } }), run.skills, g.char!.ai);
 
     // Assert
-    expect(run.hero.flasks[0]!.max).toBe(T.guard.charges + 2);
+    expect(run.hero.flasks[0]!.max).toBe(T('guard').charges + 2);
   });
 
   it('cargas das poções do cinto nunca passam do máximo nem ficam negativas', async () => {
@@ -223,8 +238,8 @@ function beltRun(slots: PotionSlotConfig[], belt = 'plate_belt'): { g: Game; run
   return { g, run };
 }
 
-function flaskMax(run: MapRun, type: keyof typeof T): number {
-  return T[type].charges + Math.round(run.stats.mods.potionCharges);
+function flaskMax(run: MapRun, type: string): number {
+  return T(type).charges + Math.round(run.stats.mods.potionCharges);
 }
 
 function potionFx(run: MapRun): string[] {

@@ -117,7 +117,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
         {state.stats ? (
           <div class="heroi-stats num">
             <span>{t('hud.dps')} <b>{fmt(state.stats.dps)}</b></span>
-            <span>{t('hud.ehp')} <b>{fmt(state.stats.ehp.total)}</b></span>
+            <span title={t('hud.ehpHint')}>{t('hud.ehp')} <b>{fmt(state.stats.ehp.total)}</b></span>
           </div>
         ) : null}
         {buffs.length ? (

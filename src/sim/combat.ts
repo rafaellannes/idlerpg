@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
-import type { DmgType, PotionTrigger, PotionType, StatKey } from '../data/schemas';
+import type { DmgType, PotionCondition, PotionTypeDef, StatKey } from '../data/schemas';
 import type { MapPlan, MonsterTier, PackPlan, RoomPlan } from './map';
 import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef, movesFor } from './monsters';
 import {
@@ -29,21 +29,23 @@ export type FrameFx =
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
   | { t: 'matk'; x: number; y: number; a: number; kind: string }
   /** Gole de poção, com o tipo (a Cura também manda o `heal` com o número). */
-  | { t: 'potion'; x: number; y: number; kind: 'heal' | PotionType };
+  | { t: 'potion'; x: number; y: number; kind: string };
 
-/** Poção numa vaga do cinto, durante o mapa: cargas, máximo e recarga própria. */
+/** Poção numa vaga do cinto, durante o mapa: cargas, máximo e recarga própria. `when` vem do gatilho escolhido. */
 export interface Flask {
   slot: number;
-  type: PotionType;
-  trigger: PotionTrigger;
+  type: string;
+  when: PotionCondition;
   at: number;
   charges: number;
   max: number;
   cd: number;
 }
 
-/** Buff que cada poção do cinto deixa na heroína enquanto age (o HUD mostra pelo id). */
-export const FLASK_BUFF: Record<PotionType, string> = { regen: 'potion_regen', fury: 'potion_fury', guard: 'potion_guard', antidote: 'potion_antidote' };
+/** Buff que a poção do cinto deixa na heroína enquanto age (o HUD mostra pelo id; texto em `buff.potion_<id>`). */
+export function flaskBuff(type: string): string {
+  return `potion_${type}`;
+}
 
 /** Faixa de rank para o efeito crescer: 0 até o 4, 1 do 5 ao 9, 2 do 10 em diante. */
 export function rankTier(rank: number): number {
@@ -99,12 +101,9 @@ export interface HeroRt {
   potions: number; potionCd: number; killCounter: number;
   /** Poções das vagas do cinto (só as configuradas e abertas pelo cinto). */
   flasks: Flask[];
-  /** Escudo da poção de Guarda: dano que ainda absorve. */
+  /** Escudo de poção (efeito `ward`): dano que ainda absorve, e o buff que o mantém. */
   ward: number;
-  /** Doenças na heroína (s que faltam): queimando, lenta, congelada, sangrando. O Antídoto tira todas. */
-  burnT: number; chillT: number; freezeT: number; bleedT: number;
-  /** Dano por segundo da queimadura e do sangramento enquanto duram. */
-  burnDps: number; bleedDps: number;
+  wardBuff: string | null;
   castT: number; castMax: number; castSkill: string | null;
   cds: number[];
   buffs: Buff[];
@@ -175,7 +174,7 @@ export class MapRun {
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
-      flasks: buildFlasks(stats, ai, []), ward: 0, burnT: 0, chillT: 0, freezeT: 0, bleedT: 0, burnDps: 0, bleedDps: 0,
+      flasks: buildFlasks(stats, ai, []), ward: 0, wardBuff: null,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
       channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
     };
@@ -351,72 +350,21 @@ export class MapRun {
       this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(heal) });
       this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: 'heal' });
     }
-    this.tickHeroAilments();
-    if (h.ward > 0 && !this.hasBuff(FLASK_BUFF.guard)) h.ward = 0;
+    if (h.ward > 0 && (!h.wardBuff || !this.hasBuff(h.wardBuff))) { h.ward = 0; h.wardBuff = null; }
     for (const f of h.flasks) {
       f.cd = Math.max(0, f.cd - DT);
-      if (h.hp <= 0 || f.charges <= 0 || f.cd > 0 || this.flaskActive(f.type) || !this.flaskTriggered(f)) continue;
+      if (h.hp <= 0 || f.charges <= 0 || f.cd > 0 || this.hasBuff(flaskBuff(f.type)) || !this.flaskTriggered(f)) continue;
       this.drink(f);
     }
   }
 
-  /** Passa o tempo das doenças da heroína; queimadura e sangramento tiram vida enquanto duram. */
-  private tickHeroAilments(): void {
-    const h = this.hero;
-    const dot = (h.burnT > 0 ? h.burnDps : 0) + (h.bleedT > 0 ? h.bleedDps : 0);
-    if (dot > 0 && h.hp > 0) {
-      h.hp -= dot * DT;
-      if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
-    }
-    h.burnT = Math.max(0, h.burnT - DT);
-    h.chillT = Math.max(0, h.chillT - DT);
-    h.freezeT = Math.max(0, h.freezeT - DT);
-    h.bleedT = Math.max(0, h.bleedT - DT);
-    if (h.burnT <= 0) h.burnDps = 0;
-    if (h.bleedT <= 0) h.bleedDps = 0;
-  }
-
-  /**
-   * Golpe que chegou na heroína pode deixar doença (`progression.json → heroAilments`): fogo queima, frio deixa lenta e
-   * às vezes congela, físico de elite/raro/chefe sangra. Com o Antídoto agindo, nada pega.
-   */
-  private heroAilment(dmg: number, type: DmgType, tier: MonsterTier): void {
-    const h = this.hero;
-    if (dmg <= 0 || this.hasBuff(FLASK_BUFF.antidote)) return;
-    const A = DATA.progression.heroAilments;
-    if (type === 'fire' && this.rng.chance(A.ignite.chance)) {
-      const dps = (A.ignite.dotFrac * dmg) / A.ignite.duration;
-      if (h.burnT <= 0 || dps >= h.burnDps) h.burnDps = dps;
-      h.burnT = A.ignite.duration;
-    } else if (type === 'cold' && this.rng.chance(A.chill.chance)) {
-      h.chillT = A.chill.duration;
-      if (this.rng.chance(A.chill.freezeChance)) h.freezeT = A.chill.freezeDuration;
-    } else if (type === 'phys' && A.bleed.tiers.includes(tier) && this.rng.chance(A.bleed.chance)) {
-      const dps = (A.bleed.dotFrac * dmg) / A.bleed.duration;
-      if (h.bleedT <= 0 || dps >= h.bleedDps) h.bleedDps = dps;
-      h.bleedT = A.bleed.duration;
-    }
-  }
-
-  /** Lenta pelo frio: move e ataca mais devagar (1 = normal). */
-  private heroSlow(): number {
-    return this.hero.chillT > 0 ? 1 - DATA.progression.heroAilments.chill.slow : 1;
-  }
-
-  /** O efeito da poção ainda está agindo (não bebe a mesma de novo por cima). */
-  private flaskActive(type: PotionType): boolean {
-    return type === 'guard' ? this.hero.ward > 0 : this.hasBuff(FLASK_BUFF[type]);
-  }
-
+  /** A condição do gatilho da vaga vale agora (as condições que o código conhece: `POTION_CONDITIONS`). */
   private flaskTriggered(f: Flask): boolean {
     const h = this.hero;
     const s = this.stats;
-    switch (f.trigger) {
-      case 'life': return h.hp / s.life < f.at;
-      case 'burning': return h.burnT > 0;
-      case 'frozen': return h.freezeT > 0 || h.chillT > 0;
-      case 'bleeding': return h.bleedT > 0;
-      case 'boss': return this.bossAlive();
+    switch (f.when) {
+      case 'lifeBelow': return h.hp / s.life < f.at;
+      case 'bossInRoom': return this.bossAlive();
       case 'furyFull': return s.furyMax > 0 && h.fury >= s.furyMax;
     }
   }
@@ -427,33 +375,24 @@ export class MapRun {
     return false;
   }
 
-  /** Bebe a poção da vaga (números em `potions.json`) e avisa a arena com o tipo. */
+  /** Bebe a poção da vaga: aplica cada efeito que o tipo tem (`potions.json`) e avisa a arena com o tipo. */
   private drink(f: Flask): void {
+    const def = DATA.potionTypeById.get(f.type);
+    if (!def) return;
     const h = this.hero;
     const s = this.stats;
-    const T = DATA.potions.types;
     f.charges--;
-    f.cd = T[f.type].cooldown;
-    switch (f.type) {
-      case 'regen': {
-        const total = s.life * T.regen.lifeTotal * (1 + s.mods.potionHealInc / 100);
-        this.addBuff(FLASK_BUFF.regen, { lifeRegen: total / T.regen.duration }, T.regen.duration);
-        break;
-      }
-      case 'fury':
-        h.fury = Math.max(h.fury, s.furyMax * T.fury.furyFill);
-        this.addBuff(FLASK_BUFF.fury, { ...T.fury.mods }, T.fury.duration);
-        break;
-      case 'guard':
-        h.ward = s.life * T.guard.absorb;
-        this.addBuff(FLASK_BUFF.guard, {}, T.guard.duration);
-        break;
-      case 'antidote':
-        h.burnT = 0; h.chillT = 0; h.freezeT = 0; h.bleedT = 0; h.burnDps = 0; h.bleedDps = 0;
-        this.addBuff(FLASK_BUFF.antidote, {}, T.antidote.immune);
-        break;
+    f.cd = def.cooldown;
+    const buff = flaskBuff(def.id);
+    const mods: Partial<Record<StatKey, number>> = { ...def.mods };
+    if (def.lifeOverTime) {
+      const total = s.life * def.lifeOverTime * (1 + s.mods.potionHealInc / 100);
+      mods.lifeRegen = (mods.lifeRegen ?? 0) + total / def.duration;
     }
-    this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: f.type });
+    if (def.furyFill !== undefined) h.fury = Math.max(h.fury, s.furyMax * def.furyFill);
+    if (def.ward) { h.ward = s.life * def.ward; h.wardBuff = buff; }
+    this.addBuff(buff, mods, def.duration);
+    this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: def.id });
   }
 
   inCombat(radius: number): boolean {
@@ -493,8 +432,6 @@ export class MapRun {
     const h = this.hero;
     h.moving = false;
     if (h.leap) { this.tickLeap(); return; }
-    // Congelada: não age (a poção continua, pelo `tickHeroUpkeep`).
-    if (h.freezeT > 0) { h.channel = null; h.castSkill = null; return; }
     if (h.channel) { this.tickChannel(); return; }
     if (h.castT > 0) { h.castT -= DT; return; }
     h.castSkill = null;
@@ -580,7 +517,7 @@ export class MapRun {
     h.face = Math.atan2(ty - h.y, tx - h.x);
     h.mana -= s.mana;
     h.cds[slot] = s.cooldown * (1 - st.cdr / 100);
-    const at = attackTime(st, s) / this.heroSlow();
+    const at = attackTime(st, s);
     h.castT = at;
     h.castMax = at;
     h.castSkill = s.def.id;
@@ -1089,7 +1026,7 @@ export class MapRun {
     const dy = ty - h.y;
     const d = Math.hypot(dx, dy);
     if (d < 0.05) return;
-    const step = Math.min(d, this.stats.moveSpeed * this.heroSlow() * DT);
+    const step = Math.min(d, this.stats.moveSpeed * DT);
     h.x += (dx / d) * step;
     h.y += (dy / d) * step;
     h.face = Math.atan2(dy, dx);
@@ -1300,13 +1237,13 @@ export class MapRun {
       dmg -= absorbed;
       if (h.ward <= 0) {
         h.ward = 0;
-        h.buffs = h.buffs.filter((b) => b.id !== FLASK_BUFF.guard);
+        h.buffs = h.buffs.filter((b) => b.id !== h.wardBuff);
+        h.wardBuff = null;
         this.recomputeStats();
       }
     }
     h.hp -= dmg;
     if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
-    this.heroAilment(dmg, type, tier);
     if (src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5 && this.skills.some((sk) => sk?.chillAttackers)) applyAilments(this.mon, src, { phys: 0, fire: 0, cold: 1, light: 0 }, { bleed: 0, ignite: 0, shock: 0, freeze: 0 }, () => 1);
     if (st.thorns > 0 && src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5) this.hitMonster(src, { phys: st.thorns, fire: 0, cold: 0, light: 0 }, null, false);
     h.hurtT = 0.2;
@@ -1519,20 +1456,6 @@ export class MapRun {
   critFactor(): number { return critFactor(this.stats); }
 }
 
-/** Ids das doenças da heroína no cartão do HUD (texto em `buff.<id>`). */
-export const AILMENT_EFFECTS = ['ail_burn', 'ail_chill', 'ail_freeze', 'ail_bleed'] as const;
-
-/** Doenças da heroína como efeitos para o cartão dela no HUD (id e fração do tempo que falta). */
-export function ailmentEffects(h: HeroRt): { id: string; frac: number }[] {
-  const A = DATA.progression.heroAilments;
-  const out: { id: string; frac: number }[] = [];
-  if (h.burnT > 0) out.push({ id: 'ail_burn', frac: Math.min(1, h.burnT / A.ignite.duration) });
-  if (h.freezeT > 0) out.push({ id: 'ail_freeze', frac: Math.min(1, h.freezeT / A.chill.freezeDuration) });
-  else if (h.chillT > 0) out.push({ id: 'ail_chill', frac: Math.min(1, h.chillT / A.chill.duration) });
-  if (h.bleedT > 0) out.push({ id: 'ail_bleed', frac: Math.min(1, h.bleedT / A.bleed.duration) });
-  return out;
-}
-
 /**
  * Poções das vagas do cinto para o mapa: só as vagas que o cinto abre e que têm poção. Máximo = cargas do tipo + cargas
  * extras de item (o mesmo afixo da Cura). Ao reconfigurar no meio do mapa, a vaga que manteve o tipo guarda cargas e
@@ -1543,10 +1466,12 @@ export function buildFlasks(stats: HeroStats, ai: AiConfig, prev: Flask[]): Flas
   const extra = Math.round(stats.mods.potionCharges);
   for (let i = 0; i < Math.min(stats.potionSlots, ai.potions.length); i++) {
     const cfg = ai.potions[i];
-    if (!cfg?.type) continue;
-    const max = Math.max(1, DATA.potions.types[cfg.type].charges + extra);
-    const old = prev.find((f) => f.slot === i && f.type === cfg.type);
-    out.push({ slot: i, type: cfg.type, trigger: cfg.trigger, at: cfg.at, max, charges: old ? Math.min(max, old.charges) : max, cd: old?.cd ?? 0 });
+    const def: PotionTypeDef | undefined = cfg?.type ? DATA.potionTypeById.get(cfg.type) : undefined;
+    const when = cfg ? DATA.potionTriggerById.get(cfg.trigger)?.when : undefined;
+    if (!cfg || !def || !when) continue;
+    const max = Math.max(1, def.charges + extra);
+    const old = prev.find((f) => f.slot === i && f.type === def.id);
+    out.push({ slot: i, type: def.id, when, at: cfg.at, max, charges: old ? Math.min(max, old.charges) : max, cd: old?.cd ?? 0 });
   }
   return out;
 }

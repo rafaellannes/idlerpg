@@ -140,13 +140,13 @@ describe('dados de balanceamento', () => {
   });
 
   it('todo buff que a simulação pode criar tem nome no cartão da heroína (antes "buff.bloodfever" aparecia cru)', async () => {
-    // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários, poções do cinto e doenças
+    // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários e poções do cinto
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
-    const { AILMENT_EFFECTS, FLASK_BUFF } = await import('../src/sim/combat');
+    const { flaskBuff } = await import('../src/sim/combat');
     const skills = DATA.classes.classes.flatMap((c) => c.skills).filter((s) => s.shape === 'buff').map((s) => s.id);
 
     // Act
-    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...Object.values(FLASK_BUFF), ...AILMENT_EFFECTS].map((id) => `buff.${id}`);
+    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...DATA.potions.types.map((p) => flaskBuff(p.id))].map((id) => `buff.${id}`);
 
     // Assert
     expect(keys.filter((k) => !pt[k])).toEqual([]);
@@ -155,10 +155,9 @@ describe('dados de balanceamento', () => {
   it('todo tipo, gatilho e descrição de poção tem texto na janela de comportamento', async () => {
     // Arrange
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
-    const { POTION_TRIGGERS, POTION_TYPES } = await import('../src/data/schemas');
 
     // Act
-    const keys = ['potion.none', ...POTION_TYPES.flatMap((p) => [`potion.${p}`, `potion.desc.${p}`]), ...POTION_TRIGGERS.map((g) => `potion.trigger.${g}`)];
+    const keys = ['potion.none', ...DATA.potions.types.flatMap((p) => [`potion.${p.id}`, `potion.desc.${p.id}`]), ...DATA.potions.triggers.map((g) => `potion.trigger.${g.id}`)];
 
     // Assert
     expect(keys.filter((k) => !pt[k])).toEqual([]);

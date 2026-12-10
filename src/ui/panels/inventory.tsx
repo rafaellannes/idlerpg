@@ -177,7 +177,7 @@ function InvSummary({ state, preview }: { state: StateSnapshot; preview: ItemVie
   return (
     <section class="inv-ficha" aria-label={t('inv.summary')} aria-live="polite">
       <div class="inv-ficha-num"><small>{t('hud.dps')}</small><b>{fmt(Math.round(st.dps))}</b>{cmp ? delta(cmp.dps) : null}</div>
-      <div class="inv-ficha-num"><small>{t('hud.ehp')}</small><b>{fmt(Math.round(st.ehp.total))}</b>{cmp ? delta(cmp.ehp) : null}</div>
+      <div class="inv-ficha-num" title={t('hud.ehpHint')}><small>{t('hud.ehp')}</small><b>{fmt(Math.round(st.ehp.total))}</b>{cmp ? delta(cmp.ehp) : null}</div>
       <div class="inv-res">
         {res.map(([k, v]) => (
           <span key={k} class={`inv-gema res-${k} ${v >= 75 ? 'teto' : v < 0 ? 'neg' : ''}`} title={t(`dmg.${k}`)}>

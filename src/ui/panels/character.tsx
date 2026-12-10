@@ -55,7 +55,8 @@ export function CharacterPanel({ state }: { state: StateSnapshot }) {
         <dl class="stats">
           <dt>{t('char.life')}</dt><dd>{fmt(s.life)}</dd>
           <dt>{t('char.mana')}</dt><dd>{fmt(s.mana)}</dd>
-          <dt>{t('char.ehp')}</dt><dd><Num value={s.ehp.total} /> <span class="muted small">({fmt(s.ehp.phys)} / {fmt(s.ehp.fire)} / {fmt(s.ehp.cold)} / {fmt(s.ehp.light)})</span></dd>
+          <dt title={t('hud.ehpHint')}>{t('char.ehp')}</dt><dd><Num value={s.ehp.total} /> <span class="muted small">({fmt(s.ehp.phys)} / {fmt(s.ehp.fire)} / {fmt(s.ehp.cold)} / {fmt(s.ehp.light)})</span>
+            <small class="muted dica-ehp">{t('hud.ehpHint')}</small></dd>
           <dt>{t('char.armor')}</dt><dd>{fmt(s.armor)} ({s.armorReduction}%)</dd>
           <dt>{t('char.evade')}</dt><dd>{pct(s.evade)}</dd>
           <dt>{t('char.block')}</dt><dd>{pct(s.block)}</dd>

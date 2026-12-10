@@ -463,24 +463,26 @@ function PotionSettings({ state, ai, set }: { state: StateSnapshot; ai: AiConfig
       {pv.slots === 0 ? <p class="muted small">{t('skills.potion.noBelt')}</p> : null}
       {Array.from({ length: pv.slots }, (_, i) => {
         const s = ai.potions[i] ?? blank;
-        const type = s.type;
+        const info = pv.types.find((p) => p.id === s.type);
+        const type = info ? s.type : null;
+        const usesLife = pv.triggers.find((g) => g.id === s.trigger)?.life ?? false;
         const n = i + 1;
         return (
           <div key={i} class="ai-vaga">
             <div class="sk-escolha">
               <span>{t('skills.potion.slot', { n })}</span>
-              <Choice label={t('skills.potion.slot', { n })} value={type ?? 'none'} options={['none', ...pv.typeIds] as const}
+              <Choice label={t('skills.potion.slot', { n })} value={type ?? 'none'} options={['none', ...pv.types.map((p) => p.id)]}
                 text={(k) => t(`potion.${k}`)} onChange={(k) => setSlot(i, { ...s, type: k === 'none' ? null : k })} />
             </div>
-            {type ? (
+            {type && info ? (
               <>
-                <p class="muted small">{t(`potion.desc.${type}`, { ...pv.types[type].params, n: pv.types[type].charges })}</p>
+                <p class="muted small">{t(`potion.desc.${type}`, { ...info.params, n: info.charges })}</p>
                 <div class="sk-escolha">
                   <span>{t('skills.potion.when')}</span>
-                  <Choice label={t('skills.potion.whenSlot', { n })} value={s.trigger} options={pv.triggers}
+                  <Choice label={t('skills.potion.whenSlot', { n })} value={s.trigger} options={pv.triggers.map((g) => g.id)}
                     text={(k) => t(`potion.trigger.${k}`)} onChange={(k) => setSlot(i, { ...s, trigger: k })} />
                 </div>
-                {s.trigger === 'life' ? (
+                {usesLife ? (
                   <div class="sk-escolha">
                     <span>{t('skills.potion.at')}</span>
                     <Choice label={t('skills.potion.atSlot', { n })} value={pctKey(s.at)} options={levels(s.at)} text={(v) => `${v}%`}

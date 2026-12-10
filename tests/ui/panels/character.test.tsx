@@ -27,6 +27,20 @@ describe('CharacterPanel', () => {
     expect(screen.getByText(/1,5 físico/)).toBeTruthy();
     expect(screen.queryByText(/1\.5 físico/)).toBeNull();
   });
+
+  it('deve dizer que a vida efetiva conta a cura esperada das poções (senão ela sobe ao trocar de cinto sem explicação)', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: client(), sfx: null }}><CharacterPanel state={state} /></RuntimeProvider>);
+
+    // Assert
+    expect(screen.getByText(/cura esperada das poções/)).toBeTruthy();
+  });
 });
 
 // Helpers

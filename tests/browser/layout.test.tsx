@@ -66,8 +66,9 @@ describe('janela de Skills no navegador', () => {
     (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /IA do herói/.test(b.textContent ?? ''))))!.click();
     const options = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.ai-pocoes [role=radio]')]; return l.length ? l : null; });
 
-    // Assert: Cura (4 limites) + vaga 1 (5 tipos, 6 gatilhos, 4 limites) + vaga 2 (5 tipos)
-    expect(options.length).toBe(4 + 5 + 6 + 4 + 5);
+    // Assert: Cura (4 limites) + vaga 1 (vazia e os tipos, os gatilhos, 4 limites) + vaga 2 (vazia e os tipos)
+    const types = DATA.potions.types.length + 1;
+    expect(options.length).toBe(4 + types + DATA.potions.triggers.length + 4 + types);
     expect(outside(options)).toEqual([]);
     expect(covered(options)).toEqual([]);
   });
