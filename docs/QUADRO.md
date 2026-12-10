@@ -37,6 +37,8 @@ ajustar e delega pra outras num fluxo organizado".
 Nenhuma no momento.
 
 Decididas em 2026-12-10:
+- esqueleto da **Bancada aprovado** ("Sim, aprovada"): a Bancada fica só com a forja, e o **Mercador vira tela própria** no trilho
+  (estoque, Errante, aposta, trocas, desmanche em massa); próximo esqueleto: Mercador;
 - esqueleto de **Talentos aprovado** ("Ficou bom", com o ajuste dos selos colados e da árvore encostando nos números, feito);
 - Equipamento implementado **aprovado**; F5 (Abrasados) e F6 (Fervor) abertas; a F3 desenha as cadeias; cadeias antes das 3 h por
   uma Insígnia de cadeia de presente por volta da 1ª hora; nomes provisórios da F1 ficam; a regra da tarefa parada fica; garantia de
