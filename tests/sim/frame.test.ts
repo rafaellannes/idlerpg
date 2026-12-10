@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Game, newGameState } from '../../src/sim/game';
-import { buildFrame } from '../../src/sim/snapshot';
+import { DATA } from '../../src/sim/data';
+import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { loadoutSkills } from '../../src/sim/skills';
 
 describe('buildFrame map.foes', () => {
@@ -140,5 +141,22 @@ describe('buildFrame map.plan', () => {
     expect(plan[1]!.rares).toBe(rares);
     expect(plan.map((r) => r.boss)).toEqual(run.plan.rooms.map((r) => r.boss));
     for (const e of run.events) expect(plan[e.room]!.events).toContain(e.id);
+  });
+});
+
+describe('roomView atmosfera', () => {
+  it('deve mandar o ar da Era e a luz do bioma da sala, ou o padrão quando o bioma não tem o seu', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const biome = g.run!.plan.biome;
+
+    // Act
+    const view = roomView(g)!;
+
+    // Assert
+    expect(view.atmosphere).toEqual(DATA.rooms.biomes[biome]?.atmosphere ?? DATA.rooms.atmosphereDefault);
+    expect(view.atmosphere.ash).toBeGreaterThan(0);
   });
 });

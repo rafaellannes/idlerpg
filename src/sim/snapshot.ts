@@ -124,7 +124,7 @@ export function roomView(g: Game): FrameSnapshot['room'] {
   const biome = DATA.rooms.biomes[run.plan.biome];
   return {
     biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient ?? 0.4,
-    seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS,
+    seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS, atmosphere: biome?.atmosphere ?? DATA.rooms.atmosphereDefault,
   };
 }
 

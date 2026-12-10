@@ -201,9 +201,12 @@
       "####################"
     ]
   },
+  "atmosphereDefault": { "ash": 50, "embers": 12, "smoke": 22, "ashTint": "#a89c90", "smokeTint": "#2a2430", "darkMax": 0.78, "heroLight": 0.3 },
   "biomes": {
-    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": 0.55 },
-    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": 0.45 },
+    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": 0.32,
+      "atmosphere": { "ash": 70, "embers": 16, "smoke": 24, "ashTint": "#aca094", "smokeTint": "#2e2834", "darkMax": 0.8, "heroLight": 0.3 } },
+    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": 0.3,
+      "atmosphere": { "ash": 60, "embers": 8, "smoke": 24, "ashTint": "#aab2c2", "smokeTint": "#262a36", "darkMax": 0.8, "heroLight": 0.32 } },
     "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": 0.3 },
     "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": 0.38 },
     "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": 0.42 },

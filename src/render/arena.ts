@@ -11,6 +11,9 @@ import fxFireballUrl from '../assets/fx/fireball.png';
 import fxIceshardUrl from '../assets/fx/iceshard.png';
 import fxIcespikesUrl from '../assets/fx/icespikes.png';
 import fxWarnUrl from '../assets/fx/warn.png';
+import fxAshUrl from '../assets/fx/ash.png';
+import fxEmberUrl from '../assets/fx/ember.png';
+import fxSmokeUrl from '../assets/fx/smoke.png';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -21,7 +24,8 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { MAX_NUMBERS, MERGE_WINDOW, findMerge, glyphScale, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightLevel, shadeFor, type Light, type RoomKit } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
+import { EraAir, type AirTextures } from './atmosphere';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panOffset, roomRect } from './viewport';
@@ -257,6 +261,10 @@ export class Arena {
   private readonly heroAuraShade: Sprite;
   private auraOn: string | null = null;
   private readonly heroLight: Sprite;
+  /** Luz quente que a heroína carrega: brilho em volta dela e tinta dos personagens perto (rooms.json → heroLight). */
+  private readonly heroLamp: Light = { x: 0, y: 0, r: 52, i: 0.3, color: '#ffb46a', kind: 'torch', fall: 2 };
+  /** Ar da Era: cinza caindo, brasas subindo e fumaça em volta da sala (render/atmosphere.ts). */
+  private readonly air: EraAir;
   private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
   private cur: FrameSnapshot | null = null;
   private frameAt = 0;
@@ -283,7 +291,7 @@ export class Arena {
 
   private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet,
     /** Efeitos desenhados (FLUX local + pixelate, fundo preto: somam luz no fxAdd). Ver docs/arte.md → Efeitos. */
-    private readonly fxArt: Readonly<FxArt>) {
+    private readonly fxArt: Readonly<FxArt>, airArt: AirTextures) {
     this.app = app;
     this.heroClips = heroClipsOf(heroSheet);
     this.heroCounts = Object.fromEntries(HERO_CLIPS.map((c) => [c, this.heroClips[c].south.length])) as Record<HeroClip, number>;
@@ -291,13 +299,17 @@ export class Arena {
     this.atlas = buildAtlas();
     this.fx = buildFxTextures();
     for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
+    this.air = new EraAir(airArt, this.rng);
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
-    this.world.addChild(this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots, this.fxAdd, this.numbers, this.streakLabel);
+    // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
+    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots,
+      this.air.ash, this.air.embers, this.fxAdd, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
     this.fade.alpha = 0;
-    // Rocha fora da sala um pouco mais apagada que a borda dela; a vinheta do CSS escurece rumo à beira da tela.
-    this.backdrop.tint = 0x8a8494;
+    // Rocha fora da sala bem apagada (a fumaça do ar da Era cobre a grade dos blocos); a vinheta do CSS escurece
+    // rumo à beira da tela.
+    this.backdrop.tint = 0x44404c;
     app.stage.addChild(this.backdrop, this.world, this.fade);
 
     // Partículas: estrela de luz pequena (arte), não mais o quadradinho desenhado em código.
@@ -334,7 +346,7 @@ export class Arena {
     // Luz que a heroína carrega: quente e discreta, como tocha (o azul forte de antes parecia uma aura mágica).
     this.heroLight.tint = 0xffb46a;
     this.heroLight.alpha = 0.14;
-    this.heroLight.scale.set(1.8);
+    this.heroLight.scale.set(2.6);
     this.lightAdd.addChild(this.heroLight);
 
     host.appendChild(app.canvas);
@@ -365,7 +377,11 @@ export class Arena {
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
-    const arena = new Arena(app, host, opts, heroSheet, fxArt);
+    const airArt: AirTextures = {
+      ash: await Assets.load<Texture>(fxAshUrl), ember: await Assets.load<Texture>(fxEmberUrl), smoke: await Assets.load<Texture>(fxSmokeUrl),
+    };
+    for (const t of Object.values(airArt)) t.source.scaleMode = 'linear';
+    const arena = new Arena(app, host, opts, heroSheet, fxArt, airArt);
     const ev: EventArt = {
       chestClosed: await Assets.load<Texture>(evChestUrl), chestOpen: await Assets.load<Texture>(evChestOpenUrl),
       shrine: await Assets.load<Texture>(evShrineUrl), rift: await Assets.load<Texture>(evRiftUrl),
@@ -451,6 +467,7 @@ export class Arena {
     this.fade.width = this.lw;
     this.fade.height = this.lh;
     this.layoutBackdrop();
+    this.air.setView({ x: -this.ox, y: -this.oy, w: this.lw, h: this.lh });
     // A vinheta (CSS, .arena-host::after) parte das quinas da sala (com a câmera, a sala cobre a tela: sem vinheta).
     const r = this.pan ? { x: 0, y: 0, w: w * 2, h: h * 2 } : roomRect(v, ARENA_W, ARENA_H);
     this.host.style.setProperty('--sala-cx', `${r.x + r.w / 2}px`);
@@ -495,9 +512,11 @@ export class Arena {
     for (const a of Object.values(MONSTER_ART)) void Assets.unload(a.url);
   }
 
-  /** Brilho de um personagem na posição (pixels lógicos) pela luz da sala. */
+  /** Brilho de um personagem na posição (pixels lógicos) pela luz da sala e pela luz que a heroína carrega. */
   private shadeAt(x: number, y: number, floor: number): number {
-    return shadeFor(lightLevel(x, y, this.ambient, this.roomLights), floor);
+    const lamp = this.heroLamp;
+    const own = lightAt(lamp, Math.hypot(x - lamp.x, (y - lamp.y) * 1.15));
+    return shadeFor(Math.min(1, lightLevel(x, y, this.ambient, this.roomLights) + own), floor);
   }
 
   // ─────────────────────────────── entrada ───────────────────────────────
@@ -539,7 +558,8 @@ export class Arena {
       v.x = m[i + 3]!; v.y = m[i + 4]!;
       v.seen = this.frameStamp;
       const flags = m[i + 6]!;
-      const shade = this.shadeAt(v.x * TILE, v.y * TILE, 0.4);
+      // Piso de 62%: com a sala escura do ar da Era o monstro longe da luz fica mais escuro, mas a horda continua legível.
+      const shade = this.shadeAt(v.x * TILE, v.y * TILE, 0.62);
       // Doenças: congelado (gelo forte e parado), lento (azulado), queimando e chocado (piscam), com partículas.
       v.iced = (flags & 128) !== 0;
       const blink = (this.frameStamp & 1) === 0;
@@ -728,6 +748,11 @@ export class Arena {
       }
       this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10, base: ember ? 0.05 : 0.16 });
     }
+    // Ar da Era: fumaça na faixa visível em volta da sala, brasas saindo do fogo da sala.
+    const atm = view.atmosphere;
+    this.heroLamp.i = atm.heroLight;
+    const fire = built.lights.filter((l) => l.kind === 'ember' || l.kind === 'lava' || l.kind === 'torch').map((l) => ({ x: l.x, y: l.y }));
+    this.air.setRoom(atm, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, { x: -this.ox, y: -this.oy, w: this.lw, h: this.lh }, fire, this.opts.reduceFx());
     this.fade.alpha = 1;
     this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
     this.cur = null;
@@ -1505,6 +1530,8 @@ export class Arena {
       }
     }
 
+    this.air.update(dt, this.time);
+
     // Luzes: chamas e tremulação em degraus
     for (const l of this.lights) {
       const flick = Math.sin(this.time * 9 + l.seed) * 0.5 + Math.sin(this.time * 23 + l.seed * 3) * 0.5;
@@ -1604,6 +1631,8 @@ export class Arena {
     }
     this.heroShadow.visible = !dead;
     this.heroLight.position.set(Math.round(hx), Math.round(hy - 8));
+    this.heroLamp.x = hx;
+    this.heroLamp.y = hy - 4;
     // A heroína carrega luz própria (heroLight): piso alto para continuar sendo a primeira coisa que se vê.
     // Marca Desperta: brasa no corpo, luz forte e brasas subindo; Febre: rubor pulsando e gotas.
     const awake = h.buffs.some((b) => b.id === 'awaken');
@@ -1613,7 +1642,8 @@ export class Arena {
     const mode = awake ? 0xffc890 : fever ? (0xff << 16) | (gb << 8) | gb : 0xffffff;
     this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : mode, this.shadeAt(hx, hy, awake ? 1 : 0.8));
     this.heroLight.tint = awake ? 0xff7a2a : fever ? 0xd03040 : 0xffb46a;
-    this.heroLight.alpha = awake ? 0.34 + 0.08 * pulse : fever ? 0.2 : 0.14;
+    // Luz de base do bioma (rooms.json → atmosphere.heroLight): com a sala mais escura, a heroína abre uma poça quente.
+    this.heroLight.alpha = awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6;
     this.modeSparkT -= dt;
     if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {
       this.modeSparkT = awake ? 0.08 : 0.22;

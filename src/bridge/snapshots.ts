@@ -1,4 +1,4 @@
-import type { DmgType, FilterConfig, SlotId, StatKey } from '../data/schemas';
+import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey } from '../data/schemas';
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Toast } from '../sim/game';
@@ -53,7 +53,11 @@ export interface FrameSnapshot {
 export interface RoomPlanView { boss: boolean; rares: number; events: string[] }
 
 /** Enviado só quando a sala muda. `kinds` traduz o índice de tipo de monstro dos arrays de frame. */
-export interface RoomView { biome: string; palette: string; tiles: string[]; ambient: number; seed: number; kinds: string[] }
+export interface RoomView {
+  biome: string; palette: string; tiles: string[]; ambient: number; seed: number; kinds: string[];
+  /** Ar da Era e luz do bioma (rooms.json → atmosphere, ou o padrão). */
+  atmosphere: Atmosphere;
+}
 
 export interface AffixView { id: string; stat: StatKey; tier: number; value: number; min: number; max: number; fixed: boolean }
 

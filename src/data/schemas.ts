@@ -406,12 +406,31 @@ export const zonesSchema = z.object({
   ruptureBoss: zoneDef,
 });
 
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
+/** Atmosfera de um bioma: quantos flocos de cinza, brasas e nuvens de fumaça (fora da sala), cores e luz. */
+export const atmosphereSchema = z.object({
+  ash: z.number().int().min(0).max(200),
+  embers: z.number().int().min(0).max(80),
+  smoke: z.number().int().min(0).max(40),
+  ashTint: hexColor,
+  smokeTint: hexColor,
+  /** Escuridão máxima das salas HD (0 = sem escuro, 1 = preto onde não há luz). */
+  darkMax: z.number().min(0).max(1),
+  /** Força da luz quente que a heroína carrega (brilho e tinta dos personagens perto dela). */
+  heroLight: z.number().min(0).max(1),
+});
+export type Atmosphere = z.infer<typeof atmosphereSchema>;
+
 export const roomsSchema = z.object({
   legend: z.record(z.string(), z.string()),
   prefabs: z.record(z.string(), z.array(z.string())),
   biomes: z.record(z.string(), z.object({
-    rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(), ambient: z.number(),
+    rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(), ambient: z.number().min(0).max(1),
+    /** Ar da Era e luz (docs/identidade-visual.md): sem o campo, vale `atmosphereDefault`. */
+    atmosphere: atmosphereSchema.optional(),
   })),
+  /** Atmosfera dos biomas sem a sua (cripta, forja, trono, Ruptura até ganharem a própria). */
+  atmosphereDefault: atmosphereSchema,
 });
 
 export const MATERIAL_IDS = ['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart'] as const;

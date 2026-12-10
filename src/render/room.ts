@@ -24,7 +24,7 @@ const PALETTES: Record<string, Palette> = {
 export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' | 'ember'; fall?: number }
 
 /** Quanto uma luz soma à distância d (0 fora do raio). Mesma conta na escuridão e na tinta dos personagens. */
-function lightAt(l: Light, d: number): number {
+export function lightAt(l: Light, d: number): number {
   return d < l.r ? (1 - d / l.r) ** (l.fall ?? 1) * l.i : 0;
 }
 
@@ -435,7 +435,7 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
     const bottom = cellShade(x0, y0 + 1) * (1 - tx) + cellShade(x0 + 1, y0 + 1) * tx;
     return top * (1 - ty) + bottom * ty;
   };
-  const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights, true, shade);
+  const { dark, glow } = bakeLight(W * TILE, H * TILE, view.ambient, lights, true, shade, view.atmosphere?.darkMax);
   return { floor: c, dark, glow, lights, hd };
 }
 
@@ -475,7 +475,8 @@ export function shadeFor(level: number, floor: number): number {
 
 /** Escuridão em faixas com pontilhado + brilho colorido aditivo. */
 /** `shade(x, y)`: quanto da luz chega ao ponto (1 = toda; a muralha bloqueia parte), opcional. */
-export function bakeLight(w: number, h: number, ambient: number, lights: Light[], smooth = false, shade?: (x: number, y: number) => number): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
+/** `darkMax`: escuridão máxima das salas HD (rooms.json → atmosphere.darkMax). */
+export function bakeLight(w: number, h: number, ambient: number, lights: Light[], smooth = false, shade?: (x: number, y: number) => number, darkMax = 0.68): { dark: HTMLCanvasElement; glow: HTMLCanvasElement } {
   const dark = makeCanvas(w, h);
   const glow = makeCanvas(w, h);
   const dx = ctx2d(dark);
@@ -511,7 +512,7 @@ export function bakeLight(w: number, h: number, ambient: number, lights: Light[]
       // Noite: com kit HD a penumbra puxa para o azul (contrasta com o calor das tochas e brasas).
       if (smooth) { di.data[idx] = 8; di.data[idx + 1] = 12; di.data[idx + 2] = 30; } else { di.data[idx] = 6; di.data[idx + 1] = 2; di.data[idx + 2] = 14; }
       // Arte do kit já vem pintada escura: escuridão máxima mais leve, para o chão continuar legível.
-      di.data[idx + 3] = Math.round((1 - lit) * (smooth ? 0.68 : 0.86) * 255);
+      di.data[idx + 3] = Math.round((1 - lit) * (smooth ? darkMax : 0.86) * 255);
       const gl = Math.min(1, (gr + gg + gb) / 765);
       const gband = smooth ? gl : Math.floor(gl * 4 + (thr - 0.5) * 0.9) / 4;
       if (gband > 0) {

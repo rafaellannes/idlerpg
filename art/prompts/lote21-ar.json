@@ -1,0 +1,10 @@
+{
+  "styles": {
+    "fx": "16-bit pixel art game particle effect sprite, centered, isolated on a pure black background, no ground, no frame, no text"
+  },
+  "items": [
+    { "id": "ash", "style": "fx", "w": 384, "h": 384, "seed": 2301, "count": 2, "prompt": "a single small pale gray ash flake, irregular curled shape, soft edges" },
+    { "id": "ember", "style": "fx", "w": 384, "h": 384, "seed": 2303, "count": 2, "prompt": "a single tiny glowing orange ember spark with a hot yellow core" },
+    { "id": "smoke", "style": "fx", "w": 512, "h": 512, "seed": 2305, "count": 2, "prompt": "a large soft billowing cloud of gray smoke and ash, wispy edges fading into black" }
+  ]
+}

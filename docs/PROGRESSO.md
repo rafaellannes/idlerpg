@@ -46,7 +46,9 @@ visual, registros e commit.
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
      nas janelas (2026-12-10);
    - [ ] ícones próprios por talento (ramos sem ícone repetido): gerando;
-   - [ ] aplicar a proposta por partes depois do ok (ar da Era, luz e borda, marca no chão, abertura).
+   - [x] partes 1 e 2 (2026-12-10): ar da Era (cinza e brasas), sala escura com poças de luz quente e fumaça no
+     lugar da grade de rocha;
+   - [ ] partes 3 (marca em brasa no chão) e 4 (abertura): com a frente F8 do quadro da coordenação.
 5. [ ] **Progressão para testar** (pedido repetido em 2026-12-09: "não consegui distribuir muita coisa porque não
    ganho os pontos e a campanha termina"; enquanto isso, laboratório de teste no modo de desenvolvimento):
    - [x] laboratório de teste em Opções (+5 níveis, materiais, item Primoroso), só no desenvolvimento e no teste;
