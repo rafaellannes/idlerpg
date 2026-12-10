@@ -1,0 +1,56 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { signal } from '@preact/signals';
+import type { Command, CommandResult } from '../../../src/bridge/protocol';
+import { setLang } from '../../../src/i18n';
+import { Game, newGameState } from '../../../src/sim/game';
+import { buildState } from '../../../src/sim/snapshot';
+import { SettingsPanel } from '../../../src/ui/panels/settings';
+import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
+
+afterEach(() => cleanup());
+
+describe('SettingsPanel: laboratório de teste', () => {
+  it('com o laboratório ligado, +5 níveis pede o comando ao worker', () => {
+    // Arrange
+    const { client, sent } = fakeClient(true);
+    renderSettings(client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /\+5 níveis/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'lab', what: 'levels' });
+  });
+
+  it('sem o laboratório, os botões não aparecem', () => {
+    // Arrange
+    const { client } = fakeClient(false);
+
+    // Act
+    renderSettings(client);
+
+    // Assert
+    expect(screen.queryByText('Laboratório de teste')).toBeNull();
+  });
+});
+
+// Helpers
+
+function fakeClient(lab: boolean): { client: GameClient; sent: Command[] } {
+  const sent: Command[] = [];
+  const client: GameClient = {
+    testMode: true, lab, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null), lastRoom: null,
+    send: (cmd: Command): Promise<CommandResult> => { sent.push(cmd); return Promise.resolve({ ok: true }); },
+    onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
+  };
+  return { client, sent };
+}
+
+function renderSettings(client: GameClient) {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  return render(<RuntimeProvider value={{ client, sfx: null }}><SettingsPanel state={buildState(g, [])} /></RuntimeProvider>);
+}

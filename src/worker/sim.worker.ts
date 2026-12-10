@@ -20,6 +20,7 @@ const TICK_MS = 1000 / DATA.config.tickRate;
 
 let game: Game | null = null;
 let testMode = false;
+let lab = false;
 let hidden = false;
 let lastReal = 0;
 let acc = 0;
@@ -141,6 +142,7 @@ async function init(seed: number): Promise<void> {
     if (r.error) reportError(`Save: ${r.error} (carregado: ${r.source})`);
   }
   game = new Game(state);
+  game.lab = lab;
   lastReal = performance.now();
   lastSaveAt = lastReal;
   post({ type: 'ready', testMode });
@@ -154,6 +156,7 @@ ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
   switch (msg.type) {
     case 'init':
       testMode = msg.testMode;
+      lab = msg.lab;
       void init(msg.seed);
       return;
     case 'cmd': {
@@ -187,6 +190,7 @@ ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
       if (loop) clearInterval(loop);
       void wipeSaves().then(() => {
         game = new Game(newGameState(crypto.getRandomValues(new Uint32Array(1))[0] ?? 1));
+        game.lab = lab;
         rooms.reset();
         lastReal = performance.now();
         sendState(true);

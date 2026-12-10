@@ -7,6 +7,8 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('equip'), itemId: z.string(), slot: equipSlot.optional() }),
   z.object({ type: z.literal('unequip'), slot: equipSlot }),
   z.object({ type: z.literal('equipUpgrades') }),
+  /** Laboratório de teste (só no modo de desenvolvimento ou de teste): níveis, materiais, item Primoroso. */
+  z.object({ type: z.literal('lab'), what: z.enum(['levels', 'materials', 'item']) }),
   z.object({ type: z.literal('sell'), itemId: z.string() }),
   z.object({ type: z.literal('disenchant'), itemId: z.string(), confirm: z.boolean().optional() }),
   z.object({ type: z.literal('disenchantAll'), rarityMax: z.number().int().min(0).max(2) }),

@@ -10,6 +10,8 @@ import { pushLocalToast } from './toasts';
 /** O que a UI usa do cliente da simulação (o SimClient real ou um falso nos testes). */
 export interface GameClient {
   readonly testMode: boolean;
+  /** Laboratório de teste liberado (Opções mostra os botões de níveis e materiais). */
+  readonly lab?: boolean;
   readonly state: Signal<StateSnapshot | null>;
   readonly hud: Signal<FrameSnapshot | null>;
   readonly errors: Signal<string[]>;

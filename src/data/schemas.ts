@@ -55,6 +55,8 @@ export const configSchema = z.object({
   telemetryMapWindow: z.number().int(),
   bonusZoneMinutes: z.number(),
   aiReactTime: z.number(),
+  /** Laboratório de teste: níveis por clique e materiais dados (só no modo de desenvolvimento ou de teste). */
+  lab: z.object({ levels: z.number().int().positive(), materials: z.record(z.string(), z.number().int().positive()) }),
   autoProgress: z.object({
     advanceAfter: z.number().int(), fallbackAfter: z.number().int(), maxFailedChecks: z.number().int(), levelSlack: z.number().int(),
     /** Vida acima do check baixa o DPS exigido na mesma proporção, até esta fração (o tanque não fica preso por DPS). */

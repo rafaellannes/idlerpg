@@ -54,7 +54,7 @@ recursos de plataforma atrás de interfaces, simulação determinística. Backen
 
 ```powershell
 npm install
-npm run dev          # servidor Vite (http://localhost:5173)
+npm run dev          # servidor Vite (http://localhost:5173); Opções mostra o laboratório de teste (níveis, materiais)
 npm test             # Vitest (unitários, propriedades, golden)
 npm run test:browser # Vitest no Chromium (tests/browser): layout real e vitrine de efeitos (capturas em art/raw/fx-vitrine)
 npm run test:all     # os dois

@@ -29,6 +29,9 @@ visual, registros e commit.
    conteúdo) e os ícones repetidos nos ramos (todos os nós de Sangue com a mesma gota).
 5. [ ] **Progressão para testar** (pedido repetido em 2026-12-09: "não consegui distribuir muita coisa porque não
    ganho os pontos e a campanha termina"; enquanto isso, laboratório de teste no modo de desenvolvimento):
+   - [x] laboratório de teste em Opções (+5 níveis, materiais, item Primoroso), só no desenvolvimento e no teste;
+   - a distribuição automática gasta cada ponto novo na hora, e o jogador nunca vê pontos para distribuir: decidir
+     se ela espera (fim do mapa, alguns minutos) ou se o jogador vê e confirma;
    - a campanha desta versão acaba no Salão e o jogador não chega a usar árvore, ranks nem bancada;
    - rever o ritmo de pontos e o conteúdo até o limite da versão, e o que fazer depois dela;
    - junto, o pedido anterior "avança muito rápido sem distribuir nada" (progressão e loot).

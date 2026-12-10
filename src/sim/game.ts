@@ -95,6 +95,8 @@ export class Game {
   death: DeathSummary | null = null;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** Laboratório de teste ligado (o worker liga no modo de desenvolvimento, de teste ou com ?lab=1). */
+  lab = false;
   /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
   benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null } | null = null;
   /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
@@ -860,6 +862,7 @@ export class Game {
         return { ok: false, err: 'err.noItem' };
       }
       case 'craft': return this.counted(this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false), 'craft');
+      case 'lab': return this.labCommand(c, cmd.what);
       case 'benchSelect': {
         if (this.benchItem !== cmd.itemId) this.benchLast = null;
         this.benchItem = cmd.itemId;
@@ -1003,6 +1006,26 @@ export class Game {
     } else {
       this.eco.grant(id, 1, 'vendor');
     }
+    return { ok: true };
+  }
+
+  /** Laboratório de teste: pula a espera para testar árvore, ranks e bancada (pedido do usuário em 2026-12-09). */
+  private labCommand(c: Character, what: 'levels' | 'materials' | 'item'): CommandResult {
+    if (!this.lab) return { ok: false, err: 'err.labOff' };
+    const L = DATA.config.lab;
+    if (what === 'levels') {
+      // Pelo caminho normal da XP: pontos, aviso, distribuição automática e vida cheia, como subir jogando.
+      for (let i = 0; i < L.levels && c.level < DATA.config.maxLevel; i++) this.addXp(c, Math.max(1, xpToNext(c.level) - c.xp));
+    } else if (what === 'materials') {
+      for (const [kind, amount] of Object.entries(L.materials)) this.eco.grant(kind, amount, 'lab');
+    } else {
+      if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+      c.inventory.push(generateItem({
+        id: this.nextId(), seed: hash32(this.s.seed, this.s.tick, c.inventory.length + 0x1ab), ilvl: c.level, rarity: 2,
+        src: 'lab', tick: this.s.tick, era: this.s.era.id,
+      }));
+    }
+    this.touch();
     return { ok: true };
   }
 

@@ -266,7 +266,7 @@ export type WorkerMessage =
 
 /** Mensagens UI → worker. */
 export type UiMessage =
-  | { type: 'init'; testMode: boolean; seed: number }
+  | { type: 'init'; testMode: boolean; seed: number; lab: boolean }
   | { type: 'cmd'; id: number; cmd: unknown }
   | { type: 'visibility'; hidden: boolean }
   | { type: 'save' }

@@ -14,6 +14,16 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
   const vol = (key: 'master' | 'sfx' | 'loot', v: number) => setPrefs({ volumes: { ...p.volumes, [key]: v / 100 } });
   return (
     <div class="settings">
+      {client.lab ? (
+        <Panel title={t('lab.title')} class="lab">
+          <p class="muted small">{t('lab.desc')}</p>
+          <div class="row wrap gap">
+            <Button primary onClick={() => void act({ type: 'lab', what: 'levels' })}>{t('lab.levels')}</Button>
+            <Button onClick={() => void act({ type: 'lab', what: 'materials' })}>{t('lab.materials')}</Button>
+            <Button onClick={() => void act({ type: 'lab', what: 'item' })}>{t('lab.item')}</Button>
+          </div>
+        </Panel>
+      ) : null}
       <Panel title={t('settings.title')}>
         <label class="field">
           {t('settings.equip')}

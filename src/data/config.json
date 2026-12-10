@@ -12,6 +12,7 @@
   "trashSize": 20,
   "ledger": { "maxEvents": 1500, "keepRecentTicks": 36000 },
   "maxLevel": 100,
+  "lab": { "levels": 5, "materials": { "gold": 20000, "ash": 500, "polish": 30, "reforge": 30, "ascension": 30, "shard": 200 } },
   "attrPointsPerLevel": 1,
   "skillPointsPerLevel": 1,
   "deathRestartTicks": 30,

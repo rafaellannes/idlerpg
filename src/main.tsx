@@ -47,7 +47,8 @@ async function boot(): Promise<void> {
   }
 
   const seed = testMode ? Number(params.get('seed') ?? 12345) : (crypto.getRandomValues(new Uint32Array(1))[0] ?? 1);
-  const client = new SimClient(testMode, seed);
+  const lab = testMode || import.meta.env.DEV || params.get('lab') === '1';
+  const client = new SimClient(testMode, seed, lab);
   const sfx = new Sfx(() => prefs.value.volumes);
 
   document.addEventListener('visibilitychange', () => client.setHidden(document.hidden));
