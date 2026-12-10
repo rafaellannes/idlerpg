@@ -32,6 +32,11 @@ ajustar e delega pra outras num fluxo organizado".
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
 | R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | Reauditoria completa do master (`local_034d6680-504f-4b00-9566-59ed66f89fd6`), `claude/determined-morse-0df8db` | **feita** e integrada (`b5f23e4`, `docs/auditoria/2026-12-10-reauditoria/`); a F1 ficou para a próxima rodada |
 
+## Combinado com o usuário
+
+- Quando a interface nova fechar uma versão de testes jogável (todas as telas aprovadas implementadas no master, testes verdes), avisar o
+  usuário para testar e validar tudo no jogo (pedido de 2026-12-10: "Assim que fechar uma versão de testes com a interface nova me avise").
+
 ## Decisões que esperam o usuário
 
 Nenhuma no momento.
