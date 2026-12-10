@@ -112,18 +112,26 @@
           ] }
       ],
       "nodes": [
-        { "id": "brute", "tier": 0, "max": 5, "mods": { "physInc": 6 } },
-        { "id": "thick", "tier": 0, "max": 5, "mods": { "lifeInc": 5 } },
-        { "id": "plating", "tier": 0, "max": 5, "mods": { "armorInc": 10 } },
-        { "id": "rage", "tier": 1, "max": 3, "mods": { "furyOnHit": 1 } },
-        { "id": "bloodlust", "tier": 1, "max": 3, "mods": { "lifeLeech": 0.4 }, "req": { "brute": 3 } },
-        { "id": "precision", "tier": 1, "max": 5, "mods": { "critChanceInc": 10 } },
-        { "id": "rhythm", "tier": 1, "max": 5, "mods": { "attackSpeedInc": 3 } },
-        { "id": "savage", "tier": 2, "max": 5, "mods": { "critMulti": 8 }, "req": { "precision": 3 } },
-        { "id": "iron_will", "tier": 2, "max": 5, "mods": { "resAll": 3 } },
-        { "id": "recovery", "tier": 2, "max": 3, "mods": { "lifeRegenPct": 0.3 } },
-        { "id": "contained", "tier": 2, "max": 2, "mods": { "furyMax": 20 } },
-        { "id": "veteran", "tier": 3, "max": 1, "mods": { "furyDamageInc": 20 } }
+        {"id": "thick", "branch": "blood", "tier": 0, "max": 5, "mods": {"lifeInc": 5}},
+        {"id": "bloodlust", "branch": "blood", "tier": 1, "max": 3, "mods": {"lifeLeech": 0.4}, "req": {"thick": 2}},
+        {"id": "wild_heart", "branch": "blood", "notable": true, "tier": 1, "max": 1, "mods": {"lifeInc": 12, "lifeRegenPct": 0.4}, "req": {"bloodlust": 1}},
+        {"id": "recovery", "branch": "blood", "tier": 2, "max": 3, "mods": {"lifeRegenPct": 0.3}, "req": {"wild_heart": 1}},
+        {"id": "open_wounds", "branch": "blood", "tier": 2, "max": 3, "mods": {"bleedChance": 6}, "req": {"wild_heart": 1}},
+        {"id": "blood_feast", "branch": "blood", "notable": true, "tier": 3, "max": 1, "mods": {"lifeOnKill": 6, "ailingDamageInc": 15}, "req": {"open_wounds": 1}},
+        {"id": "plating", "branch": "iron", "tier": 0, "max": 5, "mods": {"armorInc": 10}},
+        {"id": "iron_will", "branch": "iron", "tier": 1, "max": 5, "mods": {"resAll": 3}, "req": {"plating": 2}},
+        {"id": "raised_guard", "branch": "iron", "notable": true, "tier": 1, "max": 1, "mods": {"armorInc": 25, "block": 4}, "req": {"iron_will": 1}},
+        {"id": "spiked_skin", "branch": "iron", "tier": 2, "max": 3, "mods": {"thorns": 4}, "req": {"raised_guard": 1}},
+        {"id": "firm_stance", "branch": "iron", "tier": 2, "max": 3, "mods": {"damageTakenRed": 2}, "req": {"raised_guard": 1}},
+        {"id": "living_plate", "branch": "iron", "notable": true, "tier": 3, "max": 1, "mods": {"resAll": 8, "lifeInc": 8}, "req": {"firm_stance": 1}},
+        {"id": "brute", "branch": "fury", "tier": 0, "max": 5, "mods": {"physInc": 6}},
+        {"id": "rhythm", "branch": "fury", "tier": 1, "max": 5, "mods": {"attackSpeedInc": 3}, "req": {"brute": 1}},
+        {"id": "rage", "branch": "fury", "tier": 1, "max": 3, "mods": {"furyOnHit": 1}, "req": {"brute": 2}},
+        {"id": "battle_trance", "branch": "fury", "notable": true, "tier": 1, "max": 1, "mods": {"attackSpeedInc": 8, "furyOnHit": 1}, "req": {"rage": 1}},
+        {"id": "precision", "branch": "fury", "tier": 1, "max": 5, "mods": {"critChanceInc": 10}, "req": {"rhythm": 1}},
+        {"id": "savage", "branch": "fury", "tier": 2, "max": 5, "mods": {"critMulti": 8}, "req": {"precision": 3}},
+        {"id": "contained", "branch": "fury", "tier": 2, "max": 2, "mods": {"furyMax": 20}, "req": {"battle_trance": 1}},
+        {"id": "veteran", "branch": "fury", "notable": true, "tier": 3, "max": 1, "mods": {"furyDamageInc": 20}, "req": {"contained": 1}}
       ]
     }
   ]

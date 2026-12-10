@@ -296,6 +296,7 @@ function treeView(g: Game, c: Character): TreeView {
     entries.push({
       id: s.id, isSkill: true, kind: s.kind, tier: s.tier, rank: c.tree[s.id] ?? 0, max: 10, available: av.ok && c.skillPoints > 0,
       err: av.ok ? null : av.err ?? null, tags: s.tags, preview: c.skillPoints > 0 ? g.previewNode(s.id) : null, req: null,
+      branch: null, notable: false, mods: [],
     });
   }
   for (const n of cls.nodes) {
@@ -303,6 +304,7 @@ function treeView(g: Game, c: Character): TreeView {
     entries.push({
       id: n.id, isSkill: false, kind: null, tier: n.tier, rank: c.tree[n.id] ?? 0, max: n.max, available: av.ok && c.skillPoints > 0,
       err: av.ok ? null : av.err ?? null, tags: [], preview: c.skillPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
+      branch: n.branch, notable: n.notable ?? false, mods: perPoint(n.mods),
     });
   }
   const bag: TreeView['bag'] = [];

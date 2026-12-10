@@ -66,6 +66,8 @@ export interface PackPlan {
   x: number;
   y: number;
   mods: string[];
+  /** Só chefe de Círculo: piso do multiplicador de vida (zones.json → circles[].bossHp). */
+  hpFloor?: number;
 }
 
 export interface RoomPlan {
@@ -174,7 +176,8 @@ function planPacks(rng: Rng, c: ContentInfo, tiles: readonly string[], boss: boo
   const cells = spawnCells(tiles, boss ? 8 : 5);
   if (cells.length === 0) return packs;
   if (boss) {
-    packs.push({ kind: zone.boss, tier: 'boss', count: 1, x: 14.5, y: 6, mods: [] });
+    const floor = c.circle > 0 ? DATA.zones.circles.find((x) => x.n === c.circle)?.bossHp : undefined;
+    packs.push({ kind: zone.boss, tier: 'boss', count: 1, x: 14.5, y: 6, mods: [], ...(floor ? { hpFloor: floor } : {}) });
     // Uma guarda pequena junto do boss.
     const cell = rng.pick(cells);
     packs.push({ kind: rng.pick(zone.families), tier: 'normal', count: rng.int(2, 3), x: cell.x, y: cell.y, mods: [] });

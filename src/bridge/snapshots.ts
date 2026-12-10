@@ -111,6 +111,10 @@ export interface TreeEntryView {
   tags: string[];
   preview: { dps: number; ehp: number } | null;
   req: Record<string, number> | null;
+  /** Talento: ramo, se é notável e o efeito por rank (stat e valor). Skills: null, false e []. */
+  branch: 'blood' | 'iron' | 'fury' | null;
+  notable: boolean;
+  mods: { stat: StatKey; v: number }[];
 }
 
 /** Marco de rank de uma skill: fixo (com nome) ou escolha entre 2. `params` são os números dos dados. */

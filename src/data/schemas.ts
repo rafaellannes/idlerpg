@@ -179,8 +179,15 @@ export const skillDef = z.object({
 });
 export type SkillDef = z.infer<typeof skillDef>;
 
+/**
+ * Talento da árvore da classe (docs/design.md: árvore de talentos própria, como no Hero Siege). Três ramos temáticos
+ * (Sangue, Ferro, Fúria), cada um com nós pequenos e notáveis; dependências só dentro do ramo. Tudo é "aumentado"
+ * (os "mais" ficam com marcos de skill, Insígnias e, depois do 100, os Votos da Árvore da Brasa).
+ */
 const nodeDef = z.object({
   id: z.string(),
+  branch: z.enum(['blood', 'iron', 'fury']),
+  notable: z.boolean().optional(),
   tier: z.number().int(),
   max: z.number().int().positive(),
   mods: statMods,
@@ -343,6 +350,8 @@ export const zonesSchema = z.object({
     packBonus: z.number().int(), rooms: range, packs: range, packSize: range, checks,
     /** Ondas a mais nas salas comuns do Círculo. */
     waveBonus: z.number().int().optional(),
+    /** Piso do multiplicador de vida do chefe no Círculo: lá todas as zonas têm o mesmo nível, e sem isso o chefe mais fraco vira o farm óbvio. */
+    bossHp: z.number().positive().optional(),
   })),
   bonusZone: z.object({ quant: z.number(), rarity: z.number() }),
   ruptureBoss: zoneDef,

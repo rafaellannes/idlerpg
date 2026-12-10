@@ -172,7 +172,7 @@ export class MonsterPool {
   }
 
   /** Cria um monstro escalado pelo nível da área. Retorna o índice ou -1 se lotado. */
-  spawn(kindId: string, tier: MonsterTier, level: number, x: number, y: number, pack: number, mods: readonly string[], event = EV_NONE): number {
+  spawn(kindId: string, tier: MonsterTier, level: number, x: number, y: number, pack: number, mods: readonly string[], event = EV_NONE, hpFloor = 0): number {
     let i = -1;
     for (let k = 0; k < this.n; k++) if (!this.alive[k]) { i = k; break; }
     if (i < 0) {
@@ -182,7 +182,7 @@ export class MonsterPool {
     const def = DATA.monsterById.get(kindId);
     if (!def) throw new Error(`Monstro desconhecido: ${kindId}`);
     const T = DATA.monsters.tiers[tier];
-    let hpM = def.hp * T.hp;
+    let hpM = Math.max(def.hp, hpFloor) * T.hp;
     let dmgM = def.dmg * T.dmg;
     let spdM = 1;
     let atkM = 1;

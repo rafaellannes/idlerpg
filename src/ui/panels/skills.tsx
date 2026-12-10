@@ -8,7 +8,7 @@ import { useState } from 'preact/hooks';
 import type { SkillView, StateSnapshot, TreeEntryView } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { Button, Panel } from '../kit';
-import { signedPct } from '../format';
+import { attrHintText, signedPct } from '../format';
 import { glyphIcon, skillIcon } from '../icons';
 import { useAct } from '../runtime';
 
@@ -280,38 +280,93 @@ function insParams(s: SkillView, id: string): Record<string, number> {
 
 // ─────────────────────────────── aba Árvore da Brasa ───────────────────────────────
 
+const BRANCHES = ['blood', 'iron', 'fury'] as const;
+type Branch = (typeof BRANCHES)[number];
+
+/** Glifo do talento pelo primeiro efeito (só desenho; o efeito em si vem dos dados). */
+const TALENT_GLYPH: Record<string, string> = {
+  lifeInc: 'blood', lifeLeech: 'blood', lifeRegenPct: 'blood', lifeOnKill: 'blood', bleedChance: 'blood', ailingDamageInc: 'blood',
+  armorInc: 'shield', resAll: 'shield', block: 'shield', damageTakenRed: 'shield', thorns: 'shield',
+  physInc: 'power', attackSpeedInc: 'speed', critChanceInc: 'crit', critMulti: 'crit',
+  furyOnHit: 'fury', furyMax: 'fury', furyDamageInc: 'fury',
+};
+
+/**
+ * Árvore da Brasa: três ramos (Sangue, Ferro, Fúria) lado a lado, em faixas que abrem com os pontos gastos.
+ * Notáveis são medalhões redondos maiores; o quadro ao lado diz o efeito por ponto e o que falta para liberar.
+ */
 function PassiveTab({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const tree = state.tree!;
-  const [hover, setHover] = useState<TreeEntryView | null>(null);
-  const nodes = tree.entries.filter((e) => !e.isSkill);
-  const byTier = tree.tiers.map((need, tier) => ({ tier, need, entries: nodes.filter((e) => e.tier === tier) })).filter((g) => g.entries.length);
+  const nodes = tree.entries.filter((e) => !e.isSkill && e.branch);
+  const [focus, setFocus] = useState<string | null>(null);
+  const shown = nodes.find((e) => e.id === focus) ?? nodes.find((e) => e.available && tree.points > 0) ?? nodes[0];
+  const deepest = (b: Branch) => Math.max(-1, ...nodes.filter((e) => e.branch === b && e.rank > 0).map((e) => e.tier));
+  const pick = (e: TreeEntryView) => {
+    setFocus(e.id);
+    if (e.available && tree.points > 0) void act({ type: 'allocNode', nodeId: e.id });
+  };
   return (
     <Panel title={`${t('skills.tab.tree')} · ${t('skills.points', { n: tree.points })}`}>
-      <p class="muted small">{t('skills.spent', { n: tree.spent })}</p>
-      {byTier.map(({ tier, need, entries }) => (
-        <div key={tier} class={`tree-tier ${tree.spent < need ? 'tier-locked' : ''}`}>
-          <h3>{t('skills.tier', { n: tier + 1, need })}</h3>
-          <div class="tree-grid">
-            {entries.map((e) => (
-              <button key={e.id} type="button" class={`node ${e.rank > 0 ? 'node-on' : ''} ${e.available ? 'node-available' : ''}`}
-                disabled={!e.available} onClick={() => void act({ type: 'allocNode', nodeId: e.id })}
-                onMouseEnter={() => setHover(e)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(e)} onBlur={() => setHover(null)}
-                title={e.err ? t(e.err) : undefined}>
-                <span class="node-name">{names.entry(e.id)}</span>
-                <span class="node-rank">{e.rank}/{e.max}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-      <div class="node-info small">
-        {hover ? <><b>{names.entry(hover.id)}</b> {hover.preview ? t('skills.preview', { dps: signedPct(hover.preview.dps), ehp: signedPct(hover.preview.ehp) }) : ''}</> : ' '}
+      <div class="tal-topo">
+        <span class="muted small">{t('skills.spent', { n: tree.spent })}</span>
+        <Button small onClick={() => void act({ type: 'resetTree' })}>
+          {t('skills.resetTree')} · {tree.freeReset ? t('skills.resetFree') : t('skills.resetCost', { v: fmt(tree.resetCost) })}
+        </Button>
       </div>
-      <Button small onClick={() => void act({ type: 'resetTree' })}>
-        {t('skills.resetTree')} · {tree.freeReset ? t('skills.resetFree') : t('skills.resetCost', { v: fmt(tree.resetCost) })}
-      </Button>
+      <div class="tal-corpo">
+        <div class="tal-ramos">
+          {BRANCHES.map((b) => (
+            <section key={b} class={`tal-ramo ramo-${b}`} aria-labelledby={`ramo-${b}`}>
+              <h3 id={`ramo-${b}`}>{t(`tree.branch.${b}`)}</h3>
+              <p class="tal-tema">{t(`tree.theme.${b}`)}</p>
+              {tree.tiers.map((need, tier) => {
+                const row = nodes.filter((e) => e.branch === b && e.tier === tier);
+                const locked = tree.spent < need;
+                return (
+                  <div key={tier} class={`tal-fileira ${locked ? 'trancada' : ''} ${deepest(b) >= tier ? 'acesa' : ''}`}>
+                    {locked && b === 'blood' ? <span class="tal-tranca">{t('tree.locked', { need })}</span> : null}
+                    {row.map((e) => {
+                      const icon = glyphIcon(TALENT_GLYPH[e.mods[0]?.stat ?? ''] ?? 'power');
+                      return (
+                        <button key={e.id} type="button"
+                          class={`tal-no ${e.notable ? 'notavel' : ''} ${e.rank > 0 ? 'on' : ''} ${e.available && tree.points > 0 ? 'livre' : ''} ${shown?.id === e.id ? 'foco' : ''}`}
+                          aria-label={`${names.entry(e.id)}${e.notable ? ` (${t('tree.notable')})` : ''} ${e.rank}/${e.max}`}
+                          aria-disabled={!e.available || tree.points <= 0}
+                          onMouseEnter={() => setFocus(e.id)} onFocus={() => setFocus(e.id)} onClick={() => pick(e)}>
+                          {icon ? <img src={icon} alt="" /> : <i class="sk-losango" aria-hidden="true" />}
+                          <span class="tal-rank num" aria-hidden="true">{e.rank}/{e.max}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+        {shown ? <TalentInfo e={shown} tree={tree} all={nodes} /> : null}
+      </div>
     </Panel>
+  );
+}
+
+function TalentInfo({ e, tree, all }: { e: TreeEntryView; tree: NonNullable<StateSnapshot['tree']>; all: TreeEntryView[] }) {
+  const missing = Object.entries(e.req ?? {}).filter(([id, n]) => (all.find((x) => x.id === id)?.rank ?? 0) < n);
+  const need = tree.tiers[e.tier] ?? 0;
+  const effect = attrHintText(e.mods);
+  return (
+    <aside class={`tal-dica ${e.rank > 0 ? 'aceso' : ''} ramo-${e.branch ?? 'blood'}`} aria-live="polite">
+      <b>{names.entry(e.id)}</b>
+      <span class="sk-dica-estado">
+        {t(`tree.branch.${e.branch ?? 'blood'}`)}{e.notable ? ` · ${t('tree.notableTag')}` : ''} · {e.rank}/{e.max}
+      </span>
+      <p>{e.max > 1 ? t('tree.perPoint', { v: effect }) : t('tree.effect', { v: effect })}</p>
+      {tree.spent < need ? <p class="tal-falta">{t('tree.needTier', { need, spent: tree.spent })}</p> : null}
+      {missing.map(([id, n]) => <p key={id} class="tal-falta">{t('tree.needReq', { n, name: names.entry(id) })}</p>)}
+      {e.rank >= e.max ? <p class="tal-ok">{t('tree.maxed')}</p> : null}
+      {e.preview && e.available ? <p class="muted small">{t('skills.preview', { dps: signedPct(e.preview.dps), ehp: signedPct(e.preview.ehp) })}</p> : null}
+    </aside>
   );
 }
 

@@ -213,7 +213,7 @@ export class MapRun {
         const tier: MonsterTier = p.tier === 'rare' && k > 0 ? 'normal' : p.tier;
         const x = clamp(p.x + Math.cos(ang) * rad, 1.5, 18.5);
         const y = clamp(p.y + Math.sin(ang) * rad, 2.6, 10.4);
-        this.mon.spawn(p.kind, tier, this.level, x, y, pack, tier === 'rare' ? p.mods : []);
+        this.mon.spawn(p.kind, tier, this.level, x, y, pack, tier === 'rare' ? p.mods : [], EV_NONE, p.hpFloor ?? 0);
       }
     }
     this.roomSpawned = this.mon.aliveCount();

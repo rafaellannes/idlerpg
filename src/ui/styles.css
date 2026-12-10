@@ -189,16 +189,6 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .heroes li { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
 .heroes li.active { color: var(--gold); }
 
-.tree-tier { margin-bottom: 8px; }
-.tier-locked { opacity: 0.55; }
-.tree-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; }
-.node { background: #0d0915; border: 2px solid var(--line); padding: 4px 6px; text-align: left; cursor: pointer; border-radius: var(--r); display: flex; justify-content: space-between; gap: 4px; font-size: 0.82em; }
-.node:disabled { cursor: default; }
-.node-skill { border-style: double; border-width: 3px; }
-.node-on { border-color: var(--ember); color: #ffd0a8; }
-.node-available { border-color: var(--gold); box-shadow: 0 0 6px #ffd84a66; }
-.node-rank { font-family: var(--font-num); color: var(--muted); }
-.node-info { min-height: 3.2em; font-size: 0.85em; margin: 6px 0; }
 .loadout, .ai-order { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .insignias { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0 0; }
 .bag { margin: 0; padding-left: 18px; font-size: 0.9em; }
@@ -686,13 +676,13 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* Dentro da janela: o que fazer pulsa (item melhor, botão de atributo, nó aceso, receita, preset, encaixe). */
 .guia-equip .bolsa .slot:has(.slot-better),
 .guia-attrs .attrs .btn,
-.guia-skills .node-available,
+.guia-skills .sk-mais, .guia-skills .tal-no.livre,
 .guia-bench .recipe:not(.recipe-off) .btn-primary,
 .guia-filter .preset,
-.guia-insignia .insignias select { animation: guia-pulso 1.2s ease-in-out infinite; }
+.guia-insignia .sk-guardadas button { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa .slot:has(.slot-better), .guia-attrs .attrs .btn,
-  .guia-skills .node-available, .guia-bench .recipe .btn-primary, .guia-filter .preset, .guia-insignia .insignias select { animation: none; outline: 2px solid var(--brasa); } }
+  .guia-skills .sk-mais, .guia-skills .tal-no.livre, .guia-bench .recipe .btn-primary, .guia-filter .preset, .guia-insignia .sk-guardadas button { animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
@@ -838,3 +828,44 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .raro-barra span { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 8px; text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
 .raro-barra b { font: 700 13px var(--t-titulo); color: #fff0c8; }
 .raro-barra small { font: 600 11px var(--t-titulo); color: #ffd98a; }
+
+/* Árvore da Brasa: 3 ramos lado a lado, faixas que abrem com os pontos gastos, notáveis redondos. */
+.tal-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tal-corpo { display: grid; grid-template-columns: 1fr 240px; gap: 12px; align-items: start; }
+.tal-ramos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ramo-blood { --ramo: #c03a30; --ramo-claro: #ff9a8a; }
+.ramo-iron { --ramo: #8a9ab0; --ramo-claro: #d8e4f0; }
+.ramo-fury { --ramo: #e8742a; --ramo-claro: #ffc890; }
+.tal-ramo { padding: 8px 6px 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--ramo) 18%, #0e0b10), #0e0b10 140px); border: 1px solid #3a3038; border-top: 3px solid var(--ramo); }
+.tal-ramo h3 { margin: 0; text-align: center; font: 600 17px var(--t-titulo); color: var(--ramo-claro); }
+.tal-tema { margin: 0 0 6px; text-align: center; font-size: 11px; color: var(--po); min-height: 2.4em; }
+.tal-fileira { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; min-height: 66px; padding: 6px 0; }
+.tal-fileira::before { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: #2a2228; }
+.tal-fileira.acesa::before { background: var(--ramo); box-shadow: 0 0 6px var(--ramo); }
+.tal-fileira.trancada { opacity: 0.5; }
+.tal-fileira + .tal-fileira { border-top: 1px dashed #2a2228; }
+.tal-tranca { position: absolute; left: 3px; top: 2px; font-size: 10px; color: var(--bronze); letter-spacing: 0.02em; }
+.tal-no { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 2px solid #4a4048; cursor: pointer; filter: grayscale(0.7) brightness(0.75); }
+.tal-no img { width: 28px; height: 28px; image-rendering: pixelated; }
+.tal-no.notavel { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #7a5a22; box-shadow: 0 0 0 2px #0e0b10, 0 0 0 3px #4a3a18; }
+.tal-no.notavel img { width: 36px; height: 36px; }
+.tal-no.livre { filter: none; border-color: #c8a060; }
+.tal-no.on { filter: none; border-color: var(--ramo); box-shadow: 0 0 8px color-mix(in srgb, var(--ramo) 60%, transparent); }
+.tal-no.notavel.on { border-color: #e8c060; box-shadow: 0 0 0 2px #0e0b10, 0 0 10px #e8c060; }
+.tal-no.foco, .tal-no:focus-visible { outline: 2px solid #fff3e0; outline-offset: 2px; }
+.tal-no[aria-disabled='true'] { cursor: default; }
+.tal-rank { position: absolute; right: -7px; bottom: -7px; padding: 0 3px; font-size: 10px; line-height: 14px; color: var(--osso); background: #0e0b10; border: 1px solid #4a4048; }
+.tal-no.on .tal-rank { color: #fff3e0; border-color: var(--ramo); }
+.tal-dica { position: sticky; top: 0; display: grid; gap: 4px; padding: 10px 12px; background: #0e0b10; border: 1px solid #3a3038; border-left: 3px solid var(--ramo, #4a4048); }
+.tal-dica b { font: 600 16px var(--t-titulo); color: #fff3e0; }
+.tal-dica p { margin: 0; font-size: 13px; line-height: 1.35; color: var(--osso); }
+.tal-dica .tal-falta { color: #ffb08a; font-size: 12px; }
+.tal-dica .tal-ok { color: #9ad88a; font-size: 12px; }
+@media (max-width: 760px) {
+  .tal-corpo { grid-template-columns: 1fr; }
+  .tal-ramos { gap: 4px; }
+  .tal-ramo { padding: 6px 2px 8px; }
+  .tal-tema { display: none; }
+  .tal-fileira { gap: 10px 8px; }
+  .tal-dica { position: sticky; bottom: 0; top: auto; z-index: 2; }
+}

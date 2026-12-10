@@ -81,6 +81,49 @@ describe('SkillsPanel', () => {
   });
 });
 
+describe('Árvore da Brasa (aba)', () => {
+  it('deve mostrar os 3 ramos com nome, e os notáveis destacados', () => {
+    // Arrange
+    const { state } = hero();
+    renderPanel(state, fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+
+    // Assert
+    for (const b of ['Sangue', 'Ferro', 'Fúria']) expect(screen.getByRole('heading', { name: b })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Coração Selvagem.*notável/ })).toBeTruthy();
+  });
+
+  it('o quadro do talento em foco mostra o efeito por ponto e o que falta para liberar', () => {
+    // Arrange
+    const { state } = hero();
+    renderPanel(state, fakeClient().client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+
+    // Act
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /Sede de Sangue/ }));
+
+    // Assert
+    expect(screen.getByText(/Por ponto: 0,4% do dano de ataque vira vida/)).toBeTruthy();
+    expect(screen.getByText(/Precisa de 2 em Couro Grosso/)).toBeTruthy();
+  });
+
+  it('clicar num talento liberado pede allocNode ao worker', () => {
+    // Arrange
+    const { state } = hero((g) => { g.char!.skillPoints = 2; });
+    const { client, sent } = fakeClient();
+    renderPanel(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Couro Grosso/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'allocNode', nodeId: 'thick' });
+  });
+});
+
 // Helpers
 
 function hero(setup: (g: Game) => void = () => undefined): { state: StateSnapshot } {
