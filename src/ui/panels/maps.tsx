@@ -1,8 +1,8 @@
 import type { FervorView, StateSnapshot, ZoneCard } from '../../bridge/snapshots';
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, Stepper, Toggle } from '../kit';
-import { roman } from '../format';
+import { Button, Choice, Panel, Stepper, Toggle } from '../kit';
+import { roman, seconds } from '../format';
 import { askConfirm, useAct } from '../runtime';
 
 const AUTO_MODES = ['advance', 'repeat'] as const;
@@ -128,6 +128,28 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
           </>
         ) : <p class="mapas-trancado">{t(m.circlesSoon ? 'maps.circlesSoon' : 'maps.circlesLocked')}</p>}
       </div>
+      <Telemetry state={state} />
     </div>
+  );
+}
+
+/**
+ * Ritmo da sessão (abates, XP e ouro por hora, tempo por mapa, mapas com morte). Saiu da ficha de Atributos
+ * (esqueleto aprovado) e fica aqui até Mapas ganhar o seu esqueleto.
+ */
+function Telemetry({ state }: { state: StateSnapshot }) {
+  const c = state.char;
+  if (!c) return null;
+  return (
+    <Panel title={t('char.telemetry')}>
+      <dl class="stats">
+        <dt>{t('char.kph')}</dt><dd>{fmt(state.telemetry.killsPerHour)}</dd>
+        <dt>{t('char.xph')}</dt><dd>{fmt(state.telemetry.xpPerHour)}</dd>
+        <dt>{t('char.gph')}</dt><dd>{fmt(state.telemetry.goldPerHour)}</dd>
+        <dt>{t('char.mapAvg')}</dt><dd>{state.telemetry.avgMapSeconds ? seconds(state.telemetry.avgMapSeconds) : '—'}</dd>
+        <dt>{t('char.deathRate')}</dt><dd>{Math.round(state.telemetry.deathRate * 100)}%</dd>
+      </dl>
+      <p class="muted small">{t('char.totals', { kills: fmt(c.kills), deaths: c.deaths, maps: c.maps })}</p>
+    </Panel>
   );
 }

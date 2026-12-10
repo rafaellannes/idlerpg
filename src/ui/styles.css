@@ -190,9 +190,6 @@ small { font-size: var(--fs-s); }
 .trash-name { flex: 1; }
 
 /* ── Personagem / árvore ── */
-.attrs { width: 100%; border-collapse: collapse; font-size: var(--fs-m); }
-.attrs th { text-align: left; font-weight: 600; }
-.attrs td, .attrs th { padding: 3px 4px; border-bottom: 1px dotted var(--line); }
 .stats { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: var(--fs-m); }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font-family: var(--font-num); }
@@ -697,13 +694,13 @@ small { font-size: var(--fs-s); }
 .menu button.guia-alvo { animation: guia-pulso 1.2s ease-in-out infinite; }
 /* Dentro da janela: o que fazer pulsa (item melhor, botão de atributo, nó aceso, receita, preset, encaixe). */
 .guia-equip .bolsa-grade .item:has(.melhor),
-.guia-attrs .attrs .btn,
+.guia-attrs .roda.com-pontos .emblema,
 .guia-skills .sk-mais, .guia-skills .tal-no.livre,
 .guia-bench .bc-previa .btn-primary:not(:disabled),
 .guia-filter .preset,
 .guia-insignia .sk-guardadas button { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
-@media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .attrs .btn,
+@media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .roda.com-pontos .emblema,
   .guia-skills .sk-mais, .guia-skills .tal-no.livre, .guia-bench .bc-previa .btn-primary, .guia-filter .preset, .guia-insignia .sk-guardadas button { animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
@@ -1275,3 +1272,114 @@ button.bc-afixo { cursor: pointer; }
 .retrato .vista { font-size: var(--fs-m); padding: 4px 6px; min-height: 44px; }
 .retrato .carta, .retrato .carta.presa { left: 8px !important; right: 8px; top: auto !important; bottom: calc(76px + env(safe-area-inset-bottom)) !important; width: auto; max-height: 60vh; }
 @media (pointer: coarse) { .espaco, .item { min-width: 44px; min-height: 44px; } .carta-fechar { width: 44px; height: 44px; } }
+
+/* ══════════════════ Atributos (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-atributos: a heroína no centro com os 4 emblemas, o poço de brasas aos pés
+   dela, os três números à direita e a ficha embaixo (cada linha abre a carta com a origem do número). */
+.tela-corpo.tela-cheia.janela-character > .janela-corpo { overflow: hidden; padding: 0; }
+.tela-sub { font: var(--fs-l) var(--t-titulo); color: var(--pedra); white-space: nowrap; }
+.atributos { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "palco numeros" "ficha ficha"; user-select: none; }
+.palco-attr { grid-area: palco; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 4px 0 8px; }
+.roda { display: grid; grid-template-columns: 176px minmax(0, 408px) 176px; grid-template-rows: 168px 168px; row-gap: 82px;
+  grid-template-areas: "a1 h a3" "a2 h a4"; }
+.centro { position: relative; display: grid; place-items: end center; min-height: 0; }
+.centro .plataforma { bottom: 0; width: 70%; height: 18%; }
+.heroi-attr { position: relative; line-height: 0; }
+.heroi-attr.aura .heroi-sprite { filter: drop-shadow(0 0 10px var(--aura)); }
+.heroi-attr.brilho.b0 { animation: aura0 0.5s ease-out; } .heroi-attr.brilho.b1 { animation: aura1 0.5s ease-out; }
+@keyframes aura0 { 0% { filter: brightness(1.8) drop-shadow(0 0 16px var(--aura)); } 100% { filter: none; } }
+@keyframes aura1 { 0% { filter: brightness(1.8) drop-shadow(0 0 16px var(--aura)); } 100% { filter: none; } }
+/* emblemas: o desenho (28 × 28 em dobro), o número grande e o nome; a brasa pulsa quando há ponto livre */
+.emblema { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px; cursor: pointer; color: var(--osso);
+  background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 22px #000; touch-action: manipulation; -webkit-touch-callout: none; }
+.emblema .icone img { width: 56px; height: 56px; image-rendering: pixelated; }
+.emblema b { font: 700 var(--fs-d)/1 var(--t-titulo); }
+.emblema small { font: var(--fs-l) var(--t-titulo); color: var(--pedra); }
+.emblema:hover { border-color: var(--cor); box-shadow: inset 0 0 0 2px #07060a, inset 0 0 22px #000, 0 0 16px var(--cor); }
+.emblema:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-color: var(--cor); }
+.emblema .faisca { position: absolute; right: 8px; top: 6px; width: 18px; height: 30px; image-rendering: pixelated; visibility: hidden; }
+.com-pontos .emblema .faisca { visibility: visible; animation: faisca 1.1s ease-in-out infinite alternate; }
+@keyframes faisca { from { opacity: 0.45; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.emblema .fantasma { position: absolute; left: 8px; top: 6px; min-width: 2ch; font: 700 var(--fs-xl) var(--t-titulo); color: #ffc04a; text-shadow: 0 0 8px #f07a24; }
+.emblema.sugerido { border-color: #ffc04a; }
+.emblema.recebe.b0 { animation: recebe0 0.35s ease-out; } .emblema.recebe.b1 { animation: recebe1 0.35s ease-out; }
+@keyframes recebe0 { 0% { background: var(--cor); } 100% { background: #120e18; } }
+@keyframes recebe1 { 0% { background: var(--cor); } 100% { background: #120e18; } }
+.emblema.nega.b0 { animation: nega0 0.3s; } .emblema.nega.b1 { animation: nega1 0.3s; }
+@keyframes nega0 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes nega1 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* o poço de brasas: sugestão, as brasas (até 5), a conta e o Redistribuir */
+.poco { display: flex; align-items: center; gap: 14px; }
+.poco .acao { width: 54px; height: 54px; padding: 0; display: grid; place-items: center; cursor: pointer; background: #15111b; border: 2px solid #2e2440; }
+.poco .acao img { width: auto; height: auto; image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); } /* glifos escuros: contorno osso, como nos medalhões */
+.poco .acao:hover:not(:disabled) { border-color: var(--bronze); }
+.poco .acao:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.poco .acao:disabled { cursor: default; border-style: dashed; }
+.poco .acao:disabled img { opacity: 0.45; }
+.brasas { display: flex; gap: 6px; min-width: 0; }
+.brasas img { width: 18px; height: 30px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #f07a24); }
+.poco .conta { font: 700 var(--fs-t) var(--t-titulo); color: var(--osso); white-space: nowrap; }
+.poco .conta.zero { font-weight: 400; font-size: var(--fs-xl); color: var(--pedra); }
+.palco-attr .dica-unica.oculta { visibility: hidden; }
+/* brasa voando do poço até o emblema */
+.voo { position: fixed; z-index: 40; width: 18px; height: 30px; margin: -15px 0 0 -9px; pointer-events: none; image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px #f07a24); animation: voo 0.38s ease-in both; }
+@keyframes voo { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 90px)) scale(1.4); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0.4; } }
+/* a ficha: três grupos; cada linha é um botão que abre a carta da origem */
+.ficha { grid-area: ficha; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 28px; padding: 10px 32px 14px;
+  background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.ficha h3 { margin: 0 0 6px; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
+.ficha .linhas { display: grid; gap: 4px; }
+.g-defense .linhas { grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: repeat(3, auto); column-gap: 14px; }
+.l-resFire { grid-area: 1 / 1; } .l-resCold { grid-area: 2 / 1; } .l-resLight { grid-area: 3 / 1; }
+.l-armor { grid-area: 1 / 2; } .l-evade { grid-area: 1 / 3; } .l-block { grid-area: 2 / 2; } .l-regen { grid-area: 2 / 3; }
+/* armadura, esquiva, bloqueio e regeneração: o número grande com o nome embaixo (a coluna é estreita) */
+.g-defense .linha:not(.res) { grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 0; height: auto; min-height: 46px; padding: 2px 6px; }
+.g-defense .linha:not(.res) .ic { grid-row: 1 / 3; }
+.g-defense .linha:not(.res) small { grid-column: 2; }
+.linha { display: grid; grid-template-columns: 44px auto minmax(0, 1fr); align-items: center; gap: 10px; height: 46px; padding: 0 6px; text-align: left; cursor: help;
+  color: var(--osso); background: none; border: 1px solid transparent; }
+.linha:hover { border-color: #4a3d5c; background: #15111b; }
+.linha:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.linha .ic { width: 44px; height: 44px; display: grid; place-items: center; }
+.linha .ic img { width: auto; height: auto; max-width: 44px; max-height: 44px; image-rendering: pixelated; }
+.linha b { font: 700 var(--fs-xl)/1 var(--t-titulo); min-width: 4ch; }
+.linha b.buraco { color: #ff8a7a; }
+.linha small { font: var(--fs-m)/1.1 var(--t-titulo); color: var(--pedra); }
+.linha.res { grid-template-columns: 44px 1fr auto; }
+.barra { display: flex; gap: 2px; height: 14px; }
+.gomo { width: 6px; background: #1b1622; box-shadow: inset 0 0 0 1px #2e2440; }
+.l-resFire .gomo.cheio { background: #f07a24; } .l-resCold .gomo.cheio { background: #8ab8ff; } .l-resLight .gomo.cheio { background: #ffd84a; }
+.gomo.comido { background: repeating-linear-gradient(135deg, #7a2a20 0 2px, #1b1622 2px 4px); }
+/* a carta com a cor do atributo ou da linha */
+.carta.tingida { border-color: var(--cor); }
+.carta.tingida .faixa { background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 35%, #0e0c12), #0e0c12); }
+.carta.tingida .carta-nome { color: var(--cor); }
+.comparar .nada { color: var(--pedra); }
+/* computador baixo (1280 × 720 e afins): emblemas e espaços menores para a roda caber sobre a ficha */
+@media (max-height: 800px) and (min-width: 901px) {
+  .roda { grid-template-columns: 140px minmax(0, 300px) 140px; grid-template-rows: 124px 124px; row-gap: 24px; }
+  .emblema b { font-size: var(--fs-t); }
+  .emblema .icone img { width: 28px; height: 28px; }
+  .poco .acao { width: 44px; height: 44px; }
+  .ficha { padding: 6px 24px 10px; gap: 20px; }
+  .linha { height: 40px; }
+}
+/* em pé: números numa fileira, os emblemas dos lados da heroína, o poço e a ficha em coluna; rola só na vertical */
+.retrato .tela-corpo.tela-cheia.janela-character > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
+.retrato .atributos { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "palco" "ficha"; }
+.retrato .roda { grid-template-columns: minmax(0, 1fr) minmax(0, 160px) minmax(0, 1fr); grid-template-rows: 120px 120px; row-gap: 12px; column-gap: 6px; width: 100%; }
+.retrato .emblema { padding: 4px; }
+.retrato .emblema .icone img { width: 28px; height: 28px; }
+.retrato .emblema b { font-size: var(--fs-t); }
+.retrato .emblema small { font-size: var(--fs-s); }
+.retrato .poco { gap: 8px; }
+.retrato .poco .conta { font-size: var(--fs-xl); }
+.retrato .brasas img:nth-child(n+4) { display: none; }
+.retrato .ficha { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px 8px 14px; }
+.retrato .g-defense .linhas { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+.retrato .g-defense .linha { grid-area: auto; }
+.retrato .linha { min-height: 44px; height: auto; }

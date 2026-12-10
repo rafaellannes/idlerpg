@@ -14,19 +14,21 @@ import { shortcutLabel } from './hotkeys';
  * Esc fecha (App), os atalhos de teclado trocam de tela, as setas andam pelo trilho.
  */
 /** Telas já refeitas na linguagem nova: usam a área toda, sem a coluna de ferro das antigas. */
-const FULL: ReadonlySet<TabId> = new Set(['inventory']);
+const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character']);
 
-export function HeroScreen({ tabs, dots, children }: {
+export function HeroScreen({ tabs, dots, children, subtitle }: {
   tabs: readonly TabId[];
   dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>;
   children: (id: TabId) => ComponentChildren;
+  /** Texto ao lado do nome da tela (ex.: o nível em Atributos). */
+  subtitle?: (id: TabId) => string | null;
 }) {
   const id = openWindow.value;
   if (!id) return null;
-  return <Open id={id} tabs={tabs} dots={dots}>{children(id)}</Open>;
+  return <Open id={id} tabs={tabs} dots={dots} sub={subtitle?.(id) ?? null}>{children(id)}</Open>;
 }
 
-function Open({ id, tabs, dots, children }: { id: TabId; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; children: ComponentChildren }) {
+function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; sub: string | null; children: ComponentChildren }) {
   const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const single = prefs.value.singleKey;
 
@@ -74,6 +76,7 @@ function Open({ id, tabs, dots, children }: { id: TabId; tabs: readonly TabId[];
       </nav>
       <header class="tela-topo">
         <h2 id="tela-titulo">{t(`tab.${id}`)}</h2>
+        {sub ? <span class="tela-sub">{sub}</span> : null}
         <button type="button" class="fechar" aria-label={t('act.close')} title={`${t('act.close')} (Esc)`} onClick={closeWindow}>×</button>
       </header>
       <div class={`tela-corpo janela janela-${id} ${FULL.has(id) ? 'tela-cheia' : ''}`} role="tabpanel" id="tela-painel" aria-labelledby="tela-titulo">

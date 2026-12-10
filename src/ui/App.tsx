@@ -14,7 +14,8 @@ import { keyAction } from './hotkeys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel } from './panels/bench';
-import { CharacterPanel, Heroes } from './panels/character';
+import { AttributesPanel } from './panels/attributes';
+import { Heroes } from './panels/heroes';
 import { FilterPanel } from './panels/filter';
 import { EquipmentPanel } from './panels/equipment';
 import { LeaguePanel } from './panels/league';
@@ -180,7 +181,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <SaveWarning />
         <SaveNoticeCard />
       </div>
-      <HeroScreen tabs={visibleTabs} dots={dots}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
+      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => (id === 'character' && state.char ? t('char.level', { n: state.char.level }) : null)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
       <Toasts />
       <ConfirmHost />
     </main>
@@ -190,7 +191,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
 function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
   switch (tab) {
     case 'inventory': return <EquipmentPanel state={state} />;
-    case 'character': return <CharacterPanel state={state} />;
+    case 'character': return <AttributesPanel state={state} />;
     case 'skills': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;

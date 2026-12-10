@@ -199,7 +199,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('todas as janelas (estado normal)', async () => {
-    for (const [label, tela] of [['Equipamento', 'inventario'], ['Personagem', 'personagem'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Atributos', 'atributos'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
       // Janela ainda trancada pelo progresso (a Ruptura só abre depois do Salão) não é falha: fica anotada.
       if (!(await openTab(page, label))) { m[`trancada:${label}`] = true; continue; }
       await shot(page, tela, w, 'normal');
@@ -274,7 +274,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('atributos e Skills (pontos)', async () => {
-    await openTab(page, 'Personagem');
+    await openTab(page, 'Atributos');
     const plus = page.getByRole('button', { name: '+1' }).first();
     const a0 = (await st(page)).tree?.attrPoints ?? 0;
     if (await plus.isEnabled()) { await plus.click(); await sleep(200); }
@@ -331,7 +331,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     s = await st(page);
     m.full = { bag: `${s.inventory.length}/${s.inventorySize}`, gold: s.wallet.gold, level: s.char?.level, deaths: s.char?.deaths, zone: s.maps?.current?.key };
     await shot(page, 'hud', w, 'cheio');
-    for (const [label, tela] of [['Equipamento', 'inventario'], ['Bancada', 'bancada'], ['Personagem', 'personagem'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Bancada', 'bancada'], ['Atributos', 'atributos'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura']] as const) {
       if (await openTab(page, label)) { await shot(page, tela, w, 'cheio'); await closeTab(page); }
     }
   });
@@ -349,7 +349,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('nome longo (24 letras) e segundo herói', async () => {
-    await openTab(page, 'Personagem');
+    await openTab(page, 'Atributos');
     await page.getByRole('textbox', { name: 'Nome' }).fill('Aldegundes Brasaferro IV');
     await page.getByRole('button', { name: 'Novo herói' }).click();
     await sleep(400);
@@ -368,13 +368,13 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     await closeTab(page);
     await advance(page, 30);
     await shot(page, 'hud', w, 'nome-longo');
-    await openTab(page, 'Personagem');
+    await openTab(page, 'Atributos');
     await shot(page, 'personagem', w, 'nome-longo');
     await closeTab(page);
   });
 
   await step('confirmação (excluir herói)', async () => {
-    await openTab(page, 'Personagem');
+    await openTab(page, 'Atributos');
     const del = page.getByRole('button', { name: 'Excluir' }).first();
     if (await del.count()) { await del.click(); await sleep(200); await shot(page, 'confirmar', w, 'modal'); await page.getByRole('button', { name: 'Cancelar' }).click(); }
     await closeTab(page);
@@ -578,10 +578,10 @@ async function checkinRun(browser: Browser, base: string): Promise<void> {
       if (await page.locator('.bc-previa .btn-primary').isEnabled()) await tap('Usar Pedra de Ascensão', () => page.locator('.bc-previa .btn-primary').click());
       await tap('fechar Bancada', () => closeTab(page));
     }
-    // 4) Pontos: Personagem → Sugestão; Skills → Sugestão.
+    // 4) Pontos: Atributos → Sugestão; Skills → Sugestão.
     const s2 = await st(page);
     if ((s2.tree?.attrPoints ?? 0) > 0) {
-      await tap('abrir Personagem', () => openTab(page, 'Personagem'));
+      await tap('abrir Atributos', () => openTab(page, 'Atributos'));
       await tap('Sugestão (atributos)', () => page.getByRole('button', { name: 'Sugestão' }).first().click());
       await tap('fechar', () => closeTab(page));
     }

@@ -4,7 +4,7 @@ import type { Command } from '../../bridge/protocol';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, ItemCarta, MaterialList, Num } from '../kit';
+import { Button, Choice, ItemCarta, MaterialList, Num, Numero } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { HeroSprite, heroScale } from '../heroSprite';
@@ -376,20 +376,6 @@ function place(b: Box): Record<string, string> {
   const h = typeof innerHeight === 'number' ? innerHeight : 900;
   const left = b.right + 10 + 320 <= w - 8 ? b.right + 10 : Math.max(8, b.left - 330);
   return b.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - b.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, b.top)}px` };
-}
-
-function Numero({ k, icon, label, value, delta, hint }: { k: string; icon: string | undefined; label: string; value: number; delta: number; hint?: string }) {
-  return (
-    <div class={`numero n-${k}`} title={hint}>
-      {icon ? <img src={icon} alt="" /> : <span />}
-      <div>
-        <small>{label}</small>
-        {/* a diferença tem lugar fixo (invisível sem prévia): ligar a prévia não pode mudar a altura de nada (R1) */}
-        <b class="num"><Num value={value} /><span class={`delta ${delta > 0 ? 'sobe' : delta < 0 ? 'desce' : 'vazia'}`} aria-hidden={delta === 0}>
-          {delta !== 0 ? `${delta > 0 ? '▲' : '▼'}${fmt(Math.abs(delta))}` : '▲0'}</span></b>
-      </div>
-    </div>
-  );
 }
 
 function ItemTile(p: {

@@ -26,7 +26,7 @@ import { SettingsPanel } from '../../src/ui/panels/settings';
 import { FilterPanel } from '../../src/ui/panels/filter';
 import { MapsPanel } from '../../src/ui/panels/maps';
 import { LeaguePanel } from '../../src/ui/panels/league';
-import { CharacterPanel } from '../../src/ui/panels/character';
+import { AttributesPanel } from '../../src/ui/panels/attributes';
 import { makeItem } from '../sim/helpers';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
@@ -128,7 +128,7 @@ describe('janelas sem controle nativo do navegador (skill game-ui)', () => {
     { nome: 'Filtro', Panel: FilterPanel },
     { nome: 'Mapas', Panel: MapsPanel },
     { nome: 'Ruptura', Panel: LeaguePanel },
-    { nome: 'Personagem', Panel: CharacterPanel },
+    { nome: 'Atributos', Panel: AttributesPanel },
   ])('$nome: nenhum select, caixa de marcar, rádio, range ou número, e os controles do kit cabem no celular', async ({ nome, Panel }) => {
     // Arrange
     await page.viewport(360, 740);
@@ -476,7 +476,7 @@ describe('Tela do Herói no navegador (menu de tela cheia)', () => {
     const tabs = [...screenEl.querySelectorAll<HTMLElement>('.trilho [role=tab]')];
     const close = screenEl.querySelector<HTMLElement>('.fechar')!;
     const body = screenEl.querySelector<HTMLElement>('.tela-corpo')!.getBoundingClientRect();
-    const wide = [...screenEl.querySelectorAll<HTMLElement>('*')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.className);
+    const wide = [...screenEl.querySelectorAll<HTMLElement>('*')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => `${el.tagName}.${el.className}`);
 
     // Assert
     const r = screenEl.getBoundingClientRect();
@@ -713,10 +713,103 @@ describe('cartão de morte e aviso fora do centro da arena (reauditoria, top 10 
   });
 });
 
+describe('Atributos no navegador (emblemas, poço, ficha)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('emblemas, poço e ficha cabem na largura e recebem o clique; a heroína em escala inteira ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountAttributes(attrState());
+
+    // Act
+    const emblems = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.emblema')]; return l.length === 4 ? l : null; });
+    const controls = [...document.querySelectorAll<HTMLElement>('.poco .acao, .ficha .linha')];
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot({ path: `../../art/raw/telas2/atributos-${tela}.png` });
+    const canvas = document.querySelector<HTMLCanvasElement>('.heroi-sprite')!;
+    const centro = document.querySelector<HTMLElement>('.centro')!.getBoundingClientRect();
+
+    // Assert
+    expect(outside([...emblems, ...controls])).toEqual([]);
+    expect(covered([...emblems, ...controls])).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    expect(Number.isInteger(canvas.getBoundingClientRect().width / canvas.width)).toBe(true);
+    expect(canvas.getBoundingClientRect().height).toBeLessThanOrEqual(centro.height + 1);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('com o mouse num emblema, a carta fica dentro da tela e os números mostram a prévia de +1 ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountAttributes(attrState());
+    const vit = (await waitFor(() => document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')))!;
+
+    // Act
+    await userEvent.hover(vit);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/atributos-carta-${tela}.png` });
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const e = vit.getBoundingClientRect();
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    expect(c.right <= e.left || c.left >= e.right || c.bottom <= e.top || c.top >= e.bottom).toBe(true);
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBeGreaterThan(0);
+  });
+
+  it('clique de ponteiro de verdade num emblema põe 1 ponto (e a roda não se mexe)', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    mountAttributes(attrState(), c);
+    const str = (await waitFor(() => document.querySelector<HTMLElement>('.emblema[data-attr="str"]')))!;
+    const top = Math.round(str.getBoundingClientRect().top);
+
+    // Act
+    await userEvent.hover(str);
+    await userEvent.click(str);
+
+    // Assert
+    expect(sent).toEqual([{ type: 'allocAttr', attr: 'str', n: 1 }]);
+    expect(Math.round(str.getBoundingClientRect().top)).toBe(top);
+  });
+});
+
+function attrState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  g.char!.attrPoints = 3;
+  g.char!.equipment.chest = makeItem({ rarity: 2, baseId: 'chainmail', ilvl: 20 });
+  return buildState(g, []);
+}
+
+function mountAttributes(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'character';
+  render(
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
+    </RuntimeProvider>,
+    host(),
+  );
+}
+
 function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
   switch (id) {
     case 'inventory': return <EquipmentPanel state={state} />;
-    case 'character': return <CharacterPanel state={state} />;
+    case 'character': return <AttributesPanel state={state} />;
     case 'skills': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;

@@ -4,6 +4,7 @@ import { lang, setLang, t, type Lang } from '../../i18n';
 import { Button, Choice, Panel, Slider, Toggle } from '../kit';
 import { prefs, setPrefs } from '../prefs';
 import { askConfirm, useAct, useRuntime } from '../runtime';
+import { Heroes } from './heroes';
 
 const EQUIP_CRITERIA = ['balanced', 'dps', 'ehp'] as const;
 /** Regras da lista de compras, na ordem da tela. */
@@ -101,6 +102,8 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* sem clipboard */ }
         }}>{copied ? t('ui.copied') : t('settings.export')}</Button>
       </Panel>
+
+      <Heroes state={state} />
 
       <Panel>
         <p class="muted small">{t('settings.shortcuts')}</p>

@@ -36,11 +36,11 @@ describe('Tela do Herói (menu de tela cheia no lugar das janelas soltas)', () =
     mount();
 
     // Assert
-    expect(screen.getByRole('dialog', { name: 'Personagem' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Atributos' })).toBeTruthy();
     expect(screen.getByText('conteúdo de character')).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual(['Equipamento', 'Personagem', 'Skills', 'Opções']);
-    expect(screen.getByRole('tab', { name: 'Personagem' }).getAttribute('aria-selected')).toBe('true');
+    expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual(['Equipamento', 'Atributos', 'Skills', 'Opções']);
+    expect(screen.getByRole('tab', { name: 'Atributos' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('clicar outra aba do trilho troca a tela sem fechar', () => {
@@ -95,7 +95,7 @@ describe('Tela do Herói (menu de tela cheia no lugar das janelas soltas)', () =
     await new Promise((r) => setTimeout(r, 0));
 
     // Assert
-    expect(inside).toBe('Personagem');
+    expect(inside).toBe('Atributos');
     expect(document.activeElement).toBe(opener);
   });
 
@@ -107,7 +107,7 @@ describe('Tela do Herói (menu de tela cheia no lugar das janelas soltas)', () =
     mount();
 
     // Assert
-    expect(screen.getByRole('tab', { name: 'Personagem' }).querySelector('.ponto')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Atributos' }).querySelector('.ponto')).toBeTruthy();
   });
 
   it('cobre todas as telas do jogo (nenhuma aba sem nome)', () => {

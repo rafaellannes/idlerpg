@@ -19,7 +19,7 @@ const HEIGHT: Record<number, number> = { 360: 780, 768: 1024, 1440: 900 };
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 const OUT = outDir('ui');
 const SHOTS = outDir('screens');
-const WINDOWS = ['Equipamento', 'Personagem', 'Skills', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
+const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const send = (page: Page, cmd: Command) => page.evaluate((c) => window.__TEST__!.send(c), cmd);
 const slug = (s: string) => s.normalize('NFD').replace(/[^\w]/g, '').toLowerCase();

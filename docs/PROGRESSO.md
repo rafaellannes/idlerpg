@@ -633,3 +633,14 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
 - banco "pico" com CPU 4× instável nesta máquina (1% pior 9, 52 e 33 fps em 3 rodadas); o cenário não mudou na F6, então
   remedir com a GPU livre e comparar com o master;
 - levar o Fervor à tela nova de Mapas (o esqueleto já tem o Fervor; dados prontos em `maps.fervor`).
+- **F10, Atributos (2026-12-10, esqueleto aprovado pelo usuário: "Gostei da tela de Atributos"):** a tela de Personagem
+  virou Atributos (`src/ui/panels/attributes.tsx`), no desenho de `docs/auditoria/2026-12-10-ui/prototipo-atributos/`: a
+  heroína no centro com os 4 emblemas reais (`src/assets/attrs/`, em dobro) que pulsam com ponto livre; clique põe 1,
+  Shift + clique (ou segurar no toque) põe todos, a brasa voa do poço até o emblema, o número conta e a heroína acende na
+  cor do atributo; sem ponto, o emblema balança. Poço com a sugestão (pontos fantasmas e prévia ao passar o mouse; aplica
+  só nos atributos) e o Redistribuir (confirmação com o preço). Os três números com a prévia de +1 ponto. Ficha embaixo
+  (Ataque, Defesa com as resistências em 15 gomos e a parte comida pela penalidade da área listrada, Outros), cada linha
+  com a carta da origem do número. Worker: `attrPreview`, `attrSplit`, `origin`, `bases`, `resZone`, `caps`,
+  `attrSuggest`, `attrSuggestPreview`, `attrSpent` e `suggest` com `only: 'attrs'` (`src/sim/origin.ts`). A lista de
+  heróis foi para Opções e o ritmo da sessão para Mapas, até as telas deles. Medido: 95 palavras (a tela de Personagem
+  tinha 408), 6 tamanhos, 0 fonte de sistema, axe sem violação em 1440 e 360 px.

@@ -173,7 +173,7 @@ describe('GuideBubble', () => {
     fireEvent.click(screen.getByRole('button', { name: /Já conheço ARPG/ }));
 
     // Assert
-    expect(screen.getByText(/abra Personagem \(C\)/i)).toBeTruthy();
+    expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
     expect(sent).toEqual([{ type: 'skipOnboarding' }]);
   });
 });

@@ -374,3 +374,21 @@ export function ItemCarta(p: {
     </div>
   );
 }
+
+/**
+ * Um dos três números grandes das telas do herói (Dano, Vida, Defesa), com a diferença da prévia num lugar fixo
+ * (invisível sem prévia: ligar a prévia não muda a altura de nada; achado R1 da reauditoria).
+ */
+export function Numero({ k, icon, label, value, delta, hint }: { k: string; icon: string | undefined; label: string; value: number; delta: number; hint?: string }) {
+  return (
+    <div class={`numero n-${k}`} title={hint}>
+      {icon ? <img src={icon} alt="" /> : <span />}
+      <div>
+        <small>{label}</small>
+        {/* a diferença tem lugar fixo (invisível sem prévia): ligar a prévia não pode mudar a altura de nada (R1) */}
+        <b class="num"><Num value={value} /><span class={`delta ${delta > 0 ? 'sobe' : delta < 0 ? 'desce' : 'vazia'}`} aria-hidden={delta === 0}>
+          {delta !== 0 ? `${delta > 0 ? '▲' : '▼'}${fmt(Math.abs(delta))}` : '▲0'}</span></b>
+      </div>
+    </div>
+  );
+}
