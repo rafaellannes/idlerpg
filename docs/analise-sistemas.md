@@ -417,7 +417,7 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 1. [x] Pontos por nível e movimento (feito em 2026-12-09; simulador dentro das metas antes e depois).
 2. [x] Doenças por elemento, resistência dos monstros e conversão que soma (feito em 2026-12-09; afixos de chance e de % por elemento ficam para o passo 3).
 3. [x] Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam (feito em 2026-12-09, ver 2.4).
-4. Subárvore por skill (4 nós, com escolha) e a tela de Skills nova com ícones, ligações e Insígnias explicadas.
+4. [x] Marcos por skill (2, 4, 6 e 8 com escolhas) e a janela de Skills nova com abas, vagas em cartão, trilha de marcos, explicação de cada vaga (o que é Área, Buff, Aura e Suprema, quando a IA usa e quanto custa) e Insígnias com descrição e ganho (feito em 2026-12-09). Ícones próprios dos marcos ainda são losangos na cor do elemento: a arte fica para depois.
 5. Efeitos que seguem a build (elemento, rank e escolha) e efeitos dos monstros (golpe, projétil, aviso, raro).
 6. Árvore da Brasa em 3 ramos com notáveis e Votos.
 

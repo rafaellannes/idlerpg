@@ -14,6 +14,25 @@ das salas clara, Insígnia de presente que melhora a skill, avisos que não engo
 no teste visual. Próximo, na ordem do documento: Skills e Insígnias; pontos por nível (decisão do usuário);
 hordas, ondas e checks; inventário; Personagem.
 
+## Sistemas: passos 1 a 4 feitos (2026-12-09)
+
+- Feito (detalhes em `docs/analise-sistemas.md` e `docs/DECISOES.md`):
+  - 1 ponto de atributo por nível valendo 5×; movimento base 3,0 com bota de 10–30%;
+  - doenças por elemento, resistência dos monstros e conversão que soma;
+  - afixos com assinatura por espaço, "+rank" e 22 famílias novas (algumas da wiki do Hero Siege);
+  - marcos das skills com escolhas e janela de Skills nova.
+- Simulação crítica:
+  - personas na 1ª hora: guiado e veterano com 0 mortes, Salão aos 12–17 min;
+  - simulador de 10 h dentro das metas (mapas de 82 a 115 s), com duas exceções: o dreno de ouro abaixo de 30% em
+    algumas builds e a `thunder_hammer` da semente 3, que ficou 6 h presa no Círculo 1 por azar de equipamento
+    (nas sementes 1, 2 e 4 chega ao Círculo 3).
+- Próximo:
+  - efeitos que seguem a build e efeitos dos monstros (passo 5);
+  - Árvore da Brasa em 3 ramos (passo 6);
+  - inventário e Personagem (telas);
+  - economia: dreno de ouro e uma saída para quem fica preso num Círculo;
+  - arte dos ícones dos marcos.
+
 ## Sistemas: análise e primeira mudança (2026-12-09)
 
 `docs/analise-sistemas.md`: mapa de como cada mecânica funciona hoje, inconsistências (conversão que tira DPS,

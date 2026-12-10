@@ -215,3 +215,17 @@ describe('migração do save 1 → 2', () => {
     expect(loaded.onboardingStep()).toBeNull();
   });
 });
+
+describe('passo de atributos e alocação automática', () => {
+  it('a alocação automática deve liberar com o mesmo número de distribuições que fecha o passo de atributos (senão os pontos ficam parados)', async () => {
+    // Arrange
+    const { DATA } = await import('../../src/sim/data');
+    const step = DATA.onboarding.steps.find((s) => s.id === 'attrs')!;
+
+    // Act
+    const need = DATA.onboarding.automation.autoAllocate.find((r) => r.counter === 'attr')!.min;
+
+    // Assert
+    expect(need).toBeLessThanOrEqual(step.done.min);
+  });
+});

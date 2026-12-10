@@ -6,7 +6,7 @@
       "checks": {}, "unlocks": [], "bossFromMap": 5, "rarityMax": 1 },
     { "id": "z2", "biome": "hall", "level": 4, "rooms": [4, 5], "packs": [3, 4], "packSize": [3, 5],
       "families": ["skeleton", "knight", "wraith"], "boss": "frost_lady", "eliteChance": 0.12, "rareChance": 0.05,
-      "checks": { "life": 120, "resCold": 0 }, "unlocks": ["league"], "firstClearInsignia": true },
+      "checks": { "life": 200, "resCold": 0, "dps": 20 }, "unlocks": ["league"], "firstClearInsignia": true },
     { "id": "z3", "biome": "crypt", "level": 7, "rooms": [4, 5], "packs": [3, 5], "packSize": [3, 6],
       "families": ["skeleton", "wraith", "gargoyle"], "boss": "elder_gargoyle", "eliteChance": 0.12, "rareChance": 0.05,
       "checks": { "life": 220, "resLight": 10, "dps": 40 }, "unlocks": [] },
