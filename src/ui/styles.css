@@ -820,7 +820,13 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .sk-dica b { font: 600 15px var(--t-titulo); color: #fff3e0; }
 .sk-dica-estado { font-size: 11px; color: var(--bronze); }
 .sk-dica p { margin: 2px 0 0; font-size: 13px; color: var(--osso); line-height: 1.3; }
-@media (max-width: 700px) { .sk-arvore { grid-template-columns: 1fr; } .sk-galhos { overflow-x: auto; } }
+@media (max-width: 700px) {
+  .sk-arvore { grid-template-columns: 1fr; } .sk-galhos { overflow-x: auto; }
+  /* Celular: a árvore inteira cabe na largura (o marco do rank 10 não pode ficar escondido na rolagem). */
+  .sk-coluna { padding-left: 14px; } .sk-ligacao { width: 14px; }
+  .sk-medalhao { width: 36px; height: 36px; } .sk-medalhao img { width: 24px; height: 24px; }
+  .sk-raiz { width: 40px; height: 40px; } .sk-raiz img { width: 34px; height: 34px; }
+}
 
 /* Barra do raro (sob o nome da área): dourada, com o nome e os afixos. */
 .raro-barra { position: relative; width: 340px; height: 22px; margin: 4px auto 0; background: #14100a; border: 2px solid #6a5420; box-shadow: 0 0 0 1px #000; }
@@ -869,3 +875,6 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
   .tal-fileira { gap: 10px 8px; }
   .tal-dica { position: sticky; bottom: 0; top: auto; z-index: 2; }
 }
+
+/* Glifos dos medalhões e talentos: contorno claro de 1 px (os glifos escuros, como lanças e gota, sumiam no fundo). */
+.sk-medalhao img, .tal-no img { filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }

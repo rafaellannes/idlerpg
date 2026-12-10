@@ -23,11 +23,15 @@ hordas, ondas e checks; inventário; Personagem.
   - Guarda do Cofre e Cria da Ruptura em HD;
   - efeitos dos monstros (projéteis por elemento, runas no aviso, garra e corte, gelo, moedas);
   - 4 formatos novos de sala por área;
-  - janela de Skills com a árvore de medalhões.
+  - janela de Skills com a árvore de medalhões;
+  - raro com barra dourada no alto (nome e afixos) e sinais na arena; golpe cresce no rank 5 e ganha eco no rank 10;
+  - Árvore da Brasa em 3 ramos (Sangue, Ferro, Fúria) com notáveis;
+  - piso de vida dos chefes nos Círculos (o chefe do Pátio deixou de ser o farm óbvio).
+  - testes de navegador (`npm run test:browser`): layout real e vitrine de efeitos; corrigidos as caixas pretas dos efeitos, o anel de depuração, a Fenda Sísmica, o Grito, a aura invisível e a árvore de Skills no celular;
+  - glifos nos medalhões das Skills e nos talentos.
 - Pendente:
   - progressão e loot ("avança muito rápido sem distribuir nada", fica para depois por decisão do usuário);
   - economia (dreno de ouro);
-  - Árvore da Brasa em 3 ramos;
   - inventário e Personagem.
 
 ## Sistemas: passos 1 a 4 feitos (2026-12-09)

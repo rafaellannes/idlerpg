@@ -1,6 +1,7 @@
-// Efeitos visuais (fundo preto, somam luz na arena) a partir das imagens geradas no FLUX local:
-// recorta pela luz (pixels acima de um limiar), deixa uma margem e reduz para pixel art com paleta curta, sem tirar o
-// fundo (o preto não soma nada no modo de mistura "add").
+// Efeitos visuais (somam luz na arena) a partir das imagens geradas no FLUX local: recorta pela luz (pixels acima de
+// um limiar), deixa uma margem, reduz para pixel art com paleta curta e, no fim, passa a luz para a transparência
+// (lightAlpha.mjs): o preto vira transparente com a cor compensada, igual no modo "add" e sem caixa preta nas camadas
+// normais (projéteis, aviso no chão).
 //
 //   node scripts/art/fx.mjs --in art/raw/lote15-efeitos/vfx_slash_b.png --out src/assets/fx/slash.png --height 160 [--colors 20 --lim 24 --gray 1]
 // --gray 1: passa para tons de cinza (efeito tingido pelo jogo, ex.: estrela de impacto na cor do elemento).
@@ -10,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { PNG } from 'pngjs';
+import { lightToAlpha } from './lightAlpha.mjs';
 
 const a = {};
 for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -55,6 +57,7 @@ if (a.smooth === '1') {
     const o = (y * w + x) * 4;
     out.data[o] = Math.round(acc[0] / n); out.data[o + 1] = Math.round(acc[1] / n); out.data[o + 2] = Math.round(acc[2] / n); out.data[o + 3] = 255;
   }
+  lightToAlpha(out.data);
   writeFileSync(a.out, PNG.sync.write(out));
   console.log(`${a.out}: ${w}×${h} (recorte ${crop.width}×${crop.height}, suave)`);
   process.exit(0);
@@ -62,4 +65,6 @@ if (a.smooth === '1') {
 execFileSync(process.execPath, ['scripts/art/pixelate.mjs', '--in', tmp, '--out', a.out, '--height', String(a.height ?? 128),
   '--colors', String(a.colors ?? 20), '--bg', 'keep', '--outline', '0', '--shadow', '0'], { stdio: 'pipe' });
 const out = PNG.sync.read(readFileSync(a.out));
+lightToAlpha(out.data);
+writeFileSync(a.out, PNG.sync.write(out));
 console.log(`${a.out}: ${out.width}×${out.height} (recorte ${crop.width}×${crop.height})`);

@@ -16,6 +16,8 @@ export interface FrameSnapshot {
     x: number; y: number; face: number; hp: number; maxHp: number; mana: number; maxMana: number;
     fury: number; furyMax: number; cast: string | null; castFrac: number; moving: boolean; hurt: boolean;
     potions: number; potionsMax: number; buffs: { id: string; frac: number }[];
+    /** Aura equipada (sempre ligada): a arena desenha um aro nos pés da heroína. */
+    aura: string | null;
   };
   /** id, kind, tier, x, y, hpFrac, flags (1 stun, 2 windup, 4 flash, 8 chill, 16 aggro), size, event */
   mons: number[];

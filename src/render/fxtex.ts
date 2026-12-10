@@ -57,10 +57,29 @@ function ringTex(size: number, width: number): Texture {
   });
 }
 
+/**
+ * Onda de choque: aro cheio na borda e brilho pontilhado que some para dentro. Antes era um traço de 2 px ampliado,
+ * que na tela parecia um círculo de depuração (aviso de onda, grito, impacto, baú).
+ */
+function shockTex(size: number): Texture {
+  return canvasTex(size, size, (x) => {
+    const r = size / 2;
+    x.fillStyle = '#ffffff';
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const d = r - 0.5 - Math.hypot(px + 0.5 - r, py + 0.5 - r); // distância da borda, para dentro
+        if (d < 0) continue;
+        const density = d < 3 ? 1 : d < 14 ? 0.75 * (1 - (d - 3) / 11) : 0;
+        if (density > (BAYER4[(py & 3) * 4 + (px & 3)] ?? 0.5)) x.fillRect(px, py, 1, 1);
+      }
+    }
+  });
+}
+
 export function buildFxTextures(): FxTextures {
   return {
     disc: ditherDisc(64),
-    ring: ringTex(64, 2),
+    ring: shockTex(64),
     ringThin: ringTex(64, 1),
     // Arco de corte: meia-lua grossa aberta para a direita (rotacionada pelo ângulo do golpe).
     arc: canvasTex(32, 32, (x) => {

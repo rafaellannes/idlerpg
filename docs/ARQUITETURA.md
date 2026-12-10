@@ -58,7 +58,7 @@ src/
   i18n/         pt-BR.json, en.json, index.ts
 scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas, ícones, kits de sala;
                 shot.mjs captura a tela em tamanho real com o Chromium do Playwright, para revisar pixel a pixel)
-tests/          testes Vitest (sim, persist, ui)
+tests/          testes Vitest (sim, persist, ui, render, scripts) e tests/browser (Chromium: layout real e vitrine de efeitos)
 ```
 
 ## Formato do save
@@ -94,5 +94,6 @@ SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStat
 - Vitest: unitários (rng, itens, stats, crafting, economia, filtro), propriedades com fast-check
   (invariantes do crafting), golden (seed X por N ticks = resultado Y; receitas), migração de save.
 - UI: Vitest + Testing Library (kit e tooltip).
+- Navegador: projeto `browser` do Vitest no Chromium do Playwright já instalado (`npm run test:browser`; `CHROME` troca o executável). Layout com o CSS real (transbordo, controle coberto) e vitrine de efeitos da arena com capturas em `art/raw/fx-vitrine`. Fora do `npm test` (que roda em qualquer máquina) e do CI por enquanto.
 - Simulador de balanceamento: `npm run balance` (e teste rápido no Vitest com as metas de ritmo).
 - CI (`.github/workflows/ci.yml`): typecheck → testes → build + orçamento de bundle (6 MB no total; `scripts/bundle-budget.ts` mostra o peso por parte, o download inicial e a memória de textura).

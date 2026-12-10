@@ -53,6 +53,8 @@ recursos de plataforma atrás de interfaces, simulação determinística. Backen
 npm install
 npm run dev          # servidor Vite (http://localhost:5173)
 npm test             # Vitest (unitários, propriedades, golden)
+npm run test:browser # Vitest no Chromium (tests/browser): layout real e vitrine de efeitos (capturas em art/raw/fx-vitrine)
+npm run test:all     # os dois
 npm run typecheck    # tsc --noEmit
 npm run build        # build de produção + checagem do orçamento de bundle
 npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts)

@@ -88,3 +88,35 @@ describe('efeito do golpe por rank', () => {
     expect(run.fx.find((e) => e.t === 'cast')).toMatchObject({ rk: 2 });
   });
 });
+
+describe('buildFrame aura ligada', () => {
+  it('deve mandar a aura equipada para a arena desenhar o aro nos pés da heroína', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    const c = g.char!;
+    c.tree.ironskin = 1;
+    c.loadout[2] = 'ironskin';
+    g.tick();
+    g.run!.setStats(g.stats(), loadoutSkills(c), c.ai);
+
+    // Act
+    const hero = buildFrame(g)!.hero;
+
+    // Assert
+    expect(hero.aura).toBe('ironskin');
+  });
+
+  it('sem aura equipada, manda null', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+
+    // Act
+    const hero = buildFrame(g)!.hero;
+
+    // Assert
+    expect(hero.aura).toBeNull();
+  });
+});

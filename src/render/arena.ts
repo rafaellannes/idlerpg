@@ -188,6 +188,12 @@ function heroClipsOf(sheet: Spritesheet): HeroClips {
   return out;
 }
 
+/** Ruído fixo 0–1 a partir de uma posição e de um índice (desenho estável de quadro a quadro, sem sorteio). */
+function stableNoise(x: number, y: number, k: number): number {
+  const h = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;
+  return h - Math.floor(h);
+}
+
 export class Arena {
   private readonly app: Application;
   private readonly atlas: Atlas;
@@ -243,6 +249,11 @@ export class Arena {
   private heroHurtAt: number | null = null;
   private heroDeadAt: number | null = null;
   private readonly heroShadow: Sprite;
+  /** Aro da aura ligada (Pele de Ferro): gira devagar nos pés da heroína enquanto a aura estiver equipada. */
+  private readonly heroAura: Sprite;
+  /** Contorno escuro do aro (o aro claro some no chão de gelo sem ele). */
+  private readonly heroAuraShade: Sprite;
+  private auraOn: string | null = null;
   private readonly heroLight: Sprite;
   private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
   private cur: FrameSnapshot | null = null;
@@ -302,6 +313,15 @@ export class Arena {
     this.heroShadow = new Sprite(this.atlas.shadow);
     this.heroShadow.anchor.set(0.5);
     this.shadows.addChild(this.heroShadow);
+    this.heroAuraShade = new Sprite(this.fx.ring);
+    this.heroAuraShade.anchor.set(0.5);
+    this.heroAuraShade.tint = 0x1a2234;
+    this.heroAuraShade.visible = false;
+    this.heroAura = new Sprite(this.fx.ring);
+    this.heroAura.anchor.set(0.5);
+    this.heroAura.tint = 0xd8e8ff;
+    this.heroAura.visible = false;
+    this.shadows.addChild(this.heroAuraShade, this.heroAura);
     this.heroBody.texture = this.heroClips.parada.south[0] ?? Texture.EMPTY;
     this.heroBody.anchor.set(HERO_FOOT.x, HERO_FOOT.y);
     this.heroBody.scale.set(1 / HD);
@@ -494,6 +514,7 @@ export class Arena {
       void this.loadZone(f.map.zone).then(() => (next ? this.loadZone(next) : undefined));
     }
     this.frameStamp++;
+    this.auraOn = f.hero.aura;
     // Herói
     this.hpx = this.cur ? this.hx : f.hero.x;
     this.hpy = this.cur ? this.hy : f.hero.y;
@@ -740,6 +761,27 @@ export class Arena {
     }
   }
 
+  /** Nuvem de poeira no chão (arte do FLUX), achatada pela câmera, que cresce e some. */
+  private dustPuff(x: number, y: number, size: number, life: number): void {
+    const sc = size / this.fxArt.dust.width;
+    const spin = this.rng.next() * Math.PI;
+    this.addSprite(this.fxArt.dust, x, y, 0xc8b8a0, life, (s, k) => {
+      s.rotation = spin + k * 0.8;
+      s.scale.set(sc * (0.5 + k * 0.5), sc * 0.55 * (0.5 + k * 0.5));
+      s.alpha = 0.55 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
+    });
+  }
+
+  /** Pedrinhas que saltam do chão e caem (golpes no chão: pancada, salto, fenda). */
+  private debris(x: number, y: number, n: number, speed: number): void {
+    if (this.opts.reduceFx()) n = Math.ceil(n / 2);
+    for (let i = 0; i < n; i++) {
+      const a = this.rng.next() * Math.PI * 2;
+      const sp = speed * (0.4 + this.rng.next() * 0.7);
+      this.spark(x, y, i % 3 === 0 ? 0xffa060 : 0x9a8470, Math.cos(a) * sp, -speed * (0.6 + this.rng.next() * 0.6), 0.55, 160);
+    }
+  }
+
   private addSprite(tex: Texture, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
     const s = this.addPool.take();
     s.texture = tex;
@@ -879,10 +921,12 @@ export class Arena {
           });
         }
         this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.35, (s, k) => {
-          s.scale.set(((e.r * TILE * 2) / 64) * (0.6 + k * 0.5));
+          s.scale.set(((e.r * TILE * 2) / 64) * (0.6 + k * 0.5), ((e.r * TILE * 2) / 64) * (0.6 + k * 0.5) * 0.75);
           s.alpha = 1 - k;
         });
+        if (e.dt !== 'cold') this.dustPuff(e.x * TILE, e.y * TILE, e.r * TILE * 1.8, 0.5);
         this.burst(e.x * TILE, e.y * TILE, col, 12, 60);
+        this.debris(e.x * TILE, e.y * TILE, 8, 55);
         if (!reduce) this.shake = Math.max(this.shake, 0.25);
         break;
       }
@@ -891,8 +935,14 @@ export class Arena {
         break;
       case 'event': {
         const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : 0x9ff3ff;
+        if (e.id === 'wave') {
+          // Reforço entrando pela porta: nuvem de poeira e brasas na entrada (antes, um anel que passava por cima da parede).
+          this.dustPuff(e.x * TILE, e.y * TILE, 60, 0.7);
+          this.burst(e.x * TILE, e.y * TILE - 4, col, 10, 40);
+          break;
+        }
         this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.6, (s, k) => {
-          s.scale.set(0.3 + k * 1.6);
+          s.scale.set(0.3 + k * 1.6, (0.3 + k * 1.6) * 0.75);
           s.alpha = 1 - k;
         });
         this.burst(e.x * TILE, e.y * TILE, col, 16, 55);
@@ -903,7 +953,7 @@ export class Arena {
           const lh = 90 / this.fxArt.beam.height;
           this.addSprite(this.fxArt.beam, bx, by, 0xffd84a, 1.1, (s, k) => {
             s.anchor.set(0.5, 1);
-            s.scale.set(lh * 0.9, lh * (0.4 + k * 0.8));
+            s.scale.set(lh * 1.9, lh * (0.4 + k * 0.8));
             s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
           });
           this.burst(bx, by - 8, 0xffe08a, 26, 75);
@@ -998,18 +1048,31 @@ export class Arena {
         break;
       }
       case 'seismic': {
-        const n = Math.max(4, Math.round(e.len * 2));
+        // Fenda: o chão estoura em sequência ao longo da linha (brilho curto, poeira e pedras), da heroína para fora.
+        // Antes: discos que se sobrepunham e viravam barras laranja chapadas.
+        const n = Math.max(4, Math.round(e.len * 2.5));
         for (let i = 0; i < n; i++) {
-          const d = ((i + 1) / n) * e.len * TILE;
-          const px = x + Math.cos(e.a) * d;
-          const py = y + 8 + Math.sin(e.a) * d;
-          const delay = i / n;
-          this.addSprite(this.fx.disc, px, py, 0xffb060, 0.45, (s, k) => {
-            const kk = Math.max(0, (k - delay * 0.5) / (1 - delay * 0.5));
-            s.scale.set(((e.w * TILE * 1.2) / 64) * (0.4 + kk * 0.6));
-            s.alpha = kk <= 0 ? 0 : 0.8 * (1 - kk);
+          const d = ((i + 0.6) / n) * e.len * TILE;
+          const side = (this.rng.next() - 0.5) * 6;
+          const px = x + Math.cos(e.a) * d - Math.sin(e.a) * side;
+          const py = y + 8 + Math.sin(e.a) * d + Math.cos(e.a) * side * 0.75;
+          const at = (i / n) * 0.55; // fração da vida em que este ponto estoura
+          const size = (e.w * TILE * 0.9) / 64;
+          this.addSprite(this.fx.disc, px, py, 0xffa040, 0.5, (s, k) => {
+            const kk = k < at ? -1 : (k - at) / 0.35;
+            s.scale.set(size * (0.5 + Math.min(1, kk) * 0.5), size * 0.6 * (0.5 + Math.min(1, kk) * 0.5));
+            s.alpha = kk < 0 || kk > 1 ? 0 : 0.85 * (1 - kk);
+          });
+          const dust = (e.w * TILE * 1.4) / this.fxArt.dust.width;
+          this.addSprite(this.fxArt.dust, px, py - 2, 0xb89878, 0.7, (s, k) => {
+            const kk = k < at ? -1 : (k - at) / 0.45;
+            s.rotation = i * 1.7 + k;
+            s.scale.set(dust * (0.4 + Math.min(1, kk) * 0.6), dust * 0.6 * (0.4 + Math.min(1, kk) * 0.6));
+            s.alpha = kk < 0 || kk > 1 ? 0 : 0.5 * (1 - kk);
           });
         }
+        this.debris(x + Math.cos(e.a) * e.len * TILE * 0.5, y + 8 + Math.sin(e.a) * e.len * TILE * 0.5, 10, 50);
+        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.18);
         break;
       }
       case 'unleash': {
@@ -1028,12 +1091,22 @@ export class Arena {
       case 'blades':
         this.burst(x, y, cyan, 8, 40);
         break;
-      case 'warcry':
-        this.addSprite(this.fx.ring, this.hx * TILE, this.hy * TILE - 6, 0xffd84a, 0.5, (s, k) => {
-          s.scale.set(0.3 + k * 1.4);
-          s.alpha = 1 - k;
-        });
+      case 'warcry': {
+        // Grito: duas ondas douradas saindo da heroína, poeira no chão e brasas subindo.
+        const wx = this.heroPx;
+        const wy = this.heroPy - 4;
+        const reach = Math.max(2, e.r) * TILE * 2;
+        for (const [delay, a0] of [[0, 1], [0.18, 0.6]] as const) {
+          this.addSprite(this.fx.ring, wx, wy, 0xffd84a, 0.55, (s, k) => {
+            const kk = Math.max(0, (k - delay) / (1 - delay));
+            s.scale.set((reach / 64) * (0.15 + kk * 0.85), (reach / 64) * (0.15 + kk * 0.85) * 0.75);
+            s.alpha = k < delay ? 0 : a0 * (1 - kk);
+          });
+        }
+        this.dustPuff(wx, wy + 6, reach * 0.8, 0.5);
+        for (let i = 0; i < 12; i++) this.spark(wx + (this.rng.next() - 0.5) * 20, wy + 4, 0xffc04a, (this.rng.next() - 0.5) * 30, -45 - this.rng.next() * 40, 0.7, -8);
         break;
+      }
       default:
         break;
     }
@@ -1120,6 +1193,20 @@ export class Arena {
     }
   }
 
+  /** Traço reto no chão (sprite do pool do chão), usado nas rachaduras. */
+  private groundLine(x1: number, y1: number, x2: number, y2: number, tint: number, alpha: number, thick: number): Sprite {
+    const s = this.groundPool.take();
+    s.texture = Texture.WHITE;
+    s.anchor.set(0, 0.5);
+    s.tint = tint;
+    s.alpha = alpha;
+    s.position.set(x1, y1);
+    s.rotation = Math.atan2(y2 - y1, x2 - x1);
+    s.width = Math.hypot(x2 - x1, y2 - y1) + 1;
+    s.height = thick;
+    return s;
+  }
+
   private syncGround(f: FrameSnapshot): void {
     for (const s of this.groundInUse) this.groundPool.give(s);
     this.groundInUse = [];
@@ -1149,20 +1236,32 @@ export class Arena {
       fill.position.set(x, y);
       this.groundInUse.push(zone, fill);
     }
+    // Chão em brasa (Fenda Sísmica): rachadura em zigue-zague com risco escuro, miolo de brasa e brilho que pulsa.
+    // Antes era um retângulo branco tingido de laranja (efeito provisório que ficou).
     const g = f.ground;
     for (let i = 0; i + 4 < g.length + 1; i += 5) {
       const x1 = g[i]! * TILE; const y1 = g[i + 1]! * TILE;
       const x2 = g[i + 2]! * TILE; const y2 = g[i + 3]! * TILE;
-      const s = this.groundPool.take();
-      s.texture = Texture.WHITE;
-      s.anchor.set(0, 0.5);
-      s.tint = 0xff7a2a;
-      s.alpha = 0.55;
-      s.position.set(x1, y1);
-      s.rotation = Math.atan2(y2 - y1, x2 - x1);
-      s.width = Math.hypot(x2 - x1, y2 - y1);
-      s.height = Math.max(2, g[i + 4]! * TILE * 0.5);
-      this.groundInUse.push(s);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const nx = -Math.sin(ang); const ny = Math.cos(ang);
+      const segs = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 9));
+      const glowSize = Math.max(10, g[i + 4]! * TILE * 0.8) / 64;
+      let px = x1; let py = y1;
+      for (let k = 1; k <= segs; k++) {
+        const along = k / segs;
+        const j = k === segs ? 0 : (stableNoise(x1, y1, k) - 0.5) * 6; // desvio fixo por rachadura (não treme)
+        const qx = x1 + (x2 - x1) * along + nx * j; const qy = y1 + (y2 - y1) * along + ny * j * 0.75;
+        const glow = this.groundPool.take();
+        glow.texture = this.fx.disc;
+        glow.anchor.set(0.5);
+        glow.rotation = 0;
+        glow.tint = 0xff6a1a;
+        glow.alpha = 0.16 + 0.08 * Math.sin(this.time * 6 + k * 1.3);
+        glow.scale.set(glowSize, glowSize * 0.6);
+        glow.position.set((px + qx) / 2, (py + qy) / 2);
+        this.groundInUse.push(glow, this.groundLine(px, py, qx, qy, 0x1a0a06, 0.8, 4), this.groundLine(px, py, qx, qy, 0xffa040, 0.95, 1.5));
+        px = qx; py = qy;
+      }
     }
     for (const ev of f.events) {
       const x = ev.x * TILE;
@@ -1334,6 +1433,17 @@ export class Arena {
     this.heroPx = hx; this.heroPy = hy;
     this.hero.zIndex = hy;
     this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
+    this.heroAura.visible = this.heroAuraShade.visible = this.auraOn !== null;
+    if (this.auraOn) {
+      const sc = (TILE * 1.6) / 64;
+      const pulse = Math.sin(this.time * 2.4);
+      this.heroAuraShade.position.set(Math.round(hx), Math.round(hy + 4));
+      this.heroAuraShade.scale.set(sc * 1.06, sc * 0.6);
+      this.heroAuraShade.alpha = 0.45;
+      this.heroAura.position.set(Math.round(hx), Math.round(hy + 3));
+      this.heroAura.scale.set(sc, sc * 0.55);
+      this.heroAura.alpha = 0.6 + 0.2 * pulse;
+    }
     if (this.pan) {
       // Câmera suave atrás da heroína; o fundo de rocha acompanha para não descolar da sala.
       const target = panOffset(hx, this.lw, ARENA_W);

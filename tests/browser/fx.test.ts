@@ -1,0 +1,264 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+import { Arena } from '../../src/render/arena';
+import type { MapRun } from '../../src/sim/combat';
+import { DATA } from '../../src/sim/data';
+import { CofferEvent } from '../../src/sim/events/coffer';
+import { Game, newGameState } from '../../src/sim/game';
+import type { MonsterTier } from '../../src/sim/map';
+import { EV_NONE } from '../../src/sim/monsters';
+import { loadoutSkills, resolveSkill } from '../../src/sim/skills';
+import { buildFrame, roomView } from '../../src/sim/snapshot';
+import { skillDef } from '../../src/sim/stats';
+import { RoomSender } from '../../src/worker/roomSender';
+
+/**
+ * Vitrine de efeitos: a simulação de verdade roda no Chromium e alimenta a arena PixiJS, cena por cena (golpes da
+ * heroína por rank, golpes e projéteis dos monstros, avisos no chão, doenças, raros, baú). Cada cena grava capturas
+ * quadro a quadro em art/raw/fx-vitrine (fora do git) para revisão visual; o teste falha se a arena der erro.
+ *   npm run test:browser -- fx
+ */
+
+const OUT = '../../art/raw/fx-vitrine';
+const errors: string[] = [];
+let arena: Arena;
+let host: HTMLDivElement;
+
+beforeAll(async () => {
+  await page.viewport(960, 560);
+  host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;top:0;width:960px;height:540px;background:#000';
+  document.body.append(host);
+  const original = console.error.bind(console);
+  console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); original(...a); };
+  addEventListener('error', (e) => errors.push(e.message));
+  addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+  arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
+});
+
+afterAll(() => arena.destroy());
+
+describe('vitrine de efeitos da heroína', () => {
+  it.each([
+    { skill: 'cleave', rank: 3 }, { skill: 'cleave', rank: 5 }, { skill: 'cleave', rank: 10 },
+    { skill: 'whirlwind', rank: 3 }, { skill: 'whirlwind', rank: 10 },
+    { skill: 'heavy', rank: 10 }, { skill: 'seismic', rank: 10 }, { skill: 'warcry', rank: 10 },
+    { skill: 'unleash', rank: 10 }, { skill: 'blades', rank: 10 },
+  ])('$skill no rank $rank desenha sem erro', async ({ skill, rank }) => {
+    // Arrange
+    const s = await stage('z2');
+    const target = foe(s.run, 'skeleton', 'normal', 1.3, 0);
+    foe(s.run, 'skeleton', 'normal', 1.0, 1.1);
+    foe(s.run, 'skeleton', 'normal', -0.6, -1.2);
+    const resolved = resolveSkill(skillDef(skill), rank, [], {});
+
+    // Act
+    await play(s, `heroi-${skill}-r${rank}`, 8, [0, 1, 2, 4], (t) => { if (t === 0) s.run.cast(0, resolved, target); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('vitrine de efeitos dos monstros', () => {
+  it.each([
+    { kind: 'skeleton', zone: 'z1' }, { kind: 'imp', zone: 'z3' }, { kind: 'knight', zone: 'z2' },
+    { kind: 'wraith', zone: 'z2' }, { kind: 'gargoyle', zone: 'z4' }, { kind: 'coffer_guard', zone: 'z1' }, { kind: 'rupture_spawn', zone: 'z1' },
+  ])('golpe especial de $kind (aviso e impacto) desenha sem erro', async ({ kind, zone }) => {
+    // Arrange
+    const s = await stage(zone);
+    const i = foe(s.run, kind, 'elite', 3.5, 0.5);
+    const move = DATA.monsterById.get(kind)!.moves![0]!;
+
+    // Act
+    await play(s, `monstro-${kind}-golpe`, 16, [1, 3, 5, 7, 9, 12, 15], (t) => { if (t === 0) s.run.useMove(i, move); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it.each([{ kind: 'imp', zone: 'z3' }, { kind: 'wraith', zone: 'z2' }])('projéteis de $kind desenham sem erro', async ({ kind, zone }) => {
+    // Arrange
+    const s = await stage(zone);
+    foe(s.run, kind, 'normal', 4.5, -1);
+    foe(s.run, kind, 'normal', 4.5, 1.5);
+
+    // Act
+    await play(s, `monstro-${kind}-tiro`, 30, [6, 10, 14, 18, 22, 26]);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it.each([{ kind: 'skeleton', zone: 'z1' }, { kind: 'knight', zone: 'z2' }])('golpe comum de $kind (garra ou corte) desenha sem erro', async ({ kind, zone }) => {
+    // Arrange
+    const s = await stage(zone);
+    foe(s.run, kind, 'normal', 0.9, 0);
+    foe(s.run, kind, 'normal', -0.9, 0.4);
+
+    // Act
+    await play(s, `monstro-${kind}-golpe-comum`, 30, [8, 12, 16, 20, 24, 28]);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it.each([{ boss: 'jailer', zone: 'z1' }, { boss: 'frost_lady', zone: 'z2' }, { boss: 'ember_lord', zone: 'z5' }])('pancada do chefe $boss desenha sem erro', async ({ boss, zone }) => {
+    // Arrange
+    const s = await stage(zone);
+    const i = foe(s.run, boss, 'boss', 2.5, 0);
+    s.run.mon.ab0[i] = 0.3; // a pancada vem logo (a cena não espera a recarga inteira)
+
+    // Act
+    await play(s, `chefe-${boss}`, 30, [2, 5, 8, 11, 13, 15, 18, 22]);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('vitrine de estados', () => {
+  it('doenças (sangramento, queimadura, frio, choque, congelado) desenham sem erro', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const m = s.run.mon;
+    const ids = [-2, -1, 0, 1, 2].map((dy) => foe(s.run, 'skeleton', 'normal', 3, dy * 1.3));
+    const keep = () => {
+      pin(s, ids);
+      const [bleed, burn, chill, shock, freeze] = ids as [number, number, number, number, number];
+      m.bleedT[bleed] = 3; m.bleedStacks[bleed] = 3;
+      m.burnT[burn] = 3; m.burnDps[burn] = 1;
+      m.chillStacks[chill] = 3;
+      m.shockStacks[shock] = 3; m.shockT[shock] = 3;
+      m.freezeT[freeze] = 3;
+    };
+
+    // Act
+    await play(s, 'estado-doencas', 14, [4, 8, 12], keep);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('aura ligada (Pele de Ferro) desenha o aro nos pés da heroína sem erro', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const c = s.g.char!;
+    c.tree.ironskin = 10;
+    c.loadout[2] = 'ironskin';
+    s.run.setStats(s.g.stats(), loadoutSkills(c), c.ai);
+    const ids = [foe(s.run, 'skeleton', 'normal', 1.2, 0)];
+
+    // Act
+    await play(s, 'estado-aura', 30, [2, 10, 20, 29], () => pin(s, ids));
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('raros com cada afixo desenham sem erro', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const ids = DATA.monsters.rareMods.map((r, k) => {
+      const i = s.run.mon.spawn('skeleton', 'rare', s.run.level, s.run.hero.x + 3.5, s.run.hero.y - 2.4 + k * 1.6, 90 + k, [r.id]);
+      tough(s.run, i);
+      return i;
+    });
+
+    // Act
+    await play(s, 'estado-raros', 14, [3, 7, 11], () => pin(s, ids));
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('baú selado: guardas, abrir e moedas desenham sem erro', async () => {
+    // Arrange
+    const s = await stage('z1');
+    const coffer = new CofferEvent(7, 2);
+    s.run.events.push(coffer);
+    const spot = coffer.attractPoint(s.run)!;
+    s.run.hero.x = spot.x - 0.5; s.run.hero.y = spot.y;
+    const killGuards = (t: number) => {
+      if (t !== 6) return;
+      for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.event[i] !== EV_NONE) s.run.mon.alive[i] = 0;
+    };
+
+    // Act
+    await play(s, 'estado-bau', 16, [2, 7, 8, 9, 11, 14], killGuards);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
+// Helpers
+
+const rooms = new RoomSender();
+
+interface Stage { g: Game; run: MapRun }
+
+/** Jogo novo na zona pedida, já na primeira sala, sem monstros (a cena cria os dela). */
+async function stage(zone: string): Promise<Stage> {
+  const g = new Game(newGameState(5));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const c = g.char!;
+  c.level = 30;
+  c.progress.cleared = ['z1', 'z2', 'z3', 'z4'];
+  c.mapChoice = { zone, circle: 0 };
+  g.tick();
+  const run = g.run!;
+  run.mon.clear();
+  pinned.clear();
+  run.hero.x = 7; run.hero.y = 6.5;
+  feed(g);
+  await wait(1800); // arte da zona e transição da sala
+  return { g, run };
+}
+
+/** Monstro da cena, perto da heroína, com vida de sobra para não morrer no meio. */
+function foe(run: MapRun, kind: string, tier: MonsterTier, dx: number, dy: number): number {
+  const i = run.mon.spawn(kind, tier, run.level, run.hero.x + dx, run.hero.y + dy, 50 + run.mon.n, []);
+  tough(run, i);
+  return i;
+}
+
+/** Prende a heroína e os monstros no lugar (cenas de estado: dá para ver cada um, sem embolar). */
+const pinned = new Map<number, [number, number]>();
+function pin(s: Stage, ids: number[]): void {
+  s.run.hero.x = 7; s.run.hero.y = 6.5;
+  for (const i of ids) {
+    const at = pinned.get(i) ?? [s.run.mon.x[i]!, s.run.mon.y[i]!];
+    pinned.set(i, at);
+    s.run.mon.x[i] = at[0]; s.run.mon.y[i] = at[1];
+  }
+}
+
+function tough(run: MapRun, i: number): void {
+  run.mon.maxHp[i] = 1e9;
+  run.mon.hp[i] = 1e9;
+}
+
+/** Roda a cena: um tick por quadro (100 ms reais, como no jogo) e captura nos quadros pedidos. */
+async function play(s: Stage, name: string, ticks: number, shots: number[], each?: (t: number) => void): Promise<void> {
+  for (let t = 0; t < ticks; t++) {
+    each?.(t);
+    s.run.hero.hp = s.run.stats.life; // a heroína não morre na vitrine
+    s.g.tick();
+    feed(s.g);
+    await wait(100);
+    if (shots.includes(t)) await page.screenshot({ path: `${OUT}/${name}-${String(t).padStart(2, '0')}.png`, element: host });
+  }
+}
+
+function feed(g: Game): void {
+  const f = buildFrame(g);
+  if (!f) return;
+  rooms.attach(f, () => roomView(g));
+  arena.onFrame(f);
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}

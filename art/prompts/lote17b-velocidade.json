@@ -1,0 +1,15 @@
+{
+ "styles": {
+  "glyph": "small RPG ability modifier glyph icon, bold simple 16-bit pixel art symbol centered, plain flat light gray background, thick dark outline, strong readable silhouette, limited palette, no text, no letters, no frame"
+ },
+ "items": [
+  {
+   "id": "g_speed",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 1721,
+   "prompt": "a golden winged boot with two short orange motion arrows behind it"
+  }
+ ]
+}

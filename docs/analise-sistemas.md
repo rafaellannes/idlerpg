@@ -419,7 +419,7 @@ sobe com o nível (rank 1 + 1 a cada 4 níveis).
 3. [x] Afixos por espaço com assinatura, "+rank em skills" e as famílias que faltam (feito em 2026-12-09, ver 2.4).
 4. [x] Marcos por skill (2, 4, 6 e 8 com escolhas) e a janela de Skills nova com abas, vagas em cartão, trilha de marcos, explicação de cada vaga (o que é Área, Buff, Aura e Suprema, quando a IA usa e quanto custa) e Insígnias com descrição e ganho (feito em 2026-12-09). Ícones próprios dos marcos ainda são losangos na cor do elemento: a arte fica para depois.
 5. [~] Efeitos: o golpe da heroína é tingido pelo elemento e o Terceiro Golpe sai maior; os monstros têm projétil por elemento, runas no aviso, garra e corte, gelo e golpes especiais com aviso (feito em 2026-12-09). Falta: o efeito crescer por rank e o raro mostrar o afixo.
-6. Árvore da Brasa em 3 ramos com notáveis e Votos.
+6. [~] Árvore da Brasa em 3 ramos com notáveis (feito em 2026-12-09: Sangue, Ferro e Fúria, 20 talentos, 6 notáveis). Falta: os Votos, que o design deixa para depois do nível 100.
 
 ## Fontes
 

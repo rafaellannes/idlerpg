@@ -79,6 +79,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       castFrac: h.castMax > 0 ? 1 - h.castT / h.castMax : 0, moving: h.moving, hurt: h.hurtT > 0,
       potions: h.potions, potionsMax: DATA.config.potion.maxCharges,
       buffs: h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
+      aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
     },
     mons,
     proj,
