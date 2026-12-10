@@ -89,6 +89,13 @@ export function craftEquipped(game: Game): void {
     const it = c.equipment[slot];
     if (it && checkCraft('temper', it, game.eco).ok) game.apply({ type: 'craft', recipe: 'temper', itemId: it.id });
   }
+  // Afinar: o afixo de pior tier de cada equipado, uma vez por passo, enquanto houver Calor e dinheiro.
+  for (const slot of EQUIP_SLOTS) {
+    const it = c.equipment[slot];
+    if (!it) continue;
+    const worst = it.affixes.filter((a) => checkCraft('refine', it, game.eco, a.id).ok).toSorted((a, b) => b.tier - a.tier)[0];
+    if (worst) game.apply({ type: 'craft', recipe: 'refine', itemId: it.id, affixId: worst.id });
+  }
 }
 
 /**

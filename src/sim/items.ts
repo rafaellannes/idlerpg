@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import { Rng } from './rng';
+import { Rng, hash32 } from './rng';
 import type { AffixDef, BaseDef, SlotId, StatKey } from '../data/schemas';
 import type { AffixRoll, EquipSlot, Item, Rarity } from './state';
 
@@ -138,6 +138,7 @@ export function generateItem(o: GenerateOpts): Item {
   const base = o.baseId ? DATA.baseById.get(o.baseId) : pickBase(rng, o.ilvl, o.slot);
   if (!base) throw new Error(`Base desconhecida: ${o.baseId}`);
   const ilvl = Math.max(1, Math.floor(o.ilvl));
+  const heat = heatFor(o.seed, o.rarity, ilvl);
   let implicits: AffixRoll[];
   if (base.fixedImplicits) {
     implicits = base.fixedImplicits.map((_, i) => ({ id: `fx${i}`, tier: 1, roll: Math.round(rng.next() * 1000) / 1000 }));
@@ -163,7 +164,20 @@ export function generateItem(o: GenerateOpts): Item {
     ashInvested: 0,
     locked: false,
     name: o.rarity === 2 ? rollName(rng) : null,
+    heat,
+    heatMax: heat,
+    clamp: null,
   };
+}
+
+/**
+ * Calor do item ao nascer: base da raridade + nível do item, com variação ± spread. Usa um sorteio próprio da semente
+ * (não mexe na sequência que escolhe base e afixos: itens antigos continuam iguais).
+ */
+export function heatFor(seed: number, rarity: Rarity, ilvl: number): number {
+  const H = DATA.items.heat;
+  const u = new Rng(hash32(seed, 0x68656174)).next();
+  return Math.max(1, Math.round((H.rarity[rarity] ?? 0) * (1 + H.spread * (u * 2 - 1)) + ilvl * H.perIlvl));
 }
 
 /** Multiplicador da Têmpera sobre stats base (+4% por nível). */

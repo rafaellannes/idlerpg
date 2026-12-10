@@ -67,6 +67,10 @@ export interface ItemView {
   ash: number;
   bestTier: number;
   reforgeCount: number;
+  /** Calor (orçamento do Afinar e do Grampo) e o afixo preso pelo Grampo. */
+  heat: number;
+  heatMax: number;
+  clamp: string | null;
   cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot } | null;
 }
 
@@ -202,6 +206,10 @@ export interface BenchView {
   ascension: { rarityTo: 0 | 1 | 2; adds: number } | null;
   /** Reforja: quantos afixos saem e a faixa de quantos entram. */
   reforge: { lose: number; min: number; max: number } | null;
+  /** Afinar em cada afixo: pode ou não (motivo), custo com quanto tem e o tier novo. */
+  refine: { affixId: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number; have: number }[]; toTier: number }[];
+  /** Faixa de Calor gasta: Afinar e Reforja com Grampo. */
+  heatCost: { refine: [number, number]; clamp: [number, number] };
   /** Última forja neste item: como era antes e o ganho (fração) de DPS e vida efetiva; null se não está equipado. */
   last: { recipe: string; before: ItemView; dps: number | null; ehp: number | null } | null;
 }

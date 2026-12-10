@@ -34,6 +34,11 @@ export const itemSchema = z.object({
   ashInvested: z.number().min(0),
   locked: z.boolean(),
   name: z.tuple([z.number().int(), z.number().int()]).nullable(),
+  /** Calor: orçamento das ações dirigidas (Afinar, Grampo). Nasce cheio e só diminui. */
+  heat: z.number().int().min(0),
+  heatMax: z.number().int().min(0),
+  /** Afixo preso pelo Grampo para a próxima Reforja (id do afixo), ou null. */
+  clamp: z.string().nullable(),
 });
 export type Item = z.infer<typeof itemSchema>;
 

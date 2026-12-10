@@ -1,8 +1,9 @@
 import { DATA } from '../sim/data';
+import { heatFor } from '../sim/items';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveFile {
   version: number;
@@ -47,6 +48,27 @@ export const MIGRATIONS: Record<number, Migration> = {
   }),
   // 4 → 5: espera dos checks depois da 1ª vitória (`awaitChecks`, opcional). Save antigo não estava esperando nada.
   4: (state) => state,
+  // 5 → 6: Calor do item (orçamento do Afinar e do Grampo). Item antigo ganha o Calor pela mesma fórmula de quem nasce
+  // agora (semente, raridade e nível do item), cheio e sem Grampo.
+  5: (state) => {
+    const heated = (it: unknown): unknown => {
+      if (!it || typeof it !== 'object') return it;
+      const o = it as Json;
+      const heat = heatFor(Number(o.seed ?? 0), (Number(o.rarity ?? 0) as 0 | 1 | 2), Number(o.ilvl ?? 1));
+      return { ...o, heat, heatMax: heat, clamp: null };
+    };
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(heated) : v);
+    return {
+      ...state,
+      chest: Array.isArray(state.chest) ? state.chest.map(list) : state.chest,
+      trash: Array.isArray(state.trash) ? state.trash.map((e) => ({ ...(e as Json), item: heated((e as Json).item) })) : state.trash,
+      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+        const c = ch as Json;
+        const eq = (c.equipment ?? {}) as Json;
+        return { ...c, inventory: list(c.inventory), equipment: Object.fromEntries(Object.entries(eq).map(([k, v]) => [k, heated(v)])) };
+      }),
+    };
+  },
 };
 
 export class SaveError extends Error {}

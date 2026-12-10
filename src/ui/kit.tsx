@@ -185,7 +185,7 @@ export function ItemCard({ item, compact, equipped }: { item: ItemView; compact?
       ) : null}
       {!compact ? (
         <div class="item-foot">
-          {t('item.sell', { v: fmt(item.sell) })} · {t('item.ash', { v: fmt(item.ash) })}
+          {t('item.sell', { v: fmt(item.sell) })} · {t('item.ash', { v: fmt(item.ash) })} · {t('item.heat', { h: item.heat, m: item.heatMax })}
           {item.reforgeCount > 0 ? <> · {t('item.reforged', { n: item.reforgeCount })}</> : null}
           {item.locked ? <> · {t('item.locked')}</> : null}
         </div>

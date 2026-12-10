@@ -6,7 +6,7 @@ import {
 } from './items';
 import type { Item, Rarity } from './state';
 
-export const RECIPES = ['ascension', 'reforge', 'polish', 'temper'] as const;
+export const RECIPES = ['ascension', 'reforge', 'polish', 'temper', 'refine'] as const;
 export type RecipeId = (typeof RECIPES)[number];
 
 export interface CraftCheck {
@@ -20,16 +20,41 @@ function ilvlMult(item: Item): number {
   return 1 + item.ilvl * DATA.economy.ilvlCostFactor;
 }
 
-export function craftCosts(recipe: RecipeId, item: Item): Cost[] {
+/** Tier novo do Afinar (1 melhor que o atual), ou null se o afixo não existe. */
+function refineTarget(item: Item, target: string | undefined): { to: number } | null {
+  const a = target ? item.affixes.find((x) => x.id === target) : undefined;
+  return a ? { to: a.tier - 1 } : null;
+}
+
+/** Calor gasto pela ação (faixa dos dados): Afinar sempre; Reforja só com Grampo. */
+export function heatRange(recipe: RecipeId, item: Item): [number, number] | null {
+  const R = DATA.economy.recipes;
+  if (recipe === 'refine') return R.refine.heat;
+  if (recipe === 'reforge' && item.clamp) return R.clamp.heat;
+  return null;
+}
+
+/** `target`: id do afixo escolhido (Afinar). */
+export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[] {
   const R = DATA.economy.recipes;
   switch (recipe) {
     case 'ascension':
       return [{ kind: R.ascension.material, amount: 1 }, { kind: 'gold', amount: Math.round(R.ascension.gold * ilvlMult(item)) }];
-    case 'reforge':
+    case 'reforge': {
+      const gold = Math.round(R.reforge.gold * ilvlMult(item) * (1 + R.reforge.growth * item.reforgeCount));
       return [
         { kind: R.reforge.material, amount: 1 },
-        { kind: 'gold', amount: Math.round(R.reforge.gold * ilvlMult(item) * (1 + R.reforge.growth * item.reforgeCount)) },
+        { kind: 'gold', amount: item.clamp ? Math.round(gold * R.clamp.goldMult) : gold },
       ];
+    }
+    case 'refine': {
+      // Quanto melhor o tier novo, mais caro: T4 custa 2 passos, T1 custa 5.
+      const steps = 6 - (refineTarget(item, target)?.to ?? 5);
+      return [
+        { kind: 'ash', amount: R.refine.ashPerTier * steps },
+        { kind: 'gold', amount: Math.round(R.refine.gold * ilvlMult(item) * steps) },
+      ];
+    }
     case 'polish':
       return [{ kind: R.polish.material, amount: 1 }, { kind: 'gold', amount: Math.round(R.polish.gold * ilvlMult(item)) }];
     case 'temper': {
@@ -43,8 +68,8 @@ export function craftCosts(recipe: RecipeId, item: Item): Cost[] {
 }
 
 /** Valida a receita sem aplicar. `reason` é uma chave de i18n. */
-export function checkCraft(recipe: RecipeId, item: Item, eco: EconomyService): CraftCheck {
-  const costs = craftCosts(recipe, item);
+export function checkCraft(recipe: RecipeId, item: Item, eco: EconomyService, target?: string): CraftCheck {
+  const costs = craftCosts(recipe, item, target);
   const fail = (reason: string): CraftCheck => ({ ok: false, reason, costs, needsConfirm: false });
   switch (recipe) {
     case 'ascension':
@@ -53,7 +78,15 @@ export function checkCraft(recipe: RecipeId, item: Item, eco: EconomyService): C
       break;
     case 'reforge':
       if (item.rarity === 0) return fail('craft.err.needMagic');
+      if (item.clamp && item.heat < DATA.economy.recipes.clamp.heat[0]) return fail('craft.err.cold');
       break;
+    case 'refine': {
+      const t = refineTarget(item, target);
+      if (!t) return fail('craft.err.noTarget');
+      if (t.to < bestTierForIlvl(item.ilvl)) return fail('craft.err.tierCap');
+      if (item.heat < DATA.economy.recipes.refine.heat[0]) return fail('craft.err.cold');
+      break;
+    }
     case 'polish':
       if (item.affixes.length + item.implicits.length === 0) return fail('craft.err.noAffix');
       break;
@@ -71,8 +104,8 @@ export function actionRng(item: Item): Rng {
 }
 
 /** Aplica a receita no item (muta) e cobra. Retorna a checagem usada. */
-export function applyCraft(recipe: RecipeId, item: Item, eco: EconomyService): CraftCheck {
-  const chk = checkCraft(recipe, item, eco);
+export function applyCraft(recipe: RecipeId, item: Item, eco: EconomyService, target?: string): CraftCheck {
+  const chk = checkCraft(recipe, item, eco, target);
   if (!chk.ok) return chk;
   if (!eco.spend(chk.costs, `craft:${recipe}`)) return { ...chk, ok: false, reason: 'craft.err.cost' };
   const rng = actionRng(item);
@@ -87,9 +120,18 @@ export function applyCraft(recipe: RecipeId, item: Item, eco: EconomyService): C
       break;
     }
     case 'reforge': {
-      const n = affixCountFor(rng, item.rarity);
-      item.affixes = pickAffixes(rng, slot, Math.min(n, maxAffixes(item.rarity)), item.ilvl, []);
+      const n = Math.min(affixCountFor(rng, item.rarity), maxAffixes(item.rarity));
+      const kept = item.clamp ? item.affixes.find((a) => a.id === item.clamp) : undefined;
+      // Grampo: o afixo preso fica igual (tipo, tier e valor); os outros saem e entram novos, sem repetir o preso.
+      item.affixes = kept ? [kept, ...pickAffixes(rng, slot, Math.max(0, n - 1), item.ilvl, [kept])] : pickAffixes(rng, slot, n, item.ilvl, []);
+      if (kept) item.heat = Math.max(0, item.heat - rng.int(...DATA.economy.recipes.clamp.heat));
       item.reforgeCount += 1;
+      break;
+    }
+    case 'refine': {
+      const a = item.affixes.find((x) => x.id === target)!;
+      a.tier -= 1; // o valor segue o mesmo percentil, agora na faixa do tier melhor
+      item.heat = Math.max(0, item.heat - rng.int(...DATA.economy.recipes.refine.heat));
       break;
     }
     case 'polish': {

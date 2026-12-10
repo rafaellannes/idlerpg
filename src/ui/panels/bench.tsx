@@ -14,15 +14,18 @@ import { useAct, useSfx } from '../runtime';
  * ficam em abas próprias. Todos os números (custos, chances, base depois da Têmpera, ganho) vêm do worker.
  */
 type BenchTab = 'forge' | 'vendor' | 'recipes';
-type Tool = 'polish' | 'temper' | 'ascension' | 'reforge';
-/** Da mais segura para a que troca tudo. */
-const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge'];
-const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge' };
+type Tool = 'polish' | 'temper' | 'ascension' | 'reforge' | 'refine';
+/** Da mais segura para a que troca tudo; Afinar (dirigida, gasta Calor) por último. */
+const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge', 'refine'];
+const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge', refine: 'ash' };
 /** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
 const lastTool = signal<Tool>('polish');
+/** Afixo escolhido para Afinar (na lista do item). */
+const refineTarget = signal<string | null>(null);
 /** Para testes: volta à ferramenta inicial. */
 export function resetBenchTool(): void {
   lastTool.value = 'polish';
+  refineTarget.value = null;
 }
 
 export function BenchPanel({ state }: { state: StateSnapshot }) {
@@ -60,6 +63,8 @@ function ForgeTab({ state }: { state: StateSnapshot }) {
               <ItemCard item={b.item} equipped={b.equipped} />
               <i class="bc-faiscas" aria-hidden="true" />
             </div>
+            <HeatBar item={b.item} />
+            {lastTool.value === 'refine' || lastTool.value === 'reforge' ? <AffixActions b={b} tool={lastTool.value} /> : null}
             {b.last ? <BeforeAfter b={b} /> : null}
           </>
         ) : <p class="muted bc-vazio">{t('bench.pick')}</p>}
@@ -88,14 +93,66 @@ function ItemPicker({ state, selected }: { state: StateSnapshot; selected: strin
   );
 }
 
+/** Calor do item: quanto ainda dá para Afinar e prender com Grampo. */
+function HeatBar({ item }: { item: ItemView }) {
+  const frac = item.heatMax > 0 ? item.heat / item.heatMax : 0;
+  return (
+    <div class={`bc-calor ${item.heat === 0 ? 'frio' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={item.heatMax} aria-valuenow={item.heat} aria-label={t('bench.heat')}>
+      <span>{t('bench.heat')}</span>
+      <i aria-hidden="true"><b style={{ width: `${Math.round(frac * 100)}%` }} /></i>
+      <small class="num">{item.heat}/{item.heatMax}</small>
+    </div>
+  );
+}
+
+/** Ações na linha de cada afixo: escolher o afixo para Afinar ou prender com o Grampo antes da Reforja. */
+function AffixActions({ b, tool }: { b: BenchView; tool: 'refine' | 'reforge' }) {
+  const act = useAct();
+  return (
+    <ul class="bc-afixos" role={tool === 'refine' ? 'radiogroup' : 'list'} aria-label={t(tool === 'refine' ? 'bench.pickAffix' : 'bench.clampTitle')}>
+      {b.item.affixes.map((a) => {
+        if (tool === 'refine') {
+          const r = b.refine.find((x) => x.affixId === a.id);
+          const on = refineTarget.value === a.id;
+          return (
+            <li key={a.id}>
+              <button type="button" role="radio" aria-checked={on} class={`bc-afixo ${on ? 'on' : ''} ${r?.ok ? '' : 'falta'}`}
+                title={r?.reason ? t(r.reason) : undefined} onClick={() => { refineTarget.value = a.id; }}>
+                <span>{affixText(a)}</span>
+                <small class="num">{r?.reason === 'craft.err.tierCap' || !r || r.toTier < 1 ? t('bench.atCap', { t: a.tier }) : `T${a.tier} → T${r.toTier}`}</small>
+              </button>
+            </li>
+          );
+        }
+        const held = b.item.clamp === a.id;
+        return (
+          <li key={a.id}>
+            <div class={`bc-afixo ${held ? 'on' : ''}`}>
+              <span>{affixText(a)}</span>
+              <Button small primary={held} onClick={() => void act({ type: 'setClamp', itemId: b.item.id, affixId: held ? null : a.id })}>
+                {t(held ? 'bench.clamped' : 'bench.clamp')}
+              </Button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Tools({ b }: { b: BenchView }) {
   const act = useAct();
   const play = useSfx();
   const tool = lastTool.value;
-  const rec = b.recipes.find((r) => r.id === tool);
+  // Afinar depende do afixo escolhido: custo, pode ou não e motivo vêm da linha desse afixo.
+  const target = tool === 'refine' ? b.refine.find((x) => x.affixId === refineTarget.value) ?? null : null;
+  const base = b.recipes.find((r) => r.id === tool);
+  const rec = tool === 'refine'
+    ? (target ? { ok: target.ok, reason: target.reason, costs: target.costs } : { ok: false, reason: 'craft.err.noTarget', costs: base?.costs ?? [] })
+    : base;
   const use = async () => {
     if (!rec) return;
-    const cmd: Command = { type: 'craft', recipe: tool, itemId: b.item.id };
+    const cmd: Command = { type: 'craft', recipe: tool, itemId: b.item.id, ...(target ? { affixId: target.affixId } : {}) };
     const r = await act(cmd);
     if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
   };
@@ -182,11 +239,23 @@ function ToolPreview({ b, tool }: { b: BenchView; tool: Tool }) {
           <Pool b={b} />
         </div>
       );
-    case 'reforge':
+    case 'reforge': {
+      const held = b.item.affixes.find((a) => a.id === b.item.clamp);
       return (
         <div>
           <p>{b.reforge ? t('bench.prev.reforge', { lose: b.reforge.lose, min: b.reforge.min, max: b.reforge.max }) : t('craft.err.needMagic')}</p>
+          {b.reforge ? <p class="bc-dica">{held
+            ? t('bench.prev.clampOn', { affix: affixText(held), lo: b.heatCost.clamp[0], hi: b.heatCost.clamp[1] })
+            : t('bench.prev.clampHint')}</p> : null}
           <Pool b={b} />
+        </div>
+      );
+    }
+    case 'refine':
+      return (
+        <div>
+          <p>{t('bench.prev.refine', { cap: b.item.bestTier, lo: b.heatCost.refine[0], hi: b.heatCost.refine[1], heat: b.item.heat })}</p>
+          {refineTarget.value && b.refine.some((x) => x.affixId === refineTarget.value) ? null : <p class="bc-dica">{t('bench.prev.refinePick')}</p>}
         </div>
       );
   }

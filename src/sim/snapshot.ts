@@ -174,6 +174,9 @@ export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
     ash: ashValue(it),
     bestTier: bestTierForIlvl(it.ilvl),
     reforgeCount: it.reforgeCount,
+    heat: it.heat,
+    heatMax: it.heatMax,
+    clamp: it.clamp,
     cmp,
   };
 }
@@ -395,6 +398,11 @@ function benchView(g: Game): BenchView | null {
     polish: [...it.implicits, ...it.affixes].map((a) => ({ id: a.id, improve: 1 - a.roll })),
     ascension: it.rarity < 2 ? { rarityTo: (it.rarity + 1) as 1 | 2, adds: 1 }
       : it.affixes.length < maxAffixes(2) ? { rarityTo: 2, adds: 1 } : null,
+    refine: it.affixes.map((a) => {
+      const chk = checkCraft('refine', it, g.eco, a.id);
+      return { affixId: a.id, ok: chk.ok, reason: chk.reason ?? null, costs: chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) })), toTier: a.tier - 1 };
+    }),
+    heatCost: { refine: DATA.economy.recipes.refine.heat, clamp: DATA.economy.recipes.clamp.heat },
     reforge: it.rarity === 0 ? null : { lose: it.affixes.length, min: Math.min(count[0], maxAffixes(it.rarity)), max: Math.min(count[1], maxAffixes(it.rarity)) },
     last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp } : null,
     preview: {

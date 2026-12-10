@@ -951,3 +951,18 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .bc-bigorna > .bc-bigorna-arte { position: absolute; z-index: 0; left: 50%; bottom: 8px; width: 132px; height: 132px; transform: translateX(-50%); image-rendering: pixelated; opacity: 0.45; pointer-events: none; }
 @media (max-width: 760px) { .bc-bigorna > .bc-bigorna-arte { display: none; } }
 .bc-bigorna { align-self: stretch; }
+
+/* Calor do item e ações por afixo (Afinar, Grampo). */
+.bc-calor { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 8px 2px 0; font-size: 12px; color: var(--po); }
+.bc-calor span { font: 600 12px var(--t-titulo); color: #ffb070; }
+.bc-calor i { position: relative; height: 8px; background: #0e0b10; border: 1px solid #3a2a20; }
+.bc-calor i b { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #7a2a10, #f0862a, #ffd38a); box-shadow: 0 0 6px #f0862a88; }
+.bc-calor.frio span { color: #8aa0b8; }
+.bc-calor.frio i b { background: #3a4a5a; box-shadow: none; }
+.bc-afixos { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.bc-afixo { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; text-align: left; font-size: 13px; color: var(--osso); background: #120e14; border: 1px solid #3a3038; }
+button.bc-afixo { cursor: pointer; }
+.bc-afixo.on { border-color: var(--brasa); box-shadow: inset 3px 0 0 var(--brasa); background: linear-gradient(90deg, #2a1a14, #120e14); }
+.bc-afixo.falta { opacity: 0.6; }
+.bc-afixo small { color: #ffd98a; white-space: nowrap; }
+.bc-dica { color: var(--po) !important; font-size: 12px !important; }

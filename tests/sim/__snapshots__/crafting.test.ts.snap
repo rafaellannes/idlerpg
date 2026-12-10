@@ -65,6 +65,35 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "rarity": 1,
     "temper": 0,
   },
+  "refine": {
+    "actions": 1,
+    "affixes": [
+      {
+        "id": "dex",
+        "roll": 0.274,
+        "tier": 4,
+      },
+      {
+        "id": "resLight",
+        "roll": 0.697,
+        "tier": 5,
+      },
+      {
+        "id": "igniteChance",
+        "roll": 0.621,
+        "tier": 5,
+      },
+    ],
+    "implicits": [
+      {
+        "id": "impPhys",
+        "roll": 0.075,
+        "tier": 3,
+      },
+    ],
+    "rarity": 1,
+    "temper": 0,
+  },
   "reforge": {
     "actions": 1,
     "affixes": [

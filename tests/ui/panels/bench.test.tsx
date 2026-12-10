@@ -94,6 +94,51 @@ describe('BenchPanel', () => {
     expect(screen.getByText(/DPS [+−±-]/)).toBeTruthy();
   });
 
+  it('Afinar: escolher o afixo na lista do item e usar pede a forja com esse afixo', () => {
+    // Arrange
+    const { state, weaponId } = forge();
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    const affix = state.bench!.item.affixes[0]!;
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /Afinar/ }));
+    fireEvent.click(screen.getAllByRole('radio', { name: /T\d → T\d|T\d/ }).find((b) => b.closest('.bc-afixos'))!);
+    fireEvent.click(screen.getByRole('button', { name: /Usar Afinar/ }));
+
+    // Assert
+    expect(screen.getByText(/Calor/, { selector: '.bc-calor span' })).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'craft', recipe: 'refine', itemId: weaponId, affixId: affix.id });
+  });
+
+  it('Afinar: afixo já no teto do nível do item aparece como teto, não como subida', () => {
+    // Arrange
+    const { state } = forge(true, (g) => { for (const a of g.char!.equipment.weapon!.affixes) a.tier = 3; });
+    renderBench(state, fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /Afinar/ }));
+
+    // Assert
+    expect(screen.getAllByText('T3 · teto').length).toBe(state.bench!.item.affixes.length);
+    expect(screen.queryByText(/T3 → T2/)).toBeNull();
+  });
+
+  it('Reforja: Prender um afixo pede o Grampo nesse afixo', () => {
+    // Arrange
+    const { state, weaponId } = forge();
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    const affix = state.bench!.item.affixes[1]!;
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /Reforja/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Prender' })[1]!);
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'setClamp', itemId: weaponId, affixId: affix.id });
+  });
+
   it('o Mercador vende os materiais e mostra a carteira', () => {
     // Arrange
     const { state } = forge();

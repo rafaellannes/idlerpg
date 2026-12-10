@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeSaveFile, migrateSave, SAVE_VERSION, SaveError, type Migration } from '../../src/persist/migrations';
 import { DATA } from '../../src/sim/data';
+import { heatFor } from '../../src/sim/items';
 import { makeGame } from '../sim/helpers';
 
 function playedSave() {
@@ -77,7 +78,25 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     const out = migrateSave(raw);
 
     // Assert
-    expect(out.version).toBe(5);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.state.characters[0]!.awaitChecks).toBeUndefined();
+  });
+
+  it('deve dar Calor aos itens de um save da versão 5 (cheio, pela fórmula de quem nasce agora) e sem Grampo', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    const c = save.state.characters[0]!;
+    const old = c.equipment.weapon as unknown as Record<string, unknown>;
+    delete old.heat; delete old.heatMax; delete old.clamp;
+    const raw = { ...save, version: 5 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    const w = out.state.characters[0]!.equipment.weapon!;
+    expect(w.heat).toBe(heatFor(w.seed, w.rarity, w.ilvl));
+    expect(w.heatMax).toBe(w.heat);
+    expect(w.clamp).toBeNull();
   });
 });

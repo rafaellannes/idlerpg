@@ -7,6 +7,7 @@
   "maxAffixes": [0, 3, 5],
   "implicitCount": [1, 2],
   "temper": { "max": 5, "basePctPerLevel": 4 },
+  "heat": { "rarity": [10, 20, 30], "perIlvl": 0.3, "spread": 0.25 },
   "bases": [
     { "id": "short_sword", "slot": "weapon", "dl": 1, "dmg": [4, 8], "aps": 1.3, "crit": 5 },
     { "id": "hand_axe", "slot": "weapon", "dl": 6, "dmg": [7, 13], "aps": 1.2, "crit": 5 },

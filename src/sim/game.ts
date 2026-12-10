@@ -890,7 +890,14 @@ export class Game {
         }
         return { ok: false, err: 'err.noItem' };
       }
-      case 'craft': return this.counted(this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false), 'craft');
+      case 'craft': return this.counted(this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false, cmd.affixId), 'craft');
+      case 'setClamp': {
+        const f = this.findItem(cmd.itemId);
+        if (!f) return { ok: false, err: 'err.noItem' };
+        if (cmd.affixId !== null && !f.item.affixes.some((a) => a.id === cmd.affixId)) return { ok: false, err: 'err.unknown' };
+        f.item.clamp = cmd.affixId;
+        return { ok: true };
+      }
       case 'lab': return this.labCommand(c, cmd.what);
       case 'benchSelect': {
         if (this.benchItem !== cmd.itemId) this.benchLast = null;
@@ -1058,17 +1065,17 @@ export class Game {
     return { ok: true };
   }
 
-  private craft(recipe: RecipeId, itemId: string, confirm: boolean): CommandResult {
+  private craft(recipe: RecipeId, itemId: string, confirm: boolean, affixId?: string): CommandResult {
     const f = this.findItem(itemId);
     if (!f) return { ok: false, err: 'err.noItem' };
-    const chk = checkCraft(recipe, f.item, this.eco);
+    const chk = checkCraft(recipe, f.item, this.eco, affixId);
     if (!chk.ok) return { ok: false, err: chk.reason };
     if (chk.needsConfirm && !confirm) return { ok: false, err: 'confirm.reforgeTempered', needsConfirm: true };
     const c = this.needChar();
     const before = structuredClone(f.item);
     const equipped = f.where === 'equip';
     const scoreBefore = equipped ? this.score(computeStats(c)) : null;
-    const r = applyCraft(recipe, f.item, this.eco);
+    const r = applyCraft(recipe, f.item, this.eco, affixId);
     if (!r.ok) return { ok: false, err: r.reason };
     if (equipped) this.refreshRun();
     const scoreAfter = equipped ? this.score(computeStats(c)) : null;

@@ -130,6 +130,8 @@ export const itemsSchema = z.object({
   maxAffixes: z.tuple([z.number(), z.number(), z.number()]),
   implicitCount: range,
   temper: z.object({ max: z.number().int(), basePctPerLevel: z.number() }),
+  /** Calor do item (orçamento das ações dirigidas): base por raridade, mais por nível do item, com variação ± spread. */
+  heat: z.object({ rarity: z.tuple([z.number(), z.number(), z.number()]), perIlvl: z.number(), spread: z.number().min(0).max(1) }),
   bases: z.array(baseDef),
   exquisiteNameCount: range,
 });
@@ -380,6 +382,10 @@ export const economySchema = z.object({
     reforge: z.object({ gold: z.number(), material: z.string(), growth: z.number() }),
     polish: z.object({ gold: z.number(), material: z.string() }),
     temper: z.object({ ashPerLevel: z.number(), goldPerLevel: z.number() }),
+    /** Afinar: sobe 1 tier do afixo escolhido. Ouro e Cinza por passo de tier (× quanto melhor o tier novo); Calor em faixa. */
+    refine: z.object({ gold: z.number(), ashPerTier: z.number(), heat: z.tuple([z.number().int(), z.number().int()]) }),
+    /** Grampo: prende 1 afixo na Reforja; a Reforja custa goldMult × o ouro e gasta Calor em faixa. */
+    clamp: z.object({ goldMult: z.number(), heat: z.tuple([z.number().int(), z.number().int()]) }),
   }),
   ilvlCostFactor: z.number(),
   vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension', 'insignia']), price: z.number() })),

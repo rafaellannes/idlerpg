@@ -16,7 +16,10 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lock'), itemId: z.string(), locked: z.boolean() }),
   z.object({ type: z.literal('toChest'), itemId: z.string(), tab: z.number().int().min(0) }),
   z.object({ type: z.literal('fromChest'), itemId: z.string() }),
-  z.object({ type: z.literal('craft'), recipe: z.enum(['ascension', 'reforge', 'polish', 'temper']), itemId: z.string(), confirm: z.boolean().optional() }),
+  /** `affixId`: afixo escolhido (Afinar). */
+  z.object({ type: z.literal('craft'), recipe: z.enum(['ascension', 'reforge', 'polish', 'temper', 'refine']), itemId: z.string(), affixId: z.string().optional(), confirm: z.boolean().optional() }),
+  /** Grampo: prende (ou solta, com null) 1 afixo do item para a próxima Reforja. Prender é grátis; a Reforja cobra. */
+  z.object({ type: z.literal('setClamp'), itemId: z.string(), affixId: z.string().nullable() }),
   z.object({ type: z.literal('benchSelect'), itemId: z.string().nullable() }),
   z.object({ type: z.literal('allocAttr'), attr: z.enum(['str', 'dex', 'int', 'vit']), n: z.number().int().min(1).max(500) }),
   z.object({ type: z.literal('resetAttrs') }),

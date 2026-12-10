@@ -131,7 +131,7 @@ describe('crafting: regras', () => {
     for (const r of RECIPES) {
       const { eco } = richEconomy();
       const it = generateItem({ id: 'g', seed: 777, ilvl: 33, rarity: 1, src: 'golden', tick: 0, era: 1 });
-      applyCraft(r, it, eco);
+      applyCraft(r, it, eco, r === 'refine' ? it.affixes[0]?.id : undefined);
       out[r] = { rarity: it.rarity, affixes: it.affixes, implicits: it.implicits, temper: it.temper, actions: it.actions };
     }
     expect(out).toMatchSnapshot();

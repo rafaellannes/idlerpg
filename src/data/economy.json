@@ -5,7 +5,9 @@
     "ascension": { "gold": 40, "material": "ascension" },
     "reforge": { "gold": 90, "material": "reforge", "growth": 0.5 },
     "polish": { "gold": 30, "material": "polish" },
-    "temper": { "ashPerLevel": 10, "goldPerLevel": 60 }
+    "temper": { "ashPerLevel": 10, "goldPerLevel": 60 },
+    "refine": { "gold": 150, "ashPerTier": 12, "heat": [4, 8] },
+    "clamp": { "goldMult": 1.5, "heat": [3, 6] }
   },
   "ilvlCostFactor": 0.1,
   "vendor": [
