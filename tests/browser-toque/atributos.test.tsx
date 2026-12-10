@@ -77,6 +77,8 @@ async function mount(): Promise<Command[]> {
   await new Promise((r) => setTimeout(r, 100));
   // fontes carregadas antes de medir: com a máquina carregada, a troca da fonte reserva pela do jogo mexia a roda depois
   await document.fonts.ready;
+  // uma face que ainda não começou a carregar não entra no fonts.ready: carrega todas antes de medir (achado da F10c)
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
   return sent;
 }
 

@@ -158,6 +158,8 @@ async function mount(): Promise<Command[]> {
   // Fontes carregadas antes de medir (a troca da fonte reserva pela do jogo mexe o layout) e rola até a bolsa como quem
   // vai mexer nela: assim o toque não precisa rolar a página e "a bolsa parada" mede só o layout.
   await document.fonts.ready;
+  // uma face que ainda não começou a carregar não entra no fonts.ready: carrega todas antes de medir (achado da F10c)
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
   document.querySelector<HTMLElement>('.bolsa')!.scrollIntoView({ block: 'start' });
   await frames(2);
   return sent;
