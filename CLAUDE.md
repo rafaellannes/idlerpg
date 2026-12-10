@@ -44,8 +44,10 @@ Carregue a skill antes de mexer na área: `pixijs` (arena, `src/render`), `preac
 save, trava de aba, PWA, empacotamento), `zod-v4` (schemas), `vite`, `vitest`, `javascript-testing-expert` (testes e
 fast-check), `arpg-balance` (qualquer número em `src/data`), `accessibility-engineering` (auditar acessibilidade das
 telas), `systematic-debugging` (qualquer bug ou teste falhando: causa raiz antes de corrigir),
-`verification-before-completion` (antes de dizer que algo está pronto) e `auditoria` (auditorias e reauditorias: só
-mede e propõe, não corrige; tudo em `docs/auditoria/<data>/`).
+`verification-before-completion` (antes de dizer que algo está pronto), `memory-leak-debugging` (memória que cresce em
+sessão longa: instantâneos de heap pelo MCP `chrome-devtools`, configurado por máquina, comando em
+`docs/auditoria/2026-12-10/mcps.md`) e `auditoria` (auditorias e reauditorias: só mede e propõe, não corrige; tudo em
+`docs/auditoria/<data>/`).
 Origem e licença de cada uma: `.claude/skills/SOURCES.md`. Skills só no projeto, nunca globais; skill de terceiros só
 depois de ler o conteúdo e conferir a licença.
 

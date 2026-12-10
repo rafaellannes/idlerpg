@@ -82,8 +82,8 @@ Escritas para este projeto, com o `skill-creator` para testar se disparam na hor
 - Corrigidas: `arpg-balance` (metas do design × limites do script, ferramentas de medição, Votos), `browser-platform`
   (quarentena do save, aba duplicada como o código faz, aba oculta só mede com janela) e `preact-ui` (chaves montadas e
   ponte para `game-ui`).
-- Ficou para depois: `memory-leak-debugging` (precisa do servidor MCP `chrome-devtools-mcp`) e os agentes de teste do
-  Playwright (esperam o `@playwright/test`).
+- Ficaram para depois os agentes de teste do Playwright (esperam o `@playwright/test`). A `memory-leak-debugging` entrou
+  no mesmo dia, junto com o servidor MCP `chrome-devtools` (ver `mcps.md`).
 - Ferramentas da auditoria versionadas em `scripts/auditoria/`; `personas.ts` e `fatia.ts` saíram de `art/raw/` (fora do git)
   para `scripts/playtest/`.
-- Na tabela da seção 4, as marcadas com `*` passaram a existir, menos `memory-leak-debugging`.
+- Na tabela da seção 4, todas as marcadas com `*` passaram a existir.

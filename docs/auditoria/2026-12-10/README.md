@@ -7,7 +7,7 @@ Feita sobre o commit `2b022c9`; o jogo não foi alterado. As correções vieram 
 | --- | --- |
 | `AUDITORIA.md` | O relatório: notas, top 10, passos 0 a 8 e 4B, conformidade, juice, galeria, redesign, plano em 3 ondas, roteiro de to-dos, perguntas |
 | `skills.md` | Análise das skills do projeto e das candidatas de fora (pedido do usuário no mesmo dia) |
-| `mcps.md` | MCPs que ajudariam o projeto: os já conectados e pouco usados, os recomendados e os descartados |
+| `mcps.md` | MCPs que ajudariam o projeto: o instalado (Chrome DevTools, com o comando para recriar), os já conectados e pouco usados, os recomendados e os descartados |
 | `logs/` | Saída de cada comando: instalação, tipos, lint, cobertura, build, simuladores, navegador, FPS, memória, save (os `.log` ficam fora do git pela regra geral `*.log`; no git vão os `.json` e `.txt`) |
 | `sim-out/` | JSON das 12 rodadas do simulador da auditoria (`scripts/auditoria/ttk.ts`) |
 | `coverage/` | Resumo da cobertura dos testes unitários (fora do git pela regra geral `coverage/`) |

@@ -53,7 +53,8 @@ Use the project's own commands first (`CLAUDE.md`), then the audit tools. Record
    audit folder.
 1. **Play:** `npm run build`, then `npx tsx scripts/auditoria/play.spec.ts 360,768,1024,1440 teste,checkin,tempo,normal,corrupcao`
    (4 widths, full flow, check-in taps, time to playable with emulated 4G, 60 s of real-time combat frames, reload,
-   second tab, corrupted save). FPS: `npx tsx scripts/auditoria/bench/run.ts`. Memory: `npx tsx scripts/auditoria/perf-mem.ts 10`.
+   second tab, corrupted save). FPS: `npx tsx scripts/auditoria/bench/run.ts`. Memory: `npx tsx scripts/auditoria/perf-mem.ts 10`
+   (measures growth; to find what is retained, use the `memory-leak-debugging` skill with the `chrome-devtools` MCP).
    Save loss when nothing is readable: `npx tsx scripts/auditoria/save-downgrade.ts`.
 2. **"Cara de IA":** read the screenshots one by one; the `layoutAudit` entries in `logs/play-*.json` give the font
    families and touch targets under 44 px per screen. Use the checklist in the `game-ui` skill.
