@@ -85,12 +85,12 @@ describe('Equipamento: os três números grandes e a prévia', () => {
     // Act
     fireEvent.mouseEnter(bagItem(item.id));
 
-    // Assert
+    // Assert: a cota de malha tem armadura de base, então a Defesa sobe; o Dano não muda e não mostra nada
     const d = item.cmp!.delta;
-    const nums = numbers();
-    if (d.life !== 0) expect(nums.vida).toContain(`${d.life > 0 ? '▲' : '▼'}${Math.abs(d.life)}`);
-    if (d.ehp !== 0) expect(nums.defesa).toContain(`${d.ehp > 0 ? '▲' : '▼'}${Math.abs(d.ehp)}`);
-    expect(d.life !== 0 || d.ehp !== 0 || d.dps !== 0).toBe(true);
+    expect(d.ehp).toBeGreaterThan(0);
+    expect(d.dps).toBe(0);
+    expect(numbers().defesa).toContain(`▲${d.ehp}`);
+    expect(document.querySelector('.numero.n-dano .delta')).toBeNull();
   });
 
   it('ao tirar o mouse, a prévia some', () => {
@@ -164,6 +164,41 @@ describe('Equipamento: ação direta', () => {
     // Assert
     expect(sent).toEqual([{ type: 'unequip', slot: 'weapon' }]);
     expect(toastList.value.map((x) => x.key)).toEqual(['err.invFull']);
+  });
+
+  it('no toque, segurar a peça (menu de contexto do celular) não equipa: é o começo do arrasto', () => {
+    // Arrange
+    const { state, item } = withBagItem();
+    const { client, sent } = fakeClient();
+    mount(state, client);
+    const el = bagItem(item);
+
+    // Act
+    fireEvent.pointerDown(el, { pointerType: 'touch', button: 0, clientX: 10, clientY: 10 });
+    fireEvent.contextMenu(el);
+
+    // Assert
+    expect(sent).toEqual([]);
+  });
+
+  it('depois de equipar pelo teclado, o foco vai para o espaço onde a peça entrou', async () => {
+    // Arrange
+    const { game } = hero();
+    const it = makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 });
+    game.char!.inventory.push(it);
+    const { client } = fakeClient();
+    const view = render(<RuntimeProvider value={{ client, sfx: null }}><EquipmentPanel state={buildState(game, [])} /></RuntimeProvider>);
+    bagItem(it.id).focus();
+
+    // Act
+    fireEvent.keyDown(bagItem(it.id), { key: 'Enter' });
+    await new Promise((r) => setTimeout(r, 0));
+    game.apply({ type: 'equip', itemId: it.id });
+    bagItemGone(it.id);
+    view.rerender(<RuntimeProvider value={{ client, sfx: null }}><EquipmentPanel state={buildState(game, [])} /></RuntimeProvider>);
+
+    // Assert
+    expect(document.activeElement?.getAttribute('data-slot')).toBe('chest');
   });
 
   it('equipar com sucesso toca o som e acende o espaço e a heroína', async () => {
@@ -381,6 +416,11 @@ function bagItem(id: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${id}"]`);
   if (!el) throw new Error(`item ${id} não está na bolsa`);
   return el;
+}
+
+/** Como o navegador faz quando o botão focado sai da tela: o foco volta para o body. */
+function bagItemGone(id: string): void {
+  if (document.activeElement?.getAttribute('data-item') === id) (document.activeElement as HTMLElement).blur();
 }
 
 function numbers(): { dano: string; vida: string; defesa: string } {

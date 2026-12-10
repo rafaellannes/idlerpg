@@ -342,7 +342,7 @@ export function ItemCarta(p: {
   const chip = (label: string, v: number) => (v === 0 ? null
     : <span class={v > 0 ? 'sobe' : 'desce'}>{label} {v > 0 ? '+' : '−'}{fmt(Math.abs(v))}</span>);
   return (
-    <div class={`carta r${it.rarity} ${p.pinned ? 'presa' : ''}`} role={p.pinned ? 'dialog' : 'tooltip'} aria-label={itemTitle(it)} style={p.style}>
+    <div id="carta-item" class={`carta r${it.rarity} ${p.pinned ? 'presa' : ''}`} role={p.pinned ? 'dialog' : 'tooltip'} aria-label={itemTitle(it)} style={p.style}>
       <div class="faixa">
         <div class="carta-nome"><span aria-hidden="true">{RARITY_SHAPE[it.rarity]}</span> {itemTitle(it)}
           {it.temper > 0 ? <span class="item-temper"> {t('item.temper', { n: it.temper })}</span> : null}</div>

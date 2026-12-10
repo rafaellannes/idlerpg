@@ -88,7 +88,20 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   const [scale, setScale] = useState(4);
   const drag = useRef<{ payload: DragPayload; icon: string; x0: number; y0: number; started: boolean; touch: boolean; timer: ReturnType<typeof setTimeout> | null } | null>(null);
   const suppressClick = useRef(false);
+  /** O último aperto foi de dedo: no toque, segurar abre o menu de contexto, que aqui não pode equipar. */
+  const touchPress = useRef(false);
+  /** Depois de equipar pelo teclado, o foco vai para o espaço (a peça sai da bolsa e o foco cairia no nada). */
+  const focusSlot = useRef<EquipSlot | null>(null);
   const st = state.stats;
+
+  useEffect(() => {
+    const slot = focusSlot.current;
+    if (!slot) return;
+    focusSlot.current = null;
+    if (document.activeElement === document.body || !document.activeElement?.isConnected) {
+      document.querySelector<HTMLElement>(`.espaco[data-slot="${slot}"]`)?.focus();
+    }
+  }, [state.rev]);
 
   // A heroína ocupa ~64% da altura do boneco, em escala inteira (pixel nítido).
   useEffect(() => {
@@ -108,14 +121,16 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   const pinShown = pin && pinned ? { ...pinned, item: pin.item, from: pin.from } : null;
 
   /** Manda o comando; se der certo, o retorno de equipar (som, brilho no espaço e na heroína) ou de queimar/vender. */
-  const run = async (cmd: Command): Promise<void> => {
+  const run = async (cmd: Command, byKey = false): Promise<void> => {
     const r = await act(cmd);
     if (!r.ok) return;
+    setHover(null);
     if (cmd.type === 'equip') {
       const slot = cmd.slot ?? state.inventory.find((i) => i.id === cmd.itemId)?.cmp?.slot;
       sfx?.play('unlock');
       equippedOnce.value = true;
       if (slot) setFlash((f) => ({ slot, n: (f?.n ?? 0) + 1 }));
+      if (slot && byKey) focusSlot.current = slot;
     } else if (cmd.type === 'disenchant' || cmd.type === 'sell') {
       sfx?.play('material');
       setFlash((f) => ({ slot: cmd.type === 'sell' ? 'ouro' : 'forja', n: (f?.n ?? 0) + 1 }));
@@ -174,6 +189,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   }, [chestTab, state.rev]);
 
   const startDrag = (e: PointerEvent, item: ItemView, from: EquipSlot | 'chest' | null) => {
+    touchPress.current = e.pointerType === 'touch';
     if (e.button !== 0) return;
     const touch = e.pointerType === 'touch';
     const d = { payload: { id: item.id, slot: item.slot, from }, icon: itemIcon(item.baseId) ?? '', x0: e.clientX, y0: e.clientY, started: false, touch, timer: null as ReturnType<typeof setTimeout> | null };
@@ -218,9 +234,10 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
               <button key={s.slot} type="button" class={cls} data-slot={s.slot} data-drop={`slot:${s.slot}`}
                 style={{ left: `${(s.x / BOX_W) * 100}%`, top: `${(s.y / BOX_H) * 100}%` }}
                 aria-label={it ? `${t(`slot.${s.slot}`)}: ${itemTitle(it)} (${t(`rarity.${it.rarity}`)})` : t('equip.slotEmpty', { slot: t(`slot.${s.slot}`) })}
+                aria-describedby={it && (hover?.item.id === it.id || pinShown?.item.id === it.id) ? 'carta-item' : undefined}
                 onClick={(e) => { if (it) toggle(it, s.slot, e.currentTarget); }}
                 onDblClick={() => { if (it) void run({ type: 'unequip', slot: s.slot }); }}
-                onContextMenu={(e) => { e.preventDefault(); if (it) void run({ type: 'unequip', slot: s.slot }); }}
+                onContextMenu={(e) => { e.preventDefault(); if (it && !touchPress.current) void run({ type: 'unequip', slot: s.slot }); }}
                 onPointerDown={(e) => { if (it) startDrag(e, it, s.slot); }}
                 onMouseEnter={(e) => { if (it) show(it, s.slot, e.currentTarget); }}
                 onMouseLeave={() => setHover(null)}
@@ -235,7 +252,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       </section>
 
       {st ? (
-        <section class="numeros" aria-label={t('equip.numbers')} aria-live="polite">
+        <section class="numeros" aria-label={t('equip.numbers')}>
           <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(st.dps)} delta={preview?.delta.dps ?? 0} />
           <Numero k="vida" icon={matIcon('heart')} label={t('equip.life')} value={Math.round(st.life)} delta={preview?.delta.life ?? 0} />
           <Numero k="defesa" icon={itemIcon('tower_shield')} label={t('equip.defense')} value={st.ehp.total} delta={preview?.delta.ehp ?? 0} hint={t('equip.defense.hint')} />
@@ -271,9 +288,10 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
             <div class="bolsa-grade">
               {bag.map((it) => (
                 <ItemTile key={it.id} item={it} from={null} fresh={isFresh(it.id)} dragging={ghost?.payload.id === it.id}
+                  described={hover?.item.id === it.id || pinShown?.item.id === it.id} touchPress={touchPress}
                   onShow={show} onHide={() => setHover(null)}
                   onToggle={toggle} onDrag={startDrag}
-                  onEquip={() => void run({ type: 'equip', itemId: it.id })} onBurn={() => void run({ type: 'disenchant', itemId: it.id })} />
+                  onEquip={(byKey) => void run({ type: 'equip', itemId: it.id }, byKey)} onBurn={() => void run({ type: 'disenchant', itemId: it.id })} />
               ))}
               {bag.length === 0 ? <p class="bolsa-vazia">{t('ui.empty')}</p> : null}
             </div>
@@ -282,6 +300,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
             <div class="bolsa-grade">
               {(state.chest[chestTab] ?? []).map((it) => (
                 <ItemTile key={it.id} item={it} from="chest" fresh={false} dragging={ghost?.payload.id === it.id}
+                  described={hover?.item.id === it.id || pinShown?.item.id === it.id} touchPress={touchPress}
                   onShow={show} onHide={() => setHover(null)}
                   onToggle={toggle} onDrag={startDrag}
                   onEquip={() => void run({ type: 'fromChest', itemId: it.id })} onBurn={() => undefined} />
@@ -373,7 +392,7 @@ function ItemTile(p: {
   item: ItemView; from: 'chest' | null; fresh: boolean; dragging: boolean;
   onShow: (it: ItemView, from: 'chest' | null, el: Element) => void; onHide: () => void;
   onToggle: (it: ItemView, from: 'chest' | null, el: Element) => void; onDrag: (e: PointerEvent, it: ItemView, from: 'chest' | null) => void;
-  onEquip: () => void; onBurn: () => void;
+  onEquip: (byKey: boolean) => void; onBurn: () => void; described: boolean; touchPress: { current: boolean };
 }) {
   const it = p.item;
   const icon = itemIcon(it.baseId);
@@ -381,11 +400,12 @@ function ItemTile(p: {
   const label = `${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${sub ? ` · ${sub}` : ''} (${t(`rarity.${it.rarity}`)})${it.locked ? ` · ${t('item.locked')}` : ''}`;
   return (
     <button type="button" class={`item r${it.rarity} ${p.dragging ? 'levado' : ''} ${it.locked ? 'travado' : ''}`} data-item={it.id} aria-label={label}
+      aria-describedby={p.described ? 'carta-item' : undefined}
       onClick={(e) => p.onToggle(it, p.from, e.currentTarget)}
-      onDblClick={p.onEquip}
-      onContextMenu={(e) => { e.preventDefault(); p.onEquip(); }}
+      onDblClick={() => p.onEquip(false)}
+      onContextMenu={(e) => { e.preventDefault(); if (!p.touchPress.current) p.onEquip(false); }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); p.onEquip(); }
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); p.onEquip(true); }
         else if ((e.key === 'Delete' || e.key === 'Backspace') && p.from === null) { e.preventDefault(); e.stopPropagation(); p.onBurn(); }
       }}
       onPointerDown={(e) => p.onDrag(e, it, p.from)}

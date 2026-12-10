@@ -23,13 +23,14 @@ export const HERO_W = BOX.x1 - BOX.x0;
 export const HERO_H = BOX.y1 - BOX.y0;
 const FRAME_MS = 1000 / Math.max(1, IDLE.length);
 
-/** Maior escala inteira em que a heroína cabe na altura dada (mínimo 1). */
-export function heroScale(height: number, share = 0.64): number {
+/** Maior escala inteira em que a heroína cabe na altura dada (mínimo 1): entre os anéis e o elmo, ~69% do boneco. */
+export function heroScale(height: number, share = 0.69): number {
   return Math.max(1, Math.floor((height * share) / HERO_H));
 }
 
 export function HeroSprite({ scale }: { scale: number }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const still = prefs.value.reduceFx;
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d') ?? null;
@@ -48,13 +49,13 @@ export function HeroSprite({ scale }: { scale: number }) {
     const loaded = () => {
       if (!alive) return;
       draw();
-      if (prefs.peek().reduceFx) return;
+      if (still) return;
       timer = setInterval(() => { i++; draw(); }, FRAME_MS);
     };
     img.addEventListener('load', loaded, { once: true });
     img.src = heroiUrl;
     return () => { alive = false; if (timer) clearInterval(timer); img.removeEventListener('load', loaded); };
-  }, []);
+  }, [still]);
   return (
     <canvas ref={ref} class="heroi-sprite" width={HERO_W} height={HERO_H} aria-hidden="true"
       style={{ width: `${HERO_W * scale}px`, height: `${HERO_H * scale}px` }} />
