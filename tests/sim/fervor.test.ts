@@ -214,7 +214,7 @@ describe('Game: Fervor por Círculo', () => {
     const f = buildState(g, []).maps!.fervor;
 
     // Assert
-    expect(f).toMatchObject({ unlocked: true, auto: false, circle: TOP.n, level: 2, target: 4, autoCap: Math.max(0, 4 - B), max: F.max });
+    expect(f).toMatchObject({ unlocked: true, auto: false, circle: TOP.n, level: 2, target: 4, autoCap: Math.max(0, 4 - B), below: B, max: F.max });
     expect(f.points).toHaveLength(F.max + 1);
     expect(f.points[4]!.ok).toBe(true);
     expect(f.points[5]!.ok).toBe(false);
@@ -223,6 +223,20 @@ describe('Game: Fervor por Círculo', () => {
 });
 
 describe('Game: Fervor automático', () => {
+  it('deve parar 2 pontos abaixo do limite dos checks (decisão do usuário para o achado D2: quem sobe à mão ganha mais)', () => {
+    // Arrange
+    const g = circlesGame(TOP.n);
+    heroWithLife(g, lifeFor(6));
+
+    // Act
+    const cap = g.fervorAutoCap(g.char!, TOP.n);
+
+    // Assert
+    expect(F.auto.below).toBe(2);
+    expect(g.fervorTarget(g.char!, TOP.n)).toBe(6);
+    expect(cap).toBe(4);
+  });
+
   it('deve subir 1 ponto a cada auto.after mapas limpos até auto.below pontos abaixo do limite dos checks', () => {
     // Arrange
     const g = circlesGame(TOP.n);

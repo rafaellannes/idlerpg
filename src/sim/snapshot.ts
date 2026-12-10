@@ -484,6 +484,7 @@ function fervorView(g: Game, c: Character, running: number | null): FervorView {
     running,
     target: unlocked ? g.fervorTarget(c, n) : 0,
     autoCap: unlocked ? g.fervorAutoCap(c, n) : 0,
+    below: F.auto.below,
     wait: c.fervor.wait,
     byCircle: DATA.zones.circles.map((ci) => ({ n: ci.n, level: g.fervorOf(c, ci.n), best: c.fervor.best[String(ci.n)] ?? 0 })),
     points,

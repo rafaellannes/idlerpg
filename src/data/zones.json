@@ -57,7 +57,7 @@
     "rareEvery": 2,
     "waveEvery": 3,
     "checks": { "life": 0.05, "dps": 0.08 },
-    "auto": { "after": 3, "afterFall": 10, "below": 3 }
+    "auto": { "after": 3, "afterFall": 10, "below": 2 }
   },
   "ruptureBoss": { "id": "rupture_lair", "biome": "rupture", "level": 14, "rooms": [2, 2], "packs": [4, 5], "packSize": [4, 6],
     "families": ["rupture_spawn"], "boss": "rupture_herald", "eliteChance": 0.2, "rareChance": 0.1, "resPenalty": 15,

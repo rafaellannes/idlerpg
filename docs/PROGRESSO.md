@@ -651,3 +651,5 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   quadros, e rolam até a bolsa antes de tocar. Em pé, a fornalha e o ouro vão para cima da grade (embaixo das 60 casas
   ficavam fora da tela e não dava para arrastar até eles); teste novo de arrastar com o dedo até a fornalha. Pendente: o
   teste do toque lento de 600 ms ainda falha às vezes (pulado, com nota) mesmo escolhendo a peça no fim do toque armado.
+- Margem do automático: 2 pontos abaixo do limite dos checks (decisão do usuário); quem decide ganha +4,9% de nível em 6 h e
+  +12,9% de Círculo em 10 h (meta de 15% ainda não batida); nível 30 em 3,96–5,62 h.

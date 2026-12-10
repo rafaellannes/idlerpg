@@ -40,6 +40,18 @@ describe('MapsPanel: Fervor', () => {
     expect(container.querySelectorAll('select, input').length).toBe(0);
   });
 
+  it('deve dizer até onde o automático sobe e quantos pontos abaixo do limite da build ele fica', () => {
+    // Arrange
+    const state = snapshot({ circles: true, fervor: 3 });
+    const f = state.maps!.fervor;
+
+    // Act
+    renderMaps(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getByText(new RegExp(`${f.below} abaixo do seu limite ${f.target}`))).toBeTruthy();
+  });
+
   it('o "+" deve pedir setFervor no Círculo escolhido com 1 ponto a mais', () => {
     // Arrange
     const state = snapshot({ circles: true, fervor: 3 });

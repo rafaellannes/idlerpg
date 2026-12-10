@@ -256,8 +256,9 @@ export interface FervorView {
   running: number | null;
   /** O mais alto em que a build passa nos checks do Círculo escolhido. */
   target: number;
-  /** Até onde o automático sobe (alguns pontos abaixo de `target`: a opção segura). */
+  /** Até onde o automático sobe: `below` pontos abaixo de `target` (a opção segura; quem escolhe à mão vai além). */
   autoCap: number;
+  below: number;
   /** Mapas limpos até o automático poder subir de novo. */
   wait: number;
   /** Fervor escolhido e recorde vencido por Círculo. */
