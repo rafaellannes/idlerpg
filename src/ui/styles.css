@@ -1192,7 +1192,7 @@ button.bc-afixo { cursor: pointer; }
 .dica-unica { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
 .bolsa-topo .filtros { margin-left: auto; }
 .filtros .escolha button { min-width: 40px; font-size: var(--fs-l); }
-.filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; }
+.filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; } .filtros .escolha-3 { color: #f07a24; }
 .bolsa-corpo { grid-column: 1; min-height: 0; }
 .bolsa-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; align-content: start; }
 .bolsa-vazia { margin: 6px 0; color: var(--pedra); font-style: italic; }
@@ -1402,7 +1402,7 @@ button.bc-afixo { cursor: pointer; }
 .item-unique { margin-top: 6px; border-top: 1px solid #f07a2455; padding-top: 4px; }
 .unique-mech { list-style: none; margin: 0; padding: 0; color: #ffd9b8; }
 .unique-mech li + li { margin-top: 3px; }
-.unique-drawback { list-style: none; margin: 4px 0 0; padding: 0; color: var(--danger); }
-.unique-awaken { margin-top: 4px; font-size: 0.9em; color: #e8c8a8; }
+.unique-drawback { list-style: none; margin: 4px 0 0; padding: 0; color: #ff8a7a; }
+.unique-awaken { margin-top: 4px; font-size: var(--fs-s); color: #e8c8a8; }
 .unique-awaken-bar { display: block; height: 4px; margin-top: 2px; background: #2a1a12; border: 1px solid #5a3420; }
 .unique-awaken-bar i { display: block; height: 100%; background: var(--abrasado); }
