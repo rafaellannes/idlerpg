@@ -13,6 +13,9 @@ import { shortcutLabel } from './hotkeys';
  * À esquerda, o trilho de ícones grandes (embaixo, no celular em pé); no alto, o nome da tela; o resto é a tela.
  * Esc fecha (App), os atalhos de teclado trocam de tela, as setas andam pelo trilho.
  */
+/** Telas já refeitas na linguagem nova: usam a área toda, sem a coluna de ferro das antigas. */
+const FULL: ReadonlySet<TabId> = new Set(['inventory']);
+
 export function HeroScreen({ tabs, dots, children }: {
   tabs: readonly TabId[];
   dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>;
@@ -73,7 +76,7 @@ function Open({ id, tabs, dots, children }: { id: TabId; tabs: readonly TabId[];
         <h2 id="tela-titulo">{t(`tab.${id}`)}</h2>
         <button type="button" class="fechar" aria-label={t('act.close')} title={`${t('act.close')} (Esc)`} onClick={closeWindow}>×</button>
       </header>
-      <div class={`tela-corpo janela janela-${id}`} role="tabpanel" id="tela-painel" aria-labelledby="tela-titulo">
+      <div class={`tela-corpo janela janela-${id} ${FULL.has(id) ? 'tela-cheia' : ''}`} role="tabpanel" id="tela-painel" aria-labelledby="tela-titulo">
         <div class="janela-corpo"><WindowBoundary resetKey={id}>{children}</WindowBoundary></div>
       </div>
     </section>

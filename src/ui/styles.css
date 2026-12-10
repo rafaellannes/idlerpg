@@ -528,7 +528,7 @@ small { font-size: var(--fs-s); }
 
 /* ══════════════════ Refino: molduras de pixel art, HUD mais compacto, inventário de ARPG ══════════════════ */
 /* painéis pequenos do HUD com a moldura de ferro (a mesma célula do inventário: unidade visual) */
-.heroi, .cronica, .objetivo-hud, .inv-dica {
+.heroi, .cronica, .objetivo-hud {
   border-style: solid; border-width: 19px; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round;
   background: #292e32 padding-box;
   image-rendering: pixelated;
@@ -585,32 +585,6 @@ small { font-size: var(--fs-s); }
 .slot-sigla { font: 600 var(--fs-m) var(--t-titulo); color: var(--osso); }
 .janela .slot-label { font: var(--fs-s) var(--t-texto); color: var(--pedra-clara); }
 .janela .slot-ilvl { color: #b9ab98; text-shadow: 0 1px 0 #000; }
-
-/* inventário: abas, boneco ladeado pelos espaços, bolsa em grade, dica flutuando à esquerda */
-.inv-abas { display: flex; border: 1px solid #3b3440; width: max-content; margin: 2px 0 12px; }
-.inv-abas button { font: var(--fs-m) var(--t-texto); color: var(--po); background: transparent; border: 0; padding: 6px 14px; cursor: pointer; }
-.inv-abas button.on { background: #2a2028; color: var(--osso); box-shadow: inset 0 -2px 0 var(--bronze); }
-.inv-abas button:focus-visible { outline: 2px solid var(--bronze); outline-offset: -2px; }
-.inv-barra { display: flex; gap: 8px; align-items: center; margin: 12px 0 8px; }
-.inv-barra b { font: 600 var(--fs-l) var(--t-titulo); color: var(--osso); margin-right: auto; }
-.inv-barra .input { width: 130px; }
-.grid.bolsa { grid-template-columns: repeat(10, 1fr); gap: 3px; }
-.inv-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-.inv-dica { position: absolute; right: calc(100% + 10px); top: 96px; width: 340px; max-height: calc(100% - 110px); display: flex; flex-direction: column; padding: 2px 6px 6px; }
-.inv-dica.dupla { width: 660px; }
-.inv-dica-cartas { min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
-.inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr 1fr; }
-.inv-dica.dupla .cmp-with { border-left: 1px solid #3a3038; padding-left: 12px; }
-.inv-dica-acoes { flex: none; margin-top: 6px; padding-top: 8px; border-top: 1px solid #3a3038; }
-.inv-dica-atalho { flex: none; margin: 6px 0 0; font-size: var(--fs-s); color: var(--po); }
-.inv-dica .item-card { background: transparent; border: 0; padding: 4px 2px; }
-.inv-dica .fechar { position: absolute; right: 2px; top: 0; z-index: 1; }
-@media (max-width: 760px) { .inv-abas { flex-wrap: wrap; width: auto; } .inv-dica, .inv-dica.dupla { position: relative; right: auto; top: auto; width: auto; max-height: none; } .inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr; } }
-/* Tablet em pé (761–900 px, classe .retrato do ui/layout.ts): a dica também vai para baixo da bolsa. Antes só valia até
-   760 px e, num iPad em pé, Equipar, Vender e Desmanchar ficavam fora da tela (auditoria P7.1). */
-.retrato .inv-abas { flex-wrap: wrap; width: auto; }
-.retrato .inv-dica, .retrato .inv-dica.dupla { position: relative; right: auto; top: auto; width: auto; max-height: none; }
-.retrato .inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr; }
 /* líquido dos globos com textura de pixel (pontilhado 2 px) e superfície clara, como pixel art */
 .liquido i::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#0000002a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
 .liquido i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff55; box-shadow: 0 2px 0 #ffffff1a; }
@@ -626,65 +600,7 @@ small { font-size: var(--fs-s); }
 .toasts .toast-warn::before { background: var(--sangue); }
 .toasts .toast-tip::before { background: var(--encantado); }
 .toasts .toast .btn { background: #1b1620; border: 1px solid #4a4250; border-radius: 0; box-shadow: none; color: var(--osso); }
-/* inventário mais compacto: espaços junto da heroína, bolsa inteira à vista em 1080p */
-.inv-abas { margin-bottom: 8px; }
-.inv-barra { margin: 8px 0 6px; }
-.grid.bolsa { grid-template-columns: repeat(10, minmax(0, 44px)); justify-content: center; gap: 3px; }
-/* bolsa vazia discreta (grade simples, como no PoE); a moldura de bronze fica para o que tem item */
-.janela .grid.bolsa .slot-empty { border-image: none; background: #1b1e23; box-shadow: inset 0 0 0 1px #3a342e, inset 0 0 0 2px #111317; }
 .janela .slot-label { font-size: var(--fs-s); overflow: hidden; max-width: 100%; }
-
-/* boneco à moda do Path of Exile: cada espaço no lugar do corpo, tamanhos por tipo (arma e escudo 2×4, peito 2×3,
-   elmo, luvas e botas 2×2, cinto 2×1, anéis e amuleto 1×1) */
-.boneco { --u: 42px; position: relative; display: grid; justify-content: center; gap: 6px; margin: 4px auto 0;
-  grid-template-columns: repeat(8, var(--u)); grid-template-rows: repeat(7, var(--u));
-  grid-template-areas:
-    ".   .   .   elm elm .   .   .  "
-    "arm arm .   elm elm amu esc esc"
-    "arm arm .   pei pei .   esc esc"
-    "arm arm an1 pei pei an2 esc esc"
-    "arm arm .   pei pei .   esc esc"
-    "luv luv .   cin cin .   bot bot"
-    "luv luv .   .   .   .   bot bot";
-  background: radial-gradient(closest-side, #2a1a1e, transparent 90%); }
-.boneco-slot { display: grid; z-index: 1; }
-.boneco-slot .slot { width: 100%; height: 100%; aspect-ratio: auto; }
-.b-helm { grid-area: elm; } .b-amulet { grid-area: amu; } .b-weapon { grid-area: arm; } .b-shield { grid-area: esc; }
-.b-chest { grid-area: pei; } .b-ring1 { grid-area: an1; } .b-ring2 { grid-area: an2; } .b-belt { grid-area: cin; }
-.b-gloves { grid-area: luv; } .b-boots { grid-area: bot; }
-/* ícone em dobro (escala inteira, pixel nítido) nos espaços grandes */
-:is(.b-helm, .b-weapon, .b-shield, .b-chest, .b-gloves, .b-boots) .slot-icon { max-width: none; max-height: none; transform: scale(2); }
-.boneco .slot-label { font-size: var(--fs-s); }
-@media (max-width: 760px) { .boneco { --u: 34px; gap: 4px; } :is(.b-helm, .b-weapon, .b-shield, .b-chest, .b-gloves, .b-boots) .slot-icon { transform: scale(1.5); } }
-:is(.b-amulet, .b-ring1, .b-ring2) .slot-label { font-size: var(--fs-s); letter-spacing: -0.2px; }
-
-/* topo do inventário: boneco menor à esquerda e o quadro do herói à direita (antes o boneco ficava sozinho no meio,
-   grande, com as laterais vazias) */
-.inv-topo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
-.inv-topo .boneco { --u: 36px; margin: 0; }
-.inv-ficha { display: grid; gap: 8px; align-content: start; background: #1c1820 padding-box; padding: 2px 4px;
-  border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; image-rendering: pixelated; }
-.inv-ficha-num { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 6px; }
-.inv-ficha-num small { grid-column: 1 / -1; font: var(--fs-m) var(--t-titulo); color: var(--bronze); }
-.inv-ficha-num b { font: 700 var(--fs-t)/1 var(--t-titulo); color: var(--osso); font-variant-numeric: lining-nums tabular-nums; }
-.inv-delta { font: 700 var(--fs-l) var(--t-titulo); font-variant-numeric: lining-nums tabular-nums; }
-.inv-delta.pos { color: #7cf08a; } .inv-delta.neg { color: #ff8a7a; }
-.inv-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.inv-gema { display: grid; justify-items: center; gap: 1px; padding: 4px 2px; background: #120e14; border: 1px solid #3a3038; }
-.inv-gema i { width: 12px; height: 12px; transform: rotate(45deg); border: 1px solid #000; }
-.inv-gema.res-fire i { background: #f07a24; box-shadow: inset -3px -3px 0 #b8361a; }
-.inv-gema.res-cold i { background: #8ab8ff; box-shadow: inset -3px -3px 0 #2c48a8; }
-.inv-gema.res-light i { background: #ffd84a; box-shadow: inset -3px -3px 0 #b88a1a; }
-.inv-gema b { font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); font-variant-numeric: lining-nums tabular-nums; }
-.inv-gema small { font: var(--fs-s) var(--t-titulo); color: var(--po); }
-.inv-gema.teto { border-color: var(--primoroso); } .inv-gema.neg b { color: #ff8a7a; }
-.inv-ficha-extra { margin: 0; color: var(--po); font-family: var(--t-texto); }
-.inv-ficha-dica { margin: 0; color: var(--encantado); font-family: var(--t-texto); }
-/* lotação da bolsa: filete de ferro que esquenta quando enche */
-.inv-lotacao { flex: 0 0 96px; height: 6px; background: #120e14; border: 1px solid #3a3038; }
-.inv-lotacao i { display: block; height: 100%; background: linear-gradient(90deg, #6e5f80, #f07a24); }
-.inv-ordem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
-.inv-ordem > span { font-family: var(--t-titulo); color: var(--bronze); }
 /* chave liga/desliga do kit (substitui a caixa de marcar): trilho de ferro, pino que acende em brasa */
 .chave { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 0; background: none; border: 0; color: var(--osso); font: var(--fs-l) var(--t-texto); text-align: left; cursor: pointer; }
 .chave-trilho { position: relative; flex: none; width: 34px; height: 16px; background: #120e14; border: 1px solid #4a4250; box-shadow: inset 0 1px 0 #000; }
@@ -717,14 +633,8 @@ small { font-size: var(--fs-s); }
 .escolha button:hover:not(.on) { color: var(--osso); }
 .escolha button:focus-visible { outline: 2px solid #6fe3ff; outline-offset: -2px; }
 @media (pointer: coarse) { .escolha button { min-height: 44px; } }
-/* bolsa: as casas vazias aparecem inteiras (como no Hero Siege e no PoE), não um vazio escuro */
-.janela .grid.bolsa .slot-filler { opacity: 1; }
 /* marca de "novo" (brasa) até o mouse passar pela peça */
 .slot-novo { position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; background: #ffc04a; box-shadow: 0 0 0 1px #6a1a10, 0 0 6px #f07a24; }
-.inv-rodape { margin: 6px 0 0; color: var(--po); font-family: var(--t-texto); text-align: center; }
-.retrato .inv-topo { grid-template-columns: 1fr; }
-.retrato .inv-topo .boneco { margin: 0 auto; }
-@media (max-width: 760px) { .inv-topo { grid-template-columns: 1fr; } .inv-topo .boneco { margin: 0 auto; } }
 
 /* ══════════════════ Janela de Mapas: rota do Ato ══════════════════ */
 .mapas-modo { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
@@ -776,14 +686,14 @@ small { font-size: var(--fs-s); }
 @keyframes guia-pulso { 0%, 100% { box-shadow: 0 0 0 0 #f0862a00; } 50% { box-shadow: 0 0 0 3px #f0862acc, 0 0 16px #f0862a; } }
 .menu button.guia-alvo { animation: guia-pulso 1.2s ease-in-out infinite; }
 /* Dentro da janela: o que fazer pulsa (item melhor, botão de atributo, nó aceso, receita, preset, encaixe). */
-.guia-equip .bolsa .slot:has(.slot-better),
+.guia-equip .bolsa-grade .item:has(.melhor),
 .guia-attrs .attrs .btn,
 .guia-skills .sk-mais, .guia-skills .tal-no.livre,
 .guia-bench .bc-previa .btn-primary:not(:disabled),
 .guia-filter .preset,
 .guia-insignia .sk-guardadas button { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
-@media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa .slot:has(.slot-better), .guia-attrs .attrs .btn,
+@media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .attrs .btn,
   .guia-skills .sk-mais, .guia-skills .tal-no.livre, .guia-bench .bc-previa .btn-primary, .guia-filter .preset, .guia-insignia .sk-guardadas button { animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
@@ -901,7 +811,7 @@ small { font-size: var(--fs-s); }
 .sk-escolha > span { min-width: 180px; font-size: var(--fs-m); color: var(--osso); }
 /* Poções na aba IA do herói: a Cura fixa e as vagas do cinto (tipo, gatilho e limite); as opções quebram linha no celular. */
 .ai-pocoes { margin-top: 10px; padding-top: 6px; border-top: 1px solid #3b3440; }
-.ai-pocoes h4 { margin: 0 0 4px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
+.ai-pocoes h3 { margin: 0 0 4px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
 .ai-pocoes .escolha { display: flex; flex-wrap: wrap; max-width: 100%; }
 .ai-vaga { margin: 6px 0; padding-left: 8px; border-left: 2px solid #3b3440; }
 .ai-vaga > p { margin: 2px 0 4px; }
@@ -1107,8 +1017,6 @@ button.bc-afixo { cursor: pointer; }
 .save-aviso p { margin: 0 0 8px; font-size: var(--fs-m); line-height: 1.4; color: var(--osso); }
 .save-copias { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .save-copias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: #0e0b10; border: 1px solid #3a3038; }
-/* bolsa cheia: quantos o jogo já vendeu sozinho (aviso só na 1ª vez; depois a conta fica aqui) */
-.inv-vendidos { font: var(--fs-s) var(--t-texto); color: var(--brasa); white-space: nowrap; }
 /* objetivo: o que falta nos checks numa linha própria; meta curta com o rótulo em brasa */
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
@@ -1209,3 +1117,143 @@ button.bc-afixo { cursor: pointer; }
   .trilho button { width: 56px; height: 56px; }
   .tela-heroi { grid-template-columns: 80px minmax(0, 1fr); }
 }
+
+/* ══════════════════ Equipamento (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-equipamento: a heroína grande com os espaços em volta do corpo, os três números
+   à direita, a bolsa embaixo com a fornalha e o ouro. Ação direta: arrastar, dois cliques, botão direito. */
+.tela-corpo.tela-cheia { width: 100%; max-height: none; height: 100%; margin: 0; background: transparent; justify-self: stretch; align-self: stretch; }
+.tela-corpo.tela-cheia > .janela-corpo { overflow: hidden; padding: 0; }
+.equip { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "palco numeros" "bolsa bolsa"; user-select: none; }
+/* palco: a caixa do boneco (600 × 560 no esqueleto) na altura que sobra, sem passar da largura */
+.palco { grid-area: palco; min-height: 0; display: grid; place-items: center; padding: 4px 0 8px; container-type: size; }
+.boneco { position: relative; height: min(100cqh, 560px, calc(100cqw * 560 / 600)); aspect-ratio: 600 / 560; }
+.plataforma { position: absolute; left: 50%; bottom: 10%; width: 50%; height: 12.5%; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); pointer-events: none; }
+.heroi-grande { position: absolute; left: 50%; bottom: 14.6%; transform: translateX(-50%); display: grid; place-items: end center; line-height: 0; }
+.heroi-sprite { display: block; image-rendering: pixelated; }
+.heroi-grande.alvo-possivel .heroi-sprite { filter: drop-shadow(0 0 6px #ffc04a88); }
+.heroi-grande.alvo .heroi-sprite { filter: drop-shadow(0 0 12px #ffc04a); }
+.heroi-grande.brilho.b0 { animation: heroi-brilho0 0.45s ease-out; } .heroi-grande.brilho.b1 { animation: heroi-brilho1 0.45s ease-out; }
+@keyframes heroi-brilho0 { 0% { filter: brightness(2.2) drop-shadow(0 0 18px #ffc04a); } 100% { filter: none; } }
+@keyframes heroi-brilho1 { 0% { filter: brightness(2.2) drop-shadow(0 0 18px #ffc04a); } 100% { filter: none; } }
+/* espaços: 76 × 76 (arma e escudo 76 × 132) em % da caixa; vazio com a silhueta da peça */
+.espaco { position: absolute; width: 12.67%; height: 13.57%; padding: 0; display: grid; place-items: center; cursor: pointer; touch-action: none;
+  background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000; }
+.espaco.alto { height: 23.57%; }
+.espaco img { height: 58%; width: auto; max-width: 86%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+.espaco.alto img { height: 66%; }
+.espaco img.silhueta { opacity: 0.22; filter: grayscale(1) brightness(1.8); }
+.espaco.vazio { cursor: default; }
+.espaco.r0 { border-color: #8d8d8d; }
+.espaco.r1 { border-color: #5a8cff; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 10px #5a8cff66; }
+.espaco.r2 { border-color: #ffd84a; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 14px #ffd84a88; }
+.espaco:hover:not(.vazio) { background: #1e1828; }
+.espaco:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.espaco.mira { outline: 3px solid #ffc04a; outline-offset: 4px; }
+.espaco.alvo { outline: 3px solid #fff2b0; outline-offset: 4px; background: #2a1a10; }
+.espaco.pisca.b0 { animation: espaco-pisca0 0.5s ease-out; } .espaco.pisca.b1 { animation: espaco-pisca1 0.5s ease-out; }
+@keyframes espaco-pisca0 { 0% { background: #ffc04a; } 100% { background: #120e18; } }
+@keyframes espaco-pisca1 { 0% { background: #ffc04a; } 100% { background: #120e18; } }
+/* os três números que importam */
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 0 28px 0 8px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.numero small { display: block; font: var(--fs-l) var(--t-titulo); color: var(--pedra); }
+.numero b { display: block; font: 700 var(--fs-d)/1 var(--t-titulo); color: var(--osso); white-space: nowrap; }
+.numero .delta { margin-left: 10px; font: 700 var(--fs-xl) var(--t-titulo); vertical-align: middle; }
+.delta.sobe, .comparar .sobe { color: #7cf08a; } .delta.desce, .comparar .desce { color: #ff8a7a; }
+/* bolsa, fornalha e ouro */
+.bolsa { grid-area: bolsa; display: grid; grid-template-columns: minmax(0, 1fr) 170px; grid-template-rows: auto auto; gap: 8px 18px; padding: 10px 28px 14px;
+  background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.bolsa-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.bolsa-vistas { display: flex; gap: 2px; }
+.vista { font: var(--fs-l) var(--t-titulo); color: var(--pedra); background: none; border: 0; border-bottom: 2px solid transparent; padding: 4px 10px; cursor: pointer; }
+.vista.on { color: var(--osso); border-bottom-color: var(--brasa); }
+.vista:first-child.on { font-family: var(--t-titulo); color: var(--bronze); }
+.vista:hover { color: var(--osso); }
+.vista:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.vista.alvo { color: #fff2b0; border-bottom-color: #ffc04a; background: #2a1a10; }
+.vendidos { font: var(--fs-m) var(--t-texto); color: var(--brasa); white-space: nowrap; }
+.dica-unica { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
+.bolsa-topo .filtros { margin-left: auto; }
+.filtros .escolha button { min-width: 40px; font-size: var(--fs-l); }
+.filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; }
+.bolsa-corpo { grid-column: 1; min-height: 0; }
+.bolsa-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; align-content: start; }
+.bolsa-vazia { margin: 6px 0; color: var(--pedra); font-style: italic; }
+.item { position: relative; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; cursor: grab; touch-action: pan-y;
+  background: #120e18; border: 2px solid #3b3248; box-shadow: inset 0 0 12px #000; }
+.item img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+.item.r1 { border-color: #5a8cff; box-shadow: inset 0 0 12px #000, 0 0 8px #5a8cff55; }
+.item.r2 { border-color: #ffd84a; box-shadow: inset 0 0 12px #000, 0 0 12px #ffd84a77; }
+.item:hover { background: #1e1828; }
+.item:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.item.levado { opacity: 0.35; }
+.item.travado { border-style: double; border-width: 4px; }
+.item .melhor { position: absolute; right: 2px; top: 0; font: var(--fs-m)/1 var(--t-titulo); color: #7cf08a; text-shadow: 0 0 6px #7cf08a, 0 1px 0 #000; }
+.item .tempera { position: absolute; left: 3px; bottom: 1px; font: 700 var(--fs-s)/1 var(--t-titulo); color: var(--brasa); text-shadow: 0 1px 0 #000; }
+.item .novo { position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; background: #ffc04a; box-shadow: 0 0 0 1px #6a1a10, 0 0 6px #f07a24; }
+.item-sigla { font: 600 var(--fs-m) var(--t-titulo); color: var(--osso); }
+.alvos { grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
+.fornalha, .ouro { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 8px;
+  text-align: center; cursor: pointer; color: var(--osso); background: #0e0c12; border: 2px dashed #4a3d5c; }
+.fornalha img, .ouro img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.fornalha img { filter: drop-shadow(0 0 10px #f07a2488); }
+.fornalha b, .ouro b { font: 700 var(--fs-xl)/1.1 var(--t-titulo); }
+.fornalha small, .ouro small { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.fornalha:hover, .ouro:hover { border-color: var(--bronze); }
+.fornalha:focus-visible, .ouro:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.equip.arrastando .fornalha, .equip.arrastando .ouro { border-color: #6e5f80; }
+.fornalha.alvo { border-style: solid; border-color: var(--brasa); background: #3a1a1066; }
+.ouro.alvo { border-style: solid; border-color: #ffd84a; background: #3a2a1066; }
+.queima.b0 { animation: queima0 0.45s ease-out; } .queima.b1 { animation: queima1 0.45s ease-out; }
+@keyframes queima0 { 0% { background: #f07a2488; } 100% { background: #0e0c12; } }
+@keyframes queima1 { 0% { background: #f07a2488; } 100% { background: #0e0c12; } }
+.bolsa .trash { max-height: 200px; overflow: auto; }
+/* peça sendo arrastada: o ícone segue o ponteiro */
+.arrasto { position: fixed; z-index: 40; width: 48px; height: 48px; margin: -24px 0 0 -24px; pointer-events: none; image-rendering: pixelated;
+  filter: drop-shadow(0 4px 6px #000c) drop-shadow(0 0 8px #ffc04a88); }
+/* a carta do item: faixa com a cor da raridade, afixos, comparação e (presa) as ações */
+.carta { position: fixed; z-index: 35; width: 320px; max-height: calc(100vh - 16px); overflow: auto; pointer-events: none; color: var(--osso);
+  background: #0e0c12f7; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; font: var(--fs-m)/1.35 var(--t-texto); }
+.carta.presa { pointer-events: auto; }
+.carta .faixa { position: relative; padding: 10px 40px 8px 14px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, #2a2a2a, #0e0c12); }
+.carta-nome { font: 700 var(--fs-xl)/1.15 var(--t-titulo); color: #e8e8e8; }
+.carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); margin-top: 2px; }
+.carta.r1 { border-color: #5a8cff; } .carta.r1 .faixa { background: linear-gradient(90deg, #1a2050, #0e0c12); } .carta.r1 .carta-nome { color: #8ab8ff; }
+.carta.r2 { border-color: #ffd84a; } .carta.r2 .faixa { background: linear-gradient(90deg, #4a3810, #0e0c12); } .carta.r2 .carta-nome { color: #ffd84a; }
+.carta-fechar { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; font-size: var(--fs-xl); line-height: 24px; }
+.carta-afixos { list-style: none; margin: 0; padding: 8px 14px; display: grid; gap: 3px; }
+.carta-afixos .range { font-size: var(--fs-s); }
+.comparar { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 14px; border-top: 1px solid #2e2440; font: var(--fs-m) var(--t-titulo); }
+.comparar b { flex-basis: 100%; color: #7cf08a; font-weight: 600; }
+.carta-pe { padding: 6px 14px; border-top: 1px solid #2e2440; font-size: var(--fs-s); color: var(--pedra); }
+.carta-acoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-top: 1px solid #2e2440; }
+.carta-teclas { padding: 6px 14px 10px; font-size: var(--fs-s); color: var(--pedra); }
+/* computador baixo (1280 × 720): números e bolsa mais justos */
+@media (max-height: 760px) and (min-width: 901px) {
+  .numeros { gap: 14px; }
+  .numero b { font-size: var(--fs-t); }
+  .bolsa { padding: 6px 20px 10px; }
+}
+/* em pé (celular e tablet): números numa fileira, o boneco na largura, a bolsa embaixo; a tela rola só na vertical */
+.retrato .tela-corpo.tela-cheia > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
+.retrato .equip { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "palco" "bolsa"; }
+.retrato .palco { container-type: inline-size; padding: 0 4px; }
+.retrato .boneco { height: auto; width: min(100%, 600px); }
+.retrato .numeros { flex-direction: row; justify-content: space-around; gap: 4px; padding: 6px 4px 2px; }
+.retrato .numero { grid-template-columns: 1fr; justify-items: center; gap: 2px; text-align: center; }
+.retrato .numero img { width: 28px; height: 28px; }
+.retrato .numero small { font-size: var(--fs-s); }
+.retrato .numero b { font-size: var(--fs-t); }
+.retrato .numero .delta { display: block; margin: 0; font-size: var(--fs-m); }
+.retrato .bolsa { grid-template-columns: minmax(0, 1fr); padding: 8px 8px 12px; }
+.retrato .alvos { grid-column: 1; grid-row: auto; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+.retrato .bolsa-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
+.retrato .item { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
+.retrato .dica-unica { flex-basis: 100%; font-size: var(--fs-m); }
+.retrato .bolsa-topo .filtros { margin-left: 0; }
+.retrato .vista { font-size: var(--fs-m); padding: 4px 6px; min-height: 44px; }
+.retrato .carta, .retrato .carta.presa { left: 8px !important; right: 8px; top: auto !important; bottom: calc(76px + env(safe-area-inset-bottom)) !important; width: auto; max-height: 60vh; }
+@media (pointer: coarse) { .espaco, .item { min-width: 44px; min-height: 44px; } }

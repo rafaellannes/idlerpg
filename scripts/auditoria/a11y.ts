@@ -22,7 +22,7 @@ if (!AXE) throw new Error('defina AXE_PATH com o caminho do axe.min.js (pacote a
 const axeSource = readFileSync(AXE, 'utf8');
 const OUT = outDir('a11y');
 const SHOTS = outDir('screens');
-const WINDOWS = ['Inventário', 'Personagem', 'Skills', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
+const WINDOWS = ['Equipamento', 'Personagem', 'Skills', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -149,7 +149,7 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     extra.animacoesSemPreferencia = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
     // Cores forçadas (alto contraste do Windows): só captura, para olhar.
-    await openWindow(page, 'Inventário');
+    await openWindow(page, 'Equipamento');
     await page.emulateMedia({ forcedColors: 'active' });
     await sleep(300);
     await page.screenshot({ path: join(SHOTS, `a11y-cores-forcadas-${w}.png`) });
@@ -172,7 +172,7 @@ async function zoom200(browser: Browser, base: string): Promise<Record<string, u
   await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
   await send(page, { type: 'skipOnboarding' });
   const out: Record<string, unknown> = {};
-  for (const label of ['Inventário', 'Bancada', 'Opções']) {
+  for (const label of ['Equipamento', 'Bancada', 'Opções']) {
     if (!(await openWindow(page, label))) continue;
     out[label] = await page.evaluate(() => {
       const j = document.querySelector('.janela')!.getBoundingClientRect();

@@ -455,7 +455,7 @@ function PotionSettings({ state, ai, set }: { state: StateSnapshot; ai: AiConfig
   };
   return (
     <div class="ai-pocoes">
-      <h4>{t('skills.potions')}</h4>
+      <h3>{t('skills.potions')}</h3>
       <div class="sk-escolha">
         <span>{t('skills.potion.heal', { n: pv.heal.charges, pct: pv.heal.pct })}</span>
         <Choice label={t('skills.potion.healAt')} value={pctKey(ai.potionAt)} options={levels(ai.potionAt)} text={(v) => `${v}%`}

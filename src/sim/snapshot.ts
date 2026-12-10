@@ -173,7 +173,7 @@ export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
     if (cache.map.has(k)) cmp = cache.map.get(k) ?? null;
     else {
       const r = g.compare(it);
-      cmp = { dps: r.dps, ehp: r.ehp, better: r.gain > 0.005, slot: r.slot };
+      cmp = { dps: r.dps, ehp: r.ehp, better: r.gain > 0.005, slot: r.slot, delta: r.abs };
       cache.map.set(k, cmp);
     }
   }

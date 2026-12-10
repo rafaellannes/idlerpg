@@ -769,10 +769,15 @@ export class Game {
 
   // ───────────────────────── comparação e equipar ─────────────────────────
 
-  private score(stats: HeroStats): { dps: number; ehp: number } {
+  /**
+   * DPS da skill principal e vida efetiva. `equipment`: o equipamento hipotético das comparações; os "+rank" de skill
+   * dos itens dependem dele (antes a comparação usava os ranks do equipamento atual e subestimava peça com "+skills").
+   */
+  private score(stats: HeroStats, equipment?: Equipment): { dps: number; ehp: number } {
     const content = this.currentContent();
+    const c = this.needChar();
     return {
-      dps: mainDps(stats, loadoutSkills(this.needChar())[0] ?? null),
+      dps: mainDps(stats, loadoutSkills(equipment ? { ...c, equipment } : c)[0] ?? null),
       ehp: computeEhp(stats, content.level, content.resPenalty).total,
     };
   }
@@ -786,17 +791,27 @@ export class Game {
   }
 
   /** Simulação "e se": ganho relativo de DPS e vida efetiva equipando o item (melhor slot possível). */
-  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number } {
+  /**
+   * Quanto o item muda o herói no melhor espaço para ele: DPS e vida efetiva em fração (critério de "melhor") e, em
+   * `abs`, as diferenças absolutas do que a ficha mostra (DPS e vida arredondados, vida efetiva), para a prévia dos
+   * três números do Equipamento.
+   */
+  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: { dps: number; life: number; ehp: number } } {
     const c = this.needChar();
-    const base = this.score(this.stats());
-    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number } | null = null;
+    const baseStats = this.stats();
+    const base = this.score(baseStats);
+    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: { dps: number; life: number; ehp: number } } | null = null;
     for (const slot of equipSlotsFor(slotOf(item))) {
       const eq: Equipment = { ...c.equipment, [slot]: item };
-      const sc = this.score(computeStats(c, { equipment: eq }));
+      const st = computeStats(c, { equipment: eq });
+      const sc = this.score(st, eq);
       const d = base.dps > 0 ? sc.dps / base.dps - 1 : sc.dps > 0 ? 1 : 0;
       const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
       const gain = this.criterionGain(d, e);
-      if (!best || gain > best.gain) best = { dps: d, ehp: e, slot, gain };
+      if (!best || gain > best.gain) {
+        const abs = { dps: Math.round(sc.dps) - Math.round(base.dps), life: Math.round(st.life) - Math.round(baseStats.life), ehp: sc.ehp - base.ehp };
+        best = { dps: d, ehp: e, slot, gain, abs };
+      }
     }
     if (!best) throw new Error('Item sem slot');
     return best;
@@ -911,11 +926,12 @@ export class Game {
     const steps: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] = [];
     for (let pass = 0; pass < 2; pass++) {
       for (const slot of EQUIP_SLOTS) {
-        const base = this.score(computeStats(c, { equipment: eq }));
+        const base = this.score(computeStats(c, { equipment: eq }), eq);
         let best: { it: Item; gain: number; dps: number; ehp: number } | null = null;
         for (const it of pool.values()) {
           if (!equipSlotsFor(slotOf(it)).includes(slot)) continue;
-          const sc = this.score(computeStats(c, { equipment: { ...eq, [slot]: it } }));
+          const withIt: Equipment = { ...eq, [slot]: it };
+          const sc = this.score(computeStats(c, { equipment: withIt }), withIt);
           const d = base.dps > 0 ? sc.dps / base.dps - 1 : 0;
           const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
           const gain = this.criterionGain(d, e);

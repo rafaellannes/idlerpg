@@ -55,7 +55,7 @@ export class WindowBoundary extends Component<{ resetKey: string; children: Comp
  * Escolha única numa fileira de botões de ferro (no lugar do <select> nativo, que aparece azul de navegador).
  * Teclado como um grupo de rádio: setas mudam a escolha, Tab entra só no escolhido.
  */
-export function Choice<K extends string>(p: { label: string; value: K; options: readonly K[]; text: (k: K) => string; onChange: (k: K) => void }) {
+export function Choice<K extends string>(p: { label: string; value: K; options: readonly K[]; text: (k: K) => string; onChange: (k: K) => void; name?: (k: K) => string }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (i: number, dir: number) => {
     const n = p.options.length;
@@ -69,7 +69,7 @@ export function Choice<K extends string>(p: { label: string; value: K; options: 
     <div class="escolha" role="radiogroup" aria-label={p.label}>
       {p.options.map((k, i) => (
         <button key={k} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={p.value === k}
-          tabIndex={p.value === k ? 0 : -1} class={p.value === k ? 'on' : ''} onClick={() => p.onChange(k)}
+          tabIndex={p.value === k ? 0 : -1} class={`${p.value === k ? 'on' : ''} escolha-${k}`} aria-label={p.name?.(k)} title={p.name?.(k)} onClick={() => p.onChange(k)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); }
             else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }
@@ -325,4 +325,52 @@ export function MaterialList({ wallet }: { wallet: Record<string, number> }) {
 
 function order(k: string): number {
   return ['gold', 'ash', 'ascension', 'reforge', 'polish', 'shard', 'heart'].indexOf(k) + (k.startsWith('ins:') ? 100 : 0);
+}
+
+/**
+ * Carta do item (a dica mais trabalhada da tela, UI.md): faixa com a cor da raridade, nome com a forma da raridade,
+ * linha de base, números da base, afixos com o tier e a faixa, e a comparação pronta do worker (`cmp.delta`) em
+ * Dano, Vida e Defesa. `children`: ações da peça (só na carta presa). Presa = fica aberta até fechar; solta = segue o mouse.
+ */
+export function ItemCarta(p: {
+  item: ItemView; equipped?: boolean; compare?: boolean; pinned?: boolean; style?: Record<string, string>; keys?: string;
+  onClose?: () => void; children?: ComponentChildren;
+}) {
+  const it = p.item;
+  const b = it.base;
+  const d = p.compare && !p.equipped ? it.cmp?.delta : undefined;
+  const chip = (label: string, v: number) => (v === 0 ? null
+    : <span class={v > 0 ? 'sobe' : 'desce'}>{label} {v > 0 ? '+' : '−'}{fmt(Math.abs(v))}</span>);
+  return (
+    <div class={`carta r${it.rarity} ${p.pinned ? 'presa' : ''}`} role={p.pinned ? 'dialog' : 'tooltip'} aria-label={itemTitle(it)} style={p.style}>
+      <div class="faixa">
+        <div class="carta-nome"><span aria-hidden="true">{RARITY_SHAPE[it.rarity]}</span> {itemTitle(it)}
+          {it.temper > 0 ? <span class="item-temper"> {t('item.temper', { n: it.temper })}</span> : null}</div>
+        <div class="carta-base">{t(`rarity.${it.rarity}`)} · {t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
+          {p.equipped ? <> · <b>{t('item.equipped')}</b></> : null}{it.locked ? <> · {t('item.locked')}</> : null}</div>
+        {p.pinned && p.onClose ? <button type="button" class="fechar carta-fechar" aria-label={t('inv.closeHint')} onClick={p.onClose}>×</button> : null}
+      </div>
+      <ul class="carta-afixos">
+        {b.dmg ? <li>{t('item.damage', { lo: dec1(b.dmg[0]), hi: dec1(b.dmg[1]) })} · {t('item.aps', { v: String(b.aps ?? 0).replace('.', ',') })}</li> : null}
+        {b.armor ? <li>{t('item.armor', { v: dec1(b.armor) })}</li> : null}
+        {b.block ? <li>{t('item.block', { v: b.block })}</li> : null}
+        {b.life ? <li>{t('item.lifeBase', { v: dec1(b.life) })}</li> : null}
+        {[...it.implicits, ...it.affixes].map((a) => (
+          <li key={`${a.id}-${a.tier}-${a.value}`} class="carta-afixo">
+            {a.fixed ? <span class="tier tier-fx">★</span> : <TierBadge tier={a.tier} />} {affixText(a)} <span class="range">{affixRange(a)}</span>
+          </li>
+        ))}
+      </ul>
+      {d ? (
+        <div class={`comparar ${it.cmp?.better ? 'melhor' : ''}`}>
+          {it.cmp?.better ? <b>▲ {t('item.better')}</b> : null}
+          {chip(t('equip.cmp.dps'), d.dps)}{chip(t('equip.cmp.life'), d.life)}{chip(t('equip.cmp.def'), d.ehp)}
+          {d.dps === 0 && d.life === 0 && d.ehp === 0 ? <span>{t('equip.cmp.same')}</span> : null}
+        </div>
+      ) : null}
+      <div class="carta-pe">{t('item.sell', { v: fmt(it.sell) })} · {t('item.ash', { v: fmt(it.ash) })}</div>
+      {p.children ? <div class="carta-acoes">{p.children}</div> : null}
+      {p.keys ? <div class="carta-teclas">{p.keys}</div> : null}
+    </div>
+  );
 }

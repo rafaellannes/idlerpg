@@ -16,7 +16,7 @@ import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel } from './panels/bench';
 import { CharacterPanel, Heroes } from './panels/character';
 import { FilterPanel } from './panels/filter';
-import { InventoryPanel } from './panels/inventory';
+import { EquipmentPanel } from './panels/equipment';
 import { LeaguePanel } from './panels/league';
 import { MapsPanel } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
@@ -189,7 +189,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
 
 function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
   switch (tab) {
-    case 'inventory': return <InventoryPanel state={state} />;
+    case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <CharacterPanel state={state} />;
     case 'skills': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;

@@ -1,0 +1,426 @@
+import { signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Command } from '../../bridge/protocol';
+import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
+import type { EquipSlot } from '../../sim/state';
+import { fmt, names, t } from '../../i18n';
+import { Button, Choice, ItemCarta, MaterialList, Num } from '../kit';
+import { itemSubtitle, itemTitle } from '../format';
+import { itemIcon, matIcon, skillIcon } from '../icons';
+import { HeroSprite, heroScale } from '../heroSprite';
+import { selectTab } from '../nav';
+import { askConfirm, useAct, useRuntime } from '../runtime';
+import { isFresh, markSeen } from '../seen';
+import { isTouch } from '../touch';
+
+/**
+ * Equipamento (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-equipamento):
+ * a heroína grande no centro com os 10 espaços em volta do corpo (silhueta da peça no espaço vazio), os três números
+ * grandes à direita (Dano, Vida e Defesa, com a prévia pronta do worker em `cmp.delta`), a bolsa embaixo com o brilho
+ * da raridade e a marca de "melhor", e a fornalha e o ouro para soltar peças. Ação direta: arrastar até a heroína ou
+ * até o espaço, dois cliques, botão direito; Enter e Delete no teclado. A carta do item segue o mouse e, com um
+ * clique, fica presa com as ações da peça (é o caminho no toque).
+ */
+
+/** Espaços em volta do corpo, em % da caixa do boneco (600 × 560 no esqueleto); a ordem é a do Tab. */
+const SLOTS: { slot: EquipSlot; x: number; y: number; tall?: boolean; sil: string }[] = [
+  { slot: 'helm', x: 262, y: 0, sil: 'iron_helm' },
+  { slot: 'weapon', x: 40, y: 92, tall: true, sil: 'short_sword' },
+  { slot: 'chest', x: 40, y: 244, sil: 'chainmail' },
+  { slot: 'gloves', x: 40, y: 340, sil: 'leather_gloves' },
+  { slot: 'shield', x: 484, y: 92, tall: true, sil: 'tower_shield' },
+  { slot: 'amulet', x: 484, y: 244, sil: 'bone_amulet' },
+  { slot: 'belt', x: 484, y: 340, sil: 'leather_belt' },
+  { slot: 'ring1', x: 150, y: 470, sil: 'iron_ring' },
+  { slot: 'boots', x: 262, y: 470, sil: 'leather_boots' },
+  { slot: 'ring2', x: 374, y: 470, sil: 'iron_ring' },
+];
+const BOX_W = 600;
+const BOX_H = 560;
+
+type View = 'bag' | 'chest' | 'trash' | 'materials';
+const VIEWS: View[] = ['bag', 'chest', 'trash', 'materials'];
+type Rarity = 'all' | '0' | '1' | '2';
+const RARITIES: Rarity[] = ['all', '0', '1', '2'];
+const SHAPE: Record<Rarity, string> = { all: '✦', '0': '■', '1': '◆', '2': '★' };
+
+/** Em que espaços do boneco cabe cada tipo de peça (anel nos dois). */
+function fits(slot: ItemView['slot'], target: EquipSlot): boolean {
+  return slot === 'ring' ? target === 'ring1' || target === 'ring2' : slot === target;
+}
+
+/** O que se arrasta: a peça, o tipo dela e de onde vem (null = bolsa). */
+export interface DragPayload { id: string; slot: ItemView['slot']; from: EquipSlot | 'chest' | null }
+
+/** Soltar uma peça num lugar → o comando (ou nada). Lugares: hero, slot:<espaço>, forja, ouro, bau, bag. */
+export function dropCommand(target: string, p: DragPayload, chestTab: number): Command | null {
+  if (p.from === 'chest') return target === 'bag' ? { type: 'fromChest', itemId: p.id } : null;
+  if (p.from) return target === 'bag' ? { type: 'unequip', slot: p.from } : null;
+  if (target === 'hero') return { type: 'equip', itemId: p.id };
+  if (target.startsWith('slot:')) {
+    const slot = target.slice(5) as EquipSlot;
+    return fits(p.slot, slot) ? { type: 'equip', itemId: p.id, slot } : null;
+  }
+  if (target === 'forja') return { type: 'disenchant', itemId: p.id };
+  if (target === 'ouro') return { type: 'sell', itemId: p.id };
+  if (target === 'bau') return { type: 'toChest', itemId: p.id, tab: chestTab };
+  return null;
+}
+
+/** A dica "arraste até a heroína" some depois do primeiro equipar da sessão. */
+const equippedOnce = signal(false);
+
+/** A peça sob o mouse (ou em foco, ou presa) e o retângulo dela na tela: a carta abre ao lado, sem cobri-la. */
+interface Box { left: number; top: number; right: number; bottom: number }
+interface Hover { item: ItemView; from: EquipSlot | 'chest' | null; at: Box }
+
+export function EquipmentPanel({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const { sfx } = useRuntime();
+  const [view, setView] = useState<View>('bag');
+  const [rarity, setRarity] = useState<Rarity>('all');
+  const [chestTab, setChestTab] = useState(0);
+  const [hover, setHover] = useState<Hover | null>(null);
+  const [pinned, setPinned] = useState<Hover | null>(null);
+  const [flash, setFlash] = useState<{ slot: EquipSlot | 'forja' | 'ouro'; n: number } | null>(null);
+  const [ghost, setGhost] = useState<{ icon: string; x: number; y: number; target: string | null; payload: DragPayload } | null>(null);
+  const boneco = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(4);
+  const drag = useRef<{ payload: DragPayload; icon: string; x0: number; y0: number; started: boolean; touch: boolean; timer: ReturnType<typeof setTimeout> | null } | null>(null);
+  const suppressClick = useRef(false);
+  const st = state.stats;
+
+  // A heroína ocupa ~64% da altura do boneco, em escala inteira (pixel nítido).
+  useEffect(() => {
+    const el = boneco.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setScale(heroScale(el.getBoundingClientRect().height)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const byId = new Map<string, { item: ItemView; from: EquipSlot | 'chest' | null }>();
+  for (const it of state.inventory) byId.set(it.id, { item: it, from: null });
+  for (const [s, it] of Object.entries(state.equipment)) if (it) byId.set(it.id, { item: it, from: s as EquipSlot });
+  for (const it of state.chest.flat()) byId.set(it.id, { item: it, from: 'chest' });
+  // a carta presa acompanha o item quando o estado muda (travar, temperar...) e some quando o item sai
+  const pin = pinned ? byId.get(pinned.item.id) : undefined;
+  const pinShown = pin && pinned ? { ...pinned, item: pin.item, from: pin.from } : null;
+
+  /** Manda o comando; se der certo, o retorno de equipar (som, brilho no espaço e na heroína) ou de queimar/vender. */
+  const run = async (cmd: Command): Promise<void> => {
+    const r = await act(cmd);
+    if (!r.ok) return;
+    if (cmd.type === 'equip') {
+      const slot = cmd.slot ?? state.inventory.find((i) => i.id === cmd.itemId)?.cmp?.slot;
+      sfx?.play('unlock');
+      equippedOnce.value = true;
+      if (slot) setFlash((f) => ({ slot, n: (f?.n ?? 0) + 1 }));
+    } else if (cmd.type === 'disenchant' || cmd.type === 'sell') {
+      sfx?.play('material');
+      setFlash((f) => ({ slot: cmd.type === 'sell' ? 'ouro' : 'forja', n: (f?.n ?? 0) + 1 }));
+    }
+    if (cmd.type !== 'lock') setPinned(null);
+  };
+
+  // ─── arrastar (ponteiro: mouse e toque; no toque, segurar antes de arrastar para a bolsa continuar rolando) ───
+  const targetAt = (x: number, y: number): string | null => {
+    const el = document.elementFromPoint(x, y);
+    return el instanceof Element ? el.closest<HTMLElement>('[data-drop]')?.dataset.drop ?? null : null;
+  };
+  const begin = (x: number, y: number) => {
+    const d = drag.current;
+    if (!d) return;
+    d.started = true;
+    setHover(null);
+    setGhost({ icon: d.icon, x, y, target: targetAt(x, y), payload: d.payload });
+  };
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
+      if (!d.started) {
+        if (d.touch) { if (far > 8) { if (d.timer) clearTimeout(d.timer); drag.current = null; } return; }
+        if (far > 6) begin(e.clientX, e.clientY);
+        return;
+      }
+      setGhost((g) => (g ? { ...g, x: e.clientX, y: e.clientY, target: targetAt(e.clientX, e.clientY) } : g));
+    };
+    const up = (e: PointerEvent) => {
+      const d = drag.current;
+      drag.current = null;
+      if (!d) return;
+      if (d.timer) clearTimeout(d.timer);
+      if (!d.started) return;
+      suppressClick.current = true;
+      setTimeout(() => { suppressClick.current = false; }, 0);
+      setGhost(null);
+      const target = targetAt(e.clientX, e.clientY);
+      const cmd = target ? dropCommand(target, d.payload, chestTab) : null;
+      if (cmd) void run(cmd);
+    };
+    const cancel = () => { if (drag.current?.timer) clearTimeout(drag.current.timer); drag.current = null; setGhost(null); };
+    // com o arrasto do toque começado, a página não rola
+    const touchMove = (e: TouchEvent) => { if (drag.current?.started) e.preventDefault(); };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', cancel);
+    addEventListener('touchmove', touchMove, { passive: false });
+    return () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel);
+      removeEventListener('touchmove', touchMove);
+    };
+  }, [chestTab, state.rev]);
+
+  const startDrag = (e: PointerEvent, item: ItemView, from: EquipSlot | 'chest' | null) => {
+    if (e.button !== 0) return;
+    const touch = e.pointerType === 'touch';
+    const d = { payload: { id: item.id, slot: item.slot, from }, icon: itemIcon(item.baseId) ?? '', x0: e.clientX, y0: e.clientY, started: false, touch, timer: null as ReturnType<typeof setTimeout> | null };
+    if (touch) d.timer = setTimeout(() => begin(d.x0, d.y0), 350);
+    drag.current = d;
+  };
+
+  // ─── carta do item: segue o mouse; com o teclado, abre ao lado da peça em foco ───
+  const show = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
+    markSeen(item.id);
+    if (!drag.current?.started) setHover({ item, from, at: boxOf(el) });
+  };
+  const toggle = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
+    if (suppressClick.current) return;
+    setPinned((cur) => (cur?.item.id === item.id ? null : { item, from, at: boxOf(el) }));
+  };
+
+  // prévia dos três números: a peça da bolsa sob o mouse, em foco ou sendo arrastada
+  const previewId = ghost?.payload.from === null ? ghost.payload.id : hover?.from === null ? hover.item.id : null;
+  const preview = previewId ? state.inventory.find((i) => i.id === previewId)?.cmp ?? null : null;
+  const aim = preview?.slot ?? null;
+
+  const bag = state.inventory.filter((i) => rarity === 'all' || String(i.rarity) === rarity);
+  const full = state.inventory.length >= state.inventorySize;
+  const touch = isTouch();
+
+  return (
+    <div class={`equip ${ghost ? 'arrastando' : ''}`}>
+      <section class="palco" aria-label={t('equip.stage')}>
+        <div class="boneco" ref={boneco}>
+          <div class="plataforma" aria-hidden="true" />
+          <div class={`heroi-grande ${flash && flash.slot !== 'forja' && flash.slot !== 'ouro' ? `brilho b${flash.n % 2}` : ''} ${ghost?.payload.from === null ? 'alvo-possivel' : ''} ${ghost?.target === 'hero' ? 'alvo' : ''}`}
+            data-drop="hero" role="img" aria-label={t('equip.hero', { name: state.char?.name ?? '' })}>
+            <HeroSprite scale={scale} />
+          </div>
+          {SLOTS.map((s) => {
+            const it = state.equipment[s.slot];
+            const icon = it ? itemIcon(it.baseId) : undefined;
+            const cls = ['espaco', s.tall ? 'alto' : '', it ? `r${it.rarity}` : 'vazio', aim === s.slot ? 'mira' : '',
+              ghost?.target === `slot:${s.slot}` ? 'alvo' : '', flash?.slot === s.slot ? `pisca b${flash.n % 2}` : ''].filter(Boolean).join(' ');
+            return (
+              <button key={s.slot} type="button" class={cls} data-slot={s.slot} data-drop={`slot:${s.slot}`}
+                style={{ left: `${(s.x / BOX_W) * 100}%`, top: `${(s.y / BOX_H) * 100}%` }}
+                aria-label={it ? `${t(`slot.${s.slot}`)}: ${itemTitle(it)} (${t(`rarity.${it.rarity}`)})` : t('equip.slotEmpty', { slot: t(`slot.${s.slot}`) })}
+                onClick={(e) => { if (it) toggle(it, s.slot, e.currentTarget); }}
+                onDblClick={() => { if (it) void run({ type: 'unequip', slot: s.slot }); }}
+                onContextMenu={(e) => { e.preventDefault(); if (it) void run({ type: 'unequip', slot: s.slot }); }}
+                onPointerDown={(e) => { if (it) startDrag(e, it, s.slot); }}
+                onMouseEnter={(e) => { if (it) show(it, s.slot, e.currentTarget); }}
+                onMouseLeave={() => setHover(null)}
+                onFocus={(e) => { if (it) show(it, s.slot, e.currentTarget); }}
+                onBlur={() => setHover(null)}>
+                {icon ? <img class="peca" src={icon} alt="" draggable={false} />
+                  : <img class="silhueta" src={itemIcon(s.sil)} alt="" draggable={false} />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {st ? (
+        <section class="numeros" aria-label={t('equip.numbers')} aria-live="polite">
+          <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(st.dps)} delta={preview?.delta.dps ?? 0} />
+          <Numero k="vida" icon={matIcon('heart')} label={t('equip.life')} value={Math.round(st.life)} delta={preview?.delta.life ?? 0} />
+          <Numero k="defesa" icon={itemIcon('tower_shield')} label={t('equip.defense')} value={st.ehp.total} delta={preview?.delta.ehp ?? 0} hint={t('equip.defense.hint')} />
+        </section>
+      ) : null}
+
+      <section class="bolsa" aria-label={t('equip.bag')} data-drop="bag">
+        <div class="bolsa-topo">
+          <div class="bolsa-vistas" role="tablist" aria-label={t('equip.views')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} class={`vista ${view === v ? 'on' : ''} ${v === 'chest' && ghost?.target === 'bau' ? 'alvo' : ''}`}
+                data-drop={v === 'chest' ? 'bau' : undefined} onClick={() => setView(v)}>
+                {v === 'bag' ? t('inv.bag', { n: state.inventory.length, max: state.inventorySize }) : t(`inv.tab.${v}`)}
+              </button>
+            ))}
+          </div>
+          {view === 'bag' && state.char && state.char.bagSold > 0 && full
+            ? <span class="vendidos num" title={t('inv.bagSold.hint')}>{t('inv.bagSold', { n: fmt(state.char.bagSold) })}</span> : null}
+          {view === 'bag' && !equippedOnce.value ? <span class="dica-unica">{t(touch ? 'equip.hint.touch' : 'equip.hint')}</span> : null}
+          {view === 'bag' ? (
+            <div class="filtros">
+              <Choice label={t('equip.filter')} value={rarity} options={RARITIES} text={(k) => SHAPE[k]} name={(k) => (k === 'all' ? t('equip.filter.all') : t(`rarity.${k}`))} onChange={setRarity} />
+            </div>
+          ) : null}
+          {view === 'chest' && state.chest.length > 1 ? (
+            <div class="filtros">
+              <Choice label={t('inv.tab.chest')} value={String(chestTab)} options={state.chest.map((_, i) => String(i))} text={(k) => t('inv.chestTab', { n: Number(k) + 1 })} onChange={(k) => setChestTab(Number(k))} />
+            </div>
+          ) : null}
+        </div>
+        <div class="bolsa-corpo">
+          {view === 'bag' ? (
+            <div class="bolsa-grade">
+              {bag.map((it) => (
+                <ItemTile key={it.id} item={it} from={null} fresh={isFresh(it.id)} dragging={ghost?.payload.id === it.id}
+                  onShow={show} onHide={() => setHover(null)}
+                  onToggle={toggle} onDrag={startDrag}
+                  onEquip={() => void run({ type: 'equip', itemId: it.id })} onBurn={() => void run({ type: 'disenchant', itemId: it.id })} />
+              ))}
+              {bag.length === 0 ? <p class="bolsa-vazia">{t('ui.empty')}</p> : null}
+            </div>
+          ) : null}
+          {view === 'chest' ? (
+            <div class="bolsa-grade">
+              {(state.chest[chestTab] ?? []).map((it) => (
+                <ItemTile key={it.id} item={it} from="chest" fresh={false} dragging={ghost?.payload.id === it.id}
+                  onShow={show} onHide={() => setHover(null)}
+                  onToggle={toggle} onDrag={startDrag}
+                  onEquip={() => void run({ type: 'fromChest', itemId: it.id })} onBurn={() => undefined} />
+              ))}
+              {(state.chest[chestTab] ?? []).length === 0 ? <p class="bolsa-vazia">{t('equip.chestEmpty')}</p> : null}
+            </div>
+          ) : null}
+          {view === 'trash' ? (
+            state.trash.length === 0 ? <p class="bolsa-vazia">{t('inv.trashEmpty')}</p> : (
+              <ul class="trash">
+                {state.trash.map((e) => (
+                  <li key={e.item.id} class={`rarity-${e.item.rarity}`}>
+                    <span class="trash-name">{itemTitle(e.item)}</span>
+                    <span class="small">{t(e.action === 'sell' ? 'act.sell' : 'act.disenchant')} → {fmt(e.got.amount)} {names.mat(e.got.kind)}</span>
+                    <Button small onClick={() => void act({ type: 'undoTrash', index: e.index })}>{t('act.undo')}</Button>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : null}
+          {view === 'materials' ? <MaterialList wallet={state.wallet} /> : null}
+        </div>
+        <div class="alvos">
+          <button type="button" class={`fornalha ${ghost?.target === 'forja' ? 'alvo' : ''} ${flash?.slot === 'forja' ? `queima b${flash.n % 2}` : ''}`} data-drop="forja"
+            aria-label={t('equip.forge', { n: fmt(state.wallet.ash ?? 0) })}
+            onClick={() => askConfirm(t('equip.forge.all'), () => void act({ type: 'disenchantAll', rarityMax: 1 }))}>
+            {matIcon('ash') ? <img src={matIcon('ash')} alt="" draggable={false} /> : null}
+            <b class="num"><Num value={state.wallet.ash ?? 0} /></b>
+            <small>{t('equip.forge.small')}</small>
+          </button>
+          <button type="button" class={`ouro ${ghost?.target === 'ouro' ? 'alvo' : ''} ${flash?.slot === 'ouro' ? `queima b${flash.n % 2}` : ''}`} data-drop="ouro"
+            aria-label={t('equip.gold', { n: fmt(state.wallet.gold ?? 0) })}
+            onClick={() => askConfirm(t('equip.gold.all'), () => void act({ type: 'sellAll', rarityMax: 0 }))}>
+            {matIcon('gold') ? <img src={matIcon('gold')} alt="" draggable={false} /> : null}
+            <b class="num"><Num value={state.wallet.gold ?? 0} /></b>
+            <small>{t('equip.gold.small')}</small>
+          </button>
+        </div>
+      </section>
+
+      {pinShown ? (
+        <ItemCarta item={pinShown.item} equipped={!!pinShown.from && pinShown.from !== 'chest'} compare pinned style={place(pinShown.at)}
+          onClose={() => setPinned(null)} keys={keysText(pinShown.from, touch)}>
+          <Actions item={pinShown.item} from={pinShown.from} chestTab={chestTab} run={run} />
+        </ItemCarta>
+      ) : hover && !ghost ? (
+        <ItemCarta item={hover.item} equipped={!!hover.from && hover.from !== 'chest'} compare style={place(hover.at)} keys={keysText(hover.from, touch)} />
+      ) : null}
+      {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
+    </div>
+  );
+}
+
+function keysText(from: EquipSlot | 'chest' | null, touch: boolean): string {
+  if (from === 'chest') return t('equip.keys.chest');
+  if (from) return t('equip.keys.worn');
+  return t(touch ? 'equip.keys.touch' : 'equip.keys');
+}
+
+function boxOf(el: Element): Box {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+}
+
+/**
+ * Carta ao lado da peça, dentro da tela, sem cobri-la: à direita (ou à esquerda, perto da borda); na metade de baixo da
+ * tela (a bolsa) ela cresce para cima a partir da peça. Largura da carta: 320 px; no celular em pé vira folha (CSS).
+ */
+function place(b: Box): Record<string, string> {
+  const w = typeof innerWidth === 'number' ? innerWidth : 1440;
+  const h = typeof innerHeight === 'number' ? innerHeight : 900;
+  const left = b.right + 10 + 320 <= w - 8 ? b.right + 10 : Math.max(8, b.left - 330);
+  return b.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - b.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, b.top)}px` };
+}
+
+function Numero({ k, icon, label, value, delta, hint }: { k: string; icon: string | undefined; label: string; value: number; delta: number; hint?: string }) {
+  return (
+    <div class={`numero n-${k}`} title={hint}>
+      {icon ? <img src={icon} alt="" /> : <span />}
+      <div>
+        <small>{label}</small>
+        <b class="num"><Num value={value} />{delta !== 0 ? <span class={`delta ${delta > 0 ? 'sobe' : 'desce'}`}>{delta > 0 ? '▲' : '▼'}{fmt(Math.abs(delta))}</span> : null}</b>
+      </div>
+    </div>
+  );
+}
+
+function ItemTile(p: {
+  item: ItemView; from: 'chest' | null; fresh: boolean; dragging: boolean;
+  onShow: (it: ItemView, from: 'chest' | null, el: Element) => void; onHide: () => void;
+  onToggle: (it: ItemView, from: 'chest' | null, el: Element) => void; onDrag: (e: PointerEvent, it: ItemView, from: 'chest' | null) => void;
+  onEquip: () => void; onBurn: () => void;
+}) {
+  const it = p.item;
+  const icon = itemIcon(it.baseId);
+  const sub = itemSubtitle(it);
+  const label = `${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${sub ? ` · ${sub}` : ''} (${t(`rarity.${it.rarity}`)})${it.locked ? ` · ${t('item.locked')}` : ''}`;
+  return (
+    <button type="button" class={`item r${it.rarity} ${p.dragging ? 'levado' : ''} ${it.locked ? 'travado' : ''}`} data-item={it.id} aria-label={label}
+      onClick={(e) => p.onToggle(it, p.from, e.currentTarget)}
+      onDblClick={p.onEquip}
+      onContextMenu={(e) => { e.preventDefault(); p.onEquip(); }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); p.onEquip(); }
+        else if ((e.key === 'Delete' || e.key === 'Backspace') && p.from === null) { e.preventDefault(); e.stopPropagation(); p.onBurn(); }
+      }}
+      onPointerDown={(e) => p.onDrag(e, it, p.from)}
+      onMouseEnter={(e) => p.onShow(it, p.from, e.currentTarget)}
+      onMouseLeave={p.onHide}
+      onFocus={(e) => p.onShow(it, p.from, e.currentTarget)}
+      onBlur={p.onHide}>
+      {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
+      {it.cmp?.better ? <span class="melhor" aria-hidden="true">▲</span> : null}
+      {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
+      {p.fresh ? <span class="novo" aria-hidden="true" /> : null}
+    </button>
+  );
+}
+
+/** Ações da carta presa: o caminho no toque e as ações raras (travar, baú, bancada). */
+function Actions({ item, from, chestTab, run }: { item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void> }) {
+  const bench = () => { void run({ type: 'benchSelect', itemId: item.id }); selectTab('bench'); };
+  if (from === 'chest') return <Button small onClick={() => void run({ type: 'fromChest', itemId: item.id })}>{t('act.fromChest')}</Button>;
+  if (from) {
+    return (
+      <>
+        <Button small onClick={() => void run({ type: 'unequip', slot: from })}>{t('act.unequip')}</Button>
+        <Button small onClick={bench}>{t('act.toBench')}</Button>
+      </>
+    );
+  }
+  return (
+    <>
+      <Button small primary onClick={() => void run({ type: 'equip', itemId: item.id })}>{t('act.equip')}</Button>
+      <Button small disabled={item.locked} onClick={() => void run({ type: 'sell', itemId: item.id })}>{t('act.sell')} ({fmt(item.sell)})</Button>
+      <Button small disabled={item.locked} onClick={() => void run({ type: 'disenchant', itemId: item.id })}>{t('act.disenchant')} ({fmt(item.ash)})</Button>
+      <Button small onClick={() => void run({ type: 'lock', itemId: item.id, locked: !item.locked })}>{item.locked ? t('act.unlock') : t('act.lock')}</Button>
+      <Button small onClick={() => void run({ type: 'toChest', itemId: item.id, tab: chestTab })}>{t('act.toChest')}</Button>
+      <Button small onClick={bench}>{t('act.toBench')}</Button>
+    </>
+  );
+}

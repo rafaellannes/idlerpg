@@ -19,7 +19,7 @@ import { chronicle } from '../../src/ui/chronicle';
 import { userEvent } from 'vitest/browser';
 import { BenchPanel } from '../../src/ui/panels/bench';
 import { MerchantEvent } from '../../src/sim/events/merchant';
-import { InventoryPanel } from '../../src/ui/panels/inventory';
+import { EquipmentPanel } from '../../src/ui/panels/equipment';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
 import { SkillsPanel } from '../../src/ui/panels/skills';
 import { SettingsPanel } from '../../src/ui/panels/settings';
@@ -101,38 +101,6 @@ describe('janela de Skills no navegador', () => {
   });
 });
 
-describe('inventário no navegador', () => {
-  afterEach(() => document.documentElement.classList.remove('retrato'));
-
-  it.each([
-    { tela: 'celular em pé', w: 390, h: 844 },
-    { tela: 'tablet em pé (iPad)', w: 768, h: 1024 },
-    { tela: 'tablet em pé grande', w: 820, h: 1180 },
-    { tela: 'computador', w: 1280, h: 720 },
-  ])('a dica do item mostra Equipar, Vender e Desmanchar dentro da tela ($tela; auditoria P7.1)', async ({ w, h }) => {
-    // Arrange
-    await page.viewport(w, h);
-    const portrait = isPortrait(w, h);
-    document.documentElement.classList.toggle('retrato', portrait); // como o App faz
-    const state = bagState();
-    // Como no jogo: em pé a janela ocupa a largura; deitado ela fica à direita e a dica abre à esquerda dela.
-    const place = portrait ? { position: 'static', maxWidth: '100vw' } : { position: 'fixed', right: '8px', top: '8px', width: '620px' };
-    render(
-      <RuntimeProvider value={{ client: client(), sfx: null }}>
-        <div class="janela janela-inventory" style={place}><InventoryPanel state={state} /></div>
-      </RuntimeProvider>,
-      host(),
-    );
-
-    // Act
-    (await waitFor(() => document.querySelector<HTMLElement>('.bolsa .slot:not(.slot-empty)')))!.click();
-    const actions = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.inv-dica button')]; return l.length >= 3 ? l : null; });
-
-    // Assert
-    expect(outside(actions)).toEqual([]);
-    expect(covered(actions)).toEqual([]);
-  });
-});
 
 describe('modo em pé (classe .retrato no <html>)', () => {
   afterEach(() => document.documentElement.classList.remove('retrato'));
@@ -216,38 +184,6 @@ describe('HUD no celular em pé', () => {
   });
 });
 
-describe('inventário: boneco, quadro do herói e bolsa inteira', () => {
-  afterEach(() => document.documentElement.classList.remove('retrato'));
-
-  it.each([
-    { tela: 'celular-em-pe', w: 360, h: 740 },
-    { tela: 'tablet-em-pe', w: 768, h: 1024 },
-    { tela: 'computador', w: 1440, h: 900 },
-  ])('todas as casas da bolsa, a ordem e o boneco cabem e recebem o clique ($tela)', async ({ tela, w, h }) => {
-    // Arrange
-    await page.viewport(w, h);
-    const portrait = isPortrait(w, h);
-    document.documentElement.classList.toggle('retrato', portrait);
-    const state = fullBagState();
-    const place = portrait ? { position: 'static', maxWidth: '100vw' } : { position: 'fixed', right: '8px', top: '8px', width: '620px', maxHeight: 'calc(100vh - 16px)' };
-    render(
-      <RuntimeProvider value={{ client: client(), sfx: null }}>
-        <div class="janela janela-inventory" style={place}><div class="janela-corpo"><InventoryPanel state={state} /></div></div>
-      </RuntimeProvider>,
-      host(),
-    );
-
-    // Act
-    const cells = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.bolsa .slot')]; return l.length >= state.inventorySize ? l : null; });
-    const controls = [...document.querySelectorAll<HTMLElement>('.escolha button, .boneco .slot, .inv-ficha')];
-    await page.screenshot({ path: `../../art/raw/telas2/inventario-${tela}.png`, element: document.querySelector<HTMLElement>('.janela')! });
-
-    // Assert
-    expect(cells).toHaveLength(state.inventorySize);
-    expect(outside([...cells, ...controls])).toEqual([]);
-    expect(covered(controls.filter((el) => el.tagName === 'BUTTON'))).toEqual([]);
-  });
-});
 
 describe('rota do mapa no navegador', () => {
   it('as marcas de raro e de evento de cada sala cabem na caixa da rota', async () => {
@@ -355,21 +291,14 @@ describe('bancada no navegador', () => {
 
 // Helpers
 
-function bagState(): StateSnapshot {
-  setLang('pt-BR');
-  const g = new Game(newGameState(3));
-  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
-  g.char!.inventory.push(makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 5 }));
-  return buildState(g, []);
-}
-
 /** Bolsa com metade dos itens (as casas vazias precisam aparecer) e um item novo. */
 function fullBagState(): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.apply({ type: 'skipOnboarding' });
-  for (let i = 0; i < 30; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
+  // bolsa cheia (60 casas), com as três raridades
+  for (let i = 0; i < DATA.config.inventorySize; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
   return buildState(g, []);
 }
 
@@ -565,9 +494,156 @@ describe('Tela do Herói no navegador (menu de tela cheia)', () => {
   });
 });
 
+describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalha)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('os 10 espaços, a bolsa cheia, a fornalha e o ouro cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    const state = fullBagState();
+    mountEquipment(state);
+
+    // Act
+    const slots = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.espaco')]; return l.length === 10 ? l : null; });
+    const items = [...document.querySelectorAll<HTMLElement>('.bolsa-grade .item')];
+    const targets = [...document.querySelectorAll<HTMLElement>('.fornalha, .ouro, .vista, .filtros button')];
+    const nums = [...document.querySelectorAll<HTMLElement>('.numero')];
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot({ path: `../../art/raw/telas2/equipamento-${tela}.png` });
+
+    // Assert
+    expect(items).toHaveLength(state.inventory.length);
+    expect(outside([...slots, ...items, ...targets, ...nums])).toEqual([]);
+    expect(covered([...slots, ...targets])).toEqual([]);
+    expect(covered(items.slice(0, 3))).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular em pé', w: 360, h: 780 },
+  ])('a heroína é desenhada do atlas, em escala inteira e sem sair do boneco ($tela)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountEquipment(fullBagState());
+
+    // Act
+    const canvas = (await waitFor(() => document.querySelector<HTMLCanvasElement>('.heroi-sprite')))!;
+    await new Promise((r) => setTimeout(r, 400));
+    const ctx = canvas.getContext('2d')!;
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let painted = 0;
+    for (let i = 3; i < px.length; i += 4) if ((px[i] ?? 0) > 0) painted++;
+    const css = canvas.getBoundingClientRect();
+    const box = document.querySelector<HTMLElement>('.boneco')!.getBoundingClientRect();
+
+    // Assert
+    expect(painted).toBeGreaterThan(500);
+    expect(Number.isInteger(css.width / canvas.width)).toBe(true);
+    expect(css.top).toBeGreaterThanOrEqual(box.top - 1);
+    expect(css.bottom).toBeLessThanOrEqual(box.bottom + 1);
+  });
+
+  it.each([
+    { tela: 'celular em pé', w: 390, h: 844 },
+    { tela: 'tablet em pé (iPad)', w: 768, h: 1024 },
+    { tela: 'computador', w: 1280, h: 720 },
+  ])('a carta presa mostra as ações dentro da tela ($tela; auditoria P7.1)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountEquipment(fullBagState());
+
+    // Act
+    (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!.click();
+    const actions = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.carta.presa button')]; return l.length >= 3 ? l : null; });
+
+    // Assert
+    expect(outside(actions)).toEqual([]);
+    expect(covered(actions)).toEqual([]);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('com o mouse numa peça, a carta fica dentro da tela sem cobrir a peça e os números mostram a prévia ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountEquipment(fullBagState());
+    const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item.r2')))!;
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Act
+    await userEvent.hover(item);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/equipamento-carta-${tela}.png` });
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const i = item.getBoundingClientRect();
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    const overlaps = !(c.right <= i.left || c.left >= i.right || c.bottom <= i.top || c.top >= i.bottom);
+    expect(overlaps).toBe(false);
+    expect(document.querySelectorAll('.numero .delta').length).toBeGreaterThan(0);
+  });
+
+  it('arrastar uma peça da bolsa até a fornalha desmancha; até a heroína, equipa', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const state = fullBagState();
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    mountEquipment(state, c);
+    const first = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!;
+    const id = first.dataset.item!;
+    await new Promise((r) => setTimeout(r, 100)); // os ouvintes do arrasto entram num efeito, depois do primeiro desenho
+
+    // Act
+    dragTo(first, document.querySelector<HTMLElement>('.fornalha')!);
+    await new Promise((r) => setTimeout(r, 50));
+    dragTo(document.querySelectorAll<HTMLElement>('.bolsa-grade .item')[1]!, document.querySelector<HTMLElement>('.heroi-grande')!);
+    await new Promise((r) => setTimeout(r, 50));
+
+    // Assert
+    expect(sent[0]).toEqual({ type: 'disenchant', itemId: id });
+    expect(sent[1]).toMatchObject({ type: 'equip' });
+  });
+});
+
+function mountEquipment(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'inventory';
+  render(
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
+    </RuntimeProvider>,
+    host(),
+  );
+}
+
+/** Arrasto de verdade com o ponteiro: aperta no centro de `from`, anda e solta no centro de `to`. */
+function dragTo(from: HTMLElement, to: HTMLElement): void {
+  const a = from.getBoundingClientRect();
+  const b = to.getBoundingClientRect();
+  const at = (x: number, y: number) => ({ bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 });
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+  from.dispatchEvent(new PointerEvent('pointerdown', at(x0, y0)));
+  window.dispatchEvent(new PointerEvent('pointermove', at(x0 + 20, y0 - 20)));
+  window.dispatchEvent(new PointerEvent('pointermove', at(x1, y1)));
+  window.dispatchEvent(new PointerEvent('pointerup', { ...at(x1, y1), buttons: 0 }));
+}
+
 function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
   switch (id) {
-    case 'inventory': return <InventoryPanel state={state} />;
+    case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <CharacterPanel state={state} />;
     case 'skills': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;

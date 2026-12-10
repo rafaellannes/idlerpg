@@ -39,7 +39,7 @@ describe('Tela do Herói (menu de tela cheia no lugar das janelas soltas)', () =
     expect(screen.getByRole('dialog', { name: 'Personagem' })).toBeTruthy();
     expect(screen.getByText('conteúdo de character')).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual(['Inventário', 'Personagem', 'Skills', 'Opções']);
+    expect(tabs.map((t) => t.getAttribute('aria-label'))).toEqual(['Equipamento', 'Personagem', 'Skills', 'Opções']);
     expect(screen.getByRole('tab', { name: 'Personagem' }).getAttribute('aria-selected')).toBe('true');
   });
 
@@ -78,7 +78,7 @@ describe('Tela do Herói (menu de tela cheia no lugar das janelas soltas)', () =
 
     // Assert
     expect(openWindow.value).toBe('inventory');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Inventário');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Equipamento');
   });
 
   it('ao abrir, o foco entra na tela (aba ativa); ao fechar, volta para quem abriu', async () => {

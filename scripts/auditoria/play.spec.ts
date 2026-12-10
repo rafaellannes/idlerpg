@@ -171,7 +171,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   await step('inventário, dica e equipar', async () => {
     const s0 = await st(page);
     m.tabsAtStart = s0.tabs;
-    await openTab(page, 'Inventário');
+    await openTab(page, 'Equipamento');
     await shot(page, 'inventario', w, 'inicio');
     await layoutAudit(page, `inventario-${w}`);
     const first = page.locator('.grid.bolsa button.slot:not(.slot-empty)').first();
@@ -199,7 +199,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('todas as janelas (estado normal)', async () => {
-    for (const [label, tela] of [['Inventário', 'inventario'], ['Personagem', 'personagem'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Personagem', 'personagem'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
       // Janela ainda trancada pelo progresso (a Ruptura só abre depois do Salão) não é falha: fica anotada.
       if (!(await openTab(page, label))) { m[`trancada:${label}`] = true; continue; }
       await shot(page, tela, w, 'normal');
@@ -249,7 +249,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('desmanche e lixeira (desfazer)', async () => {
-    await openTab(page, 'Inventário');
+    await openTab(page, 'Equipamento');
     const it = page.locator('.grid.bolsa button.slot.rarity-1, .grid.bolsa button.slot.rarity-0').first();
     if (await it.count()) {
       await it.click();
@@ -331,13 +331,13 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     s = await st(page);
     m.full = { bag: `${s.inventory.length}/${s.inventorySize}`, gold: s.wallet.gold, level: s.char?.level, deaths: s.char?.deaths, zone: s.maps?.current?.key };
     await shot(page, 'hud', w, 'cheio');
-    for (const [label, tela] of [['Inventário', 'inventario'], ['Bancada', 'bancada'], ['Personagem', 'personagem'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Bancada', 'bancada'], ['Personagem', 'personagem'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura']] as const) {
       if (await openTab(page, label)) { await shot(page, tela, w, 'cheio'); await closeTab(page); }
     }
   });
 
   await step('erro: desequipar com a bolsa cheia', async () => {
-    await openTab(page, 'Inventário');
+    await openTab(page, 'Equipamento');
     await page.locator('.boneco button.slot:not(.slot-empty)').first().click();
     await sleep(150);
     await page.getByRole('button', { name: 'Desequipar' }).click();

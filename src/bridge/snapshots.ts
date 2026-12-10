@@ -85,7 +85,11 @@ export interface ItemView {
   heat: number;
   heatMax: number;
   clamp: string | null;
-  cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot } | null;
+  /**
+   * Comparação com o equipado, no melhor espaço para o item: DPS e vida efetiva em fração (o "melhor"), e `delta`, as
+   * diferenças absolutas de DPS, vida e vida efetiva (a Defesa do Equipamento) que a ficha mostraria depois de equipar.
+   */
+  cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot; delta: { dps: number; life: number; ehp: number } } | null;
 }
 
 export interface StatsView {
