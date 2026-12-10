@@ -14,6 +14,22 @@ das salas clara, Insígnia de presente que melhora a skill, avisos que não engo
 no teste visual. Próximo, na ordem do documento: Skills e Insígnias; pontos por nível (decisão do usuário);
 hordas, ondas e checks; inventário; Personagem.
 
+## Combate e telas depois do teste do usuário (2026-12-09)
+
+- Feito:
+  - ondas de reforço por sala (a partir do Salão) e golpes especiais por espécie, com aviso no chão;
+  - recarga legível na barra; nome da área em destaque e anúncio ao entrar; aviso de onda;
+  - baú, santuário e fenda em HD, com o efeito de abrir o baú;
+  - Guarda do Cofre e Cria da Ruptura em HD;
+  - efeitos dos monstros (projéteis por elemento, runas no aviso, garra e corte, gelo, moedas);
+  - 4 formatos novos de sala por área;
+  - janela de Skills com a árvore de medalhões.
+- Pendente:
+  - progressão e loot ("avança muito rápido sem distribuir nada", fica para depois por decisão do usuário);
+  - economia (dreno de ouro);
+  - Árvore da Brasa em 3 ramos;
+  - inventário e Personagem.
+
 ## Sistemas: passos 1 a 4 feitos (2026-12-09)
 
 - Feito (detalhes em `docs/analise-sistemas.md` e `docs/DECISOES.md`):
