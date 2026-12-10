@@ -29,6 +29,9 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 - **Afixos guardam percentil (0–1)**, o valor é calculado pela tabela atual (permite rebalancear itens antigos).
 - TypeScript estrito, **sem `any`**. Textos de UI via `src/i18n` (PT-BR primeiro).
 - **Nenhuma tarefa está pronta sem teste.** Bug corrigido começa com teste que falha.
+- **Revisão adversarial ao fim de cada parte** (pedido do usuário): carregar as skills do projeto que cobrem o que mudou
+  (lista abaixo) e revisar o diff contra cada uma, com ceticismo, procurando defeito real; corrigir antes de dar como
+  pronto. Rodar também `npm run test:browser` e olhar as capturas da vitrine quando mexer em arena ou efeitos.
 - Fase atual: **Fase 1 (MVP)**. Fora do escopo agora: ver "FORA DO INÍCIO" em `docs/design.md`.
   Ao terminar a Fase 1 + simulador: **parar e pedir revisão antes da Fase 2**.
 

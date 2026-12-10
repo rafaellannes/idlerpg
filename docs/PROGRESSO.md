@@ -21,18 +21,16 @@ visual, registros e commit.
    - celular sem rolar a janela inteira.
 3. [ ] **Bancada, mecânicas dirigidas** (precisa aprovar regras e nomes): Calor do item, Grampo, Afinar e ordens de
    forja (idle). Meta: dreno de ouro de pelo menos 30% em todas as builds.
-4. [ ] **Endgame, Fervor do mapa** (`docs/endgame-juice.md`):
-   - seletor 0–10 de densidade, raros e ondas, com mais loot e XP;
-   - o modo automático empurra até a borda da build;
+4. [ ] **Progressão e loot** ("avança muito rápido sem distribuir nada"; o usuário deixou para depois).
+5. [ ] **Inventário e Personagem** (telas).
+6. [ ] **Revisão da Fase 1 com o usuário.**
+7. [ ] **Endgame com juice, mais para o fim do jogo** (decisão do usuário em 2026-12-09: "não precisa ser
+   prioridade agora, mas é bom ter a ideia e as mecânicas estruturadas"; estrutura em `docs/endgame-juice.md`):
+   - Fervor do mapa;
    - painel "Força da build";
-   - teste de carga com 150 monstros.
-5. [ ] **Endgame, limpar a tela:**
-   - sequência grande na tela, estouro em cadeia e loot voando;
-   - notáveis e Insígnias "ao matar": explosão de cadáver, doença que se espalha, Fúria ao matar.
-6. [ ] **Progressão e loot** ("avança muito rápido sem distribuir nada"; o usuário deixou para depois).
-7. [ ] **Inventário e Personagem** (telas).
-8. [ ] **Revisão da Fase 1 com o usuário**; depois, Fase 2: Selo de Mapa, Carta das Cinzas, Espiral infinita,
-   Gravação e o resto da Fase 2 do design.
+   - sensação de limpar a tela;
+   - habilidades "ao matar";
+   - depois, Selo de Mapa, Carta das Cinzas e Espiral infinita (Fase 2).
 
 ## Revisão das mecânicas e telas (2026-12-09)
 

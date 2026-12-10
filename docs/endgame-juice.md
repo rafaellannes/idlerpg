@@ -4,6 +4,9 @@ Pedido do usuário: "é muito satisfatório e recompensador fazer um progresso, 
 diversos inimigos e escalar a build para limpar a tela toda, é o efeito endgame do jogo, fazer uma build e mapas bem
 juiced, por isso já temos que ter alguma ideia." Esta análise define o laço do endgame e o que entra agora.
 
+**Quando:** mais para o fim do jogo (decisão do usuário em 2026-12-09). Não é prioridade agora; este documento
+guarda a ideia e as mecânicas estruturadas para quando a etapa chegar.
+
 ## O laço que se quer
 
 Build mais forte → mapas mais carregados (mais monstros, raros e ondas) → mais loot e XP → build mais forte. O
