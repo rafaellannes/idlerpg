@@ -36,6 +36,19 @@ describe('SettingsPanel: laboratório de teste', () => {
   });
 });
 
+describe('SettingsPanel: automações', () => {
+  it('deve mostrar a forja do Coração travada, com o que falta para liberar', () => {
+    // Arrange
+    const { client } = fakeClient(false);
+
+    // Act
+    renderSettings(client);
+
+    // Assert
+    expect(screen.getByText(/libera depois de forjar um Coração à mão em Mapas \(0\/1\)/)).toBeTruthy();
+  });
+});
+
 // Helpers
 
 function fakeClient(lab: boolean): { client: GameClient; sent: Command[] } {

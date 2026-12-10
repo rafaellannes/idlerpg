@@ -2,6 +2,7 @@ import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey } from '../data
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
+import type { Automation } from '../sim/onboarding';
 import type { EhpInfo } from '../sim/stats';
 import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
 
@@ -198,7 +199,8 @@ export interface MapsView {
   circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[] }[];
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';
-  lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[] };
+  /** `auto`: o modo avançar entra sozinho no Covil (quando passa nos checks); `wait`: mapas até ele poder voltar. */
+  lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[]; auto: boolean; wait: number };
   bonusZone: string;
   bonusMinutesLeft: number;
   current: { key: string; level: number; checks: CheckResult[] } | null;
@@ -282,7 +284,7 @@ export interface StateSnapshot {
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'bench' | 'filter'; first: boolean } | null;
   /** Automações conquistadas: travada até N ações à mão. */
-  automation: Record<'autoEquip' | 'autoAllocate' | 'autoForge', { unlocked: boolean; have: number; need: number }>;
+  automation: Record<Automation, { unlocked: boolean; have: number; need: number }>;
   seenTips: string[];
 }
 

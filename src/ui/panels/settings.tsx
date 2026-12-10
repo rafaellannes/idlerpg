@@ -35,7 +35,7 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           <Choice label={t('settings.equip')} value={state.settings.equipCriterion} options={EQUIP_CRITERIA} text={(k) => t(`settings.equip.${k}`)}
             onChange={(k) => void act({ type: 'setSettings', settings: { equipCriterion: k } })} />
         </div>
-        {(['autoEquip', 'autoAllocate', 'autoForge'] as const).map((key) => {
+        {(Object.keys(state.automation) as (keyof StateSnapshot['automation'])[]).map((key) => {
           const a = state.automation[key];
           return (
             <Toggle key={key} label={t(`settings.${key}`)} checked={state.settings[key] && a.unlocked} disabled={!a.unlocked}

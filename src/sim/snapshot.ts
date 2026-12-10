@@ -393,7 +393,7 @@ function mapsView(g: Game, c: Character): MapsView {
     autoMode: c.autoMode,
     lair: {
       shards: g.eco.balance('shard'), hearts: g.eco.balance('heart'), cost: DATA.events.rupture.heartCost, pending: g.s.pendingLair,
-      level: lair.level, checks: g.evaluateChecks(lairContent),
+      level: lair.level, checks: g.evaluateChecks(lairContent), auto: c.autoMode === 'advance', wait: c.lairWait,
     },
     bonusZone: bonusZoneAt(g.s.tick, g.s.seed, g.circleZones()),
     bonusMinutesLeft: Math.ceil((period - (g.s.tick % period)) / DATA.config.tickRate / 60),
@@ -469,7 +469,7 @@ function guideView(g: Game): StateSnapshot['guide'] {
 
 function automationView(g: Game): StateSnapshot['automation'] {
   const view = (key: Automation) => ({ unlocked: automationUnlocked(g.s, key), ...automationProgress(g.s, key) });
-  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge') };
+  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge'), autoHeart: view('autoHeart') };
 }
 
 type Objective = StateSnapshot['objective'];

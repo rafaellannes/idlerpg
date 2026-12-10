@@ -152,17 +152,23 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(c.loadout).toEqual(['cleave', 'whirlwind', 'warcry', null]);
   });
 
-  it('deve abrir um save da versão 9 com a conta de vendidos com a bolsa cheia zerada', () => {
+  it('deve abrir um save da versão 9 com as contas novas zeradas e a forja do Coração como as outras automações', () => {
     // Arrange
     const save = structuredClone(playedSave());
     const ch = save.state.characters[0] as unknown as Record<string, unknown>;
     delete ch.bagSold;
+    delete ch.lairWait;
+    delete (save.state.settings as unknown as Record<string, unknown>).autoHeart;
+    delete (save.state.onboarding as unknown as Record<string, unknown>).pending;
+    save.state.onboarding.skipped = true;
     const raw = { ...save, version: 9 };
 
     // Act
     const out = migrateSave(raw);
 
     // Assert
-    expect(out.state.characters[0]?.bagSold).toBe(0);
+    expect(out.state.characters[0]).toMatchObject({ bagSold: 0, lairWait: 0 });
+    expect(out.state.settings.autoHeart).toBe(true);
+    expect(out.state.onboarding.pending).toEqual({});
   });
 });

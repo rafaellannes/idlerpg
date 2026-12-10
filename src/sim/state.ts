@@ -91,6 +91,8 @@ export const characterSchema = z.object({
   awaitChecks: z.string().optional(),
   /** Itens vendidos por falta de espaço desde que a bolsa encheu (a bolsa mostra a conta; zera quando há espaço). */
   bagSold: z.number().int().min(0),
+  /** Mapas até o Covil automático poder voltar (depois de vencer ou de perder nele). */
+  lairWait: z.number().int().min(0),
   stats: z.object({ kills: z.number(), deaths: z.number(), maps: z.number(), createdTick: z.number() }),
   recentMaps: z.array(mapSampleSchema),
 });
@@ -116,6 +118,8 @@ export const settingsSchema = z.object({
   autoAllocate: z.boolean(),
   /** Ordens de forja (Têmpera e Afinar nos equipados no fim do mapa). */
   autoForge: z.boolean(),
+  /** Forja do Coração: mantém um Coração pronto quando há Lascas. */
+  autoHeart: z.boolean(),
 });
 export type GameSettings = z.infer<typeof settingsSchema>;
 
@@ -147,6 +151,8 @@ export const gameStateSchema = z.object({
     skipped: z.boolean(),
     /** Mapas seguidos sem nenhum comando do jogador (liga as automações que faltam, onboarding.json → idleAuto). */
     idleMaps: z.number().int().min(0),
+    /** Mapas seguidos com a tarefa de cada automação travada pendente (onboarding.json → taskAuto). */
+    pending: z.record(z.string(), z.number().int().min(0)),
   }),
   pendingLair: z.boolean(),
 });

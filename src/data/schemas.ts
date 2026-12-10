@@ -486,6 +486,8 @@ export const eventsSchema = z.object({
     spawnInterval: z.number(), spawnCount: range, rareEvery: z.number().int(), maxAlive: z.number().int(),
     maxAlivePerCircle: z.number().int(),
     shardsPerKill: range, ringChance: z.number(), heartCost: z.number().int(),
+    /** Covil no modo automático: mapas de espera depois de vencer (`everyMaps`) e depois de perder (`retryMaps`). */
+    autoLair: z.object({ everyMaps: z.number().int().min(1), retryMaps: z.number().int().min(1) }),
   }),
   shrine: z.object({
     chance: z.number(), duration: z.number(), triggerDistance: z.number(),
@@ -499,7 +501,7 @@ export const eventsSchema = z.object({
 // ─────────────── primeira hora: passos guiados (docs/jornada-progressiva.md) ───────────────
 
 /** Contadores de ações feitas à mão pelo jogador (a automação e os passos olham para eles). */
-export const onboardingCounter = z.enum(['equip', 'attr', 'skill', 'craft', 'filter', 'socket']);
+export const onboardingCounter = z.enum(['equip', 'attr', 'skill', 'craft', 'filter', 'socket', 'heart']);
 export type OnboardingCounter = z.infer<typeof onboardingCounter>;
 export const onboardingSchema = z.object({
   /** Fração da bolsa que abre o Filtro. */
@@ -507,12 +509,19 @@ export const onboardingSchema = z.object({
   /** A automação libera depois de N ações à mão ("o que o jogador repete vira automação"). */
   /** Mapas seguidos sem comando do jogador até ligar as automações que faltam (com aviso). */
   idleAuto: z.object({ maps: z.number().int().min(1) }),
+  /**
+   * Mapas seguidos com a tarefa de uma automação pendente (Lascas para um Coração...) sem o jogador fazer, mesmo mexendo
+   * em outras coisas: liga a automação dela, com aviso (o jogador ativo não ficava com Lascas aos milhares).
+   */
+  taskAuto: z.object({ maps: z.number().int().min(1) }),
   automation: z.object({
     autoEquip: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Alocar automaticamente gasta atributos E skills: só libera depois de o jogador fazer os dois à mão.
     autoAllocate: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Ordens de forja: no fim do mapa, Têmpera e Afinar nos equipados (guardando parte do ouro).
     autoForge: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
+    // Forja do Coração: mantém um Coração pronto quando há Lascas (o Covil automático usa).
+    autoHeart: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
   }),
   steps: z.array(z.object({
     id: z.string(),

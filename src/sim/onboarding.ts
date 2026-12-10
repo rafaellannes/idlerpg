@@ -10,8 +10,13 @@ import type { OnboardingCounter, OnboardingStep } from '../data/schemas';
 import type { Character, GameStateData } from './state';
 
 /** Automações conquistadas: liberam depois de N ações à mão (onboarding.json → automation). */
-export const AUTOMATIONS = ['autoEquip', 'autoAllocate', 'autoForge'] as const;
+export const AUTOMATIONS = ['autoEquip', 'autoAllocate', 'autoForge', 'autoHeart'] as const;
 export type Automation = (typeof AUTOMATIONS)[number];
+/**
+ * Automações com uma tarefa que o jogo vê pendente (Lascas para um Coração): ligam sozinhas, com aviso, depois de
+ * N mapas seguidos com a tarefa parada (onboarding.json → taskAuto), mesmo que o jogador mexa em outras coisas.
+ */
+export const TASK_AUTOMATIONS: readonly Automation[] = ['autoHeart'];
 
 /** O que o resto do jogo precisa saber (o Game implementa). */
 export interface OnboardingHost {
@@ -19,6 +24,8 @@ export interface OnboardingHost {
   hasUpgradeInBag(c: Character): boolean;
   hasFittingInsignia(c: Character): boolean;
   balance(kind: string): number;
+  /** A automação tem trabalho a fazer agora (só as de TASK_AUTOMATIONS). */
+  taskPending(key: Automation): boolean;
   toast(key: string, kind: 'info' | 'good' | 'warn' | 'tip', params?: Record<string, string | number>): void;
 }
 
@@ -124,6 +131,31 @@ export function noteIdleMap(h: OnboardingHost): void {
     h.s.settings[key] = true;
   }
   h.toast('tip.idleAuto', 'tip', { n: need });
+}
+
+/**
+ * Tarefa parada (auditoria de diversão, D3: quem joga ativo mas nunca forja ficava com Lascas aos milhares): no fim de
+ * cada mapa, cada automação travada de TASK_AUTOMATIONS com trabalho pendente soma 1; sem trabalho, a conta zera. Na
+ * N-ésima seguida, liga a automação com um aviso. Quem liberou e desligou à mão não é religado.
+ */
+export function noteTaskMaps(h: OnboardingHost): void {
+  const o = h.s.onboarding;
+  if (o.skipped) return;
+  for (const key of TASK_AUTOMATIONS) {
+    if (o.unlocked.includes(key) || !h.taskPending(key)) {
+      delete o.pending[key];
+      continue;
+    }
+    const n = (o.pending[key] ?? 0) + 1;
+    if (n < DATA.onboarding.taskAuto.maps) {
+      o.pending[key] = n;
+      continue;
+    }
+    delete o.pending[key];
+    o.unlocked.push(key);
+    h.s.settings[key] = true;
+    h.toast(`onb.task.${key}`, 'tip', { n });
+  }
 }
 
 /** "Já conheço ARPG": tudo liberado, automações como o padrão antigo (ligadas). */

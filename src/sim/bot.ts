@@ -5,7 +5,7 @@ import { checkCraft } from './crafting';
 import { bestTierForIlvl } from './items';
 import type { Game } from './game';
 import { classOf } from './stats';
-import { EQUIP_SLOTS, type AttrKey, type Character } from './state';
+import { EQUIP_SLOTS, type AttrKey } from './state';
 
 /**
  * Presets de build + "jogador automático" usado pelo simulador e pelos testes.
@@ -102,28 +102,6 @@ export function craftEquipped(game: Game): void {
   }
 }
 
-/**
- * Conteúdo: o avanço/recuo automático do jogo (autoMode "advance") já escolhe zona e Círculo.
- * O bot só forja o Coração da Ruptura e enfrenta o Arauto quando passa nos checks.
- */
-const lairState = new WeakMap<Game, { hearts: number; waitUntilLevel: number }>();
-
-export function chooseContent(game: Game, c: Character): void {
-  if (game.eco.balance('shard') >= DATA.events.rupture.heartCost) game.apply({ type: 'forgeHeart' });
-  const st = lairState.get(game) ?? { hearts: game.eco.balance('heart'), waitUntilLevel: 0 };
-  // Coração gasto sem o covil pendente = tentativa falhou (o jogo cancela o covil depois de 2 mortes): espera 3 níveis.
-  if (!game.s.pendingLair && game.lastReport?.content !== DATA.zones.ruptureBoss.id && st.hearts > game.eco.balance('heart')) {
-    st.waitUntilLevel = c.level + 3;
-  }
-  if (game.eco.balance('heart') > 0 && !game.s.pendingLair && c.progress.circles && c.level >= st.waitUntilLevel) {
-    const lair = DATA.zones.ruptureBoss;
-    const content = { ...game.currentContent(), checks: lair.checks, resPenalty: lair.resPenalty ?? 0, level: lair.level };
-    if (game.evaluateChecks(content).filter((r) => !r.ok).length === 0) game.apply({ type: 'enterLair' });
-  }
-  st.hearts = game.eco.balance('heart');
-  lairState.set(game, st);
-}
-
 /** Gasta ouro sobrando no vendedor (Pedras de Ascensão) — é o que um jogador faria, e mede o dreno de ouro. */
 export function useVendor(game: Game): void {
   const price = DATA.economy.vendor.find((v) => v.id === 'ascension')?.price ?? Infinity;
@@ -160,5 +138,5 @@ export function botStep(game: Game, p: BuildPreset): void {
   // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.
   const junk = c.inventory.filter((it) => !it.locked && !game.isBetter(it)).map((it) => it.id);
   for (const itemId of junk) game.apply({ type: 'disenchant', itemId, confirm: true });
-  chooseContent(game, c);
+  // Conteúdo, Coração e Covil: o próprio jogo decide (avanço automático, forja do Coração e Covil automático).
 }

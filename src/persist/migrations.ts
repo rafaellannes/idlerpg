@@ -82,11 +82,17 @@ export const MIGRATIONS: Record<number, Migration> = {
     ...state,
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => migrateSlots(ch as Json)),
   }),
-  // v9 → v10 (frente F1, economia e lojinha): conta de itens vendidos com a bolsa cheia.
-  9: (state) => ({
-    ...state,
-    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0 })),
-  }),
+  // v9 → v10 (frente F1, economia e lojinha): conta de itens vendidos com a bolsa cheia, espera do Covil automático,
+  // forja do Coração (ligada para quem pulou a primeira hora, como as outras) e contagem das tarefas pendentes.
+  9: (state) => {
+    const onb = (state.onboarding ?? {}) as Json;
+    return {
+      ...state,
+      settings: { ...(state.settings as Json), autoHeart: onb.skipped === true },
+      onboarding: { ...onb, pending: {} },
+      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0, lairWait: 0 })),
+    };
+  },
 };
 
 /** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */

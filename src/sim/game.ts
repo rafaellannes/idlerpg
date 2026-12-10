@@ -10,7 +10,10 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
-import { AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, onboardingTabs, refreshOnboarding, skipOnboarding, type Automation, type OnboardingHost } from './onboarding';
+import {
+  AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
+  type Automation, type OnboardingHost,
+} from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
@@ -80,12 +83,12 @@ export function newGameState(seed: number): GameStateData {
     freeResetUsed: false,
     filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
     // Automações começam desligadas e travadas: liberam depois de o jogador fazer à mão (src/sim/onboarding.ts).
-    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false },
+    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false, autoHeart: false },
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
     seenTips: [],
-    onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0 },
+    onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
     pendingLair: false,
   };
 }
@@ -496,6 +499,7 @@ export class Game {
     delete c.awaitChecks;
     if (content.lair) {
       this.s.pendingLair = false;
+      c.lairWait = DATA.events.rupture.autoLair.retryMaps; // o Covil automático espera mais antes de tentar de novo
       this.toast('toast.lairFailed', 'warn');
       return;
     }
@@ -560,6 +564,33 @@ export class Game {
     this.toast('toast.advance', 'good');
   }
 
+  /**
+   * Covil da Ruptura no fim do mapa (auditoria de diversão, D3). A forja do Coração (automação conquistada) mantém um
+   * Coração pronto; no modo avançar, o herói entra no Covil quando passa nos checks dele, com aviso, e depois espera
+   * alguns mapas (mais depois de perder: `events.rupture.autoLair`).
+   */
+  private lairOrders(c: Character, content: ContentInfo): void {
+    const R = DATA.events.rupture;
+    if (content.lair) c.lairWait = R.autoLair.everyMaps;
+    else if (c.lairWait > 0) c.lairWait--;
+    if (!this.unlockedTabs(c).has('league')) return;
+    if (this.autoOn('autoHeart') && this.eco.balance('heart') === 0 && this.forgeHeart().ok) this.toast('toast.autoHeart', 'info');
+    if (c.autoMode !== 'advance' || this.s.pendingLair || c.lairWait > 0 || this.eco.balance('heart') <= 0) return;
+    const need = this.readiness(contentFor(DATA.zones.ruptureBoss.id, 0, this.s.tick, this.s.seed));
+    if (need.levelShort || need.failed.length > 0) return;
+    if (!this.eco.spend([{ kind: 'heart', amount: 1 }], 'autoLair')) return;
+    this.s.pendingLair = true;
+    this.toast('toast.autoLair', 'good');
+  }
+
+  /** Lascas → Coração (custo em events.rupture.heartCost). */
+  private forgeHeart(): CommandResult {
+    const cost = DATA.events.rupture.heartCost;
+    if (!this.eco.spend([{ kind: 'shard', amount: cost }], 'forgeHeart')) return { ok: false, err: 'err.cost' };
+    this.eco.grant('heart', 1, 'forgeHeart');
+    return { ok: true };
+  }
+
   private onComplete(run: MapRun): void {
     const c = this.needChar();
     const content = run.plan.content;
@@ -599,13 +630,15 @@ export class Game {
     }
     // Vaga de skill que abre por zona vencida ou por mapa concluído (o buff no Pátio, a suprema no Salão).
     this.syncSlots(c);
-    // Jogador parado há N mapas: liga as automações que faltam antes de usá-las logo abaixo.
+    // Jogador parado há N mapas: liga as automações que faltam antes de usá-las logo abaixo. Tarefa parada: idem, uma a uma.
     noteIdleMap(this.onbHost());
+    noteTaskMaps(this.onbHost());
     // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
     this.allocateWaitedPoints(c);
     this.forgeOrders(c);
     this.tryAdvance(c, content, firstClear);
+    this.lairOrders(c, content);
     refreshOnboarding(this.onbHost(), c);
     this.run = null;
     this.saveHint = true;
@@ -733,8 +766,17 @@ export class Game {
       hasUpgradeInBag: (c) => c.inventory.some((it) => this.isBetter(it)),
       hasFittingInsignia: (c) => this.hasFittingInsignia(c),
       balance: (kind) => this.eco.balance(kind),
+      taskPending: (key) => this.taskPending(key),
       toast: (key, kind, params) => this.toast(key, kind, params),
     };
+  }
+
+  /** A automação tem trabalho pendente agora (regra da tarefa parada, src/sim/onboarding.ts). */
+  private taskPending(key: Automation): boolean {
+    const c = this.char;
+    if (!c || !this.unlockedTabs(c).has('league')) return false;
+    if (key === 'autoHeart') return this.eco.balance('heart') === 0 && this.eco.balance('shard') >= DATA.events.rupture.heartCost;
+    return false;
   }
 
   /** Passo da primeira hora a mostrar agora (ou null). */
@@ -915,12 +957,7 @@ export class Game {
         return { ok: true };
       }
       case 'buy': return this.buy(cmd.id);
-      case 'forgeHeart': {
-        const cost = DATA.events.rupture.heartCost;
-        if (!this.eco.spend([{ kind: 'shard', amount: cost }], 'forgeHeart')) return { ok: false, err: 'err.cost' };
-        this.eco.grant('heart', 1, 'forgeHeart');
-        return { ok: true };
-      }
+      case 'forgeHeart': return this.counted(this.forgeHeart(), 'heart');
       default:
         break;
     }
@@ -1096,6 +1133,7 @@ export class Game {
       streak: 0,
       fails: 0,
       bagSold: 0,
+      lairWait: 0,
       stats: { kills: 0, deaths: 0, maps: 0, createdTick: this.s.tick },
       recentMaps: [],
     };

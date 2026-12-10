@@ -30,6 +30,7 @@ export function LeaguePanel({ state }: { state: StateSnapshot }) {
           <Button primary disabled={l.hearts <= 0 || l.pending} onClick={() => void act({ type: 'enterLair' })}>{t('league.enterLair', { level: l.level })}</Button>
         </div>
         {l.pending ? <p class="pos">{t('league.pending')}</p> : null}
+        <p class="small">{l.auto ? (l.wait > 0 ? t('league.autoWait', { n: l.wait }) : t('league.auto')) : t('league.manual')}</p>
         <Checks list={l.checks} />
         <p class="muted small">{t('league.rewards')}</p>
       </Panel>
