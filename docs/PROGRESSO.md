@@ -620,3 +620,15 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `npm run test:browser`; clique de ponteiro de verdade em 768, 820 e 1024 px. Os testes falham com a correção desfeita
   (a bolsa descia 19 px sob o dedo). O cartão de morte saiu do centro da arena: canto de baixo à esquerda, no lugar da
   Crônica (em pé, logo abaixo da arena, sem chegar à barra). Ícone de Vida do Equipamento: a gota (`glyphs/blood`).
+
+## Fervor do mapa (2026-12-10, frente F6)
+
+Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por
+Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save 12, controle mínimo na janela de Mapas
+(Stepper e Toggle do kit), 24 testes (fast-check: o automático nunca passa do teto e não trava morrendo). Números em
+`docs/DECISOES.md`. Pendente:
+- meta do D2 (+15% em 6 h) não batida só com o Fervor (+8,7% de nível); a bênção (Fase 2) era a outra metade;
+- ritmo do nível 30 um pouco rápido no bot (3,68–4,88 h): reajustar junto com a F5;
+- banco "pico" com CPU 4× instável nesta máquina (1% pior 9, 52 e 33 fps em 3 rodadas); o cenário não mudou na F6, então
+  remedir com a GPU livre e comparar com o master;
+- levar o Fervor ao esqueleto novo de Mapas (F10).
