@@ -242,6 +242,11 @@ export class Game {
     return best;
   }
 
+  /** Até onde o automático sobe: `fervor.auto.below` pontos abaixo do limite dos checks (a opção segura). */
+  fervorAutoCap(c: Character, circle: number): number {
+    return Math.max(0, this.fervorTarget(c, circle) - DATA.zones.fervor.auto.below);
+  }
+
   private setFervorLevel(c: Character, circle: number, level: number): void {
     const f = clampFervor(level);
     if (f === 0) delete c.fervor.level[String(circle)];
@@ -249,15 +254,15 @@ export class Game {
   }
 
   /**
-   * Antes de cada mapa nos Círculos com o automático: o Fervor nunca fica acima do que a build aguenta pelos checks
-   * (Círculo novo, item trocado, Fervor guardado de antes).
+   * Antes de cada mapa nos Círculos com o automático: o Fervor nunca fica acima do teto do automático (Círculo novo, item
+   * trocado, Fervor guardado de antes, automático religado depois de uma escolha à mão).
    */
   private fervorClamp(c: Character): void {
     const n = c.mapChoice.circle;
     if (!this.fervorAutoOn(c) || n <= 0 || this.s.pendingLair) return;
     const cur = this.fervorOf(c, n);
     if (cur === 0) return;
-    const target = this.fervorTarget(c, n);
+    const target = this.fervorAutoCap(c, n);
     if (cur <= target) return;
     this.setFervorLevel(c, n, target);
     c.fervor.wait = DATA.zones.fervor.auto.after;
@@ -266,7 +271,7 @@ export class Game {
 
   /**
    * Fim de mapa: recorde de Fervor por Círculo e, no automático, sobe 1 ponto depois de `fervor.auto.after` mapas
-   * limpos seguidos, se a build passa nos checks do ponto seguinte.
+   * limpos seguidos, até o teto do automático (`fervorAutoCap`).
    */
   private fervorOrders(c: Character, content: ContentInfo): void {
     if (content.lair || content.circle <= 0) return;
@@ -277,7 +282,7 @@ export class Game {
     const n = c.mapChoice.circle;
     if (n !== content.circle) return; // mudou de Círculo neste mapa: o novo começa a contar
     const cur = this.fervorOf(c, n);
-    if (cur >= DATA.zones.fervor.max || this.fervorTarget(c, n) <= cur) return;
+    if (cur >= DATA.zones.fervor.max || this.fervorAutoCap(c, n) <= cur) return;
     this.setFervorLevel(c, n, cur + 1);
     c.fervor.wait = DATA.zones.fervor.auto.after;
     this.toast('toast.fervorUp', 'good', { n, f: cur + 1 });

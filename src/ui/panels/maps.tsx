@@ -54,7 +54,7 @@ export function FervorControl({ f }: { f: FervorView }) {
           {pt && pt.checks.length > 0 ? <Checks list={pt.checks} /> : null}
         </>
       ) : <p class="small">{t('maps.fervor.outside')}</p>}
-      <Toggle label={t('maps.fervor.auto')} checked={f.auto} hint={f.auto && !f.autoActive ? t('maps.fervor.autoIdle') : t('maps.fervor.autoHint')}
+      <Toggle label={t('maps.fervor.auto')} checked={f.auto} hint={f.auto && !f.autoActive ? t('maps.fervor.autoIdle') : t('maps.fervor.autoHint', { f: f.autoCap })}
         onChange={(on) => void act({ type: 'setFervorAuto', on })} />
       {records ? <p class="muted small">{t('maps.fervor.records', { list: records })}</p> : null}
     </div>

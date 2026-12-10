@@ -513,7 +513,8 @@ export type ZoneDef = z.infer<typeof zoneDef>;
  * `max`. Cada ponto soma `perPoint` ("aumentado": grupos a mais por sala com arredondamento para baixo, tamanho do grupo,
  * quantidade, raridade e XP), 1 raro a mais por mapa a cada `rareEvery` pontos e 1 onda a mais por sala a cada
  * `waveEvery`. Os checks de vida e DPS sobem por ponto (`checks`), e o modo avançar sobe 1 ponto depois de `auto.after`
- * mapas limpos até o mais alto em que a build passa neles; depois de recuar por mortes, espera `auto.afterFall`.
+ * mapas limpos até `auto.below` pontos abaixo do mais alto em que a build passa neles (o automático é a opção segura; quem
+ * escolhe à mão pode ir até o limite e além); depois de recuar por mortes, espera `auto.afterFall`.
  */
 const fervorSchema = z.object({
   max: z.number().int().min(1).max(20),
@@ -524,7 +525,7 @@ const fervorSchema = z.object({
   rareEvery: z.number().int().min(1),
   waveEvery: z.number().int().min(1),
   checks: z.object({ life: z.number().min(0).max(0.5), dps: z.number().min(0).max(0.5) }),
-  auto: z.object({ after: z.number().int().min(1), afterFall: z.number().int().min(1) }),
+  auto: z.object({ after: z.number().int().min(1), afterFall: z.number().int().min(1), below: z.number().int().min(0) }),
 });
 export type FervorDef = z.infer<typeof fervorSchema>;
 export const zonesSchema = z.object({

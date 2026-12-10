@@ -887,7 +887,7 @@
   "maps.fervor": "Fervor",
   "maps.fervor.desc": "Mais monstros, raros e ondas em troca de mais itens, raridade e XP. Vale para o Círculo escolhido, a partir do próximo mapa.",
   "maps.fervor.auto": "Fervor automático",
-  "maps.fervor.autoHint": "sobe até onde a build passa nos checks; 2 mortes descem 1",
+  "maps.fervor.autoHint": "sobe sozinho até o Fervor {f}, com folga nos checks; 2 mortes descem 1",
   "maps.fervor.autoIdle": "age só no modo Avançar",
   "maps.fervor.outside": "Escolha um Círculo para usar o Fervor.",
   "maps.fervor.now": "Fervor {f} no Círculo {n}",

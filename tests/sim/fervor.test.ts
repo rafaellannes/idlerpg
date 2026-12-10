@@ -9,11 +9,13 @@ import type { HeroStats } from '../../src/sim/stats';
 
 /**
  * Fervor do mapa (F6; docs/endgame-juice.md, item 1; auditoria de diversão, D2 e D8): dificuldade escolhida por Círculo
- * de 0 a 10, com mais monstros, raros e ondas em troca de mais loot e XP. O modo avançar sobe sozinho até onde a build
- * passa nos checks, e o recuo por 2 mortes desce 1 ponto.
+ * de 0 a 10, com mais monstros, raros e ondas em troca de mais loot e XP. O modo avançar sobe sozinho até alguns pontos
+ * abaixo de onde a build passa nos checks (a opção segura), e o recuo por 2 mortes desce 1 ponto.
  */
 const F = DATA.zones.fervor;
 const TOP = DATA.zones.circles.at(-1)!;
+/** Pontos que o automático fica abaixo do limite dos checks. */
+const B = F.auto.below;
 
 describe('fervorEffect', () => {
   it('deve não somar nada no Fervor 0', () => {
@@ -206,7 +208,7 @@ describe('Game: Fervor por Círculo', () => {
     const f = buildState(g, []).maps!.fervor;
 
     // Assert
-    expect(f).toMatchObject({ unlocked: true, auto: false, circle: TOP.n, level: 2, target: 4, max: F.max });
+    expect(f).toMatchObject({ unlocked: true, auto: false, circle: TOP.n, level: 2, target: 4, autoCap: Math.max(0, 4 - B), max: F.max });
     expect(f.points).toHaveLength(F.max + 1);
     expect(f.points[4]!.ok).toBe(true);
     expect(f.points[5]!.ok).toBe(false);
@@ -215,10 +217,10 @@ describe('Game: Fervor por Círculo', () => {
 });
 
 describe('Game: Fervor automático', () => {
-  it('deve subir 1 ponto a cada auto.after mapas limpos até o mais alto em que a build passa nos checks', () => {
+  it('deve subir 1 ponto a cada auto.after mapas limpos até auto.below pontos abaixo do limite dos checks', () => {
     // Arrange
     const g = circlesGame(TOP.n);
-    heroWithLife(g, lifeFor(2));
+    heroWithLife(g, lifeFor(B + 2));
 
     // Act
     for (let i = 0; i < 1 + F.auto.after * 4; i++) finishMap(g);
@@ -241,12 +243,12 @@ describe('Game: Fervor automático', () => {
     expect(g.fervorOf(g.char!, TOP.n)).toBe(0);
   });
 
-  it('deve descer até o que a build aguenta antes do mapa quando o Fervor guardado passa dos checks', () => {
+  it('deve descer até o teto do automático antes do mapa quando o Fervor guardado passa dele', () => {
     // Arrange
     const g = circlesGame(TOP.n);
-    g.apply({ type: 'setFervor', circle: TOP.n, level: 8 });
+    g.apply({ type: 'setFervor', circle: TOP.n, level: F.max });
     g.apply({ type: 'setFervorAuto', on: true });
-    heroWithLife(g, lifeFor(3));
+    heroWithLife(g, lifeFor(B + 3));
 
     // Act
     g.tick();
@@ -271,7 +273,7 @@ describe('Game: Fervor automático', () => {
     expect(g.char!.fervor.wait).toBe(F.auto.afterFall);
   });
 
-  it('nunca deve jogar acima do que a build aguenta, e nunca deve travar morrendo', async () => {
+  it('nunca deve jogar acima do teto do automático, e nunca deve travar morrendo', async () => {
     await fc.assert(fc.property(
       fc.integer({ min: 0, max: F.max + 1 }),
       fc.array(fc.boolean(), { minLength: 1, maxLength: 12 }),
@@ -289,7 +291,8 @@ describe('Game: Fervor automático', () => {
           deathsInRow = dies ? deathsInRow + 1 : 0;
 
           // Assert
-          expect(ran.fervor).toBeLessThanOrEqual(g.fervorTarget(g.char!, ran.circle));
+          expect(ran.fervor).toBeLessThanOrEqual(g.fervorAutoCap(g.char!, ran.circle));
+          expect(g.fervorAutoCap(g.char!, ran.circle)).toBeLessThanOrEqual(g.fervorTarget(g.char!, ran.circle));
           expect(g.fervorOf(g.char!, TOP.n)).toBeLessThanOrEqual(F.max);
         }
         // 2k mortes seguidas a partir do Fervor k levam ao Fervor 0 (o herói nunca fica preso morrendo no alto)

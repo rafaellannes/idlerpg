@@ -225,3 +225,22 @@ entre informação e expressão na UI ([Game Developer](https://www.gamedevelope
 - [x] **Um aviso por vez, histórico na Crônica**: menos interrupção; nada se perde.
 - Contrato ético: nenhuma marca de "novo" ou de "melhor" pisca sem parar para puxar o clique; a marca de novo some ao
       passar o mouse e nada na tela tem prazo.
+
+## Etapa do Fervor do mapa (2026-12-10, frente F6)
+
+Referências desta etapa: a Corrupção dos Monólitos do Last Epoch, que sobe vida e dano dos monstros junto com XP e raridade,
+sem teto ([Maxroll](https://maxroll.gg/last-epoch/monolith/empowered-guide), [Icy Veins](https://www.icy-veins.com/last-epoch/empowered-monolith-of-fate-overview-for-last-epoch));
+as Fendas Maiores do Diablo 3, em que quem "empurra" o nível e quem farma rápido escolhem coisas diferentes e passar 3 níveis
+do confortável vira morte ([Maxroll](https://maxroll.gg/d3/resources/greater-rifts), [Icy Veins](https://icy-veins.com/d3/how-to-run-greater-rifts-efficiently-guide));
+e o estudo de dificuldade escolhida contra ajuste automático (Smeddinck et al., CHI 2016,
+[PDF](https://www.cs.mcgill.ca/~jeromew/data/COMP766/CHI2016/p5595-smeddinck.pdf)): o ajuste que o jogador faz preserva a
+sensação de autonomia; o automático tira controle, mas não piora a experiência no geral.
+
+- [x] **Escolha com troca, recompensa à vista**: a janela de Mapas diz o que cada ponto dá (grupos, raros, ondas, itens,
+      raridade, XP) e quanto sobem os checks, antes do mapa.
+- [x] **O automático é a rede, a escolha é do jogador**: no modo avançar o Fervor sobe sozinho só até onde a build passa nos
+      checks, e o recuo por mortes desce 1 ponto; escolher à mão desliga o automático, e uma chave o liga de volta (nada se perde).
+- [x] **Número que só sobe**: recorde de Fervor por Círculo guardado no herói (telemetria local; o painel "Força da build"
+      vem depois).
+- [x] **Sem castigo para quem fica parado**: Fervor 0 é o jogo de antes; o automático nunca passa do que a build aguenta.
+- Contrato ético: nada de cronômetro ou de bônus que some; o Fervor não custa recurso e não tem prazo.

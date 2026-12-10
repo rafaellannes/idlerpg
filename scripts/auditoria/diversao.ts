@@ -7,8 +7,9 @@
  *
  * Personas iguais às de `npm run personas`: "parado" nunca dá comando; "ativo" equipa as melhorias e distribui os
  * pontos sugeridos ao fim de cada mapa. "decide" (F6, meta do achado D2) faz o mesmo que a ativa e escolhe o Fervor à
- * mão, acima do que o automático aceita: sobe 1 ponto depois de `fervor.auto.after` mapas sem morrer (sem olhar os
- * checks) e, depois de o recuo descer o Fervor, espera `fervor.auto.afterFall` mapas. "semfervor" é a parada com o
+ * mão pelo que a janela de Mapas mostra: põe logo o mais alto em que a build passa nos checks (o automático sobe 1 ponto
+ * a cada `fervor.auto.after` mapas) e arrisca até `PUSH` pontos acima depois de `fervor.auto.after` mapas sem morrer;
+ * quando o recuo desce o Fervor, espera `fervor.auto.afterFall` mapas para arriscar de novo. "semfervor" é a parada com o
  * Fervor automático desligado no começo (o jogo de antes da F6, para comparar).
  */
 import { writeFileSync } from 'node:fs';
@@ -26,6 +27,8 @@ const minutes = Number(process.argv[3] ?? 180);
 const seeds = (process.argv[4] ?? '11,12,13,14').split(',').map(Number);
 const zoneLimit = (process.argv[5] ?? 'versao') === 'inf' ? Infinity : DATA.flags.content.zoneLimit;
 const RATE = DATA.config.tickRate;
+/** Persona "decide": quantos pontos de Fervor ela arrisca acima do que a build aguenta pelos checks. */
+const PUSH = Number(process.env.DECIDE_PUSH ?? 2);
 const toMin = (t: number): number => t / (60 * RATE);
 const TIERS = ['normal', 'elite', 'rare', 'boss'];
 
@@ -101,6 +104,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   let calm = 0;
   let decideDeaths = 0;
   let decideFervor = 0;
+  let decideCircle = 0;
 
   for (let t = 1; t <= ticks; t++) {
     g.tick();
@@ -189,21 +193,24 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       chains3 = 0; trigDepth = 0; trigDeferred = 0; trigDropped = 0;
     }
   }
-  /** Persona "decide": Fervor à mão acima dos checks (sobe sem olhar os checks, o recuo por mortes é a única trava). */
+  /** Persona "decide": Fervor à mão pelo que a tela mostra (o mais alto nos checks na hora, e até PUSH acima). */
   function decideFervorStep(): void {
     const n = c.mapChoice.circle;
     if (!c.progress.circles || n <= 0) return;
+    const F = DATA.zones.fervor;
     const cur = g.fervorOf(c, n);
+    const target = g.fervorTarget(c, n);
     if (c.stats.deaths !== decideDeaths) { decideDeaths = c.stats.deaths; calm = 0; }
     else calm++;
-    if (cur < decideFervor) calm = DATA.zones.fervor.auto.after - DATA.zones.fervor.auto.afterFall; // o recuo desceu
-    decideFervor = cur;
-    if (c.fervor.auto || (calm >= DATA.zones.fervor.auto.after && cur < DATA.zones.fervor.max)) {
-      const next = c.fervor.auto ? Math.max(cur, g.fervorTarget(c, n)) : cur + 1;
+    if (n === decideCircle && cur < decideFervor) calm = F.auto.after - F.auto.afterFall; // o recuo desceu
+    decideCircle = n;
+    let next = Math.max(cur, target);
+    if (calm >= F.auto.after && next === cur && cur < Math.min(F.max, target + PUSH)) next = cur + 1;
+    if (next !== cur || c.fervor.auto) {
       g.apply({ type: 'setFervor', circle: n, level: next });
-      decideFervor = next;
-      calm = 0;
+      if (next > Math.max(cur, target)) calm = 0;
     }
+    decideFervor = next;
   }
 
   const wallet: Record<string, number> = {};
