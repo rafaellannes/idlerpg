@@ -79,6 +79,9 @@ export function buildFrame(g: Game): FrameSnapshot | null {
   for (const t of run.telegraphs) tele.push(t.x, t.y, t.r, 1 - t.t / t.max, DMG_CODE[t.type], t.fromHero ? 1 : 0);
   const ground: number[] = [];
   for (const gr of run.ground) ground.push(gr.x, gr.y, gr.x2, gr.y2, gr.w);
+  for (const e of run.embers) ground.push(e.x, e.y, e.x, e.y, e.r);
+  const summons: number[] = [];
+  for (const sm of run.summons) summons.push(sm.x, sm.y, sm.kind, sm.t / sm.max);
   const content = run.plan.content;
   const phaseMax = run.phase === 'dead' ? DATA.config.deathRestartTicks : run.phase === 'transition' ? DATA.config.roomTransitionTicks : DATA.config.mapEndTicks;
   const fx = run.fx;
@@ -103,6 +106,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     mproj,
     tele,
     ground,
+    summons,
     events: run.events.map((e) => e.view(run)).filter((v): v is NonNullable<typeof v> => v !== null),
     fx,
     cds: run.cooldownFractions(),

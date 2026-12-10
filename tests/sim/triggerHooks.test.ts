@@ -98,6 +98,78 @@ describe('MapRun com gatilhos: efeitos', () => {
   });
 });
 
+describe('MapRun com gatilhos: estilhaços, brasas e invocação', () => {
+  it('estilhaços ao matar: leque radial com a quantidade da tabela, e acertam quem está na direção', () => {
+    // Arrange
+    const { run } = arena([trig({ id: 'shard', on: 'kill', effect: 'shards', dmg: { from: 'victimLife', eff: 0.5 }, count: 4, speed: 8, range: 4, pierce: 0 })]);
+    const dead = spawn(run, 10, 6);
+    const east = spawn(run, 12, 6);
+    const hp = run.mon.hp[east]!;
+    const before = run.proj.length;
+
+    // Act
+    run.kill(dead);
+    run.tick();
+    const shot = run.proj.length - before;
+    for (let t = 0; t < 6; t++) run.tick();
+
+    // Assert
+    expect(shot).toBe(4);
+    expect(run.mon.hp[east]).toBeLessThan(hp);
+  });
+
+  it('brasas ao matar: queimam quem está no círculo a cada segundo e não quem está fora', () => {
+    // Arrange
+    const { run } = arena([trig({ id: 'ember', on: 'kill', effect: 'embers', dmg: { from: 'victimLife', eff: 0.1 }, radius: 1.2, duration: 3 })]);
+    const dead = spawn(run, 10, 6);
+    const inside = spawn(run, 10.6, 6);
+    const outside = spawn(run, 14, 6);
+    const [hpIn, hpOut] = [run.mon.hp[inside]!, run.mon.hp[outside]!];
+
+    // Act
+    run.kill(dead);
+    for (let t = 0; t < 12; t++) run.tick();
+
+    // Assert
+    expect(run.mon.hp[inside]).toBeLessThan(hpIn);
+    expect(run.mon.hp[outside]).toBe(hpOut);
+  });
+
+  it('invocação some no fim da duração e a morte do lacaio dispara o seu gatilho', () => {
+    // Arrange
+    const { run } = arena([
+      trig({ id: 'blade', on: 'kill', effect: 'summon', summon: 'wandering_blade', duration: 1, max: 1, procCoef: 1 }),
+      trig({ id: 'after', on: 'minionDeath', effect: 'grant', grant: { fury: 1000 }, procCoef: 0 }),
+    ]);
+    const dead = spawn(run, 10, 6);
+    run.hero.fury = 0;
+
+    // Act
+    run.kill(dead);
+    run.tick();
+    const alive = run.summons.length;
+    for (let t = 0; t < 15; t++) run.tick();
+
+    // Assert
+    expect(alive).toBe(1);
+    expect(run.summons).toHaveLength(0);
+    expect(run.hero.fury).toBeGreaterThan(0);
+  });
+
+  it('o teto de invocações do gatilho vale: abates seguidos não passam do máximo', () => {
+    // Arrange
+    const { run } = arena([trig({ id: 'blades', on: 'kill', effect: 'summon', summon: 'wandering_blade', duration: 5, max: 2, procCoef: 0.4 })]);
+    const row = [8, 9, 10, 11].map((x) => spawn(run, x, 9));
+
+    // Act
+    for (const i of row) run.kill(i);
+    run.tick();
+
+    // Assert
+    expect(run.summons).toHaveLength(2);
+  });
+});
+
 describe('MapRun com gatilhos: regras', () => {
   it('gatilho ativo que nunca dispara não muda a luta (sorteio próprio, mesma vida, mesmos efeitos)', () => {
     // Arrange: a mesma semente com e sem um gatilho de evento que não acontece aqui

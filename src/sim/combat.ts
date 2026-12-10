@@ -90,7 +90,15 @@ interface Buff {
   base?: Partial<Record<StatKey, number>>; stacks?: number;
 }
 /** Projétil da heroína; `look` diz a arte (0 lâmina espectral, 1 redemoinho do Tornado, 2 corte voador) e `el` o elemento. */
-interface HeroProj { x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket; look: number; el: DmgType }
+interface HeroProj {
+  x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket; look: number; el: DmgType;
+  /** Estilhaço de gatilho: os acertos levam a cadeia (`slot` = -1). */
+  org?: TrigOrigin;
+}
+/** Brasas de gatilho no chão: a cada segundo, um acerto com a cadeia em quem está no círculo. */
+interface Embers { x: number; y: number; r: number; t: number; next: number; pk: DmgPacket; org: TrigOrigin }
+/** Invocação de gatilho (Lâmina Errante): voa até o monstro mais perto, acerta a cada `hitEvery` e some no fim. */
+interface Summon { x: number; y: number; kind: number; t: number; max: number; cd: number; trig: string; org: TrigOrigin; def: (typeof DATA.triggers.summons)[number] }
 interface MonProj { x: number; y: number; vx: number; vy: number; ttl: number; dmg: number; type: DmgType; src: number; kind: string; tier: MonsterTier }
 interface Telegraph {
   x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean;
@@ -164,6 +172,8 @@ export class MapRun implements TrigHost {
   mproj: MonProj[] = [];
   telegraphs: Telegraph[] = [];
   ground: Ground[] = [];
+  embers: Embers[] = [];
+  summons: Summon[] = [];
   stats: HeroStats;
   private baseStats: HeroStats;
   private packCounter = 0;
@@ -260,6 +270,8 @@ export class MapRun implements TrigHost {
     this.mproj = [];
     this.telegraphs = [];
     this.ground = [];
+    this.embers = [];
+    this.summons = [];
     this.hero.x = 1.5;
     this.hero.y = 6;
     this.hero.target = -1;
@@ -325,6 +337,8 @@ export class MapRun implements TrigHost {
     else if (this.phase === 'toExit') this.tickToExit();
     this.tickMonsters();
     this.tickProjectiles();
+    if (this.embers.length > 0) this.tickEmbers();
+    if (this.summons.length > 0) this.tickSummons();
     this.tickTelegraphs();
     this.tickGround();
     this.tickDots();
@@ -1018,10 +1032,35 @@ export class MapRun implements TrigHost {
       this.pushFx({ t: 'trig', e: 'grant', x: h.x, y: h.y, r: 0, d: 0, el: 'phys' });
       return;
     }
-    if (d.effect !== 'explode' && d.effect !== 'shockwave' && d.effect !== 'arc') return; // shards, embers e summon: C5
+    const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment };
+    if (d.effect === 'summon') {
+      const sdef = DATA.triggers.summons.find((x) => x.id === d.summon);
+      const mine = this.summons.filter((x) => x.trig === d.id).length;
+      if (!sdef || mine >= d.max || this.summons.length >= DATA.triggers.rules.maxSummons) return;
+      const dur = d.duration;
+      this.summons.push({ x: ev.x, y: ev.y, kind: DATA.triggers.summons.indexOf(sdef), t: dur, max: dur, cd: 0, trig: d.id, org, def: sdef });
+      this.pushFx({ t: 'trig', e: 'summon', x: ev.x, y: ev.y, r: 0, d: f.depth, el: 'phys' });
+      return;
+    }
     const pk = this.trigPacket(d.dmg, ev);
     const el = mainTypeOf(pk);
-    const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment };
+    if (d.effect === 'shards') {
+      // Leque radial a partir do ponto; cada estilhaço atravessa `pierce` monstros e leva a cadeia.
+      const sp = d.speed;
+      for (let k = 0; k < d.count; k++) {
+        const a = (k / d.count) * Math.PI * 2;
+        this.proj.push({ x: ev.x, y: ev.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dist: 0, max: d.range, slot: -1, hits: new Set(ev.target >= 0 ? [this.mon.id[ev.target]!] : []),
+          pierce: d.pierce + 1, returning: false, back: false, pk, look: 2, el, org });
+      }
+      this.pushFx({ t: 'trig', e: 'shards', x: ev.x, y: ev.y, r: d.range, d: f.depth, el });
+      return;
+    }
+    if (d.effect === 'embers') {
+      const r = d.radius * this.stats.areaMult;
+      this.embers.push({ x: ev.x, y: ev.y, r, t: d.duration, next: 1, pk, org });
+      this.pushFx({ t: 'trig', e: 'embers', x: ev.x, y: ev.y, r, d: f.depth, el });
+      return;
+    }
     const targets: number[] = [];
     const m = this.mon;
     if (d.effect === 'arc') {
@@ -1081,6 +1120,62 @@ export class MapRun implements TrigHost {
       pk = { phys: 0, fire: 0, cold: 0, light: 0, [dmg.type]: tot };
     }
     return pk;
+  }
+
+  /** Brasas: a cada segundo, um acerto (dano por segundo × 1 s) em quem está no círculo. */
+  private tickEmbers(): void {
+    const keep: Embers[] = [];
+    const m = this.mon;
+    for (const e of this.embers) {
+      e.t -= DT;
+      e.next -= DT;
+      if (e.next <= 1e-9) {
+        e.next += 1;
+        for (let k = 0; k < m.n; k++) {
+          if (!m.alive[k] || Math.hypot(m.x[k] - e.x, m.y[k] - e.y) > e.r + m.size[k] * 0.3) continue;
+          this.origin = e.org;
+          this.hitMonster(k, e.pk, null, false);
+          this.origin = null;
+        }
+      }
+      if (e.t > 1e-9) keep.push(e);
+    }
+    this.embers = keep;
+  }
+
+  /** Invocações: vão ao monstro vivo mais perto no alcance, acertam a cada `hitEvery` e, ao sumir, emitem a morte do lacaio. */
+  private tickSummons(): void {
+    const keep: Summon[] = [];
+    const m = this.mon;
+    for (const sm of this.summons) {
+      sm.t -= DT;
+      sm.cd = Math.max(0, sm.cd - DT);
+      if (sm.t <= 1e-9) {
+        if (this.trig.listens('minionDeath')) {
+          this.trig.emit({ on: 'minionDeath', x: sm.x, y: sm.y, target: -1, tier: -1, ail: 0, victimMaxHp: 0, pk: null, depth: sm.org.depth, coef: sm.org.coef, chain: sm.org.chain, rootSkill: sm.org.rootSkill });
+        }
+        continue;
+      }
+      let best = -1;
+      let bestD = sm.def.range;
+      for (let k = 0; k < m.n; k++) {
+        if (!m.alive[k]) continue;
+        const dd = Math.hypot(m.x[k] - sm.x, m.y[k] - sm.y);
+        if (dd <= bestD) { bestD = dd; best = k; }
+      }
+      if (best >= 0) {
+        const step = Math.min(bestD, sm.def.speed * DT);
+        if (bestD > 0.01) { sm.x += ((m.x[best] - sm.x) / bestD) * step; sm.y += ((m.y[best] - sm.y) / bestD) * step; }
+        if (bestD <= 0.8 && sm.cd <= 0) {
+          sm.cd = sm.def.hitEvery;
+          this.origin = sm.org;
+          this.hitMonster(best, this.trigPacket(sm.def.dmg, { on: 'hit', x: sm.x, y: sm.y, target: best, tier: 0, ail: 0, victimMaxHp: 0, pk: null, depth: sm.org.depth, coef: sm.org.coef, chain: sm.org.chain, rootSkill: sm.org.rootSkill }), null, true);
+          this.origin = null;
+        }
+      }
+      keep.push(sm);
+    }
+    this.summons = keep;
   }
 
   /** `TrigHost`: cadeia que terminou; a partir de 3 elos, o contador aparece na arena. */
@@ -1433,7 +1528,8 @@ export class MapRun implements TrigHost {
         if (!m.alive[i] || p.hits.has(m.id[i])) continue;
         if (Math.hypot(m.x[i] - p.x, m.y[i] - p.y) <= 0.45 + m.size[i] * 0.3) {
           p.hits.add(m.id[i]);
-          this.hitMonster(i, p.pk, this.skills[p.slot] ?? null, true);
+          if (p.org) { this.origin = p.org; this.hitMonster(i, p.pk, null, true); this.origin = null; }
+          else this.hitMonster(i, p.pk, this.skills[p.slot] ?? null, true);
           if (--p.pierce <= 0 && !p.returning) { dead = true; break; }
         }
       }

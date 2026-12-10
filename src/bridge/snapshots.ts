@@ -31,8 +31,10 @@ export interface FrameSnapshot {
   mproj: number[];
   /** x, y, r, frac(0..1), dmgType, fromHero */
   tele: number[];
-  /** x, y, x2, y2, w */
+  /** x, y, x2, y2, w (as brasas de gatilho vêm como círculo: x2 = x, y2 = y, w = raio) */
   ground: number[];
+  /** Invocações de gatilho: x, y, tipo (índice em triggers.json → summons), fração do tempo que falta. */
+  summons: number[];
   events: EventView[];
   fx: FrameFx[];
   cds: number[];
