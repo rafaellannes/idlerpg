@@ -456,3 +456,4 @@ Formato: data — decisão — por quê.
   (44 px, borda de brasa); o `Button small` fica para ações secundárias (parecia link ao lado de um aviso). O balão do
   guia usa sempre a variante `.touch` no toque (`pointer: coarse`): sem atalho de tecla, dizendo onde tocar; a variante
   é obrigatória para todo passo (teste).
+- **Cadeias legíveis (2026-12-10, F3 parte 7, aprovado pelo usuário: "Sim")**: a explosão dos gatilhos e do fim de cadeia é arte do FLUX local (`fx/boom.png`, lote 23, semente 8302), tingida pelo elo e maior a cada elo, no lugar dos anéis dourados. Números: elementos e cadeia somam no mesmo alvo (o crítico só com crítico), aglomerado de 2 números do mesmo grupo a 24 px soma no mais perto, e o número que nasceria no corpo da heroína vai para o lado. A heroína fica opaca e com contorno pela cobertura dos efeitos sobre o corpo (soma dos alfas ≥ 3), não pelo número de efeitos centrados nela.

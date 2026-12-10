@@ -170,6 +170,33 @@ antes 215,1 fps de média / 64,1 no 1% pior / quadro máximo 23,7 ms (`logs/cade
 As 3 rodadas aos pares feitas nesse período (`logs/cadeia-A*.json`, `cadeia-B*.json`) não valem como número absoluto
 (até o `master` deu 5–11 fps), mas em nenhum par o código novo ficou atrás.
 
+## Parte 7: cadeias legíveis
+
+Pedido da coordenação, aprovado pelo usuário ("Sim"), a partir das capturas da cena "cadeia" no `master` `c5d43e0`:
+as explosões eram anéis dourados chapados, os números se amontoavam em cima da heroína e ela sumia no fogo do Redemoinho.
+Commit `f17c21f`.
+
+| Problema | Mudança | Teste |
+| --- | --- | --- |
+| Explosões = anéis chapados iguais | Explosão de brasa em pixel art do FLUX local (`art/prompts/lote23-explosao.json`, semente 8302 de 4; `fx/boom.png`, 128×128, 16 cores) nos gatilhos de estouro e onda e no fim de cadeia; abre rápido, cresce 15% por elo e esquenta com ele (a escala dos números) | `tests/render/fxAssets.test.ts` (fundo transparente); vitrine |
+| Números amontoados | Golpes de qualquer elemento e da cadeia no mesmo alvo somam num número só, com a cor do elo mais fundo (o crítico só com crítico); com 2 números do mesmo grupo a até 24 px, o próximo soma no mais perto; o número que nasceria no corpo dela vai para o lado, afastado pela largura dele; o contador de abates subiu para 40 px acima dos pés | `crowdMerge`, `awayFromHero` e `findMerge` em `tests/render/numbers.test.ts`, com propriedades (nunca soma em outro grupo ou longe; nunca fica no corpo dela) |
+| Heroína some no fogo | A cópia por cima dos efeitos mede a cobertura: todo efeito grande cujo retângulo encosta no corpo dela conta pelo alfa (uma explosão centrada num monstro vizinho também a cobre). Com cobertura 3 ela fica opaca e com contorno; os efeitos sobre ela ficam com no máximo 0,55 antes disso | `tests/render/heroOverlay.test.ts` |
+| Mantidos | Contador "x5" e o raio entre elos | vitrine |
+
+Escolha da semente (revisão de imagem da `pixel-art-pipeline`): a 1 era um anel de brasas fino que sumia pequeno; a 3, um
+sol liso; a 4, uma estrela de quadrinho; a 2 tem labaredas irregulares com miolo branco e faíscas, a massa que continua
+legível em 35–75 px lógicos. Gerada no ComfyUI local, que eu subi e derrubei em seguida (a F8 usou a mesma fila para a
+marca nova), para a VRAM ficar livre no banco.
+
+Capturas (antes = `master` `c5d43e0`; depois = este branch), em `screens/lado/`:
+- `p7-cadeia-06.png`: as 40 ondas do teste de teto, antes em grade de anéis e depois explosões espalhadas pela horda
+  (24 desenhadas), com o "x5" e o raio;
+- `p7-cadeia-04.png` e `p7-cadeia-04-zoom.png` (4×): a heroína no meio do Redemoinho, antes atrás de dez números e do
+  fogo, depois opaca e com contorno, com os números ao lado;
+- `p7-pico-09.png`: o pico de 200 monstros.
+
+**Banco pendente.** A máquina ficou com a CPU entre 60% e 85% (outras frentes) durante toda a parte; o banco do pico com CPU 4× (pares antes/depois, `BENCH_CPU=4 BENCH_SCENES=pico`, VRAM livre, mediana) precisa ser rodado com a máquina calma. Na parte 6, o mesmo cenário deu 64,5 no 1% pior; esta parte troca anéis por um sprite por gatilho (o teto de 24 por frame continua) e tira números (somas por aglomerado), então não deve custar mais, mas não está medido.
+
 ## Revisão adversarial
 
 Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`, `systematic-debugging` e

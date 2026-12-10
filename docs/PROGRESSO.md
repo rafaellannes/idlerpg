@@ -601,6 +601,10 @@ Parte 6 (2026-12-10): a arena desenha as reações em cadeia da F4 (`trig` por t
 cadeia, "sala limpa" e a guarda armada do Revide (campo `hero.guard` no snapshot). Falta: mover o `switch` de sons do
 `App.tsx` para `src/audio` (F10).
 
+Parte 7 (2026-12-10): cadeias legíveis. Explosão de brasa em pixel art (FLUX local) no lugar dos anéis, crescendo e
+esquentando com o elo; números somados por alvo e por aglomerado, afastados do corpo da heroína; a heroína fica por cima
+do fogo pela cobertura dos efeitos sobre ela.
+
 ### Emblemas de atributo (feitos)
 
 - Para a tela de Atributos (esqueleto aprovado em `docs/auditoria/2026-12-10-ui/prototipo-atributos`, branch da
