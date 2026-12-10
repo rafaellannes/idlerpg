@@ -61,9 +61,9 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     expect(document.querySelector('.carta:not(.presa)')).toBeNull();
   });
 
-  // Investigação aberta (F10, 2026-12-10): com o dedo parado 600 ms pelo CDP, a carta às vezes aparece (log com o clique)
-  // e às vezes não, mesmo escolhendo a peça no pointerup do toque armado. Fica pulado até achar a causa; ver PROGRESSO.
-  it.skip('um toque lento (dedo parado 600 ms, sem mexer) também seleciona a peça e mostra a carta', async () => {
+  // Causa achada (F10, 2026-12-10): o clique que o navegador manda depois do toque lento caía na carta recém-aberta
+  // sob o dedo (no × ela fechava; num ícone, equipava). Agora esse clique é engolido; ver o teste abaixo.
+  it('um toque lento (dedo parado 600 ms, sem mexer) também seleciona a peça e mostra a carta', async () => {
     // Arrange: com a máquina carregada, o Playwright solta o dedo atrasado e o toque vira "segurar" (o teste falhava assim)
     await mount();
 
@@ -74,6 +74,29 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     // Assert
     expect(document.querySelectorAll('.carta.presa').length).toBe(1);
     expect(document.querySelector('.arrasto')).toBeNull();
+  });
+
+  it.each([450, 700])('toque lento (%i ms) numa peça que fica sob as ações da carta: o clique que vem depois não aciona nada e a carta fica', async (ms) => {
+    // Arrange: abre a carta uma vez para saber onde ficam as ações, fecha, e acha uma peça embaixo delas
+    const sent = await mount();
+    await commands.tap('.bolsa-grade .item >> nth=0');
+    const row = (await waitFor(() => document.querySelector<HTMLElement>('.carta.presa .carta-acoes')))!.getBoundingClientRect();
+    await commands.tap('.carta.presa .carta-fechar');
+    await waitFor(() => (document.querySelector('.carta.presa') ? null : true));
+    const items = [...document.querySelectorAll<HTMLElement>('.bolsa-grade .item')];
+    const k = items.findIndex((el) => { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > row.left && x < row.right && y > row.top && y < row.bottom; });
+    const id = items[k]?.dataset.item;
+
+    // Act
+    await commands.touchHold(`.bolsa-grade .item >> nth=${k}`, ms);
+    await waitFor(() => document.querySelector('.carta.presa'));
+    await new Promise((r) => setTimeout(r, 300));
+
+    // Assert
+    expect(k).toBeGreaterThanOrEqual(0);
+    expect(sent).toEqual([]);
+    expect(document.querySelector<HTMLElement>('.carta.presa')?.getAttribute('aria-label')).toBe(items[k]!.getAttribute('aria-label')!.replace(/ \(.*$/, '').replace(/^Novo: /, '').split(' · ')[0]);
+    expect(id).toBeTruthy();
   });
 
   it('segurar e arrastar com o dedo até a fornalha desmancha a peça (a fornalha fica à vista com a bolsa cheia)', async () => {

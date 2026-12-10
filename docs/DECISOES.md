@@ -443,3 +443,6 @@ Formato: data — decisão — por quê.
   baú (64 px) aparece pela metade exata. No computador os 6 ícones cabem numa fileira da carta de 320 px (48 px cada);
   no toque o rótulo escrito não cabe em 6 colunas de celular, então são 3 colunas (6 quando a carta passa de 480 px), e
   as ações ficam presas no pé da carta, que rola por dentro.
+- **Clique atrasado do toque lento (2026-12-10, F10)**: depois de escolher a peça no fim de um toque lento, o próximo
+  clique da página é engolido (captura, uma vez, até 600 ms), e não só o da própria peça: a carta abre sob o dedo e o
+  clique cairia nela.

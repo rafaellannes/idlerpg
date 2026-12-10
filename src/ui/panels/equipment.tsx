@@ -175,10 +175,10 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       if (d.timer) clearTimeout(d.timer);
       if (!d.started) {
         // toque lento (segurou e soltou sem andar): escolhe a peça aqui, porque depois de segurar o navegador nem
-        // sempre manda o clique; o clique que vier logo depois é ignorado para não fechar a carta
+        // sempre manda o clique. Quando manda, ele cai sob o dedo, que agora pode estar na carta recém-aberta (no ×
+        // ou num ícone de ação: equipava a peça sem querer); por isso o próximo clique é engolido em qualquer lugar
         if (d.touch && d.armed) {
-          suppressClick.current = true;
-          setTimeout(() => { suppressClick.current = false; }, 600);
+          swallowNextClick(600);
           d.held();
         }
         return;
@@ -371,6 +371,13 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
     </div>
   );
+}
+
+/** Engole o próximo clique da página (em qualquer elemento) por até `ms`: o clique atrasado de um toque lento. */
+function swallowNextClick(ms: number): void {
+  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); removeEventListener('click', eat, true); };
+  addEventListener('click', eat, true);
+  setTimeout(() => removeEventListener('click', eat, true), ms);
 }
 
 function boxOf(el: Element): Box {

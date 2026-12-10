@@ -738,3 +738,8 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   o mouse ou focar; no toque, o rótulo fica escrito e a fileira vira grade de 3 colunas presa no pé da carta. Saiu o
   rodapé com os atalhos (estão nas Opções) e, na carta presa da bolsa, a linha "vende por · desmancha em" (o valor está
   nos ícones). Antes e depois em `docs/auditoria/2026-12-10-f10/acoes/`.
+- **F10, toque lento na bolsa (2026-12-10, achado na revisão das ações):** o teste do toque lento que estava pulado
+  tinha causa: no toque lento a carta abre no fim do toque e o clique que o navegador manda logo depois caía nela, sob
+  o dedo (no × fechava a carta; num ícone de ação, equipava a peça sem querer; reproduzido com registro de eventos:
+  `click: acao-ic primaria | Equipar` e `equip` enviado). Agora esse clique é engolido em qualquer lugar por 600 ms;
+  teste novo (peça sob a fileira de ações, 450 e 700 ms) e o teste antigo voltou a rodar (projeto de toque 5 × 13 de 13).
