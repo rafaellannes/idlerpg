@@ -145,6 +145,7 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
     <button class="ativo" aria-label="Bancada" aria-current="page"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></button>
     <button aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador (próximo esqueleto)</span></button>
     <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
     <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
   </nav>
   <div class="titulo"><h1>Bancada</h1><div class="bolso" id="bolso" aria-label="Materiais"></div></div>
@@ -193,6 +194,7 @@ const ITENS = {
   silver_ring: '{{item:silver_ring}}', ashen_plate: '{{item:ashen_plate}}',
 };
 const RAR = ['Comum', 'Encantado', 'Primoroso'];
+const MAT = { polish: 'Óleo de Polimento', ash: 'Cinza Arcana', ascension: 'Pedra de Ascensão', reforge: 'Martelo de Reforja', gold: 'Ouro' };
 const COR_RAR = ['#e8e8e8', '#5a8cff', '#ffd84a'];
 // Afixos de arma do jogo (affixes.json): faixas por tier, do pior (T5) ao melhor (T1). A peça de nível 30 chega até T2.
 const POOL = [
@@ -267,13 +269,13 @@ function numeros(mostrarDelta) {
 }
 
 function desenhaBolso() {
-  $('#bolso').innerHTML = ['polish', 'ash', 'ascension', 'reforge', 'gold'].map((k) => `<span title="${k}"><img src="${IC[k]}" alt="">${k === 'gold' ? br(bolso.gold / 1000, 1) + 'k' : br(bolso[k])}</span>`).join('');
+  $('#bolso').innerHTML = ['polish', 'ash', 'ascension', 'reforge', 'gold'].map((k) => `<span aria-label="${MAT[k]}" title="${MAT[k]}"><img src="${IC[k]}" alt="">${k === 'gold' ? br(bolso.gold / 1000, 1) + 'k' : br(bolso[k])}</span>`).join('');
 }
 function desenhaPrateleira() {
   const p = $('#prateleira');
   p.innerHTML = Object.entries(FERR).map(([id, f]) => {
     const falta = f.custo(peca).some(([k, n]) => bolso[k] < n) || !f.pode(peca);
-    return `<button class="ferr ${ferr === id ? 'on' : ''} ${falta ? 'falta' : ''}" role="radio" aria-checked="${ferr === id}" data-f="${id}"><img src="${IC[f.mat]}" alt=""><span><b>${f.nome}</b><small>${br(bolso[f.mat])}</small></span></button>`;
+    return `<button class="ferr ${ferr === id ? 'on' : ''} ${falta ? 'falta' : ''}" role="radio" aria-checked="${ferr === id}" aria-label="${f.nome}, ${MAT[f.mat]}: ${bolso[f.mat]}" data-f="${id}"><img src="${IC[f.mat]}" alt=""><span><b>${f.nome}</b><small>${br(bolso[f.mat])}</small></span></button>`;
   }).join('');
   p.querySelectorAll('.ferr').forEach((b) => b.addEventListener('click', () => { ferr = b.dataset.f; alvoAfinar = null; tudo(); }));
 }
