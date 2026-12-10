@@ -1,18 +1,18 @@
-// Marca em brasa no chão (parte 3 de docs/identidade-visual.md): o mesmo símbolo em 3 estados, a partir de uma
-// imagem do FLUX local (anel de brasa com a gota embaixo, sobre preto; prompt em art/prompts/lote22-lamina.json,
-// item vfx_marca). Regras em art/prompts/marca.json.
-//   - acesa: a arte reduzida por fx.mjs (cor da brasa; o preto vira transparência, serve para somar luz);
-//   - brilho: a mesma, mais quente e clara (o instante em que acende, quando a sala fica limpa);
-//   - apagada: só o anel e a gota (sem as chamas soltas), como sulco carbonizado na pedra, com restos de brasa onde a
-//     acesa era mais quente. Opaca, para desenhar por cima do chão.
-// Os três têm exatamente a mesma forma e o mesmo tamanho, para trocar de estado sem pular.
+// Marca da Era gravada no chão (parte 3 de docs/identidade-visual.md, refeita): o anel com a gota da marca do peito da
+// heroína, com rachaduras que saem dele, gravado na pedra das portas e do altar do chefe. Uma imagem do FLUX local
+// (art/prompts/lote23-marca-chao.json, rachaduras acesas sobre preto) dá tudo, com a mesma forma:
+//   - sulco: o entalhe apagado (fundo escuro, borda de baixo pegando luz, restos de brasa), opaco, por cima do chão;
+//   - acende: N quadros em que as rachaduras acendem do anel para fora, seguindo o caminho delas (distância medida
+//     dentro da rede, não em linha reta), com a frente mais quente; luz somada;
+//   - acesa: o último estado, que tremula no jogo.
+// Regras em art/prompts/marca.json.
 //
 //   node scripts/art/marca.mjs [--out src/assets/marca]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { indexedPng, palette } from './png8.mjs';
+import { indexedPng, indexedPngAlpha, palette } from './png8.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('out', 'src/assets/marca');
@@ -22,70 +22,104 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 mkdirSync(OUT, { recursive: true });
 mkdirSync('art/raw/marca', { recursive: true });
 
-/** Grava RGBA como PNG de paleta; alfa parcial (luz) vira 16 níveis em PNG comum, que o png8 não guarda. */
-function save(name, img, opaque) {
-  if (!opaque) { writeFileSync(join(OUT, name), PNG.sync.write(img)); console.log(`${join(OUT, name)}: ${img.width}×${img.height} (luz, RGBA)`); return; }
-  const px = img.data;
+/** Luz (alfa) em degraus: a brasa fica em poucos níveis, como as poças de luz das salas. */
+const step = (a) => Math.round(a / 51) * 51;
+
+function savePaletted(name, w, h, px) {
   const pal = palette([{ px }]);
-  const idx = Buffer.alloc(img.width * img.height);
-  for (let i = 0; i < img.width * img.height; i++) if (px[i * 4 + 3] >= 128) idx[i] = pal.index.get((px[i * 4] << 16) | (px[i * 4 + 1] << 8) | px[i * 4 + 2]);
-  writeFileSync(join(OUT, name), indexedPng(img.width, img.height, idx, pal.colors));
-  console.log(`${join(OUT, name)}: ${img.width}×${img.height}, ${pal.colors.length} cores`);
+  const idx = Buffer.alloc(w * h);
+  for (let i = 0; i < w * h; i++) if (px[i * 4 + 3] >= 128) idx[i] = pal.index.get((px[i * 4] << 16) | (px[i * 4 + 1] << 8) | px[i * 4 + 2]);
+  writeFileSync(join(OUT, name), indexedPng(w, h, idx, pal.colors));
+  console.log(`${join(OUT, name)}: ${w}×${h}, ${pal.colors.length} cores`);
 }
 
-for (const size of cfg.tamanhos) {
-  const tmp = `art/raw/marca/acesa-${size}.png`;
-  execFileSync(process.execPath, ['scripts/art/fx.mjs', '--in', cfg.fonte, '--out', tmp, '--height', String(size), '--colors', String(cfg.cores), '--lim', '40'], { stdio: 'pipe' });
-  const lit = PNG.sync.read(readFileSync(tmp));
-  const { width: W, height: H } = lit;
-  // Alfa em degraus (pixel art): a luz somada fica em poucos níveis, como as poças de luz das salas.
-  for (let i = 3; i < lit.data.length; i += 4) lit.data[i] = Math.round(lit.data[i] / 51) * 51;
-  save(`marca-acesa-${size}.png`, lit, false);
-
-  // Brilho: mais quente e claro, alfa mais forte.
-  const glow = new PNG({ width: W, height: H });
-  lit.data.copy(glow.data);
-  for (let i = 0; i < glow.data.length; i += 4) {
-    if (!glow.data[i + 3]) continue;
-    glow.data[i + 1] = Math.round(glow.data[i + 1] + (255 - glow.data[i + 1]) * cfg.brilho.verde);
-    glow.data[i + 2] = Math.round(glow.data[i + 2] + (255 - glow.data[i + 2]) * cfg.brilho.azul);
-    glow.data[i] = Math.min(255, Math.round(glow.data[i] * 1.1 + 20));
-    glow.data[i + 3] = Math.min(255, Math.round(glow.data[i + 3] * cfg.brilho.alfa / 51) * 51);
+for (const S of cfg.tamanhos) {
+  // 1) Reduz a imagem para o quadro S×S (centrada) na densidade da arte das salas; a luz vira alfa.
+  const tmp = `art/raw/marca/reduzida-${S}.png`;
+  execFileSync(process.execPath, ['scripts/art/fx.mjs', '--in', cfg.fonte, '--out', tmp, '--height', String(S), '--colors', String(cfg.cores), '--lim', '40'], { stdio: 'pipe' });
+  const red = PNG.sync.read(readFileSync(tmp));
+  const lit = new PNG({ width: S, height: S });
+  const dx = Math.floor((S - red.width) / 2); const dy = Math.floor((S - red.height) / 2);
+  for (let y = 0; y < red.height; y++) for (let x = 0; x < red.width; x++) {
+    const X = x + dx; const Y = y + dy;
+    if (X < 0 || Y < 0 || X >= S || Y >= S) continue;
+    const si = (y * red.width + x) * 4; const di = (Y * S + X) * 4;
+    for (let c = 0; c < 4; c++) lit.data[di + c] = red.data[si + c];
   }
-  save(`marca-brilho-${size}.png`, glow, false);
+  const A = (x, y) => (x < 0 || y < 0 || x >= S || y >= S ? 0 : lit.data[(y * S + x) * 4 + 3]);
+  const core = (x, y) => A(x, y) >= cfg.mascaraAlfa;
+  // Sulco engrossado em 1 px: linha de 1 px de arte some em tela pequena (a arte das salas tem 4 px por pixel lógico).
+  const wide = new Uint8Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) wide[y * S + x] = core(x, y) || core(x - 1, y) || core(x + 1, y) || core(x, y - 1) || core(x, y + 1) ? 1 : 0;
+  const inMask = (x, y) => x >= 0 && y >= 0 && x < S && y < S && wide[y * S + x] === 1;
+  // Brasa pela rampa do fogo do jogo, pela intensidade (a imagem do gerador puxava para o vermelho).
+  const RAMP = cfg.rampa.map(hex);
+  const ember = (lum) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(lum * (RAMP.length - 1))))];
 
-  // Apagada: forma do anel sem as chamas finas (abertura morfológica), mais a gota embaixo.
-  const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && lit.data[(y * W + x) * 4 + 3] >= cfg.apagada.alfaMin;
-  const r = cfg.apagada.raio;
-  const erode = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let all = true;
-    for (let dy = -r; dy <= r && all; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r && !on(x + dx, y + dy)) { all = false; break; }
-    erode[y * W + x] = all ? 1 : 0;
+  // 2) Ordem de acender: do centro para fora (distância em linha reta), com um tremor por pixel para a frente não sair
+  //    um círculo perfeito; o anel acende primeiro, depois as rachaduras.
+  // Centro do anel (não da imagem, que a gota alonga para baixo): meio da largura e o raio abaixo do topo.
+  let lx = S; let rx = -1; let ty = S;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (core(x, y)) { lx = Math.min(lx, x); rx = Math.max(rx, x); ty = Math.min(ty, y); }
+  const cx = (lx + rx + 1) / 2; const cy = ty + (rx - lx + 1) / 2;
+  const dist = new Float32Array(S * S).fill(Infinity);
+  let dmin = Infinity; let dmax = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inMask(x, y)) continue;
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0.5) - 0.5) * cfg.acende.tremor;
+    dist[y * S + x] = d; dmin = Math.min(dmin, d); dmax = Math.max(dmax, d);
   }
-  const mask = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!on(x, y)) continue;
-    let hit = false;
-    for (let dy = -r; dy <= r && !hit; dy++) for (let dx = -r; dx <= r; dx++) {
-      const xx = x + dx; const yy = y + dy;
-      if (dx * dx + dy * dy <= r * r && xx >= 0 && yy >= 0 && xx < W && yy < H && erode[yy * W + xx]) { hit = true; break; }
+
+  // 3) Quadros do acender e o aceso (luz somada, RGBA): miolo pela rampa da brasa, halo vermelho escuro na borda.
+  const N = cfg.acende.quadros;
+  const quente = hex(cfg.acende.frente);
+  const sheet = new PNG({ width: S * (N + 1), height: S });
+  const span = Math.max(1, dmax - dmin);
+  for (let f = 0; f <= N; f++) {
+    const reach = f < N ? dmin + ((f + 1) / N) * span : Infinity;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (!inMask(x, y)) continue;
+      const d = dist[y * S + x];
+      if (d > reach) continue;
+      const si = (y * S + x) * 4;
+      const isCore = core(x, y);
+      // Intensidade = alfa (o fx.mjs passa a luz para o alfa e deixa a cor no máximo).
+      const lum = isCore ? lit.data[si + 3] / 255 : 0.25;
+      const base = isCore ? ember(Math.min(1, lum * cfg.acende.forca)) : RAMP[1];
+      // Frente em 4 degraus (pixel art e paleta curta).
+      const front = f < N ? Math.round((1 - Math.min(1, (reach - d) / (span * cfg.acende.largura))) * 3) / 3 : 0;
+      const di = (y * S * (N + 1) + f * S + x) * 4;
+      for (let c = 0; c < 3; c++) sheet.data[di + c] = Math.round(base[c] + (quente[c] - base[c]) * front * 0.85);
+      sheet.data[di + 3] = step(isCore ? Math.min(255, 230 + front * 25) : Math.min(255, 153 + front * 100));
     }
-    // A gota é fina demais para sobreviver à erosão: guarda o que estiver no pé do símbolo, perto do meio.
-    if (!hit && y >= H * (1 - cfg.apagada.gota) && Math.abs(x + 0.5 - W / 2) <= cfg.apagada.gotaLargura) hit = true;
-    mask[y * W + x] = hit ? 1 : 0;
   }
-  const out = new PNG({ width: W, height: H });
-  const [fundo, borda, resto] = [hex(cfg.apagada.fundo), hex(cfg.apagada.borda), hex(cfg.apagada.resto)];
-  const m = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[y * W + x] === 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!m(x, y)) continue;
-    const i = (y * W + x) * 4;
-    const edge = !m(x - 1, y) || !m(x + 1, y) || !m(x, y - 1) || !m(x, y + 1);
-    // Resto de brasa onde a acesa era mais quente (verde alto = amarelo), pontilhado.
-    const hot = lit.data[i + 1] > 170 && (BAYER[(y & 3) * 4 + (x & 3)] ?? 1) < cfg.apagada.restoDensidade;
-    const c = hot ? resto : edge ? borda : fundo;
-    out.data[i] = c[0]; out.data[i + 1] = c[1]; out.data[i + 2] = c[2]; out.data[i + 3] = 255;
+  // Paleta com alfa por cor: a folha inteira cabe em poucas dezenas de cores (rampa × degraus de alfa).
+  const keys = new Map(); const SW = sheet.width; const sidx = Buffer.alloc(SW * S);
+  for (let i = 0; i < SW * S; i++) {
+    const a = sheet.data[i * 4 + 3]; if (!a) continue;
+    const k = (sheet.data[i * 4] << 24 | sheet.data[i * 4 + 1] << 16 | sheet.data[i * 4 + 2] << 8 | a) >>> 0;
+    if (!keys.has(k)) keys.set(k, keys.size + 1);
+    sidx[i] = keys.get(k);
   }
-  save(`marca-apagada-${size}.png`, out, true);
+  if (keys.size > 255) throw new Error(`marca-acende-${S}: ${keys.size} cores (máximo 255)`);
+  const cols = [...keys.keys()].map((k) => [k >>> 24, (k >>> 16) & 255, (k >>> 8) & 255, k & 255]);
+  writeFileSync(join(OUT, `marca-acende-${S}.png`), indexedPngAlpha(SW, S, sidx, cols));
+  console.log(`${join(OUT, `marca-acende-${S}.png`)}: ${N} quadros + aceso, ${S}×${S} cada (luz, RGBA)`);
+
+  // 4) Sulco apagado: o entalhe na pedra (opaco), com a borda de baixo pegando luz e restos de brasa.
+  const [fundo, sombra, borda, resto] = [hex(cfg.sulco.fundo), hex(cfg.sulco.sombra), hex(cfg.sulco.borda), hex(cfg.sulco.resto)];
+  const px = new Uint8Array(S * S * 4);
+  const put = (x, y, c) => { const i = (y * S + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (inMask(x, y)) {
+      const i = (y * S + x) * 4;
+      // O alto do sulco fica na sombra da própria parede (luz vem de cima); dentro, carvão; onde a brasa era mais
+      // quente, um resto apagado, pontilhado.
+      const hot = lit.data[i + 1] > cfg.sulco.restoVerde && (BAYER[(y & 3) * 4 + (x & 3)] ?? 1) < cfg.sulco.restoDensidade;
+      put(x, y, hot ? resto : !inMask(x, y - 1) ? sombra : fundo);
+    } else if (inMask(x, y - 1) && !inMask(x, y + 1)) {
+      put(x, y, borda); // a quina de baixo do entalhe pega a luz
+    }
+  }
+  savePaletted(`marca-sulco-${S}.png`, S, S, px);
 }

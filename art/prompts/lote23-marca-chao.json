@@ -1,0 +1,16 @@
+{
+  "styles": {
+    "fenda": "pixel art floor decal for a 16-bit action RPG, seen from directly above, crisp pixel clusters, limited palette, on a pure flat black background, nothing else in the image, no text, no character, no frame"
+  },
+  "items": [
+    {
+      "id": "marca_chao",
+      "style": "fenda",
+      "w": 512,
+      "h": 512,
+      "seed": 8301,
+      "count": 3,
+      "prompt": "a brand burned deep into a shattered stone floor: a thick ring with a small teardrop hanging from the bottom of the ring, a few short runic notches around the ring, and jagged cracks branching outward from the ring in all directions like broken stone, all the carved grooves and cracks glowing with molten ember orange and yellow light from inside, glowing only inside the cracks, symmetrical, bold readable shape"
+    }
+  ]
+}

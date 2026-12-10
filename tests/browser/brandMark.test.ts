@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { Arena } from '../../src/render/arena';
+import { IGNITE_FRAMES } from '../../src/render/brandMark';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { RoomSender } from '../../src/worker/roomSender';
@@ -34,7 +35,7 @@ afterAll(() => {
 });
 
 describe('marca em brasa nas portas', () => {
-  it('a saída começa apagada e acende com clarão quando a sala fica limpa; a entrada já vem acesa', async () => {
+  it('a saída começa apagada e as rachaduras acendem do anel para fora quando a sala fica limpa; a entrada já vem acesa', async () => {
     // Arrange
     const g = new Game(newGameState(5));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -50,22 +51,29 @@ describe('marca em brasa nas portas', () => {
     const fighting = { entrance: arena.markStates().find((s) => s.role === 'entrance'), exit: exitState() };
     await page.screenshot({ path: `${OUT}/marca-0-luta.png`, element: host });
 
-    // Act: sala limpa (sem monstros e sem ondas por vir)
+    // Act: sala limpa (sem monstros e sem ondas por vir). Depois que a fase vira toExit a simulação para: a heroína
+    // fica longe da porta e só o relógio da arena anda (o acender é da arena, ~0,5 s).
     run.waveIndex = run.room.waves.length;
-    let flashed = false;
     for (let t = 0; t < 30 && run.phase === 'fight'; t++) { run.mon.clear(); g.tick(); feed(g); await wait(100); }
-    for (let t = 0; t < 4; t++) {
-      g.tick(); feed(g); await wait(60);
-      if (exitState()?.flashing) { flashed = true; await page.screenshot({ path: `${OUT}/marca-1-acende.png`, element: host }); break; }
+    const frames: number[] = [];
+    const t0 = performance.now();
+    let early = false;
+    let mid = false;
+    while (performance.now() - t0 < 900) {
+      const st = exitState();
+      if (st) frames.push(st.frame);
+      if (!early && st?.flashing && st.frame >= 1) { early = true; await page.screenshot({ path: `${OUT}/marca-1-acende.png`, element: host }); }
+      else if (!mid && st?.flashing && st.frame >= 4) { mid = true; await page.screenshot({ path: `${OUT}/marca-1b-acende.png`, element: host }); }
+      await wait(16);
     }
-    for (let t = 0; t < 6; t++) { g.tick(); feed(g); await wait(100); }
     await page.screenshot({ path: `${OUT}/marca-2-acesa.png`, element: host });
 
     // Assert
-    expect(fighting.entrance).toEqual({ role: 'entrance', lit: true, flashing: false });
-    expect(fighting.exit).toEqual({ role: 'exit', lit: false, flashing: false });
-    expect(flashed).toBe(true);
-    expect(exitState()?.lit).toBe(true);
+    expect(fighting.entrance).toEqual({ role: 'entrance', lit: true, flashing: false, frame: IGNITE_FRAMES });
+    expect(fighting.exit).toEqual({ role: 'exit', lit: false, flashing: false, frame: -1 });
+    expect(frames.some((f) => f >= 0 && f < IGNITE_FRAMES)).toBe(true); // passou pelos quadros do acender
+    expect(frames.every((f, i) => i === 0 || f >= frames[i - 1]!)).toBe(true); // só avança, do anel para fora
+    expect(exitState()).toEqual({ role: 'exit', lit: true, flashing: false, frame: IGNITE_FRAMES });
     expect(errors).toEqual([]);
   });
 });

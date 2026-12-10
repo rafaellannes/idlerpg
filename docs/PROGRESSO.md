@@ -782,3 +782,29 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   novo do kit (`ActionButton`: ferro com borda de brasa, 44 px; também em "Aprender" e "Pôr na barra"). No toque, todo
   passo do guia tem texto próprio, sem tecla ("Toque em Talentos, no menu de baixo…"), com teste por passo e teste no
   projeto de toque.
+
+### Parte 3 refeita: marca gravada no chão (2026-12-10)
+
+- **Pedido da coordenação**: a marca era uma argola laranja pequena e lisa, com cara de marcação de interface.
+- **Como ficou**: o anel com a gota da marca do peito, com entalhes e rachaduras saindo dele, gravado na pedra. Mede 2
+  lajotas nas portas e 3 no altar do chefe.
+  - Na luta: sulco escuro com a quina de baixo pegando luz e restos de brasa.
+  - Com a sala limpa: as rachaduras acendem em brasa do anel para fora, em 8 quadros de 60 ms, com a frente mais
+    quente e uma poça de luz laranja que abre e assenta.
+  - Depois: brasa acesa, tremulando em degraus.
+  - Com "Reduzir tremidas e flashes": acende de uma vez.
+- **Arte**: FLUX local, lote 23 (`art/prompts/lote23-marca-chao.json`), semente 8301. As sementes 8302 e 8303 saíram
+  com letras sem sentido no anel e foram reprovadas.
+- **Empacotamento**: `node scripts/art/marca.mjs` (`art/prompts/marca.json`) gera o sulco e a folha do acender, com as
+  cores na rampa do fogo do jogo. A folha usa PNG com paleta e alfa por cor (`indexedPngAlpha` em `png8.mjs`): 9 KB na
+  porta e 15 KB no altar, contra 91 e 153 KB em RGBA.
+- **Elipse azul**: a "elipse de pontinhos azuis" das capturas anteriores é a aura de buff da heroína (`heroAura`,
+  `0xd8e8ff`, `arena.ts`, visível enquanto um buff está ativo), que caiu no mesmo quadro; não é da marca.
+- **Testes**:
+  - `tests/render/brandMark.test.ts`: quadros só avançam e terminam no aceso; modo reduzido; folha com os quadros
+    certos e sem pixel azulado;
+  - `tests/browser/brandMark.test.ts`: arena real, capturas `marca-0-luta`, `marca-1-acende`, `marca-1b-acende` e
+    `marca-2-acesa`.
+- **Comparação**:
+  - antes e depois na porta: `art/raw/marca2/antes-depois-2.png` (tamanho de jogo e 2×);
+  - altar: `art/raw/marca2/altar-192.png`.

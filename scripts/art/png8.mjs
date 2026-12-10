@@ -39,3 +39,17 @@ export function indexedPng(w, h, idx, colors) {
   for (let y = 0; y < h; y++) { raw[y * (w + 1)] = 0; idx.copy(raw, y * (w + 1) + 1, y * w, (y + 1) * w); }
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('PLTE', plte), chunk('tRNS', trns), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
+
+/**
+ * PNG com paleta e transparência por cor (tRNS com o alfa de cada entrada): para luz em degraus (marca do chão), que
+ * o indexedPng não guarda (lá só o índice 0 é transparente). colors: [[r,g,b,a]] (até 255; o índice 0 é o vazio).
+ */
+export function indexedPngAlpha(w, h, idx, colors) {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 3; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  const plte = Buffer.from([0, 0, 0, ...colors.flatMap((c) => [c[0], c[1], c[2]])]);
+  const trns = Buffer.from([0, ...colors.map((c) => c[3])]);
+  const raw = Buffer.alloc((w + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w + 1)] = 0; idx.copy(raw, y * (w + 1) + 1, y * w, (y + 1) * w); }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('PLTE', plte), chunk('tRNS', trns), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}

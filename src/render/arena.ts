@@ -16,13 +16,11 @@ import fxEmberUrl from '../assets/fx/ember.png';
 import fxSmokeUrl from '../assets/fx/smoke.png';
 import fxBladeUrl from '../assets/fx/blade.png';
 import fxBoomUrl from '../assets/fx/boom.png';
-import markDoorColdUrl from '../assets/marca/marca-apagada-96.png';
-import markDoorLitUrl from '../assets/marca/marca-acesa-96.png';
-import markDoorFlashUrl from '../assets/marca/marca-brilho-96.png';
-import markAltarColdUrl from '../assets/marca/marca-apagada-128.png';
-import markAltarLitUrl from '../assets/marca/marca-acesa-128.png';
-import markAltarFlashUrl from '../assets/marca/marca-brilho-128.png';
-import { BrandMarks, type BrandTextures, type MarkTextures } from './brandMark';
+import markDoorColdUrl from '../assets/marca/marca-sulco-128.png';
+import markDoorSheetUrl from '../assets/marca/marca-acende-128.png';
+import markAltarColdUrl from '../assets/marca/marca-sulco-192.png';
+import markAltarSheetUrl from '../assets/marca/marca-acende-192.png';
+import { BrandMarks, sliceSheet, type BrandTextures, type MarkTextures } from './brandMark';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -501,14 +499,15 @@ export class Arena {
     };
     for (const t of Object.values(ev)) t.source.scaleMode = 'nearest';
     arena.eventArt = ev;
-    const markTex = async (cold: string, lit: string, flash: string): Promise<MarkTextures> => {
-      const t = { cold: await Assets.load<Texture>(cold), lit: await Assets.load<Texture>(lit), flash: await Assets.load<Texture>(flash) };
-      for (const x of Object.values(t)) x.source.scaleMode = 'nearest';
-      return t;
+    const markTex = async (cold: string, sheet: string): Promise<MarkTextures> => {
+      const c = await Assets.load<Texture>(cold);
+      const s = await Assets.load<Texture>(sheet);
+      for (const x of [c, s]) x.source.scaleMode = 'nearest';
+      return { cold: c, frames: sliceSheet(s) };
     };
     arena.attachMarks({
-      door: await markTex(markDoorColdUrl, markDoorLitUrl, markDoorFlashUrl),
-      altar: await markTex(markAltarColdUrl, markAltarLitUrl, markAltarFlashUrl),
+      door: await markTex(markDoorColdUrl, markDoorSheetUrl),
+      altar: await markTex(markAltarColdUrl, markAltarSheetUrl),
     });
     // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
     await arena.loadZone('z1');

@@ -1,24 +1,32 @@
 {
-  "nota": "Marca em brasa no chão (parte 3 de docs/identidade-visual.md): portas das salas e altar do chefe. Fonte: FLUX local, art/prompts/lote22-lamina.json, item vfx_marca, semente 8201 (vfx_marca-1.png). Gerada por node scripts/art/marca.mjs. Tamanhos em pixels da arte das salas (4 por pixel lógico): 96 nas portas (1,5 lajota), 128 no altar do chefe (2 lajotas).",
-  "fonte": "art/raw/lote22-lamina/vfx_marca-1.png",
+  "nota": "Marca da Era gravada no chão (parte 3 de docs/identidade-visual.md, refeita a pedido da coordenação: a argola lisa parecia marcação de interface). Fonte: FLUX local, art/prompts/lote23-marca-chao.json, semente 8301 (marca_chao-1.png); as sementes 8302 e 8303 saíram com letras sem sentido no anel e foram reprovadas. Gerada por node scripts/art/marca.mjs. Tamanhos em pixels da arte das salas (4 por pixel lógico): 128 nas portas (2 lajotas), 192 no altar do chefe (3 lajotas).",
+  "fonte": "art/raw/lote23-marca-chao/marca_chao-1.png",
   "tamanhos": [
-    96,
-    128
+    128,
+    192
   ],
   "cores": 16,
-  "brilho": {
-    "verde": 0.38,
-    "azul": 0.1,
-    "alfa": 1.35
+  "mascaraAlfa": 60,
+  "acende": {
+    "quadros": 8,
+    "tremor": 6,
+    "largura": 0.22,
+    "frente": "#fff2b0",
+    "forca": 2
   },
-  "apagada": {
-    "alfaMin": 90,
-    "raio": 3,
-    "gota": 0.16,
-    "gotaLargura": 4,
-    "fundo": "#140c0e",
-    "borda": "#2a1a1c",
-    "resto": "#5a1c10",
-    "restoDensidade": 0.3
-  }
+  "sulco": {
+    "fundo": "#120c0e",
+    "sombra": "#070506",
+    "borda": "#6a6270",
+    "resto": "#4a1a10",
+    "restoVerde": 150,
+    "restoDensidade": 0.35
+  },
+  "rampa": [
+    "#6a1a10",
+    "#b8361a",
+    "#f07a24",
+    "#ffc04a",
+    "#fff2b0"
+  ]
 }

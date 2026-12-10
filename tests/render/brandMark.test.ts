@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Texture } from 'pixi.js';
 import type { RoomView } from '../../src/bridge/snapshots';
-import { BrandMarks, FLASH_S, brandSpots, isLit, type BrandTextures } from '../../src/render/brandMark';
+import { BrandMarks, FRAME_S, IGNITE_FRAMES, IGNITE_S, brandSpots, isLit, type BrandTextures } from '../../src/render/brandMark';
 import { TILE } from '../../src/render/room';
 import { DATA } from '../../src/sim/data';
 
@@ -53,7 +53,7 @@ describe('quando a marca acende', () => {
     }
   });
 
-  it('ao limpar a sala, a saída acende com um clarão que some em ~0,4 s e fica acesa', () => {
+  it('ao limpar a sala, as rachaduras da saída acendem quadro a quadro (do anel para fora) e ficam no aceso', () => {
     // Arrange
     const marks = new BrandMarks(textures(), Texture.WHITE, 4, () => false);
     marks.setRoom(view(DATA.rooms.prefabs.pillars!));
@@ -64,18 +64,18 @@ describe('quando a marca acende', () => {
 
     // Act
     marks.setPhase('toExit');
-    marks.update(0.016);
-    const igniting = exitState();
-    marks.update(FLASH_S);
+    const seen: number[] = [];
+    for (let t = 0; t < IGNITE_S + 0.2; t += FRAME_S / 2) { marks.update(FRAME_S / 2); seen.push(exitState().frame); }
     const after = exitState();
 
     // Assert
-    expect(before).toEqual({ role: 'exit', lit: false, flashing: false });
-    expect(igniting).toEqual({ role: 'exit', lit: true, flashing: true });
-    expect(after).toEqual({ role: 'exit', lit: true, flashing: false });
+    expect(before).toEqual({ role: 'exit', lit: false, flashing: false, frame: -1 });
+    expect(seen.slice(0, -1).every((f, i) => seen[i + 1]! >= f)).toBe(true); // só avança
+    expect(new Set(seen.filter((f) => f < IGNITE_FRAMES)).size).toBeGreaterThanOrEqual(IGNITE_FRAMES - 1);
+    expect(after).toEqual({ role: 'exit', lit: true, flashing: false, frame: IGNITE_FRAMES });
   });
 
-  it('com "Reduzir tremidas e flashes", acende sem o clarão', () => {
+  it('com "Reduzir tremidas e flashes", acende de uma vez no aceso, sem os quadros do acender', () => {
     // Arrange
     const marks = new BrandMarks(textures(), Texture.WHITE, 4, () => true);
     marks.setRoom(view(DATA.rooms.prefabs.pillars!));
@@ -86,7 +86,7 @@ describe('quando a marca acende', () => {
     marks.update(0.016);
 
     // Assert
-    expect(marks.states().find((s) => s.role === 'exit')).toEqual({ role: 'exit', lit: true, flashing: false });
+    expect(marks.states().find((s) => s.role === 'exit')).toEqual({ role: 'exit', lit: true, flashing: false, frame: IGNITE_FRAMES });
   });
 
   it('a sala nova começa com a saída apagada de novo, mesmo vindo de uma sala acesa', () => {
@@ -106,11 +106,32 @@ describe('quando a marca acende', () => {
   });
 });
 
+/** Quadros diferentes (instâncias distintas) para o teste saber qual está na tela. */
 function textures(): BrandTextures {
-  const t = { cold: Texture.WHITE, lit: Texture.WHITE, flash: Texture.WHITE };
+  const frames = [...Array(IGNITE_FRAMES + 1)].map(() => new Texture({ source: Texture.WHITE.source }));
+  const t = { cold: Texture.WHITE, frames };
   return { door: t, altar: t };
 }
 
 function view(tiles: string[]): RoomView {
   return { tiles } as unknown as RoomView;
 }
+
+describe('arte da marca (src/assets/marca)', () => {
+  it.each([128, 192])('%i px: folha com os quadros do acender e o aceso, quadrados, e só cores da brasa (nada azulado)', async (S) => {
+    // Arrange
+    const { PNG } = await import('pngjs');
+    const { readFileSync } = await import('node:fs');
+    const sheet = PNG.sync.read(readFileSync(`src/assets/marca/marca-acende-${S}.png`));
+    const sulco = PNG.sync.read(readFileSync(`src/assets/marca/marca-sulco-${S}.png`));
+
+    // Act
+    let cold = 0;
+    for (let i = 0; i < sheet.data.length; i += 4) if (sheet.data[i + 3]! > 0 && sheet.data[i + 2]! > sheet.data[i]!) cold++;
+
+    // Assert
+    expect([sheet.width, sheet.height]).toEqual([S * (IGNITE_FRAMES + 1), S]);
+    expect([sulco.width, sulco.height]).toEqual([S, S]);
+    expect(cold).toBe(0);
+  });
+});
