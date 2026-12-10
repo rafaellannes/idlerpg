@@ -447,3 +447,7 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
     arte própria;
   - confirmar com o usuário: nomes provisórios (Mercador Errante, Avivar o Calor, Lista de compras) e a regra da tarefa
     parada.
+- **Parte 8 da F1, aposta no Mercador** (pedido da coordenação, decisão do usuário): espaço à escolha, chance de cada raridade
+  à vista, preço pelo nível da área, 5 apostas por área renovadas com o estoque, só à mão; pronta para receber o Abrasado
+  (`gamble.unique`, parte I11). Testes em `tests/sim/gamble.test.ts` e na tela da Bancada; captura em
+  `art/raw/telas2/mercador-aposta-*.png`. Sugestão pendente: proteção contra azar para o Primoroso da aposta.

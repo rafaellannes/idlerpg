@@ -281,7 +281,14 @@ export interface StateSnapshot {
    */
   merchant: { offers: { index: number; kind: 'item' | 'ash'; item: ItemView | null; amount: number; price: number; bought: boolean }[] } | null;
   /** Estoque do Mercador: áreas com estoque, a mostrada, os itens (com preço e se já foi comprado) e mapas até renovar. */
-  shop: { areas: { key: string; level: number }[]; area: string; items: { index: number; price: number; bought: boolean; item: ItemView }[]; refreshIn: number };
+  shop: {
+    areas: { key: string; level: number }[]; area: string; items: { index: number; price: number; bought: boolean; item: ItemView }[]; refreshIn: number;
+    /**
+     * Aposta na área mostrada: preço, apostas que restam até renovar, a chance de cada raridade (soma 1; a mesma do
+     * sorteio) e os espaços que dá para escolher.
+     */
+    gamble: { price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[] } | null;
+  };
   trades: {
     rates: { id: TradeId; from: string; give: number; to: string; get: number; have: number; max: number }[];
     insignia: { give: number; owned: { id: string; count: number; max: number }[]; all: string[] };

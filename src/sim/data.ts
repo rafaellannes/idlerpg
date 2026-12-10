@@ -17,6 +17,7 @@ import {
   insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, progressionSchema, roomsSchema, zonesSchema,
   type AffixDef, type BaseDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
 } from '../data/schemas';
+import { raritySchema } from './state';
 
 /** Carrega e valida todos os JSON de balanceamento. Lança erro legível se algum dado estiver inválido. */
 function loadData() {
@@ -66,6 +67,10 @@ function loadData() {
         throw new Error(`Sala ${r}: tamanho diferente de ${config.room.w}x${config.room.h}`);
       }
     }
+  }
+  // A tabela da aposta só pode ter raridades que o item aceita (o Abrasado entra quando o save souber dele).
+  for (const r of economy.gamble.rarities) {
+    if (!raritySchema.safeParse(r.rarity).success) throw new Error(`Aposta: raridade desconhecida ${r.rarity}`);
   }
   for (const m of monsters.bosses) for (const a of m.abilities ?? []) {
     if (a.type === 'summon' && (!a.kind || !monsterById.has(a.kind))) throw new Error(`Boss ${m.id}: invocação inválida`);

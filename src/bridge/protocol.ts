@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TRADE_IDS, filterConfigSchema } from '../data/schemas';
+import { TRADE_IDS, filterConfigSchema, slotId } from '../data/schemas';
 import { aiSchema, equipSlot, settingsSchema } from '../sim/state';
 
 /** Comandos UI → worker. O worker valida com zod antes de aplicar. */
@@ -42,6 +42,8 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('shopView'), area: z.string() }),
   /** Mercador Errante do mapa em andamento: comprar a oferta `index` (depois de o herói chegar até ele). */
   z.object({ type: z.literal('merchantBuy'), index: z.number().int().min(0) }),
+  /** Aposta no Mercador: item do espaço `slot` da área `area`, raridade sorteada (só à mão). */
+  z.object({ type: z.literal('gamble'), area: z.string(), slot: slotId }),
   z.object({ type: z.literal('enterLair') }),
   z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
   /** Troca com taxa fixa no Mercador, `times` vezes. Insígnias: `from` (dá N iguais) e `to` (recebe 1). */

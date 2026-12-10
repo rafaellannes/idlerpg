@@ -310,10 +310,12 @@ describe('bancada no navegador', () => {
 
     // Act
     const controls = await waitFor(() => {
-      const l = [...document.querySelectorAll<HTMLElement>('.bc-mercador .btn, .bc-troca-ins .escolha button')];
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-mercador .btn, .bc-troca-ins .escolha button, .bc-aposta .escolha button')];
       return l.length >= 10 ? l : null;
     });
     await page.screenshot({ path: `../../art/raw/telas2/mercador-${tela}.png`, element: document.querySelector<HTMLElement>('.janela-bench')! });
+    document.querySelector<HTMLElement>('.bc-aposta')!.scrollIntoView({ block: 'start' });
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-aposta-${tela}.png`, element: document.querySelector<HTMLElement>('.bc-aposta')! });
 
     // Assert
     expect(outside(controls)).toEqual([]);

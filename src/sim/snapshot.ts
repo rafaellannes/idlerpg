@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
-import type { ClassDef, SkillKind, StatKey } from '../data/schemas';
+import type { ClassDef, SkillKind, SlotId, StatKey } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -10,7 +10,7 @@ import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
-import { currentAreaKey, shopAreas, stockOf } from './shop';
+import { currentAreaKey, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
@@ -575,6 +575,10 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
     area: key,
     items: area ? stockOf(g.s, area).map((e) => ({ index: e.index, price: e.price, bought: e.bought, item: itemView(g, e.item, true) })) : [],
     refreshIn: DATA.economy.shop.refreshMaps - g.s.shop.maps,
+    gamble: area ? {
+      price: gamblePrice(area), left: DATA.economy.gamble.perArea - (g.s.shop.gambles[area.key] ?? 0), max: DATA.economy.gamble.perArea,
+      chances: gambleChances(area), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
+    } : null,
   };
 }
 
@@ -639,7 +643,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     trades: tradesView(g),
     merchant: merchantView(g),
-    shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps },
+    shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps, gamble: null },
     toasts,
     death: g.death,
     report: g.lastReport,

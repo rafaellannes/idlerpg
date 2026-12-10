@@ -71,5 +71,36 @@ export function noteShopMap(s: GameStateData): boolean {
   s.shop.maps = 0;
   s.shop.gen++;
   s.shop.bought = {};
+  s.shop.gambles = {};
   return true;
+}
+
+/** Preço de uma aposta na área: base × o mesmo crescimento por nível do estoque (economy.json → gamble). */
+export function gamblePrice(area: ShopArea): number {
+  return Math.round(DATA.economy.gamble.price * Math.pow(DATA.economy.shop.priceGrowth, area.level - 1));
+}
+
+/** Teto de raridade da área: o da zona da campanha (o Pátio não dá Primoroso); Círculos sem teto. */
+function rarityCap(area: ShopArea): number {
+  if (area.key.startsWith('c')) return Number.POSITIVE_INFINITY;
+  return DATA.zoneById.get(area.key)?.rarityMax ?? Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Chance de cada raridade na aposta da área, somando 1: os pesos da tabela (economy.json → gamble.rarities), com 0 para
+ * o que passa do teto da área. A tela mostra exatamente isto e o sorteio usa exatamente isto. O Abrasado (especificação
+ * 3.11) entra antes desta tabela: sai com p, e estas linhas multiplicam por (1 − p).
+ */
+export function gambleChances(area: ShopArea): { rarity: number; chance: number }[] {
+  const cap = rarityCap(area);
+  const rows = DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, w: r.rarity <= cap ? r.weight : 0 }));
+  const total = rows.reduce((s, r) => s + r.w, 0) || 1;
+  return rows.map((r) => ({ rarity: r.rarity, chance: r.w / total }));
+}
+
+/** Sorteio da aposta: raridade pela tabela visível e semente do item, pela renovação, área e número da aposta. */
+export function rollGamble(s: GameStateData, area: ShopArea, n: number): { rarity: Rarity; seed: number } {
+  const rng = new Rng(hash32(s.seed, s.shop.gen, keyHash(area.key), n, 0x67616d62));
+  const row = rng.weighted(gambleChances(area).filter((r) => r.chance > 0), (r) => r.chance);
+  return { rarity: row.rarity as Rarity, seed: rng.u32() };
 }

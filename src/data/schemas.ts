@@ -486,6 +486,17 @@ export const economySchema = z.object({
     /** O Mercador Errante só vende Cinza para a lista quando ela está abaixo disto. */
     ashWant: z.number().int().min(0),
   }),
+  /**
+   * Aposta (decisão do usuário em 2026-12-10): item do espaço escolhido com a raridade sorteada por `rarities` (peso
+   * por raridade; a tela mostra a chance de cada uma antes), preço `price` × o crescimento do estoque por nível da área,
+   * no máximo `perArea` apostas por área a cada renovação do estoque. O Abrasado entra depois num bloco próprio
+   * (`gamble.unique`, especificação 3.11), sorteado antes desta tabela.
+   */
+  gamble: z.object({
+    price: z.number().positive(),
+    perArea: z.number().int().min(1),
+    rarities: z.array(z.object({ rarity: z.number().int().min(0), weight: z.number().min(0) })).min(1),
+  }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),
     refreshMaps: z.number().int().min(1),

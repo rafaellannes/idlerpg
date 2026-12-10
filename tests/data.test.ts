@@ -87,6 +87,9 @@ describe('dados de balanceamento', () => {
       ...RECIPES.flatMap((r) => [`recipe.${r}`, `recipeDesc.${r}`]),
       ...(Object.keys(DATA.flags.events) as string[]).flatMap((id) => [`event.${id}`]),
       'event.merchant', 'chron.event.merchant',
+      ...DATA.economy.gamble.rarities.map((r) => `rarity.${r.rarity}`),
+      ...Object.keys(DATA.items.slotWeights).map((sl) => `slot.${sl}`),
+      'toast.gamble', 'err.gambleLimit',
     ];
 
     // Assert

@@ -2,9 +2,10 @@ import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { Command } from '../../bridge/protocol';
+import type { SlotId } from '../../data/schemas';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
-import { affixText, dec1, roman, signedPct } from '../format';
+import { RARITY_SHAPE, affixText, dec1, roman, signedPct } from '../format';
 import { matIcon } from '../icons';
 import { useAct, useSfx } from '../runtime';
 
@@ -335,6 +336,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
       </section>
       {state.merchant ? <Wanderer state={state} /> : null}
       <Stock state={state} />
+      {state.shop.gamble ? <Gamble state={state} /> : null}
       <Trades state={state} />
       <section>
         <h4>{t('recipe.disenchant')}</h4>
@@ -414,6 +416,40 @@ function Stock({ state }: { state: StateSnapshot }) {
           </Button>
         </div>
       ) : <p class="small muted">{t('bench.stockEmpty', { n: s.refreshIn })}</p>}
+    </section>
+  );
+}
+
+/**
+ * Aposta: o jogador escolhe o espaço, vê a chance de cada raridade e paga em ouro do jogo; a raridade sai no sorteio.
+ * Só à mão (a lista de compras não aposta). Chances, preço e limite vêm do worker (a mesma tabela do sorteio).
+ */
+function Gamble({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const gb = state.shop.gamble;
+  const [slot, setSlot] = useState<SlotId>('weapon');
+  if (!gb) return null;
+  const pick = gb.slots.includes(slot) ? slot : gb.slots[0] ?? 'weapon';
+  const gold = state.wallet.gold ?? 0;
+  return (
+    <section class="bc-aposta">
+      <h4>{t('bench.gamble', { area: areaName(state.shop.area) })}</h4>
+      <p class="small muted">{t('bench.gambleHint')}</p>
+      <div class="field">
+        <span>{t('bench.gambleSlot')}</span>
+        <Choice label={t('bench.gambleSlot')} value={pick} options={gb.slots} text={(s) => t(`slot.${s}`)} onChange={setSlot} />
+      </div>
+      <ul class="bc-aposta-chances" aria-label={t('bench.gambleChances')}>
+        {gb.chances.map((c) => (
+          <li key={c.rarity} class={`rarity-${c.rarity} ${c.chance === 0 ? 'zero' : ''}`}>
+            <span><i aria-hidden="true">{RARITY_SHAPE[c.rarity] ?? '●'}</i> {t(`rarity.${c.rarity}`)}</span><b class="num">{dec1(c.chance * 100)}%</b>
+          </li>
+        ))}
+      </ul>
+      <p class="small">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
+      <Button primary disabled={gb.left <= 0 || gold < gb.price} onClick={() => void act({ type: 'gamble', area: state.shop.area, slot: pick })}>
+        {t('bench.gambleDo', { price: fmt(gb.price), slot: t(`slot.${pick}`) })}
+      </Button>
     </section>
   );
 }

@@ -206,3 +206,6 @@ e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechani
       pelas regras do jogador, mas vale observar no teste com pessoas se isso cria pressa. Se criar: manter as ofertas até o
       fim do mapa seguinte.
 - Contrato ético: a aposta com ouro (sorte por ouro do jogo, com chance à vista) continua fora até o usuário decidir.
+- [x] **Aposta com ouro decidida pelo usuário (2026-12-10) e feita na F1, parte 8**: só ouro ganho no jogo, chance de cada
+      raridade à vista antes de apostar, limite por área que renova por mapas, a automação nunca aposta. Pendente: proteção
+      contra azar para o Primoroso da aposta (item 4 do contrato); o Abrasado na aposta já nasce com a dele (`gamble:unique`).

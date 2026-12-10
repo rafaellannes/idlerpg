@@ -223,6 +223,23 @@ describe('BenchPanel', () => {
     expect(sent).toContainEqual({ type: 'craft', recipe: 'kindle', itemId: weaponId });
   });
 
+  it('a aposta mostra a chance de cada raridade antes e aposta no espaço escolhido', () => {
+    // Arrange
+    const { state } = forge(false, (g) => g.char!.progress.cleared.push('z1'));
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+    const box = document.querySelector<HTMLElement>('.bc-aposta')!;
+
+    // Act
+    fireEvent.click(within(box).getByRole('radio', { name: 'Anel' }));
+    fireEvent.click(within(box).getByRole('button', { name: /^Apostar em Anel/ }));
+
+    // Assert
+    for (const c of state.shop.gamble!.chances) expect(within(box).getByText(`${(Math.round(c.chance * 1000) / 10).toLocaleString('pt-BR')}%`)).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'gamble', area: state.shop.area, slot: 'ring' });
+  });
+
   it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {
     // Arrange
     const { state } = forge(false, (g) => g.eco.grant('ins:brutality', 5, 'teste'));

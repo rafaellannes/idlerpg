@@ -11,7 +11,7 @@ import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
 import { MerchantEvent } from './events/merchant';
-import { currentAreaKey, noteShopMap, shopAreas, stockOf } from './shop';
+import { currentAreaKey, gamblePrice, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
@@ -93,7 +93,7 @@ export function newGameState(seed: number): GameStateData {
     seenTips: [],
     onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
     pendingLair: false,
-    shop: { maps: 0, gen: 0, bought: {} },
+    shop: { maps: 0, gen: 0, bought: {}, gambles: {} },
   };
 }
 
@@ -1072,6 +1072,7 @@ export class Game {
       case 'lab': return this.labCommand(c, cmd.what);
       case 'shopBuy': return this.counted(this.shopBuy(c, cmd.area, cmd.index), 'trade');
       case 'merchantBuy': return this.counted(this.merchantBuy(c, cmd.index), 'trade');
+      case 'gamble': return this.counted(this.gamble(c, cmd.area, cmd.slot), 'trade');
       case 'shopView': {
         this.shopArea = cmd.area;
         return { ok: true };
@@ -1328,6 +1329,26 @@ export class Game {
       actions += bought;
     }
     return actions;
+  }
+
+  /**
+   * Aposta (só à mão; a lista de compras nunca aposta): item do espaço escolhido, do nível da área, com a raridade
+   * sorteada pela mesma tabela que a tela mostra (`gambleChances`). O sorteio é determinístico pela semente, pela
+   * renovação do estoque, pela área e por quantas apostas a área já teve.
+   */
+  private gamble(c: Character, key: string, slot: SlotId): CommandResult {
+    const area = shopAreas(this, c).find((a) => a.key === key);
+    if (!area) return { ok: false, err: 'err.unknown' };
+    const done = this.s.shop.gambles[key] ?? 0;
+    if (done >= DATA.economy.gamble.perArea) return { ok: false, err: 'err.gambleLimit' };
+    if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    if (!this.eco.spend([{ kind: 'gold', amount: gamblePrice(area) }], `gamble:${key}`)) return { ok: false, err: 'err.cost' };
+    const { rarity, seed } = rollGamble(this.s, area, done);
+    const item = generateItem({ id: this.nextId(), seed, ilvl: area.level, rarity, slot, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
+    c.inventory.push(item);
+    this.s.shop.gambles[key] = done + 1;
+    this.toast('toast.gamble', rarity >= 2 ? 'good' : 'info', { rarity, base: item.baseId });
+    return { ok: true };
   }
 
   /** O Mercador Errante do mapa em andamento, se o herói já chegou até ele. */

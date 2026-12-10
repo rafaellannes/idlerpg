@@ -99,7 +99,7 @@ export const MIGRATIONS: Record<number, Migration> = {
         shopList: { stock: true, insignias: true, shards: true, materials: true },
       },
       onboarding: { ...onb, pending: {} },
-      shop: { maps: 0, gen: 0, bought: {} },
+      shop: { maps: 0, gen: 0, bought: {}, gambles: {} },
       characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
         const c = ch as Json;
         const eq = (c.equipment ?? {}) as Json;

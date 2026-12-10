@@ -1118,6 +1118,15 @@ button.bc-afixo { cursor: pointer; }
 .bc-estoque-peca.vendida { opacity: 0.45; }
 .bc-estoque-peca.vendida small { color: var(--po); }
 .bc-estoque-escolha { display: grid; gap: 6px; max-width: 420px; }
+/* aposta: espaço escolhido, a chance de cada raridade com a cor e a forma dela, e o botão com o preço */
+.bc-aposta { grid-column: 1 / -1; }
+.bc-aposta .escolha { flex-wrap: wrap; }
+.bc-aposta-chances { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.bc-aposta-chances li { display: flex; gap: 6px; align-items: baseline; }
+.bc-aposta-chances li.rarity-0 span { color: #d8d0c4; }
+.bc-aposta-chances li.rarity-1 span { color: var(--encantado); }
+.bc-aposta-chances li.rarity-2 span { color: var(--primoroso); }
+.bc-aposta-chances li.zero { opacity: 0.45; }
 /* linha da troca em grade (colunas fixas para os botões ficarem alinhados entre as linhas): ícone | taxa | quanto tem |
    Trocar | Trocar tudo; no celular a taxa ocupa a linha de cima e o resto desce alinhado */
 .bc-trocas .vendor li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px 72px 136px; gap: 4px 8px; align-items: center; }

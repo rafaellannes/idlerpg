@@ -166,6 +166,8 @@ export const gameStateSchema = z.object({
     maps: z.number().int().min(0),
     gen: z.number().int().min(0),
     bought: z.record(z.string(), z.array(z.number().int().min(0))),
+    /** Apostas feitas por área na renovação atual (o limite volta quando o estoque renova). */
+    gambles: z.record(z.string(), z.number().int().min(0)),
   }),
 });
 export type GameStateData = z.infer<typeof gameStateSchema>;
