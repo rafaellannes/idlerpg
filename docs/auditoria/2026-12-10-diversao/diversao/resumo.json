@@ -1,0 +1,942 @@
+{
+ "minutes": 600,
+ "seeds": [
+  11,
+  12,
+  13,
+  14
+ ],
+ "zoneLimit": 2,
+ "personas": {
+  "parado": {
+   "windows": [
+    {
+     "janela": "0-15 min",
+     "recompensasPor10min": 16.2,
+     "novidadesPor10min": 6.5,
+     "intervaloMedianoMin": 0.2,
+     "maiorDesertoMin": 2.9,
+     "maiorDesertoMedianoMin": 2.6,
+     "mortes": 0,
+     "sustosPorMapa": 0,
+     "mapas": 8,
+     "mapaSeg": 108,
+     "segPorAbate": 2.34,
+     "dropsMelhoresPorMapa": 1.56,
+     "dropsPorMapa": 2,
+     "dpsCresceu": 2.15,
+     "abatesPorMin": 27.1,
+     "picoVivos": 13,
+     "picoEmCombate": 7,
+     "maiorAbateEm1s": 7,
+     "abates5em1sPorMapa": 0.25,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "15-30 min",
+     "recompensasPor10min": 13.3,
+     "novidadesPor10min": 4.8,
+     "intervaloMedianoMin": 0.2,
+     "maiorDesertoMin": 4.9,
+     "maiorDesertoMedianoMin": 3.1,
+     "mortes": 1,
+     "sustosPorMapa": 0.25,
+     "mapas": 6,
+     "mapaSeg": 132,
+     "segPorAbate": 2.05,
+     "dropsMelhoresPorMapa": 1.46,
+     "dropsPorMapa": 3.2,
+     "dpsCresceu": 1.6,
+     "abatesPorMin": 28.3,
+     "picoVivos": 15,
+     "picoEmCombate": 11,
+     "maiorAbateEm1s": 13,
+     "abates5em1sPorMapa": 2.17,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "30-60 min",
+     "recompensasPor10min": 6.3,
+     "novidadesPor10min": 1.3,
+     "intervaloMedianoMin": 1.2,
+     "maiorDesertoMin": 7.2,
+     "maiorDesertoMedianoMin": 5.2,
+     "mortes": 0.3,
+     "sustosPorMapa": 0.04,
+     "mapas": 11.5,
+     "mapaSeg": 161,
+     "segPorAbate": 1.78,
+     "dropsMelhoresPorMapa": 0.52,
+     "dropsPorMapa": 3.3,
+     "dpsCresceu": 1.22,
+     "abatesPorMin": 33.8,
+     "picoVivos": 16,
+     "picoEmCombate": 12,
+     "maiorAbateEm1s": 15,
+     "abates5em1sPorMapa": 3.67,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "60-120 min",
+     "recompensasPor10min": 4.2,
+     "novidadesPor10min": 0.4,
+     "intervaloMedianoMin": 1.4,
+     "maiorDesertoMin": 13,
+     "maiorDesertoMedianoMin": 11.1,
+     "mortes": 0.8,
+     "sustosPorMapa": 0.04,
+     "mapas": 22.5,
+     "mapaSeg": 151,
+     "segPorAbate": 1.5,
+     "dropsMelhoresPorMapa": 0.46,
+     "dropsPorMapa": 3.6,
+     "dpsCresceu": 1.83,
+     "abatesPorMin": 41.9,
+     "picoVivos": 19,
+     "picoEmCombate": 13,
+     "maiorAbateEm1s": 17,
+     "abates5em1sPorMapa": 5.68,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "120-180 min",
+     "recompensasPor10min": 3.3,
+     "novidadesPor10min": 0.5,
+     "intervaloMedianoMin": 2.2,
+     "maiorDesertoMin": 14.5,
+     "maiorDesertoMedianoMin": 11.5,
+     "mortes": 1,
+     "sustosPorMapa": 0.06,
+     "mapas": 21.8,
+     "mapaSeg": 158,
+     "segPorAbate": 1.36,
+     "dropsMelhoresPorMapa": 0.26,
+     "dropsPorMapa": 3.8,
+     "dpsCresceu": 1.22,
+     "abatesPorMin": 46.2,
+     "picoVivos": 23,
+     "picoEmCombate": 14,
+     "maiorAbateEm1s": 23,
+     "abates5em1sPorMapa": 8.72,
+     "abates10em1sPorMapa": 0.08
+    },
+    {
+     "janela": "180-360 min",
+     "recompensasPor10min": 2.6,
+     "novidadesPor10min": 0.4,
+     "intervaloMedianoMin": 2.8,
+     "maiorDesertoMin": 25.2,
+     "maiorDesertoMedianoMin": 19.7,
+     "mortes": 5.3,
+     "sustosPorMapa": 0.2,
+     "mapas": 45.3,
+     "mapaSeg": 230,
+     "segPorAbate": 1.13,
+     "dropsMelhoresPorMapa": 0.31,
+     "dropsPorMapa": 4.2,
+     "dpsCresceu": 2.11,
+     "abatesPorMin": 53.5,
+     "picoVivos": 29,
+     "picoEmCombate": 17,
+     "maiorAbateEm1s": 25,
+     "abates5em1sPorMapa": 16.97,
+     "abates10em1sPorMapa": 0.15
+    },
+    {
+     "janela": "360-600 min",
+     "recompensasPor10min": 2.6,
+     "novidadesPor10min": 0.3,
+     "intervaloMedianoMin": 2.4,
+     "maiorDesertoMin": 23.3,
+     "maiorDesertoMedianoMin": 21.5,
+     "mortes": 7.5,
+     "sustosPorMapa": 0.41,
+     "mapas": 53.3,
+     "mapaSeg": 247,
+     "segPorAbate": 0.8,
+     "dropsMelhoresPorMapa": 0.23,
+     "dropsPorMapa": 4.3,
+     "dpsCresceu": 2.06,
+     "abatesPorMin": 74.5,
+     "picoVivos": 36,
+     "picoEmCombate": 22,
+     "maiorAbateEm1s": 35,
+     "abates5em1sPorMapa": 31.36,
+     "abates10em1sPorMapa": 0.63
+    }
+   ],
+   "usoSkills": [
+    {
+     "janela": "0-15 min",
+     "cleave": "90%",
+     "whirlwind": "10%"
+    },
+    {
+     "janela": "15-30 min",
+     "cleave": "81%",
+     "whirlwind": "19%"
+    },
+    {
+     "janela": "30-60 min",
+     "whirlwind": "19%",
+     "cleave": "81%"
+    },
+    {
+     "janela": "60-120 min",
+     "cleave": "78%",
+     "whirlwind": "22%",
+     "warcry": "0%"
+    },
+    {
+     "janela": "120-180 min",
+     "warcry": "5%",
+     "whirlwind": "22%",
+     "cleave": "73%"
+    },
+    {
+     "janela": "180-360 min",
+     "warcry": "7%",
+     "whirlwind": "23%",
+     "cleave": "70%"
+    },
+    {
+     "janela": "360-600 min",
+     "warcry": "8%",
+     "whirlwind": "23%",
+     "cleave": "69%"
+    }
+   ],
+   "ultimaNovidadeMin": 562,
+   "ultimaRecompensaMin": 596,
+   "primeiraVez": {
+    "nivel": 2.9,
+    "desbloqueio": 2.9,
+    "drop-melhor": 1.2,
+    "melhoria": 3.9,
+    "chefe-novo": 8.8,
+    "zona-vencida": 8.9,
+    "raro": 7.7,
+    "drop-primoroso": 25.6,
+    "insignia": 22.5,
+    "rank-marco": 125.1,
+    "circulo": 101.8,
+    "morte": 23
+   },
+   "contagemMedia": {
+    "aviso:tip.start": 1,
+    "zona-nova": 2,
+    "monstro-novo": 8,
+    "drop-melhor": 69.5,
+    "evento-novo": 4,
+    "aviso:toast.levelUp": 36.3,
+    "desbloqueio": 5,
+    "nivel": 36.3,
+    "aviso:tip.idleAuto": 1,
+    "melhoria": 32.3,
+    "salto-poder": 18,
+    "aviso:toast.pointsWait": 32.3,
+    "chefe-novo": 14,
+    "aviso:toast.renown": 2,
+    "aviso:toast.holdChecks": 2,
+    "zona-vencida": 2,
+    "raro": 244.3,
+    "chefe": 150.5,
+    "aviso:toast.forgeOrders": 116,
+    "aviso:toast.advance": 12.3,
+    "insignia": 1,
+    "aviso:tip.league": 1,
+    "aviso:tip.circles": 1,
+    "aviso:toast.death": 15.8,
+    "morte": 15.8,
+    "drop-primoroso": 82.5,
+    "circulo": 7,
+    "aviso:toast.invFull": 637,
+    "rank-marco": 4.8,
+    "aviso:toast.fallback": 4.5
+   },
+   "objetivoParado": [
+    {
+     "minutes": 88.99833333333333,
+     "objective": "obj.circle {\"n\":5}",
+     "from": 180.74666666666667
+    },
+    {
+     "minutes": 77.36500000000001,
+     "objective": "obj.circle {\"n\":7}",
+     "from": 403.55
+    },
+    {
+     "minutes": 105.96333333333334,
+     "objective": "obj.circle {\"n\":1}",
+     "from": 35.91166666666667
+    },
+    {
+     "minutes": 144.24833333333333,
+     "objective": "obj.circle {\"n\":1}",
+     "from": 20.47
+    }
+   ],
+   "fim": [
+    {
+     "seed": 11,
+     "level": 39,
+     "maps": 149,
+     "deaths": 17,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 7,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 93890,
+      "polish": 120,
+      "ash": 27,
+      "ascension": 61,
+      "ins:brutality": 11,
+      "ins:bleed": 12,
+      "shard": 9737,
+      "ins:conv_cold": 9,
+      "ins:chain": 12,
+      "ins:conv_fire": 8,
+      "reforge": 56,
+      "ins:conv_light": 10,
+      "ins:duration": 11,
+      "ins:haste": 9,
+      "ins:wide": 9,
+      "ins:vamp": 10,
+      "ins:stun": 8,
+      "ins:execute": 5,
+      "ins:quick_cd": 14
+     },
+     "unlocked": [
+      "skills",
+      "autoEquip",
+      "autoAllocate",
+      "autoForge",
+      "bench",
+      "filter"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 12,
+     "level": 39,
+     "maps": 155,
+     "deaths": 21,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 8,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 89725,
+      "ins:conv_light": 11,
+      "ascension": 80,
+      "ash": 40,
+      "ins:quick_cd": 11,
+      "polish": 101,
+      "reforge": 54,
+      "ins:conv_cold": 8,
+      "ins:wide": 16,
+      "ins:execute": 9,
+      "shard": 10734,
+      "ins:stun": 10,
+      "ins:vamp": 13,
+      "ins:bleed": 8,
+      "ins:duration": 14,
+      "ins:chain": 11,
+      "ins:brutality": 12,
+      "ins:conv_fire": 7,
+      "ins:haste": 11
+     },
+     "unlocked": [
+      "skills",
+      "autoEquip",
+      "autoAllocate",
+      "autoForge",
+      "bench",
+      "filter"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 13,
+     "level": 36,
+     "maps": 179,
+     "deaths": 15,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 7,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 61209,
+      "ascension": 72,
+      "ash": 23,
+      "ins:execute": 14,
+      "ins:conv_cold": 11,
+      "reforge": 56,
+      "ins:haste": 10,
+      "ins:bleed": 9,
+      "polish": 93,
+      "ins:conv_fire": 8,
+      "ins:brutality": 7,
+      "shard": 7282,
+      "ins:chain": 14,
+      "ins:duration": 6,
+      "ins:stun": 8,
+      "ins:wide": 12,
+      "ins:conv_light": 13,
+      "ins:quick_cd": 8,
+      "ins:vamp": 6
+     },
+     "unlocked": [
+      "skills",
+      "autoEquip",
+      "autoAllocate",
+      "autoForge",
+      "bench",
+      "filter"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 14,
+     "level": 35,
+     "maps": 190,
+     "deaths": 10,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 6,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 68671,
+      "polish": 80,
+      "ash": 6,
+      "ins:duration": 12,
+      "ins:brutality": 11,
+      "ascension": 69,
+      "reforge": 59,
+      "ins:wide": 9,
+      "ins:bleed": 11,
+      "shard": 6638,
+      "ins:haste": 8,
+      "ins:vamp": 7,
+      "ins:stun": 6,
+      "ins:quick_cd": 10,
+      "ins:chain": 10,
+      "ins:execute": 5,
+      "ins:conv_cold": 7,
+      "ins:conv_fire": 6,
+      "ins:conv_light": 6
+     },
+     "unlocked": [
+      "skills",
+      "autoEquip",
+      "autoAllocate",
+      "autoForge",
+      "bench",
+      "filter"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    }
+   ]
+  },
+  "ativo": {
+   "windows": [
+    {
+     "janela": "0-15 min",
+     "recompensasPor10min": 17.7,
+     "novidadesPor10min": 6.5,
+     "intervaloMedianoMin": 0.1,
+     "maiorDesertoMin": 3,
+     "maiorDesertoMedianoMin": 2.3,
+     "mortes": 0,
+     "sustosPorMapa": 0,
+     "mapas": 8.8,
+     "mapaSeg": 96,
+     "segPorAbate": 2.08,
+     "dropsMelhoresPorMapa": 1.54,
+     "dropsPorMapa": 2.2,
+     "dpsCresceu": 2.41,
+     "abatesPorMin": 29.3,
+     "picoVivos": 14,
+     "picoEmCombate": 7,
+     "maiorAbateEm1s": 7,
+     "abates5em1sPorMapa": 0.31,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "15-30 min",
+     "recompensasPor10min": 13.7,
+     "novidadesPor10min": 5.5,
+     "intervaloMedianoMin": 0.1,
+     "maiorDesertoMin": 4.4,
+     "maiorDesertoMedianoMin": 3.5,
+     "mortes": 0.5,
+     "sustosPorMapa": 0.17,
+     "mapas": 6,
+     "mapaSeg": 127,
+     "segPorAbate": 1.94,
+     "dropsMelhoresPorMapa": 1.29,
+     "dropsPorMapa": 2.9,
+     "dpsCresceu": 1.48,
+     "abatesPorMin": 28.9,
+     "picoVivos": 15,
+     "picoEmCombate": 11,
+     "maiorAbateEm1s": 13,
+     "abates5em1sPorMapa": 2.04,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "30-60 min",
+     "recompensasPor10min": 6.3,
+     "novidadesPor10min": 1.1,
+     "intervaloMedianoMin": 1,
+     "maiorDesertoMin": 6,
+     "maiorDesertoMedianoMin": 5.2,
+     "mortes": 0.3,
+     "sustosPorMapa": 0,
+     "mapas": 11.5,
+     "mapaSeg": 160,
+     "segPorAbate": 1.75,
+     "dropsMelhoresPorMapa": 0.63,
+     "dropsPorMapa": 3.2,
+     "dpsCresceu": 1.33,
+     "abatesPorMin": 34.2,
+     "picoVivos": 16,
+     "picoEmCombate": 12,
+     "maiorAbateEm1s": 14,
+     "abates5em1sPorMapa": 3.83,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "60-120 min",
+     "recompensasPor10min": 4.8,
+     "novidadesPor10min": 0.6,
+     "intervaloMedianoMin": 1.3,
+     "maiorDesertoMin": 8.7,
+     "maiorDesertoMedianoMin": 8,
+     "mortes": 1,
+     "sustosPorMapa": 0.05,
+     "mapas": 21.8,
+     "mapaSeg": 148,
+     "segPorAbate": 1.46,
+     "dropsMelhoresPorMapa": 0.52,
+     "dropsPorMapa": 3.8,
+     "dpsCresceu": 1.9,
+     "abatesPorMin": 43.2,
+     "picoVivos": 20,
+     "picoEmCombate": 13,
+     "maiorAbateEm1s": 18,
+     "abates5em1sPorMapa": 6.13,
+     "abates10em1sPorMapa": 0
+    },
+    {
+     "janela": "120-180 min",
+     "recompensasPor10min": 3.4,
+     "novidadesPor10min": 0.6,
+     "intervaloMedianoMin": 1.7,
+     "maiorDesertoMin": 16.7,
+     "maiorDesertoMedianoMin": 9.4,
+     "mortes": 1,
+     "sustosPorMapa": 0.1,
+     "mapas": 20.5,
+     "mapaSeg": 167,
+     "segPorAbate": 1.1,
+     "dropsMelhoresPorMapa": 0.26,
+     "dropsPorMapa": 5.1,
+     "dpsCresceu": 1.26,
+     "abatesPorMin": 54.4,
+     "picoVivos": 25,
+     "picoEmCombate": 15,
+     "maiorAbateEm1s": 21,
+     "abates5em1sPorMapa": 12.09,
+     "abates10em1sPorMapa": 0.04
+    },
+    {
+     "janela": "180-360 min",
+     "recompensasPor10min": 2.5,
+     "novidadesPor10min": 0.3,
+     "intervaloMedianoMin": 2.5,
+     "maiorDesertoMin": 20.8,
+     "maiorDesertoMedianoMin": 19.2,
+     "mortes": 6,
+     "sustosPorMapa": 0.25,
+     "mapas": 42.3,
+     "mapaSeg": 236,
+     "segPorAbate": 0.91,
+     "dropsMelhoresPorMapa": 0.3,
+     "dropsPorMapa": 5.6,
+     "dpsCresceu": 1.66,
+     "abatesPorMin": 63.8,
+     "picoVivos": 34,
+     "picoEmCombate": 19,
+     "maiorAbateEm1s": 22,
+     "abates5em1sPorMapa": 23.36,
+     "abates10em1sPorMapa": 0.23
+    },
+    {
+     "janela": "360-600 min",
+     "recompensasPor10min": 2,
+     "novidadesPor10min": 0.2,
+     "intervaloMedianoMin": 3.6,
+     "maiorDesertoMin": 40.7,
+     "maiorDesertoMedianoMin": 28.4,
+     "mortes": 6.3,
+     "sustosPorMapa": 0.33,
+     "mapas": 60.3,
+     "mapaSeg": 230,
+     "segPorAbate": 0.73,
+     "dropsMelhoresPorMapa": 0.12,
+     "dropsPorMapa": 3.9,
+     "dpsCresceu": 1.46,
+     "abatesPorMin": 80.8,
+     "picoVivos": 37,
+     "picoEmCombate": 22,
+     "maiorAbateEm1s": 35,
+     "abates5em1sPorMapa": 30.52,
+     "abates10em1sPorMapa": 0.58
+    }
+   ],
+   "usoSkills": [
+    {
+     "janela": "0-15 min",
+     "cleave": "88%",
+     "whirlwind": "12%"
+    },
+    {
+     "janela": "15-30 min",
+     "cleave": "82%",
+     "whirlwind": "18%"
+    },
+    {
+     "janela": "30-60 min",
+     "cleave": "80%",
+     "whirlwind": "20%"
+    },
+    {
+     "janela": "60-120 min",
+     "cleave": "78%",
+     "whirlwind": "22%",
+     "warcry": "0%"
+    },
+    {
+     "janela": "120-180 min",
+     "warcry": "7%",
+     "whirlwind": "24%",
+     "cleave": "70%"
+    },
+    {
+     "janela": "180-360 min",
+     "warcry": "8%",
+     "whirlwind": "23%",
+     "cleave": "68%"
+    },
+    {
+     "janela": "360-600 min",
+     "warcry": "9%",
+     "whirlwind": "24%",
+     "cleave": "68%"
+    }
+   ],
+   "ultimaNovidadeMin": 574,
+   "ultimaRecompensaMin": 594,
+   "primeiraVez": {
+    "nivel": 2.7,
+    "desbloqueio": 2.7,
+    "drop-melhor": 1.2,
+    "melhoria": 1.7,
+    "chefe-novo": 8.1,
+    "zona-vencida": 8.2,
+    "raro": 7.1,
+    "drop-primoroso": 22.4,
+    "insignia": 22.7,
+    "rank-marco": 89.3,
+    "circulo": 61.4,
+    "morte": 83.8
+   },
+   "contagemMedia": {
+    "aviso:tip.start": 1,
+    "zona-nova": 2,
+    "monstro-novo": 8,
+    "drop-melhor": 64.8,
+    "melhoria": 31.8,
+    "aviso:toast.upgraded": 4.8,
+    "evento-novo": 4,
+    "aviso:toast.levelUp": 35.8,
+    "desbloqueio": 5,
+    "nivel": 35.8,
+    "aviso:toast.noUpgrades": 166.3,
+    "aviso:onb.auto.autoAllocate": 1,
+    "salto-poder": 17.8,
+    "aviso:toast.pointsWait": 34.3,
+    "aviso:onb.auto.autoEquip": 1,
+    "chefe-novo": 13.3,
+    "aviso:toast.renown": 2,
+    "aviso:toast.holdChecks": 2,
+    "zona-vencida": 2,
+    "raro": 266.3,
+    "chefe": 154,
+    "aviso:toast.advance": 12.5,
+    "insignia": 1,
+    "aviso:tip.league": 1,
+    "aviso:tip.circles": 1,
+    "drop-primoroso": 77,
+    "circulo": 7,
+    "aviso:toast.invFull": 675,
+    "rank-marco": 4.8,
+    "aviso:toast.death": 15,
+    "morte": 15,
+    "aviso:tip.idleAuto": 1,
+    "aviso:toast.fallback": 4.8,
+    "aviso:toast.forgeOrders": 106.8
+   },
+   "objetivoParado": [
+    {
+     "minutes": 65.15500000000003,
+     "objective": "obj.circle {\"n\":7}",
+     "from": 425.7183333333333
+    },
+    {
+     "minutes": 133.60499999999996,
+     "objective": "obj.circle {\"n\":6}",
+     "from": 369.3516666666667
+    },
+    {
+     "minutes": 333.3016666666667,
+     "objective": "obj.circle {\"n\":5}",
+     "from": 243.32333333333332
+    },
+    {
+     "minutes": 119.49166666666665,
+     "objective": "obj.circle {\"n\":5}",
+     "from": 186.085
+    }
+   ],
+   "fim": [
+    {
+     "seed": 11,
+     "level": 38,
+     "maps": 157,
+     "deaths": 20,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 7,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 88313,
+      "polish": 131,
+      "ash": 84,
+      "ascension": 67,
+      "ins:haste": 17,
+      "ins:bleed": 14,
+      "shard": 10570,
+      "ins:conv_cold": 13,
+      "ins:conv_fire": 7,
+      "ins:brutality": 15,
+      "reforge": 56,
+      "ins:chain": 13,
+      "ins:conv_light": 9,
+      "ins:duration": 6,
+      "ins:wide": 11,
+      "ins:stun": 7,
+      "ins:vamp": 18,
+      "ins:execute": 13,
+      "ins:quick_cd": 19
+     },
+     "unlocked": [
+      "skills",
+      "autoAllocate",
+      "autoEquip",
+      "bench",
+      "filter",
+      "autoForge"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 12,
+     "level": 36,
+     "maps": 158,
+     "deaths": 21,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 7,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 71797,
+      "ins:conv_light": 7,
+      "ascension": 82,
+      "ash": 32,
+      "ins:quick_cd": 8,
+      "polish": 93,
+      "reforge": 56,
+      "ins:haste": 9,
+      "ins:wide": 16,
+      "ins:duration": 15,
+      "ins:execute": 8,
+      "shard": 9486,
+      "ins:stun": 11,
+      "ins:conv_cold": 9,
+      "ins:bleed": 5,
+      "ins:chain": 10,
+      "ins:vamp": 12,
+      "ins:brutality": 12,
+      "ins:conv_fire": 8
+     },
+     "unlocked": [
+      "skills",
+      "autoAllocate",
+      "autoEquip",
+      "bench",
+      "filter",
+      "autoForge"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 13,
+     "level": 32,
+     "maps": 196,
+     "deaths": 5,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 5,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 68582,
+      "ascension": 83,
+      "ash": 22,
+      "ins:execute": 10,
+      "ins:conv_cold": 9,
+      "reforge": 70,
+      "ins:haste": 10,
+      "ins:bleed": 9,
+      "polish": 89,
+      "shard": 8197,
+      "ins:conv_fire": 11,
+      "ins:chain": 16,
+      "ins:stun": 8,
+      "ins:brutality": 7,
+      "ins:wide": 9,
+      "ins:quick_cd": 6,
+      "ins:conv_light": 12,
+      "ins:duration": 4,
+      "ins:vamp": 6
+     },
+     "unlocked": [
+      "skills",
+      "autoAllocate",
+      "bench",
+      "autoEquip",
+      "autoForge",
+      "filter"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    },
+    {
+     "seed": 14,
+     "level": 41,
+     "maps": 173,
+     "deaths": 14,
+     "cleared": [
+      "z1",
+      "z2"
+     ],
+     "circle": 9,
+     "attrPoints": 0,
+     "skillPoints": 0,
+     "inventory": 60,
+     "wallet": {
+      "gold": 122161,
+      "polish": 125,
+      "ash": 39,
+      "ins:duration": 16,
+      "ins:brutality": 12,
+      "ascension": 87,
+      "reforge": 59,
+      "ins:wide": 11,
+      "ins:conv_light": 12,
+      "shard": 11966,
+      "ins:haste": 16,
+      "ins:stun": 12,
+      "ins:quick_cd": 16,
+      "ins:bleed": 20,
+      "ins:chain": 10,
+      "ins:vamp": 15,
+      "ins:execute": 11,
+      "ins:conv_cold": 13,
+      "ins:conv_fire": 9
+     },
+     "unlocked": [
+      "skills",
+      "autoAllocate",
+      "autoEquip",
+      "bench",
+      "filter",
+      "autoForge"
+     ],
+     "skillsUsed": [
+      "cleave",
+      "whirlwind",
+      "warcry"
+     ]
+    }
+   ]
+  }
+ }
+}

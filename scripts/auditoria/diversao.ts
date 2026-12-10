@@ -1,0 +1,288 @@
+/**
+ * Indicadores de diversão medidos na simulação (sem tela): ritmo de recompensa, desertos, novidade, poder sentido,
+ * tensão, agência (ativo × parado), objetivo parado e recursos sem uso. Não mede arte, som nem efeitos.
+ *
+ * Uso: npx tsx scripts/auditoria/diversao.ts [parado,ativo] [minutos=180] [sementes=11,12,13,14] [versao|inf]
+ * Saída: $AUDIT_OUT/diversao/<persona>-<semente>.json (linha do tempo) e resumo.json + resumo no console.
+ *
+ * Personas iguais às de `npm run personas`: "parado" nunca dá comando; "ativo" equipa as melhorias e distribui os
+ * pontos sugeridos ao fim de cada mapa.
+ */
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA } from '../../src/sim/data';
+import { Game, newGameState } from '../../src/sim/game';
+import { buildState } from '../../src/sim/snapshot';
+import { loadoutSkills, mainDps } from '../../src/sim/skills';
+import { computeEhp } from '../../src/sim/stats';
+import { outDir } from './out';
+
+type Persona = 'parado' | 'ativo';
+const personas = (process.argv[2] ?? 'parado,ativo').split(',') as Persona[];
+const minutes = Number(process.argv[3] ?? 180);
+const seeds = (process.argv[4] ?? '11,12,13,14').split(',').map(Number);
+const zoneLimit = (process.argv[5] ?? 'versao') === 'inf' ? Infinity : DATA.flags.content.zoneLimit;
+const RATE = DATA.config.tickRate;
+const toMin = (t: number): number => t / (60 * RATE);
+const TIERS = ['normal', 'elite', 'rare', 'boss'];
+
+/** Eventos que o jogador percebe como recompensa (entram no ritmo e nos desertos). */
+const REWARD = new Set(['nivel', 'desbloqueio', 'zona-nova', 'zona-vencida', 'chefe-novo', 'circulo', 'drop-primoroso',
+  'melhoria', 'salto-poder', 'insignia', 'rank-marco', 'evento-novo', 'monstro-novo']);
+/** Coisas vistas pela primeira vez. */
+const NOVELTY = new Set(['desbloqueio', 'zona-nova', 'chefe-novo', 'circulo', 'evento-novo', 'monstro-novo']);
+const WINDOWS: [number, number][] = [[0, 15], [15, 30], [30, 60], [60, 120], [120, 180], [180, 360], [360, 600]];
+
+interface Ev { min: number; kind: string; detail: string }
+interface MapRow {
+  min: number; content: string; seconds: number; kills: number; secPerKill: number; minHp: number; died: boolean;
+  dps: number; ehp: number; level: number; objective: string; betterDrops: number; drops: number;
+  /** Horda: pico de monstros vivos e de monstros em combate (aggro) no mesmo instante, maior abate em massa em 1 s,
+   * quantas vezes morreram 5+ e 10+ em 1 s, e lançamentos por skill. */
+  peakAlive: number; peakEngaged: number; maxBurst: number; bursts5: number; bursts10: number; casts: Record<string, number>;
+}
+
+function score(g: Game): { dps: number; ehp: number } {
+  const c = g.char!;
+  const st = g.stats();
+  const content = g.currentContent();
+  return { dps: mainDps(st, loadoutSkills(c)[0] ?? null), ehp: computeEhp(st, content.level, content.resPenalty).total };
+}
+
+function equipSig(g: Game): string {
+  return Object.values(g.char!.equipment).map((i) => i?.id ?? '').join('|');
+}
+
+function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; end: Record<string, unknown> } {
+  const g = new Game(newGameState(seed), { zoneLimit });
+  g.apply({ type: 'createChar', name: 'Diversao', skipCampaign: false });
+  const c = g.char!;
+  const events: Ev[] = [];
+  const maps: MapRow[] = [];
+  const seen = { kinds: new Set<string>(), events: new Set<string>(), zones: new Set<string>(), bosses: new Set<string>() };
+  const push = (t: number, kind: string, detail = ''): void => { events.push({ min: toMin(t), kind, detail }); };
+  let level = c.level;
+  let deaths = 0;
+  let cleared = c.progress.cleared.length;
+  let maxCircle = 0;
+  let lastToast = 0;
+  let sig = equipSig(g);
+  let base = score(g);
+  let last = base;
+  let mapsDone = 0;
+  let minHp = 1;
+  let better = 0;
+  let drops = 0;
+  let peakAlive = 0;
+  let peakEngaged = 0;
+  let killTicks: number[] = [];
+  let casts: Record<string, number> = {};
+  const rankSeen = new Set<string>();
+  const ticks = minutes * 60 * RATE;
+
+  for (let t = 1; t <= ticks; t++) {
+    g.tick();
+    const run = g.run;
+    if (run) {
+      minHp = Math.min(minHp, run.hero.hp / Math.max(1, run.stats.life));
+      const m = run.mon;
+      let alive = 0;
+      let engaged = 0;
+      for (let i = 0; i < m.n; i++) if (m.alive[i]) { alive++; if (m.aggro[i]) engaged++; }
+      peakAlive = Math.max(peakAlive, alive);
+      peakEngaged = Math.max(peakEngaged, engaged);
+      for (const f of run.fx) {
+        if (f.t === 'die') killTicks.push(t);
+        if (f.t === 'cast') casts[f.skill] = (casts[f.skill] ?? 0) + 1;
+        if (f.t === 'die' && f.tier >= 0) {
+          if (!seen.kinds.has(f.kind)) { seen.kinds.add(f.kind); push(t, 'monstro-novo', f.kind); }
+          const tier = TIERS[f.tier] ?? '?';
+          if (tier === 'boss') {
+            const key = `${c.mapChoice.zone}@${c.mapChoice.circle}`;
+            if (!seen.bosses.has(key)) { seen.bosses.add(key); push(t, 'chefe-novo', key); } else push(t, 'chefe', key);
+          } else if (tier === 'rare') push(t, 'raro', f.kind);
+        } else if (f.t === 'event' && !seen.events.has(f.id)) { seen.events.add(f.id); push(t, 'evento-novo', f.id); }
+        else if (f.t === 'drop') {
+          drops++;
+          if (f.better) { better++; push(t, 'drop-melhor', f.label); }
+          if (f.r === 2) push(t, 'drop-primoroso', f.label);
+        }
+      }
+      run.fx = [];
+    }
+    for (const ts of g.toasts) {
+      if (ts.id <= lastToast) continue;
+      lastToast = ts.id;
+      if (ts.key === 'toast.unlock') push(t, 'desbloqueio', String(ts.params?.tab ?? ''));
+      else if (ts.key === 'toast.gotInsignia' || ts.key === 'toast.gotInsigniaGift') push(t, 'insignia', ts.key);
+      else push(t, `aviso:${ts.key}`);
+    }
+    if (c.level !== level) { level = c.level; push(t, 'nivel', String(level)); }
+    if (c.stats.deaths !== deaths) { deaths = c.stats.deaths; push(t, 'morte', `${g.death?.killer ?? '?'}/${g.death?.tier ?? '?'}`); }
+    if (c.progress.cleared.length !== cleared) { cleared = c.progress.cleared.length; push(t, 'zona-vencida', c.progress.cleared.at(-1) ?? ''); }
+    if (!seen.zones.has(c.mapChoice.zone)) { seen.zones.add(c.mapChoice.zone); push(t, 'zona-nova', c.mapChoice.zone); }
+    if (c.mapChoice.circle > maxCircle) { maxCircle = c.mapChoice.circle; push(t, 'circulo', String(maxCircle)); }
+    for (const sid of c.loadout) {
+      if (!sid) continue;
+      const r = c.tree[sid] ?? 0;
+      for (const m of [5, 10]) if (r >= m && !rankSeen.has(`${sid}:${m}`)) { rankSeen.add(`${sid}:${m}`); push(t, 'rank-marco', `${sid} ${m}`); }
+    }
+
+    if (c.stats.maps !== mapsDone) {
+      mapsDone = c.stats.maps;
+      if (persona === 'ativo') {
+        g.apply({ type: 'equipUpgrades' });
+        if (c.attrPoints > 0 || c.skillPoints > 0) g.apply({ type: 'suggest' });
+      }
+      const now = score(g);
+      const s2 = equipSig(g);
+      if (s2 !== sig) {
+        const gain = Math.max(now.dps / Math.max(1, last.dps) - 1, now.ehp / Math.max(1, last.ehp) - 1);
+        if (gain >= 0.05) push(t, 'melhoria', `${(gain * 100).toFixed(0)}%`);
+        sig = s2;
+      }
+      const jump = Math.max(now.dps / Math.max(1, base.dps) - 1, now.ehp / Math.max(1, base.ehp) - 1);
+      if (jump >= 0.25) { push(t, 'salto-poder', `${(jump * 100).toFixed(0)}%`); base = now; }
+      last = now;
+      const rep = g.lastReport;
+      const s = buildState(g, []);
+      maps.push({
+        min: toMin(t), content: rep?.content ?? '?', seconds: (rep?.ticks ?? 0) / RATE, kills: rep?.kills ?? 0,
+        secPerKill: rep && rep.kills > 0 ? rep.ticks / RATE / rep.kills : 0, minHp, died: c.stats.deaths > 0 && events.at(-1)?.kind === 'morte',
+        dps: Math.round(now.dps), ehp: Math.round(now.ehp), level: c.level,
+        objective: `${s.objective.key} ${JSON.stringify(s.objective.params)}`, betterDrops: better, drops,
+        peakAlive, peakEngaged, ...bursts(killTicks), casts,
+      });
+      minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {};
+    }
+  }
+  const wallet: Record<string, number> = {};
+  for (const k of Object.keys(g.s.wallet)) wallet[k] = Math.round(g.eco.balance(k));
+  const end = {
+    level: c.level, maps: c.stats.maps, deaths: c.stats.deaths, cleared: [...c.progress.cleared], circle: maxCircle,
+    attrPoints: c.attrPoints, skillPoints: c.skillPoints, inventory: c.inventory.length, wallet,
+    unlocked: [...g.s.onboarding.unlocked], skillsUsed: c.loadout.filter(Boolean),
+  };
+  return { events, maps, end };
+}
+
+/** Abates em massa: maior número de mortes numa janela de 1 s e quantas janelas (sem sobrepor) tiveram 5+ e 10+. */
+function bursts(ticks: number[]): { maxBurst: number; bursts5: number; bursts10: number } {
+  let maxBurst = 0;
+  let bursts5 = 0;
+  let bursts10 = 0;
+  let j = 0;
+  let lastCounted = -Infinity;
+  for (let i = 0; i < ticks.length; i++) {
+    while (ticks[i]! - ticks[j]! >= RATE) j++;
+    const n = i - j + 1;
+    maxBurst = Math.max(maxBurst, n);
+    if (ticks[i]! - lastCounted >= RATE && n >= 5) { bursts5++; if (n >= 10) bursts10++; lastCounted = ticks[i]!; }
+  }
+  return { maxBurst, bursts5, bursts10 };
+}
+
+function median(xs: number[]): number {
+  if (!xs.length) return NaN;
+  const s = xs.toSorted((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+}
+
+function gaps(evs: Ev[], from: number, to: number): number[] {
+  const ts = [from, ...evs.filter((e) => REWARD.has(e.kind) && e.min >= from && e.min < to).map((e) => e.min), to];
+  const out: number[] = [];
+  for (let i = 1; i < ts.length; i++) out.push(ts[i]! - ts[i - 1]!);
+  return out;
+}
+
+function longestStall(maps: MapRow[]): { minutes: number; objective: string; from: number } {
+  let best = { minutes: 0, objective: '', from: 0 };
+  let start = 0;
+  for (let i = 1; i <= maps.length; i++) {
+    if (i === maps.length || maps[i]!.objective !== maps[start]!.objective) {
+      const end = i === maps.length ? maps[i - 1]!.min : maps[i]!.min;
+      const prev = start > 0 ? maps[start - 1]!.min : 0;
+      if (end - prev > best.minutes) best = { minutes: end - prev, objective: maps[start]!.objective, from: prev };
+      start = i;
+    }
+  }
+  return best;
+}
+
+const out = outDir('diversao');
+const summary: Record<string, unknown> = { minutes, seeds, zoneLimit: Number.isFinite(zoneLimit) ? zoneLimit : 'inf', personas: {} };
+for (const persona of personas) {
+  const runs = seeds.map((seed) => ({ seed, ...play(persona, seed) }));
+  for (const r of runs) writeFileSync(join(out, `${persona}-${r.seed}.json`), JSON.stringify(r, null, 1));
+  const windows = WINDOWS.filter(([a]) => a < minutes).map(([a, b0]) => {
+    const b = Math.min(b0, minutes);
+    const per = runs.map((r) => {
+      const inW = r.events.filter((e) => e.min >= a && e.min < b);
+      const g = gaps(r.events, a, b);
+      const mw = r.maps.filter((m) => m.min >= a && m.min < b);
+      return {
+        rewards: inW.filter((e) => REWARD.has(e.kind)).length,
+        novelty: inW.filter((e) => NOVELTY.has(e.kind)).length,
+        maxGap: Math.max(...g), medGap: median(g),
+        deaths: inW.filter((e) => e.kind === 'morte').length,
+        scares: mw.filter((m) => m.minHp < 0.35).length, maps: mw.length,
+        mapSec: median(mw.map((m) => m.seconds)), secPerKill: median(mw.map((m) => m.secPerKill).filter((x) => x > 0)),
+        betterDrops: mw.reduce((s, m) => s + m.betterDrops, 0), drops: mw.reduce((s, m) => s + m.drops, 0),
+        dpsStart: mw[0]?.dps ?? NaN, dpsEnd: mw.at(-1)?.dps ?? NaN,
+        kills: mw.reduce((s, m) => s + m.kills, 0), mapTime: mw.reduce((s, m) => s + m.seconds, 0),
+        peakAlive: median(mw.map((m) => m.peakAlive)), peakEngaged: median(mw.map((m) => m.peakEngaged)),
+        maxBurst: Math.max(0, ...mw.map((m) => m.maxBurst)), bursts5: mw.reduce((s, m) => s + m.bursts5, 0),
+        bursts10: mw.reduce((s, m) => s + m.bursts10, 0),
+      };
+    });
+    const avg = (k: keyof (typeof per)[number]): number => per.reduce((s, p) => s + (Number.isFinite(p[k]) ? p[k] : 0), 0) / per.length;
+    const span = (b - a) / 10;
+    return {
+      janela: `${a}-${b} min`,
+      recompensasPor10min: +(avg('rewards') / span).toFixed(1),
+      novidadesPor10min: +(avg('novelty') / span).toFixed(1),
+      intervaloMedianoMin: +median(per.map((p) => p.medGap)).toFixed(1),
+      maiorDesertoMin: +Math.max(...per.map((p) => p.maxGap)).toFixed(1),
+      maiorDesertoMedianoMin: +median(per.map((p) => p.maxGap)).toFixed(1),
+      mortes: +avg('deaths').toFixed(1), sustosPorMapa: +(avg('scares') / Math.max(1, avg('maps'))).toFixed(2),
+      mapas: +avg('maps').toFixed(1), mapaSeg: +avg('mapSec').toFixed(0), segPorAbate: +avg('secPerKill').toFixed(2),
+      dropsMelhoresPorMapa: +(avg('betterDrops') / Math.max(1, avg('maps'))).toFixed(2),
+      dropsPorMapa: +(avg('drops') / Math.max(1, avg('maps'))).toFixed(1),
+      dpsCresceu: +(avg('dpsEnd') / Math.max(1, avg('dpsStart'))).toFixed(2),
+      abatesPorMin: +(avg('kills') / Math.max(1, avg('mapTime') / 60)).toFixed(1),
+      picoVivos: +avg('peakAlive').toFixed(0), picoEmCombate: +avg('peakEngaged').toFixed(0),
+      maiorAbateEm1s: +Math.max(...per.map((p) => p.maxBurst)).toFixed(0),
+      abates5em1sPorMapa: +(avg('bursts5') / Math.max(1, avg('maps'))).toFixed(2),
+      abates10em1sPorMapa: +(avg('bursts10') / Math.max(1, avg('maps'))).toFixed(2),
+    };
+  });
+  const lastNovelty = median(runs.map((r) => r.events.filter((e) => NOVELTY.has(e.kind)).at(-1)?.min ?? 0));
+  const lastReward = median(runs.map((r) => r.events.filter((e) => REWARD.has(e.kind)).at(-1)?.min ?? 0));
+  const firsts: Record<string, number> = {};
+  for (const k of ['nivel', 'desbloqueio', 'drop-melhor', 'melhoria', 'chefe-novo', 'zona-vencida', 'raro', 'drop-primoroso', 'insignia', 'rank-marco', 'circulo', 'morte']) {
+    firsts[k] = +median(runs.map((r) => r.events.find((e) => e.kind === k)?.min ?? NaN).filter(Number.isFinite)).toFixed(1);
+  }
+  const counts: Record<string, number> = {};
+  for (const r of runs) for (const e of r.events) counts[e.kind] = (counts[e.kind] ?? 0) + 1 / runs.length;
+  for (const k of Object.keys(counts)) counts[k] = +counts[k]!.toFixed(1);
+  const stalls = runs.map((r) => longestStall(r.maps));
+  const skillUse = WINDOWS.filter(([a]) => a < minutes).map(([a, b]) => {
+    const tot: Record<string, number> = {};
+    for (const r of runs) for (const m of r.maps) if (m.min >= a && m.min < b) for (const [k, v] of Object.entries(m.casts)) tot[k] = (tot[k] ?? 0) + v;
+    const sum = Object.values(tot).reduce((x, y) => x + y, 0) || 1;
+    return { janela: `${a}-${Math.min(b, minutes)} min`, ...Object.fromEntries(Object.entries(tot).map(([k, v]) => [k, `${Math.round((v / sum) * 100)}%`])) };
+  });
+  (summary.personas as Record<string, unknown>)[persona] = {
+    windows, usoSkills: skillUse, ultimaNovidadeMin: +lastNovelty.toFixed(0), ultimaRecompensaMin: +lastReward.toFixed(0), primeiraVez: firsts,
+    contagemMedia: counts, objetivoParado: stalls, fim: runs.map((r) => ({ seed: r.seed, ...r.end })),
+  };
+  console.log(`\n== ${persona} (${minutes} min, sementes ${seeds.join(',')})`);
+  console.table(windows);
+  console.table(skillUse);
+  console.log('primeira vez (min, mediana):', JSON.stringify(firsts));
+  console.log(`última novidade: ${lastNovelty.toFixed(0)} min | última recompensa: ${lastReward.toFixed(0)} min`);
+  console.log('objetivo parado mais longo:', stalls.map((s) => `${s.minutes.toFixed(0)} min "${s.objective}" desde ${s.from.toFixed(0)}`).join(' | '));
+  console.log('fim:', runs.map((r) => `s${r.seed} nv${r.end.level} mapas ${r.end.maps} mortes ${r.end.deaths} círculo ${r.end.circle} pontos ${r.end.attrPoints}/${r.end.skillPoints} bolsa ${r.end.inventory} ${JSON.stringify(r.end.wallet)}`).join('\n     '));
+}
+writeFileSync(join(out, 'resumo.json'), JSON.stringify(summary, null, 1));

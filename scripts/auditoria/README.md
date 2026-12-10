@@ -11,6 +11,7 @@ navegador. Tudo sai em `AUDIT_OUT` (padrão `docs/auditoria/<hoje>`); para escre
 | `perf-mem.ts` | Memória (heap JS e processos do Chromium) e FPS por minuto em N minutos de jogo real | `npm run build && npx tsx scripts/auditoria/perf-mem.ts 10` |
 | `save-downgrade.ts` | Save que nenhuma cópia abre (versão futura): confere se o original sobrevive | `npm run build && npx tsx scripts/auditoria/save-downgrade.ts` |
 | `ttk.ts` | Simulador: tempo para matar por tipo, duração dos mapas, níveis, marcos da 1ª sessão, drenos, jogador ocioso | `npx tsx scripts/auditoria/ttk.ts <bot\|ativo\|ocioso> <horas> <seed> <zoneLimit\|inf> [preset]` |
+| `diversao.ts` | Indicadores de diversão sem tela: recompensas e novidades por 10 min, maior deserto, primeira vez de cada coisa, objetivo parado, recursos parados, tensão (vida < 35%), loot, horda (pico de vivos e em combate, abates por minuto, abates em massa em 1 s) e uso de cada skill; personas parado e ativo | `npx tsx scripts/auditoria/diversao.ts parado,ativo 600 11,12,13,14 versao` |
 | `run-sims.sh` | As 12 rodadas do `ttk.ts` da 1ª auditoria | `bash scripts/auditoria/run-sims.sh` |
 | `invariants.test.ts` | Invariantes do crafting e da economia, determinismo de 10 min, nomes de afixo | `CI=true npx vitest run --config scripts/auditoria/vitest.config.ts` |
 | `i18n-keys.mjs` | Chaves de texto literais ausentes no pt-BR e cobertura do en | `node scripts/auditoria/i18n-keys.mjs` |
