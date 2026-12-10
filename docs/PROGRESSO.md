@@ -480,3 +480,9 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
   deixou de ficar presa), 1 aviso de bolsa cheia, objetivo parado no máximo 12–18 min, 1–4 mortes. Dreno de ouro no
   simulador: 80/94/71% (semente 1) e 69/90/65% (semente 3), dentro de 80–90% em 2 de 6; o resto do pendente acima vale.
   Primeira hora (`npm run personas`): nível 13, Pátio aos 9 min, campanha aos 25–28 min, 0,1–0,3 morte.
+- **Parte 9 da F1: Primoroso nos Círculos sobre o Pátio** (bug achado na F1): o teto de raridade virou campo do conteúdo
+  (`ContentInfo.rarityMax`, só na campanha) e vale igual para drop, aposta, estoque e Mercador Errante. Teste em
+  `tests/sim/rarityCap.test.ts`. Simulador antes → depois: Primorosos guardados 11/11/11 → 11/12/12 e 10/10/10 → 12/13/13;
+  dreno de ouro 80/94/71 → 41/99/54 (semente 1) e 69/90/65 → 68/70/57 (semente 3), com o blood_whirl da semente 1 ganhando
+  +56% de ouro por um item com 76% de achado de ouro; nível 30 do living_wall saiu da meta (3,59 e 3,92 h). Primeira hora
+  igual. Pendente para o balanceamento (F4): o ritmo até o nível 30 já estava abaixo de 4 h nas outras builds.

@@ -10,6 +10,7 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
 import { generateItem } from './items';
+import { contentFor } from './map';
 import type { Character, GameStateData, Item, Rarity } from './state';
 import type { Game } from './game';
 
@@ -53,9 +54,10 @@ export function stockOf(s: GameStateData, area: ShopArea, tick = 0): StockEntry[
   const rng = new Rng(hash32(s.seed, s.shop.gen, keyHash(area.key), 0x73686f70));
   const n = rng.int(S.size[0], S.size[1]);
   const bought = s.shop.bought[area.key] ?? [];
+  const cap = rarityCap(area);
   const out: StockEntry[] = [];
   for (let index = 0; index < n; index++) {
-    const rarity: Rarity = rng.chance(S.exquisiteChance) ? 2 : 1;
+    const rarity = Math.min(rng.chance(S.exquisiteChance) ? 2 : 1, cap) as Rarity;
     const item = generateItem({
       id: `loja:${s.shop.gen}:${area.key}:${index}`, seed: rng.u32(), ilvl: area.level, rarity, src: `shop:${area.key}`, tick, era: s.era.id,
     });
@@ -80,10 +82,16 @@ export function gamblePrice(area: ShopArea): number {
   return Math.round(DATA.economy.gamble.price * Math.pow(DATA.economy.shop.priceGrowth, area.level - 1));
 }
 
-/** Teto de raridade da área: o da zona da campanha (o Pátio não dá Primoroso); Círculos sem teto. */
-function rarityCap(area: ShopArea): number {
-  if (area.key.startsWith('c')) return Number.POSITIVE_INFINITY;
-  return DATA.zoneById.get(area.key)?.rarityMax ?? Number.POSITIVE_INFINITY;
+/**
+ * Teto de raridade da área: o mesmo do conteúdo dela (`contentFor`), que é a fonte da regra para o drop, o estoque, a
+ * aposta e o Mercador Errante (o Pátio da campanha não dá Primoroso; os Círculos não têm teto).
+ */
+export function rarityCap(area: ShopArea): number {
+  if (area.key.startsWith('c')) {
+    const n = Number(area.key.slice(1));
+    return contentFor(DATA.zones.circleZones[0] ?? 'z1', n, 0, 0).rarityMax;
+  }
+  return contentFor(area.key, 0, 0, 0).rarityMax;
 }
 
 /**

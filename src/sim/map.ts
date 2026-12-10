@@ -22,7 +22,16 @@ export interface ContentInfo {
   packSize: [number, number];
   /** Ondas de reforço por sala comum (mín., máx.). */
   waves: [number, number];
+  /**
+   * Raridade mais alta que o conteúdo dá. O teto da zona (`zones.json → rarityMax`) é a escada do começo e vale só na
+   * campanha; Círculos e Covil não têm teto. Antes o teto vinha da zona base e os Círculos sobre o Pátio nunca davam
+   * Primoroso (F1, parte 9).
+   */
+  rarityMax: number;
 }
+
+/** A raridade mais alta que o sorteio de drop conhece (o tamanho de items.json → rarityWeights). */
+export const TOP_RARITY = DATA.items.rarityWeights.length - 1;
 
 /** Zona com bônus de drop nos Círculos (gira a cada período); `zones`: as zonas dos Círculos nesta versão. */
 export function bonusZoneAt(tick: number, seed: number, zones: readonly string[] = DATA.zones.circleZones): string {
@@ -37,6 +46,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     return {
       key: z.id, zone: z, circle: 0, level: z.level, resPenalty: z.resPenalty ?? 0, quant: 0.3, rarity: 0.5,
       packBonus: 0, checks: z.checks, bonus: false, lair: true, rooms: z.rooms, packs: z.packs, packSize: z.packSize, waves: [0, 0],
+      rarityMax: TOP_RARITY,
     };
   }
   const zone = DATA.zoneById.get(zoneId);
@@ -45,7 +55,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     return {
       key: zone.id, zone, circle: 0, level: zone.level, resPenalty: 0, quant: 0, rarity: 0, packBonus: 0,
       checks: zone.checks, bonus: false, lair: false, rooms: zone.rooms, packs: zone.packs, packSize: zone.packSize,
-      waves: zone.waves ?? [0, 0],
+      waves: zone.waves ?? [0, 0], rarityMax: Math.min(zone.rarityMax ?? TOP_RARITY, TOP_RARITY),
     };
   }
   const c = DATA.zones.circles.find((x) => x.n === circle);
@@ -57,6 +67,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     quant: c.quant + (bonus ? bz.quant : 0), rarity: c.rarity + (bonus ? bz.rarity : 0), packBonus: c.packBonus,
     checks: c.checks, bonus, lair: false, rooms: c.rooms, packs: c.packs, packSize: c.packSize,
     waves: [(zone.waves?.[0] ?? 0) + (c.waveBonus ?? 0), (zone.waves?.[1] ?? 0) + (c.waveBonus ?? 0)],
+    rarityMax: TOP_RARITY, // Círculo segue a regra dos Círculos, não a escada da zona base
   };
 }
 

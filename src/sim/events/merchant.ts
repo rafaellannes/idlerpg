@@ -51,7 +51,8 @@ export class MerchantEvent implements MapEvent {
         const amount = this.rng.int(M.ashAmount[0], M.ashAmount[1]);
         return { index, kind: 'ash' as const, item: null, amount, price: Math.max(1, Math.round(amount * ashUnit)), bought: false };
       }
-      const rarity: Rarity = this.rng.chance(M.exquisiteChance) ? 2 : 1;
+      // O teto de raridade do conteúdo vale aqui também (o Pátio da campanha não dá Primoroso).
+      const rarity = Math.min(this.rng.chance(M.exquisiteChance) ? 2 : 1, run.plan.content.rarityMax) as Rarity;
       const item = generateItem({
         id: `mercador:${this.seed}:${index}`, seed: this.rng.u32(), ilvl: level, rarity, src: 'merchant', tick: 0, era: this.era,
       });

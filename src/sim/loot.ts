@@ -30,8 +30,8 @@ export function rollRarity(ctx: LootCtx, bonus: number): Rarity {
   const exq = w[2] * mf * (1 + bonus * 2) * pityMult(ctx.pity, 'exquisite');
   const r = ctx.rng.next() * (w[0] + ench + exq);
   const rolled: Rarity = r < w[0] ? 0 : r < w[0] + ench ? 1 : 2;
-  // Escada de raridade do começo: a zona pode limitar (o Pátio não dá Primoroso).
-  return Math.min(rolled, ctx.content.zone.rarityMax ?? 2) as Rarity;
+  // Escada de raridade do começo: o conteúdo diz o teto (o Pátio da campanha não dá Primoroso; os Círculos não têm teto).
+  return Math.min(rolled, ctx.content.rarityMax) as Rarity;
 }
 
 function goldAmount(ctx: LootCtx, level: number, mult: number): number {
