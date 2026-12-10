@@ -1060,6 +1060,7 @@ button.bc-afixo { cursor: pointer; }
 .bc-aposta-chances li.rarity-1 span { color: var(--encantado); }
 .bc-aposta-chances li.rarity-2 span { color: var(--primoroso); }
 .bc-aposta-chances li.zero, .bc-aposta-chances li.zero span, .bc-aposta-chances li.zero b, .bc-aposta-chances li.zero i { color: var(--pedra); font-style: italic; } /* chance zero: itálico e cor de pedra, não opacidade (contraste 2,9:1 com 0,45) */
+.bc-aposta-garantia { margin: 0 0 4px; color: var(--primoroso); }
 /* linha da troca em grade (colunas fixas para os botões ficarem alinhados entre as linhas): ícone | taxa | quanto tem |
    Trocar | Trocar tudo; no celular a taxa ocupa a linha de cima e o resto desce alinhado */
 .bc-trocas .vendor li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px 72px 136px; gap: 4px 8px; align-items: center; }

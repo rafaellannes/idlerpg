@@ -446,6 +446,9 @@ function Gamble({ state }: { state: StateSnapshot }) {
           </li>
         ))}
       </ul>
+      {gb.exquisiteIn !== null ? (
+        <p class="small bc-aposta-garantia">{gb.exquisiteIn <= 1 ? t('bench.gambleGuaranteeNow') : t('bench.gambleGuarantee', { n: gb.exquisiteIn })}</p>
+      ) : null}
       <p class="small">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
       <Button primary disabled={gb.left <= 0 || gold < gb.price} onClick={() => void act({ type: 'gamble', area: state.shop.area, slot: pick })}>
         {t('bench.gambleDo', { price: fmt(gb.price), slot: t(`slot.${pick}`) })}

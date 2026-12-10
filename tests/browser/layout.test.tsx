@@ -270,6 +270,9 @@ describe('bancada no navegador', () => {
       m.onMapStart(g.run!);
       m.met = true;
       g.run!.events.push(m);
+      g.char!.progress.cleared.push('z1'); // aposta no Salão, onde sai Primoroso: a linha da proteção contra azar aparece
+      g.apply({ type: 'shopView', area: 'z2' });
+      g.s.pity['gamble:exquisite'] = 17;
     }));
     const tab = await waitFor(() => [...document.querySelectorAll<HTMLElement>('.sk-aba')].find((b) => b.textContent === 'Mercador') ?? null);
     tab.click();

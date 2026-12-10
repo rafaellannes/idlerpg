@@ -10,7 +10,7 @@ import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
-import { currentAreaKey, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
+import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
@@ -602,7 +602,8 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
     refreshIn: DATA.economy.shop.refreshMaps - g.s.shop.maps,
     gamble: area ? {
       price: gamblePrice(area), left: DATA.economy.gamble.perArea - (g.s.shop.gambles[area.key] ?? 0), max: DATA.economy.gamble.perArea,
-      chances: gambleChances(area), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
+      chances: gambleChances(area, g.s), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
+      exquisiteIn: exquisiteIn(g.s, area),
     } : null,
   };
 }

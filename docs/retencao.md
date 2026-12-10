@@ -207,8 +207,10 @@ e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechani
       fim do mapa seguinte.
 - Contrato ético: a aposta com ouro (sorte por ouro do jogo, com chance à vista) continua fora até o usuário decidir.
 - [x] **Aposta com ouro decidida pelo usuário (2026-12-10) e feita na F1, parte 8**: só ouro ganho no jogo, chance de cada
-      raridade à vista antes de apostar, limite por área que renova por mapas, a automação nunca aposta. Pendente: proteção
-      contra azar para o Primoroso da aposta (item 4 do contrato); o Abrasado na aposta já nasce com a dele (`gamble:unique`).
+      raridade à vista antes de apostar, limite por área que renova por mapas, a automação nunca aposta. A proteção contra azar
+      para o Primoroso da aposta (item 4 do contrato) entrou na parte 11: a 20ª aposta seguida sem ele é garantida, e o
+      Mercador mostra quantas faltam. Contraste com o Hearthstone, cuja garantia de lendário em 40 pacotes existe mas o
+      jogo não mostra: aqui o contador fica à vista. O Abrasado na aposta já nasce com a dele (`gamble:unique`).
 
 ## Etapa da interface nova (2026-12-10, frente F10)
 

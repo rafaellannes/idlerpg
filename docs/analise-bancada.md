@@ -81,7 +81,7 @@ A parte da tela foi feita em 2026-12-09 e Calor, Afinar, Grampo e ordens de forj
   Lixeira já existe).
 - **Lembrar** a última ferramenta usada.
 
-### Mecânicas dirigidas (Fase 1.5; regra nova e dados novos, nomes provisórios)
+### Mecânicas dirigidas (Fase 1.5; regra nova e dados novos)
 
 - **Calor do item (orçamento):** cada item cai com uma reserva de Calor, maior em raridade e nível maiores. Cada
   ação dirigida gasta Calor numa faixa mostrada antes. Item frio não aceita mais ação dirigida; Reforja, Polimento

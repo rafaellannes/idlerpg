@@ -11,7 +11,7 @@ import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
 import { MerchantEvent } from './events/merchant';
-import { currentAreaKey, gamblePrice, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
+import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
@@ -1387,7 +1387,8 @@ export class Game {
   /**
    * Aposta (só à mão; a lista de compras nunca aposta): item do espaço escolhido, do nível da área, com a raridade
    * sorteada pela mesma tabela que a tela mostra (`gambleChances`). O sorteio é determinístico pela semente, pela
-   * renovação do estoque, pela área e por quantas apostas a área já teve.
+   * renovação do estoque, pela área e por quantas apostas a área já teve. Depois de `gamble.exquisite.guaranteeAt` − 1
+   * apostas seguidas sem Primoroso onde ele pode sair, a próxima é garantida (`noteGamble`, contador no `pity`).
    */
   private gamble(c: Character, key: string, slot: SlotId): CommandResult {
     const area = shopAreas(this, c).find((a) => a.key === key);
@@ -1397,6 +1398,7 @@ export class Game {
     if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
     if (!this.eco.spend([{ kind: 'gold', amount: gamblePrice(area) }], `gamble:${key}`)) return { ok: false, err: 'err.cost' };
     const { rarity, seed } = rollGamble(this.s, area, done);
+    noteGamble(this.s, area, rarity);
     const item = generateItem({ id: this.nextId(), seed, ilvl: area.level, rarity, slot, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
     c.inventory.push(item);
     this.s.shop.gambles[key] = done + 1;

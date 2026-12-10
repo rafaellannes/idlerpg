@@ -613,7 +613,14 @@ export const economySchema = z.object({
   gamble: z.object({
     price: z.number().positive(),
     perArea: z.number().int().min(1),
-    rarities: z.array(z.object({ rarity: z.number().int().min(0), weight: z.number().min(0) })).min(1),
+    rarities: z.array(z.object({ rarity: z.number().int().min(0), weight: z.number().min(0) })).min(1)
+      .refine((rows) => rows.some((r) => r.rarity === 2 && r.weight > 0), 'a proteção contra azar garante Primoroso: a tabela precisa ter a raridade 2'),
+    /**
+     * Proteção contra azar do Primoroso (decisão do usuário em 2026-12-10, parte 11): onde o teto da área deixa sair
+     * Primoroso, a aposta número `guaranteeAt` seguida sem ele é garantida. Contador `pity['gamble:exquisite']`, um só
+     * para todas as áreas (o do Abrasado, `gamble:unique`, segue a mesma regra).
+     */
+    exquisite: z.object({ guaranteeAt: z.number().int().min(2) }),
   }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),

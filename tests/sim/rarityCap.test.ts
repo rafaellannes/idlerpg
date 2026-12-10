@@ -76,8 +76,8 @@ describe('teto de raridade da zona', () => {
     const areas = shopAreas(g, g.char!);
 
     // Act
-    const pat = gambleChances(areas.find((a) => a.key === 'z1')!);
-    const c1 = gambleChances(areas.find((a) => a.key === 'c1')!);
+    const pat = gambleChances(areas.find((a) => a.key === 'z1')!, g.s);
+    const c1 = gambleChances(areas.find((a) => a.key === 'c1')!, g.s);
 
     // Assert
     expect(pat.find((x) => x.rarity === 2)?.chance).toBe(0);

@@ -298,7 +298,8 @@ export interface StateSnapshot {
      * Aposta na área mostrada: preço, apostas que restam até renovar, a chance de cada raridade (soma 1; a mesma do
      * sorteio) e os espaços que dá para escolher.
      */
-    gamble: { price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[] } | null;
+    /** `exquisiteIn`: apostas até o Primoroso garantido pela proteção contra azar (1 = esta), null onde ele não sai. */
+    gamble: { price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[]; exquisiteIn: number | null } | null;
   };
   trades: {
     rates: { id: TradeId; from: string; give: number; to: string; get: number; have: number; max: number }[];

@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
 import { setLang } from '../../../src/i18n';
+import { DATA } from '../../../src/sim/data';
 import { MerchantEvent } from '../../../src/sim/events/merchant';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
@@ -238,6 +239,46 @@ describe('BenchPanel', () => {
     // Assert
     for (const c of state.shop.gamble!.chances) expect(within(box).getByText(`${(Math.round(c.chance * 1000) / 10).toLocaleString('pt-BR')}%`)).toBeTruthy();
     expect(sent).toContainEqual({ type: 'gamble', area: state.shop.area, slot: 'ring' });
+  });
+
+  it('a aposta mostra quantas apostas faltam para o Primoroso garantido', () => {
+    // Arrange
+    const { state } = forge(false, (g) => {
+      g.char!.progress.cleared.push('z1');
+      g.apply({ type: 'shopView', area: 'z2' });
+      g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 3;
+    });
+    const { client } = fakeClient();
+
+    // Act
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+
+    // Assert
+    expect(within(document.querySelector<HTMLElement>('.bc-aposta')!).getByText('Primoroso garantido em até 3 apostas')).toBeTruthy();
+  });
+
+  it('a aposta avisa quando a próxima é a garantida e não fala em garantia no Pátio', () => {
+    // Arrange
+    const ready = forge(false, (g) => {
+      g.char!.progress.cleared.push('z1');
+      g.apply({ type: 'shopView', area: 'z2' });
+      g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 1;
+    }).state;
+    const patio = forge(false, (g) => { g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 1; }).state;
+    const { client } = fakeClient();
+
+    // Act
+    const { unmount } = renderBench(ready, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+    const now = within(document.querySelector<HTMLElement>('.bc-aposta')!).queryByText('Primoroso garantido nesta aposta');
+    unmount();
+    renderBench(patio, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+
+    // Assert
+    expect(now).toBeTruthy();
+    expect(within(document.querySelector<HTMLElement>('.bc-aposta')!).queryByText(/Primoroso garantido/)).toBeNull();
   });
 
   it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {

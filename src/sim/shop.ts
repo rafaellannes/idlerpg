@@ -97,18 +97,43 @@ export function rarityCap(area: ShopArea): number {
 /**
  * Chance de cada raridade na aposta da área, somando 1: os pesos da tabela (economy.json → gamble.rarities), com 0 para
  * o que passa do teto da área. A tela mostra exatamente isto e o sorteio usa exatamente isto. O Abrasado (especificação
- * 3.11) entra antes desta tabela: sai com p, e estas linhas multiplicam por (1 − p).
+ * 3.11) entra antes desta tabela: sai com p, e estas linhas multiplicam por (1 − p). Na aposta garantida pela proteção
+ * contra azar, a tabela é Primoroso com 100%: a tela mostra a garantia com o mesmo número que o sorteio usa.
  */
-export function gambleChances(area: ShopArea): { rarity: number; chance: number }[] {
+export function gambleChances(area: ShopArea, s: GameStateData): { rarity: number; chance: number }[] {
+  if (exquisiteIn(s, area) === 1) return DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, chance: r.rarity === EXQUISITE ? 1 : 0 }));
   const cap = rarityCap(area);
   const rows = DATA.economy.gamble.rarities.map((r) => ({ rarity: r.rarity, w: r.rarity <= cap ? r.weight : 0 }));
-  const total = rows.reduce((s, r) => s + r.w, 0) || 1;
+  const total = rows.reduce((sum, r) => sum + r.w, 0) || 1;
   return rows.map((r) => ({ rarity: r.rarity, chance: r.w / total }));
 }
 
 /** Sorteio da aposta: raridade pela tabela visível e semente do item, pela renovação, área e número da aposta. */
 export function rollGamble(s: GameStateData, area: ShopArea, n: number): { rarity: Rarity; seed: number } {
   const rng = new Rng(hash32(s.seed, s.shop.gen, keyHash(area.key), n, 0x67616d62));
-  const row = rng.weighted(gambleChances(area).filter((r) => r.chance > 0), (r) => r.chance);
+  const row = rng.weighted(gambleChances(area, s).filter((r) => r.chance > 0), (r) => r.chance);
   return { rarity: row.rarity as Rarity, seed: rng.u32() };
+}
+
+/** Chave da proteção contra azar do Primoroso na aposta, no `pity` do save (a do Abrasado será `gamble:unique`). */
+export const GAMBLE_EXQUISITE = 'gamble:exquisite';
+/** Raridade que a proteção garante: Primoroso. */
+const EXQUISITE = 2;
+
+/**
+ * Apostas até o Primoroso garantido, contando a garantida (1 = esta aposta é garantida), ou null onde o teto de raridade
+ * da área não deixa sair Primoroso (o Pátio da campanha): lá a aposta não conta nem garante.
+ */
+export function exquisiteIn(s: GameStateData, area: ShopArea): number | null {
+  if (rarityCap(area) < EXQUISITE) return null;
+  return Math.max(1, DATA.economy.gamble.exquisite.guaranteeAt - (s.pity[GAMBLE_EXQUISITE] ?? 0));
+}
+
+/**
+ * Conta a aposta feita na proteção contra azar: zera quando sai Primoroso (ou melhor) e sobe 1 quando podia sair e não
+ * saiu. Um contador só para todas as áreas, que a renovação do estoque não zera (o limite por área não apaga o azar).
+ */
+export function noteGamble(s: GameStateData, area: ShopArea, rarity: number): void {
+  if (rarityCap(area) < EXQUISITE) return;
+  s.pity[GAMBLE_EXQUISITE] = rarity >= EXQUISITE ? 0 : (s.pity[GAMBLE_EXQUISITE] ?? 0) + 1;
 }

@@ -798,6 +798,8 @@
   "bench.gambleHint": "Escolha o espaço e pague em ouro do jogo: a peça sai do nível da área e a raridade no sorteio, com a chance de cada uma à vista. A lista de compras nunca aposta.",
   "bench.gambleSlot": "Espaço",
   "bench.gambleChances": "Chance de cada raridade",
+  "bench.gambleGuarantee": "Primoroso garantido em até {n} apostas",
+  "bench.gambleGuaranteeNow": "Primoroso garantido nesta aposta",
   "bench.gambleLeft": "Restam {left} de {max} apostas nesta área; o limite volta quando o estoque renovar ({n} mapa(s))",
   "bench.gambleDo": "Apostar em {slot} ({price} Ouro)",
   "err.gambleLimit": "Limite de apostas desta área: volta quando o estoque renovar",

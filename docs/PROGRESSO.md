@@ -21,7 +21,7 @@ visual, registros e commit.
    - celular sem rolar a janela inteira.
 3. [x] **Bancada, mecânicas dirigidas** (2026-12-10): Calor do item, Afinar, Grampo e ordens de forja; dreno de ouro
    42–85% em todas as builds (meta ≥ 30%); o filtro Iniciante desmancha Comuns para a Cinza chegar a quem joga no idle.
-   Nomes provisórios (Calor, Afinar, Grampo, ordens de forja): confirmar com o usuário.
+   Nomes confirmados pelo usuário em 2026-12-10 (Calor, Afinar, Grampo, ordens de forja).
 3b. [x] **Auditoria de 2026-12-10, urgentes e rápidas**: save em quarentena com aviso e restauração, inventário no
    tablet, 21 nomes de Encantado, chave repetida, decimal da ficha, `.gitattributes`, CI e glossário. Pendentes da
    auditoria (relatório em `docs/auditoria/2026-12-10/AUDITORIA.md`): perguntas da seção 9, ritmo e conteúdo (P6.x),
@@ -453,8 +453,8 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
     1 à escolha) e **estoque por área** (Pátio, Salão, Círculos; 4–6 Encantados e Primorosos do nível da área; renova a
     cada 10 mapas jogados, nunca pelo relógio; preço pelo nível);
   - **lista de compras** (automação conquistada, regras liga e desliga em Opções) e **Mercador Errante** (evento de mapa
-    com 3 ofertas; nome provisório);
-  - **Avivar o Calor** (nome provisório, escolha do usuário para o dreno de ouro): ouro devolve o Calor do item, preço
+    com 3 ofertas);
+  - **Avivar o Calor** (escolha do usuário para o dreno de ouro): ouro devolve o Calor do item, preço
     pelo nível que dobra a cada vez no mesmo item; as ordens de forja e o bot usam;
   - **regra da tarefa parada**: 5 mapas com Lascas ou sobras paradas ligam a automação daquela tarefa, com aviso;
   - save versão 10 (migração única da frente, depois da 9 das skills).
@@ -490,8 +490,8 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
     levavam 71–80 s (hoje 74 s). Fica com a frente de combate (F4);
   - a arena não desenha o Mercador Errante (`arena.ts` é da sessão de skills); a rota usa a moeda de ouro até ele ganhar
     arte própria;
-  - confirmar com o usuário: nomes provisórios (Mercador Errante, Avivar o Calor, Lista de compras) e a regra da tarefa
-    parada.
+  - nomes (Mercador Errante, Avivar o Calor, Lista de compras) e a regra da tarefa parada confirmados pelo usuário em
+    2026-12-10.
 - **Parte 8 da F1, aposta no Mercador** (pedido da coordenação, decisão do usuário): espaço à escolha, chance de cada raridade
   à vista, preço pelo nível da área, 5 apostas por área renovadas com o estoque, só à mão; pronta para receber o Abrasado
   (`gamble.unique`, parte I11). Testes em `tests/sim/gamble.test.ts` e na tela da Bancada; captura em
@@ -542,6 +542,11 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
 - **Parte 10 da F1: backup do save (R4 da reauditoria)**: uma cópia ilegível em `current` não vira mais o backup, nem com
   `trustCurrent`; o jogo só pula a validação na cópia que ele mesmo gravou (mesmo `savedAt`). Testes em
   `tests/persist/save.test.ts`; as 13 invariantes da auditoria passam.
+- **Parte 11 da F1: proteção contra azar do Primoroso na aposta** (decisão do usuário): onde o teto da área deixa sair
+  Primoroso, a 20ª aposta seguida sem ele é garantida (`economy.json → gamble.exquisite.guaranteeAt`). O contador fica no
+  `pity` do save (`gamble:exquisite`, sem mudar o formato) e é um só para todas as áreas. O Mercador mostra "Primoroso
+  garantido em até N apostas", e na aposta garantida a tabela mostra 100%. No Pátio da campanha nada muda: não sai
+  Primoroso e a aposta não conta. Testes em `tests/sim/gamble.test.ts` e `tests/ui/panels/bench.test.tsx`.
 
 ## Efeitos e legibilidade da arena, frente F3 (2026-12-10)
 
