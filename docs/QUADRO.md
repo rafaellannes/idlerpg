@@ -20,8 +20,8 @@ ajustar e delega pra outras num fluxo organizado".
 | --- | --- | --- | --- | --- | --- | --- |
 | F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game, na pasta principal (fluxo antigo) | em andamento |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | em andamento |
-| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | a abrir agora | — |
-| F2 | Especificação de únicos e gatilhos (só documento) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | a abrir agora | — |
+| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | em andamento |
+| F2 | Especificação de únicos e gatilhos (só documento) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
 | F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | F0a e F0b integradas (`arena.ts`) | — | aguardando |
 | F4 | Combate: poções → gatilhos e horda → variedade | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | F0b integrada; spec F2 aprovada | — | aguardando |
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4; nome e escopo decididos | — | aguardando |
@@ -39,5 +39,6 @@ ajustar e delega pra outras num fluxo organizado".
 
 ## Registro
 
-- 2026-12-10: quadro criado; F1 e F2 abertas. F3, F4 e F5 esperam as frentes F0 porque mexem em `arena.ts` e
+- 2026-12-10: quadro criado; F1 e F2 abertas a partir de `d2cca5d`; as sessões F0a e F0b foram avisadas para terminar,
+  commitar no `master` e avisar a coordenação com o hash. F3, F4 e F5 esperam as frentes F0 porque mexem em `arena.ts` e
   `combat.ts`, que estão com mudanças grandes ainda sem commit.
