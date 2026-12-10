@@ -70,6 +70,57 @@ no survivor) com progressão de ARPG (Eras, Círculos, Abrasados).
 "É satisfatório a build explodindo a tela assim, é uma meta do nosso game" (2026-12-10). O estouro em massa é o momento
 que os survivors vendem; para nós, ele precisa ser um evento visual próprio, grande e legível, que cresce com a build.
 
+## 5c. Análise: por que o estouro da volta funcionou, e o que isso pede
+
+**O que aconteceu.** Com a aba escondida, a simulação continua e manda um quadro por segundo; os efeitos de cada segundo
+ficam guardados sem tocar. Na volta, 10 a 60 segundos de mortes tocam juntos. É **tempo comprimido**: um estouro maior do que
+qualquer um que o jogo produz ao vivo, vindo depois de um silêncio.
+
+**Por que é satisfatório**, pelos princípios de sensação de jogo (Swink; o levantamento de 2020 sobre "juice"):
+1. **Contraste.** Silêncio, depois liberação. Antecipação → ápice → alívio é a forma das revelações que funcionam.
+2. **Escala acima do normal.** Ao vivo, o maior estouro de um mapa fica em 7 mortes (0–30 min), 14 (30–60 min) e 37–39
+   (depois de 6 h). O da volta junta dezenas ou centenas.
+3. **Causa e efeito.** É a build da heroína fazendo aquilo, e não um evento de fora: a fantasia de poder do idle.
+
+**O que a nossa medição mostra** (8 corridas de 10 h, `docs/auditoria/2026-12-10-diversao-2/`):
+
+| Janela | Abates por mapa | Maior estouro do mapa (mediana · p90 · máx.) | Mapas com estouro de 30+ | Estouros de 10+ por mapa |
+| --- | --- | --- | --- | --- |
+| 0–30 min | 70 | 7 · 13 · 18–20 | 0% | 0 |
+| 30–60 min | 150 | 14 · 19–21 · 22–28 | 0% | 2–3 |
+| 1–3 h | 202–246 | 16–18 · 24–25 · 34 | 1–2% | 5–7 |
+| 3–6 h | 444–466 | 26–27 · 35 · 48–52 | 34–36% | 19–20 |
+| 6–10 h | 753–786 | 37–39 · 51–54 · 74–75 | 75–86% | 36–37 |
+
+Duas leituras:
+- **O estouro cresce com a build**, como o pilar pede: a mediana sai de 7 para 37–39 mortes.
+- **Depois de 3 h, o estouro vira rotina**: 20 a 37 estouros de 10+ por mapa, um a cada 5–10 s. Estímulo frequente e igual
+  perde força por habituação; recompensa variável e guardada para os momentos que importam funciona melhor. Sem cuidado, o
+  estouro de 30 do fim de jogo vale o mesmo que o de 10 do começo: nada.
+- **A primeira hora quase não tem estouro** (máximo de 13–20 mortes de uma vez): o primeiro "a tela explodiu" chega por volta
+  dos 30–60 min.
+
+**O que fazer** (com quem):
+1. **Celebrar relativo, não absoluto** (F3, já dentro da parte 7). O estouro grande é medido contra a própria build: os maiores
+   ~5% do mapa, ou acima do recorde recente, ganham o tratamento completo (onda, som grave, pausa de impacto, "×N" grande). Os
+   outros ficam no tratamento médio, e os pequenos, no leve. Assim continua raro e especial nas 10 h, mesmo com a horda crescendo.
+2. **Recorde e primeira vez** (F3 e F10). O primeiro estouro de 20+ da Era e cada novo recorde ("maior estouro: 75") viram
+   marco, com destaque e registro na Crônica. É o "melhor pessoal" dos jogos de idle.
+3. **O estouro credita a build** (F3). Ícone da fonte no centro (Estopim, Abrasado, skill), para o jogador ligar a decisão dele
+   ao que vê.
+4. **Mecânica de acumular e liberar** (decisão do usuário). Reproduzir de propósito o tempo comprimido da volta: durante alguns
+   segundos, as mortes não explodem na hora, ficam marcadas em brasa, e tudo estoura de uma vez no fim. Pode ser a identidade da
+   suprema (Fúria Desencadeada), um Abrasado ou o ápice do Embalo cheio. Uma por mapa ou por recarga longa, para guardar o
+   contraste.
+5. **Ritmo dentro do mapa** (F4 e F6). Tensão antes da liberação: grupos e ondas que se juntam antes do estouro, e não uma
+   torneira constante. Hoje a horda é quase contínua depois de 3 h.
+
+**Limites.** Clareza (a heroína sempre achável; os explosivos são dela, não do inimigo, então não há o problema de "explosão
+ao morrer" que os jogadores de Path of Exile criticam), desempenho (banco "pico"), e "Reduzir tremidas e flashes" desliga a
+tremida e o clarão.
+
+Fontes desta seção: [Game feel (Swink), resumo](https://Www.wikipedia.org/wiki/Game_feel); [levantamento sobre "juice", 2020](https://arxiv.org/abs/2011.09201); [Principles of Virtual Sensation](https://www.gamedeveloper.com/design/principles-of-virtual-sensation); [efeitos e som que satisfazem](https://itch.io/blog/1063213/satisfying-player-feedback-with-vfx-and-sound); [Princeton, preferência por recompensa variável](https://www.cs.princeton.edu/techreports/2012/931.pdf); [IRF, habituação a recompensas frequentes](https://theirf.org/wp-content/uploads/2025/10/2025_10_IRF-Academic_Research_In_Action.pdf); [fórum do Last Epoch, peso dos efeitos ao matar](https://forum.lastepoch.com/t/gamefeel-and-what-we-can-learn-from-boomer-shooters/73071/27); [fórum do Path of Exile, efeitos ao morrer](https://www.pathofexile.com/forum/view-thread/3704525).
+
 ## 6. O que não copiar
 
 - Controle manual e mira: somos idle; a diversão é ver a build trabalhar.
