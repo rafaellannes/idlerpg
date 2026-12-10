@@ -1,0 +1,8 @@
+
+> oathbrand@0.1.0 typecheck
+> tsc --noEmit
+
+
+real	0m4.029s
+user	0m0.045s
+sys	0m0.105s

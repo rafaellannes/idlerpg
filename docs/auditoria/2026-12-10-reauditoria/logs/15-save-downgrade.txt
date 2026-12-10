@@ -1,0 +1,24 @@
+{
+ "1_depois_de_jogar": {
+  "backup": "v9: Original",
+  "current": "v9: Original"
+ },
+ "2_build_antigo_ve": {
+  "backup": "v999: Original",
+  "current": "v999: Original"
+ },
+ "3_tela_ao_abrir": "aviso: Não deu para abrir o seu save",
+ "4_apos_1_save": {
+  "backup": "v9: Novo",
+  "current": "v9: Novo",
+  "quarentena-1796886339182-backup": "v999: Original",
+  "quarentena-1796886339182-current": "v999: Original"
+ },
+ "5_apos_2_saves_e_fechar": {
+  "backup": "v9: Novo",
+  "current": "v9: Novo",
+  "quarentena-1796886339182-backup": "v999: Original",
+  "quarentena-1796886339182-current": "v999: Original"
+ },
+ "6_original_sobrevive": "sim, em: quarentena-1796886339182-backup, quarentena-1796886339182-current"
+}

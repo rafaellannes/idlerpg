@@ -1,0 +1,18 @@
+
+> oathbrand@0.1.0 test:browser
+> vitest run --project browser
+
+
+ RUN  v5.1.2 C:/Users/Rafael/Projetos/idlerpg/.claude/worktrees/determined-morse-0df8db
+
+
+ Test Files  2 passed (2)
+      Tests  53 passed (53)
+   Start at  03:52:23
+   Duration  157.58s (tests 95%, worker 4%, import 1%)
+
+
+real	2m41.428s
+user	0m0.015s
+sys	0m0.260s
+exit 0

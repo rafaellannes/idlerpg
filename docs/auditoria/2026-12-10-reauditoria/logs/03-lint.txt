@@ -1,0 +1,8 @@
+
+> oathbrand@0.1.0 lint
+> oxlint -c .oxlintrc.json --deny-warnings src tests scripts
+
+
+real	0m0.876s
+user	0m0.060s
+sys	0m0.122s

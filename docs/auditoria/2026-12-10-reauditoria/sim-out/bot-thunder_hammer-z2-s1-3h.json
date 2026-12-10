@@ -1,0 +1,175 @@
+{
+  "persona": "bot",
+  "preset": "thunder_hammer",
+  "seed": 1,
+  "hours": 3,
+  "zoneLimit": "2",
+  "level": 27,
+  "maps": 77,
+  "kills": 9295,
+  "deaths": 11,
+  "deathsPerHour": 3.6666666666666665,
+  "deathsByContent": {
+    "z2": 2,
+    "z2@1": 2,
+    "z1@2": 2,
+    "z2@4": 5
+  },
+  "zone": "z2",
+  "circle": 4,
+  "cleared": [
+    "z1",
+    "z2"
+  ],
+  "ttk": {
+    "normal": {
+      "n": 8540,
+      "p10": 0.1,
+      "median": 0.1,
+      "p90": 2.1,
+      "mean": 0.86
+    },
+    "elite": {
+      "n": 790,
+      "p10": 0.3,
+      "median": 2,
+      "p90": 6.4,
+      "mean": 2.81
+    },
+    "rare": {
+      "n": 103,
+      "p10": 1,
+      "median": 4.8,
+      "p90": 13,
+      "mean": 6.53
+    },
+    "boss": {
+      "n": 72,
+      "p10": 19.1,
+      "median": 42,
+      "p90": 77,
+      "mean": 44.78
+    }
+  },
+  "mapSeconds": {
+    "n": 77,
+    "p10": 68.6,
+    "median": 101.3,
+    "p90": 193.7,
+    "mean": 118,
+    "first5": [
+      108,
+      82,
+      67,
+      65,
+      109
+    ]
+  },
+  "levelAtSeconds": {
+    "5": 653.7,
+    "10": 1940.9,
+    "20": 6463.8,
+    "30": null,
+    "40": null,
+    "60": null
+  },
+  "milestonesSeconds": {
+    "firstDrop": 2.5,
+    "firstGold": 0.8,
+    "firstEquipChange": 108.4,
+    "firstLevelUp": 138,
+    "firstBossKill": 431.4,
+    "firstUnlock": null,
+    "firstDeath": 643.3,
+    "zone2": 594.1,
+    "campaignSliceDone": 1713.7
+  },
+  "gold": {
+    "gained": 25406,
+    "spent": 24160,
+    "drain": 0.951,
+    "balance": 1246
+  },
+  "ash": {
+    "gained": 3181,
+    "spent": 2086,
+    "drain": 0.656,
+    "balance": 1095
+  },
+  "wallet": {
+    "gold": 1246,
+    "ash": 1095,
+    "polish": 28,
+    "ins:haste": 3,
+    "ins:chain": 3,
+    "ins:bleed": 4,
+    "ascension": 8,
+    "reforge": 17,
+    "ins:execute": 1,
+    "ins:conv_fire": 3,
+    "shard": 137,
+    "ins:conv_cold": 5,
+    "ins:duration": 1,
+    "ins:quick_cd": 1,
+    "ins:vamp": 2,
+    "ins:brutality": 2,
+    "ins:wide": 2
+  },
+  "finalDps": 278,
+  "finalLife": 990,
+  "weaponIlvl": 12,
+  "weaponBase": "broadsword",
+  "equippedRarities": {
+    "weapon": "2/ilvl12",
+    "shield": "2/ilvl12",
+    "helm": "2/ilvl16",
+    "chest": "2/ilvl16",
+    "belt": "2/ilvl20",
+    "ring1": "2/ilvl16",
+    "boots": "2/ilvl20",
+    "gloves": "2/ilvl1",
+    "amulet": "2/ilvl8",
+    "ring2": "2/ilvl12"
+  },
+  "attrPointsUnspent": 1,
+  "skillPointsUnspent": 1,
+  "bag": 0,
+  "hourly": [
+    {
+      "h": 1,
+      "level": 14,
+      "zone": "z2",
+      "circle": 1,
+      "deaths": 4,
+      "dps": 101,
+      "life": 553,
+      "gold": 185,
+      "ash": 82,
+      "bag": 0
+    },
+    {
+      "h": 2,
+      "level": 21,
+      "zone": "z2",
+      "circle": 3,
+      "deaths": 6,
+      "dps": 233,
+      "life": 795,
+      "gold": 930,
+      "ash": 396,
+      "bag": 0
+    },
+    {
+      "h": 3,
+      "level": 27,
+      "zone": "z2",
+      "circle": 4,
+      "deaths": 11,
+      "dps": 278,
+      "life": 990,
+      "gold": 1246,
+      "ash": 1095,
+      "bag": 0
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+
+> oathbrand@0.1.0 balance
+> tsx scripts/balance.ts 10 3 all
+
+  [blood_whirl] 2h nível 18 círculo 0 zona z3 mortes 5 ouro 2473
+  [blood_whirl] 4h nível 23 círculo 3 zona z3 mortes 5 ouro 721
+  [blood_whirl] 6h nível 32 círculo 7 zona z3 mortes 5 ouro 3655
+  [blood_whirl] 8h nível 39 círculo 9 zona z3 mortes 5 ouro 17162
+  [blood_whirl] 10h nível 44 círculo 9 zona z1 mortes 5 ouro 151890
+
+== blood_whirl (10h, seed 3) em 4.6s
+  nível 44 | mapas 295 | kills/h 4915 | mortes/h 0.50 (no tier certo 0.00) | círculo 9
+  mapa médio 118.7s | sala do chefe 49.1s | DPS 958 | vida 2470
+  tempo para matar: comum 0.70s | elite 1.61s | raro 4.33s | chefe 46.1s
+  1ª hora: nível 13 | mapas 24 | mapa 123.2s | comum 1.02s | elite 4.09s | raro 9.79s | chefe 39.3s
+  horas até nível: 10→0.58h  20→2.92h  30→5.43h  40→8.09h
+  campanha concluída em: 3.35h
+  ouro +297524 -145634 (dreno 49%) | cinza +19655 -4564 | primorosos 10
+  carteira no fim: gold 151890 | ash 15091 | ascension 78 | reforge 82 | polish 121 | shard 89 | heart 0
+  [living_wall] 2h nível 17 círculo 0 zona z4 mortes 6 ouro 1870
+  [living_wall] 4h nível 24 círculo 4 zona z3 mortes 7 ouro 754
+  [living_wall] 6h nível 31 círculo 7 zona z3 mortes 10 ouro 2166
+  [living_wall] 8h nível 37 círculo 8 zona z3 mortes 10 ouro 2888
+  [living_wall] 10h nível 43 círculo 9 zona z1 mortes 10 ouro 59639
+
+== living_wall (10h, seed 3) em 3.2s
+  nível 43 | mapas 227 | kills/h 3947 | mortes/h 1.00 (no tier certo 0.00) | círculo 9
+  mapa médio 152.5s | sala do chefe 64.6s | DPS 1211 | vida 2824
+  tempo para matar: comum 1.36s | elite 3.62s | raro 8.05s | chefe 62.6s
+  1ª hora: nível 13 | mapas 24 | mapa 134.5s | comum 2.17s | elite 5.48s | raro 10.95s | chefe 42.2s
+  horas até nível: 10→0.55h  20→2.61h  30→5.56h  40→8.64h
+  campanha concluída em: 2.79h
+  ouro +225967 -166328 (dreno 74%) | cinza +17681 -5420 | primorosos 10
+  carteira no fim: gold 59639 | ash 12261 | ascension 51 | reforge 76 | polish 88 | shard 77 | heart 0
+  [thunder_hammer] 2h nível 17 círculo 0 zona z4 mortes 6 ouro 1769
+  [thunder_hammer] 4h nível 27 círculo 5 zona z3 mortes 7 ouro 963
+  [thunder_hammer] 6h nível 35 círculo 8 zona z3 mortes 10 ouro 5339
+  [thunder_hammer] 8h nível 41 círculo 9 zona z3 mortes 11 ouro 31577
+  [thunder_hammer] 10h nível 45 círculo 10 zona z1 mortes 11 ouro 96150
+
+== thunder_hammer (10h, seed 3) em 7.6s
+  nível 45 | mapas 270 | kills/h 4860 | mortes/h 1.10 (no tier certo 0.00) | círculo 10
+  mapa médio 127.6s | sala do chefe 52.1s | DPS 1569 | vida 2471
+  tempo para matar: comum 1.07s | elite 2.69s | raro 7.00s | chefe 49.0s
+  1ª hora: nível 12 | mapas 25 | mapa 113.3s | comum 1.16s | elite 5.67s | raro 11.30s | chefe 27.0s
+  horas até nível: 10→0.72h  20→2.75h  30→4.44h  40→7.35h
+  campanha concluída em: 2.49h
+  ouro +380610 -284460 (dreno 75%) | cinza +21557 -5612 | primorosos 10
+  carteira no fim: gold 96150 | ash 15945 | ascension 77 | reforge 73 | polish 134 | shard 56 | heart 0
+
+✗ blood_whirl: mapa 118.7s fora de 120–240s; raro morre em 4.33s, fora de 5–8s; dreno de ouro 49% fora de 80–90%
+
+✗ living_wall: comum morre em 1.36s, fora de 0.5–1s; raro morre em 8.05s, fora de 5–8s; chefe morre em 62.58s, fora de 30–60s; dreno de ouro 74% fora de 80–90%
+
+✗ thunder_hammer: comum morre em 1.07s, fora de 0.5–1s; dreno de ouro 75% fora de 80–90%
+exit 1

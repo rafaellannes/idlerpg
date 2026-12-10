@@ -1,0 +1,14 @@
+{"minute":0,"jsHeapUsedMB":4.2,"jsHeapTotalMB":6.6,"domNodes":112,"os":{"totalMB":428,"byType":{"browser":101.2,"crashpad-handler":15.6,"gpu-process":94.2,"utility":74.5,"renderer":142.8}},"fps":{"mean":46.7,"low1":4.6,"maxMs":284.8}}
+{"minute":1,"jsHeapUsedMB":8.5,"jsHeapTotalMB":15.3,"domNodes":421,"os":{"totalMB":623,"byType":{"browser":118.8,"crashpad-handler":15.5,"gpu-process":167.2,"utility":77.4,"renderer":244.4}},"fps":{"mean":31.6,"low1":7.4,"maxMs":145.7}}
+{"minute":2,"jsHeapUsedMB":8.4,"jsHeapTotalMB":9.6,"domNodes":408,"os":{"totalMB":608,"byType":{"browser":119,"crashpad-handler":15.5,"gpu-process":160.7,"utility":77.5,"renderer":235.2}},"fps":{"mean":21.1,"low1":7,"maxMs":145.8}}
+{"minute":3,"jsHeapUsedMB":8,"jsHeapTotalMB":9.1,"domNodes":409,"os":{"totalMB":603,"byType":{"browser":119.9,"crashpad-handler":15.5,"gpu-process":154.4,"utility":77.6,"renderer":235.2}},"fps":{"mean":18.7,"low1":5.1,"maxMs":194.2}}
+{"minute":4,"jsHeapUsedMB":8.8,"jsHeapTotalMB":14.3,"domNodes":427,"os":{"totalMB":619,"byType":{"browser":118.9,"crashpad-handler":15.4,"gpu-process":157.1,"utility":77.6,"renderer":249.9}},"fps":{"mean":36.3,"low1":9.6,"maxMs":104.2}}
+{"minute":5,"jsHeapUsedMB":8.1,"jsHeapTotalMB":10.1,"domNodes":445,"os":{"totalMB":612,"byType":{"browser":119.3,"crashpad-handler":15.6,"gpu-process":158.4,"utility":77.6,"renderer":240.7}},"fps":{"mean":22.1,"low1":6.7,"maxMs":166.6}}
+{"minute":6,"jsHeapUsedMB":8.6,"jsHeapTotalMB":9.6,"domNodes":415,"os":{"totalMB":621,"byType":{"browser":119.4,"crashpad-handler":15.6,"gpu-process":173.8,"utility":77.7,"renderer":234.9}},"fps":{"mean":41.5,"low1":7.6,"maxMs":145.9}}
+{"minute":7,"jsHeapUsedMB":9.1,"jsHeapTotalMB":13.1,"domNodes":415,"os":{"totalMB":624,"byType":{"browser":119.4,"crashpad-handler":15.5,"gpu-process":172.7,"utility":77.7,"renderer":238.2}},"fps":{"mean":29.6,"low1":8.2,"maxMs":131.9}}
+{"minute":8,"jsHeapUsedMB":9,"jsHeapTotalMB":12.3,"domNodes":446,"os":{"totalMB":634,"byType":{"browser":119.4,"crashpad-handler":15.5,"gpu-process":184.2,"utility":77.7,"renderer":237.5}},"fps":{"mean":30.6,"low1":3.8,"maxMs":374.8}}
+{"minute":9,"jsHeapUsedMB":8.2,"jsHeapTotalMB":11.1,"domNodes":459,"os":{"totalMB":641,"byType":{"browser":120.5,"crashpad-handler":15.5,"gpu-process":185.6,"utility":77.6,"renderer":242.1}},"fps":{"mean":34.2,"low1":4,"maxMs":298.7}}
+{"minute":10,"jsHeapUsedMB":8.9,"jsHeapTotalMB":13.1,"domNodes":445,"os":{"totalMB":663,"byType":{"browser":119.6,"crashpad-handler":15.6,"gpu-process":206.7,"utility":77.9,"renderer":242.7}},"fps":{"mean":71,"low1":16,"maxMs":76.4}}
+{"visibilityStateWhileHidden":"visible","hiddenMs":60014,"saveTickBefore":6062,"saveTickAfter":6699,"ticksAdvanced":637,"expectedTicks":630,"fpsAfterReturn":{"mean":144,"low1":140.8,"maxMs":7.1},"os":{"totalMB":702,"byType":{"browser":121.6,"crashpad-handler":15.5,"gpu-process":191.4,"utility":77.8,"renderer":295.9}}}
+exit 0 em 681 s
+3 %, 8172 MiB

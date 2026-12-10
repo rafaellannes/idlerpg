@@ -1,0 +1,12 @@
+persist 58.12% 136/234
+sim 89.43% 3639/4069
+ui 54.71% 668/1221
+--- arquivos < 50% ---
+ui/App.tsx  0.0  133
+ui/panels/filter.tsx  0.0  62
+ui/panels/league.tsx  0.0  11
+ui/panels/maps.tsx  0.0  30
+ui/hud.tsx  19.4  93
+persist/lock.ts  37.3  51
+persist/save.ts  38.5  104
+ui/panels/settings.tsx  47.2  36

@@ -1,0 +1,56 @@
+######## docs/auditoria/2026-12-10-diversao/diversao
+== parado
+  1. novidade >= 1/10 min até 3 h: [6.5, 4.8, 1.3, 0.4, 0.5]
+  2. deserto mediano <= 10 min até 6 h: [2.6, 3.1, 5.2, 11.1, 11.5, 19.7]
+  3. objetivo parado <= 30 min: maior por semente [89, 77, 106, 144]
+  4. Lascas < 300: [9737, 10734, 7282, 6638]
+     Insígnias iguais <= 5 (maior pilha): [14, 16, 14, 12]
+  5. >= 1 abate de 10+ em 1 s por mapa depois de 30 min: [0, 0, 0.08, 0.15, 0.63]
+  6. nenhuma skill > 60% depois de 1 h: ['0-15 min: cleave 90%', '15-30 min: cleave 81%', '30-60 min: cleave 81%', '60-120 min: cleave 78%', '120-180 min: cleave 73%', '180-360 min: cleave 70%', '360-600 min: cleave 69%']
+  nível no fim: [39, 39, 36, 35] círculo: [7, 8, 7, 6] mortes: [17, 21, 15, 10]
+  ouro no fim: [93890, 89725, 61209, 68671] pedras: [61, 80, 72, 69]
+  insígnias na carteira: [128, 141, 126, 108]
+  primeira vez: {"nivel": 2.9, "desbloqueio": 2.9, "drop-melhor": 1.2, "melhoria": 3.9, "chefe-novo": 8.8, "zona-vencida": 8.9, "raro": 7.7, "drop-primoroso": 25.6, "insignia": 22.5, "rank-marco": 125.1, "circulo": 101.8, "morte": 23}
+  avisos invFull/noUpgrades/forgeOrders/pointsWait: 637 None 116 32.3
+== ativo
+  1. novidade >= 1/10 min até 3 h: [6.5, 5.5, 1.1, 0.6, 0.6]
+  2. deserto mediano <= 10 min até 6 h: [2.3, 3.5, 5.2, 8, 9.4, 19.2]
+  3. objetivo parado <= 30 min: maior por semente [65, 134, 333, 119]
+  4. Lascas < 300: [10570, 9486, 8197, 11966]
+     Insígnias iguais <= 5 (maior pilha): [19, 16, 16, 20]
+  5. >= 1 abate de 10+ em 1 s por mapa depois de 30 min: [0, 0, 0.04, 0.23, 0.58]
+  6. nenhuma skill > 60% depois de 1 h: ['0-15 min: cleave 88%', '15-30 min: cleave 82%', '30-60 min: cleave 80%', '60-120 min: cleave 78%', '120-180 min: cleave 70%', '180-360 min: cleave 68%', '360-600 min: cleave 68%']
+  nível no fim: [38, 36, 32, 41] círculo: [7, 7, 5, 9] mortes: [20, 21, 5, 14]
+  ouro no fim: [88313, 71797, 68582, 122161] pedras: [67, 82, 83, 87]
+  insígnias na carteira: [162, 130, 117, 173]
+  primeira vez: {"nivel": 2.7, "desbloqueio": 2.7, "drop-melhor": 1.2, "melhoria": 1.7, "chefe-novo": 8.1, "zona-vencida": 8.2, "raro": 7.1, "drop-primoroso": 22.4, "insignia": 22.7, "rank-marco": 89.3, "circulo": 61.4, "morte": 83.8}
+  avisos invFull/noUpgrades/forgeOrders/pointsWait: 675 166.3 106.8 34.3
+chaves por semente: ['seed', 'events', 'maps', 'end']
+######## docs/auditoria/2026-12-10-reauditoria/diversao
+== parado
+  1. novidade >= 1/10 min até 3 h: [6.5, 6.2, 1.1, 0.9, 0.4]
+  2. deserto mediano <= 10 min até 6 h: [2.8, 2.6, 4.6, 7.4, 9.1, 18.1]
+  3. objetivo parado <= 30 min: maior por semente [181, 103, 122, 64]
+  4. Lascas < 300: [11939, 14540, 11215, 11976]
+     Insígnias iguais <= 5 (maior pilha): [16, 24, 17, 19]
+  5. >= 1 abate de 10+ em 1 s por mapa depois de 30 min: [0, 0.04, 0.11, 0.62, 1.75]
+  6. nenhuma skill > 60% depois de 1 h: ['0-15 min: cleave 84%', '15-30 min: cleave 72%', '30-60 min: cleave 68%', '60-120 min: cleave 67%', '120-180 min: cleave 47%', '180-360 min: fever_burst 52%', '360-600 min: fever_burst 59%']
+  nível no fim: [44, 47, 43, 44] círculo: [9, 10, 10, 10] mortes: [6, 6, 2, 9]
+  ouro no fim: [151690, 233131, 130651, 163832] pedras: [81, 101, 80, 80]
+  insígnias na carteira: [161, 214, 157, 140]
+  primeira vez: {"nivel": 3.1, "desbloqueio": 3.1, "drop-melhor": 1.3, "melhoria": 3.7, "chefe-novo": 8.5, "zona-vencida": 8.5, "raro": 7.4, "drop-primoroso": 22.7, "insignia": 26.6, "rank-marco": 77, "circulo": 40.6, "morte": 110.4}
+  avisos invFull/noUpgrades/forgeOrders/pointsWait: 778.8 None 125.5 39.3
+== ativo
+  1. novidade >= 1/10 min até 3 h: [6.5, 5.8, 1, 0.7, 0.6]
+  2. deserto mediano <= 10 min até 6 h: [2.8, 3.2, 5.5, 8.7, 8.3, 16.1]
+  3. objetivo parado <= 30 min: maior por semente [115, 105, 127, 107]
+  4. Lascas < 300: [11493, 11756, 10627, 11701]
+     Insígnias iguais <= 5 (maior pilha): [19, 19, 17, 20]
+  5. >= 1 abate de 10+ em 1 s por mapa depois de 30 min: [0, 0.02, 0.04, 0.32, 1.67]
+  6. nenhuma skill > 60% depois de 1 h: ['0-15 min: cleave 84%', '15-30 min: cleave 72%', '30-60 min: cleave 69%', '60-120 min: cleave 67%', '120-180 min: cleave 51%', '180-360 min: fever_burst 48%', '360-600 min: fever_burst 58%']
+  nível no fim: [44, 43, 44, 43] círculo: [10, 10, 10, 10] mortes: [6, 5, 4, 7]
+  ouro no fim: [143353, 135174, 134310, 152847] pedras: [90, 84, 79, 74]
+  insígnias na carteira: [183, 181, 161, 150]
+  primeira vez: {"nivel": 3, "desbloqueio": 3, "drop-melhor": 1.3, "melhoria": 1.9, "chefe-novo": 8.2, "zona-vencida": 8.3, "raro": 7.2, "drop-primoroso": 23.3, "insignia": 26.3, "rank-marco": 84.1, "circulo": 59.5, "morte": 167.7}
+  avisos invFull/noUpgrades/forgeOrders/pointsWait: 752.3 159.8 84.5 41.5
+chaves por semente: ['seed', 'events', 'maps', 'end']

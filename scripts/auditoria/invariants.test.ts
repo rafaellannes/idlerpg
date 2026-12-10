@@ -13,6 +13,7 @@ import { Game, newGameState } from '../../src/sim/game';
 import { ashValue, baseStats, bestTierForIlvl, generateItem, maxAffixes } from '../../src/sim/items';
 import { gameStateSchema, type Item, type Rarity } from '../../src/sim/state';
 import type { Command } from '../../src/bridge/protocol';
+import { backupToKeep, unsafeToOverwrite } from '../../src/persist/save';
 
 const recipeArb = fc.constantFrom<RecipeId>(...RECIPES);
 const rich = () => {
@@ -178,6 +179,52 @@ describe('auditoria: determinismo (Passo 8)', () => {
     const b = play();
     expect(a.length).toBeGreaterThan(1000);
     expect(a).toBe(b);
+  });
+});
+
+describe('auditoria: crafting dirigido (Calor, Afinar, Grampo; reauditoria de 2026-12-10)', () => {
+  // Os testes do projeto (tests/sim/directed.test.ts) cobrem estes casos com 1 item fixo; aqui, qualquer item.
+  it('Afinar, repetido em afixos sorteados, nunca passa do teto de tier do nível do item e nunca deixa Calor negativo', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 2 ** 31 }), fc.integer({ min: 1, max: 80 }), fc.constantFrom<Rarity>(1, 2),
+      fc.array(fc.nat(), { minLength: 1, maxLength: 25 }), (seed, ilvl, rarity, picks) => {
+        const { eco } = rich();
+        const it = item(seed, ilvl, rarity);
+        if (!it.affixes.length) return;
+        for (const p of picks) {
+          applyCraft('refine', it, eco, it.affixes[p % it.affixes.length]!.id);
+          for (const a of it.affixes) expect(a.tier).toBeGreaterThanOrEqual(bestTierForIlvl(it.ilvl));
+          expect(it.heat).toBeGreaterThanOrEqual(0);
+        }
+      }), { numRuns: 200 });
+  });
+
+  it('Reforja com Grampo, repetida, nunca muda o afixo preso (tipo, tier e valor) nem deixa Calor negativo', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 2 ** 31 }), fc.integer({ min: 1, max: 80 }), fc.constantFrom<Rarity>(1, 2),
+      fc.nat(), fc.integer({ min: 1, max: 15 }), (seed, ilvl, rarity, pick, times) => {
+        const { eco } = rich();
+        const it = item(seed, ilvl, rarity);
+        if (!it.affixes.length) return;
+        const kept = { ...it.affixes[pick % it.affixes.length]! };
+        it.clamp = kept.id;
+        for (let k = 0; k < times; k++) {
+          const r = applyCraft('reforge', it, eco);
+          if (!r.ok) break;
+          expect(it.affixes.find((a) => a.id === kept.id)).toEqual(kept);
+          expect(it.heat).toBeGreaterThanOrEqual(0);
+        }
+      }), { numRuns: 200 });
+  });
+});
+
+describe('auditoria: save (regra da skill browser-platform)', () => {
+  // "an invalid current never overwrites a good backup": backupToKeep decide o que vira backup a cada save.
+  it('uma cópia ilegível em current nunca vira o backup, com ou sem trustCurrent', () => {
+    const unreadable = { version: 999, state: { lixo: true } };
+    expect(unsafeToOverwrite(unreadable)).toBe(true);
+    expect(backupToKeep(unreadable, false)).toBeNull();
+    // Com trustCurrent (o worker confia no que ele mesmo gravou), a cópia ilegível passa para o backup sem checagem:
+    // no play.spec.ts (corrupção com a página aberta) o backup bom foi trocado pela cópia 999 e só a quarentena a pegou.
+    expect(backupToKeep(unreadable, true)).toBeNull();
   });
 });
 

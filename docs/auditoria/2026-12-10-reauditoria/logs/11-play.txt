@@ -1,0 +1,98 @@
+
+== modo de teste, 360px
+  ✓ abertura (carregando) (991 ms)
+  ✓ criar personagem pela tela (1709 ms)
+  ✓ primeiro drop e primeiro mapa (3109 ms)
+  ✓ inventário, dica e equipar (1429 ms)
+  ✓ destravar (pular guia) e laboratório (344 ms)
+  ✓ todas as janelas (estado normal) (4065 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (4342 ms)
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✓ atributos e Skills (pontos) (2905 ms)
+  ✓ filtro de loot (1062 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (941 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (6121 ms)
+  ✓ erro: desequipar com a bolsa cheia (1290 ms)
+  ✓ nome longo (24 letras) e segundo herói (1759 ms)
+  ✓ confirmação (excluir herói) (696 ms)
+
+== modo de teste, 768px
+  ✓ abertura (carregando) (527 ms)
+  ✓ criar personagem pela tela (1071 ms)
+  ✓ primeiro drop e primeiro mapa (2096 ms)
+  ✓ inventário, dica e equipar (884 ms)
+  ✓ destravar (pular guia) e laboratório (319 ms)
+  ✓ todas as janelas (estado normal) (4158 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (3975 ms)
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✓ atributos e Skills (pontos) (1975 ms)
+  ✓ filtro de loot (999 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (865 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (8166 ms)
+  ✓ erro: desequipar com a bolsa cheia (1135 ms)
+  ✓ nome longo (24 letras) e segundo herói (1772 ms)
+  ✓ confirmação (excluir herói) (645 ms)
+
+== modo de teste, 1024px
+  ✓ abertura (carregando) (528 ms)
+  ✓ criar personagem pela tela (1073 ms)
+  ✓ primeiro drop e primeiro mapa (2324 ms)
+  ✓ inventário, dica e equipar (1549 ms)
+  ✓ destravar (pular guia) e laboratório (333 ms)
+  ✓ todas as janelas (estado normal) (5225 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (4228 ms)
+  ✓ desmanche e lixeira (desfazer) (1685 ms)
+  ✓ atributos e Skills (pontos) (2073 ms)
+  ✓ filtro de loot (1127 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (828 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (5990 ms)
+  ✓ erro: desequipar com a bolsa cheia (1140 ms)
+  ✓ nome longo (24 letras) e segundo herói (1762 ms)
+  ✓ confirmação (excluir herói) (692 ms)
+
+== modo de teste, 1440px
+  ✓ abertura (carregando) (557 ms)
+  ✓ criar personagem pela tela (1170 ms)
+  ✓ primeiro drop e primeiro mapa (2469 ms)
+  ✓ inventário, dica e equipar (2312 ms)
+  ✓ destravar (pular guia) e laboratório (348 ms)
+  ✓ todas as janelas (estado normal) (6310 ms)
+  ✓ bancada: Polimento, Têmpera, Ascensão, Reforja (5657 ms)
+  ✓ desmanche e lixeira (desfazer) (2478 ms)
+  ✓ atributos e Skills (pontos) (2898 ms)
+  ✓ filtro de loot (1700 ms)
+  ✓ morte (Covil da Ruptura acima do nível) (1005 ms)
+  ✓ estado cheio: bolsa 60/60, números grandes, 1 h de jogo (10341 ms)
+  ✓ erro: desequipar com a bolsa cheia (1642 ms)
+  ✓ nome longo (24 letras) e segundo herói (2485 ms)
+  ✓ confirmação (excluir herói) (1182 ms)
+
+== check-in, 1440px
+  ✓ preparar herói com 1 h de jogo (pontos e itens parados) (1476 ms)
+  ✓ fazer o check-in pela interface (2830 ms)
+  tempo até jogável (local, 1440px): criação 237 ms, arena +649 ms; 2152 KB
+  tempo até jogável (local, 360px): criação 225 ms, arena +675 ms; 2037 KB
+  tempo até jogável (fast4g-9mbps-60ms, 1440px): criação 909 ms, arena +2854 ms; 2037 KB
+  tempo até jogável (slow4g-1.6mbps-150ms, 1440px): criação 2548 ms, arena +11129 ms; 2037 KB
+
+== modo normal, 360px
+  ✓ abrir pela primeira vez e criar (476 ms)
+  ✓ 60 s de combate em tempo real (61538 ms)
+  ✓ salvar e recarregar a página (1953 ms)
+  ✓ segunda aba aberta (9838 ms)
+
+== modo normal, 1440px
+  ✓ abrir pela primeira vez e criar (279 ms)
+  ✓ 60 s de combate em tempo real (60567 ms)
+  ✓ salvar e recarregar a página (2347 ms)
+  ✓ segunda aba aberta (9825 ms)
+
+== save corrompido, 1440px
+  ✓ criar e salvar duas vezes (current + backup) (4997 ms)
+  ✓ current corrompido → backup (5344 ms)
+  ✓ current e backup corrompidos (4324 ms)
+
+falhas de passo: 2; mensagens de console (erro/aviso): 3
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+  ✗ desmanche e lixeira (desfazer): locator.click: Timeout 30000ms exceeded.
+exit 0 em 387 s

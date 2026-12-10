@@ -1,0 +1,21 @@
+
+== 1440px
+telas auditadas: 16
+  [serious] color-contrast: Elements must meet minimum color contrast ratio thresholds — 14 tela(s), 73 elemento(s)
+  [serious] target-size: All touch targets must be 24px large, or leave sufficient space — 1 tela(s), 6 elemento(s)
+  [moderate] landmark-one-main: Document should have one main landmark — 1 tela(s), 1 elemento(s)
+  [moderate] region: All page content should be contained by landmarks — 16 tela(s), 35 elemento(s)
+  [moderate] heading-order: Heading levels should only increase by one — 2 tela(s), 2 elemento(s)
+  extra: {"tabCriar":{"visited":2,"noVisibleFocus":[],"trapped":false,"order":["input:Nome","button:Novo herói","input:Nome","button:Novo herói","input:Nome","button:Novo herói","input:Nome","button:Novo herói","input:Nome","button:Novo herói","input:Nome","button:Novo herói","input:Nome","button:Novo herói"]},"tabHud":{"visited":5,"noVisibleFocus":[],"trapped":false,"order":["button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi","button:Inventário","button:Personagem","button:Mapas","button:Opções","button:Entendi"]},"tabBancada":{"visited":13,"noVisibleFocus":["button:Fechar"],"trapped":false,"order":["button:Entendi","button:Inventário","button:Personagem","button:Skills","button:Filtro","button:Bancada","button:Mapas","button:Opções","button:Equipar melhorias3","button:Fechar","button:Forjar","button:Mercador","button:Receitas","button:Entendi","button:Inventário","button:Personagem","button:Skills","button:Filtro","button:Bancada","button:Mapas","button:Opções","button:Equipar melhorias3","button:Fechar","button:For
+
+== 360px
+telas auditadas: 16
+  [serious] color-contrast: Elements must meet minimum color contrast ratio thresholds — 3 tela(s), 14 elemento(s)
+  [serious] target-size: All touch targets must be 24px large, or leave sufficient space — 1 tela(s), 1 elemento(s)
+  [moderate] landmark-one-main: Document should have one main landmark — 1 tela(s), 1 elemento(s)
+  [moderate] region: All page content should be contained by landmarks — 16 tela(s), 35 elemento(s)
+  [moderate] heading-order: Heading levels should only increase by one — 1 tela(s), 1 elemento(s)
+  extra: {"trancadas":["Ruptura"],"escNaoFecha":[]}
+
+zoom 200%: {"Inventário":{"overflowX":0,"janelaCortada":false},"Bancada":{"overflowX":0,"janelaCortada":false},"Opções":{"overflowX":0,"janelaCortada":false}}
+exit 0

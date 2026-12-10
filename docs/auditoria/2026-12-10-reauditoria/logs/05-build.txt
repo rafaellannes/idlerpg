@@ -1,0 +1,115 @@
+
+> oathbrand@0.1.0 build
+> tsc --noEmit && vite build && tsx scripts/bundle-budget.ts
+
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 926 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.80 kB │ gzip:   0.45 kB
+dist/assets/whirlwind-CqxB5xGd.png                 4.25 kB
+dist/assets/santuario-CPHWnWQk.png                 4.50 kB
+dist/assets/globo-fkPJ1G8c.png                     4.65 kB
+dist/assets/icespikes-CVToBJlZ.png                 5.45 kB
+dist/assets/bau-fechado-lZ2IOE2k.png               5.63 kB
+dist/assets/dust-C0UaYzI2.png                      5.90 kB
+dist/assets/retrato-Do0rOmHH.png                   6.81 kB
+dist/assets/slash-DfiIJyYn.png                     7.07 kB
+dist/assets/warn-DpNJM-CG.png                      8.90 kB
+dist/assets/smoke-D9kn6XQf.png                     9.34 kB
+dist/assets/jacquard12-CFgZUtB9.woff2             18.44 kB
+dist/assets/alegreya-400-BLlBRtDv.woff2           22.88 kB
+dist/assets/alegreya-400-italico-BXpar-rJ.woff2   23.15 kB
+dist/assets/alegreya-sc-400-nTGC35F9.woff2        29.09 kB
+dist/assets/alegreya-sc-700-ztAmjLTs.woff2        30.66 kB
+dist/assets/barra-DtFinAjE.png                    47.57 kB
+dist/assets/salao-ByOGoc7F.png                   112.95 kB
+dist/assets/patio-BYsGnbPf.png                   113.63 kB
+dist/assets/diabrete-DWMB79G_.png                161.70 kB
+dist/assets/esqueleto-BhUL00Qm.png               161.74 kB
+dist/assets/cria-D3F-jHZt.png                    175.65 kB
+dist/assets/espectro-D6L1oLUY.png                187.52 kB
+dist/assets/cavaleiro-D8XRon87.png               201.46 kB
+dist/assets/castela-DGZ2d6q5.png                 235.82 kB
+dist/assets/heroi-Cxf3iACH.png                   258.55 kB
+dist/assets/guarda-3STyPdSY.png                  280.47 kB
+dist/assets/sim.worker-B6qfocUK.js               284.49 kB
+dist/assets/carcereiro-CuJGfobw.png              325.18 kB
+dist/assets/index-DxLuvud0.css                    96.85 kB │ gzip:  25.33 kB
+dist/assets/webworkerAll-Dd1KfFQ4.js               0.05 kB │ gzip:   0.06 kB
+dist/assets/Filter-D701uZXD.js                     0.88 kB │ gzip:   0.47 kB
+dist/assets/CanvasPool-Ch5HfOXz.js                 1.85 kB │ gzip:   0.81 kB
+dist/assets/getTexelRangeRects-C3Dz8up-.js        10.24 kB │ gzip:   2.71 kB
+dist/assets/init-Dic9026q.js                      15.77 kB │ gzip:   4.87 kB
+dist/assets/CanvasRenderer-BDBjJ8qZ.js            27.10 kB │ gzip:   7.93 kB
+dist/assets/BitmapFont-hiBAUb7M.js                33.28 kB │ gzip:  11.09 kB
+dist/assets/browserAll-BLVjnhCv.js                43.51 kB │ gzip:  11.28 kB
+dist/assets/RenderTargetSystem-BvfrKWRB.js        54.26 kB │ gzip:  14.97 kB
+dist/assets/WebGPURenderer-ClYli2aO.js            60.65 kB │ gzip:  17.33 kB
+dist/assets/WebGLRenderer-DcTlTI07.js             75.91 kB │ gzip:  20.80 kB
+dist/assets/index-mHZE_KHP.js                    968.53 kB │ gzip: 335.31 kB
+
+[32m✓ built in 550ms[39m
+assets\index-mHZE_KHP.js                           945.8 KB  gzip  325.4 KB
+assets\carcereiro-CuJGfobw.png                     317.6 KB  gzip  316.3 KB
+assets\sim.worker-B6qfocUK.js                      277.8 KB  gzip   82.1 KB
+assets\guarda-3STyPdSY.png                         273.9 KB  gzip  273.6 KB
+assets\heroi-Cxf3iACH.png                          252.5 KB  gzip  251.8 KB
+assets\castela-DGZ2d6q5.png                        230.3 KB  gzip  228.3 KB
+assets\cavaleiro-D8XRon87.png                      196.7 KB  gzip  195.9 KB
+assets\espectro-D6L1oLUY.png                       183.1 KB  gzip  182.2 KB
+assets\cria-D3F-jHZt.png                           171.5 KB  gzip  171.3 KB
+assets\esqueleto-BhUL00Qm.png                      158.0 KB  gzip  157.6 KB
+assets\diabrete-DWMB79G_.png                       157.9 KB  gzip  157.6 KB
+assets\patio-BYsGnbPf.png                          111.0 KB  gzip  110.2 KB
+assets\salao-ByOGoc7F.png                          110.3 KB  gzip  109.7 KB
+assets\index-DxLuvud0.css                           94.6 KB  gzip   24.6 KB
+assets\WebGLRenderer-DcTlTI07.js                    74.1 KB  gzip   20.2 KB
+assets\WebGPURenderer-ClYli2aO.js                   59.2 KB  gzip   16.8 KB
+assets\RenderTargetSystem-BvfrKWRB.js               53.0 KB  gzip   14.5 KB
+assets\barra-DtFinAjE.png                           46.5 KB  gzip   46.3 KB
+assets\browserAll-BLVjnhCv.js                       42.5 KB  gzip   11.0 KB
+assets\BitmapFont-hiBAUb7M.js                       32.5 KB  gzip   10.7 KB
+assets\alegreya-sc-700-ztAmjLTs.woff2               29.9 KB  gzip   30.0 KB
+assets\alegreya-sc-400-nTGC35F9.woff2               28.4 KB  gzip   28.4 KB
+assets\CanvasRenderer-BDBjJ8qZ.js                   26.5 KB  gzip    7.7 KB
+assets\alegreya-400-italico-BXpar-rJ.woff2          22.6 KB  gzip   22.6 KB
+assets\alegreya-400-BLlBRtDv.woff2                  22.3 KB  gzip   22.4 KB
+assets\jacquard12-CFgZUtB9.woff2                    18.0 KB  gzip   18.0 KB
+assets\init-Dic9026q.js                             15.4 KB  gzip    4.7 KB
+assets\getTexelRangeRects-C3Dz8up-.js               10.0 KB  gzip    2.7 KB
+assets\smoke-D9kn6XQf.png                            9.1 KB  gzip    8.9 KB
+assets\warn-DpNJM-CG.png                             8.7 KB  gzip    7.7 KB
+assets\slash-DfiIJyYn.png                            6.9 KB  gzip    6.0 KB
+assets\retrato-Do0rOmHH.png                          6.7 KB  gzip    6.7 KB
+assets\dust-C0UaYzI2.png                             5.8 KB  gzip    5.6 KB
+assets\bau-fechado-lZ2IOE2k.png                      5.5 KB  gzip    5.5 KB
+assets\icespikes-CVToBJlZ.png                        5.3 KB  gzip    4.9 KB
+assets\globo-fkPJ1G8c.png                            4.5 KB  gzip    4.6 KB
+assets\santuario-CPHWnWQk.png                        4.4 KB  gzip    4.4 KB
+licencas\OFL-Jacquard12.txt                          4.4 KB  gzip    2.0 KB
+licencas\OFL-Alegreya.txt                            4.4 KB  gzip    2.0 KB
+assets\whirlwind-CqxB5xGd.png                        4.2 KB  gzip    4.2 KB
+assets\CanvasPool-Ch5HfOXz.js                        1.8 KB  gzip    0.8 KB
+assets\Filter-D701uZXD.js                            0.9 KB  gzip    0.5 KB
+index.html                                           0.8 KB  gzip    0.4 KB
+icon.svg                                             0.4 KB  gzip    0.2 KB
+manifest.webmanifest                                 0.4 KB  gzip    0.2 KB
+assets\webworkerAll-Dd1KfFQ4.js                      0.1 KB  gzip    0.1 KB
+
+Por parte (download | textura decodificada):
+  código          1635.7 KB | -
+  arte inicial     805.5 KB | 12.8 MB
+  zona z1          744.4 KB | 14.1 MB
+  zona z2          720.5 KB | 14.0 MB
+  fontes           121.3 KB | -
+  outros             8.8 KB | -
+
+Download inicial (até a z1): 3315.7 KB; zonas seguintes, durante o jogo: 720.5 KB
+Total: 4036.2 KB (gzip 2907.4 KB) — orçamento 6144.0 KB
+✓ Dentro do orçamento.
+
+real	0m3.178s
+user	0m0.075s
+sys	0m0.121s

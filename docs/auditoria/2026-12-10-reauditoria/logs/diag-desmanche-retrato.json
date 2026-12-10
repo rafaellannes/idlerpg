@@ -1,0 +1,306 @@
+{
+  "360x780": {
+    "itens": 1,
+    "abaLixeira": {
+      "x": 248.390625,
+      "y": 164.203125,
+      "width": 64.578125,
+      "height": 29
+    },
+    "abaLixeiraPorCima": "button. \"Lixeira\"",
+    "gesto": "toque (tap)",
+    "logo": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "movimento": [
+      "123/593/408/0"
+    ],
+    "segundoToque": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "slotCaixa": {
+      "x": 30,
+      "y": 407.609375,
+      "width": 27.296875,
+      "height": 27.296875
+    },
+    "slotPorCima": "button.slot.rarity-0",
+    "cliqueDom": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "depois250ms": {
+      "selecionado": true,
+      "acoes": 6,
+      "mesmaJanela": true,
+      "ativo": "on"
+    },
+    "dica": {
+      "existe": true,
+      "caixa": [
+        30,
+        749,
+        300,
+        407
+      ],
+      "acoes": [
+        "Equipar",
+        "Vender (4)",
+        "Desmanchar (2)",
+        "Travar",
+        "Guardar no baú",
+        "Levar à bancada"
+      ],
+      "caixas": [
+        "55,965 rolagem 0",
+        "55,965 rolagem 0",
+        "55,965 rolagem 0"
+      ],
+      "vh": 780
+    },
+    "botoes": 2,
+    "rotulos": [
+      "Desmanchar Comuns e Encantados",
+      "Desmanchar (2)"
+    ],
+    "caixa": {
+      "x": 30,
+      "y": 685.890625,
+      "width": 205.796875,
+      "height": 40
+    },
+    "porCima": "section.janela.moldura.janela-inventory \"Inventário×Equipamento e bolsaMateriaisLixeiraBaú da EraElmo\"",
+    "clique": "ok"
+  },
+  "768x1024": {
+    "itens": 1,
+    "abaLixeira": {
+      "x": 248.390625,
+      "y": 222.765625,
+      "width": 64.578125,
+      "height": 29
+    },
+    "abaLixeiraPorCima": "button. \"Lixeira\"",
+    "gesto": "clique de mouse",
+    "logo": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "movimento": [
+      "182/778/891/0",
+      "182/778/865/0"
+    ],
+    "segundoToqueErro": "locator.click: Timeout 3000ms exceeded.",
+    "segundoToque": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "slotCaixa": {
+      "x": 150.5,
+      "y": 891.421875,
+      "width": 44,
+      "height": 44
+    },
+    "slotPorCima": "button.slot.rarity-0",
+    "cliqueDom": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "depois250ms": {
+      "selecionado": true,
+      "acoes": 6,
+      "mesmaJanela": true,
+      "ativo": ""
+    },
+    "dica": {
+      "existe": true,
+      "caixa": [
+        30,
+        1230,
+        708,
+        263
+      ],
+      "acoes": [
+        "Equipar",
+        "Vender (4)",
+        "Desmanchar (2)",
+        "Travar",
+        "Guardar no baú",
+        "Levar à bancada"
+      ],
+      "caixas": [
+        "55,1412 rolagem 0",
+        "55,1412 rolagem 0",
+        "55,1412 rolagem 0"
+      ],
+      "vh": 1024
+    },
+    "botoes": 2,
+    "rotulos": [
+      "Desmanchar Comuns e Encantados",
+      "Desmanchar (2)"
+    ],
+    "caixa": {
+      "x": 187.109375,
+      "y": 1178.421875,
+      "width": 205.796875,
+      "height": 28
+    },
+    "porCima": null,
+    "clique": "ok"
+  },
+  "820x1180": {
+    "itens": 1,
+    "abaLixeira": {
+      "x": 248.390625,
+      "y": 260.203125,
+      "width": 64.578125,
+      "height": 29
+    },
+    "abaLixeiraPorCima": "button. \"Lixeira\"",
+    "gesto": "clique de mouse",
+    "logo": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "movimento": [
+      "219/897/903/0",
+      "219/897/929/0"
+    ],
+    "segundoToqueErro": "locator.click: Timeout 3000ms exceeded.",
+    "segundoToque": {
+      "selecionado": false,
+      "acoes": 0
+    },
+    "slotCaixa": {
+      "x": 176.5,
+      "y": 928.859375,
+      "width": 44,
+      "height": 44
+    },
+    "slotPorCima": "button.slot.rarity-0",
+    "cliqueDom": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "depois250ms": {
+      "selecionado": true,
+      "acoes": 6,
+      "mesmaJanela": true,
+      "ativo": ""
+    },
+    "dica": {
+      "existe": true,
+      "caixa": [
+        30,
+        1267,
+        760,
+        263
+      ],
+      "acoes": [
+        "Equipar",
+        "Vender (4)",
+        "Desmanchar (2)",
+        "Travar",
+        "Guardar no baú",
+        "Levar à bancada"
+      ],
+      "caixas": [
+        "55,1449 rolagem 0",
+        "55,1449 rolagem 0",
+        "55,1449 rolagem 0"
+      ],
+      "vh": 1180
+    },
+    "botoes": 2,
+    "rotulos": [
+      "Desmanchar Comuns e Encantados",
+      "Desmanchar (2)"
+    ],
+    "caixa": {
+      "x": 187.109375,
+      "y": 1215.859375,
+      "width": 205.796875,
+      "height": 28
+    },
+    "porCima": null,
+    "clique": "ok"
+  },
+  "1024x768": {
+    "itens": 1,
+    "abaLixeira": {
+      "x": 618.390625,
+      "y": 75,
+      "width": 64.578125,
+      "height": 29
+    },
+    "abaLixeiraPorCima": "button. \"Lixeira\"",
+    "gesto": "clique de mouse",
+    "logo": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "movimento": [
+      "34/600/481/0"
+    ],
+    "segundoToque": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "slotCaixa": {
+      "x": 456.5,
+      "y": 481.25,
+      "width": 44,
+      "height": 44
+    },
+    "slotPorCima": "button.slot.rarity-0.slot-selected",
+    "cliqueDom": {
+      "selecionado": true,
+      "acoes": 6
+    },
+    "depois250ms": {
+      "selecionado": true,
+      "acoes": 6,
+      "mesmaJanela": true,
+      "ativo": "slot rarity-0 slot-selected"
+    },
+    "dica": {
+      "existe": true,
+      "caixa": [
+        48,
+        158,
+        340,
+        361
+      ],
+      "acoes": [
+        "Equipar",
+        "Vender (4)",
+        "Desmanchar (2)",
+        "Travar",
+        "Guardar no baú",
+        "Levar à bancada"
+      ],
+      "caixas": [
+        "73,357 rolagem 0",
+        "73,357 rolagem 0",
+        "73,357 rolagem 0"
+      ],
+      "vh": 768
+    },
+    "botoes": 2,
+    "rotulos": [
+      "Desmanchar Comuns e Encantados",
+      "Desmanchar (2)"
+    ],
+    "caixa": {
+      "x": 557.109375,
+      "y": 768.25,
+      "width": 205.796875,
+      "height": 28
+    },
+    "porCima": null,
+    "clique": "ok"
+  }
+}

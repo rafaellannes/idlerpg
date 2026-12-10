@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 C:/Users/Rafael/Projetos/idlerpg/.claude/worktrees/determined-morse-0df8db
+
+ ❯ scripts/auditoria/invariants.test.ts (13 tests | 1 failed) 686ms
+   ❯ auditoria: save (regra da skill browser-platform) (1)
+     × uma cópia ilegível em current nunca vira o backup, com ou sem trustCurrent 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/auditoria/invariants.test.ts > auditoria: save (regra da skill browser-platform) > uma cópia ilegível em current nunca vira o backup, com ou sem trustCurrent
+AssertionError: expected { version: 999, state: { lixo: true } } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "state": {
+    "lixo": true,
+  },
+  "version": 999,
+}
+
+ ❯ scripts/auditoria/invariants.test.ts:227:44
+    225|     // Com trustCurrent (o worker confia no que ele mesmo gravou), a c…
+    226|     // no play.spec.ts (corrupção com a página aberta) o backup bom fo…
+    227|     expect(backupToKeep(unreadable, true)).toBeNull();
+       |                                            ^
+    228|   });
+    229| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  04:11:19
+   Duration  1.43s (tests 58%, import 26%, transform 15%, worker 1%)
+

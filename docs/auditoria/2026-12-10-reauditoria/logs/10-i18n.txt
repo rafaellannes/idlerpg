@@ -1,0 +1,2 @@
+chaves literais usadas: 332; ausentes no pt-BR: 0
+chaves no pt-BR: 1118; no en: 32 (3%)

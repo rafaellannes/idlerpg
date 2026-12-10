@@ -1,0 +1,276 @@
+[
+ {
+  "screen": "criar",
+  "fonts": {
+   "Jacquard 12": 1,
+   "Alegreya SC": 3,
+   "system-ui": 3
+  },
+  "fontSizes": 4,
+  "textColors": 5,
+  "backgrounds": 2,
+  "borders": 3,
+  "radii": [
+   "2px"
+  ],
+  "shadows": 2,
+  "words": 42,
+  "textBlocks": 7,
+  "controls": 2,
+  "smallText": 1,
+  "uiCoverPct": 100,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "hud-inicio",
+  "fonts": {
+   "Jacquard 12": 2,
+   "Bahnschrift": 23,
+   "Alegreya SC": 5,
+   "system-ui": 15,
+   "Alegreya": 1
+  },
+  "fontSizes": 10,
+  "textColors": 13,
+  "backgrounds": 13,
+  "borders": 10,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 5,
+  "words": 105,
+  "textBlocks": 46,
+  "controls": 5,
+  "smallText": 13,
+  "uiCoverPct": 97,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "hud-meio",
+  "fonts": {
+   "Bahnschrift": 34,
+   "Alegreya SC": 6,
+   "system-ui": 22,
+   "Jacquard 12": 1,
+   "Alegreya": 1
+  },
+  "fontSizes": 10,
+  "textColors": 17,
+  "backgrounds": 16,
+  "borders": 10,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 8,
+  "words": 177,
+  "textBlocks": 64,
+  "controls": 9,
+  "smallText": 15,
+  "uiCoverPct": 23,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Inventário",
+  "fonts": {
+   "Bahnschrift": 41,
+   "Alegreya SC": 21,
+   "system-ui": 15,
+   "Jacquard 12": 2,
+   "Alegreya": 13,
+   "Consolas": 6
+  },
+  "fontSizes": 16,
+  "textColors": 13,
+  "backgrounds": 23,
+  "borders": 10,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 16,
+  "words": 229,
+  "textBlocks": 98,
+  "controls": 36,
+  "smallText": 37,
+  "uiCoverPct": 52,
+  "allCapsLabels": 0,
+  "centeredBlocks": 1,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Personagem",
+  "fonts": {
+   "Bahnschrift": 34,
+   "Alegreya SC": 11,
+   "system-ui": 15,
+   "Jacquard 12": 2,
+   "Alegreya": 54,
+   "Consolas": 25
+  },
+  "fontSizes": 15,
+  "textColors": 19,
+  "backgrounds": 15,
+  "borders": 9,
+  "radii": [
+   "50%",
+   "2px"
+  ],
+  "shadows": 8,
+  "words": 408,
+  "textBlocks": 141,
+  "controls": 22,
+  "smallText": 23,
+  "uiCoverPct": 52,
+  "allCapsLabels": 0,
+  "centeredBlocks": 1,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Skills",
+  "fonts": {
+   "Bahnschrift": 59,
+   "Alegreya SC": 19,
+   "system-ui": 15,
+   "Jacquard 12": 2,
+   "Alegreya": 20
+  },
+  "fontSizes": 14,
+  "textColors": 18,
+  "backgrounds": 23,
+  "borders": 18,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 13,
+  "words": 335,
+  "textBlocks": 115,
+  "controls": 45,
+  "smallText": 41,
+  "uiCoverPct": 67,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Filtro",
+  "fonts": {
+   "Bahnschrift": 32,
+   "Alegreya SC": 94,
+   "system-ui": 15,
+   "Jacquard 12": 2,
+   "Alegreya": 44
+  },
+  "fontSizes": 14,
+  "textColors": 15,
+  "backgrounds": 20,
+  "borders": 11,
+  "radii": [
+   "50%",
+   "2px"
+  ],
+  "shadows": 12,
+  "words": 390,
+  "textBlocks": 187,
+  "controls": 103,
+  "smallText": 14,
+  "uiCoverPct": 52,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Bancada",
+  "fonts": {
+   "Bahnschrift": 32,
+   "Alegreya SC": 10,
+   "system-ui": 12,
+   "Jacquard 12": 2,
+   "Consolas": 6,
+   "Alegreya": 6
+  },
+  "fontSizes": 13,
+  "textColors": 14,
+  "backgrounds": 17,
+  "borders": 10,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 11,
+  "words": 122,
+  "textBlocks": 68,
+  "controls": 19,
+  "smallText": 25,
+  "uiCoverPct": 75,
+  "allCapsLabels": 0,
+  "centeredBlocks": 1,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Mapas",
+  "fonts": {
+   "Bahnschrift": 37,
+   "Alegreya SC": 14,
+   "system-ui": 12,
+   "Jacquard 12": 2,
+   "Alegreya": 12
+  },
+  "fontSizes": 13,
+  "textColors": 17,
+  "backgrounds": 17,
+  "borders": 11,
+  "radii": [
+   "50%"
+  ],
+  "shadows": 11,
+  "words": 196,
+  "textBlocks": 77,
+  "controls": 12,
+  "smallText": 14,
+  "uiCoverPct": 47,
+  "allCapsLabels": 0,
+  "centeredBlocks": 0,
+  "nativeControls": 0,
+  "emoji": 0
+ },
+ {
+  "screen": "Opções",
+  "fonts": {
+   "Bahnschrift": 32,
+   "Alegreya SC": 15,
+   "system-ui": 12,
+   "Jacquard 12": 2,
+   "Alegreya": 28
+  },
+  "fontSizes": 13,
+  "textColors": 15,
+  "backgrounds": 20,
+  "borders": 12,
+  "radii": [
+   "50%",
+   "2px"
+  ],
+  "shadows": 12,
+  "words": 262,
+  "textBlocks": 89,
+  "controls": 35,
+  "smallText": 14,
+  "uiCoverPct": 52,
+  "allCapsLabels": 0,
+  "centeredBlocks": 1,
+  "nativeControls": 0,
+  "emoji": 0
+ }
+]
