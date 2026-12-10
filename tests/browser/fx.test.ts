@@ -315,7 +315,7 @@ describe('vitrine dos números sobre o chão', () => {
       kinds.forEach((dt, k) => s.run.pushFx({ t: 'hit', x: 2 + k * 2.2, y, v: 123 + t, crit: false, dt, who: 'm' }));
       s.run.pushFx({ t: 'hit', x: 11, y, v: 456, crit: true, dt: 'phys', who: 'm' });
       s.run.pushFx({ t: 'hit', x: 13.5, y, v: 78, crit: false, dt: 'phys', who: 'h' });
-      for (const depth of [1, 2, 3]) s.run.pushFx({ t: 'hit', x: 13.5 + depth * 1.6, y, v: 90 + depth, crit: false, dt: 'phys', who: 'm', depth } as FrameFx);
+      for (const depth of [1, 2, 3]) s.run.pushFx({ t: 'hit', x: 13.5 + depth * 1.6, y, v: 90 + depth, crit: false, dt: 'phys', who: 'm', d: depth } as FrameFx);
     };
 
     // Act

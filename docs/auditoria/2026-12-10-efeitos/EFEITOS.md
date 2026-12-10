@@ -161,7 +161,7 @@ Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`,
 
 - **Guarda armada do Revide**: a arena não sabe quando a guarda está armada (o snapshot não manda `riposteT`); um brilho
   contínuo enquanto ela estiver armada pede um campo no snapshot (frente de combate ou F10).
-- **Profundidade de cadeia**: a arena já lê um campo opcional `depth` no `FrameFx` de golpe (cor por elo). Falta a
+- **Profundidade de cadeia**: a arena já lê o campo opcional `d` (profundidade, o nome da F4) no `FrameFx` de golpe (cor por elo). Falta a
   frente de combate (F4, parte B) mandar o campo, e com ele o contador "×N" de cadeia e o tom subindo por elo no som.
 - **Som base na interface**: os sons de golpe, abate e drop ainda saem do `App.tsx` (não mexi em `src/ui`). Na F10, o
   `switch` de sons do `App.tsx` pode ir para `src/audio` (ao lado de `layers.ts`).

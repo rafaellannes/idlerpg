@@ -1027,8 +1027,8 @@ export class Arena {
       case 'hit': {
         const px = e.x * TILE;
         const py = e.y * TILE - 14;
-        // Elo da cadeia (campo `depth` que a frente de combate vai mandar nos golpes disparados por gatilho; 0 = direto).
-        const depth = 'depth' in e && typeof e.depth === 'number' ? e.depth : 0;
+        // Elo da cadeia (campo `d`, 1–4, que a frente de combate manda nos golpes disparados por gatilho; sem ele, direto).
+        const depth = 'd' in e && typeof e.d === 'number' ? e.d : 0;
         this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who, depth));
         if (e.crit && e.who === 'm' && !reduce && this.frameHeroHits <= FEEL.crit.maxHits) {
           // Crítico com peso: tremida curta e pausa de 45 ms, com recarga (numa horda os críticos não travam a tela).
