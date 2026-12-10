@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { findMerge, glyphScale, numberStyle, type RecentNumber } from '../../src/render/numbers';
+import { HARD_MAX, INFO_MAX, MAX_NUMBERS, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
 
 describe('glyphScale', () => {
   it('deve pôr cada pixel da fonte num número inteiro de pixels da tela (nítido em qualquer resolução)', async () => {
@@ -53,5 +53,31 @@ describe('numberStyle', () => {
     expect(fire.color).not.toBe(numberStyle('cold', false, 'm').color);
     expect([crit.big, crit.suffix, crit.kind]).toEqual([true, '!', 'crit']);
     expect(taken.color).toBe(numberStyle('fire', false, 'h').color);
+  });
+});
+
+describe('numberAllowed', () => {
+  it('deve tirar "BLQ" e "ESQ" quando já há 6 números vivos', () => {
+    // Act + Assert
+    expect([numberAllowed('info', false, INFO_MAX - 1), numberAllowed('info', false, INFO_MAX)]).toEqual([true, false]);
+  });
+
+  it('deve deixar o crítico passar do limite dos golpes comuns, até o teto duro', () => {
+    // Act + Assert
+    expect([numberAllowed('phys', false, MAX_NUMBERS), numberAllowed('crit', true, MAX_NUMBERS), numberAllowed('crit', true, HARD_MAX)])
+      .toEqual([false, true, false]);
+  });
+
+  it('deve mostrar sempre o dano recebido e a cura', () => {
+    // Act + Assert
+    expect([numberAllowed('taken', false, 99), numberAllowed('heal', false, 99)]).toEqual([true, true]);
+  });
+
+  it('nunca deve deixar um golpe ou texto passar do teto duro, qualquer que seja o tipo', async () => {
+    const kinds: NumberKind[] = ['phys', 'fire', 'cold', 'light', 'crit', 'info'];
+    await fc.assert(fc.property(fc.constantFrom(...kinds), fc.boolean(), fc.integer({ min: HARD_MAX }), (kind, big, live) => {
+      // Act + Assert
+      expect(numberAllowed(kind, big, live)).toBe(false);
+    }));
   });
 });

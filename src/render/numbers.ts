@@ -47,3 +47,17 @@ export function findMerge(recent: readonly RecentNumber[], x: number, y: number,
 
 /** No máximo tantos números na tela; acima disso, só críticos e dano recebido aparecem (o Redemoinho atinge muitos). */
 export const MAX_NUMBERS = 12;
+/** "BLQ" e "ESQ" contam no limite e somem quando já há tantos números vivos (auditoria P3.1: empilhavam na heroína). */
+export const INFO_MAX = 6;
+/** Teto duro: nem crítico passa disso (200 monstros com o Redemoinho no rank 10 viravam sopa de números). */
+export const HARD_MAX = 20;
+
+/**
+ * Pode aparecer mais um número com `live` números vivos? Dano recebido e cura sempre aparecem (somam no mesmo lugar,
+ * então são poucos); texto de esquiva/bloqueio só até INFO_MAX; golpe comum até MAX_NUMBERS; crítico até HARD_MAX.
+ */
+export function numberAllowed(kind: NumberKind, big: boolean, live: number): boolean {
+  if (kind === 'taken' || kind === 'heal') return true;
+  if (kind === 'info') return live < INFO_MAX;
+  return live < (big ? HARD_MAX : MAX_NUMBERS);
+}

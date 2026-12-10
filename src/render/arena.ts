@@ -30,7 +30,8 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { MAX_NUMBERS, MERGE_WINDOW, findMerge, glyphScale, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { MERGE_WINDOW, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { HeroOverlay } from './heroOverlay';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
@@ -275,6 +276,8 @@ export class Arena {
   private readonly heroLamp: Light = { x: 0, y: 0, r: 52, i: 0.3, color: '#ffb46a', kind: 'torch', fall: 2 };
   /** Ar da Era: cinza caindo, brasas subindo e fumaça em volta da sala (render/atmosphere.ts). */
   private readonly air: EraAir;
+  /** A heroína por cima dos próprios efeitos, contorno no pico e brilhos no corpo (render/heroOverlay.ts). */
+  private readonly overlay: HeroOverlay;
   private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
   private cur: FrameSnapshot | null = null;
   private frameAt = 0;
@@ -312,10 +315,11 @@ export class Arena {
     this.fx = buildFxTextures();
     for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
     this.air = new EraAir(airArt, this.rng);
+    this.overlay = new HeroOverlay(heroSheet.textureSource);
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
     this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots,
-      this.air.ash, this.air.embers, this.fxAdd, this.numbers, this.streakLabel);
+      this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
     this.fade.alpha = 0;
@@ -351,7 +355,7 @@ export class Arena {
     this.heroBody.texture = this.heroClips.parada.south[0] ?? Texture.EMPTY;
     this.heroBody.anchor.set(HERO_FOOT.x, HERO_FOOT.y);
     this.heroBody.scale.set(1 / HD);
-    this.hero.addChild(this.heroBody);
+    this.hero.addChild(this.overlay.aura, this.heroBody);
     this.entities.addChild(this.hero);
     this.heroLight = new Sprite(this.atlas.glow);
     this.heroLight.anchor.set(0.5);
@@ -479,6 +483,7 @@ export class Arena {
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
     this.res = res;
     this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    this.overlay.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
@@ -538,6 +543,7 @@ export class Arena {
     this.observer.disconnect();
     this.app.ticker.remove(this.update, this);
     for (const t of this.roomTextures) t.destroy(true);
+    this.overlay.destroy();
     this.app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
     // Atlas carregado pelo Assets: destruir só os quadros e descarregar a imagem (permite recriar a arena).
     this.heroSheet.destroy();
@@ -903,7 +909,7 @@ export class Arena {
       this.setNumberText(hit.c, shortNumber(hit.v) + st.suffix, st.color);
       return;
     }
-    if (this.liveNumbers >= MAX_NUMBERS && !st.big && st.kind !== 'taken') return;
+    if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
     const c = this.number(shortNumber(v) + st.suffix, x, y, st.color, st.big);
     this.recentNumbers.push({ x, y, t: this.time, kind: st.kind, c, v });
   }
@@ -932,7 +938,7 @@ export class Arena {
       case 'miss': {
         // Esquiva/bloqueio: no máximo um texto por meio segundo no mesmo lugar (empilhava "BLQ" sobre a heroína).
         const mx = e.x * TILE; const my = e.y * TILE - 16;
-        if ((this.opts.damageNumbers?.() ?? 'all') !== 'all') break;
+        if ((this.opts.damageNumbers?.() ?? 'all') !== 'all' || !numberAllowed('info', false, this.liveNumbers)) break;
         if (this.recentInfo.some((r) => this.time - r.t < 0.5 && Math.abs(r.x - mx) < 12 && Math.abs(r.y - my) < 12)) break;
         this.recentInfo = [...this.recentInfo.filter((r) => this.time - r.t < 0.5), { x: mx, y: my, t: this.time }];
         this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, '#dcd6f0', false);
@@ -1545,6 +1551,26 @@ export class Arena {
 
   // ─────────────────────────────── por frame ───────────────────────────────
 
+  /** Efeitos de luz (fxAdd) vivos sobre o corpo da heroína: decide a cópia por cima e o contorno. */
+  private fxNearHero(): number {
+    const cx = this.heroPx;
+    const cy = this.heroPy - 10;
+    let n = 0;
+    for (const e of this.effects) {
+      const o = e.obj;
+      if (!o || o.parent !== this.fxAdd || !o.visible || o.alpha < 0.15) continue;
+      if (Math.abs(o.x - cx) < 14 && Math.abs(o.y - cy) < 16) n++;
+    }
+    return n;
+  }
+
+  /** Monstros colados na heroína (na horda ela some entre eles). */
+  private monstersNearHero(hx: number, hy: number): number {
+    let n = 0;
+    for (const v of this.monsters.values()) if (Math.abs(v.root.x - hx) < 12 && Math.abs(v.root.y - hy) < 9) n++;
+    return n;
+  }
+
   private update(ticker: Ticker): void {
     const dt = Math.min(0.1, ticker.deltaMS / 1000);
     if (this.hitStop > 0) {
@@ -1682,6 +1708,7 @@ export class Arena {
     this.heroLight.tint = awake ? 0xff7a2a : fever ? 0xd03040 : 0xffb46a;
     // Luz de base do bioma (rooms.json → atmosphere.heroLight): com a sala mais escura, a heroína abre uma poça quente.
     this.heroLight.alpha = awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6;
+    this.overlay.sync(this.heroBody, this.fxNearHero(), this.monstersNearHero(hx, hy), dt, this.res, this.time, dead, this.opts.reduceFx());
     this.modeSparkT -= dt;
     if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {
       this.modeSparkT = awake ? 0.08 : 0.22;

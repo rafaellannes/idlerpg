@@ -203,6 +203,99 @@ describe('vitrine de efeitos dos monstros', () => {
   });
 });
 
+describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, drops, pico)', () => {
+  it('crítico: número maior com "!", estrela maior e tremida', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const target = foe(s.run, 'skeleton', 'normal', 1.2, 0);
+    foe(s.run, 'skeleton', 'normal', 1.1, 0.9);
+    const cleave = resolveSkill(skillDef('cleave'), 5, [], {});
+    s.run.stats.critChance = 100;
+
+    // Act
+    await play(s, 'peso-critico', 8, [0, 1, 2, 4], (t) => { if (t === 0 || t === 4) s.run.cast(0, cleave, target); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('mortes de comum, elite, raro e chefe desenham camadas diferentes', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const ids = [['skeleton', 'normal'], ['skeleton', 'elite'], ['skeleton', 'rare'], ['frost_lady', 'boss']].map(([kind, tier], k) =>
+      foe(s.run, kind!, tier as MonsterTier, 2 + k * 2.2, 0));
+
+    // Act
+    await play(s, 'peso-mortes', 17, [1, 2, 5, 6, 9, 10, 13, 14, 16], (t) => {
+      pin(s, ids);
+      const k = [1, 5, 9, 13].indexOf(t);
+      if (k >= 0) s.run.kill(ids[k]!);
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('subida de nível: coluna de luz e brilho na heroína', async () => {
+    // Arrange
+    const s = await stage('z2');
+
+    // Act
+    await play(s, 'peso-nivel', 8, [1, 2, 3, 5], (t) => { if (t === 1) s.run.pushFx({ t: 'level', level: 31 }); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('drops por raridade, com "melhor que o equipado"', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const at = (dx: number) => ({ x: s.run.hero.x + dx, y: s.run.hero.y + 0.6 });
+
+    // Act
+    await play(s, 'peso-drops', 12, [1, 3, 5, 6, 8], (t) => {
+      if (t === 0) s.run.pushFx({ t: 'drop', ...at(-2), r: 0, label: 'item', better: false });
+      if (t === 2) s.run.pushFx({ t: 'drop', ...at(1.5), r: 1, label: 'item', better: true });
+      if (t === 4) s.run.pushFx({ t: 'drop', ...at(3.5), r: 2, label: 'item', better: true });
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('pico: Redemoinho no rank 10 numa horda que morre, com BLQ, ESQ e críticos (a heroína continua achável)', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const whirl = resolveSkill(skillDef('whirlwind'), 10, [], {});
+    s.run.stats.critChance = 30;
+    const refill = () => {
+      let alive = 0;
+      for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i]) alive++;
+      for (let k = alive; k < 28; k++) {
+        const a = (k / 28) * Math.PI * 2 + alive;
+        const r = 0.8 + (k % 4) * 0.7;
+        const i = s.run.mon.spawn(['skeleton', 'knight', 'wraith'][k % 3]!, k % 9 === 0 ? 'elite' : 'normal', s.run.level,
+          s.run.hero.x + Math.cos(a) * r, s.run.hero.y + Math.sin(a) * r * 0.7, 300 + k, []);
+        if (i >= 0) { s.run.mon.maxHp[i] = 40; s.run.mon.hp[i] = 40; }
+      }
+    };
+
+    // Act
+    await play(s, 'pico', 14, [3, 6, 9, 12], (t) => {
+      s.run.hero.x = 7; s.run.hero.y = 6.5;
+      refill();
+      const target = s.run.mon.alive.findIndex((a) => a === 1);
+      if (t % 6 === 0) s.run.cast(1, whirl, target);
+      const h = s.run.hero;
+      s.run.pushFx({ t: 'miss', x: h.x, y: h.y, kind: t % 2 ? 'block' : 'evade' });
+      s.run.pushFx({ t: 'miss', x: h.x + 0.1, y: h.y, kind: 'block' });
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('vitrine de estados', () => {
   it('doenças (sangramento, queimadura, frio, choque, congelado) desenham sem erro', async () => {
     // Arrange

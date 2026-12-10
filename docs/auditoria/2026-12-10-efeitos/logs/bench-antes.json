@@ -1,0 +1,202 @@
+[
+  {
+    "cpuThrottle": 1,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "normal",
+    "count": 0,
+    "frames": 26838,
+    "fpsMean": 2683.8,
+    "fps1pctLow": 1277.9,
+    "frameMaxMs": 4.9,
+    "frameP95Ms": 0.5,
+    "monstersInFrame": 14,
+    "fxPerTickMax": 6,
+    "fxPerTickMean": 0.6,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.16344827577985566,
+      "p95": 0.5,
+      "max": 1.4000000059604645
+    },
+    "arena": {
+      "time": 18.495900000000223,
+      "fade": 0,
+      "effects": 5,
+      "fadeEffects": 0,
+      "monsters": 10,
+      "corpses": 1,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 55,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "cpuThrottle": 1,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "horda",
+    "count": 200,
+    "frames": 6233,
+    "fpsMean": 623.1,
+    "fps1pctLow": 219.3,
+    "frameMaxMs": 18,
+    "frameP95Ms": 2.6,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 91,
+    "fxPerTickMean": 13.2,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.6937931038182358,
+      "p95": 1.4000000059604645,
+      "max": 29.200000002980232
+    },
+    "arena": {
+      "time": 17.640800000000482,
+      "fade": 0,
+      "effects": 49,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 0,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 92,
+    "errors": []
+  },
+  {
+    "cpuThrottle": 1,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "pico",
+    "count": 200,
+    "frames": 5521,
+    "fpsMean": 552,
+    "fps1pctLow": 222,
+    "frameMaxMs": 7.1,
+    "frameP95Ms": 3.1,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 200,
+    "fxPerTickMean": 18,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.5144827594017161,
+      "p95": 1.5999999940395355,
+      "max": 4.799999997019768
+    },
+    "arena": {
+      "time": 17.614300000000465,
+      "fade": 0,
+      "effects": 19,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 36,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 128,
+    "errors": []
+  },
+  {
+    "cpuThrottle": 4,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "normal",
+    "count": 0,
+    "frames": 8530,
+    "fpsMean": 852.8,
+    "fps1pctLow": 212.8,
+    "frameMaxMs": 24,
+    "frameP95Ms": 1.8,
+    "monstersInFrame": 14,
+    "fxPerTickMax": 6,
+    "fxPerTickMean": 0.6,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.1503448269490538,
+      "p95": 0.5,
+      "max": 1.0999999940395355
+    },
+    "arena": {
+      "time": 18.432300000000588,
+      "fade": 0,
+      "effects": 4,
+      "fadeEffects": 0,
+      "monsters": 10,
+      "corpses": 1,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 31,
+    "errors": []
+  },
+  {
+    "cpuThrottle": 4,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "horda",
+    "count": 200,
+    "frames": 1132,
+    "fpsMean": 113.1,
+    "fps1pctLow": 13,
+    "frameMaxMs": 87.3,
+    "frameP95Ms": 36.6,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 91,
+    "fxPerTickMean": 13.2,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.6820689653528148,
+      "p95": 2.0999999940395355,
+      "max": 4.700000002980232
+    },
+    "arena": {
+      "time": 17.61290000000011,
+      "fade": 0,
+      "effects": 52,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 0,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 46,
+    "errors": []
+  },
+  {
+    "cpuThrottle": 4,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "pico",
+    "count": 200,
+    "frames": 2297,
+    "fpsMean": 229.6,
+    "fps1pctLow": 60.8,
+    "frameMaxMs": 31.1,
+    "frameP95Ms": 6.9,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 200,
+    "fxPerTickMean": 18,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.4903448278534001,
+      "p95": 1.5,
+      "max": 4.700000002980232
+    },
+    "arena": {
+      "time": 17.65090000000036,
+      "fade": 0,
+      "effects": 21,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 36,
+      "roomHd": 4,
+      "hitStop": 0
+    },
+    "heapMB": 100,
+    "errors": []
+  }
+]
