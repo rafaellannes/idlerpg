@@ -219,3 +219,8 @@ Formato: data — decisão — por quê.
   - A lâmina foi encurtada para 0,3 do comprimento e teve a ponta afinada de novo (`fx.mjs --squash --tip`). Ficou com
     ~12×3,5 px lógicos, a espessura de antes, agora com ponta e corpo.
   - Em cinza, porque a arena tinge pelo elemento (ciano físico, frio, raio, fogo).
+- **Marca em brasa no chão (2026-12-10, frente F8, parte 3 de `docs/identidade-visual.md`)**: a entrada de cada sala
+  já vem acesa (é a saída da anterior), e a saída acende quando a sala fica limpa. A sequência de marcas acesas vira
+  o rastro do juramento. Na sala do chefe, o altar fica no alto, em frente ao portão.
+  - O render só lê a fase da corrida; nada mudou na simulação.
+  - Se chega reforço, a saída apaga e acende de novo.

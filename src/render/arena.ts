@@ -15,6 +15,13 @@ import fxAshUrl from '../assets/fx/ash.png';
 import fxEmberUrl from '../assets/fx/ember.png';
 import fxSmokeUrl from '../assets/fx/smoke.png';
 import fxBladeUrl from '../assets/fx/blade.png';
+import markDoorColdUrl from '../assets/marca/marca-apagada-96.png';
+import markDoorLitUrl from '../assets/marca/marca-acesa-96.png';
+import markDoorFlashUrl from '../assets/marca/marca-brilho-96.png';
+import markAltarColdUrl from '../assets/marca/marca-apagada-128.png';
+import markAltarLitUrl from '../assets/marca/marca-acesa-128.png';
+import markAltarFlashUrl from '../assets/marca/marca-brilho-128.png';
+import { BrandMarks, type BrandTextures, type MarkTextures } from './brandMark';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -281,6 +288,8 @@ export class Arena {
   private shake = 0;
   /** Objetos dos eventos em HD (carregados no create; sem eles, os desenhados em código). */
   eventArt: Readonly<EventArt> | null = null;
+  /** Marca em brasa nas portas e no altar do chefe (brandMark.ts); entra depois de carregar a arte. */
+  private marks: BrandMarks | null = null;
   /** Congela a arena por um instante (peso do golpe): morte de chefe, drop Primoroso. */
   private hitStop = 0;
   /** Abates em sequência (janela curta) para o contador "x12" sobre o herói. */
@@ -392,6 +401,15 @@ export class Arena {
     };
     for (const t of Object.values(ev)) t.source.scaleMode = 'nearest';
     arena.eventArt = ev;
+    const markTex = async (cold: string, lit: string, flash: string): Promise<MarkTextures> => {
+      const t = { cold: await Assets.load<Texture>(cold), lit: await Assets.load<Texture>(lit), flash: await Assets.load<Texture>(flash) };
+      for (const x of Object.values(t)) x.source.scaleMode = 'nearest';
+      return t;
+    };
+    arena.attachMarks({
+      door: await markTex(markDoorColdUrl, markDoorLitUrl, markDoorFlashUrl),
+      altar: await markTex(markAltarColdUrl, markAltarLitUrl, markAltarFlashUrl),
+    });
     // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
     await arena.loadZone('z1');
     await Promise.all(EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)));
@@ -496,6 +514,18 @@ export class Arena {
   }
 
   /** Números internos para o modo de teste (window.__TEST__.arena). */
+  /** Marca em brasa: apagada logo acima do chão (a escuridão da sala cai sobre ela), acesa na luz somada. */
+  private attachMarks(tex: BrandTextures): void {
+    this.marks = new BrandMarks(tex, this.atlas.glow, HD, () => this.opts.reduceFx());
+    this.world.addChildAt(this.marks.floorLayer, this.world.getChildIndex(this.floor) + 1);
+    this.lightAdd.addChild(this.marks.lightLayer);
+  }
+
+  /** Estado das marcas da sala (testes da vitrine). */
+  markStates(): ReturnType<BrandMarks['states']> {
+    return this.marks?.states() ?? [];
+  }
+
   debugInfo(): Record<string, number> {
     return {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
@@ -539,6 +569,7 @@ export class Arena {
       void this.loadZone(f.map.zone).then(() => (next ? this.loadZone(next) : undefined));
     }
     this.frameStamp++;
+    this.marks?.setPhase(f.phase);
     this.auraOn = f.hero.aura;
     // Herói
     this.hpx = this.cur ? this.hx : f.hero.x;
@@ -757,6 +788,7 @@ export class Arena {
     this.heroLamp.i = atm.heroLight;
     const fire = built.lights.filter((l) => l.kind === 'ember' || l.kind === 'lava' || l.kind === 'torch').map((l) => ({ x: l.x, y: l.y }));
     this.air.setRoom(atm, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, { x: -this.ox, y: -this.oy, w: this.lw, h: this.lh }, fire, this.opts.reduceFx());
+    this.marks?.setRoom(view);
     this.fade.alpha = 1;
     this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
     this.cur = null;
@@ -1536,6 +1568,7 @@ export class Arena {
     }
 
     this.air.update(dt, this.time);
+    this.marks?.update(dt);
 
     // Luzes: chamas e tremulação em degraus
     for (const l of this.lights) {

@@ -502,3 +502,19 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
 - Teste `tests/render/bladeArt.test.ts`: cinza, comprida com a ponta à direita, tamanho de projétil.
 - Comparação na vitrine: `art/raw/lamina/vitrine/antes-depois2.png`.
 
+
+### Parte 3: marca em brasa no chão (feita)
+
+- O anel da marca (FLUX, lote 22, semente 8201) em 3 estados com a mesma forma: apagada (sulco carbonizado), acesa
+  (luz somada) e brilho (clarão de acender). Gerados por `node scripts/art/marca.mjs` (`art/prompts/marca.json`):
+  `src/assets/marca/`, 96 px nas portas e 128 px no altar.
+- `src/render/brandMark.ts`:
+  - a marca da entrada já vem acesa;
+  - a da saída (e o altar do chefe, no alto da sala em frente ao portão) acende quando a fase vira
+    `toExit`/`done`, com o clarão e uma poça de luz que abre e assenta;
+  - tremula em degraus;
+  - sem clarão nem tremular com "Reduzir tremidas e flashes".
+- Na `arena.ts`, só acréscimos (combinado com a F3).
+- Testes: `tests/render/brandMark.test.ts` (posições em todas as salas, regra de acender, clarão) e
+  `tests/browser/brandMark.test.ts` (sala limpa na arena de verdade; capturas `art/raw/fx-vitrine/marca-*.png`).
+- Pendente (fora do escopo): som de "sala limpa" (a simulação não emite evento; seria da F3).

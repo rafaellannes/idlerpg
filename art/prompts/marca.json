@@ -1,0 +1,24 @@
+{
+  "nota": "Marca em brasa no chão (parte 3 de docs/identidade-visual.md): portas das salas e altar do chefe. Fonte: FLUX local, art/prompts/lote22-lamina.json, item vfx_marca, semente 8201 (vfx_marca-1.png). Gerada por node scripts/art/marca.mjs. Tamanhos em pixels da arte das salas (4 por pixel lógico): 96 nas portas (1,5 lajota), 128 no altar do chefe (2 lajotas).",
+  "fonte": "art/raw/lote22-lamina/vfx_marca-1.png",
+  "tamanhos": [
+    96,
+    128
+  ],
+  "cores": 16,
+  "brilho": {
+    "verde": 0.38,
+    "azul": 0.1,
+    "alfa": 1.35
+  },
+  "apagada": {
+    "alfaMin": 90,
+    "raio": 3,
+    "gota": 0.16,
+    "gotaLargura": 4,
+    "fundo": "#140c0e",
+    "borda": "#2a1a1c",
+    "resto": "#5a1c10",
+    "restoDensidade": 0.3
+  }
+}
