@@ -114,7 +114,6 @@ export interface ResolvedSkill {
   stackMax: number;
   stackMods: Partial<Record<StatKey, number>>;
   healPerStack: number;
-  killBurst: boolean;
   furyOnKill: number;
   /** Somas dos marcos nos números do buff (chaves "mod_<stat>"). */
   modAdds: Partial<Record<StatKey, number>>;
@@ -229,7 +228,6 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     stackMax: (def.stackMax ?? 0) + add('stackMax'),
     stackMods: { ...def.stackMods },
     healPerStack: num(sets.healPerStack, 0),
-    killBurst: sets.killBurst === true,
     furyOnKill: num(sets.furyOnKill, 0),
     modAdds: modAddsOf(adds),
     modeConvert: def.modeConvert ? { ...def.modeConvert } : null,

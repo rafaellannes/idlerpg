@@ -99,6 +99,7 @@ export interface TrigHost {
 /** Fila FIFO por tick, com profundidade, limite por tick, recarga por fonte e "uma vez por cadeia". */
 export class TriggerRuntime {
   private triggers: ResolvedTrigger[] = [];
+  private ons = new Set<TriggerOn>();
   private readonly queue: TrigEvent[] = [];
   private head = 0;
   private readonly readyAt = new Map<string, number>();
@@ -114,7 +115,12 @@ export class TriggerRuntime {
     this.rng = new Rng(seed);
   }
 
-  setTriggers(list: ResolvedTrigger[]): void { this.triggers = list; }
+  setTriggers(list: ResolvedTrigger[]): void {
+    this.triggers = list;
+    this.ons = new Set(list.map((t) => t.def.on));
+  }
+  /** Algum gatilho ativo escuta este evento (o `MapRun` nem monta o evento quando ninguém escuta). */
+  listens(on: TriggerOn): boolean { return this.ons.has(on); }
   get active(): boolean { return this.triggers.length > 0; }
   get pending(): number { return this.queue.length - this.head; }
   /** Ticks processados (a recarga conta neles). */
@@ -166,7 +172,7 @@ export class TriggerRuntime {
       const d = t.def;
       if (d.on !== ev.on || !this.matches(t, ev)) continue;
       if ((this.readyAt.get(t.key + d.id) ?? 0) > this.tickN) continue;
-      const p = d.chance * ev.coef;
+      const p = d.fixedChance ? d.chance : d.chance * ev.coef;
       if (p <= 0 || (p < 1 && !(this.rng.next() < p))) continue;
       if (t.icdTicks > 0) this.readyAt.set(t.key + d.id, this.tickN + t.icdTicks);
       this.stats.links++;

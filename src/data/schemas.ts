@@ -84,6 +84,9 @@ const trigBase = {
   addAilment: z.partialRecord(ailmentKey, z.number().min(0).max(1)).optional(),
   /** Efeito visual que a arena já desenha (`FrameFx` cast com este nome); sem ele, sai o `trig` genérico. */
   fx: z.string().optional(),
+  /** A chance não é multiplicada pelo coeficiente do evento: efeito garantido de skill (o estouro da Febre sai em todo
+   *  abate, inclusive do Redemoinho e por sangramento, como antes da migração). */
+  fixedChance: z.boolean().optional(),
 };
 
 export const triggerSchema = z.discriminatedUnion('effect', [

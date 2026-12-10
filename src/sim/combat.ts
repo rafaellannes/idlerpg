@@ -977,6 +977,7 @@ export class MapRun implements TrigHost {
 
   /** Emite um evento com os dados do alvo (ou de quem bateu, no bloqueio). */
   private emitEvent(on: TrigEvent['on'], i: number, depth: number, coef: number, chain: number, rootSkill: string | null, pk: DmgPacket | null): void {
+    if (!this.trig.listens(on)) return;
     const m = this.mon;
     const ok = i >= 0 && i < m.n;
     this.trig.emit({
@@ -1048,7 +1049,7 @@ export class MapRun implements TrigHost {
         if (Math.hypot(m.x[k] - ev.x, m.y[k] - ev.y) > r + m.size[k] * 0.3) continue;
         if (f.firstHit(k)) targets.push(k);
       }
-      if (targets.length > 0 || d.fx) {
+      if (targets.length > 0) {
         if (d.fx) this.pushFx({ t: 'cast', skill: d.fx, x: ev.x, y: ev.y, a: 0, r, len: 0, w: 0 });
         else this.pushFx({ t: 'trig', e: d.effect, x: ev.x, y: ev.y, r, d: f.depth, el });
       }
@@ -1121,16 +1122,16 @@ export class MapRun implements TrigHost {
       charges++;
     }
     this.grantCharges(charges);
-    this.feverOnKill(i);
+    this.feverOnKill();
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
   }
 
   /**
-   * Febre de Sangue ativa: o abate estica a duração (até o teto), dá Fúria (marco) e, no rank 5, estoura em sangue nos
-   * vizinhos. O estouro só faz sangrar (não mata na hora), então a cadeia acaba sozinha: cada monstro morre uma vez.
+   * Febre de Sangue ativa: o abate estica a duração (até o teto) e dá Fúria (marco). O estouro em sangue do rank 5 é o
+   * gatilho `skill_fever_burst` (só faz sangrar, então não encadeia abate na hora).
    */
-  private feverOnKill(i: number): void {
+  private feverOnKill(): void {
     const s = this.skills.find((x) => x && x.killExtend > 0 && this.hasBuff(x.def.id));
     if (!s) return;
     const h = this.hero;
@@ -1148,18 +1149,7 @@ export class MapRun implements TrigHost {
       }
     }
     if (s.furyOnKill > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyOnKill);
-    if (!s.killBurst) return;
-    const main = this.skills[0];
-    const pk = main ? this.hitPk(main, {}) : { phys: 1, fire: 0, cold: 0, light: 0 };
-    const none = { bleed: 1, ignite: 0, shock: 0, freeze: 0 };
-    const m = this.mon;
-    let hit = 0;
-    for (let j = 0; j < m.n; j++) {
-      if (!m.alive[j] || j === i || Math.hypot(m.x[j] - m.x[i], m.y[j] - m.y[i]) > 1.6) continue;
-      applyAilments(m, j, { phys: packetTotal(pk), fire: 0, cold: 0, light: 0 }, none, () => 0);
-      hit++;
-    }
-    if (hit > 0) this.pushFx({ t: 'cast', skill: 'fever_burst', x: m.x[i], y: m.y[i], a: 0, r: 1.6, len: 0, w: 0 });
+    // O estouro do rank 5 virou o gatilho `skill_fever_burst` (classes.json, marco 5 da Febre).
   }
 
   /** Cargas para a Cura e para as poções do cinto, até o máximo de cada uma. */
