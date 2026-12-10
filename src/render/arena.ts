@@ -316,6 +316,12 @@ export class Arena {
   private frameHeroHits = 0;
   /** Trauma somado desde o começo (só para os testes conferirem quanto cada evento tremeu). */
   private kicked = 0;
+  /** Recarga da tremida por fonte (Estouro, Revide, morte de elite e raro). */
+  private readonly kickReady = new Map<string, number>();
+  /** Mortes neste frame: elite e raro só pausam a tela quando morrem poucos de uma vez. */
+  private frameDeaths = 0;
+  /** Último contragolpe com clarão (o bloqueio que revida pode disparar muitos seguidos). */
+  private counterFxAt = -Infinity;
   /** Reforço da luz da heroína (subida de nível), decai. */
   private lightBoost = 0;
   /** Objetos dos eventos em HD (carregados no create; sem eles, os desenhados em código). */
@@ -697,7 +703,11 @@ export class Arena {
     this.syncShots(f);
     this.syncGround(f);
     this.frameHeroHits = 0;
-    for (const e of f.fx) if (e.t === 'hit' && e.who === 'm') this.frameHeroHits++;
+    this.frameDeaths = 0;
+    for (const e of f.fx) {
+      if (e.t === 'hit' && e.who === 'm') this.frameHeroHits++;
+      else if (e.t === 'die') this.frameDeaths++;
+    }
     for (const e of f.fx) this.spawnFx(e, f);
     this.cur = f;
     this.frameAt = performance.now();
@@ -843,11 +853,19 @@ export class Arena {
 
   // ─────────────────────────────── efeitos ───────────────────────────────
 
-  /** Soma trauma à câmera (nada em "reduzir tremidas e flashes"). */
-  private kick(amount: number): void {
+  /**
+   * Soma trauma à câmera (nada em "reduzir tremidas e flashes"). `cap` é o teto do evento; com `key`, a mesma fonte só
+   * treme de novo depois de `cooldown` segundos (eventos de horda não saturam a câmera).
+   */
+  private kick(amount: number, cap = 1, key?: string, cooldown = 0): void {
     if (this.opts.reduceFx()) return;
-    this.trauma.add(amount);
-    this.kicked += amount;
+    if (key !== undefined) {
+      if (this.time < (this.kickReady.get(key) ?? -Infinity)) return;
+      this.kickReady.set(key, this.time + cooldown);
+    }
+    const before = this.trauma.value;
+    this.trauma.add(amount, cap);
+    this.kicked += this.trauma.value - before;
   }
 
   private addEffect(obj: Container | null, life: number, step: (k: number, dt: number) => void, done?: () => void): void {
@@ -985,7 +1003,7 @@ export class Arena {
         this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who, depth));
         if (e.crit && e.who === 'm' && !reduce && this.frameHeroHits <= FEEL.crit.maxHits) {
           // Crítico com peso: tremida curta e pausa de 45 ms, com recarga (numa horda os críticos não travam a tela).
-          if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma);
+          if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma, FEEL.crit.cap);
         }
         if (e.who === 'm') {
           // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
@@ -1256,8 +1274,6 @@ export class Arena {
           s.scale.set((10 / this.fxArt.hit.width) * (0.6 + k * 0.6));
           s.alpha = 0.8 * (1 - k);
         });
-        // A guarda arma: a heroína brilha em aço por um instante.
-        this.overlay.flash(0xb8d4ff, 0.45, 0.3);
         break;
       }
       case 'riposte_counter': {
@@ -1270,8 +1286,8 @@ export class Arena {
           s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
         });
         this.burst(x + Math.cos(e.a) * TILE * 0.6, y + Math.sin(e.a) * TILE * 0.5, 0xffe8b0, 7, 55);
-        // Revide: clarão branco no corpo dela e uma estrela de aço grande no ponto do contragolpe.
-        this.overlay.flash(0xf4f8ff, 0.85, 0.22);
+        // Revide: estrela de aço grande no ponto do contragolpe; o clarão branco no corpo dela no máximo 2 vezes por
+        // segundo (o bloqueio que revida, numa horda, dispara muitos seguidos).
         const gx = x + Math.cos(e.a) * TILE * 0.6;
         const gy = y + Math.sin(e.a) * TILE * 0.5;
         const glint = 20 / this.fxArt.hit.width;
@@ -1280,7 +1296,11 @@ export class Arena {
           s.scale.set(glint * (0.5 + k * 0.7));
           s.alpha = 1 - k;
         });
-        this.kick(0.2);
+        if (this.time - this.counterFxAt >= FEEL.counter.cooldown) {
+          this.counterFxAt = this.time;
+          this.overlay.flash(0xf4f8ff, 0.85, 0.22);
+        }
+        this.kick(FEEL.counter.trauma, FEEL.counter.cap, 'counter', FEEL.counter.cooldown);
         if (e.w > 0) {
           this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, 0xc8d8f0, 0.3, (s, k) => {
             s.scale.set(((e.w * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.w * TILE * 2) / 64) * (0.4 + k * 0.6) * 0.6);
@@ -1379,7 +1399,7 @@ export class Arena {
             s.alpha = 0.65 * (k < 0.6 ? 1 : (1 - k) / 0.4);
           });
         }
-        this.kick(0.15);
+        this.kick(FEEL.burst.trauma, FEEL.burst.cap, 'burst', FEEL.burst.cooldown);
         break;
       }
       case 'awaken': {
@@ -1482,9 +1502,11 @@ export class Arena {
         });
         this.burst(x, y - 10, 0xffffff, 6, 80);
       }
+      // Pausa só quando morrem poucos de uma vez (numa horda, elite morrendo a cada tick travaria a tela).
       const feel = tier === 2 ? FEEL.rare : FEEL.elite;
-      this.stop.request(feel.stop, this.time);
-      this.kick(feel.trauma);
+      const key = tier === 2 ? 'rare' : 'elite';
+      if (this.frameDeaths <= feel.maxDeaths) this.stop.request(feel.stop, this.time, key, feel.cooldown);
+      this.kick(feel.trauma, feel.cap, key, feel.cooldown);
       return;
     }
     if (tier !== 3) return;

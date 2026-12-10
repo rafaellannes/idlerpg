@@ -41,6 +41,7 @@ export class HeroOverlay {
   private readonly dark: Sprite[] = [];
   private readonly light: Sprite[] = [];
   private readonly silCache = new Map<number, Texture>();
+  private readonly silTexture: Texture;
   private readonly silSource: TextureSource;
   private ghostA = 0;
   private rimA = 0;
@@ -55,7 +56,8 @@ export class HeroOverlay {
   private auraStrength = 1;
 
   constructor(heroSource: TextureSource) {
-    this.silSource = silhouetteSource(heroSource);
+    this.silTexture = silhouetteTexture(heroSource);
+    this.silSource = this.silTexture.source;
     for (let i = 0; i < DIRS.length; i++) {
       const l = new Sprite(); l.tint = RIM_LIGHT; this.light.push(l);
     }
@@ -134,11 +136,8 @@ export class HeroOverlay {
     const x = parent ? parent.x : 0;
     const y = parent ? parent.y : 0;
     const px = 1 / Math.max(1, res);
-    for (const sp of [this.ghost, this.flashSp]) {
-      sp.anchor.copyFrom(body.anchor);
-      sp.scale.copyFrom(body.scale);
-      sp.position.set(x, y);
-    }
+    this.follow(this.ghost, body, x, y);
+    this.follow(this.flashSp, body, x, y);
     this.ghost.texture = body.texture;
     this.ghost.tint = body.tint;
     this.ghost.alpha = this.ghostA;
@@ -153,26 +152,31 @@ export class HeroOverlay {
       const l = this.light[i]!;
       d.visible = l.visible = rimOn;
       if (!rimOn) continue;
-      for (const [sp, n] of [[d, 1], [l, 2]] as const) {
-        sp.texture = sil;
-        sp.anchor.copyFrom(body.anchor);
-        sp.scale.copyFrom(body.scale);
-        sp.position.set(x + dx * px * n, y + dy * px * n);
-      }
+      d.texture = sil;
+      l.texture = sil;
+      this.follow(d, body, x + dx * px, y + dy * px);
+      this.follow(l, body, x + dx * px * 2, y + dy * px * 2);
       d.alpha = this.rimA * 0.9;
       l.alpha = this.rimA * 0.75;
     }
   }
 
+  /** Mesmo recorte, âncora e escala do corpo, na posição dada. */
+  private follow(sp: Sprite, body: Sprite, x: number, y: number): void {
+    sp.anchor.copyFrom(body.anchor);
+    sp.scale.copyFrom(body.scale);
+    sp.position.set(x, y);
+  }
+
   destroy(): void {
     for (const t of this.silCache.values()) t.destroy(false);
     this.silCache.clear();
-    this.silSource.destroy();
+    this.silTexture.destroy(true);
   }
 }
 
 /** Atlas inteiro com cada pixel visível pintado de branco (mesmo tamanho e recortes do original). */
-function silhouetteSource(src: TextureSource): TextureSource {
+function silhouetteTexture(src: TextureSource): Texture {
   const w = src.pixelWidth;
   const h = src.pixelHeight;
   const c = makeCanvas(w, h);
@@ -183,5 +187,5 @@ function silhouetteSource(src: TextureSource): TextureSource {
   x.fillRect(0, 0, w, h);
   const t = Texture.from(c);
   t.source.scaleMode = src.scaleMode;
-  return t.source;
+  return t;
 }

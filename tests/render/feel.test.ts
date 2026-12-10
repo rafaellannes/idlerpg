@@ -42,6 +42,32 @@ describe('Trauma', () => {
     expect([t.value, t.offset(1)]).toEqual([0, 0]);
   });
 
+  it('deve parar no teto do evento: mortes de elite numa horda não saturam a câmera, a morte do chefe ainda sacode', () => {
+    // Arrange
+    const t = new Trauma();
+
+    // Act
+    for (let i = 0; i < 50; i++) t.add(0.2, 0.4);
+    const horde = t.value;
+    t.add(0.8);
+
+    // Assert
+    expect([horde, t.value]).toEqual([0.4, 1]);
+  });
+
+  it('nunca deve passar do teto de eventos pequenos, por mais que se repitam', async () => {
+    await fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 1 }), fc.double({ min: 0, max: 1, noNaN: true }), (adds, cap) => {
+      // Arrange
+      const t = new Trauma();
+
+      // Act
+      for (const a of adds) t.add(a, cap);
+
+      // Assert
+      expect(t.value).toBeLessThanOrEqual(cap);
+    }));
+  });
+
   it('nunca deve passar de 1 nem ficar abaixo de 0, qualquer que seja a sequência de eventos e quadros', async () => {
     await fc.assert(fc.property(fc.array(fc.tuple(fc.double({ noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }))), (steps) => {
       // Arrange

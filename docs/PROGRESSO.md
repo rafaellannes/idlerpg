@@ -521,3 +521,16 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
 - **Parte 10 da F1: backup do save (R4 da reauditoria)**: uma cópia ilegível em `current` não vira mais o backup, nem com
   `trustCurrent`; o jogo só pula a validação na cópia que ele mesmo gravou (mesmo `savedAt`). Testes em
   `tests/persist/save.test.ts`; as 13 invariantes da auditoria passam.
+
+## Efeitos e legibilidade da arena, frente F3 (2026-12-10)
+
+Feito no branch `claude/f3-efeitos-eb7c22` (relatório: `docs/auditoria/2026-12-10-efeitos/EFEITOS.md`):
+- heroína achável no pico (cópia por cima dos efeitos, contorno com muitos efeitos ou monstros em volta), BLQ/ESQ dentro do limite de números;
+- peso: tremida por trauma com teto por evento, pausa de impacto no crítico, morte de elite, raro e chefe diferentes da do comum, subida de nível com a heroína acesa;
+- skills novas legíveis: névoa e rubor da Febre, Estouro de Sangue como explosão, mira e rastro do Salto com poeira no gelo, contragolpe do Revide, aura da Marca;
+- números com sombra e tamanho mínimo, cor por elo de cadeia pronta para os gatilhos;
+- som com teto de 12 vozes e prioridade, tom variado, abates subindo de tom, sons próprios de elite, raro, "melhor que o equipado" e Estouro.
+
+Testes: `tests/render/feel.test.ts`, `heroOverlay.test.ts`, `numbers.test.ts`, `tests/audio/*` (propriedades com fast-check) e cenas novas na vitrine (crítico, mortes por tipo, nível, drops, pico, números em 3 chãos).
+
+Falta: brilho contínuo da guarda armada do Revide (precisa de campo no snapshot), `depth` nos golpes em cadeia (F4, parte B), mover o `switch` de sons do `App.tsx` para `src/audio` (F10).

@@ -19,10 +19,16 @@ export class Trauma {
 
   get value(): number { return this.t; }
 
-  /** Soma trauma de um evento (crítico, pancada, morte de chefe); o total nunca passa de 1. */
-  add(amount: number): void {
+  /**
+   * Soma trauma de um evento (crítico, pancada, morte de chefe); o total nunca passa de 1. `cap` é o teto deste tipo
+   * de evento: eventos pequenos e frequentes (crítico, morte de elite numa horda) sobem a tremida só até o teto deles,
+   * sem saturar a câmera; um evento grande acima do teto não é reduzido.
+   */
+  add(amount: number, cap = 1): void {
     if (!(amount > 0)) return;
-    this.t = Math.min(1, this.t + amount);
+    const top = Math.min(1, cap);
+    if (this.t >= top) return;
+    this.t = Math.min(top, this.t + amount);
   }
 
   update(dt: number): void {
@@ -80,11 +86,17 @@ export class HitStop {
   clear(): void { this.left = 0; }
 }
 
-/** Pausas e trauma por evento (ms de pausa e quanto trauma soma). Números de aparência, não de balanceamento. */
+/**
+ * Pausas e trauma por evento (s de pausa, trauma somado, teto de trauma do evento e recarga). Números de aparência, não
+ * de balanceamento. Eventos que se repetem numa horda (crítico, morte de elite/raro, Estouro, Revide) têm teto e recarga:
+ * sem isso, 200 monstros morrendo deixavam a câmera tremendo no máximo e a tela parada a cada instante.
+ */
 export const FEEL = {
-  crit: { stop: 0.045, stopCooldown: 0.4, trauma: 0.3, maxHits: 4 },
-  elite: { stop: 0.03, trauma: 0.2 },
-  rare: { stop: 0.06, trauma: 0.35 },
+  crit: { stop: 0.045, stopCooldown: 0.4, trauma: 0.3, cap: 0.45, maxHits: 4 },
+  elite: { stop: 0.03, trauma: 0.2, cap: 0.4, cooldown: 0.3, maxDeaths: 4 },
+  rare: { stop: 0.06, trauma: 0.35, cap: 0.55, cooldown: 0.3, maxDeaths: 4 },
+  burst: { trauma: 0.15, cap: 0.35, cooldown: 0.25 },
+  counter: { trauma: 0.2, cap: 0.4, cooldown: 0.5 },
   boss: { stop: 0.09, trauma: 0.8 },
   slam: { trauma: 0.45 },
   leapLand: { trauma: 0.4 },
