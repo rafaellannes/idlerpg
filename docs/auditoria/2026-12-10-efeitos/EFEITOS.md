@@ -12,12 +12,12 @@ FLUX que já existiam), `vitest`, `javascript-testing-expert`, `systematic-debug
 
 | Parte | Commit | O que entrou |
 | --- | --- | --- |
-| 1. Legibilidade do pico | `879b07d` | Cópia da heroína por cima dos efeitos (alfa 0,45 com efeito sobre ela, opaca com contorno de 2 tons quando há 7+ efeitos grandes ou 6+ monstros colados); BLQ/ESQ no limite de números; teto duro de 20 números |
-| 2. Peso | `d13f0b2` | Tremida por trauma e pausa de impacto (`render/feel.ts`); crítico com pausa de 45 ms, número saltando e estrela maior; morte por tipo; subida de nível com a heroína acesa |
-| 3. Skills novas | `85fce54` | Camada de chão com mistura normal (poeira, névoa, manchas); Febre, Estouro de Sangue, Salto, Revide e Marca legíveis |
-| 4. Números | `4f1dcea` | Sombra de 1 px, mínimo de 2 px de tela por pixel da fonte, cor por elo de cadeia |
-| 5. Som | `b6e2e51` | Teto de 12 vozes com prioridade, tom variado, abates subindo de tom, sons de elite, raro, "melhor que o equipado" e Estouro |
-| Revisão | (último commit da frente) | Correções da revisão adversarial (abaixo) e este relatório |
+| 1. Legibilidade do pico | `a834bdb` | Cópia da heroína por cima dos efeitos (alfa 0,45 com efeito sobre ela, opaca com contorno de 2 tons quando há 7+ efeitos grandes ou 6+ monstros colados); BLQ/ESQ no limite de números; teto duro de 20 números |
+| 2. Peso | `6b71760` | Tremida por trauma e pausa de impacto (`render/feel.ts`); crítico com pausa de 45 ms, número saltando e estrela maior; morte por tipo; subida de nível com a heroína acesa |
+| 3. Skills novas | `fa68149` | Camada de chão com mistura normal (poeira, névoa, manchas); Febre, Estouro de Sangue, Salto, Revide e Marca legíveis |
+| 4. Números | `cd8dbbe` | Sombra de 1 px, mínimo de 2 px de tela por pixel da fonte, cor por elo de cadeia |
+| 5. Som | `6b47317` | Teto de 12 vozes com prioridade, tom variado, abates subindo de tom, sons de elite, raro, "melhor que o equipado" e Estouro |
+| Revisão | `ce11d75`, `82f0ec0` e o commit deste relatório | Correções da revisão adversarial (abaixo), banco final e este relatório |
 
 ## Capturas antes e depois
 
@@ -64,15 +64,29 @@ elite < raro < chefe); Primoroso > Encantado > Comum (sem mudança).
 
 Meta da frente: cenário "pico" com média > 60 fps e 1% piores > 60.
 
-| Medida | Antes (`logs/bench-antes.json`) | Depois (`logs/bench-depois.json`) |
-| --- | --- | --- |
-| Pico, CPU 4×: média | 229,6 fps | ver a seção "Banco, medida final" |
-| Pico, CPU 4×: 1% piores | 60,8 fps | |
-| Pico, CPU 4×: quadro máximo | 31,1 ms | |
+Antes = arena do `master` (`git checkout master -- src/render src/audio src/main.tsx`); depois = este branch. As duas medidas
+de cada linha rodaram em seguida, na mesma máquina (GTX 1080 Ti, Chromium do Playwright), com a GPU livre e sem outro banco
+rodando.
 
-### Banco, medida final
+| Pico, CPU 4× | Antes, rodada 2 (`logs/bench-antes-r2.json`) | Depois, rodada 2 (`logs/bench-depois-r2.json`) | Depois, rodada 1 (`logs/bench-depois-gpu-livre.json`) |
+| --- | --- | --- | --- |
+| Média | 245,4 fps | **221,7 fps** | 223,9 fps |
+| 1% piores | 73,6 fps | **67,3 fps** | 74,5 fps |
+| Quadro máximo | 26,2 ms | 33,9 ms | 23,5 ms |
+| p95 | 6,3 ms | 7,2 ms | 7,6 ms |
 
-**Pendente.** A medida "depois" (`logs/bench-depois.json`) saiu com a GPU ocupada por um lote do FLUX de outra sessão (GPU a 100%, 10,5 GB) e não vale: quadros de até 1,25 s em todos os cenários, até no normal (pico CPU 4×: 62 fps de média, 1% piores 3,8). Refazer antes e depois em seguida, com a GPU livre: `npx tsx scripts/auditoria/bench/run.ts` neste branch e com `git checkout ac331b8 -- src/render src/audio src/main.tsx` (depois `git checkout HEAD -- src/render src/audio src/main.tsx`).
+Meta cumprida nas duas rodadas "depois" (média e 1% piores acima de 60). Custo das camadas novas no pico: ~10% na média;
+os 1% piores variam mais entre rodadas (67–75) do que entre antes e depois. Horda com CPU 4× (200 monstros duros):
+antes 284 / 113,8; depois 265,8 / 78 (rodada 2) e 317,2 / 147,8 (rodada 1): a horda varia muito entre rodadas, como a
+auditoria já tinha visto.
+
+Medidas que não valem e por quê (ficam nos logs para registro):
+- `logs/bench-antes.json` (229,6 / 60,8): primeira medida, antes do rebase no `master` e com o estado da GPU não anotado;
+- `logs/bench-depois.json` (62 / 3,8, quadros de 1,25 s até no cenário normal): GPU a 100% com um lote do FLUX de outra sessão;
+- `logs/bench-antes-gpu-livre.json` (91,4 / 10,7): o servidor ComfyUI ainda segurava 10 GB de VRAM; foi parado antes da
+  rodada seguinte, então essa comparação era injusta e as duas foram refeitas (rodada 2).
+- Outra worktree (`determined-morse-0df8db`) rodou o mesmo banco na mesma porta durante a minha espera; o `run.ts` usa a porta
+  fixa 4320, e duas medidas ao mesmo tempo estragam as duas. Esperei a porta liberar.
 
 ## Revisão adversarial
 
@@ -89,8 +103,12 @@ Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`,
    de 3 s; o brilho de aço a cada escudada piscava sem dizer nada. Saiu. O clarão branco do contragolpe ficou, no máximo
    2 por segundo (o bloqueio que revida, na Muralha, dispara muitos).
 4. Pequenos: a cópia da heroína deixou de alocar listas a cada quadro; a textura da silhueta é destruída com a arena.
-5. **Banco "depois" medido com a GPU ocupada** (um lote do FLUX de outra sessão, GPU a 100% e 10,5 GB): quadros de até 1,25 s
-   em todos os cenários, até no normal. A medida precisa ser refeita com a GPU livre (acima); a meta da frente (pico > 60 fps) ainda não está confirmada.
+5. **Números por cima da heroína no pico** (achado nas capturas depois da 1ª rodada da revisão): até 20 críticos, agora
+   maiores em janela pequena, empilhavam em cima dela, e ela sumia de novo atrás dos números. O número de golpe nos
+   monstros que passa pelo corpo dela fica com alfa 0,4 (dano recebido, BLQ e ESQ continuam opacos) e o teto duro baixou
+   para 16 (`82f0ec0`).
+6. **Banco "depois" medido com a GPU ocupada** (um lote do FLUX de outra sessão, GPU a 100% e 10,5 GB): quadros de até 1,25 s
+   em todos os cenários, até no normal. Refeita com a GPU livre (tabela acima).
 
 ## Pendências
 
