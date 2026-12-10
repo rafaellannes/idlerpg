@@ -41,6 +41,25 @@ visual, registros e commit.
    sementes; chefe do Salão no 3º mapa e vida dos monstros +12% para manter o ritmo. Pendente: arte da lâmina das
    Lâminas Espectrais (ainda por código); Redemoinho de Sangue rápido no modo versão; tela de Skills para 3 por vaga
    (com a sessão das telas).
+3f. [x] **Poções e balanceamento depois das skills** (2026-12-10, frente F4 parte A; detalhes em `docs/DECISOES.md`):
+   - vida efetiva conta a poção, e o "Equipar melhorias" passa a escolher afixo de poção (10 de 12 cintos finais);
+   - elite, raro e chefe devolvem cargas, e o chefe também a cada degrau de vida (75/50/25%);
+   - o cartão de morte diz "Sem poção" e o que fazer;
+   - tipos de poção nas vagas do cinto (Regeneração, Fúria, Guarda, Antídoto) com gatilho por condição, na aba IA do
+     herói, e doenças na heroína (queimando, lenta, congelada, sangrando); save versão 10;
+   - checks de resistência dos Círculos refeitos pela sonda de perigo (ninguém mais trava por sorte de equipamento) e XP
+     mais lenta: nível 30 em 4,1–5,6 h no modo versão (sementes 1 e 3).
+
+   Medido (`diversao.ts` 10 h, sementes 11–14): mortes com o frasco vazio de 76% para 29% (parado) e de 60% para 42%
+   (ativo), com 0,3–0,4 morte/h. A 1ª hora (personas) segue sem morte, com o Pátio aos 9 min e a campanha aos 27–28 min.
+   Pendente:
+   - desenho do gole por tipo na arena (F3);
+   - poções do cinto no HUD;
+   - melhoria da poção na Bancada (esperando a F1);
+   - check de resistência só dos elementos da zona (proposta, código);
+   - regeneração, roubo de vida e vida por abate fora da vida efetiva;
+   - dreno de ouro (F1);
+   - chefe do Redemoinho e da Muralha em 62–64 s em uma semente (meta 30–60 s).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
