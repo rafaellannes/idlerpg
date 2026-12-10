@@ -1,9 +1,11 @@
 import type { StateSnapshot, ZoneCard } from '../../bridge/snapshots';
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
-import { Button } from '../kit';
+import { Button, Choice } from '../kit';
 import { roman } from '../format';
 import { askConfirm, useAct } from '../runtime';
+
+const AUTO_MODES = ['advance', 'repeat'] as const;
 
 export function Checks({ list }: { list: readonly CheckResult[] }) {
   if (list.length === 0) return null;
@@ -34,11 +36,8 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
   return (
     <div class="maps">
       <div class="mapas-modo">
-        <label for="mapas-auto">{t('maps.auto')}</label>
-        <select id="mapas-auto" class="input" value={m.autoMode} onChange={(e) => void act({ type: 'setAutoMode', mode: (e.target as HTMLSelectElement).value === 'repeat' ? 'repeat' : 'advance' })}>
-          <option value="advance">{t('maps.auto.advance')}</option>
-          <option value="repeat">{t('maps.auto.repeat')}</option>
-        </select>
+        <span>{t('maps.auto')}</span>
+        <Choice label={t('maps.auto')} value={m.autoMode} options={AUTO_MODES} text={(k) => t(`maps.auto.${k}`)} onChange={(mode) => void act({ type: 'setAutoMode', mode })} />
       </div>
       {m.current ? <Checks list={m.current.checks} /> : null}
 

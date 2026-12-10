@@ -1,6 +1,8 @@
 import type { StateSnapshot } from '../../bridge/snapshots';
 import { t } from '../../i18n';
-import { Bar, Button, Panel } from '../kit';
+import { Bar, Button, Choice, Panel } from '../kit';
+
+const RUPTURE_CHOICES = ['enter', 'ignore'] as const;
 import { useAct } from '../runtime';
 import { Checks } from './maps';
 
@@ -13,16 +15,11 @@ export function LeaguePanel({ state }: { state: StateSnapshot }) {
     <div class="league">
       <Panel title={t('league.title')}>
         <p>{t('league.desc')}</p>
-        <fieldset class="choice">
-          <legend>{t('league.choice')}</legend>
-          {(['enter', 'ignore'] as const).map((c) => (
-            <label key={c} class="check">
-              <input type="radio" name="rupture" checked={state.settings.ruptureChoice === c}
-                onChange={() => void act({ type: 'setSettings', settings: { ruptureChoice: c } })} />
-              {t(`league.${c}`)}
-            </label>
-          ))}
-        </fieldset>
+        <div class="field">
+          <span>{t('league.choice')}</span>
+          <Choice label={t('league.choice')} value={state.settings.ruptureChoice} options={RUPTURE_CHOICES} text={(c) => t(`league.${c}`)}
+            onChange={(c) => void act({ type: 'setSettings', settings: { ruptureChoice: c } })} />
+        </div>
       </Panel>
       <Panel title={t('maps.lairTitle')}>
         <p>{t('league.shards', { n: l.shards })}</p>

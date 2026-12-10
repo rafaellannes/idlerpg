@@ -14,6 +14,11 @@ import { BenchPanel } from '../../src/ui/panels/bench';
 import { InventoryPanel } from '../../src/ui/panels/inventory';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
 import { SkillsPanel } from '../../src/ui/panels/skills';
+import { SettingsPanel } from '../../src/ui/panels/settings';
+import { FilterPanel } from '../../src/ui/panels/filter';
+import { MapsPanel } from '../../src/ui/panels/maps';
+import { LeaguePanel } from '../../src/ui/panels/league';
+import { CharacterPanel } from '../../src/ui/panels/character';
 import { makeItem } from '../sim/helpers';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
@@ -112,6 +117,39 @@ describe('modo em pé (classe .retrato no <html>)', () => {
     // Assert
     expect(html).toBe(innerWidth);
     expect(body).toBe(innerWidth);
+  });
+});
+
+describe('janelas sem controle nativo do navegador (skill game-ui)', () => {
+  afterEach(() => document.documentElement.classList.remove('retrato'));
+
+  it.each([
+    { nome: 'Opções', Panel: SettingsPanel },
+    { nome: 'Filtro', Panel: FilterPanel },
+    { nome: 'Mapas', Panel: MapsPanel },
+    { nome: 'Ruptura', Panel: LeaguePanel },
+    { nome: 'Personagem', Panel: CharacterPanel },
+  ])('$nome: nenhum select, caixa de marcar, rádio, range ou número, e os controles do kit cabem no celular', async ({ nome, Panel }) => {
+    // Arrange
+    await page.viewport(360, 740);
+    document.documentElement.classList.add('retrato');
+    const state = hero((g) => { g.apply({ type: 'setFilter', preset: 'custom' }); });
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="janela" style={{ position: 'static', maxWidth: '100vw' }}><div class="janela-corpo"><Panel state={state} /></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await waitFor(() => document.querySelector('.janela-corpo > *'));
+    const natives = document.querySelectorAll('select, input[type=checkbox], input[type=radio], input[type=range], input[type=number]');
+    const controls = [...document.querySelectorAll<HTMLElement>('.escolha button, .chave, .corrente, .passo button')];
+    await page.screenshot({ path: `../../art/raw/telas2/controles-${nome}.png`, element: document.querySelector<HTMLElement>('.janela')! });
+
+    // Assert
+    expect(natives.length).toBe(0);
+    expect(outside(controls)).toEqual([]);
   });
 });
 

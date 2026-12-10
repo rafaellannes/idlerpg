@@ -1,9 +1,14 @@
 import { useState } from 'preact/hooks';
 import type { StateSnapshot } from '../../bridge/snapshots';
 import { lang, setLang, t, type Lang } from '../../i18n';
-import { Button, Panel } from '../kit';
+import { Button, Choice, Panel, Slider, Toggle } from '../kit';
 import { prefs, setPrefs } from '../prefs';
 import { askConfirm, useAct, useRuntime } from '../runtime';
+
+const EQUIP_CRITERIA = ['balanced', 'dps', 'ehp'] as const;
+const LANGS: readonly Lang[] = ['pt-BR', 'en'];
+/** Nome de cada idioma escrito nele mesmo (não passa pela tradução). */
+const LANG_NAME: Record<Lang, string> = { 'pt-BR': 'Português (BR)', en: 'English (parcial)' };
 
 export function SettingsPanel({ state }: { state: StateSnapshot }) {
   const act = useAct();
@@ -25,31 +30,19 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
         </Panel>
       ) : null}
       <Panel title={t('settings.title')}>
-        <label class="field">
-          {t('settings.equip')}
-          <select class="input" value={state.settings.equipCriterion}
-            onChange={(e) => void act({ type: 'setSettings', settings: { equipCriterion: (e.target as HTMLSelectElement).value as 'dps' | 'ehp' | 'balanced' } })}>
-            {(['balanced', 'dps', 'ehp'] as const).map((k) => <option key={k} value={k}>{t(`settings.equip.${k}`)}</option>)}
-          </select>
-        </label>
-        <label class={`check ${state.automation.autoEquip.unlocked ? '' : 'check-travado'}`}>
-          <input type="checkbox" checked={state.settings.autoEquip && state.automation.autoEquip.unlocked} disabled={!state.automation.autoEquip.unlocked}
-            onChange={(e) => void act({ type: 'setSettings', settings: { autoEquip: (e.target as HTMLInputElement).checked } })} />
-          {t('settings.autoEquip')}
-          {state.automation.autoEquip.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoEquip', { have: state.automation.autoEquip.have, need: state.automation.autoEquip.need })}</span>}
-        </label>
-        <label class={`check ${state.automation.autoAllocate.unlocked ? '' : 'check-travado'}`}>
-          <input type="checkbox" checked={state.settings.autoAllocate && state.automation.autoAllocate.unlocked} disabled={!state.automation.autoAllocate.unlocked}
-            onChange={(e) => void act({ type: 'setSettings', settings: { autoAllocate: (e.target as HTMLInputElement).checked } })} />
-          {t('settings.autoAllocate')}
-          {state.automation.autoAllocate.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoAllocate', { have: state.automation.autoAllocate.have, need: state.automation.autoAllocate.need })}</span>}
-        </label>
-        <label class={`check ${state.automation.autoForge.unlocked ? '' : 'check-travado'}`}>
-          <input type="checkbox" checked={state.settings.autoForge && state.automation.autoForge.unlocked} disabled={!state.automation.autoForge.unlocked}
-            onChange={(e) => void act({ type: 'setSettings', settings: { autoForge: (e.target as HTMLInputElement).checked } })} />
-          {t('settings.autoForge')}
-          {state.automation.autoForge.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoForge', { have: state.automation.autoForge.have, need: state.automation.autoForge.need })}</span>}
-        </label>
+        <div class="field">
+          <span>{t('settings.equip')}</span>
+          <Choice label={t('settings.equip')} value={state.settings.equipCriterion} options={EQUIP_CRITERIA} text={(k) => t(`settings.equip.${k}`)}
+            onChange={(k) => void act({ type: 'setSettings', settings: { equipCriterion: k } })} />
+        </div>
+        {(['autoEquip', 'autoAllocate', 'autoForge'] as const).map((key) => {
+          const a = state.automation[key];
+          return (
+            <Toggle key={key} label={t(`settings.${key}`)} checked={state.settings[key] && a.unlocked} disabled={!a.unlocked}
+              hint={a.unlocked ? null : t(`settings.lockedHint.${key}`, { have: a.have, need: a.need })}
+              onChange={(on) => void act({ type: 'setSettings', settings: { [key]: on } })} />
+          );
+        })}
       </Panel>
 
       <Panel title={`${t('settings.textScale')} · ${t('settings.volume')}`}>
@@ -58,10 +51,7 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
             <Button key={n} small primary={p.textScale === n} onClick={() => setPrefs({ textScale: n })}>{t(`settings.textScale.${n}`)}</Button>
           ))}
         </div>
-        <label class="check">
-          <input type="checkbox" checked={p.reduceFx} onChange={(e) => setPrefs({ reduceFx: (e.target as HTMLInputElement).checked })} />
-          {t('settings.reduceFx')}
-        </label>
+        <Toggle label={t('settings.reduceFx')} checked={p.reduceFx} onChange={(on) => setPrefs({ reduceFx: on })} />
         <div class="row wrap gap" role="radiogroup" aria-label={t('settings.damageNumbers')}>
           <span class="small">{t('settings.damageNumbers')}:</span>
           {(['all', 'crit', 'off'] as const).map((m) => (
@@ -69,22 +59,16 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           ))}
         </div>
         {(['master', 'sfx', 'loot'] as const).map((k) => (
-          <label key={k} class="field">
-            {t(`settings.vol.${k}`)} {Math.round(p.volumes[k] * 100)}%
-            <input type="range" min={0} max={100} value={Math.round(p.volumes[k] * 100)} onInput={(e) => vol(k, Number((e.target as HTMLInputElement).value))} />
-          </label>
+          <div key={k} class="field">
+            <span>{t(`settings.vol.${k}`)} {Math.round(p.volumes[k] * 100)}%</span>
+            <Slider label={t(`settings.vol.${k}`)} value={Math.round(p.volumes[k] * 100)} min={0} max={100} text={`${Math.round(p.volumes[k] * 100)}%`} onChange={(v) => vol(k, v)} />
+          </div>
         ))}
-        <label class="check">
-          <input type="checkbox" checked={p.volumes.muted} onChange={(e) => setPrefs({ volumes: { ...p.volumes, muted: (e.target as HTMLInputElement).checked } })} />
-          {t('settings.muted')}
-        </label>
-        <label class="field">
-          {t('settings.language')}
-          <select class="input" value={lang.value} onChange={(e) => setLang((e.target as HTMLSelectElement).value as Lang)}>
-            <option value="pt-BR">Português (BR)</option>
-            <option value="en">English (parcial)</option>
-          </select>
-        </label>
+        <Toggle label={t('settings.muted')} checked={p.volumes.muted} onChange={(on) => setPrefs({ volumes: { ...p.volumes, muted: on } })} />
+        <div class="field">
+          <span>{t('settings.language')}</span>
+          <Choice label={t('settings.language')} value={lang.value} options={LANGS} text={(k) => LANG_NAME[k]} onChange={setLang} />
+        </div>
       </Panel>
 
       <Panel title={t('settings.save')}>

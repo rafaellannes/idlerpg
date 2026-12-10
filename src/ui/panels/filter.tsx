@@ -1,7 +1,7 @@
 import type { StateSnapshot } from '../../bridge/snapshots';
 import type { FilterConfig, FilterRule } from '../../data/schemas';
 import { t } from '../../i18n';
-import { Button, Panel } from '../kit';
+import { Button, Choice, Panel, Stepper, Toggle } from '../kit';
 import { useAct } from '../runtime';
 
 const ACTIONS = ['keep', 'sell', 'disenchant'] as const;
@@ -32,11 +32,11 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
         <p class="muted small">{t('filter.hint')} {t('filter.always')}</p>
         <div class="preset-list" role="radiogroup" aria-label={t('filter.title')}>
           {presets.map((p) => (
-            <label key={p} class={`preset ${f.preset === p ? 'preset-on' : ''}`}>
-              <input type="radio" name="filter-preset" checked={f.preset === p} onChange={() => void act({ type: 'setFilter', preset: p })} />
+            <button key={p} type="button" role="radio" aria-checked={f.preset === p} class={`preset ${f.preset === p ? 'preset-on' : ''}`}
+              onClick={() => void act({ type: 'setFilter', preset: p })}>
               <b>{t(`filter.preset.${p}`)}</b>
               <span class="muted small">{t(`filter.presetDesc.${p}`)}</span>
-            </label>
+            </button>
           ))}
         </div>
       </Panel>
@@ -47,30 +47,22 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
             <li key={i} class="rule">
               <div class="rule-head"><b>{t('filter.rule', { n: i + 1 })}</b> <span class="muted small">{ruleText(r)}</span></div>
               <div class="rule-fields">
-                <label>{t('filter.field.minRarity')}
-                  <select class="input" value={r.minRarity ?? ''} onChange={(e) => editRule(i, { minRarity: optNum((e.target as HTMLSelectElement).value) })}>
-                    <option value="">{t('filter.none')}</option>{[0, 1, 2].map((n) => <option key={n} value={n}>{t(`rarity.${n}`)}</option>)}
-                  </select>
-                </label>
-                <label>{t('filter.field.maxRarity')}
-                  <select class="input" value={r.maxRarity ?? ''} onChange={(e) => editRule(i, { maxRarity: optNum((e.target as HTMLSelectElement).value) })}>
-                    <option value="">{t('filter.none')}</option>{[0, 1, 2].map((n) => <option key={n} value={n}>{t(`rarity.${n}`)}</option>)}
-                  </select>
-                </label>
-                <label>{t('filter.field.tier')}
-                  <select class="input" value={r.tierAtMost ?? ''} onChange={(e) => editRule(i, { tierAtMost: optNum((e.target as HTMLSelectElement).value) })}>
-                    <option value="">{t('filter.none')}</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>T{n}</option>)}
-                  </select>
-                </label>
-                <label>{t('filter.field.count')}
-                  <input class="input" type="number" min={1} max={5} value={r.tierCount ?? 1} onChange={(e) => editRule(i, { tierCount: Math.max(1, Math.min(5, Number((e.target as HTMLInputElement).value) || 1)) })} />
-                </label>
-                <label class="check"><input type="checkbox" checked={!!r.better} onChange={(e) => editRule(i, { better: (e.target as HTMLInputElement).checked || undefined })} /> {t('filter.field.better')}</label>
-                <label>{t('filter.field.action')}
-                  <select class="input" value={r.action} onChange={(e) => editRule(i, { action: (e.target as HTMLSelectElement).value as FilterRule['action'] })}>
-                    {ACTIONS.map((a) => <option key={a} value={a}>{t(`filter.action.${a}`)}</option>)}
-                  </select>
-                </label>
+                <div class="rule-field"><span>{t('filter.field.minRarity')}</span>
+                  <Choice label={t('filter.field.minRarity')} value={optKey(r.minRarity)} options={RARITY_KEYS} text={rarityText} onChange={(k) => editRule(i, { minRarity: optNum(k) })} />
+                </div>
+                <div class="rule-field"><span>{t('filter.field.maxRarity')}</span>
+                  <Choice label={t('filter.field.maxRarity')} value={optKey(r.maxRarity)} options={RARITY_KEYS} text={rarityText} onChange={(k) => editRule(i, { maxRarity: optNum(k) })} />
+                </div>
+                <div class="rule-field"><span>{t('filter.field.tier')}</span>
+                  <Choice label={t('filter.field.tier')} value={optKey(r.tierAtMost)} options={TIER_KEYS} text={(k) => (k === '' ? t('filter.none') : `T${k}`)} onChange={(k) => editRule(i, { tierAtMost: optNum(k) })} />
+                </div>
+                <div class="rule-field"><span>{t('filter.field.count')}</span>
+                  <Stepper label={t('filter.field.count')} value={r.tierCount ?? 1} min={1} max={5} onChange={(v) => editRule(i, { tierCount: v })} />
+                </div>
+                <Toggle label={t('filter.field.better')} checked={!!r.better} onChange={(on) => editRule(i, { better: on || undefined })} />
+                <div class="rule-field"><span>{t('filter.field.action')}</span>
+                  <Choice label={t('filter.field.action')} value={r.action} options={ACTIONS} text={(a) => t(`filter.action.${a}`)} onChange={(a) => editRule(i, { action: a })} />
+                </div>
                 <Button small danger onClick={() => setCustom({ ...custom, rules: custom.rules.filter((_, j) => j !== i) })}>{t('filter.remove')}</Button>
               </div>
             </li>
@@ -78,11 +70,9 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
         </ol>
         <div class="row wrap gap">
           <Button small onClick={() => setCustom({ ...custom, rules: [...custom.rules, { minRarity: 1, action: 'keep' }] })}>{t('filter.addRule')}</Button>
-          <label>{t('filter.fallback')}
-            <select class="input" value={custom.fallback} onChange={(e) => setCustom({ ...custom, fallback: (e.target as HTMLSelectElement).value as FilterConfig['fallback'] })}>
-              {ACTIONS.map((a) => <option key={a} value={a}>{t(`filter.action.${a}`)}</option>)}
-            </select>
-          </label>
+          <div class="rule-field"><span>{t('filter.fallback')}</span>
+            <Choice label={t('filter.fallback')} value={custom.fallback} options={ACTIONS} text={(a) => t(`filter.action.${a}`)} onChange={(a) => setCustom({ ...custom, fallback: a })} />
+          </div>
         </div>
       </Panel>
     </div>
@@ -91,6 +81,18 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
 
 function optNum(v: string): number | undefined {
   return v === '' ? undefined : Number(v);
+}
+
+/** Valor opcional como chave da escolha ('' = nenhum). */
+function optKey(v: number | undefined): string {
+  return v === undefined ? '' : String(v);
+}
+
+const RARITY_KEYS = ['', '0', '1', '2'] as const;
+const TIER_KEYS = ['', '1', '2', '3', '4', '5'] as const;
+
+function rarityText(k: string): string {
+  return k === '' ? t('filter.none') : t(`rarity.${k}`);
 }
 
 /** Remove chaves undefined (o schema zod do worker não aceita undefined explícito em todos os campos). */

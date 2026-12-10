@@ -1028,6 +1028,8 @@
   "inv.new": "Novo",
   "ui.windowFailed": "Esta janela falhou. O jogo continua rodando; feche e abra de novo ou tente agora.",
   "ui.retry": "Tentar de novo",
+  "ui.less": "Diminuir {what}",
+  "ui.more": "Aumentar {what}",
   "inv.summary": "Herói agora",
   "inv.summary.def": "Armadura {armor} · Bloqueio {block}% · Esquiva {evade}%",
   "inv.summary.ifEquipped": "Em verde e vermelho: quanto muda se equipar a peça em foco",

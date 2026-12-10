@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { StateSnapshot } from '../../bridge/snapshots';
 import { fmt, t } from '../../i18n';
-import { Button, Num, Panel } from '../kit';
+import { Button, Num, Panel, Toggle } from '../kit';
 import { askConfirm, useAct } from '../runtime';
 import { attrHintText, dec1, seconds } from '../format';
 
@@ -119,7 +119,7 @@ export function Heroes({ state }: { state: StateSnapshot }) {
         }}>
           <input class="input" maxLength={24} placeholder={t('char.create.placeholder')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label={t('char.name')} />
           {state.canSkipCampaign ? (
-            <label class="check"><input type="checkbox" checked={skip} onChange={(e) => setSkip((e.target as HTMLInputElement).checked)} /> {t('char.skip')}</label>
+            <Toggle label={t('char.skip')} checked={skip} onChange={setSkip} />
           ) : null}
           <Button type="submit" primary>{t('char.new')}</Button>
         </form>

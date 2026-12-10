@@ -81,6 +81,58 @@ export function Choice<K extends string>(p: { label: string; value: K; options: 
   );
 }
 
+/** Liga/desliga: chave de ferro com a brasa acesa (no lugar da caixa de marcar). */
+export function Toggle(p: { label: ComponentChildren; checked: boolean; disabled?: boolean; hint?: ComponentChildren; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={p.checked} disabled={p.disabled}
+      class={`chave ${p.checked ? 'on' : ''}`} onClick={() => p.onChange(!p.checked)}>
+      <span class="chave-trilho" aria-hidden="true"><i /></span>
+      <span class="chave-texto">{p.label}{p.hint ? <small class="chave-dica"> · {p.hint}</small> : null}</span>
+    </button>
+  );
+}
+
+/**
+ * Volume e afins: trilho de corrente com um losango de bronze (no lugar do <input type=range>).
+ * Teclado: setas de 5 em 5, Home e End; mouse ou dedo: clicar ou arrastar no trilho.
+ */
+export function Slider(p: { label: string; value: number; min: number; max: number; step?: number; text?: string; onChange: (v: number) => void }) {
+  const step = p.step ?? 5;
+  const clamp = (v: number) => Math.max(p.min, Math.min(p.max, Math.round(v)));
+  const frac = (p.value - p.min) / Math.max(1, p.max - p.min);
+  const fromPointer = (e: PointerEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    p.onChange(clamp(p.min + ((e.clientX - r.left) / Math.max(1, r.width)) * (p.max - p.min)));
+  };
+  return (
+    <div class="corrente" role="slider" tabIndex={0} aria-label={p.label} aria-valuemin={p.min} aria-valuemax={p.max} aria-valuenow={p.value}
+      aria-valuetext={p.text}
+      onKeyDown={(e) => {
+        const next = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? p.value + step : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? p.value - step
+          : e.key === 'Home' ? p.min : e.key === 'End' ? p.max : null;
+        if (next === null) return;
+        e.preventDefault();
+        p.onChange(clamp(next));
+      }}
+      onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); fromPointer(e); }}
+      onPointerMove={(e) => { if (e.buttons & 1) fromPointer(e); }}>
+      <span class="corrente-cheia" style={{ width: `${(frac * 100).toFixed(1)}%` }} aria-hidden="true" />
+      <i class="corrente-pino" style={{ left: `${(frac * 100).toFixed(1)}%` }} aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Número pequeno: "−  valor  +" (no lugar do <input type=number>). */
+export function Stepper(p: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <span class="passo" role="group" aria-label={p.label}>
+      <button type="button" aria-label={t('ui.less', { what: p.label })} disabled={p.value <= p.min} onClick={() => p.onChange(Math.max(p.min, p.value - 1))}>−</button>
+      <output aria-live="polite">{p.value}</output>
+      <button type="button" aria-label={t('ui.more', { what: p.label })} disabled={p.value >= p.max} onClick={() => p.onChange(Math.min(p.max, p.value + 1))}>+</button>
+    </span>
+  );
+}
+
 export function Panel(p: { title?: ComponentChildren; children: ComponentChildren; class?: string; actions?: ComponentChildren }) {
   return (
     <section class={`panel ${p.class ?? ''}`}>
