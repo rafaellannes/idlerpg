@@ -1,5 +1,5 @@
 {
-  "xpCurve": { "base": 220, "levelExp": 0.5, "growth": 1.137 },
+  "xpCurve": { "base": 220, "levelExp": 0.5, "growth": 1.1385 },
   "legendXp": { "base": 4000000, "growth": 1.05 },
   "levelDiff": { "freeRange": 4, "penaltyPerLevel": 0.12, "minMult": 0.1 },
   "attrEffects": {
