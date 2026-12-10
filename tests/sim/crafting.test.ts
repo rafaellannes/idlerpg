@@ -3,8 +3,10 @@ import fc from 'fast-check';
 import { applyCraft, checkCraft, craftCosts, craftPreview, RECIPES, type RecipeId } from '../../src/sim/crafting';
 import { LocalEconomy } from '../../src/sim/economy';
 import { newGameState } from '../../src/sim/game';
-import { bestTierForIlvl, generateItem } from '../../src/sim/items';
-import type { Rarity } from '../../src/sim/state';
+import { DATA } from '../../src/sim/data';
+import { ashCostScale, bestTierForIlvl, generateItem } from '../../src/sim/items';
+import type { Item, Rarity } from '../../src/sim/state';
+import { economySchema } from '../../src/data/schemas';
 
 function richEconomy() {
   const s = newGameState(1);
@@ -114,7 +116,8 @@ describe('crafting: regras', () => {
     const it = generateItem({ id: 'x', seed: 8, ilvl: 40, rarity: 0, src: 't', tick: 0, era: 1 });
     for (let i = 0; i < 5; i++) expect(applyCraft('temper', it, eco).ok).toBe(true);
     expect(it.temper).toBe(5);
-    expect(it.ashInvested).toBe(10 * (1 + 2 + 3 + 4 + 5));
+    const perLevel = DATA.economy.recipes.temper.ashPerLevel * ashCostScale(40);
+    expect(it.ashInvested).toBe([1, 2, 3, 4, 5].reduce((sum, lv) => sum + Math.round(perLevel * lv), 0));
     expect(checkCraft('temper', it, eco).reason).toBe('craft.err.maxTemper');
   });
 
@@ -137,3 +140,89 @@ describe('crafting: regras', () => {
     expect(out).toMatchSnapshot();
   });
 });
+
+describe('custo em Cinza pelo nível do item (F1, parte 12)', () => {
+  it('Têmpera e Afinar custam mais Cinza no mesmo item quando ele é de nível alto', () => {
+    // Arrange
+    const low = refinable(5);
+    const high = atIlvl(low, 55);
+    const affix = low.affixes[0]!.id;
+
+    // Act
+    const temper = [ashOf('temper', low), ashOf('temper', high)];
+    const refine = [ashOf('refine', low, affix), ashOf('refine', high, affix)];
+
+    // Assert
+    expect(temper[1]).toBeGreaterThan(temper[0]!);
+    expect(refine[1]).toBeGreaterThan(refine[0]!);
+  });
+
+  it('a conta é a base dos dados × nível de Têmpera (ou passos de tier) × escala do nível do item', () => {
+    // Arrange
+    const it = atIlvl(refinable(5), 30);
+    it.temper = 2;
+    const affix = it.affixes[0]!;
+    const steps = 6 - (affix.tier - 1);
+    const R = DATA.economy.recipes;
+    const scale = 1 + 30 / DATA.economy.ash.costIlvlDiv;
+
+    // Act
+    const temper = ashOf('temper', it);
+    const refine = ashOf('refine', it, affix.id);
+
+    // Assert
+    expect(temper).toBe(Math.round(R.temper.ashPerLevel * 3 * scale));
+    expect(refine).toBe(Math.round(R.refine.ashPerTier * steps * scale));
+  });
+
+  it('os dados recusam um custo que cresce mais devagar que o desmanche rende (a Cinza voltaria a empilhar)', () => {
+    // Arrange
+    const ash = DATA.economy.ash;
+    const slower = { ...DATA.economy, ash: { ...ash, costIlvlDiv: ash.ilvlDiv + 1 } };
+
+    // Act
+    const current = economySchema.safeParse(DATA.economy);
+    const rejected = economySchema.safeParse(slower);
+
+    // Assert
+    expect(current.success).toBe(true);
+    expect(rejected.success).toBe(false);
+  });
+
+  it('nunca fica mais barato temperar ou afinar o mesmo item num nível mais alto', () => {
+    const base = refinable(1);
+    const affix = base.affixes[0]!.id;
+    fc.assert(fc.property(fc.integer({ min: 1 }), fc.nat(), fc.integer({ min: 0, max: 4 }), (lo, extra, temper) => {
+      // Arrange
+      const a = atIlvl(base, lo);
+      const b = atIlvl(base, lo + extra);
+      a.temper = temper;
+      b.temper = temper;
+
+      // Act
+      const costs = [ashOf('temper', a), ashOf('temper', b), ashOf('refine', a, affix), ashOf('refine', b, affix)];
+
+      // Assert
+      expect(costs[1]).toBeGreaterThanOrEqual(costs[0]!);
+      expect(costs[3]).toBeGreaterThanOrEqual(costs[2]!);
+    }));
+  });
+});
+
+// Helpers
+
+/** Primoroso com o primeiro afixo no pior tier (dá para afinar), no nível pedido. */
+function refinable(ilvl: number): Item {
+  const it = generateItem({ id: 'r', seed: 4242, ilvl, rarity: 2, src: 't', tick: 0, era: 1 });
+  it.affixes[0]!.tier = 5;
+  return it;
+}
+
+/** O mesmo item em outro nível (o custo em Cinza depende só do nível, da Têmpera e do tier do afixo). */
+function atIlvl(it: Item, ilvl: number): Item {
+  return { ...it, ilvl, affixes: it.affixes.map((a) => ({ ...a })) };
+}
+
+function ashOf(recipe: RecipeId, it: Item, target?: string): number {
+  return craftCosts(recipe, it, target).find((c) => c.kind === 'ash')?.amount ?? 0;
+}

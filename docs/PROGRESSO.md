@@ -561,6 +561,14 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
   `pity` do save (`gamble:exquisite`, sem mudar o formato) e é um só para todas as áreas. O Mercador mostra "Primoroso
   garantido em até N apostas", e na aposta garantida a tabela mostra 100%. No Pátio da campanha nada muda: não sai
   Primoroso e a aposta não conta. Testes em `tests/sim/gamble.test.ts` e `tests/ui/panels/bench.test.tsx`.
+- **Parte 12 da F1: a Cinza Arcana não empilha mais** (achado da medição de diversão 2 da coordenação): a Têmpera e o
+  Afinar custam Cinza pelo nível do item (`economy.json → ash.costIlvlDiv: 7,5`, base 6 e 7). Item de nível 5 custa o
+  mesmo de antes, o de nível 55 custa 5 vezes mais. Cinza no fim de 10 h (`scripts/auditoria/diversao.ts`, sementes
+  11–14): parado 1.777–5.986 → 61–817, ativo 3.873–8.872 → 25–1.448. Primeira hora (`npm run personas`) igual; as metas
+  do simulador (sementes 1–5) iguais nas médias. Testes em `tests/sim/crafting.test.ts` (custo pelo nível, conta dos
+  dados, dados que recusam custo crescendo mais devagar que o desmanche, propriedade de que nunca fica mais barato num
+  nível mais alto). Pendentes: o ouro parado no fim subiu na persona parada (253–455 mil), porque forjar menos também gasta
+  menos ouro; quem desmancha tudo pela Fornalha ainda passa de mil Cinza em 2 de 4 sementes. Detalhes em `docs/DECISOES.md`.
 
 ## Efeitos e legibilidade da arena, frente F3 (2026-12-10)
 

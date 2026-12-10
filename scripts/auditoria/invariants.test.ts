@@ -95,8 +95,11 @@ describe('auditoria: crafting (decisões 1, 2, 5, 6, 7, 8, 12, 18)', () => {
     const { eco } = rich();
     const it = item(5, 30, 1);
     const base = ashValue(it);
+    const ashBefore = eco.balance('ash');
     for (let k = 0; k < 3; k++) applyCraft('temper', it, eco);
-    expect(it.ashInvested).toBe(10 * (1 + 2 + 3));
+    // A Cinza investida é a que saiu da carteira (desde a F1 parte 12 o custo cresce com o nível do item, economy.json → ash).
+    expect(it.ashInvested).toBe(ashBefore - eco.balance('ash'));
+    expect(it.ashInvested).toBeGreaterThan(0);
     expect(ashValue(it)).toBeCloseTo(base + it.ashInvested * 0.5, 0);
   });
 

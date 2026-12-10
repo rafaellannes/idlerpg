@@ -2,7 +2,7 @@ import { DATA } from './data';
 import { Rng, hash32 } from './rng';
 import type { Cost, EconomyService } from './economy';
 import {
-  affixCountFor, affixPoolFor, ashValue, bestTierForIlvl, maxAffixes, pickAffixes, rollName, slotOf, tierChances,
+  affixCountFor, affixPoolFor, ashCostScale, ashValue, bestTierForIlvl, maxAffixes, pickAffixes, rollName, slotOf, tierChances,
 } from './items';
 import type { Item, Rarity } from './state';
 
@@ -54,7 +54,7 @@ export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[
       // Quanto melhor o tier novo, mais caro: T4 custa 2 passos, T1 custa 5.
       const steps = 6 - (refineTarget(item, target)?.to ?? 5);
       return [
-        { kind: 'ash', amount: R.refine.ashPerTier * steps },
+        { kind: 'ash', amount: Math.round(R.refine.ashPerTier * steps * ashCostScale(item.ilvl)) },
         { kind: 'gold', amount: Math.round(R.refine.gold * ilvlMult(item) * steps) },
       ];
     }
@@ -65,7 +65,7 @@ export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[
     case 'temper': {
       const nextLevel = item.temper + 1;
       return [
-        { kind: 'ash', amount: R.temper.ashPerLevel * nextLevel },
+        { kind: 'ash', amount: Math.round(R.temper.ashPerLevel * nextLevel * ashCostScale(item.ilvl)) },
         { kind: 'gold', amount: Math.round(R.temper.goldPerLevel * nextLevel * ilvlMult(item)) },
       ];
     }

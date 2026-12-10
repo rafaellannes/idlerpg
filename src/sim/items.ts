@@ -277,6 +277,15 @@ export function ashValue(item: Item): number {
   return Math.max(1, Math.round(v));
 }
 
+/**
+ * Quanto o custo em Cinza Arcana (Têmpera e Afinar) cresce com o nível do item (economy.json → ash.costIlvlDiv). O
+ * desmanche já rendia mais em item de nível alto e o custo era fixo, então a Cinza empilhava aos milhares quando os
+ * equipados chegavam à Têmpera 5 e ao teto do Afinar (auditoria de diversão 2, 2026-12-10). Nível 0 custa a base dos dados.
+ */
+export function ashCostScale(ilvl: number): number {
+  return 1 + ilvl / DATA.economy.ash.costIlvlDiv;
+}
+
 /** Quantos afixos estão em tier <= `tier` (T1 é o melhor). */
 export function countTierAtMost(item: Item, tier: number): number {
   return item.affixes.filter((a) => a.tier <= tier && !isFixedMod(a.id)).length;

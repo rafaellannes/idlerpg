@@ -585,7 +585,12 @@ const materialId = z.enum(['gold', 'ascension', 'reforge', 'polish', 'ash', 'sha
 export const economySchema = z.object({
   /** Por raridade [Comum, Encantado, Primoroso, Abrasado]. */
   sell: z.object({ rarityBase: z.array(z.number()).length(4), ilvlFactor: z.number(), temperFactor: z.number() }),
-  ash: z.object({ rarityBase: z.array(z.number()).length(4), ilvlDiv: z.number(), temperRefund: z.number() }),
+  /**
+   * Desmanche rende `rarityBase × (1 + ilvl / ilvlDiv)`; Têmpera e Afinar custam a base da receita × `(1 + ilvl / costIlvlDiv)`.
+   * O custo cresce ao menos tão rápido quanto a renda, senão a Cinza volta a empilhar aos milhares no fim do Ato.
+   */
+  ash: z.object({ rarityBase: z.array(z.number()).length(4), ilvlDiv: z.number().positive(), temperRefund: z.number(), costIlvlDiv: z.number().positive() })
+    .refine((a) => a.costIlvlDiv <= a.ilvlDiv, 'o custo em Cinza (costIlvlDiv) tem de crescer com o nível do item ao menos tão rápido quanto o desmanche rende (ilvlDiv)'),
   recipes: z.object({
     ascension: z.object({ gold: z.number(), material: z.string() }),
     reforge: z.object({ gold: z.number(), material: z.string(), growth: z.number() }),

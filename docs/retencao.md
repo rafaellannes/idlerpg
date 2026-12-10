@@ -211,6 +211,15 @@ e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechani
       para o Primoroso da aposta (item 4 do contrato) entrou na parte 11: a 20ª aposta seguida sem ele é garantida, e o
       Mercador mostra quantas faltam. Contraste com o Hearthstone, cuja garantia de lendário em 40 pacotes existe mas o
       jogo não mostra: aqui o contador fica à vista. O Abrasado na aposta já nasce com a dele (`gamble:unique`).
+- [x] **Material que não empilha (F1, parte 12)**: material aos milhares tira o peso da escolha de forja (regra da
+      `arpg-balance`). No Diablo III o desmanche dos itens brancos é a grande fonte de Partes Reutilizáveis, e os destinos
+      para o que sobra são trocas 1:1 no Cubo de Kanai (com taxa de Sopro da Morte) e uma Reforja que custa 50 de cada
+      material ([Maxroll](https://maxroll.gg/d3/resources/kanais-cube),
+      [Icy Veins](https://icy-veins.com/d3/kanais-cube-guide)). No Last Epoch, o Potencial de Forja depende do nível da área
+      de onde o item veio, e afixo de tier alto custa mais ([Maxroll](https://maxroll.gg/last-epoch/resources/beginner-crafting-guide),
+      [Icy Veins](https://www.icy-veins.com/last-epoch/crafting-guide)). Aqui a Têmpera e o Afinar passaram a custar Cinza pelo
+      nível do item, um pouco mais rápido do que o desmanche rende: a Cinza continua sendo a escolha do que forjar até o fim
+      do Ato, em vez de virar número parado.
 
 ## Etapa da interface nova (2026-12-10, frente F10)
 
