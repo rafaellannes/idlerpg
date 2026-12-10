@@ -78,6 +78,14 @@ visual, registros e commit.
    - previsão de dano com a mecânica (1.9 da especificação; vai junto com os Abrasados, F5);
    - propriedade de término com invocações;
    - FPS do pico com CPU 4× (1% pior 39 fps, antes 69; tetos da arena na F3).
+3h. [x] **Presente de cadeia e chefe mais curto** (2026-12-10, frente F4; detalhes em `docs/DECISOES.md`):
+   - a 1ª vitória no Salão dá a Insígnia Estopim já encaixada na skill principal, com um aviso só (`onboarding.json → insigniaGift`);
+   - cadeias de 3+ elos perto de 1 por mapa de 1 a 2 h e 3 por mapa de 2 a 3 h (antes 0,02–0,45);
+   - chefe em 37–60 s (antes 64–74 s) pelo multiplicador do tier, com os chefes da campanha compensados;
+   - nível 30 em 4,02–5,11 h nas 3 builds em 6 sementes; 1ª hora igual.
+
+   Pendente:
+   - abates de 10+ em 1 s antes de 3 h (0,1–0,2 por mapa): grupos maiores ou mais juntos nas primeiras zonas, em `zones.json` (área da F6).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
