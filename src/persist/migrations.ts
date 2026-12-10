@@ -83,7 +83,8 @@ export const MIGRATIONS: Record<number, Migration> = {
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => migrateSlots(ch as Json)),
   }),
   // v9 → v10 (frente F1, economia e lojinha): conta de itens vendidos com a bolsa cheia, espera do Covil automático,
-  // forja do Coração (ligada para quem pulou a primeira hora, como as outras) e contagem das tarefas pendentes.
+  // forja do Coração e lista de compras (ligadas para quem pulou a primeira hora, como as outras), regras da lista,
+  // contagem das tarefas pendentes, estoque do Mercador e quantas vezes cada item foi avivado.
   9: (state) => {
     const onb = (state.onboarding ?? {}) as Json;
     // Avivar o Calor: todo item começa sem ter sido avivado.

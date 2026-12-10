@@ -412,7 +412,7 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
   - **Avivar o Calor** (nome provisório, escolha do usuário para o dreno de ouro): ouro devolve o Calor do item, preço
     pelo nível que dobra a cada vez no mesmo item; as ordens de forja e o bot usam;
   - **regra da tarefa parada**: 5 mapas com Lascas ou sobras paradas ligam a automação daquela tarefa, com aviso;
-  - save versão 9 (migração única da frente).
+  - save versão 10 (migração única da frente, depois da 9 das skills).
 - Testes: 532 unitários (novos: `bagFull`, `objective`, `autoLair`, `trades`, `shop`, `shopList`, `merchant`, `kindle`,
   telas da Bancada, Opções, Ruptura e objetivo, migração 8 → 9, chaves de texto) e 51 de navegador (Mercador no celular
   e no computador, com captura em `art/raw/telas2/mercador-*.png`).
