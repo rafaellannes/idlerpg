@@ -32,6 +32,9 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 - **Revisão adversarial ao fim de cada parte** (pedido do usuário): carregar as skills do projeto que cobrem o que mudou
   (lista abaixo) e revisar o diff contra cada uma, com ceticismo, procurando defeito real; corrigir antes de dar como
   pronto. Rodar também `npm run test:browser` e olhar as capturas da vitrine quando mexer em arena ou efeitos.
+- **Sessões em paralelo** (pedido do usuário): cada tarefa num branch `claude/<tarefa>` com worktree própria; a pasta
+  principal fica no `master` só para integrar e jogar. Integrar com `node scripts/git/integrar.mjs <branch>` depois de
+  `git rebase master`. Fluxo, portas e conflitos comuns: `docs/FLUXO-GIT.md`.
 - Fase atual: **Fase 1 (MVP)**. Fora do escopo agora: ver "FORA DO INÍCIO" em `docs/design.md`.
   Ao terminar a Fase 1 + simulador: **parar e pedir revisão antes da Fase 2**.
 
@@ -68,6 +71,7 @@ npm run test:all     # os dois
 npm run typecheck    # tsc --noEmit
 npm run build        # build de produção + checagem do orçamento de bundle
 npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts); `-- 10 1 all versao` com o limite desta versão
+node scripts/git/integrar.mjs claude/<tarefa>  # integra o branch de uma sessão no master (docs/FLUXO-GIT.md)
 npm run personas     # primeira hora de quem joga (parado e ativo, 8 sementes, limite desta versão): mortes, Pátio, campanha
 ```
 
