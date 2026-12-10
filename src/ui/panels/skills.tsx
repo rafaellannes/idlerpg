@@ -7,7 +7,8 @@
 import { useState } from 'preact/hooks';
 import type { SkillView, StateSnapshot, TreeEntryView } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
-import { Button, Panel } from '../kit';
+import { Button, Choice, Panel } from '../kit';
+import type { AiConfig, PotionSlotConfig } from '../../sim/state';
 import { attrHintText, signedPct } from '../format';
 import { glyphIcon, skillIcon, talentIcon } from '../icons';
 import { useAct } from '../runtime';
@@ -396,7 +397,6 @@ function AiTab({ state }: { state: StateSnapshot }) {
     [order[idx], order[j]] = [order[j]!, order[idx]!];
     void act({ type: 'setAi', ai: { ...ai, order } });
   };
-  const potion = Math.round(ai.potionAt * 100);
   return (
     <Panel title={t('skills.ai')}>
       <p class="muted small">{t('skills.aiOrder')}</p>
@@ -409,12 +409,7 @@ function AiTab({ state }: { state: StateSnapshot }) {
           </li>
         ))}
       </ol>
-      <div class="sk-escolha" role="group" aria-label={t('skills.potionAt', { v: potion })}>
-        <span>{t('skills.potionAt', { v: potion })}</span>
-        {[30, 50, 70].map((v) => (
-          <Button key={v} small primary={potion === v} onClick={() => void act({ type: 'setAi', ai: { ...ai, potionAt: v / 100 } })}>{v}%</Button>
-        ))}
-      </div>
+      <PotionSettings state={state} ai={ai} set={(next) => void act({ type: 'setAi', ai: next })} />
       <div class="sk-escolha" role="group" aria-label={t('skills.mode')}>
         <span>{t('skills.mode')}</span>
         {(['aggressive', 'cautious'] as const).map((m) => (
@@ -436,5 +431,67 @@ function AiTab({ state }: { state: StateSnapshot }) {
         ) : <span class="muted small">{t('settings.lockedHint.autoAllocate', { have: state.automation.autoAllocate.have, need: state.automation.autoAllocate.need })}</span>}
       </div>
     </Panel>
+  );
+}
+
+/** Porcentagem inteira de uma fração (0,45 → "45"), chave das opções de limite de vida. */
+function pctKey(v: number): string {
+  return String(Math.round(v * 100));
+}
+
+/**
+ * Poções: a Cura (vaga fixa, bebe abaixo do limite de vida) e as vagas que o cinto abre, cada uma com tipo, gatilho e,
+ * no gatilho "vida", o limite. Números e opções vêm do worker (`state.potions`); a tela só manda `setAi`.
+ */
+function PotionSettings({ state, ai, set }: { state: StateSnapshot; ai: AiConfig; set: (ai: AiConfig) => void }) {
+  const pv = state.potions;
+  if (!pv) return null;
+  const blank: PotionSlotConfig = { type: null, ...pv.slotDefault };
+  const levels = (at: number): string[] => [...new Set([...pv.thresholds.map(pctKey), pctKey(at)])].toSorted((a, b) => Number(a) - Number(b));
+  const setSlot = (i: number, slot: PotionSlotConfig) => {
+    const potions = Array.from({ length: Math.max(ai.potions.length, i + 1) }, (_, k) => (k === i ? slot : ai.potions[k] ?? blank));
+    set({ ...ai, potions });
+  };
+  return (
+    <div class="ai-pocoes">
+      <h4>{t('skills.potions')}</h4>
+      <div class="sk-escolha">
+        <span>{t('skills.potion.heal', { n: pv.heal.charges, pct: pv.heal.pct })}</span>
+        <Choice label={t('skills.potion.healAt')} value={pctKey(ai.potionAt)} options={levels(ai.potionAt)} text={(v) => `${v}%`}
+          onChange={(v) => set({ ...ai, potionAt: Number(v) / 100 })} />
+      </div>
+      {pv.slots === 0 ? <p class="muted small">{t('skills.potion.noBelt')}</p> : null}
+      {Array.from({ length: pv.slots }, (_, i) => {
+        const s = ai.potions[i] ?? blank;
+        const type = s.type;
+        const n = i + 1;
+        return (
+          <div key={i} class="ai-vaga">
+            <div class="sk-escolha">
+              <span>{t('skills.potion.slot', { n })}</span>
+              <Choice label={t('skills.potion.slot', { n })} value={type ?? 'none'} options={['none', ...pv.typeIds] as const}
+                text={(k) => t(`potion.${k}`)} onChange={(k) => setSlot(i, { ...s, type: k === 'none' ? null : k })} />
+            </div>
+            {type ? (
+              <>
+                <p class="muted small">{t(`potion.desc.${type}`, { ...pv.types[type].params, n: pv.types[type].charges })}</p>
+                <div class="sk-escolha">
+                  <span>{t('skills.potion.when')}</span>
+                  <Choice label={t('skills.potion.whenSlot', { n })} value={s.trigger} options={pv.triggers}
+                    text={(k) => t(`potion.trigger.${k}`)} onChange={(k) => setSlot(i, { ...s, trigger: k })} />
+                </div>
+                {s.trigger === 'life' ? (
+                  <div class="sk-escolha">
+                    <span>{t('skills.potion.at')}</span>
+                    <Choice label={t('skills.potion.atSlot', { n })} value={pctKey(s.at)} options={levels(s.at)} text={(v) => `${v}%`}
+                      onChange={(v) => setSlot(i, { ...s, at: Number(v) / 100 })} />
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
   );
 }

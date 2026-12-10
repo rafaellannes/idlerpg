@@ -52,9 +52,12 @@ export interface DeathSummary {
   tips: string[];
 }
 
-/** Conselho da morte pela poção: frasco vazio pede cinto de poção; morrer com carga sobrando foi um golpe grande. */
+/**
+ * Conselho da morte pela poção: frasco vazio pede cinto de poção ou outra poção numa vaga do cinto; morrer com carga
+ * sobrando foi um golpe grande.
+ */
 export function deathTips(potions: number): string[] {
-  return potions === 0 ? ['death.tip.belt'] : ['death.tip.burst'];
+  return potions === 0 ? ['death.tip.belt', 'death.tip.potionType'] : ['death.tip.burst'];
 }
 
 export interface MapReport {
@@ -1180,7 +1183,7 @@ export class Game {
       slotsOpen: [],
       insignias: {},
       branches: {},
-      ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive' },
+      ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive', potions: [] },
       equipment: {},
       inventory: [],
       progress: { cleared: [], bosses: [], circles: skipCampaign, zoneMaps: {} },

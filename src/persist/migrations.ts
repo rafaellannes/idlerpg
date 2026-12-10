@@ -5,7 +5,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface SaveFile {
   version: number;
@@ -110,6 +110,15 @@ export const MIGRATIONS: Record<number, Migration> = {
       }),
     };
   },
+  // v10 → v11 (frente F4, poções): tipos de poção nas vagas do cinto (docs/DECISOES.md, "Poções"). Save antigo começa com as vagas vazias:
+  // só a Cura, como antes.
+  10: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+      const c = ch as Json;
+      return { ...c, ai: { ...(c.ai as Json), potions: [] } };
+    }),
+  }),
 };
 
 /** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */

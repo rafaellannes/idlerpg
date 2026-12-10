@@ -13,6 +13,7 @@ import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from
 import { currentAreaKey, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
+import { potionsView } from './potionsView';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
@@ -646,6 +647,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps, gamble: null },
     toasts,
     death: g.death,
+    potions: c ? potionsView(g.stats()) : null,
     report: g.lastReport,
     telemetry: {
       killsPerHour: hours > 0 ? Math.round(recent.reduce((s, m) => s + m.kills, 0) / hours) : 0,

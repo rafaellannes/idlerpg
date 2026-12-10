@@ -177,4 +177,20 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(out.state.shop).toEqual({ maps: 0, gen: 0, bought: {}, gambles: {} });
     expect(out.state.characters[0]?.equipment.weapon?.kindled).toBe(0);
   });
+
+  it('deve abrir um save da versão 10 com as vagas de poção do cinto vazias (só a Cura, como antes)', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    const ai = save.state.characters[0]!.ai as unknown as Record<string, unknown>;
+    delete ai.potions;
+    const raw = { ...save, version: 10 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    const c = out.state.characters[0]!;
+    expect(c.ai.potions).toEqual([]);
+    expect(c.ai.potionAt).toBe(save.state.characters[0]!.ai.potionAt);
+  });
 });

@@ -1,0 +1,11 @@
+{
+  "beltSlots": { "rope_belt": 1, "leather_belt": 1, "plate_belt": 2 },
+  "thresholds": [0.3, 0.45, 0.6, 0.75],
+  "slotDefault": { "trigger": "life", "at": 0.6 },
+  "types": {
+    "regen": { "charges": 2, "cooldown": 2, "lifeTotal": 0.6, "duration": 6 },
+    "fury": { "charges": 2, "cooldown": 2, "furyFill": 1, "duration": 6, "mods": { "attackSpeedInc": 20 } },
+    "guard": { "charges": 2, "cooldown": 2, "absorb": 0.3, "duration": 8 },
+    "antidote": { "charges": 2, "cooldown": 2, "immune": 4 }
+  }
+}

@@ -72,7 +72,7 @@ describe('Game: resumo da morte com a poção', () => {
     killHero(g, run);
 
     // Assert
-    expect(g.death?.tips).toContain('death.tip.belt');
+    expect(g.death?.tips).toEqual(['death.tip.belt', 'death.tip.potionType']);
   });
 
   it('morrendo com carga sobrando, não deve sugerir o cinto, e sim o golpe grande', () => {

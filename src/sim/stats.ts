@@ -58,6 +58,8 @@ export interface HeroStats {
   /** Fração da vida que a poção cura e cargas máximas. */
   potionHeal: number;
   potionCharges: number;
+  /** Vagas de poção do cinto equipado (`potions.json → beltSlots`). */
+  potionSlots: number;
   /** Resistência ignorada por elemento (fração). */
   pen: { fire: number; cold: number; light: number };
   /** Multiplicador de dano contra monstro com doença (sangrando, queimando, lento, congelado ou chocado). */
@@ -224,6 +226,7 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     thorns: mods.thorns,
     potionHeal: DATA.config.potion.healPct * (1 + mods.potionHealInc / 100),
     potionCharges: DATA.config.potion.maxCharges + Math.round(mods.potionCharges),
+    potionSlots: equipment.belt ? DATA.potions.beltSlots[equipment.belt.baseId] ?? 0 : 0,
     pen: { fire: mods.firePen / 100, cold: mods.coldPen / 100, light: mods.lightPen / 100 },
     ailingDamageMult: 1 + mods.ailingDamageInc / 100,
     xpMult: 1 + mods.xpGainInc / 100,

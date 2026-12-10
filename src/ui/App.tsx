@@ -52,6 +52,8 @@ export function App() {
           case 'drop': sfx?.play(e.r === 2 ? 'drop2' : e.r === 1 ? 'drop1' : e.r < 0 ? 'material' : 'click'); break;
           case 'level': sfx?.play('level'); break;
           case 'heal': sfx?.play('heal'); break;
+          // Poção do cinto: o mesmo som do gole até a frente de efeitos dar a cada tipo o seu (a Cura já tocou no `heal`).
+          case 'potion': if (e.kind !== 'heal') sfx?.play('heal'); break;
           default: break;
         }
       }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { filterConfigSchema, skillKind } from '../data/schemas';
+import { filterConfigSchema, potionTrigger, potionType, skillKind } from '../data/schemas';
 
 /** Esquema do estado persistente (fonte única dos tipos do save). O mapa em andamento não é salvo. */
 
@@ -48,10 +48,21 @@ const attrsSchema = z.object({ str: z.number().int(), dex: z.number().int(), int
 export type Attrs = z.infer<typeof attrsSchema>;
 export type AttrKey = keyof Attrs;
 
+/** Vaga de poção do cinto: o tipo (null = vazia) e quando beber. `at` é o limite de vida do gatilho "vida". */
+export const potionSlotSchema = z.object({
+  type: potionType.nullable(),
+  trigger: potionTrigger,
+  at: z.number().min(0.1).max(0.9),
+});
+export type PotionSlotConfig = z.infer<typeof potionSlotSchema>;
+
 export const aiSchema = z.object({
   order: z.array(z.number().int().min(0).max(3)).length(4),
+  /** Limite de vida da Cura (a poção base). */
   potionAt: z.number().min(0).max(0.9),
   mode: z.enum(['aggressive', 'cautious']),
+  /** Vagas do cinto, em ordem (só valem as que o cinto equipado abre). */
+  potions: z.array(potionSlotSchema).max(4),
 });
 export type AiConfig = z.infer<typeof aiSchema>;
 

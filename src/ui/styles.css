@@ -892,6 +892,12 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .sk-guardadas .pos { color: #7cf08a; justify-self: end; } .sk-guardadas .neg { color: #ff8a7a; justify-self: end; }
 .sk-escolha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
 .sk-escolha > span { min-width: 180px; font-size: 13px; color: var(--osso); }
+/* Poções na aba IA do herói: a Cura fixa e as vagas do cinto (tipo, gatilho e limite); as opções quebram linha no celular. */
+.ai-pocoes { margin-top: 10px; padding-top: 6px; border-top: 1px solid #3b3440; }
+.ai-pocoes h4 { margin: 0 0 4px; font: 600 13px var(--t-titulo); color: var(--bronze); }
+.ai-pocoes .escolha { display: flex; flex-wrap: wrap; max-width: 100%; }
+.ai-vaga { margin: 6px 0; padding-left: 8px; border-left: 2px solid #3b3440; }
+.ai-vaga > p { margin: 2px 0 4px; }
 @media (max-width: 700px) {
   .sk-vagas { grid-template-columns: repeat(2, 1fr); }
   .sk-classe { grid-template-columns: repeat(2, minmax(0, 1fr)); }

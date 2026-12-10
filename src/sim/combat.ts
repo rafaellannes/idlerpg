@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
-import type { DmgType, StatKey } from '../data/schemas';
+import type { DmgType, PotionTrigger, PotionType, StatKey } from '../data/schemas';
 import type { MapPlan, MonsterTier, PackPlan, RoomPlan } from './map';
 import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef, movesFor } from './monsters';
 import {
@@ -27,7 +27,23 @@ export type FrameFx =
   | { t: 'level'; level: number }
   | { t: 'pickup'; x: number; y: number }
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
-  | { t: 'matk'; x: number; y: number; a: number; kind: string };
+  | { t: 'matk'; x: number; y: number; a: number; kind: string }
+  /** Gole de poção, com o tipo (a Cura também manda o `heal` com o número). */
+  | { t: 'potion'; x: number; y: number; kind: 'heal' | PotionType };
+
+/** Poção numa vaga do cinto, durante o mapa: cargas, máximo e recarga própria. */
+export interface Flask {
+  slot: number;
+  type: PotionType;
+  trigger: PotionTrigger;
+  at: number;
+  charges: number;
+  max: number;
+  cd: number;
+}
+
+/** Buff que cada poção do cinto deixa na heroína enquanto age (o HUD mostra pelo id). */
+export const FLASK_BUFF: Record<PotionType, string> = { regen: 'potion_regen', fury: 'potion_fury', guard: 'potion_guard', antidote: 'potion_antidote' };
 
 /** Faixa de rank para o efeito crescer: 0 até o 4, 1 do 5 ao 9, 2 do 10 em diante. */
 export function rankTier(rank: number): number {
@@ -81,6 +97,12 @@ export interface HeroRt {
   x: number; y: number; face: number;
   hp: number; mana: number; fury: number;
   potions: number; potionCd: number; killCounter: number;
+  /** Poções das vagas do cinto (só as configuradas e abertas pelo cinto). */
+  flasks: Flask[];
+  /** Escudo da poção de Guarda: dano que ainda absorve. */
+  ward: number;
+  /** Doenças na heroína (s que faltam): queimando, lenta, congelada, sangrando. O Antídoto tira todas. */
+  burnT: number; chillT: number; freezeT: number; bleedT: number;
   castT: number; castMax: number; castSkill: string | null;
   cds: number[];
   buffs: Buff[];
@@ -149,6 +171,7 @@ export class MapRun {
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
+      flasks: buildFlasks(stats, ai, []), ward: 0, burnT: 0, chillT: 0, freezeT: 0, bleedT: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
       channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
     };
@@ -173,6 +196,7 @@ export class MapRun {
     this.recomputeStats();
     this.hero.hp = Math.min(this.stats.life, lifeFrac * this.stats.life);
     this.hero.mana = Math.min(this.hero.mana, this.stats.mana);
+    this.hero.flasks = buildFlasks(stats, ai, this.hero.flasks);
   }
 
   private recomputeStats(): void {
@@ -320,7 +344,76 @@ export class MapRun {
       h.potions--;
       h.potionCd = P.cooldown;
       this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(heal) });
+      this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: 'heal' });
     }
+    this.tickHeroAilments();
+    if (h.ward > 0 && !this.hasBuff(FLASK_BUFF.guard)) h.ward = 0;
+    for (const f of h.flasks) {
+      f.cd = Math.max(0, f.cd - DT);
+      if (h.hp <= 0 || f.charges <= 0 || f.cd > 0 || this.flaskActive(f.type) || !this.flaskTriggered(f)) continue;
+      this.drink(f);
+    }
+  }
+
+  private tickHeroAilments(): void {
+    const h = this.hero;
+    h.burnT = Math.max(0, h.burnT - DT);
+    h.chillT = Math.max(0, h.chillT - DT);
+    h.freezeT = Math.max(0, h.freezeT - DT);
+    h.bleedT = Math.max(0, h.bleedT - DT);
+  }
+
+  /** O efeito da poção ainda está agindo (não bebe a mesma de novo por cima). */
+  private flaskActive(type: PotionType): boolean {
+    return type === 'guard' ? this.hero.ward > 0 : this.hasBuff(FLASK_BUFF[type]);
+  }
+
+  private flaskTriggered(f: Flask): boolean {
+    const h = this.hero;
+    const s = this.stats;
+    switch (f.trigger) {
+      case 'life': return h.hp / s.life < f.at;
+      case 'burning': return h.burnT > 0;
+      case 'frozen': return h.freezeT > 0 || h.chillT > 0;
+      case 'bleeding': return h.bleedT > 0;
+      case 'boss': return this.bossAlive();
+      case 'furyFull': return s.furyMax > 0 && h.fury >= s.furyMax;
+    }
+  }
+
+  private bossAlive(): boolean {
+    const m = this.mon;
+    for (let i = 0; i < m.n; i++) if (m.alive[i] && m.tier[i] === 3) return true;
+    return false;
+  }
+
+  /** Bebe a poção da vaga (números em `potions.json`) e avisa a arena com o tipo. */
+  private drink(f: Flask): void {
+    const h = this.hero;
+    const s = this.stats;
+    const T = DATA.potions.types;
+    f.charges--;
+    f.cd = T[f.type].cooldown;
+    switch (f.type) {
+      case 'regen': {
+        const total = s.life * T.regen.lifeTotal * (1 + s.mods.potionHealInc / 100);
+        this.addBuff(FLASK_BUFF.regen, { lifeRegen: total / T.regen.duration }, T.regen.duration);
+        break;
+      }
+      case 'fury':
+        h.fury = Math.max(h.fury, s.furyMax * T.fury.furyFill);
+        this.addBuff(FLASK_BUFF.fury, { ...T.fury.mods }, T.fury.duration);
+        break;
+      case 'guard':
+        h.ward = s.life * T.guard.absorb;
+        this.addBuff(FLASK_BUFF.guard, {}, T.guard.duration);
+        break;
+      case 'antidote':
+        h.burnT = 0; h.chillT = 0; h.freezeT = 0; h.bleedT = 0;
+        this.addBuff(FLASK_BUFF.antidote, {}, T.antidote.immune);
+        break;
+    }
+    this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: f.type });
   }
 
   inCombat(radius: number): boolean {
@@ -874,7 +967,10 @@ export class MapRun {
       h.killCounter = 0;
       charges++;
     }
-    if (charges > 0) h.potions = Math.min(this.stats.potionCharges, h.potions + charges);
+    if (charges > 0) {
+      h.potions = Math.min(this.stats.potionCharges, h.potions + charges);
+      for (const f of h.flasks) f.charges = Math.min(f.max, f.charges + charges);
+    }
     this.feverOnKill(i);
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
@@ -1134,6 +1230,16 @@ export class MapRun {
     if (type === 'phys') dmg *= 1 - armorReduction(st.armor, this.level);
     else dmg *= 1 - effectiveRes(st, type, this.plan.content.resPenalty) / 100;
     dmg = Math.max(0, dmg * (1 - st.damageTakenRed));
+    if (h.ward > 0 && dmg > 0) {
+      const absorbed = Math.min(h.ward, dmg);
+      h.ward -= absorbed;
+      dmg -= absorbed;
+      if (h.ward <= 0) {
+        h.ward = 0;
+        h.buffs = h.buffs.filter((b) => b.id !== FLASK_BUFF.guard);
+        this.recomputeStats();
+      }
+    }
     h.hp -= dmg;
     if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
     if (src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5 && this.skills.some((sk) => sk?.chillAttackers)) applyAilments(this.mon, src, { phys: 0, fire: 0, cold: 1, light: 0 }, { bleed: 0, ignite: 0, shock: 0, freeze: 0 }, () => 1);
@@ -1346,6 +1452,24 @@ export class MapRun {
   }
 
   critFactor(): number { return critFactor(this.stats); }
+}
+
+/**
+ * Poções das vagas do cinto para o mapa: só as vagas que o cinto abre e que têm poção. Máximo = cargas do tipo + cargas
+ * extras de item (o mesmo afixo da Cura). Ao reconfigurar no meio do mapa, a vaga que manteve o tipo guarda cargas e
+ * recarga; uma poção nova entra cheia.
+ */
+export function buildFlasks(stats: HeroStats, ai: AiConfig, prev: Flask[]): Flask[] {
+  const out: Flask[] = [];
+  const extra = Math.round(stats.mods.potionCharges);
+  for (let i = 0; i < Math.min(stats.potionSlots, ai.potions.length); i++) {
+    const cfg = ai.potions[i];
+    if (!cfg?.type) continue;
+    const max = Math.max(1, DATA.potions.types[cfg.type].charges + extra);
+    const old = prev.find((f) => f.slot === i && f.type === cfg.type);
+    out.push({ slot: i, type: cfg.type, trigger: cfg.trigger, at: cfg.at, max, charges: old ? Math.min(max, old.charges) : max, cd: old?.cd ?? 0 });
+  }
+  return out;
 }
 
 function clamp(v: number, a: number, b: number): number {

@@ -4,6 +4,7 @@ import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
 import type { Automation } from '../sim/onboarding';
 import type { EhpInfo } from '../sim/stats';
+import type { PotionsView } from '../sim/potionsView';
 import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
 
 /** Snapshot leve, todo tick (10/s; 1/s com a aba oculta). Arrays planos para não alocar objetos por monstro. */
@@ -295,6 +296,8 @@ export interface StateSnapshot {
   };
   toasts: Toast[];
   death: DeathSummary | null;
+  /** Poções: vagas do cinto e os números de cada tipo (janela de comportamento). */
+  potions: PotionsView | null;
   report: MapReport | null;
   telemetry: { killsPerHour: number; xpPerHour: number; goldPerHour: number; avgMapSeconds: number; deathRate: number; samples: number };
   /** Quantos espaços "Equipar melhorias" vai trocar (não quantos itens têm seta de melhor). */

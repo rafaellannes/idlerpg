@@ -49,6 +49,29 @@ describe('janela de Skills no navegador', () => {
     expect(covered(talents)).toEqual([]);
   });
 
+  it.each([
+    { tela: 'celular pequeno', w: 360, h: 740 },
+    { tela: 'tablet em pé', w: 768, h: 1024 },
+    { tela: 'computador', w: 1440, h: 900 },
+  ])('a aba IA do herói com 2 vagas de poção cabe na largura e cada opção recebe o clique ($tela)', async ({ w, h }) => {
+    // Arrange: cinto de 2 vagas, uma com Fúria no gatilho "vida" (mostra tipo, gatilho e limite)
+    await page.viewport(w, h);
+    mountSkills(hero((g) => {
+      g.char!.equipment.belt = makeItem({ baseId: 'plate_belt', rarity: 0, ilvl: 30 });
+      g.char!.ai = { ...g.char!.ai, potions: [{ type: 'fury', trigger: 'life', at: 0.6 }] };
+      g.touch();
+    }));
+
+    // Act
+    (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /IA do herói/.test(b.textContent ?? ''))))!.click();
+    const options = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.ai-pocoes [role=radio]')]; return l.length ? l : null; });
+
+    // Assert: Cura (4 limites) + vaga 1 (5 tipos, 6 gatilhos, 4 limites) + vaga 2 (5 tipos)
+    expect(options.length).toBe(4 + 5 + 6 + 4 + 5);
+    expect(outside(options)).toEqual([]);
+    expect(covered(options)).toEqual([]);
+  });
+
   it('no celular, a árvore de medalhões de cada skill da classe cabe na janela e cada medalhão recebe o clique', async () => {
     // Arrange
     await page.viewport(390, 844);

@@ -610,3 +610,35 @@ export const onboardingSchema = z.object({
 });
 export type OnboardingStep = z.infer<typeof onboardingSchema>['steps'][number];
 
+
+// ─────────────── poções do cinto: tipos e gatilhos (a Cura é a poção base, em config.json → potion) ───────────────
+
+/** Tipos que vão nas vagas do cinto. */
+export const POTION_TYPES = ['regen', 'fury', 'guard', 'antidote'] as const;
+export const potionType = z.enum(POTION_TYPES);
+export type PotionType = z.infer<typeof potionType>;
+/** Quando a poção da vaga é bebida: vida abaixo do limite, ao pegar fogo, congelado, sangrando, chefe na tela, Fúria cheia. */
+export const POTION_TRIGGERS = ['life', 'burning', 'frozen', 'bleeding', 'boss', 'furyFull'] as const;
+export const potionTrigger = z.enum(POTION_TRIGGERS);
+export type PotionTrigger = z.infer<typeof potionTrigger>;
+
+const flask = { charges: z.number().int().min(1), cooldown: z.number().min(0) };
+export const potionsSchema = z.object({
+  /** Vagas extras de poção por base de cinto (sem cinto, nenhuma). */
+  beltSlots: z.record(z.string(), z.number().int().min(0).max(4)),
+  /** Limites de vida que a janela de comportamento oferece para o gatilho "vida". */
+  thresholds: z.array(z.number().min(0.1).max(0.9)).min(1),
+  /** Gatilho e limite de uma vaga nova (sem poção: o padrão continua o de antes). */
+  slotDefault: z.object({ trigger: potionTrigger, at: z.number().min(0.1).max(0.9) }),
+  types: z.object({
+    /** Cura mais no total que a Cura, ao longo de `duration` s (fração da vida). */
+    regen: z.object({ ...flask, lifeTotal: z.number().positive(), duration: z.number().positive() }),
+    /** Enche a Fúria (fração do máximo) e dá os `mods` por `duration` s. */
+    fury: z.object({ ...flask, furyFill: z.number().min(0).max(1), duration: z.number().positive(), mods: statMods }),
+    /** Escudo que absorve dano até a fração da vida, por `duration` s. */
+    guard: z.object({ ...flask, absorb: z.number().positive(), duration: z.number().positive() }),
+    /** Tira sangramento, queimadura e congelamento e protege deles por `immune` s. */
+    antidote: z.object({ ...flask, immune: z.number().positive() }),
+  }),
+});
+export type PotionsData = z.infer<typeof potionsSchema>;

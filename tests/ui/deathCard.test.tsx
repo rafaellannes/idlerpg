@@ -23,7 +23,8 @@ describe('DeathCard', () => {
 
     // Assert
     expect(screen.getByText(/Sem poção/)).toBeTruthy();
-    expect(screen.getByText(/cinto/i)).toBeTruthy();
+    expect(screen.getByText(/cargas ou cura de poção/)).toBeTruthy();
+    expect(screen.getByText(/Regeneração ou Guarda/)).toBeTruthy();
   });
 
   it('com carga sobrando, deve mostrar quantas sobraram e não dizer "sem poção"', () => {

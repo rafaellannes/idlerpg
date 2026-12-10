@@ -139,6 +139,31 @@ describe('dados de balanceamento', () => {
     expect(keys.filter((k) => !pt[k])).toEqual([]);
   });
 
+  it('todo buff que a simulação pode criar tem nome no cartão da heroína (antes "buff.bloodfever" aparecia cru)', async () => {
+    // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários e poções do cinto
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const { FLASK_BUFF } = await import('../src/sim/combat');
+    const skills = DATA.classes.classes.flatMap((c) => c.skills).filter((s) => s.shape === 'buff').map((s) => s.id);
+
+    // Act
+    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...Object.values(FLASK_BUFF)].map((id) => `buff.${id}`);
+
+    // Assert
+    expect(keys.filter((k) => !pt[k])).toEqual([]);
+  });
+
+  it('todo tipo, gatilho e descrição de poção tem texto na janela de comportamento', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const { POTION_TRIGGERS, POTION_TYPES } = await import('../src/data/schemas');
+
+    // Act
+    const keys = ['potion.none', ...POTION_TYPES.flatMap((p) => [`potion.${p}`, `potion.desc.${p}`]), ...POTION_TRIGGERS.map((g) => `potion.trigger.${g}`)];
+
+    // Assert
+    expect(keys.filter((k) => !pt[k])).toEqual([]);
+  });
+
   it('afixos de raro na ordem que a arena lê nos bits da bandeira (veloz 1, em chamas 2, blindado 4, frenético 8)', () => {
     // Act
     const ids = DATA.monsters.rareMods.map((r) => r.id);

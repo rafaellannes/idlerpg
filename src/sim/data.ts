@@ -12,9 +12,10 @@ import economyJson from '../data/economy.json';
 import filtersJson from '../data/filters.json';
 import eventsJson from '../data/events.json';
 import onboardingJson from '../data/onboarding.json';
+import potionsJson from '../data/potions.json';
 import {
   affixesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
-  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, progressionSchema, roomsSchema, zonesSchema,
+  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, progressionSchema, roomsSchema, zonesSchema,
   type AffixDef, type BaseDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
 } from '../data/schemas';
 import { raritySchema } from './state';
@@ -40,6 +41,7 @@ function loadData() {
   const filters = parse('filters', filtersSchema, filtersJson);
   const events = parse('events', eventsSchema, eventsJson);
   const onboarding = parse('onboarding', onboardingSchema, onboardingJson);
+  const potions = parse('potions', potionsSchema, potionsJson);
 
   const affixById = new Map<string, AffixDef>();
   for (const a of [...affixes.affixes, ...affixes.implicits]) affixById.set(a.id, a);
@@ -82,9 +84,12 @@ function loadData() {
     for (const kind of cls.slotKinds) if (!cls.skills.some((s) => s.kind === kind)) throw new Error(`Classe ${cls.id}: vaga ${kind} sem skill`);
     for (const sid of cls.startLoadout) if (sid && !cls.skills.some((s) => s.id === sid)) throw new Error(`Classe ${cls.id}: skill inicial desconhecida ${sid}`);
   }
+  for (const baseId of Object.keys(potions.beltSlots)) {
+    if (baseById.get(baseId)?.slot !== 'belt') throw new Error(`Poções: ${baseId} não é um cinto`);
+  }
 
   return {
-    config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding,
+    config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById,
   };
 }
