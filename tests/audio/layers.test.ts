@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layerSounds } from '../../src/audio/layers';
+import * as fc from 'fast-check';
+import { SEMIS_PER_LINK, layerSounds, phaseSound } from '../../src/audio/layers';
 import type { FrameFx } from '../../src/sim/combat';
 
 describe('layerSounds', () => {
@@ -26,7 +27,7 @@ describe('layerSounds', () => {
     const layers = layerSounds(fx);
 
     // Assert
-    expect(layers).toEqual([{ name: 'better', delay: 0.12 }]);
+    expect(layers).toEqual([{ name: 'better', delay: 0.12, semis: 0 }]);
   });
 
   it('deve estourar com som o Estouro de Sangue (a reação em cadeia), um por frame', () => {
@@ -38,5 +39,55 @@ describe('layerSounds', () => {
 
     // Assert
     expect(names).toEqual(['burst']);
+  });
+});
+
+describe('layerSounds nos gatilhos e nas cadeias', () => {
+  it('deve tocar um som por tipo de efeito de gatilho, no tom do elo mais fundo (2 semitons por elo)', () => {
+    // Arrange
+    const arc = (d: number): FrameFx => ({ t: 'trig', e: 'arc', x: 1, y: 1, r: 2.5, d, el: 'light' });
+    const fx: FrameFx[] = [arc(1), arc(3), { t: 'trig', e: 'shockwave', x: 2, y: 2, r: 1.5, d: 1, el: 'phys' }];
+
+    // Act
+    const layers = layerSounds(fx);
+
+    // Assert
+    expect(layers).toEqual([{ name: 'zap', delay: 0, semis: 3 * SEMIS_PER_LINK }, { name: 'boom', delay: 0, semis: SEMIS_PER_LINK }]);
+  });
+
+  it('não deve tocar som no ganho de Fúria do bloqueio (grant), que é frequente', () => {
+    // Act + Assert
+    expect(layerSounds([{ t: 'trig', e: 'grant', x: 1, y: 1, r: 0, d: 0, el: 'phys' }])).toEqual([]);
+  });
+
+  it('deve tocar a fanfarra da maior cadeia do frame, mais aguda quanto mais elos', () => {
+    // Arrange
+    const chain = (n: number): FrameFx => ({ t: 'chain', x: 1, y: 1, n });
+
+    // Act
+    const three = layerSounds([chain(3)]);
+    const five = layerSounds([chain(3), chain(5)]);
+
+    // Assert
+    expect(three.map((l) => l.name)).toEqual(['chain']);
+    expect(five[0]!.semis).toBeGreaterThan(three[0]!.semis);
+  });
+
+  it('nunca deve subir mais de uma oitava, por mais fundo que seja o elo', async () => {
+    await fc.assert(fc.property(fc.nat(), fc.integer({ min: 3 }), (d, n) => {
+      // Act
+      const layers = layerSounds([{ t: 'trig', e: 'explode', x: 0, y: 0, r: 1, d, el: 'fire' }, { t: 'chain', x: 0, y: 0, n }]);
+
+      // Assert
+      for (const l of layers) expect(l.semis).toBeLessThanOrEqual(12);
+    }));
+  });
+});
+
+describe('phaseSound', () => {
+  it('deve tocar "sala limpa" quando a luta da sala acaba, e só aí', () => {
+    // Act + Assert
+    expect([phaseSound('fight', 'toExit'), phaseSound('fight', 'done'), phaseSound('toExit', 'toExit'), phaseSound(null, 'toExit'), phaseSound('fight', 'dead')])
+      .toEqual(['clear', 'clear', null, null, null]);
   });
 });

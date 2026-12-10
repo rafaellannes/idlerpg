@@ -5,35 +5,39 @@
  * Skill `game-feel`: teto de 12 vozes com prioridade (chefe > drop > abate > golpe, `voices.ts`), tom variado nos sons
  * que se repetem, abates seguidos subindo de tom, som próprio para elite, raro, "melhor que o equipado" e o Estouro.
  */
-import type { FrameFx } from '../sim/combat';
-import { layerSounds } from './layers';
+import type { FrameFx, RunPhase } from '../sim/combat';
+import { layerSounds, phaseSound } from './layers';
 import { RisingPitch, VoicePool, semitones } from './voices';
 
 export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
   | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
-  | 'elite' | 'rare' | 'better' | 'burst';
+  | 'elite' | 'rare' | 'better' | 'burst'
+  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
 type Wave = OscillatorType;
 interface Note { f: number; t: number; d: number; wave?: Wave; to?: number; g?: number }
 
-const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'material', 'level', 'unlock', 'better']);
+const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'material', 'level', 'unlock', 'better', 'clear']);
 /** Intervalo mínimo entre repetições do mesmo som (evita metralhadora de bipes em hordas). */
-const MIN_GAP_MS: Partial<Record<SfxName, number>> = { hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300 };
+const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
+  hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
+  zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000,
+};
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
 export const PRIORITY: Readonly<Record<SfxName, number>> = {
   boss: 5, death: 5,
-  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4,
-  elite: 3, kill: 3, burst: 3, material: 3,
-  crit: 2, heal: 2,
+  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4,
+  elite: 3, kill: 3, burst: 3, material: 3, chain: 3,
+  crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2,
   hit: 1, click: 1,
 };
 
 /** Variação de tom (± semitons sorteados) nos sons que se repetem muito. */
-const JITTER: Partial<Record<SfxName, number>> = { kill: 3, crit: 2, material: 2, click: 1, burst: 2, elite: 1, rare: 1, hit: 1 };
+const JITTER: Partial<Record<SfxName, number>> = { kill: 3, crit: 2, material: 2, click: 1, burst: 2, elite: 1, rare: 1, hit: 1, zap: 1, boom: 1, shard: 1 };
 
 function sound(name: SfxName, rnd: number): Note[] {
   switch (name) {
@@ -73,6 +77,22 @@ function sound(name: SfxName, rnd: number): Note[] {
       { f: 784, t: 0, d: 0.07, wave: 'sine', g: 0.4 }, { f: 1175, t: 0.06, d: 0.07, wave: 'sine', g: 0.4 },
       { f: 1568, t: 0.12, d: 0.22, wave: 'triangle', g: 0.35 },
     ];
+    // Gatilhos: raio que estala, estouro grave, estilhaços de vidro, brasas que chiam, lâmina que surge.
+    case 'zap': return [{ f: 1400, to: 500, t: 0, d: 0.06, wave: 'sawtooth', g: 0.2 }, { f: 2100, to: 900, t: 0.03, d: 0.05, wave: 'square', g: 0.12 }];
+    case 'boom': return [{ f: 140, to: 50, t: 0, d: 0.18, wave: 'sawtooth', g: 0.4 }, { f: 300, to: 120, t: 0, d: 0.08, wave: 'square', g: 0.2 }];
+    case 'shard': return [{ f: 1760, t: 0, d: 0.04, wave: 'triangle', g: 0.25 }, { f: 2350, t: 0.03, d: 0.05, wave: 'triangle', g: 0.2 }];
+    case 'ember': return [{ f: 600, to: 300, t: 0, d: 0.14, wave: 'sawtooth', g: 0.15 }];
+    case 'summon': return [{ f: 440, to: 880, t: 0, d: 0.16, wave: 'triangle', g: 0.3 }, { f: 1320, t: 0.12, d: 0.12, wave: 'sine', g: 0.2 }];
+    // Fim de cadeia longa: três notas subindo (o tom inteiro sobe com o número de elos).
+    case 'chain': return [
+      { f: 523, t: 0, d: 0.07, wave: 'triangle', g: 0.35 }, { f: 659, t: 0.06, d: 0.07, wave: 'triangle', g: 0.35 },
+      { f: 784, t: 0.12, d: 0.18, wave: 'triangle', g: 0.4 },
+    ];
+    // Sala limpa: acorde curto e grave que resolve (a luta da sala acabou).
+    case 'clear': return [
+      { f: 196, t: 0, d: 0.3, wave: 'triangle', g: 0.35 }, { f: 294, t: 0.05, d: 0.3, wave: 'triangle', g: 0.3 },
+      { f: 392, t: 0.1, d: 0.4, wave: 'sine', g: 0.3 },
+    ];
     // Estouro de Sangue: "pop" molhado que cai rápido.
     case 'burst': return [
       { f: 260, to: 80, t: 0, d: 0.12, wave: 'square', g: 0.35 }, { f: 520, to: 160, t: 0, d: 0.08, wave: 'sawtooth', g: 0.2 },
@@ -103,12 +123,21 @@ export class Sfx {
     }
   }
 
-  /** Sons em camada de um frame de combate (elite, raro, melhor que o equipado, Estouro): `layers.ts`. */
-  playLayers(fx: readonly FrameFx[]): void {
-    for (const l of layerSounds(fx)) this.play(l.name, l.delay);
+  private lastPhase: RunPhase | null = null;
+
+  /**
+   * Sons de um frame de combate que não saem da interface: camadas (elite, raro, melhor que o equipado, Estouro,
+   * gatilhos e fim de cadeia, `layers.ts`) e "sala limpa" na troca de fase.
+   */
+  playFrame(f: { fx: readonly FrameFx[]; phase: RunPhase }): void {
+    for (const l of layerSounds(f.fx)) this.play(l.name, l.delay, l.semis);
+    const clear = phaseSound(this.lastPhase, f.phase);
+    this.lastPhase = f.phase;
+    if (clear) this.play(clear);
   }
 
-  play(name: SfxName, delay = 0): void {
+  /** `semis`: semitons acima do tom base (elo da cadeia). */
+  play(name: SfxName, delay = 0, semis = 0): void {
     const v = this.volumes();
     const ctx = this.ctx;
     if (!ctx || v.muted || ctx.state !== 'running') return;
@@ -126,7 +155,7 @@ export class Sfx {
     if (slot.evict !== null) this.silence(slot.evict, ctx.currentTime);
     const jitter = JITTER[name] ?? 0;
     const rise = name === 'kill' ? this.killRise.next(now / 1000) : name === 'burst' ? this.burstRise.next(now / 1000) : 0;
-    const pitch = semitones(rise + (Math.random() * 2 - 1) * jitter);
+    const pitch = semitones(rise + semis + (Math.random() * 2 - 1) * jitter);
     const voice: Playing = { osc: [], gain: [] };
     for (const n of notes) {
       const osc = ctx.createOscillator();

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { HitStop, Trauma, shakeNoise } from '../../src/render/feel';
+import { FrameBudget, HitStop, Trauma, shakeNoise } from '../../src/render/feel';
+import { TRIG_PER_FRAME } from '../../src/render/arena';
 
 describe('Trauma', () => {
   it('deve tremer mais com dois golpes seguidos do que com um', () => {
@@ -160,6 +161,45 @@ describe('HitStop', () => {
 
       // Assert
       expect(frozenFor).toBeLessThanOrEqual(Math.max(...reqs) + 0.001 + 1e-9); // o último quadro passa no máximo um passo
+    }));
+  });
+});
+
+describe('FrameBudget', () => {
+  it('deve deixar desenhar até o teto do frame e voltar a deixar no frame seguinte', () => {
+    // Arrange
+    const trig = new FrameBudget(TRIG_PER_FRAME);
+
+    // Act
+    const drawn = Array.from({ length: 40 }, () => trig.take()).filter(Boolean).length;
+    trig.reset();
+    const next = trig.take();
+
+    // Assert
+    expect([drawn, next]).toEqual([24, true]);
+  });
+
+  it('deve cobrar o custo de cada efeito (o estouro de morte comum custa 3)', () => {
+    // Arrange
+    const minor = new FrameBudget(10);
+
+    // Act
+    const deaths = [minor.take(3), minor.take(3), minor.take(3), minor.take(3)];
+
+    // Assert
+    expect([deaths, minor.take(1)]).toEqual([[true, true, true, false], true]);
+  });
+
+  it('nunca deve gastar mais que o teto, qualquer que seja a sequência de custos', async () => {
+    await fc.assert(fc.property(fc.nat({ max: 100 }), fc.array(fc.nat({ max: 10 })), (limit, costs) => {
+      // Arrange
+      const b = new FrameBudget(limit);
+
+      // Act
+      for (const c of costs) b.take(c);
+
+      // Assert
+      expect(b.spent).toBeLessThanOrEqual(limit);
     }));
   });
 });

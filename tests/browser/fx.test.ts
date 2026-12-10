@@ -10,6 +10,7 @@ import { EV_NONE } from '../../src/sim/monsters';
 import { loadoutSkills, resolveSkill } from '../../src/sim/skills';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { skillDef } from '../../src/sim/stats';
+import { resolveTriggers } from '../../src/sim/triggers';
 import { RoomSender } from '../../src/worker/roomSender';
 
 /**
@@ -303,6 +304,60 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
 
     // Assert
     expect(errors).toEqual([]);
+  });
+});
+
+describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () => {
+  it('gatilhos de verdade (onda do Redemoinho, estilhaços, brasas), raio, lâmina errante e fim de cadeia desenham sem erro e com teto', async () => {
+    // Arrange: Golpe Cortante com as Insígnias de estilhaço no crítico e brasas no abate; Redemoinho no rank 10 (onda por abate).
+    const s = await stage('z2');
+    const c = s.g.char!;
+    c.tree.cleave = 10;
+    c.tree.whirlwind = 10;
+    const cleave = resolveSkill(skillDef('cleave'), 10, ['shatter', 'embers'], {});
+    const whirl = resolveSkill(skillDef('whirlwind'), 10, [], {});
+    s.run.skills[0] = cleave;
+    s.run.skills[1] = whirl;
+    s.run.trig.setTriggers(resolveTriggers(c, [cleave, whirl]));
+    s.run.stats.critChance = 60;
+    const refill = () => {
+      let alive = 0;
+      for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i]) alive++;
+      for (let k = alive; k < 14; k++) {
+        const a = (k / 14) * Math.PI * 2 + alive;
+        const i = s.run.mon.spawn('skeleton', 'normal', s.run.level, s.run.hero.x + Math.cos(a) * (1 + (k % 3) * 0.8),
+          s.run.hero.y + Math.sin(a) * (0.8 + (k % 3) * 0.6), 400 + k, []);
+        if (i >= 0) { s.run.mon.maxHp[i] = 25; s.run.mon.hp[i] = 25; }
+      }
+    };
+    let drawnMax = 0;
+    let labels = 0;
+
+    // Act
+    await play(s, 'cadeia', 14, [2, 4, 6, 7, 9, 12], (t) => {
+      s.run.hero.x = 7; s.run.hero.y = 6.5;
+      refill();
+      const target = s.run.mon.alive.findIndex((a) => a === 1);
+      if (t % 5 === 0) s.run.cast(1, whirl, target);
+      else s.run.cast(0, cleave, target);
+      if (t === 3) s.run.summons.push({ x: 5, y: 5.5, kind: 0, t: 6, max: 6, cd: 0, trig: 'vitrine', def: DATA.triggers.summons[0]!,
+        org: { depth: 1, coef: 0.5, chain: 0, rootSkill: 'cleave', addAilment: undefined } });
+      if (t === 6) {
+        const pts = [s.run.hero.x + 1, s.run.hero.y, s.run.hero.x + 2.5, s.run.hero.y - 1.2, s.run.hero.x + 3.8, s.run.hero.y + 0.4];
+        s.run.pushFx({ t: 'trig', e: 'arc', x: pts[0]!, y: pts[1]!, r: 2.5, d: 2, el: 'light', pts });
+        s.run.pushFx({ t: 'chain', x: s.run.hero.x + 3.8, y: s.run.hero.y + 0.4, n: 5 });
+        // 40 ondas no mesmo frame: a arena desenha no máximo 24 e mostra só os números do resto.
+        for (let k = 0; k < 40; k++) s.run.pushFx({ t: 'trig', e: 'shockwave', x: 3 + (k % 10) * 1.3, y: 3 + Math.floor(k / 10) * 2, r: 1.2, d: 1, el: 'phys' });
+      }
+      const info = arena.debugInfo();
+      drawnMax = Math.max(drawnMax, info.trigDrawn ?? 0);
+      labels = Math.max(labels, info.chainLabels ?? 0);
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+    expect(drawnMax).toBe(24);
+    expect(labels).toBeGreaterThan(0);
   });
 });
 

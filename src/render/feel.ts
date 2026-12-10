@@ -87,6 +87,27 @@ export class HitStop {
 }
 
 /**
+ * Teto de efeitos por frame da simulação (efeitos pequenos numa horda, efeitos de gatilho): cada efeito gasta um custo;
+ * acabou o teto, o efeito não é desenhado até o próximo frame (`reset`).
+ */
+export class FrameBudget {
+  private used = 0;
+
+  constructor(readonly limit: number) {}
+
+  get spent(): number { return this.used; }
+
+  reset(): void { this.used = 0; }
+
+  /** Gasta `cost` se ainda cabe; devolve se o efeito pode ser desenhado. */
+  take(cost = 1): boolean {
+    if (this.used + cost > this.limit) return false;
+    this.used += cost;
+    return true;
+  }
+}
+
+/**
  * Pausas e trauma por evento (s de pausa, trauma somado, teto de trauma do evento e recarga). Números de aparência, não
  * de balanceamento. Eventos que se repetem numa horda (crítico, morte de elite/raro, Estouro, Revide) têm teto e recarga:
  * sem isso, 200 monstros morrendo deixavam a câmera tremendo no máximo e a tela parada a cada instante.
@@ -97,6 +118,8 @@ export const FEEL = {
   rare: { stop: 0.06, trauma: 0.35, cap: 0.55, cooldown: 0.3, maxDeaths: 4 },
   burst: { trauma: 0.15, cap: 0.35, cooldown: 0.25 },
   counter: { trauma: 0.2, cap: 0.4, cooldown: 0.5 },
+  /** Fim de cadeia com 4+ elos (especificação de gatilhos: pausa de ~40 ms). */
+  chain: { stop: 0.04, trauma: 0.25, cap: 0.5, cooldown: 0.5 },
   boss: { stop: 0.09, trauma: 0.8 },
   slam: { trauma: 0.45 },
   leapLand: { trauma: 0.4 },

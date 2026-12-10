@@ -30,9 +30,9 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, MERGE_WINDOW, NUMBER_OVER_HERO_ALPHA, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, MERGE_WINDOW, NUMBER_OVER_HERO_ALPHA, chainColor, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
-import { FEEL, HitStop, Trauma, shakeNoise } from './feel';
+import { FEEL, FrameBudget, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
@@ -131,6 +131,13 @@ interface Corpse { v: MonsterView; at: number }
  * com a CPU 4× mais lenta (R7 da reauditoria). 60 por tick ainda enche a tela de luz.
  */
 const MINOR_FX_PER_FRAME = 60;
+/**
+ * Teto de efeitos de gatilho desenhados por frame (especificação de gatilhos, C6): acima dele, só os números aparecem.
+ * O Redemoinho no rank 5 solta uma onda por abate; numa horda são dezenas por tick.
+ */
+export const TRIG_PER_FRAME = 24;
+/** Rótulos de fim de cadeia por frame (o maior primeiro). */
+const CHAIN_LABELS_PER_FRAME = 2;
 
 /** Cor do aro e do estouro na morte por tipo (elite azul, raro dourado; a mesma da aura no chão). */
 const DEATH_RING: Record<number, number> = { 1: 0x7aa8ff, 2: 0xffd84a };
@@ -272,8 +279,11 @@ export class Arena {
   private readonly numberPool: Pool<Container>;
   /** Sprites de algarismo livres (reaproveitados entre números). */
   private readonly glyphPool: Sprite[] = [];
-  /** Efeitos pequenos criados neste frame (estrela de golpe, estouro de morte comum): teto por frame numa horda. */
-  private minorFx = 0;
+  /** Efeitos pequenos deste frame (estrela de golpe, estouro de morte comum): teto por frame numa horda. */
+  private readonly minorFx = new FrameBudget(MINOR_FX_PER_FRAME);
+  /** Efeitos de gatilho e rótulos de cadeia desenhados neste frame (tetos por frame). */
+  private readonly trigFx = new FrameBudget(TRIG_PER_FRAME);
+  private readonly chainLabels = new FrameBudget(CHAIN_LABELS_PER_FRAME);
   private readonly shotPool: Pool<Sprite>;
   private readonly dustPool: Pool<Sprite>;
   /** Rastro da heroína no Salto (cópias que somem), na camada dos projéteis. */
@@ -591,6 +601,7 @@ export class Arena {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
+      trigDrawn: this.trigFx.spent, chainLabels: this.chainLabels.spent,
     };
   }
 
@@ -715,7 +726,9 @@ export class Arena {
     this.syncGround(f);
     // Números recentes que ainda podem somar: filtrados uma vez por frame (antes, a cada golpe).
     this.recentNumbers = this.recentNumbers.filter((r) => this.time - r.t <= MERGE_WINDOW);
-    this.minorFx = 0;
+    this.minorFx.reset();
+    this.trigFx.reset();
+    this.chainLabels.reset();
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
     for (const e of f.fx) {
@@ -1035,7 +1048,7 @@ export class Arena {
           if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma, FEEL.crit.cap);
         }
         // Numa horda (200 golpes num frame) a estrela de cada golpe some na sopa: teto por frame; crítico sempre tem a sua.
-        if (e.who === 'm' && (e.crit || this.minorFx++ < MINOR_FX_PER_FRAME)) {
+        if (e.who === 'm' && (e.crit || this.minorFx.take(1))) {
           // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
           const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
           const size = (e.crit ? 28 : 14) / this.fxArt.hit.width;
@@ -1179,8 +1192,159 @@ export class Arena {
         this.number(`NV${e.level}`, hx, hy - 26, INFO_COLORS.level, true);
         break;
       }
+      case 'trig':
+        this.trigEffect(e);
+        break;
+      case 'chain':
+        this.chainEnd(e);
+        break;
       case 'pickup':
         break;
+    }
+  }
+
+  /**
+   * Efeito de gatilho (frente de combate, `src/sim/triggers.ts`): raio que salta, onda, estouro, estilhaços, brasas no
+   * chão, invocação e ganho no bloqueio. Cor pelo elemento (físico esquenta pelo elo da cadeia) e um pouco maior a cada
+   * elo. No máximo TRIG_PER_FRAME por frame: acima disso, só os números.
+   */
+  private trigEffect(e: Extract<FrameFx, { t: 'trig' }>): void {
+    if (!this.trigFx.take()) return;
+    const x = e.x * TILE;
+    const y = e.y * TILE;
+    const warm = chainColor(e.d);
+    const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xfff0d8;
+    const grow = 1 + Math.min(4, Math.max(0, e.d)) * 0.1;
+    switch (e.e) {
+      case 'arc': {
+        // Raio em zigue-zague de alvo em alvo (pares x, y em `pts`), com brilho largo por baixo e estalo em cada alvo.
+        const pts = e.pts ?? [];
+        for (let i = 0; i + 3 < pts.length; i += 2) {
+          const ax = pts[i]! * TILE; const ay = pts[i + 1]! * TILE - 8;
+          const bx = pts[i + 2]! * TILE; const by = pts[i + 3]! * TILE - 8;
+          this.bolt(ax, ay, bx, by, col);
+          this.addSprite(this.fxArt.hit, bx, by, col, 0.14, (s, k) => {
+            s.scale.set((12 / this.fxArt.hit.width) * (0.6 + k * 0.6));
+            s.alpha = 1 - k;
+          });
+        }
+        break;
+      }
+      case 'shockwave':
+      case 'explode': {
+        // Onda achatada até o raio; o estouro ganha clarão no miolo e faíscas; a onda, poeira no chão.
+        const d = ((Math.max(0.6, e.r) * TILE * 2) / 64) * grow;
+        this.addSprite(this.fx.ring, x, y, col, 0.32, (s, k) => {
+          s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
+          s.alpha = 0.9 * (1 - k * k);
+        });
+        if (e.e === 'explode') {
+          const core = 16 / this.fxArt.hit.width;
+          this.addSprite(this.fxArt.hit, x, y - 6, 0xffffff, 0.12, (s, k) => {
+            s.scale.set(core * grow * (0.6 + k * 0.8));
+            s.alpha = 1 - k;
+          });
+          this.burst(x, y - 6, col, 6, 55);
+        } else this.dustPuff(x, y, e.r * TILE * 1.6, 0.45, 0xb0a088, 0.5);
+        break;
+      }
+      case 'shards': {
+        // Estilhaços: os cortes voam como projéteis; aqui, o estalo de cristal no ponto de saída.
+        const sz = (14 / this.fxArt.hit.width) * grow;
+        this.addSprite(this.fxArt.hit, x, y - 8, 0xdff4ff, 0.16, (s, k) => {
+          s.rotation = Math.PI / 4;
+          s.scale.set(sz * (0.6 + k * 0.6));
+          s.alpha = 1 - k;
+        });
+        this.burst(x, y - 8, 0xbfe8ff, 5, 70);
+        break;
+      }
+      case 'embers': {
+        // Brasas: chama curta onde caem (o círculo em brasa fica no chão enquanto dura; ver syncGround).
+        this.addSprite(this.fx.disc, x, y, 0xff7a2a, 0.3, (s, k) => {
+          const d = ((e.r * TILE * 2) / 64) * (0.5 + k * 0.5);
+          s.scale.set(d, d * 0.55);
+          s.alpha = 0.6 * (1 - k);
+        });
+        this.burst(x, y - 2, 0xff9a3a, 6, 35);
+        break;
+      }
+      case 'summon': {
+        // Invocação: coluna fria curta e anel onde a lâmina surge.
+        const lh = 34 / this.fxArt.beam.height;
+        this.addSprite(this.fxArt.beam, x, y + 3, 0x9ff3ff, 0.5, (s, k) => {
+          s.anchor.set(0.5, 1);
+          s.scale.set(lh * 0.8, lh * (0.4 + Math.min(1, k * 5) * 0.6));
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.addSprite(this.fx.ring, x, y, 0x9ff3ff, 0.35, (s, k) => {
+          const d = ((TILE * 2.2) / 64) * (0.3 + k * 0.7);
+          s.scale.set(d, d * 0.55);
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.burst(x, y - 6, 0x9ff3ff, 6, 45);
+        break;
+      }
+      case 'grant': {
+        // Ganho no bloqueio (Fúria, carga de poção): faíscas douradas subindo e um brilho leve no corpo dela.
+        for (let i = 0; i < 6; i++) this.spark(this.heroPx + (this.rng.next() - 0.5) * 12, this.heroPy - 4, 0xffc04a, 0, -40 - this.rng.next() * 30, 0.6, -10);
+        this.overlay.flash(0xffd890, 0.35, 0.25);
+        break;
+      }
+      default:
+        this.burst(x, y - 6, col, 4, 40);
+    }
+  }
+
+  /** Raio entre dois pontos: miolo fino em zigue-zague e brilho largo por baixo, que somem rápido. */
+  private bolt(ax: number, ay: number, bx: number, by: number, col: number): void {
+    const len = Math.hypot(bx - ax, by - ay);
+    const nx = -(by - ay) / Math.max(1, len);
+    const ny = (bx - ax) / Math.max(1, len);
+    const segs = Math.max(2, Math.round(len / 10));
+    let px = ax; let py = ay;
+    for (let k = 1; k <= segs; k++) {
+      const j = k === segs ? 0 : (this.rng.next() - 0.5) * 7;
+      const qx = ax + ((bx - ax) * k) / segs + nx * j;
+      const qy = ay + ((by - ay) * k) / segs + ny * j;
+      this.fxLine(px, py, qx, qy, col, 5, 0.45, 0.26);
+      this.fxLine(px, py, qx, qy, 0xffffff, 1.5, 1, 0.22);
+      px = qx; py = qy;
+    }
+  }
+
+  /** Traço de luz (somado) que some em `life` segundos. */
+  private fxLine(x1: number, y1: number, x2: number, y2: number, tint: number, thick: number, alpha: number, life: number): void {
+    const s = this.addPool.take();
+    s.texture = Texture.WHITE;
+    s.anchor.set(0, 0.5);
+    s.tint = tint;
+    s.position.set(x1, y1);
+    s.rotation = Math.atan2(y2 - y1, x2 - x1);
+    s.width = Math.hypot(x2 - x1, y2 - y1) + 1;
+    s.height = thick;
+    s.alpha = alpha;
+    this.addEffect(s, life, (k) => { s.alpha = alpha * (1 - k); }, () => this.addPool.give(s));
+  }
+
+  /**
+   * Fim de uma cadeia de 3+ elos (skill game-feel): contador "x5" no ponto onde ela acabou, mais quente quanto mais elos,
+   * um anel e, com 4+ elos, pausa curta e tremida (desligadas em "reduzir tremidas e flashes").
+   */
+  private chainEnd(e: Extract<FrameFx, { t: 'chain' }>): void {
+    if (!this.chainLabels.take()) return;
+    const x = e.x * TILE;
+    const y = e.y * TILE;
+    const color = chainColor(Math.max(1, e.n - 2)) ?? '#ffc04a';
+    this.number(`x${e.n}`, x, y - 22, color, true);
+    const d = ((TILE * (2 + Math.min(4, e.n - 3) * 0.4)) / 64) * 2;
+    this.addSprite(this.fx.ring, x, y, hexNum(color), 0.45, (s, k) => {
+      s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
+      s.alpha = 0.95 * (1 - k);
+    });
+    if (e.n >= 4) {
+      this.stop.request(FEEL.chain.stop, this.time, 'chain', FEEL.chain.cooldown);
+      this.kick(FEEL.chain.trauma, FEEL.chain.cap, 'chain', FEEL.chain.cooldown);
     }
   }
 
@@ -1502,8 +1666,7 @@ export class Arena {
   private deathFx(x: number, y: number, tier: number, color: number): void {
     // Todos: estouro na cor da espécie e um "pop" de luz branca no peito. Morte comum entra no teto de efeitos pequenos
     // do frame (numa horda, dezenas morrem no mesmo tick); elite, raro e chefe sempre têm os seus.
-    if (tier >= 1 || this.minorFx < MINOR_FX_PER_FRAME) {
-      if (tier < 1) this.minorFx += 3;
+    if (tier >= 1 || this.minorFx.take(3)) {
       this.burst(x, y - 6, color, tier === 3 ? 28 : tier >= 1 ? 12 : 8, tier === 3 ? 70 : 45);
       const pop = 12 / this.fxArt.hit.width;
       this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.12, (s, k) => {
@@ -1663,6 +1826,20 @@ export class Arena {
       s.label = `p:${f.proj[i + 2]}:${f.proj[i + 3]}`;
       this.shotsInUse.push(s);
     }
+    // Invocações de gatilho (x, y, tipo, fração do tempo que falta): a lâmina errante gira e some no fim.
+    const sm = f.summons ?? [];
+    for (let i = 0; i + 3 < sm.length; i += 4) {
+      const s = this.shotPool.take();
+      s.texture = this.fxArt.blade;
+      s.anchor.set(0.5);
+      s.rotation = this.time * 9 + i;
+      s.scale.set(1 / HD);
+      s.tint = 0x9ff3ff;
+      s.alpha = 0.35 + 0.65 * Math.min(1, sm[i + 3]! * 3);
+      s.position.set(sm[i]! * TILE, sm[i + 1]! * TILE - 10);
+      s.label = '';
+      this.shotsInUse.push(s);
+    }
     for (let i = 0; i + 5 < f.mproj.length + 1; i += 6) {
       const s = this.shotPool.take();
       const el = ELEMENTS[f.mproj[i + 2]!] ?? 'phys';
@@ -1727,6 +1904,29 @@ export class Arena {
     for (let i = 0; i + 4 < g.length + 1; i += 5) {
       const x1 = g[i]! * TILE; const y1 = g[i + 1]! * TILE;
       const x2 = g[i + 2]! * TILE; const y2 = g[i + 3]! * TILE;
+      if (x1 === x2 && y1 === y2) {
+        // Brasas de gatilho: círculo em brasa no chão (x2 = x, y2 = y, w = raio), pulsando.
+        const r = g[i + 4]! * TILE;
+        const glow = this.groundPool.take();
+        glow.texture = this.fx.disc;
+        glow.anchor.set(0.5);
+        glow.rotation = 0;
+        glow.tint = 0xff5a1a;
+        glow.alpha = 0.32 + 0.1 * Math.sin(this.time * 7 + x1);
+        glow.scale.set((r * 2) / 64, ((r * 2) / 64) * 0.55);
+        glow.position.set(x1, y1);
+        const core = this.groundPool.take();
+        core.texture = this.fx.disc;
+        core.anchor.set(0.5);
+        core.rotation = 0;
+        core.tint = 0xffb040;
+        core.alpha = 0.35;
+        core.scale.set(r / 64, (r / 64) * 0.55);
+        core.position.set(x1, y1);
+        this.groundInUse.push(glow, core);
+        if (!this.opts.reduceFx() && this.rng.next() < 0.6) this.spark(x1 + (this.rng.next() - 0.5) * r, y1 - 2, 0xff8a2a, 0, -20 - this.rng.next() * 15, 0.5, -10);
+        continue;
+      }
       const ang = Math.atan2(y2 - y1, x2 - x1);
       const nx = -Math.sin(ang); const ny = Math.cos(ang);
       const segs = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 9));
@@ -2033,7 +2233,10 @@ export class Arena {
     this.heroLight.alpha = (awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6) + this.lightBoost * 0.35;
     this.lightBoost = Math.max(0, this.lightBoost - dt * 1.2);
     // Marca: silhueta em brasa atrás do corpo, tremeluzindo; Febre: a mesma silhueta em vermelho, mais fraca, no pulso.
-    this.overlay.setAura(awake ? this.awakenColor : fever ? 0xff2040 : null, awake ? 1 : 0.45 + 0.35 * pulse);
+    // Guarda armada do Revide: silhueta de aço atrás do corpo enquanto ela espera o golpe (a Marca e a Febre ganham dela).
+    const guard = h.guard === true;
+    this.overlay.setAura(awake ? this.awakenColor : fever ? 0xff2040 : guard ? 0xb8d4ff : null,
+      awake ? 1 : fever ? 0.45 + 0.35 * pulse : 0.55 + 0.15 * Math.sin(this.time * 5));
     this.overlay.sync(this.heroBody, this.fxNearHero(), this.monstersNearHero(hx, hy), dt, this.res, this.time, dead, this.opts.reduceFx());
     this.syncSkillStates(hx, hy, h.air, fever && !dead, pulse, dt);
     this.modeSparkT -= dt;

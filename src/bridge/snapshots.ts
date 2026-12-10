@@ -22,6 +22,8 @@ export interface FrameSnapshot {
     aura: string | null;
     /** Altura do Salto (0 no chão, 1 no alto do arco): a arena levanta a heroína e deixa a sombra no chão. */
     air: number;
+    /** Guarda do Revide armada (o próximo golpe recebido é revidado): a arena acende a silhueta de aço. */
+    guard: boolean;
   };
   /** id, kind, tier, x, y, hpFrac, flags (1 stun, 2 windup, 4 flash, 8 chill, 16 aggro), size, event */
   mons: number[];
