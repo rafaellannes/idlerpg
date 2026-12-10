@@ -60,7 +60,7 @@ describe('MapRun.heroHit: doenças na heroína', () => {
     const elite = arena().run;
 
     // Act
-    for (let k = 0; k < 200; k++) normal.heroHit(1, 'phys', 'skeleton', 'normal', true, -1);
+    for (let k = 0; k < 200; k++) { normal.hero.hp = normal.stats.life; normal.heroHit(1, 'phys', 'skeleton', 'normal', true, -1); }
     hitUntil(elite, 'phys', 'elite', () => elite.hero.bleedT > 0);
 
     // Assert
@@ -76,10 +76,11 @@ describe('MapRun.heroHit: doenças na heroína', () => {
 
     // Act
     run.tick();
-    for (let k = 0; k < 200; k++) run.heroHit(1, 'fire', 'imp', 'normal', true, -1);
+    for (let k = 0; k < 200; k++) { run.hero.hp = run.stats.life; run.heroHit(1, 'fire', 'imp', 'normal', true, -1); }
 
-    // Assert
+    // Assert: a heroína seguiu viva (os golpes chegaram) e nada pegou enquanto o Antídoto agia
     expect(run.fx.some((f) => f.t === 'potion' && f.kind === 'antidote')).toBe(true);
+    expect(run.hero.hp).toBeGreaterThan(0);
     expect(run.hero.burnT).toBe(0);
   });
 

@@ -8,6 +8,7 @@ import { setLang } from '../../../src/i18n';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { generateItem } from '../../../src/sim/items';
+import type { PotionSlotConfig } from '../../../src/sim/state';
 import { SkillsPanel } from '../../../src/ui/panels/skills';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 
@@ -84,7 +85,7 @@ describe('SkillsPanel, aba IA do herói: poções', () => {
 
 // Helpers
 
-function hero(belt: string | null, potions: StateSnapshot['char'] extends infer C ? C extends { ai: { potions: infer P } } ? P : never : never = []): { state: StateSnapshot } {
+function hero(belt: string | null, potions: PotionSlotConfig[] = []): { state: StateSnapshot } {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
