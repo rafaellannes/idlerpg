@@ -32,6 +32,8 @@ export function entriesFromFrame(f: Pick<FrameSnapshot, 'fx' | 'map'>): Omit<Chr
     } else if (e.t === 'event' && e.id === 'shrine') {
       // o Santuário só emite efeito ao ser ativado; o estado é o tipo (fury, haste, bulwark)
       out.push({ at, key: 'chron.event.shrine', params: { kind: e.state }, tone: 'event' });
+    } else if (e.t === 'event' && e.id === 'merchant' && e.state === 'met') {
+      out.push({ at, key: 'chron.event.merchant', params: {}, tone: 'event' });
     } else if (e.t === 'event' && e.state === 'open') {
       out.push({ at, key: `chron.event.${e.id}`, params: {}, tone: 'event' });
     }

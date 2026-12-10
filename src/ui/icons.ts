@@ -29,6 +29,8 @@ const events = import.meta.glob<string>('../assets/events/*.png', { eager: true,
 const EVENT_ART: Readonly<Record<string, string>> = { coffer: 'bau-fechado', shrine: 'santuario', rupture: 'fenda' };
 const EVENT_ICON: Readonly<Record<string, string>> = byName(events);
 export function eventIcon(id: string): string | undefined {
+  // Mercador Errante: a moeda de ouro até ganhar desenho próprio (o mesmo da arena, que ainda não o desenha).
+  if (id === 'merchant') return MAT_ICON.gold;
   const art = EVENT_ART[id];
   return art ? EVENT_ICON[art] : undefined;
 }

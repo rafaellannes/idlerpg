@@ -23,7 +23,7 @@
     { "id": "polishAsh", "from": "polish", "give": 1, "to": "ash", "get": 2 }
   ],
   "insigniaTrade": { "give": 3 },
-  "shopList": { "insigniaKeep": 2, "shardReserve": 150, "materialKeep": { "ascension": 5, "reforge": 5, "polish": 10 }, "keepGold": 0.2 },
+  "shopList": { "insigniaKeep": 2, "shardReserve": 150, "materialKeep": { "ascension": 5, "reforge": 5, "polish": 10 }, "keepGold": 0.2, "ashWant": 200 },
   "shop": { "size": [4, 6], "refreshMaps": 10, "exquisiteChance": 0.3, "price": [0, 400, 1500], "priceGrowth": 1.06 },
   "drops": {
     "itemChance": 0.012,

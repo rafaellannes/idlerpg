@@ -319,6 +319,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         <h4>{t('bench.wallet')}</h4>
         <MaterialList wallet={state.wallet} />
       </section>
+      {state.merchant ? <Wanderer state={state} /> : null}
       <Stock state={state} />
       <Trades state={state} />
       <section>
@@ -330,6 +331,33 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         </div>
       </section>
     </div>
+  );
+}
+
+/** Mercador Errante do mapa em andamento: as 3 ofertas com preço; somem quando o mapa acaba. */
+function Wanderer({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const offers = state.merchant?.offers ?? [];
+  const gold = state.wallet.gold ?? 0;
+  return (
+    <section class="bc-errante">
+      <h4>{t('bench.wanderer')}</h4>
+      <p class="small muted">{t('bench.wandererHint')}</p>
+      <ul class="bc-errante-ofertas">
+        {offers.map((o) => (
+          <li key={o.index} class={o.bought ? 'vendida' : ''}>
+            {o.item ? <ItemCard item={o.item} compact /> : (
+              <p class="bc-errante-cinza">
+                {matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}{t('bench.wandererAsh', { n: fmt(o.amount) })}
+              </p>
+            )}
+            <Button small primary disabled={o.bought || gold < o.price} onClick={() => void act({ type: 'merchantBuy', index: o.index })}>
+              {o.bought ? t('bench.soldOut') : t('bench.stockBuy', { price: fmt(o.price) })}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

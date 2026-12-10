@@ -2,7 +2,8 @@
   "events": {
     "rupture": true,
     "shrine": true,
-    "coffer": true
+    "coffer": true,
+    "merchant": true
   },
   "content": {
     "zoneLimit": 2

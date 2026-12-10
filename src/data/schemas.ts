@@ -67,7 +67,7 @@ export const configSchema = z.object({
 });
 
 export const flagsSchema = z.object({
-  events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean() }),
+  events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean(), merchant: z.boolean() }),
   /** Conteúdo desta versão: quantas zonas da campanha estão abertas (as outras e os Círculos aparecem "em breve"). */
   content: z.object({ zoneLimit: z.number().int().min(1) }),
 });
@@ -478,6 +478,8 @@ export const economySchema = z.object({
     shardReserve: z.number().int().min(0),
     materialKeep: z.object({ ascension: z.number().int().min(0), reforge: z.number().int().min(0), polish: z.number().int().min(0) }),
     keepGold: z.number().min(0).max(1),
+    /** O Mercador Errante só vende Cinza para a lista quando ela está abaixo disto. */
+    ashWant: z.number().int().min(0),
   }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
@@ -530,6 +532,16 @@ export const eventsSchema = z.object({
   }),
   coffer: z.object({
     chance: z.number(), triggerDistance: z.number(), guards: range, items: range, rarityBonus: z.number(), goldMult: z.number(),
+  }),
+  /**
+   * Mercador Errante: chance por mapa (depois que a Bancada abre), N ofertas; item Encantado ou Primoroso do nível do
+   * mapa pelo preço do estoque × `priceMult`, ou saco de Cinza (`ashAmount`) a `ashPrice` de ouro por unidade × o
+   * crescimento de preço do estoque por nível.
+   */
+  merchant: z.object({
+    chance: z.number().min(0).max(1), triggerDistance: z.number().positive(), offers: z.number().int().min(1),
+    exquisiteChance: z.number().min(0).max(1), priceMult: z.number().positive(),
+    ashChance: z.number().min(0).max(1), ashAmount: z.tuple([z.number().int().min(1), z.number().int().min(1)]), ashPrice: z.number().positive(),
   }),
 });
 

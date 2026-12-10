@@ -275,6 +275,11 @@ export interface StateSnapshot {
    * Trocas com taxa fixa no Mercador: `give` de `from` vira `get` de `to`; `max` = quantas dá para fazer agora.
    * Insígnias: `give` iguais viram 1 à escolha (`owned` com quantas trocas cada uma permite; `all` = as que dá para receber).
    */
+  /**
+   * Mercador Errante do mapa em andamento, depois de o herói chegar até ele (null antes e fora dele): 3 ofertas com
+   * preço à vista; item (com comparação) ou saco de Cinza. As ofertas acabam com o mapa.
+   */
+  merchant: { offers: { index: number; kind: 'item' | 'ash'; item: ItemView | null; amount: number; price: number; bought: boolean }[] } | null;
   /** Estoque do Mercador: áreas com estoque, a mostrada, os itens (com preço e se já foi comprado) e mapas até renovar. */
   shop: { areas: { key: string; level: number }[]; area: string; items: { index: number; price: number; bought: boolean; item: ItemView }[]; refreshIn: number };
   trades: {

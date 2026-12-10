@@ -1,0 +1,99 @@
+import { DATA } from '../data';
+import { Rng, hash32 } from '../rng';
+import type { MapRun } from '../combat';
+import { generateItem } from '../items';
+import { shopPrice } from '../shop';
+import type { Item, Rarity } from '../state';
+import type { EventView, MapEvent } from './types';
+
+/** Oferta do Mercador Errante: um item (Encantado ou Primoroso do nível do mapa) ou um saco de Cinza Arcana. */
+export interface MerchantOffer {
+  index: number;
+  kind: 'item' | 'ash';
+  item: Item | null;
+  /** Cinza Arcana no saco (0 nas ofertas de item). */
+  amount: number;
+  price: number;
+  bought: boolean;
+}
+
+/**
+ * Mercador Errante (nome provisório; adendo da auditoria de diversão, seção 2): numa sala do mapa, com 3 ofertas com
+ * preço à vista e sem sorteio na compra (o item mostrado é o que se leva). O herói anda até ele quando a sala está
+ * limpa. O jogo lê as ofertas pelo mapa em andamento (compra à mão enquanto o mapa dura) e, no modo automático, a lista
+ * de compras compra no fim do mapa pelas regras do jogador.
+ */
+export class MerchantEvent implements MapEvent {
+  readonly id = 'merchant';
+  readonly room: number;
+  private readonly x: number;
+  private readonly y: number;
+  private readonly rng: Rng;
+  met = false;
+  private announced = false;
+  offers: MerchantOffer[] = [];
+
+  /** `room`: sala escolhida (sem ela, sorteia uma que não seja a última). */
+  constructor(private readonly seed: number, roomCount: number, private readonly era: number, room?: number) {
+    this.rng = new Rng(hash32(seed, 0x6d657263));
+    const r = this.rng.int(0, Math.max(0, roomCount - 2));
+    this.room = room ?? r;
+    this.x = this.rng.range(6, 14);
+    this.y = this.rng.range(3.5, 9.5);
+  }
+
+  onMapStart(run: MapRun): void {
+    const M = DATA.events.merchant;
+    const level = run.level;
+    const ashUnit = M.ashPrice * Math.pow(DATA.economy.shop.priceGrowth, level - 1);
+    this.offers = Array.from({ length: M.offers }, (_, index) => {
+      if (this.rng.chance(M.ashChance)) {
+        const amount = this.rng.int(M.ashAmount[0], M.ashAmount[1]);
+        return { index, kind: 'ash' as const, item: null, amount, price: Math.max(1, Math.round(amount * ashUnit)), bought: false };
+      }
+      const rarity: Rarity = this.rng.chance(M.exquisiteChance) ? 2 : 1;
+      const item = generateItem({
+        id: `mercador:${this.seed}:${index}`, seed: this.rng.u32(), ilvl: level, rarity, src: 'merchant', tick: 0, era: this.era,
+      });
+      return { index, kind: 'item' as const, item, amount: 0, price: Math.max(1, Math.round(shopPrice(item) * M.priceMult)), bought: false };
+    });
+  }
+
+  onRoomStart(): void {}
+
+  onTick(run: MapRun): void {
+    if (this.met || run.roomIndex !== this.room) return;
+    if (Math.hypot(run.hero.x - this.x, run.hero.y - this.y) < DATA.events.merchant.triggerDistance) {
+      this.met = true;
+      run.pushFx({ t: 'event', id: this.id, state: 'met', x: this.x, y: this.y });
+    }
+  }
+
+  /** O herói acabou de chegar (true uma vez só): o jogo avisa o jogador. */
+  takeMet(): boolean {
+    if (!this.met || this.announced) return false;
+    this.announced = true;
+    return true;
+  }
+
+  onKill(): void {}
+  onMapEnd(): void {}
+
+  blocking(run: MapRun): boolean {
+    return !this.met && run.roomIndex === this.room;
+  }
+
+  attractPoint(run: MapRun): { x: number; y: number } | null {
+    return !this.met && run.roomIndex === this.room ? { x: this.x, y: this.y } : null;
+  }
+
+  view(run: MapRun): EventView | null {
+    if (run.roomIndex !== this.room) return null;
+    return { id: this.id, state: this.met ? 'met' : 'idle', x: this.x, y: this.y, r: 0, t: 0 };
+  }
+
+  rewards(): { key: string; amount: number }[] {
+    const n = this.offers.filter((o) => o.bought).length;
+    return n > 0 ? [{ key: 'event.merchant', amount: n }] : [];
+  }
+}

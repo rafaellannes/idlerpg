@@ -10,6 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
+import { MerchantEvent } from './events/merchant';
 import { currentAreaKey, noteShopMap, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
@@ -220,7 +221,10 @@ export class Game {
     this.s.tick++;
     if (!this.char) return;
     if (!this.run) this.startMap();
-    this.run?.tick();
+    const run = this.run;
+    run?.tick();
+    // O herói chegou ao Mercador Errante: avisa uma vez (as ofertas ficam no Mercador da Bancada enquanto o mapa dura).
+    if (run) for (const e of run.events) if (e instanceof MerchantEvent && e.takeMet()) this.toast('toast.merchant', 'info');
   }
 
   startMap(): void {
@@ -236,7 +240,8 @@ export class Game {
     // Primeiros mapas da zona (gentleMaps): só comuns, para o herói novo não morrer antes do primeiro item.
     const gentle = content.circle === 0 && !content.lair && (c.progress.zoneMaps[z.id] ?? 0) < (z.gentleMaps ?? 0);
     const plan = buildMapPlan(content, seed, !bossLater, gentle);
-    const events = rollEvents(plan, () => this.s.settings.ruptureChoice, this.unlockedTabs(c).has('league'));
+    const tabs = this.unlockedTabs(c);
+    const events = rollEvents(plan, () => this.s.settings.ruptureChoice, tabs.has('league'), tabs.has('bench'), this.s.era.id);
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
     this.dropped.clear();
     this.mapItems = 0;
@@ -601,6 +606,7 @@ export class Game {
     const content = run.plan.content;
     c.stats.maps++;
     noteShopMap(this.s); // o estoque do Mercador renova por mapas jogados, nunca pelo relógio
+    this.merchantOrders(c, run); // antes do resumo do mapa, que conta o que o Mercador Errante vendeu
     this.pushSample(c, run, false);
     this.lastReport = {
       content: content.key, ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained,
@@ -1044,6 +1050,7 @@ export class Game {
       }
       case 'lab': return this.labCommand(c, cmd.what);
       case 'shopBuy': return this.counted(this.shopBuy(c, cmd.area, cmd.index), 'trade');
+      case 'merchantBuy': return this.counted(this.merchantBuy(c, cmd.index), 'trade');
       case 'shopView': {
         this.shopArea = cmd.area;
         return { ok: true };
@@ -1293,6 +1300,50 @@ export class Game {
       actions += bought;
     }
     return actions;
+  }
+
+  /** O Mercador Errante do mapa em andamento, se o herói já chegou até ele. */
+  metMerchant(): MerchantEvent | null {
+    const m = this.run?.events.find((e): e is MerchantEvent => e instanceof MerchantEvent);
+    return m && m.met ? m : null;
+  }
+
+  /** Compra a oferta `index` do Mercador Errante: o item mostrado (mesma semente) ou o saco de Cinza, pelo preço à vista. */
+  private merchantBuy(c: Character, index: number, merchant = this.metMerchant()): CommandResult {
+    const offer = merchant?.offers.find((o) => o.index === index);
+    if (!offer) return { ok: false, err: 'err.unknown' };
+    if (offer.bought) return { ok: false, err: 'err.soldOut' };
+    if (offer.item && c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    if (!this.eco.spend([{ kind: 'gold', amount: offer.price }], 'merchant')) return { ok: false, err: 'err.cost' };
+    if (offer.item) {
+      const it = offer.item;
+      c.inventory.push(generateItem({ id: this.nextId(), seed: it.seed, ilvl: it.ilvl, rarity: it.rarity, src: 'merchant', tick: this.s.tick, era: this.s.era.id }));
+    } else {
+      this.eco.grant('ash', offer.amount, 'merchant');
+    }
+    offer.bought = true;
+    return { ok: true };
+  }
+
+  /**
+   * Lista de compras no Mercador Errante (fim do mapa, regra "estoque"): leva as ofertas de item que são melhoria e o
+   * saco de Cinza quando a Cinza está abaixo do que a lista quer, dentro da parte do ouro que pode gastar.
+   */
+  private merchantOrders(c: Character, run: MapRun): void {
+    if (!this.autoOn('autoShop') || !this.s.settings.shopList.stock) return;
+    const m = run.events.find((e): e is MerchantEvent => e instanceof MerchantEvent);
+    if (!m || !m.met) return;
+    const L = DATA.economy.shopList;
+    let budget = Math.floor(this.eco.balance('gold') * (1 - L.keepGold));
+    let bought = 0;
+    for (const o of m.offers) {
+      if (o.bought || o.price > budget) continue;
+      const want = o.item ? this.compare(o.item).gain > 0.005 : this.eco.balance('ash') < L.ashWant;
+      if (!want || !this.merchantBuy(c, o.index, m).ok) continue;
+      budget -= o.price;
+      bought++;
+    }
+    if (bought > 0) this.toast('toast.shopList.merchant', 'good', { n: bought });
   }
 
   /** Insígnia que a lista pede na troca: a que cabe numa skill equipada e o jogador tem menos (senão, a que tem menos). */

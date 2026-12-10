@@ -44,6 +44,17 @@ describe('entriesFromFrame', () => {
     expect(got).toEqual(['chron.boss', 'chron.level', 'chron.event.shrine']);
   });
 
+  it('deve registrar o encontro com o Mercador Errante', () => {
+    // Arrange
+    const f = frame([{ t: 'event', id: 'merchant', state: 'met', x: 1, y: 1 }]);
+
+    // Act
+    const got = entriesFromFrame(f).map((e) => e.key);
+
+    // Assert
+    expect(got).toEqual(['chron.event.merchant']);
+  });
+
   it('deve registrar o Cofre só quando abre, não quando chama os guardas', () => {
     // Arrange
     const f = frame([

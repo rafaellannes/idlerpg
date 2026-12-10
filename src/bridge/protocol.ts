@@ -40,6 +40,8 @@ export const commandSchema = z.discriminatedUnion('type', [
   /** Estoque do Mercador: comprar o item `index` da área (Pátio, Salão, Círculos); `shopView` só troca a área na tela. */
   z.object({ type: z.literal('shopBuy'), area: z.string(), index: z.number().int().min(0) }),
   z.object({ type: z.literal('shopView'), area: z.string() }),
+  /** Mercador Errante do mapa em andamento: comprar a oferta `index` (depois de o herói chegar até ele). */
+  z.object({ type: z.literal('merchantBuy'), index: z.number().int().min(0) }),
   z.object({ type: z.literal('enterLair') }),
   z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
   /** Troca com taxa fixa no Mercador, `times` vezes. Insígnias: `from` (dá N iguais) e `to` (recebe 1). */

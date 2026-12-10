@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
 import { setLang } from '../../../src/i18n';
+import { MerchantEvent } from '../../../src/sim/events/merchant';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
@@ -181,6 +182,28 @@ describe('BenchPanel', () => {
     // Assert
     expect(screen.getByText('Estoque: Pátio em Cinzas')).toBeTruthy();
     expect(sent).toContainEqual({ type: 'shopBuy', area: 'z1', index: 1 });
+  });
+
+  it('o Mercador mostra as ofertas do Mercador Errante do mapa e compra a escolhida', () => {
+    // Arrange
+    const { state } = forge(false, (g) => {
+      g.tick();
+      const m = new MerchantEvent(11, g.run!.plan.rooms.length, 1, g.run!.roomIndex);
+      m.onMapStart(g.run!);
+      m.met = true;
+      g.run!.events.push(m);
+    });
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+    const offer = state.merchant!.offers[0]!;
+
+    // Act
+    fireEvent.click(within(document.querySelector<HTMLElement>('.bc-errante')!).getAllByRole('button')[0]!);
+
+    // Assert
+    expect(screen.getByText('Mercador Errante (neste mapa)')).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'merchantBuy', index: offer.index });
   });
 
   it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {

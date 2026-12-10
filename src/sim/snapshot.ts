@@ -554,6 +554,14 @@ function objective(g: Game, c: Character): Objective {
   return all[g.s.mapCounter % all.length] ?? main;
 }
 
+function merchantView(g: Game): StateSnapshot['merchant'] {
+  const m = g.metMerchant();
+  if (!m) return null;
+  return {
+    offers: m.offers.map((o) => ({ index: o.index, kind: o.kind, item: o.item ? itemView(g, o.item, true) : null, amount: o.amount, price: o.price, bought: o.bought })),
+  };
+}
+
 /** Estoque do Mercador: a área escolhida na tela (ou a atual), com preço, comparação e quando renova. */
 function shopView(g: Game, c: Character): StateSnapshot['shop'] {
   const areas = shopAreas(g, c);
@@ -630,6 +638,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     bench: benchView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     trades: tradesView(g),
+    merchant: merchantView(g),
     shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps },
     toasts,
     death: g.death,
