@@ -81,6 +81,8 @@ export function InventoryPanel({ state }: { state: StateSnapshot }) {
           </div>
           <div class="inv-barra">
             <b>{t('inv.bag', { n: state.inventory.length, max: state.inventorySize })}</b>
+            {state.char && state.char.bagSold > 0 && state.inventory.length >= state.inventorySize
+              ? <span class="inv-vendidos num" title={t('inv.bagSold.hint')}>{t('inv.bagSold', { n: fmt(state.char.bagSold) })}</span> : null}
             <span class="inv-lotacao" aria-hidden="true"><i style={{ width: `${Math.min(100, (state.inventory.length / Math.max(1, state.inventorySize)) * 100).toFixed(0)}%` }} /></span>
             <input class="input" type="search" placeholder={t('inv.search')} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={t('inv.search')} />
           </div>

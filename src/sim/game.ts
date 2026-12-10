@@ -22,6 +22,8 @@ import {
 export const BASE_TABS = ['inventory', 'character', 'maps', 'settings'] as const;
 
 const COMMAND_LOG_SIZE = 100;
+/** Marca em `seenTips` de que o aviso de bolsa cheia já apareceu (aparece uma vez por conta). */
+const BAG_FULL_TIP = 'invFull';
 /** Comandos que só mudam estado de tela (não precisam disparar save). */
 const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissDeath']);
 
@@ -331,7 +333,14 @@ export class Game {
       } else {
         action = 'sell';
       }
-      this.toast('toast.invFull', 'warn');
+      // Avisa só na primeira vez (auditoria de diversão, D4: era 1 aviso por minuto); depois a bolsa mostra a conta.
+      c.bagSold++;
+      if (!this.s.seenTips.includes(BAG_FULL_TIP)) {
+        this.s.seenTips.push(BAG_FULL_TIP);
+        this.toast('toast.invFull', 'tip');
+      }
+    } else if (action === 'keep') {
+      c.bagSold = 0;
     }
     if (action === 'keep') {
       c.inventory.push(item);
@@ -1067,6 +1076,7 @@ export class Game {
       preset: PRESETS.find((p) => p.classId === cls.id)?.id ?? '',
       streak: 0,
       fails: 0,
+      bagSold: 0,
       stats: { kills: 0, deaths: 0, maps: 0, createdTick: this.s.tick },
       recentMaps: [],
     };

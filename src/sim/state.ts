@@ -89,6 +89,8 @@ export const characterSchema = z.object({
   fails: z.number().int().min(0),
   /** Venceu esta zona da campanha pela 1ª vez sem cumprir os checks da próxima: avança no 1º mapa em que passarem. */
   awaitChecks: z.string().optional(),
+  /** Itens vendidos por falta de espaço desde que a bolsa encheu (a bolsa mostra a conta; zera quando há espaço). */
+  bagSold: z.number().int().min(0),
   stats: z.object({ kills: z.number(), deaths: z.number(), maps: z.number(), createdTick: z.number() }),
   recentMaps: z.array(mapSampleSchema),
 });

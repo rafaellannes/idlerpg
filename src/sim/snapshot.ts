@@ -512,6 +512,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     char: c ? {
       id: c.id, name: c.name, classId: c.classId, level: c.level, xp: Math.floor(c.xp), xpNext: xpToNext(c.level),
       ai: c.ai, autoMode: c.autoMode, kills: c.stats.kills, deaths: c.stats.deaths, maps: c.stats.maps,
+      bagSold: c.bagSold,
     } : null,
     legend: { level: g.s.legend.level, xp: Math.floor(g.s.legend.xp), next: legendXpToNext(g.s.legend.level), points: g.s.legend.points },
     wallet: { ...g.s.wallet },

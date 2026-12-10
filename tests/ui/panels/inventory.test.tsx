@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
 import { setLang } from '../../../src/i18n';
+import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { InventoryPanel } from '../../../src/ui/panels/inventory';
@@ -137,6 +138,35 @@ describe('InventoryPanel: ordem, novidades e quadro do herói', () => {
     const summary = screen.getByRole('region', { name: 'Herói agora' }).textContent ?? '';
     expect(item.cmp).not.toBeNull();
     expect(summary).toMatch(/[+−-]\d+(,\d)?%/);
+  });
+});
+
+describe('InventoryPanel, bolsa cheia', () => {
+  it('deve mostrar quantos itens foram vendidos por falta de espaço quando a bolsa está cheia', () => {
+    // Arrange
+    const { game } = heroWithWeapon();
+    game.apply({ type: 'setFilter', preset: 'custom', custom: { rules: [], fallback: 'keep' } });
+    while (game.char!.inventory.length < DATA.config.inventorySize) game.char!.inventory.push(makeItem({ rarity: 0, ilvl: 1 }));
+    for (let i = 0; i < 3; i++) game.receiveItem(null, makeItem({ rarity: 0, ilvl: 1 }), 0, 0);
+    const { client } = fakeClient();
+
+    // Act
+    renderPanel(buildState(game, []), client);
+
+    // Assert
+    expect(screen.getByText('3 vendidos (bolsa cheia)')).toBeTruthy();
+  });
+
+  it('não deve mostrar a conta com a bolsa com espaço', () => {
+    // Arrange
+    const { state } = heroWithWeapon();
+    const { client } = fakeClient();
+
+    // Act
+    renderPanel(state, client);
+
+    // Assert
+    expect(screen.queryByText(/vendidos \(bolsa cheia\)/)).toBeNull();
   });
 });
 

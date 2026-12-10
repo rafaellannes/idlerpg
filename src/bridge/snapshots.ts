@@ -239,6 +239,8 @@ export interface StateSnapshot {
     id: string; name: string; classId: string; level: number; xp: number; xpNext: number;
     ai: AiConfig; autoMode: 'repeat' | 'advance';
     kills: number; deaths: number; maps: number;
+    /** Itens vendidos por falta de espaço desde que a bolsa encheu (0 quando há espaço). */
+    bagSold: number;
   };
   legend: { level: number; xp: number; next: number; points: number };
   wallet: Record<string, number>;

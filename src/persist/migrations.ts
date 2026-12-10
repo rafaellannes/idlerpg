@@ -5,7 +5,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface SaveFile {
   version: number;
@@ -81,6 +81,11 @@ export const MIGRATIONS: Record<number, Migration> = {
   8: (state) => ({
     ...state,
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => migrateSlots(ch as Json)),
+  }),
+  // v9 → v10 (frente F1, economia e lojinha): conta de itens vendidos com a bolsa cheia.
+  9: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0 })),
   }),
 };
 

@@ -151,4 +151,18 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect([c.tree.heavy, c.tree.riposte, c.tree.leap, c.tree.bloodfever, c.tree.unleash ?? 0]).toEqual([1, 1, 1, 1, 0]);
     expect(c.loadout).toEqual(['cleave', 'whirlwind', 'warcry', null]);
   });
+
+  it('deve abrir um save da versão 9 com a conta de vendidos com a bolsa cheia zerada', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    const ch = save.state.characters[0] as unknown as Record<string, unknown>;
+    delete ch.bagSold;
+    const raw = { ...save, version: 9 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.characters[0]?.bagSold).toBe(0);
+  });
 });
