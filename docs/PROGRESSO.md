@@ -85,7 +85,7 @@ visual, registros e commit.
    - nível 30 em 4,02–5,11 h nas 3 builds em 6 sementes; 1ª hora igual.
 
    Pendente:
-   - abates de 10+ em 1 s antes de 3 h (0,1–0,2 por mapa): grupos maiores ou mais juntos nas primeiras zonas, em `zones.json` (área da F6).
+   - abates de 10+ em 1 s antes de 3 h: resolvido, era a medida (`diversao.ts` não contava as janelas de 10+); corrigida na parte C, já são ~3 por mapa de 30 a 60 min (ver `docs/DECISOES.md`).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
