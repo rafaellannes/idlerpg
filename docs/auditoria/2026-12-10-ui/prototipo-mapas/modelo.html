@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto dos Mapas</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --violeta: #c07af0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 170px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho base base";
+  background: radial-gradient(ellipse 30% 38% at 32% 62%, #4a1a0e 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .onde { font: 18px 'Alegreya SC'; color: var(--pedra); }
+.titulo .onde b { color: var(--osso); }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1010px; height: 600px; }
+.mesa h2 { margin: 0; font: 400 26px 'Jacquard 12'; color: var(--bronze); }
+
+/* a rota da campanha: as zonas do Ato I numa estrada */
+.rota { position: absolute; left: 0; top: 0; width: 620px; height: 150px; }
+.rota svg { position: absolute; inset: 0; pointer-events: none; }
+.rota path { fill: none; stroke: #3b3248; stroke-width: 6; stroke-dasharray: 2 10; stroke-linecap: round; }
+.rota path.feita { stroke: var(--bronze); }
+.zona { position: absolute; width: 60px; height: 60px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: #120e18; border: 3px solid #4a3d5c; box-shadow: inset 0 0 12px #000; padding: 0; }
+.zona b { font: 700 20px 'Alegreya SC'; }
+.zona.vencida { border-color: var(--bronze); box-shadow: inset 0 0 12px #000, 0 0 10px #c4894a77; }
+.zona.on { border-color: var(--ouro); box-shadow: 0 0 16px #ffc04a; }
+.zona:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 3px; }
+.zona span { position: absolute; top: 64px; white-space: nowrap; font: 14px 'Alegreya SC'; color: var(--pedra); }
+
+/* o poço dos Círculos: dez anéis que descem */
+.poco { position: absolute; left: 0; top: 168px; width: 620px; height: 432px; }
+.poco svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.anel { fill: none; stroke: #2e2440; stroke-width: 15; cursor: pointer; transition: stroke .15s; }
+.anel.vencido { stroke: #6a2a10; }
+.anel.atual { stroke: var(--brasa); filter: drop-shadow(0 0 8px #f07a24); }
+.anel.trancado { stroke: #1d1726; }
+.anel.on { stroke: var(--ouro); }
+.anel:hover { stroke: #c4894a; }
+.anel:focus-visible { outline: none; stroke: #6fe3ff; }
+.romano { font: 700 14px 'Alegreya SC'; fill: var(--pedra); pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #0e0c12; stroke-width: 4px; }
+.romano.vencido { fill: var(--bronze); } .romano.atual, .romano.on { fill: var(--ouro); }
+.fundo-poco { fill: url(#brilho); }
+.marca-heroi { position: absolute; width: 36px; height: 36px; transform: translate(-50%, -100%); pointer-events: none; animation: flutua 1.2s ease-in-out infinite alternate; }
+@keyframes flutua { to { transform: translate(-50%, -112%); } }
+.marca-heroi img { width: 36px; height: auto; filter: drop-shadow(0 0 6px #ffc04a); }
+
+/* o destino escolhido */
+.destino { position: absolute; left: 640px; top: 0; width: 370px; height: 600px; padding: 14px 16px; background: #120e18; border: 2px solid #3b3248; display: flex; flex-direction: column; gap: 10px; }
+.destino .cab { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.retrato-chefe { width: 96px; height: 96px; display: grid; place-items: center; background: #0e0c12; border: 2px solid #4a3d5c; overflow: hidden; }
+.retrato-chefe img { width: 96px; height: auto; }
+.retrato-chefe img.glifo { width: 48px; }
+.destino h3 { margin: 0; font: 700 22px/1.1 'Alegreya SC'; color: var(--ouro); }
+.destino .sub { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.ganhos { display: flex; flex-wrap: wrap; gap: 6px 12px; font: 15px 'Alegreya SC'; }
+.ganhos span { padding: 2px 8px; background: #1d1726; border-left: 3px solid var(--bronze); }
+.ganhos span.ruim { border-left-color: var(--ruim); color: #ffb0a6; }
+.zonas-anel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.zonas-anel button { height: 38px; background: #0e0c12; border: 2px solid #3b3248; font: 15px 'Alegreya SC'; cursor: pointer; position: relative; }
+.zonas-anel button.on { border-color: var(--ouro); color: var(--ouro); }
+.zonas-anel button .bonus { position: absolute; right: 4px; top: -8px; font: 700 11px 'Alegreya SC'; background: #2a5020; color: var(--bom); padding: 0 4px; }
+.checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.check { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; background: #0e0c12; border: 2px solid #3b3248; cursor: help; }
+.check img { height: 28px; width: auto; }
+.check b { font: 700 17px 'Alegreya SC'; font-variant-numeric: tabular-nums; }
+.check small { font: 13px 'Alegreya SC'; color: var(--pedra); }
+.check.ok { border-color: #2f6a3a; } .check.ok b { color: var(--bom); }
+.check.falha { border-color: #8a2a20; } .check.falha b { color: var(--ruim); }
+.fervor { display: grid; gap: 4px; }
+.fervor .linha { display: flex; align-items: center; gap: 8px; font: 700 16px 'Alegreya SC'; }
+.fervor .chamas { display: flex; gap: 3px; }
+.fervor .chamas button { width: 22px; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; }
+.fervor .chamas img { width: 18px; height: 30px; filter: grayscale(1) brightness(.4); }
+.fervor .chamas button.acesa img { filter: sepia(1) saturate(9) hue-rotate(-14deg) brightness(1.05) drop-shadow(0 0 5px #f07a24); }
+.fervor .chamas button.recorde img { outline: 1px dashed #ffc04a88; }
+.fervor .chamas button:focus-visible { outline: 2px solid #6fe3ff; }
+.fervor .desc { font: 14px 'Alegreya'; color: var(--pedra); }
+.ir { margin-top: auto; height: 50px; background: #2a1408; border: 2px solid var(--brasa); color: var(--ouro); font: 700 19px 'Alegreya SC'; cursor: pointer; box-shadow: 0 0 12px #f07a2455; }
+.ir.atual { background: #15111b; border-color: #3b3248; color: var(--pedra); box-shadow: none; cursor: default; }
+.ir.aviso { border-color: var(--ruim); }
+.ir:focus-visible { outline: 2px solid #6fe3ff; }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+
+/* embaixo: o automático, o Covil e as Rupturas */
+.base { grid-area: base; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 26px; padding: 12px 28px 16px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.base h2 { margin: 0 0 8px; font: 400 24px 'Jacquard 12'; color: var(--bronze); }
+.escolha { display: grid; gap: 6px; }
+.escolha button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; background: #120e18; border: 2px solid #3b3248; font: 16px 'Alegreya SC'; cursor: pointer; text-align: left; }
+.escolha button .luz { width: 14px; height: 14px; border-radius: 50%; background: #2e2440; box-shadow: inset 0 0 4px #000; }
+.escolha button.on { border-color: var(--brasa); } .escolha button.on .luz { background: var(--brasa); box-shadow: 0 0 8px #f07a24; }
+.escolha button:focus-visible { outline: 2px solid #6fe3ff; }
+.covil { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; }
+.lascas { display: flex; align-items: center; gap: 8px; font: 700 16px 'Alegreya SC'; }
+.lascas img { height: 26px; width: auto; }
+.lascas .barra { flex: 1; height: 14px; background: #1d1726; box-shadow: inset 0 0 0 1px #07060a; }
+.lascas .barra i { display: block; height: 100%; background: linear-gradient(90deg, #6a2aa0, var(--violeta)); box-shadow: 0 0 8px #c07af0; }
+.btn { height: 40px; padding: 0 14px; background: #15111b; border: 2px solid #4a3d5c; font: 700 15px 'Alegreya SC'; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn img { height: 22px; width: auto; }
+.btn.forte { border-color: var(--violeta); color: #e0b8ff; box-shadow: 0 0 10px #c07af055; }
+.btn[disabled] { opacity: .4; cursor: default; box-shadow: none; }
+.btn:focus-visible { outline: 2px solid #6fe3ff; }
+.covil .nota { grid-column: 1 / -1; font: 14px 'Alegreya'; color: var(--pedra); }
+
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 20px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base2 { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 8px 14px; font-size: 16px; }
+.confirma { position: fixed; inset: 0; display: none; place-items: center; background: #07060aaa; z-index: 40; }
+.confirma.aberta { display: grid; }
+.confirma .quadro { width: 440px; background: #0e0c12; border: 3px solid var(--ruim); padding: 20px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.confirma h2 { margin: 0; font: 400 34px 'Jacquard 12'; color: var(--ouro); }
+.confirma .escolhas { display: flex; gap: 14px; }
+.confirma .escolhas button { min-width: 130px; height: 46px; background: #15111b; border: 2px solid #4a3d5c; font: 700 17px 'Alegreya SC'; cursor: pointer; }
+.confirma .escolhas button.sim { border-color: var(--brasa); color: var(--ouro); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <a href="../prototipo-bancada/bancada.html" aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></a>
+    <a href="../prototipo-mercador/mercador.html" aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></a>
+    <button class="ativo" aria-label="Mapas" aria-current="page"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Mapas</h1><span class="onde" id="onde"></span></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final; Fervor provisório (F6)</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <section class="rota" aria-label="Ato I: O Castelo em Cinzas"><h2>Ato I · O Castelo em Cinzas</h2><div id="rota"></div></section>
+      <section class="poco" aria-label="Círculos Infernais"><h2 style="position:absolute;left:0;top:0">Círculos Infernais</h2><div id="poco" style="position:absolute;inset:0"></div></section>
+      <section class="destino" id="destino" aria-live="polite"></section>
+    </div>
+  </main>
+  <aside class="numeros">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b>408</b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b>1.050</b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b>1.708</b></div></div>
+  </aside>
+  <section class="base">
+    <div><h2>Automático</h2><div class="escolha" id="auto" role="radiogroup" aria-label="Modo automático"></div></div>
+    <div><h2>Covil da Ruptura</h2><div class="covil" id="covil"></div></div>
+    <div><h2>Rupturas no mapa</h2><div class="escolha" id="ruptura" role="radiogroup" aria-label="Ao encontrar uma Ruptura"></div></div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<div class="confirma" id="confirma" role="dialog" aria-modal="true"><div class="quadro"><h2>Arriscado</h2><p id="conf-texto"></p><div class="escolhas"><button class="sim" id="conf-sim">Ir mesmo assim</button><button id="conf-nao">Ficar</button></div></div></div>
+<script>
+const IC = { vida: '{{glyph:blood}}', dano: '{{skill:cleave}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}', light: '{{glyph:light}}', boss: '{{glyph:boss}}', ember: '{{fx:ember}}',
+  shard: '{{material:shard}}', heart: '{{material:heart}}', heroi: '{{menu:character}}', carcereiro: '{{sprite:carcereiro}}', castela: '{{sprite:castela}}' };
+// Dados do jogo: zones.json (zonas, níveis, chefes, checks, Círculos com nível, penalidade, quantidade e raridade), pt-BR.json (nomes).
+const ZONAS = [
+  { id: 'z1', nome: 'Pátio em Cinzas', nivel: 1, chefe: 'Carcereiro Ossudo', sprite: 'carcereiro' },
+  { id: 'z2', nome: 'Salão da Geada', nivel: 4, chefe: 'Castelã Gélida', sprite: 'castela' },
+  { id: 'z3', nome: 'Catacumbas Uivantes', nivel: 7, chefe: 'Gárgula Anciã' },
+  { id: 'z4', nome: 'Forja Profana', nivel: 11, chefe: 'Mestre da Forja' },
+  { id: 'z5', nome: 'Altar das Brasas', nivel: 14, chefe: 'Senhor das Brasas' },
+];
+const PENAL = [0, 2, 4, 5, 7, 9, 11, 13, 15, 17];
+const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const CIRCULOS = ROMANO.map((r, i) => ({ n: i + 1, r, nivel: 8 + 4 * i, penal: PENAL[i], quant: 5 * (i + 1), rar: 7 * (i + 1) }));
+// A heroína (nível 34) do esqueleto de Atributos: vida 1.050, dano 408, resistências fogo 48, frio 40, raio 14.
+const HEROI = { vida: 1050, dano: 408, res: { fire: 48, cold: 40, light: 14 } };
+const PIOR = { 1: 'cold', 2: 'cold', 3: 'light', 4: 'fire', 5: 'fire', 6: 'light', 7: 'light', 8: 'fire', 9: 'cold', 10: 'light' };
+let vencidos = 6, atual = { circulo: 7, zona: 'z2' }, sel = { circulo: 7, zona: 'z2' };
+let fervor = { 7: 3 }, recorde = { 1: 10, 2: 10, 3: 9, 4: 8, 5: 6, 6: 5, 7: 3 };
+let modo = 'advance', ruptura = 'enter', lascas = 186, coracoes = 1;
+const BONUS = 'z3';
+const $ = (q) => document.querySelector(q);
+const br = (v) => v.toLocaleString('pt-BR');
+
+function checks(c) {
+  const el = PIOR[c.n], efetivo = Math.max(0, HEROI.res[el] - c.penal);
+  return [
+    { ic: 'vida', nome: 'Vida', tem: HEROI.vida, precisa: 560 + 60 * c.n, txt: 'Vida máxima para aguentar o chefe.' },
+    { ic: 'dano', nome: 'Dano', tem: HEROI.dano, precisa: 140 + 40 * c.n, txt: 'Dano por segundo para limpar no tempo.' },
+    { ic: el, nome: { fire: 'Fogo', cold: 'Frio', light: 'Raio' }[el], tem: efetivo, precisa: 10 + 2 * c.n, pct: true,
+      txt: `Resistência a ${{ fire: 'fogo', cold: 'frio', light: 'raio' }[el]} depois da penalidade do Círculo (−${c.penal}%).` },
+  ];
+}
+function desenhaRota() {
+  const pos = [[50, 95], [170, 75], [290, 100], [410, 75], [530, 95]];
+  let h = `<svg viewBox="0 0 620 150"><path class="feita" d="M50 95 C110 60, 120 60, 170 75 S 250 120, 290 100 S 370 55, 410 75 S 490 115, 530 95"/></svg>`;
+  ZONAS.forEach((z, i) => { h += `<button class="zona vencida ${sel.circulo === 0 && sel.zona === z.id ? 'on' : ''}" style="left:${pos[i][0]}px;top:${pos[i][1]}px" data-z="${z.id}" aria-label="${z.nome}, nível ${z.nivel}, vencida"><b>${z.nivel}</b><span>${z.nome.split(' ')[0]}</span></button>`; });
+  $('#rota').innerHTML = h;
+  $('#rota').querySelectorAll('.zona').forEach((b) => {
+    b.addEventListener('click', () => { sel = { circulo: 0, zona: b.dataset.z }; tudo(); });
+    b.addEventListener('mouseenter', (e) => { const z = ZONAS.find((x) => x.id === b.dataset.z); carta('#c4894a', z.nome, `campanha · nível ${z.nivel}`, `Chefe: ${z.chefe}. Vencida.`, e); });
+    b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', esconde);
+  });
+}
+function desenhaPoco() {
+  const cx = 310, cy = 250;
+  let h = '<svg viewBox="0 0 620 432" aria-hidden="false"><defs><radialGradient id="brilho"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55"/><stop offset=".5" stop-color="#b8361a" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';
+  h += `<ellipse class="fundo-poco" cx="${cx}" cy="${cy + 40}" rx="90" ry="36"/>`;
+  CIRCULOS.forEach((c, i) => {
+    const rx = 290 - i * 25, ry = rx * .42, y = cy - 60 + i * 13;
+    const est = c.n <= vencidos ? 'vencido' : c.n === atual.circulo ? 'atual' : checks(c).some((k) => k.tem < k.precisa) ? 'trancado' : '';
+    h += `<ellipse class="anel ${est} ${sel.circulo === c.n ? 'on' : ''}" cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" data-n="${c.n}" tabindex="0" role="button" aria-label="Círculo ${c.r}"/>`;
+  });
+  // Os números por cima de todos os anéis, na borda esquerda de cada um (25 px entre eles), para não se esconderem.
+  CIRCULOS.forEach((c, i) => {
+    const rx = 290 - i * 25, y = cy - 60 + i * 13;
+    const est = c.n <= vencidos ? 'vencido' : c.n === atual.circulo ? 'atual' : '';
+    h += `<text class="romano ${est} ${sel.circulo === c.n ? 'on' : ''}" x="${cx - rx}" y="${y + 5}">${c.r}</text>`;
+  });
+  h += '</svg>';
+  const yAtual = cy - 60 + (atual.circulo - 1) * 13 + (290 - (atual.circulo - 1) * 25) * .42;
+  h += `<div class="marca-heroi" style="left:${cx + 60}px;top:${yAtual - 2}px"><img src="${IC.heroi}" alt=""></div>`;
+  $('#poco').innerHTML = h;
+  $('#poco').querySelectorAll('.anel').forEach((a) => {
+    const c = CIRCULOS[Number(a.dataset.n) - 1];
+    const escolhe = () => { sel = { circulo: c.n, zona: sel.circulo === c.n ? sel.zona : (c.n === atual.circulo ? atual.zona : 'z1') }; tudo(); };
+    a.addEventListener('click', escolhe); a.addEventListener('keydown', (e) => { if (e.key === 'Enter') escolhe(); });
+    a.addEventListener('mouseenter', (e) => carta('#f07a24', `Círculo ${c.r}`, `nível ${c.nivel} · recorde de Fervor ${recorde[c.n] ?? 0}`, `+${c.quant}% monstros, +${c.rar}% raridade, resistências −${c.penal}%.${c.n <= vencidos ? ' Vencido.' : ''}`, e));
+    a.addEventListener('mousemove', posiciona); a.addEventListener('mouseleave', esconde);
+  });
+}
+function desenhaDestino() {
+  const d = $('#destino');
+  const z = ZONAS.find((x) => x.id === sel.zona), c = sel.circulo ? CIRCULOS[sel.circulo - 1] : null;
+  const ehAtual = sel.circulo === atual.circulo && sel.zona === atual.zona;
+  const ks = c ? checks(c) : [];
+  const falhas = ks.filter((k) => k.tem < k.precisa).length;
+  const f = fervor[sel.circulo] ?? 0;
+  const retrato = z.sprite ? `<img src="${IC[z.sprite]}" alt="">` : `<img class="glifo" src="${IC.boss}" alt="">`;
+  d.innerHTML = `<div class="cab"><div class="retrato-chefe">${retrato}</div><div><h3>${c ? `Círculo ${c.r}` : z.nome}</h3><div class="sub">${c ? `${z.nome} · nível ${c.nivel}` : `campanha · nível ${z.nivel}`}</div><div class="sub">Chefe: ${z.chefe}</div></div></div>` +
+    (c ? `<div class="ganhos"><span>+${c.quant}% monstros</span><span>+${c.rar}% raridade</span>${c.penal ? `<span class="ruim">resistências −${c.penal}%</span>` : ''}${sel.zona === BONUS ? '<span>+50% monstros, +25% raridade (bônus)</span>' : ''}</div>` +
+      `<div class="zonas-anel">${ZONAS.slice(0, 4).map((x) => `<button class="${x.id === sel.zona ? 'on' : ''}" data-z="${x.id}">${x.nome.split(' ')[0]} ${x.nome.split(' ').slice(-1)[0] === 'Cinzas' ? '' : ''}${x.id === BONUS ? '<span class="bonus">bônus</span>' : ''}</button>`).join('')}</div>` +
+      `<div class="checks">${ks.map((k) => `<div class="check ${k.tem >= k.precisa ? 'ok' : 'falha'}" data-t="${k.txt}" data-n="${k.nome}"><img src="${IC[k.ic]}" alt=""><b>${br(k.tem)}${k.pct ? '%' : ''}</b><small>precisa ${br(k.precisa)}${k.pct ? '%' : ''}</small></div>`).join('')}</div>` +
+      `<div class="fervor"><div class="linha">Fervor ${f}<span class="chamas">${Array.from({ length: 10 }, (_, i) => `<button class="${i < f ? 'acesa' : ''} ${i + 1 === (recorde[c.n] ?? 0) ? 'recorde' : ''}" data-f="${i + 1}" aria-label="Fervor ${i + 1}"><img src="${IC.ember}" alt=""></button>`).join('')}</span></div>` +
+      `<div class="desc">${f ? `+${f} grupo(s), ${Math.floor(f / 2)} raro(s) e ${Math.floor(f / 3)} onda(s) a mais; +${6 * f}% de XP e +${5 * f}% de itens.` : 'Sem Fervor: o mapa como ele é.'} No automático, sobe sozinho até onde a build aguenta.</div></div>`
+      : `<p class="sub">Vencida. Bom para farmar com segurança: nível ${z.nivel}, sem penalidade.</p>`) +
+    `<button class="ir ${ehAtual ? 'atual' : falhas ? 'aviso' : ''}" id="ir">${ehAtual ? 'A heroína está aqui' : falhas ? `Ir para cá (${falhas} check${falhas > 1 ? 's' : ''} falhando)` : 'Ir para cá'}</button>`;
+  d.querySelectorAll('.zonas-anel button').forEach((b) => b.addEventListener('click', () => { sel = { ...sel, zona: b.dataset.z }; tudo(); }));
+  d.querySelectorAll('.check').forEach((k) => { k.addEventListener('mouseenter', (e) => carta(k.classList.contains('ok') ? '#7cf08a' : '#ff7a6a', k.dataset.n, k.classList.contains('ok') ? 'passa' : 'falha', k.dataset.t, e)); k.addEventListener('mousemove', posiciona); k.addEventListener('mouseleave', esconde); });
+  d.querySelectorAll('.fervor button').forEach((b) => b.addEventListener('click', () => { const v = Number(b.dataset.f); fervor[sel.circulo] = fervor[sel.circulo] === v ? v - 1 : v; recorde[sel.circulo] = Math.max(recorde[sel.circulo] ?? 0, fervor[sel.circulo]); som(300 + 40 * v, .12, 'triangle'); desenhaDestino(); }));
+  $('#ir').addEventListener('click', () => {
+    if (ehAtual) return;
+    if (falhas) { $('#conf-texto').textContent = `${falhas} check${falhas > 1 ? 's falham' : ' falha'} neste destino. A heroína pode morrer. No automático, ela recua depois de 2 mortes.`; $('#confirma').classList.add('aberta'); $('#conf-sim').focus(); return; }
+    vai();
+  });
+}
+function vai() { if (sel.circulo) atual = { ...sel }; som(220, .12, 'square'); setTimeout(() => som(440, .2, 'triangle'), 70); tudo(); }
+$('#conf-sim').addEventListener('click', () => { $('#confirma').classList.remove('aberta'); vai(); });
+$('#conf-nao').addEventListener('click', () => $('#confirma').classList.remove('aberta'));
+function desenhaBase() {
+  const op = (lista, val, id) => lista.map(([k, t, d]) => `<button class="${val === k ? 'on' : ''}" role="radio" aria-checked="${val === k}" data-k="${k}" data-d="${d}"><span class="luz"></span>${t}</button>`).join('');
+  $('#auto').innerHTML = op([['advance', 'Avançar sozinho', 'Sobe de Círculo e de Fervor quando passa nos checks; recua depois de 2 mortes.'], ['repeat', 'Repetir este destino', 'Fica no destino escolhido, no Fervor escolhido.']], modo);
+  $('#ruptura').innerHTML = op([['enter', 'Entrar', 'Mais risco, Lascas e Anéis da Ruptura.'], ['ignore', 'Ignorar', 'A heroína passa longe da fenda.']], ruptura);
+  [['#auto', (k) => { modo = k; }], ['#ruptura', (k) => { ruptura = k; }]].forEach(([q, set]) => document.querySelectorAll(`${q} button`).forEach((b) => {
+    b.addEventListener('click', () => { set(b.dataset.k); desenhaBase(); som(400, .1, 'triangle'); });
+    b.addEventListener('mouseenter', (e) => carta('#c4894a', b.textContent, '', b.dataset.d, e)); b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', esconde);
+  }));
+  $('#covil').innerHTML = `<div class="lascas"><img src="${IC.shard}" alt="">${br(lascas)}<span class="barra"><i style="width:${Math.min(100, lascas)}%"></i></span>100</div>` +
+    `<button class="btn" id="forjar" ${lascas < 100 ? 'disabled' : ''}><img src="${IC.heart}" alt="">Forjar Coração</button>` +
+    `<div class="lascas"><img src="${IC.heart}" alt="">${coracoes} Coração${coracoes === 1 ? '' : 'ões'}</div>` +
+    `<button class="btn forte" id="arauto" ${coracoes < 1 ? 'disabled' : ''}>Enfrentar o Arauto (nível 44)</button>` +
+    `<div class="nota">${modo === 'advance' ? 'No automático, a heroína entra sozinha quando tiver um Coração e passar nos checks.' : 'No modo repetir, ela só entra quando você usar o Coração.'}</div>`;
+  $('#forjar').addEventListener('click', () => { if (lascas < 100) return; lascas -= 100; coracoes++; desenhaBase(); som(520, .25, 'triangle'); });
+  $('#arauto').addEventListener('click', () => { if (coracoes < 1) return; coracoes--; desenhaBase(); som(160, .5, 'sawtooth', .1); carta('#c07af0', 'Covil da Ruptura', '', 'O próximo mapa é o Covil.', { clientX: innerWidth / 2, clientY: innerHeight - 260 }); setTimeout(esconde, 1600); });
+}
+function tudo() {
+  const z = ZONAS.find((x) => x.id === atual.zona);
+  $('#onde').innerHTML = `a heroína está em <b>${z.nome}</b>, Círculo ${ROMANO[atual.circulo - 1]}, Fervor ${fervor[atual.circulo] ?? 0}`;
+  desenhaRota(); desenhaPoco(); desenhaDestino(); desenhaBase();
+}
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function carta(cor, nome, base, texto, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base2">${base}</div>` : ''}</div>${texto ? `<p>${texto}</p>` : ''}`;
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+tudo(); encaixaTela();
+</script>
+</body>
+</html>

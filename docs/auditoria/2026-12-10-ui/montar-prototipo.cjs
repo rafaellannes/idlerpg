@@ -57,6 +57,19 @@ if (pedidas.length) {
   }
   html = html.replaceAll('{{animW}}', String(w)).replaceAll('{{animH}}', String(h));
 }
+// Primeiro quadro de um monstro andando de frente, recortado: {{sprite:carcereiro}}.
+html = html.replace(/\{\{sprite:([a-z]+)\}\}/g, (_, id) => {
+  const j = JSON.parse(fs.readFileSync(path.join(A, `sprites/${id}.json`), 'utf8'));
+  const img = PNG.sync.read(fs.readFileSync(path.join(A, `sprites/${id}.png`)));
+  const nome = Object.keys(j.frames).filter((n) => n.startsWith('andar/south/') || n.startsWith('parada/south/')).sort()[0];
+  const f = j.frames[nome].frame;
+  const out = new PNG({ width: f.w, height: f.h });
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+    const s = ((f.y + y) * img.width + f.x + x) * 4, d = (y * f.w + x) * 4;
+    for (let k = 0; k < 4; k++) out.data[d + k] = img.data[s + k];
+  }
+  return b64(PNG.sync.write(out), 'image/png');
+});
 const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', skill: 'skills', glyph: 'glyphs', fx: 'fx', attr: 'attrs', talent: 'talents' };
 html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx|attr|talent):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
   b64(fs.readFileSync(path.join(A, PASTAS[kind], `${id}.png`)), 'image/png'));
