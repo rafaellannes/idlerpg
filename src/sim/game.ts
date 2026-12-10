@@ -95,7 +95,7 @@ export class Game {
   death: DeathSummary | null = null;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
-  /** Laboratório de teste ligado (o worker liga no modo de desenvolvimento, de teste ou com ?lab=1). */
+  /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
   lab = false;
   /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
   private pointsAtMapStart = { skill: 0, attr: 0 };
@@ -128,8 +128,23 @@ export class Game {
   }
 
   /** Os Círculos só existem nesta versão se a campanha inteira estiver aberta. */
+  /**
+   * Os Círculos existem em toda versão: abrem ao vencer a última zona da versão (pedido do usuário em 2026-12-10, para a
+   * versão de 2 zonas não acabar em 15 min) e usam só as zonas da versão.
+   */
   get circlesAvailable(): boolean {
-    return this.zoneLimit >= (DATA.zones.acts[0]?.zones.length ?? 0);
+    return DATA.zones.circles.length > 0 && this.circleZones().length > 0;
+  }
+
+  /** Zonas que os Círculos usam nesta versão (as da lista de Círculos que estão dentro do limite). */
+  circleZones(): string[] {
+    return DATA.zones.circleZones.filter((z) => this.inLimit(z));
+  }
+
+  /** A última zona da campanha nesta versão (vencê-la abre os Círculos). */
+  private lastVersionZone(): string | undefined {
+    const zones = DATA.zones.acts[0]?.zones ?? [];
+    return zones[Math.min(zones.length, this.zoneLimit) - 1];
   }
 
   // ───────────────────────────── acesso ─────────────────────────────
@@ -161,18 +176,18 @@ export class Game {
     const c = this.needChar();
     if (this.s.pendingLair) return contentFor(DATA.zones.ruptureBoss.id, 0, this.s.tick, this.s.seed);
     // Save de antes do limite (ou de outra versão) parado além dele: volta para a última zona aberta.
-    const beyond = c.mapChoice.circle > 0 ? !this.circlesAvailable : !this.inLimit(c.mapChoice.zone);
+    const beyond = c.mapChoice.circle > 0 ? !this.circlesAvailable || !this.circleZones().includes(c.mapChoice.zone) : !this.inLimit(c.mapChoice.zone);
     if (beyond) {
       const zones = DATA.zones.acts[0]?.zones ?? [];
       c.mapChoice = { zone: zones[Math.min(zones.length, this.zoneLimit) - 1] ?? 'z1', circle: 0 };
     }
-    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed);
+    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed, this.circleZones());
   }
 
   /** No modo automático dentro dos Círculos, segue a zona com bônus de drop (gira a cada 30 min). */
   private followBonusZone(c: Character): void {
     if (c.autoMode !== 'advance' || c.mapChoice.circle <= 0 || this.s.pendingLair) return;
-    const z = bonusZoneAt(this.s.tick, this.s.seed);
+    const z = bonusZoneAt(this.s.tick, this.s.seed, this.circleZones());
     if (z !== c.mapChoice.zone) c.mapChoice = { zone: z, circle: c.mapChoice.circle };
   }
 
@@ -487,7 +502,8 @@ export class Game {
       const z = this.nextCampaignZone(c);
       if (z) next = { zone: z, circle: 0 };
       else if (c.progress.circles && this.circlesAvailable) {
-        const zone = DATA.zones.circleZones.includes(content.zone.id) ? content.zone.id : DATA.zones.circleZones[0] ?? 'z1';
+        const zones = this.circleZones();
+        const zone = zones.includes(content.zone.id) ? content.zone.id : zones[0] ?? 'z1';
         next = { zone, circle: 1 };
       }
     } else {
@@ -542,7 +558,10 @@ export class Game {
       firstClear = true;
       if (content.zone.firstClearInsignia) this.grantInsignia('firstClear', content.zone.id);
       c.progress.cleared.push(content.zone.id);
-      for (const tab of content.zone.unlocks) {
+      // A última zona desta versão também abre os Círculos (a zona 5, que os abre no jogo inteiro, pode estar fora).
+      const unlocks = content.zone.id === this.lastVersionZone() && !content.zone.unlocks.includes('circles')
+        ? [...content.zone.unlocks, 'circles'] : content.zone.unlocks;
+      for (const tab of unlocks) {
         if (tab === 'circles') {
           c.progress.circles = true;
           this.s.campaignDone = true;
@@ -1232,7 +1251,7 @@ export class Game {
     if (circle > 0) {
       if (!this.circlesAvailable) return { ok: false, err: 'err.soon' };
       if (!c.progress.circles) return { ok: false, err: 'err.circlesLocked' };
-      if (!DATA.zones.circleZones.includes(zone)) return { ok: false, err: 'err.badZone' };
+      if (!this.circleZones().includes(zone)) return { ok: false, err: 'err.badZone' };
       if (!DATA.zones.circles.some((x) => x.n === circle)) return { ok: false, err: 'err.badZone' };
     } else if (!this.inLimit(zone) && DATA.zoneById.has(zone)) return { ok: false, err: 'err.soon' };
     else if (!this.zoneUnlocked(c, zone)) return { ok: false, err: 'err.zoneLocked' };

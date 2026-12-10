@@ -2,6 +2,7 @@ import type { StateSnapshot, ZoneCard } from '../../bridge/snapshots';
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
 import { Button } from '../kit';
+import { roman } from '../format';
 import { askConfirm, useAct } from '../runtime';
 
 export function Checks({ list }: { list: readonly CheckResult[] }) {
@@ -72,7 +73,7 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
             <p class="small">{t('maps.bonus', { zone: names.zone(m.bonusZone), m: m.bonusMinutesLeft })}</p>
             {m.circles.map((c) => (
               <div key={c.n} class="circle">
-                <h3>{t('maps.circle', { n: c.n })}</h3>
+                <h3>{t('maps.circle', { n: roman(c.n) })}</h3>
                 <p class="muted small">{t('maps.circleDesc', { level: c.level, p: c.resPenalty, q: Math.round(c.quant * 100), r: Math.round(c.rarity * 100) })}</p>
                 <Checks list={c.checks} />
                 <div class="row wrap gap">

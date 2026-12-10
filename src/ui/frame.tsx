@@ -14,7 +14,7 @@ import { itemIcon, matIcon, menuIcon, skillIcon } from './icons';
 import { MapReportCard, Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
-import { itemTitle } from './format';
+import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import { touchKey } from './touch';
 
@@ -148,7 +148,7 @@ export function ZoneName({ zone, circle, level }: { zone: string; circle: number
     const id = setTimeout(() => setAnnounce(null), 3600);
     return () => clearTimeout(id);
   }, [key]);
-  const name = `${names.zone(zone)}${circle > 0 ? `, ${t('maps.circle', { n: circle })}` : ''}`;
+  const name = `${names.zone(zone)}${circle > 0 ? `, ${t('maps.circle', { n: roman(circle) })}` : ''}`;
   return (
     <>
       <div class="nome-zona"><span>{name}</span><small>{t('hud.zoneLevel', { n: level })}</small></div>

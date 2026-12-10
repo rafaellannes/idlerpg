@@ -340,7 +340,7 @@ function treeView(g: Game, c: Character): TreeView {
 function zoneCard(g: Game, c: Character, zoneId: string, circle: number): ZoneCard {
   const z = DATA.zoneById.get(zoneId);
   if (!z) throw new Error(`zona ${zoneId}`);
-  const content = contentFor(zoneId, circle, g.s.tick, g.s.seed);
+  const content = contentFor(zoneId, circle, g.s.tick, g.s.seed, g.circleZones());
   const state: ZoneCard['state'] = circle > 0 ? (!g.circlesAvailable ? 'soon' : c.progress.circles ? 'open' : 'locked')
     : !g.inLimit(zoneId) ? 'soon' : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
   return { zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus };
@@ -358,8 +358,8 @@ function mapsView(g: Game, c: Character): MapsView {
     circlesSoon: !g.circlesAvailable,
     circles: DATA.zones.circles.map((ci) => ({
       n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
-      zones: DATA.zones.circleZones.map((z) => zoneCard(g, c, z, ci.n)),
-      checks: g.evaluateChecks(contentFor(DATA.zones.circleZones[0] ?? 'z1', ci.n, g.s.tick, g.s.seed)),
+      zones: g.circleZones().map((z) => zoneCard(g, c, z, ci.n)),
+      checks: g.evaluateChecks(contentFor(g.circleZones()[0] ?? 'z1', ci.n, g.s.tick, g.s.seed)),
     })),
     choice: { ...c.mapChoice },
     autoMode: c.autoMode,
@@ -367,7 +367,7 @@ function mapsView(g: Game, c: Character): MapsView {
       shards: g.eco.balance('shard'), hearts: g.eco.balance('heart'), cost: DATA.events.rupture.heartCost, pending: g.s.pendingLair,
       level: lair.level, checks: g.evaluateChecks(lairContent),
     },
-    bonusZone: bonusZoneAt(g.s.tick, g.s.seed),
+    bonusZone: bonusZoneAt(g.s.tick, g.s.seed, g.circleZones()),
     bonusMinutesLeft: Math.ceil((period - (g.s.tick % period)) / DATA.config.tickRate / 60),
     current: current ? { key: current.key, level: current.level, checks: g.evaluateChecks(current) } : null,
   };
@@ -457,7 +457,8 @@ function objective(g: Game, c: Character): StateSnapshot['objective'] {
     }
     return { key: 'obj.zone', params: { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 } };
   }
-  if (next || !g.circlesAvailable) return { key: 'obj.versionDone', params: {} };
+  // Campanha da versão vencida: os Círculos abrem (a zona seguinte, fora da versão, não vira objetivo).
+  if (!c.progress.circles || !g.circlesAvailable) return { key: 'obj.versionDone', params: {} };
   const nextCircle = DATA.zones.circles.find((x) => x.n > c.mapChoice.circle);
   if (nextCircle) return { key: 'obj.circle', params: { n: nextCircle.n } };
   if (g.eco.balance('heart') > 0) return { key: 'obj.useHeart', params: {} };

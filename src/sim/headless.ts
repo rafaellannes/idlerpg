@@ -29,10 +29,10 @@ export interface SimResult {
 }
 
 /** Roda o jogo sem tela por N horas de jogo com um preset de build. */
-export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h: number, g: Game) => void): SimResult {
+/** `zoneLimit`: Infinity mede a campanha inteira; o limite desta versão (flags.json) mede o que o jogador recebe hoje. */
+export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h: number, g: Game) => void, zoneLimit = Number.POSITIVE_INFINITY): SimResult {
   const preset = presetById(presetId);
-  // Balanceamento mede a campanha inteira, sem o limite de zonas desta versão.
-  const game = new Game(newGameState(seed), { zoneLimit: Number.POSITIVE_INFINITY });
+  const game = new Game(newGameState(seed), { zoneLimit });
   game.apply({ type: 'createChar', name: 'Sim', skipCampaign: false });
   // O simulador de balanceamento joga como veterano: sem a primeira hora guiada (automações liberadas).
   game.apply({ type: 'skipOnboarding' });

@@ -27,6 +27,10 @@ visual, registros e commit.
    auditoria (relatório na pasta da auditoria, `docs/AUDITORIA.md`): perguntas da seção 9, ritmo e conteúdo (P6.x),
    telas secundárias e abertura (P2.x), legibilidade do pico (P3.1), reações em cadeia (4B.3), check-in (P7.2),
    error boundary (P8.3), números do combate em `data/` (P8.4), download inicial < 3 MB.
+3c. [x] **Versão mais longa** (2026-12-10): Círculos I–X nas zonas da versão (abrem ao vencer o Salão), Covil da
+   Ruptura no nível 14, laboratório só no desenvolvimento, simulador com modo `versao`. Pendente: o martelo de crítico
+   mata chefe um pouco rápido demais (16–19 s); perguntas 2 e 3 da auditoria (metas de ritmo, automação para quem
+   não clica) explicadas ao usuário, esperando resposta.
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
      silhuetas, cenário com marcos, logotipo, tipografia);

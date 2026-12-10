@@ -46,6 +46,15 @@ export function dec1(v: number): string {
   return String(Math.round(v * 10) / 10).replace('.', ',');
 }
 
+/** Algarismo romano (Círculos Infernais I–X, como no glossário). */
+export function roman(n: number): string {
+  const table: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = '';
+  let v = Math.max(0, Math.floor(n));
+  for (const [k, s] of table) while (v >= k) { out += s; v -= k; }
+  return out;
+}
+
 export function signedPct(v: number): string {
   const p = Math.round(v * 1000) / 10;
   if (Math.abs(p) < 0.1) return '±0%';

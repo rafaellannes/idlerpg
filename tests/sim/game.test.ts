@@ -288,16 +288,18 @@ describe('Game: limite de zonas desta versão', () => {
     expect(pick.err).toBe('err.soon');
   });
 
-  it('deve recusar os Círculos enquanto o limite não chega ao fim do Ato', () => {
+  it('deve recusar os Círculos até vencer a última zona da versão, e aceitar depois (só com as zonas da versão)', () => {
     // Arrange
     const g = gameWithLimit(2);
-    g.char!.progress.circles = true;
 
     // Act
-    const r = g.apply({ type: 'selectMap', zone: 'z1', circle: 1 });
+    const before = g.apply({ type: 'selectMap', zone: 'z1', circle: 1 });
+    g.char!.progress.circles = true;
+    const after = g.apply({ type: 'selectMap', zone: 'z1', circle: 1 });
 
     // Assert
-    expect(r.err).toBe('err.soon');
+    expect(before.err).toBe('err.circlesLocked');
+    expect(after.ok).toBe(true);
   });
 
   it('deve trazer de volta para a última zona liberada um save que estava além do limite', () => {

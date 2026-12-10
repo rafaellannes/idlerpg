@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { Bar, Button } from './kit';
-import { itemTitle } from './format';
+import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import type { Toast } from '../sim/game';
 
@@ -11,6 +11,7 @@ export function Objective({ state }: { state: StateSnapshot }) {
   const params: Record<string, string | number> = { ...o.params };
   if (typeof params.zone === 'string') params.zone = names.zone(params.zone);
   if (typeof params.boss === 'string') params.boss = names.mon(params.boss);
+  if (o.key === 'obj.circle' && typeof params.n === 'number') params.n = roman(params.n);
   const shards = o.key === 'obj.shards' ? { have: Number(o.params.have), need: Number(o.params.need) } : null;
   return (
     <div class="objective" aria-live="polite">

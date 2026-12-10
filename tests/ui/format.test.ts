@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setLang } from '../../src/i18n';
-import { attrHintText } from '../../src/ui/format';
+import { attrHintText, roman } from '../../src/ui/format';
 import { buildState } from '../../src/sim/snapshot';
 import { makeGame } from '../sim/helpers';
 
@@ -26,5 +26,15 @@ describe('attrHintText', () => {
 
     // Assert
     expect(hint).toBe('+0,75% de velocidade de ataque');
+  });
+});
+
+describe('roman', () => {
+  it('escreve os Círculos de I a X', () => {
+    // Act
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(roman);
+
+    // Assert
+    expect(all).toEqual(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']);
   });
 });

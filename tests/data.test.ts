@@ -7,7 +7,7 @@ describe('dados de balanceamento', () => {
   it('carregam e passam pelo zod + integridade referencial', () => {
     expect(DATA.classes.classes.length).toBeGreaterThan(0);
     expect(DATA.zones.zones.length).toBe(5);
-    expect(DATA.zones.circles.map((c) => c.n)).toEqual([1, 2, 3]);
+    expect(DATA.zones.circles.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); // I–X (decisão do usuário em 2026-12-10)
   });
 
   it('todo slot tem base de item level 1 (não existe slot sem drop no início)', () => {

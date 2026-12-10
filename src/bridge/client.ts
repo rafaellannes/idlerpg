@@ -24,7 +24,7 @@ export class SimClient {
   private frameListeners = new Set<(f: FrameSnapshot) => void>();
   private readonly worker: Worker;
 
-  /** `lab`: laboratório de teste (níveis, materiais) liberado no modo de desenvolvimento, de teste ou com ?lab=1. */
+  /** `lab`: laboratório de teste (níveis, materiais) liberado no npm run dev e no modo de teste. */
   constructor(readonly testMode: boolean, seed: number, readonly lab = false) {
     this.worker = new Worker(new URL('../worker/sim.worker.ts', import.meta.url), { type: 'module' });
     this.worker.addEventListener('message', (e: MessageEvent<WorkerMessage>) => this.onMessage(e.data));

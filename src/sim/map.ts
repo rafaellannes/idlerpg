@@ -24,13 +24,14 @@ export interface ContentInfo {
   waves: [number, number];
 }
 
-export function bonusZoneAt(tick: number, seed: number): string {
+/** Zona com bônus de drop nos Círculos (gira a cada período); `zones`: as zonas dos Círculos nesta versão. */
+export function bonusZoneAt(tick: number, seed: number, zones: readonly string[] = DATA.zones.circleZones): string {
   const period = Math.floor(tick / (DATA.config.bonusZoneMinutes * 60 * DATA.config.tickRate));
-  const zones = DATA.zones.circleZones;
   return zones[hash32(seed, period, 77) % zones.length] ?? zones[0] ?? 'z1';
 }
 
-export function contentFor(zoneId: string, circle: number, tick: number, seed: number): ContentInfo {
+/** `bonusZones`: zonas dos Círculos nesta versão (a zona com bônus de drop é sorteada entre elas). */
+export function contentFor(zoneId: string, circle: number, tick: number, seed: number, bonusZones: readonly string[] = DATA.zones.circleZones): ContentInfo {
   if (zoneId === DATA.zones.ruptureBoss.id) {
     const z = DATA.zones.ruptureBoss;
     return {
@@ -49,7 +50,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
   }
   const c = DATA.zones.circles.find((x) => x.n === circle);
   if (!c) throw new Error(`Círculo desconhecido: ${circle}`);
-  const bonus = bonusZoneAt(tick, seed) === zone.id;
+  const bonus = bonusZoneAt(tick, seed, bonusZones) === zone.id;
   const bz = DATA.zones.bonusZone;
   return {
     key: `${zone.id}@${circle}`, zone, circle, level: c.level, resPenalty: c.resPenalty,

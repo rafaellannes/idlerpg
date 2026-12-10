@@ -60,7 +60,7 @@ npm run test:browser # Vitest no Chromium (tests/browser): layout real e vitrine
 npm run test:all     # os dois
 npm run typecheck    # tsc --noEmit
 npm run build        # build de produção + checagem do orçamento de bundle
-npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts)
+npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts); `-- 10 1 all versao` com o limite desta versão
 ```
 
 Modo de teste no navegador: `?test=1` (seed fixa, tempo congelado, `window.__TEST__`).
