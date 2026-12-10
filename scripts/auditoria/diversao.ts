@@ -42,6 +42,8 @@ interface MapRow {
   peakAlive: number; peakEngaged: number; maxBurst: number; bursts5: number; bursts10: number; casts: Record<string, number>;
   /** Goles de poção no mapa (a poção é a única fonte do evento `heal`). */
   drinks: number;
+  /** Gatilhos (especificação, 1.8): cadeias de 3+ elos, maior profundidade, eventos adiados e descartados no mapa. */
+  chains3: number; trigDepth: number; trigDeferred: number; trigDropped: number;
 }
 
 function score(g: Game): { dps: number; ehp: number } {
@@ -81,6 +83,12 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   let casts: Record<string, number> = {};
   let drinks = 0;
   let charges = 0;
+  let chains3 = 0;
+  let trigDepth = 0;
+  let trigDeferred = 0;
+  let trigDropped = 0;
+  let trigRun: unknown = null;
+  let trigSeen = { deferred: 0, dropped: 0 };
   const rankSeen = new Set<string>();
   const ticks = minutes * 60 * RATE;
 
@@ -99,6 +107,8 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         if (f.t === 'die') killTicks.push(t);
         if (f.t === 'cast') casts[f.skill] = (casts[f.skill] ?? 0) + 1;
         if (f.t === 'heal') drinks++;
+        if (f.t === 'chain') { if (f.n >= 3) chains3++; trigDepth = Math.max(trigDepth, f.n); }
+        if (f.t === 'hit' && f.d !== undefined) trigDepth = Math.max(trigDepth, f.d);
         if (f.t === 'die' && f.tier >= 0) {
           if (!seen.kinds.has(f.kind)) { seen.kinds.add(f.kind); push(t, 'monstro-novo', f.kind); }
           const tier = TIERS[f.tier] ?? '?';
@@ -115,6 +125,10 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       }
       run.fx = [];
       charges = run.hero.potions;
+      if (run !== trigRun) { trigRun = run; trigSeen = { deferred: 0, dropped: 0 }; }
+      trigDeferred += run.trig.stats.deferred - trigSeen.deferred;
+      trigDropped += run.trig.stats.dropped - trigSeen.dropped;
+      trigSeen = { deferred: run.trig.stats.deferred, dropped: run.trig.stats.dropped };
     }
     for (const ts of g.toasts) {
       if (ts.id <= lastToast) continue;
@@ -157,9 +171,10 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         secPerKill: rep && rep.kills > 0 ? rep.ticks / RATE / rep.kills : 0, minHp, died: c.stats.deaths > 0 && events.at(-1)?.kind === 'morte',
         dps: Math.round(now.dps), ehp: Math.round(now.ehp), level: c.level,
         objective: `${s.objective.key} ${JSON.stringify(s.objective.params)}`, betterDrops: better, drops,
-        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks,
+        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks, chains3, trigDepth, trigDeferred, trigDropped,
       });
       minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {}; drinks = 0;
+      chains3 = 0; trigDepth = 0; trigDeferred = 0; trigDropped = 0;
     }
   }
   const wallet: Record<string, number> = {};
@@ -242,6 +257,8 @@ for (const persona of personas) {
         bursts10: mw.reduce((s, m) => s + m.bursts10, 0),
         drinks: mw.reduce((s, m) => s + m.drinks, 0),
         deathsEmpty: inW.filter((e) => e.kind === 'morte' && e.detail.endsWith('cargas:0')).length,
+        chains3: mw.reduce((s, m) => s + m.chains3, 0), trigDepth: Math.max(0, ...mw.map((m) => m.trigDepth)),
+        trigDeferred: mw.reduce((s, m) => s + m.trigDeferred, 0), trigDropped: mw.reduce((s, m) => s + m.trigDropped, 0),
       };
     });
     const avg = (k: keyof (typeof per)[number]): number => per.reduce((s, p) => s + (Number.isFinite(p[k]) ? p[k] : 0), 0) / per.length;
@@ -265,6 +282,10 @@ for (const persona of personas) {
       abates10em1sPorMapa: +(avg('bursts10') / Math.max(1, avg('maps'))).toFixed(2),
       golesPorMapa: +(avg('drinks') / Math.max(1, avg('maps'))).toFixed(1),
       mortesSemCarga: +avg('deathsEmpty').toFixed(1),
+      cadeias3PorMapa: +(avg('chains3') / Math.max(1, avg('maps'))).toFixed(2),
+      profundidadeMax: Math.max(...per.map((p) => p.trigDepth)),
+      adiadosPorMapa: +(avg('trigDeferred') / Math.max(1, avg('maps'))).toFixed(1),
+      descartados: per.reduce((s, p) => s + p.trigDropped, 0),
     };
   });
   const lastNovelty = median(runs.map((r) => r.events.filter((e) => NOVELTY.has(e.kind)).at(-1)?.min ?? 0));

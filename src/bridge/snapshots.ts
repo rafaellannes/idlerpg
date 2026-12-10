@@ -135,6 +135,8 @@ export interface TreeEntryView {
   branch: 'blood' | 'iron' | 'fury' | null;
   notable: boolean;
   mods: { stat: StatKey; v: number }[];
+  /** Talento com gatilho: o id (texto em `trig.<id>`) e os números dele. */
+  trig?: { id: string; params: Record<string, number> } | null;
 }
 
 /** Marco de rank de uma skill: fixo (com nome) ou escolha entre 2. `params` são os números dos dados. */

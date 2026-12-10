@@ -65,6 +65,29 @@ describe('indexTriggers', () => {
 });
 
 describe('resolveTriggers', () => {
+  it('a Insígnia encaixada vale só na skill onde está; o marco do Redemoinho e o talento entram com a fonte', () => {
+    // Arrange
+    const g = makeGame();
+    const c = g.char!;
+    c.level = 40;
+    c.progress.cleared.push('z1');
+    g.syncSlots(c);
+    c.tree.whirlwind = 5;
+    c.tree.raised_guard = 1;
+    c.loadout = ['cleave', 'whirlwind', null, null];
+    c.insignias.cleave = ['spark', null];
+
+    // Act
+    const list = resolveTriggers(c, loadoutSkills(c));
+
+    // Assert
+    expect(list.map((t) => [t.key, t.def.id, t.scopeSkill])).toEqual([
+      ['ins:spark@cleave', 'ins_spark', 'cleave'],
+      ['node:raised_guard', 'node_raised_guard_fury', null],
+      [expect.stringMatching(/^skill:whirlwind@/), 'skill_ww_quake', null],
+    ]);
+  });
+
   it('herói novo, sem Insígnia nem talento com gatilho, não deve ter gatilho ativo', () => {
     // Arrange
     const g = makeGame();

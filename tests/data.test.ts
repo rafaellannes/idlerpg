@@ -152,6 +152,23 @@ describe('dados de balanceamento', () => {
     expect(keys.filter((k) => !pt[k])).toEqual([]);
   });
 
+  it('toda Insígnia tem nome e texto, e todo {número} do texto existe nos dados dela (com os do gatilho)', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const { insigniaParams } = await import('../src/sim/snapshot');
+
+    // Act
+    const bad = DATA.insignias.insignias.flatMap((ins) => {
+      const desc = pt[`ins.${ins.id}.desc`];
+      if (typeof pt[`ins.${ins.id}`] !== 'string' || typeof desc !== 'string') return [`${ins.id}: sem texto`];
+      const keys = new Set(Object.keys(insigniaParams(ins.id)));
+      return [...desc.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).filter((h) => !keys.has(h)).map((h) => `${ins.id}: {${h}}`);
+    });
+
+    // Assert
+    expect(bad).toEqual([]);
+  });
+
   it('todo tipo, gatilho e descrição de poção tem texto na janela de comportamento', async () => {
     // Arrange
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;

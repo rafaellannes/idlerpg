@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
-import type { ClassDef, SkillKind, SlotId, StatKey } from '../data/schemas';
+import type { ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -255,9 +255,25 @@ function statsView(g: Game, c: Character): StatsView {
 }
 
 /** Números de um marco (o que soma e o que substitui), sem os liga/desliga. */
-function stepParams(st: { set?: Record<string, number | boolean>; add?: Record<string, number> }): Record<string, number> {
-  const out: Record<string, number> = {};
+function stepParams(st: { set?: Record<string, number | boolean>; add?: Record<string, number>; triggers?: TriggerDef[] }): Record<string, number> {
+  const out: Record<string, number> = triggerParams(st.triggers?.[0]);
   for (const [k, v] of Object.entries({ ...st.set, ...st.add })) if (typeof v === 'number') out[k] = v;
+  return out;
+}
+
+/**
+ * Números de um gatilho para o texto, com o prefixo `trig_`: chance e eficiência em % inteiros, os outros como estão
+ * (raio, saltos, quantidade, duração, recarga; no `grant`, Fúria, poção e cura em %).
+ */
+export function triggerParams(def: TriggerDef | undefined): Record<string, number> {
+  if (!def) return {};
+  const out: Record<string, number> = { trig_chance: Math.round(def.chance * 100), trig_icd: def.icd };
+  for (const [k, v] of Object.entries(def)) if (typeof v === 'number' && k !== 'chance' && k !== 'icd' && k !== 'procCoef') out[`trig_${k}`] = v;
+  if (def.effect === 'grant') {
+    for (const [k, v] of Object.entries(def.grant)) if (typeof v === 'number') out[`trig_${k}`] = k === 'heal' ? Math.round(v * 100) : v;
+  } else if (def.effect !== 'summon') {
+    out.trig_eff = Math.round(def.dmg.eff * 100);
+  }
   return out;
 }
 
@@ -266,6 +282,7 @@ export function insigniaParams(id: string): Record<string, number> {
   const ins = DATA.insigniaById.get(id);
   const out: Record<string, number> = {};
   if (!ins) return out;
+  Object.assign(out, triggerParams(ins.triggers?.[0]));
   for (const [k, v] of Object.entries(ins)) {
     if (typeof v === 'number') out[k] = v;
     else if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k2, v2] of Object.entries(v)) if (typeof v2 === 'number') out[`${k}_${k2}`] = v2;
@@ -343,6 +360,7 @@ function treeView(g: Game, c: Character): TreeView {
       id: n.id, isSkill: false, kind: null, tier: n.tier, rank: c.tree[n.id] ?? 0, max: n.max, available: av.ok && c.skillPoints > 0,
       err: av.ok ? null : av.err ?? null, tags: [], preview: c.skillPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
       branch: n.branch, notable: n.notable ?? false, mods: perPoint(n.mods),
+      trig: n.triggers?.[0] ? { id: n.triggers[0].id, params: triggerParams(n.triggers[0]) } : null,
     });
   }
   const bag: TreeView['bag'] = [];

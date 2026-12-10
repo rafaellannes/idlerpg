@@ -57,7 +57,7 @@
           "ranks": [
             { "at": 2, "id": "ww_spin", "add": { "pulses": 1 } },
             { "at": 4, "options": [{ "id": "ww_tornado", "set": { "tornado": 2 } },{ "id": "ww_blood", "add": { "leech": 1 } }] },
-            { "at": 5, "id": "ww_vortex_r", "set": { "radius": 2.4 } },
+            { "at": 5, "id": "ww_vortex_r", "set": { "radius": 2.4 }, "triggers": [{ "id": "skill_ww_quake", "on": "kill", "when": { "skill": "whirlwind" }, "effect": "shockwave", "dmg": { "from": "victimLife", "eff": 0.25 }, "radius": 1.4, "chance": 0.3, "icd": 0, "procCoef": 0.6 }] },
             { "at": 6, "id": "ww_wide", "add": { "radius": 0.4 } },
             { "at": 8, "options": [{ "id": "ww_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "ww_blizzard", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
             { "at": 10, "id": "ww_vortex", "set": { "pull": true } }
@@ -172,7 +172,8 @@
         {"id": "blood_feast", "branch": "blood", "notable": true, "tier": 3, "max": 1, "mods": {"lifeOnKill": 6, "ailingDamageInc": 15}, "req": {"open_wounds": 1}},
         {"id": "plating", "branch": "iron", "tier": 0, "max": 5, "mods": {"armorInc": 10}},
         {"id": "iron_will", "branch": "iron", "tier": 1, "max": 5, "mods": {"resAll": 3}, "req": {"plating": 2}},
-        {"id": "raised_guard", "branch": "iron", "notable": true, "tier": 1, "max": 1, "mods": {"armorInc": 25, "block": 4}, "req": {"iron_will": 1}},
+        {"id": "raised_guard", "branch": "iron", "notable": true, "tier": 1, "max": 1, "mods": {"armorInc": 25, "block": 4}, "req": {"iron_will": 1},
+          "triggers": [{ "id": "node_raised_guard_fury", "on": "block", "effect": "grant", "grant": { "fury": 10 }, "chance": 1, "icd": 2, "procCoef": 0 }]},
         {"id": "spiked_skin", "branch": "iron", "tier": 2, "max": 3, "mods": {"thorns": 4}, "req": {"raised_guard": 1}},
         {"id": "firm_stance", "branch": "iron", "tier": 2, "max": 3, "mods": {"damageTakenRed": 2}, "req": {"raised_guard": 1}},
         {"id": "living_plate", "branch": "iron", "notable": true, "tier": 3, "max": 1, "mods": {"resAll": 8, "lifeInc": 8}, "req": {"firm_stance": 1}},

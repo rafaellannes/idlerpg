@@ -374,6 +374,7 @@ function TalentInfo({ e, tree, all }: { e: TreeEntryView; tree: NonNullable<Stat
         {t(`tree.branch.${e.branch ?? 'blood'}`)}{e.notable ? ` · ${t('tree.notableTag')}` : ''} · {e.rank}/{e.max}
       </span>
       <p>{e.max > 1 ? t('tree.perPoint', { v: effect }) : t('tree.effect', { v: effect })}</p>
+      {e.trig ? <p class="small">{t(`trig.${e.trig.id}`, e.trig.params)}</p> : null}
       {tree.spent < need ? <p class="tal-falta">{t('tree.needTier', { need, spent: tree.spent })}</p> : null}
       {missing.map(([id, n]) => <p key={id} class="tal-falta">{t('tree.needReq', { n, name: names.entry(id) })}</p>)}
       {e.rank >= e.max ? <p class="tal-ok">{t('tree.maxed')}</p> : null}

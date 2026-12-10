@@ -4,6 +4,7 @@ import type { MapRun } from '../../src/sim/combat';
 import { loadoutSkills, resolveSkill } from '../../src/sim/skills';
 import { computeStats, skillDef } from '../../src/sim/stats';
 import pt from '../../src/i18n/pt-BR.json';
+import { triggerParams } from '../../src/sim/snapshot';
 import { makeGame } from './helpers';
 
 const skills = DATA.classes.classes[0]!.skills;
@@ -44,7 +45,8 @@ describe('texto dos marcos', () => {
 
     // Act
     const bad = steps.flatMap((st) => {
-      const keys = new Set(Object.keys({ ...st.set, ...st.add }));
+      // Os números do gatilho do marco entram com o prefixo trig_ (o mesmo achatador que o worker usa).
+      const keys = new Set([...Object.keys({ ...st.set, ...st.add }), ...Object.keys(triggerParams(st.triggers?.[0]))]);
       const desc = texts[`branch.${st.id}.desc`];
       const holes = [...(typeof desc === 'string' ? desc : '').matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
       return holes.filter((h) => !keys.has(h)).map((h) => `${st.id}: {${h}}`);
