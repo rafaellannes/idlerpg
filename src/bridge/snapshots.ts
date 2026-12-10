@@ -212,7 +212,7 @@ export interface SkillView {
   milestones: MilestoneView[];
   insignias: [string | null, string | null];
   /** Insígnias guardadas que cabem na skill, com o ganho de DPS ao encaixar no 1º encaixe livre (fração). */
-  insigniaOptions: { id: string; count: number; gain: number; params: Record<string, number> }[];
+  insigniaOptions: { id: string; count: number; gain: number; params: Record<string, number>; preview: { dps: number; life: number; ehp: number } }[];
   /** Números das Insígnias encaixadas, para descrever o efeito. */
   socketedParams: Record<string, Record<string, number>>;
   /** Como a IA usa a skill e quanto custa (para explicar Área, Buff/Aura e Suprema). */

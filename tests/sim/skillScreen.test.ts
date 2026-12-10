@@ -102,3 +102,22 @@ describe('rankCapNext: o nível em que o rank máximo sobe', () => {
     expect(t.rankCapNext).toBeNull();
   });
 });
+
+describe('insigniaOptions[].preview: os três números com a Insígnia encaixada', () => {
+  it('a prévia de encaixar é o que a ficha mostra depois do comando', () => {
+    // Arrange
+    const g = hero((x) => { x.char!.level = 20; });
+    const main = g.char!.loadout[0]!;
+    g.eco.grant('ins:brutality', 1, 'teste');
+    const view = buildState(g, []).tree!.skills.find((s) => s.id === main)!;
+    const opt = view.insigniaOptions.find((o) => o.id === 'brutality')!;
+    const before = nums(g);
+
+    // Act
+    g.apply({ type: 'setInsignia', skillId: main, index: 0, insigniaId: 'brutality' });
+
+    // Assert
+    expect(opt.preview).toEqual(diff(before, nums(g)));
+    expect(opt.preview.dps).toBeGreaterThan(0);
+  });
+});

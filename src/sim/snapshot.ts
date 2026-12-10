@@ -394,7 +394,11 @@ function skillViews(g: Game, c: Character): SkillView[] {
       .map((ins) => {
         const next: [string | null, string | null] = [...pair];
         next[free] = ins.id;
-        return { id: ins.id, count: g.eco.balance(`ins:${ins.id}`), gain: dps > 0 ? dpsOf(next) / dps - 1 : 0, params: insigniaParams(ins.id) };
+        return {
+          id: ins.id, count: g.eco.balance(`ins:${ins.id}`), gain: dps > 0 ? dpsOf(next) / dps - 1 : 0, params: insigniaParams(ins.id),
+          // os três números da ficha com ela no 1º encaixe livre (tela de Skills)
+          preview: g.previewChar((x) => ({ ...x, insignias: { ...x.insignias, [def.id]: next } })),
+        };
       });
     return {
       id: def.id, kind: def.kind, rank, rankWithItems, cap, slot: slot >= 0 ? slot : null,
