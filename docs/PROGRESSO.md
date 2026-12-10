@@ -99,8 +99,7 @@ visual, registros e commit.
    - previsão de dano da mecânica na dica e no "Equipar melhorias" (I7);
    - tela do Registro de Abrasados (I8, com a F10);
    - arte: escudete, anel de brasas, 8 ícones e feixe próprio; som `drop3` (I9, com aprovação);
-   - quem joga parado nunca equipa um Abrasado (a automação só sugere): decidir se o 1º garantido entra sozinho;
-   - proteção contra azar do Primoroso da aposta (decisão do usuário).
+   - quem joga parado nunca equipa um Abrasado (a automação só sugere): decidir se o 1º garantido entra sozinho.
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
