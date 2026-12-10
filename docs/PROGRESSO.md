@@ -92,7 +92,8 @@ visual, registros e commit.
      Círculo I, despertar por abates, aposta do Mercador com o Abrasado antes da tabela;
    - Bancada, filtro, bolsa e automação nunca destroem nem trocam um Abrasado;
    - carta com nome, cor de brasa, mecânica com os números dos dados, desvantagem e barra do despertar; chance por chefe nos Círculos;
-   - medido: 0,9–1,3 Abrasado/h, maior intervalo ≤ 2,18 h, Registro 3–7/8 em 10 h, nível 30 em 3,86–4,51 h; 1ª hora igual.
+   - medido: 0,8–1,8 Abrasado/h, maior intervalo ≤ 2,17 h, Registro 4–8/8 em 10 h, nível 30 em 3,85–4,47 h (o Martelo da
+     semente 3 em 3,85 h, pelo +1 rank de área do Sineiro); 1ª hora igual.
 
    Pendente:
    - previsão de dano da mecânica na dica e no "Equipar melhorias" (I7);
