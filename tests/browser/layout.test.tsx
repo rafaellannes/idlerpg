@@ -28,6 +28,7 @@ import { MapsPanel } from '../../src/ui/panels/maps';
 import { LeaguePanel } from '../../src/ui/panels/league';
 import { AttributesPanel } from '../../src/ui/panels/attributes';
 import { makeItem } from '../sim/helpers';
+import { generateUnique } from '../../src/sim/items';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 // Layout com o CSS de verdade no Chromium: o que o happy-dom não mede (transbordo, botão coberto por outro).
@@ -305,6 +306,19 @@ function fullBagState(): StateSnapshot {
   return buildState(g, []);
 }
 
+/** Bolsa com itens comuns e um Abrasado desperto (nível 2). */
+function uniqueBagState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < 8; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
+  const u = generateUnique({ id: 'abrasado-1', uniqueId: 'penitent_cilice', seed: 5, level: 30, src: 'test', tick: 0, era: 1 });
+  u.unique!.kills = DATA.uniques.awakenKills[1] + 300;
+  g.char!.inventory.unshift(u);
+  return buildState(g, []);
+}
+
 function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
@@ -571,6 +585,33 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     // Assert
     expect(outside(actions)).toEqual([]);
     expect(covered(actions)).toEqual([]);
+  });
+
+  it.each([
+    { tela: 'celular', w: 390, h: 844 },
+    { tela: 'computador', w: 1280, h: 720 },
+  ])('a carta do Abrasado mostra nome em brasa, mecânica com números, preço e despertar, dentro da tela ($tela)', async ({ tela, w, h }) => {
+    // Arrange: Cilício do Penitente no despertar 2 (a mecânica ganha a linha da cura) na bolsa
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountEquipment(uniqueBagState());
+    const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item.r3')))!;
+
+    // Act
+    item.click();
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta.r3 .item-unique')))!.closest<HTMLElement>('.carta')!;
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/equipamento-abrasado-${tela}.png` });
+
+    // Assert
+    const text = card.textContent ?? '';
+    expect(text).toContain('Cilício do Penitente');
+    expect(text).toContain('Abrasado');
+    expect(text).not.toMatch(/\{\w+\}|unique\.|trig\.|statNeg\./);
+    expect(card.querySelectorAll('.unique-mech li').length).toBe(2);
+    expect(card.querySelector('.unique-drawback')?.textContent).toContain('carga');
+    expect(getComputedStyle(card.querySelector('.carta-nome')!).color).toBe('rgb(240, 122, 36)');
+    expect(outside([card])).toEqual([]);
   });
 
   it.each([
