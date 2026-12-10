@@ -464,7 +464,7 @@
   {
    "min": 22.536666666666665,
    "kind": "morte",
-   "detail": "wraith/normal"
+   "detail": "wraith/normal cargas:0"
   },
   {
    "min": 23.23,
@@ -494,7 +494,7 @@
   {
    "min": 25.47833333333333,
    "kind": "morte",
-   "detail": "wraith/normal"
+   "detail": "wraith/normal cargas:0"
   },
   {
    "min": 25.671666666666667,
@@ -3184,7 +3184,7 @@
   {
    "min": 215.65833333333333,
    "kind": "morte",
-   "detail": "knight/elite"
+   "detail": "knight/elite cargas:0"
   },
   {
    "min": 216.66,
@@ -3219,7 +3219,7 @@
   {
    "min": 217.41166666666666,
    "kind": "morte",
-   "detail": "skeleton/elite"
+   "detail": "skeleton/elite cargas:0"
   },
   {
    "min": 217.51166666666666,
@@ -3719,7 +3719,7 @@
   {
    "min": 255.895,
    "kind": "morte",
-   "detail": "imp/normal"
+   "detail": "imp/normal cargas:0"
   },
   {
    "min": 256.2866666666667,
@@ -8559,7 +8559,8 @@
    "bursts10": 0,
    "casts": {
     "cleave": 84
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 3.5833333333333335,
@@ -8582,7 +8583,8 @@
    "bursts10": 0,
    "casts": {
     "cleave": 87
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 5.1,
@@ -8606,7 +8608,8 @@
    "casts": {
     "cleave": 58,
     "whirlwind": 7
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 6.178333333333334,
@@ -8630,7 +8633,8 @@
    "casts": {
     "cleave": 34,
     "whirlwind": 8
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 7.821666666666666,
@@ -8654,7 +8658,8 @@
    "casts": {
     "cleave": 62,
     "whirlwind": 14
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 9.3,
@@ -8678,7 +8683,8 @@
    "casts": {
     "cleave": 55,
     "whirlwind": 12
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 10.776666666666667,
@@ -8702,7 +8708,8 @@
    "casts": {
     "cleave": 55,
     "whirlwind": 9
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 12.25,
@@ -8726,7 +8733,8 @@
    "casts": {
     "cleave": 51,
     "whirlwind": 12
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 13.71,
@@ -8750,7 +8758,8 @@
    "casts": {
     "cleave": 52,
     "whirlwind": 11
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 15.235,
@@ -8774,7 +8783,8 @@
    "casts": {
     "cleave": 49,
     "whirlwind": 11
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 16.373333333333335,
@@ -8798,7 +8808,8 @@
    "casts": {
     "cleave": 36,
     "whirlwind": 7
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 17.746666666666666,
@@ -8822,7 +8833,8 @@
    "casts": {
     "cleave": 42,
     "whirlwind": 9
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 18.846666666666668,
@@ -8846,7 +8858,8 @@
    "casts": {
     "cleave": 42,
     "whirlwind": 6
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 26.948333333333334,
@@ -8870,7 +8883,8 @@
    "casts": {
     "cleave": 305,
     "whirlwind": 61
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 28.258333333333333,
@@ -8894,7 +8908,8 @@
    "casts": {
     "cleave": 41,
     "whirlwind": 11
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 29.368333333333332,
@@ -8918,7 +8933,8 @@
    "casts": {
     "cleave": 32,
     "whirlwind": 7
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 30.611666666666668,
@@ -8942,7 +8958,8 @@
    "casts": {
     "cleave": 36,
     "whirlwind": 7
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 31.671666666666667,
@@ -8966,7 +8983,8 @@
    "casts": {
     "cleave": 29,
     "whirlwind": 10
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 33.065,
@@ -8990,7 +9008,8 @@
    "casts": {
     "cleave": 47,
     "whirlwind": 8
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 34.388333333333335,
@@ -9014,7 +9033,8 @@
    "casts": {
     "cleave": 36,
     "whirlwind": 10
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 35.715,
@@ -9038,7 +9058,8 @@
    "casts": {
     "cleave": 40,
     "whirlwind": 9
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 38.56333333333333,
@@ -9062,7 +9083,8 @@
    "casts": {
     "cleave": 116,
     "whirlwind": 23
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 41.19833333333333,
@@ -9086,7 +9108,8 @@
    "casts": {
     "cleave": 100,
     "whirlwind": 25
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 44.54333333333334,
@@ -9110,7 +9133,8 @@
    "casts": {
     "cleave": 129,
     "whirlwind": 33
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 47.15,
@@ -9134,7 +9158,8 @@
    "casts": {
     "cleave": 103,
     "whirlwind": 24
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 50.71333333333333,
@@ -9158,7 +9183,8 @@
    "casts": {
     "cleave": 146,
     "whirlwind": 32
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 53.97,
@@ -9182,7 +9208,8 @@
    "casts": {
     "cleave": 130,
     "whirlwind": 26
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 56.806666666666665,
@@ -9206,7 +9233,8 @@
    "casts": {
     "cleave": 103,
     "whirlwind": 25
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 59.553333333333335,
@@ -9230,7 +9258,8 @@
    "casts": {
     "cleave": 94,
     "whirlwind": 28
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 62.065,
@@ -9254,7 +9283,8 @@
    "casts": {
     "cleave": 93,
     "whirlwind": 23
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 64.65166666666667,
@@ -9278,7 +9308,8 @@
    "casts": {
     "cleave": 98,
     "whirlwind": 26
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 66.835,
@@ -9302,7 +9333,8 @@
    "casts": {
     "cleave": 76,
     "whirlwind": 19
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 69.21166666666667,
@@ -9326,7 +9358,8 @@
    "casts": {
     "cleave": 86,
     "whirlwind": 23
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 71.795,
@@ -9350,7 +9383,8 @@
    "casts": {
     "whirlwind": 25,
     "cleave": 87
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 74.61833333333334,
@@ -9374,7 +9408,8 @@
    "casts": {
     "cleave": 110,
     "whirlwind": 23
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 77.40166666666667,
@@ -9398,7 +9433,8 @@
    "casts": {
     "cleave": 101,
     "whirlwind": 23
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 79.425,
@@ -9422,7 +9458,8 @@
    "casts": {
     "cleave": 64,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 81.395,
@@ -9446,7 +9483,8 @@
    "casts": {
     "cleave": 67,
     "whirlwind": 19
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 83.28333333333333,
@@ -9470,7 +9508,8 @@
    "casts": {
     "cleave": 62,
     "whirlwind": 18
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 84.99666666666667,
@@ -9494,7 +9533,8 @@
    "casts": {
     "cleave": 53,
     "whirlwind": 15
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 86.97333333333333,
@@ -9518,7 +9558,8 @@
    "casts": {
     "cleave": 68,
     "whirlwind": 15
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 89.02166666666666,
@@ -9542,7 +9583,8 @@
    "casts": {
     "cleave": 64,
     "whirlwind": 17
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 90.92166666666667,
@@ -9566,7 +9608,8 @@
    "casts": {
     "cleave": 59,
     "whirlwind": 16
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 92.83166666666666,
@@ -9590,7 +9633,8 @@
    "casts": {
     "cleave": 58,
     "whirlwind": 18
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 94.77833333333334,
@@ -9614,7 +9658,8 @@
    "casts": {
     "cleave": 64,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 97.03,
@@ -9638,7 +9683,8 @@
    "casts": {
     "cleave": 76,
     "whirlwind": 24
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 98.86166666666666,
@@ -9662,7 +9708,8 @@
    "casts": {
     "cleave": 59,
     "whirlwind": 19
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 100.74166666666666,
@@ -9686,7 +9733,8 @@
    "casts": {
     "cleave": 66,
     "whirlwind": 19
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 102.23333333333333,
@@ -9710,7 +9758,8 @@
    "casts": {
     "cleave": 45,
     "whirlwind": 14
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 103.8,
@@ -9734,7 +9783,8 @@
    "casts": {
     "cleave": 50,
     "whirlwind": 16
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 105.715,
@@ -9758,7 +9808,8 @@
    "casts": {
     "cleave": 60,
     "whirlwind": 18
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 107.45,
@@ -9782,7 +9833,8 @@
    "casts": {
     "cleave": 55,
     "whirlwind": 17
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 109.95166666666667,
@@ -9806,7 +9858,8 @@
    "casts": {
     "cleave": 88,
     "whirlwind": 22
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 112.14,
@@ -9830,7 +9883,8 @@
    "casts": {
     "cleave": 69,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 114.02166666666666,
@@ -9854,7 +9908,8 @@
    "casts": {
     "cleave": 60,
     "whirlwind": 18
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 116.26833333333333,
@@ -9878,7 +9933,8 @@
    "casts": {
     "cleave": 68,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 118.25666666666666,
@@ -9902,7 +9958,8 @@
    "casts": {
     "cleave": 69,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 120.26,
@@ -9926,7 +9983,8 @@
    "casts": {
     "cleave": 65,
     "whirlwind": 21
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 122.00666666666666,
@@ -9950,7 +10008,8 @@
    "casts": {
     "whirlwind": 16,
     "cleave": 56
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 123.90666666666667,
@@ -9974,7 +10033,8 @@
    "casts": {
     "cleave": 60,
     "whirlwind": 17
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 126.10333333333334,
@@ -9998,7 +10058,8 @@
    "casts": {
     "cleave": 69,
     "whirlwind": 22
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 127.945,
@@ -10022,7 +10083,8 @@
    "casts": {
     "cleave": 58,
     "whirlwind": 16
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 130.95,
@@ -10046,7 +10108,8 @@
    "casts": {
     "cleave": 106,
     "whirlwind": 27
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 134.02666666666667,
@@ -10070,7 +10133,8 @@
    "casts": {
     "cleave": 97,
     "whirlwind": 31
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 137.125,
@@ -10094,7 +10158,8 @@
    "casts": {
     "cleave": 99,
     "whirlwind": 31
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 139.695,
@@ -10118,7 +10183,8 @@
    "casts": {
     "whirlwind": 27,
     "cleave": 83
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 142.80666666666667,
@@ -10142,7 +10208,8 @@
    "casts": {
     "whirlwind": 35,
     "cleave": 95
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 145.185,
@@ -10166,7 +10233,8 @@
    "casts": {
     "whirlwind": 25,
     "cleave": 77
-   }
+   },
+   "drinks": 3
   },
   {
    "min": 147.85833333333332,
@@ -10190,7 +10258,8 @@
    "casts": {
     "whirlwind": 25,
     "cleave": 91
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 149.995,
@@ -10214,7 +10283,8 @@
    "casts": {
     "whirlwind": 23,
     "cleave": 63
-   }
+   },
+   "drinks": 1
   },
   {
    "min": 152.52666666666667,
@@ -10238,7 +10308,8 @@
    "casts": {
     "whirlwind": 25,
     "cleave": 80
-   }
+   },
+   "drinks": 2
   },
   {
    "min": 154.48166666666665,
@@ -10262,7 +10333,8 @@
    "casts": {
     "cleave": 59,
     "whirlwind": 20
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 156.36833333333334,
@@ -10286,7 +10358,8 @@
    "casts": {
     "whirlwind": 20,
     "cleave": 64
-   }
+   },
+   "drinks": 0
   },
   {
    "min": 159.78666666666666,
@@ -10310,7 +10383,8 @@
    "casts": {
     "whirlwind": 39,
     "cleave": 129
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 162.42,
@@ -10334,7 +10408,8 @@
    "casts": {
     "whirlwind": 29,
     "cleave": 93
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 165.655,
@@ -10358,7 +10433,8 @@
    "casts": {
     "whirlwind": 36,
     "cleave": 112
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 168.70666666666668,
@@ -10382,7 +10458,8 @@
    "casts": {
     "whirlwind": 33,
     "cleave": 107
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 171.86666666666667,
@@ -10406,7 +10483,8 @@
    "casts": {
     "whirlwind": 34,
     "cleave": 110
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 175.18,
@@ -10430,7 +10508,8 @@
    "casts": {
     "cleave": 120,
     "whirlwind": 38
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 177.76,
@@ -10455,7 +10534,8 @@
     "warcry": 11,
     "whirlwind": 29,
     "cleave": 86
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 180.96166666666667,
@@ -10480,7 +10560,8 @@
     "warcry": 13,
     "whirlwind": 35,
     "cleave": 105
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 184.56,
@@ -10505,7 +10586,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 117
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 188.54833333333335,
@@ -10530,7 +10612,8 @@
     "warcry": 16,
     "whirlwind": 45,
     "cleave": 145
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 192.04,
@@ -10555,7 +10638,8 @@
     "warcry": 15,
     "whirlwind": 38,
     "cleave": 129
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 195.25333333333333,
@@ -10580,7 +10664,8 @@
     "warcry": 13,
     "whirlwind": 37,
     "cleave": 116
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 198.86666666666667,
@@ -10605,7 +10690,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 125
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 202.70333333333335,
@@ -10630,7 +10716,8 @@
     "warcry": 16,
     "whirlwind": 46,
     "cleave": 130
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 206.10333333333332,
@@ -10655,7 +10742,8 @@
     "warcry": 14,
     "whirlwind": 39,
     "cleave": 118
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 209.80333333333334,
@@ -10680,7 +10768,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 123
-   }
+   },
+   "drinks": 15
   },
   {
    "min": 213.53833333333333,
@@ -10705,7 +10794,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 129
-   }
+   },
+   "drinks": 18
   },
   {
    "min": 220.99833333333333,
@@ -10730,7 +10820,8 @@
     "warcry": 31,
     "whirlwind": 83,
     "cleave": 236
-   }
+   },
+   "drinks": 39
   },
   {
    "min": 225.08333333333334,
@@ -10755,7 +10846,8 @@
     "warcry": 17,
     "whirlwind": 44,
     "cleave": 132
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 228.97333333333333,
@@ -10780,7 +10872,8 @@
     "warcry": 16,
     "whirlwind": 45,
     "cleave": 123
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 232.68166666666667,
@@ -10805,7 +10898,8 @@
     "warcry": 15,
     "whirlwind": 43,
     "cleave": 130
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 236.80666666666667,
@@ -10830,7 +10924,8 @@
     "warcry": 17,
     "whirlwind": 44,
     "cleave": 137
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 240.40166666666667,
@@ -10855,7 +10950,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 118
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 243.32333333333332,
@@ -10880,7 +10976,8 @@
     "warcry": 12,
     "whirlwind": 33,
     "cleave": 91
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 245.53333333333333,
@@ -10905,7 +11002,8 @@
     "warcry": 9,
     "whirlwind": 25,
     "cleave": 73
-   }
+   },
+   "drinks": 5
   },
   {
    "min": 249.99333333333334,
@@ -10930,7 +11028,8 @@
     "warcry": 19,
     "whirlwind": 50,
     "cleave": 155
-   }
+   },
+   "drinks": 25
   },
   {
    "min": 253.79,
@@ -10955,7 +11054,8 @@
     "warcry": 16,
     "whirlwind": 43,
     "cleave": 124
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 260.15833333333336,
@@ -10980,7 +11080,8 @@
     "warcry": 26,
     "whirlwind": 74,
     "cleave": 202
-   }
+   },
+   "drinks": 38
   },
   {
    "min": 263.79833333333335,
@@ -11005,7 +11106,8 @@
     "warcry": 15,
     "whirlwind": 43,
     "cleave": 124
-   }
+   },
+   "drinks": 19
   },
   {
    "min": 267.1116666666667,
@@ -11030,7 +11132,8 @@
     "warcry": 14,
     "whirlwind": 38,
     "cleave": 115
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 271.0233333333333,
@@ -11055,7 +11158,8 @@
     "warcry": 16,
     "whirlwind": 43,
     "cleave": 129
-   }
+   },
+   "drinks": 20
   },
   {
    "min": 276.0733333333333,
@@ -11080,7 +11184,8 @@
     "warcry": 21,
     "whirlwind": 58,
     "cleave": 168
-   }
+   },
+   "drinks": 27
   },
   {
    "min": 280.9033333333333,
@@ -11105,7 +11210,8 @@
     "warcry": 20,
     "whirlwind": 55,
     "cleave": 159
-   }
+   },
+   "drinks": 25
   },
   {
    "min": 285.23333333333335,
@@ -11130,7 +11236,8 @@
     "warcry": 18,
     "whirlwind": 49,
     "cleave": 152
-   }
+   },
+   "drinks": 18
   },
   {
    "min": 289.28333333333336,
@@ -11155,7 +11262,8 @@
     "warcry": 17,
     "whirlwind": 44,
     "cleave": 129
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 293.145,
@@ -11180,7 +11288,8 @@
     "warcry": 16,
     "whirlwind": 42,
     "cleave": 127
-   }
+   },
+   "drinks": 19
   },
   {
    "min": 297.73833333333334,
@@ -11205,7 +11314,8 @@
     "warcry": 19,
     "whirlwind": 51,
     "cleave": 142
-   }
+   },
+   "drinks": 15
   },
   {
    "min": 301.6,
@@ -11230,7 +11340,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 124
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 305.49833333333333,
@@ -11255,7 +11366,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 118
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 309.36833333333334,
@@ -11280,7 +11392,8 @@
     "warcry": 16,
     "whirlwind": 44,
     "cleave": 124
-   }
+   },
+   "drinks": 19
   },
   {
    "min": 313.32166666666666,
@@ -11305,7 +11418,8 @@
     "warcry": 16,
     "whirlwind": 45,
     "cleave": 126
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 317.37,
@@ -11330,7 +11444,8 @@
     "warcry": 17,
     "whirlwind": 45,
     "cleave": 119
-   }
+   },
+   "drinks": 16
   },
   {
    "min": 321.8983333333333,
@@ -11355,7 +11470,8 @@
     "warcry": 19,
     "whirlwind": 50,
     "cleave": 147
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 326.4766666666667,
@@ -11380,7 +11496,8 @@
     "warcry": 19,
     "whirlwind": 48,
     "cleave": 143
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 330.47333333333336,
@@ -11405,7 +11522,8 @@
     "warcry": 16,
     "whirlwind": 44,
     "cleave": 119
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 334.1766666666667,
@@ -11430,7 +11548,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 113
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 337.76,
@@ -11455,7 +11574,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 112
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 341.64,
@@ -11480,7 +11600,8 @@
     "warcry": 16,
     "whirlwind": 43,
     "cleave": 121
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 345.2266666666667,
@@ -11505,7 +11626,8 @@
     "warcry": 15,
     "whirlwind": 39,
     "cleave": 109
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 349.2216666666667,
@@ -11530,7 +11652,8 @@
     "warcry": 16,
     "whirlwind": 45,
     "cleave": 128
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 352.99333333333334,
@@ -11555,7 +11678,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 111
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 356.625,
@@ -11580,7 +11704,8 @@
     "warcry": 15,
     "whirlwind": 40,
     "cleave": 109
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 360.16,
@@ -11605,7 +11730,8 @@
     "warcry": 15,
     "whirlwind": 40,
     "cleave": 115
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 364.0133333333333,
@@ -11630,7 +11756,8 @@
     "warcry": 16,
     "whirlwind": 43,
     "cleave": 114
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 367.4433333333333,
@@ -11655,7 +11782,8 @@
     "warcry": 14,
     "whirlwind": 38,
     "cleave": 100
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 371.3283333333333,
@@ -11680,7 +11808,8 @@
     "warcry": 16,
     "whirlwind": 41,
     "cleave": 109
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 375.52,
@@ -11705,7 +11834,8 @@
     "warcry": 17,
     "whirlwind": 46,
     "cleave": 130
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 379.68,
@@ -11730,7 +11860,8 @@
     "warcry": 17,
     "whirlwind": 45,
     "cleave": 129
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 383.0683333333333,
@@ -11755,7 +11886,8 @@
     "warcry": 14,
     "whirlwind": 38,
     "cleave": 93
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 387.16833333333335,
@@ -11780,7 +11912,8 @@
     "warcry": 17,
     "whirlwind": 47,
     "cleave": 115
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 390.83166666666665,
@@ -11805,7 +11938,8 @@
     "warcry": 15,
     "whirlwind": 39,
     "cleave": 113
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 395.1533333333333,
@@ -11830,7 +11964,8 @@
     "warcry": 18,
     "whirlwind": 50,
     "cleave": 126
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 398.74,
@@ -11855,7 +11990,8 @@
     "warcry": 15,
     "whirlwind": 38,
     "cleave": 117
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 402.42833333333334,
@@ -11880,7 +12016,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 111
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 406.2133333333333,
@@ -11905,7 +12042,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 123
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 410.3466666666667,
@@ -11930,7 +12068,8 @@
     "warcry": 17,
     "whirlwind": 46,
     "cleave": 137
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 413.79333333333335,
@@ -11955,7 +12094,8 @@
     "warcry": 14,
     "whirlwind": 38,
     "cleave": 104
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 417.13666666666666,
@@ -11980,7 +12120,8 @@
     "warcry": 14,
     "whirlwind": 36,
     "cleave": 95
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 421.5233333333333,
@@ -12005,7 +12146,8 @@
     "warcry": 18,
     "whirlwind": 48,
     "cleave": 135
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 424.5683333333333,
@@ -12030,7 +12172,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 99
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 427.66833333333335,
@@ -12055,7 +12198,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 93
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 430.7416666666667,
@@ -12080,7 +12224,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 94
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 434.3433333333333,
@@ -12105,7 +12250,8 @@
     "warcry": 15,
     "whirlwind": 38,
     "cleave": 117
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 437.4866666666667,
@@ -12130,7 +12276,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 100
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 441.20166666666665,
@@ -12155,7 +12302,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 115
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 444.5733333333333,
@@ -12180,7 +12328,8 @@
     "warcry": 14,
     "whirlwind": 37,
     "cleave": 102
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 447.63,
@@ -12205,7 +12354,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 99
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 450.33666666666664,
@@ -12230,7 +12380,8 @@
     "warcry": 11,
     "whirlwind": 29,
     "cleave": 86
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 454.33666666666664,
@@ -12255,7 +12406,8 @@
     "warcry": 16,
     "whirlwind": 46,
     "cleave": 126
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 457.71,
@@ -12280,7 +12432,8 @@
     "warcry": 14,
     "whirlwind": 37,
     "cleave": 108
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 460.7683333333333,
@@ -12305,7 +12458,8 @@
     "warcry": 12,
     "whirlwind": 34,
     "cleave": 97
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 464.01666666666665,
@@ -12330,7 +12484,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 99
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 467.0183333333333,
@@ -12355,7 +12510,8 @@
     "warcry": 12,
     "whirlwind": 32,
     "cleave": 93
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 471.07666666666665,
@@ -12380,7 +12536,8 @@
     "warcry": 16,
     "whirlwind": 44,
     "cleave": 124
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 474.44666666666666,
@@ -12405,7 +12562,8 @@
     "warcry": 14,
     "whirlwind": 36,
     "cleave": 95
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 478.1933333333333,
@@ -12430,7 +12588,8 @@
     "warcry": 15,
     "whirlwind": 43,
     "cleave": 128
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 481.04,
@@ -12455,7 +12614,8 @@
     "warcry": 12,
     "whirlwind": 29,
     "cleave": 84
-   }
+   },
+   "drinks": 4
   },
   {
    "min": 484.315,
@@ -12480,7 +12640,8 @@
     "warcry": 14,
     "whirlwind": 36,
     "cleave": 98
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 487.5133333333333,
@@ -12505,7 +12666,8 @@
     "warcry": 13,
     "whirlwind": 36,
     "cleave": 90
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 491.0883333333333,
@@ -12530,7 +12692,8 @@
     "warcry": 15,
     "whirlwind": 40,
     "cleave": 109
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 494.36,
@@ -12555,7 +12718,8 @@
     "warcry": 14,
     "whirlwind": 35,
     "cleave": 99
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 497.32,
@@ -12580,7 +12744,8 @@
     "warcry": 12,
     "whirlwind": 33,
     "cleave": 94
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 500.61,
@@ -12605,7 +12770,8 @@
     "warcry": 14,
     "whirlwind": 37,
     "cleave": 100
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 503.6383333333333,
@@ -12630,7 +12796,8 @@
     "warcry": 13,
     "whirlwind": 33,
     "cleave": 95
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 506.77666666666664,
@@ -12655,7 +12822,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 94
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 509.5966666666667,
@@ -12680,7 +12848,8 @@
     "warcry": 11,
     "whirlwind": 31,
     "cleave": 83
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 512.64,
@@ -12705,7 +12874,8 @@
     "warcry": 13,
     "whirlwind": 32,
     "cleave": 98
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 516.765,
@@ -12730,7 +12900,8 @@
     "warcry": 17,
     "whirlwind": 44,
     "cleave": 117
-   }
+   },
+   "drinks": 15
   },
   {
    "min": 520.2316666666667,
@@ -12755,7 +12926,8 @@
     "warcry": 14,
     "whirlwind": 38,
     "cleave": 96
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 523.4183333333333,
@@ -12780,7 +12952,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 100
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 526.705,
@@ -12805,7 +12978,8 @@
     "warcry": 13,
     "whirlwind": 37,
     "cleave": 99
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 530.2583333333333,
@@ -12830,7 +13004,8 @@
     "warcry": 15,
     "whirlwind": 38,
     "cleave": 109
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 533.65,
@@ -12855,7 +13030,8 @@
     "warcry": 14,
     "whirlwind": 37,
     "cleave": 97
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 537.5,
@@ -12880,7 +13056,8 @@
     "warcry": 16,
     "whirlwind": 42,
     "cleave": 109
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 540.8883333333333,
@@ -12905,7 +13082,8 @@
     "warcry": 14,
     "whirlwind": 35,
     "cleave": 90
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 543.5933333333334,
@@ -12930,7 +13108,8 @@
     "warcry": 11,
     "whirlwind": 31,
     "cleave": 83
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 546.5683333333334,
@@ -12955,7 +13134,8 @@
     "warcry": 12,
     "whirlwind": 33,
     "cleave": 87
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 549.7016666666667,
@@ -12980,7 +13160,8 @@
     "warcry": 13,
     "whirlwind": 35,
     "cleave": 91
-   }
+   },
+   "drinks": 8
   },
   {
    "min": 553,
@@ -13005,7 +13186,8 @@
     "warcry": 13,
     "whirlwind": 37,
     "cleave": 100
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 556.01,
@@ -13030,7 +13212,8 @@
     "warcry": 13,
     "whirlwind": 33,
     "cleave": 88
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 558.6716666666666,
@@ -13055,7 +13238,8 @@
     "warcry": 11,
     "whirlwind": 30,
     "cleave": 81
-   }
+   },
+   "drinks": 9
   },
   {
    "min": 561.76,
@@ -13080,7 +13264,8 @@
     "warcry": 13,
     "whirlwind": 35,
     "cleave": 86
-   }
+   },
+   "drinks": 11
   },
   {
    "min": 564.7566666666667,
@@ -13105,7 +13290,8 @@
     "warcry": 12,
     "whirlwind": 33,
     "cleave": 86
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 567.1316666666667,
@@ -13130,7 +13316,8 @@
     "warcry": 10,
     "whirlwind": 25,
     "cleave": 70
-   }
+   },
+   "drinks": 7
   },
   {
    "min": 570.1833333333333,
@@ -13155,7 +13342,8 @@
     "warcry": 12,
     "whirlwind": 33,
     "cleave": 97
-   }
+   },
+   "drinks": 12
   },
   {
    "min": 573.4783333333334,
@@ -13180,7 +13368,8 @@
     "warcry": 13,
     "whirlwind": 32,
     "cleave": 102
-   }
+   },
+   "drinks": 6
   },
   {
    "min": 576.625,
@@ -13205,7 +13394,8 @@
     "warcry": 13,
     "whirlwind": 34,
     "cleave": 88
-   }
+   },
+   "drinks": 10
   },
   {
    "min": 580.44,
@@ -13230,7 +13420,8 @@
     "warcry": 16,
     "whirlwind": 43,
     "cleave": 116
-   }
+   },
+   "drinks": 17
   },
   {
    "min": 584.815,
@@ -13255,7 +13446,8 @@
     "warcry": 18,
     "whirlwind": 47,
     "cleave": 127
-   }
+   },
+   "drinks": 18
   },
   {
    "min": 588.1433333333333,
@@ -13280,7 +13472,8 @@
     "warcry": 13,
     "whirlwind": 38,
     "cleave": 102
-   }
+   },
+   "drinks": 14
   },
   {
    "min": 591.88,
@@ -13305,7 +13498,8 @@
     "warcry": 15,
     "whirlwind": 42,
     "cleave": 108
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 595.82,
@@ -13330,7 +13524,8 @@
     "warcry": 16,
     "whirlwind": 42,
     "cleave": 122
-   }
+   },
+   "drinks": 13
   },
   {
    "min": 599.6,
@@ -13355,7 +13550,8 @@
     "warcry": 15,
     "whirlwind": 41,
     "cleave": 110
-   }
+   },
+   "drinks": 13
   }
  ],
  "end": {

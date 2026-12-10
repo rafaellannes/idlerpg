@@ -40,6 +40,8 @@ interface MapRow {
   /** Horda: pico de monstros vivos e de monstros em combate (aggro) no mesmo instante, maior abate em massa em 1 s,
    * quantas vezes morreram 5+ e 10+ em 1 s, e lançamentos por skill. */
   peakAlive: number; peakEngaged: number; maxBurst: number; bursts5: number; bursts10: number; casts: Record<string, number>;
+  /** Goles de poção no mapa (a poção é a única fonte do evento `heal`). */
+  drinks: number;
 }
 
 function score(g: Game): { dps: number; ehp: number } {
@@ -77,6 +79,8 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   let peakEngaged = 0;
   let killTicks: number[] = [];
   let casts: Record<string, number> = {};
+  let drinks = 0;
+  let charges = 0;
   const rankSeen = new Set<string>();
   const ticks = minutes * 60 * RATE;
 
@@ -94,6 +98,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       for (const f of run.fx) {
         if (f.t === 'die') killTicks.push(t);
         if (f.t === 'cast') casts[f.skill] = (casts[f.skill] ?? 0) + 1;
+        if (f.t === 'heal') drinks++;
         if (f.t === 'die' && f.tier >= 0) {
           if (!seen.kinds.has(f.kind)) { seen.kinds.add(f.kind); push(t, 'monstro-novo', f.kind); }
           const tier = TIERS[f.tier] ?? '?';
@@ -109,6 +114,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         }
       }
       run.fx = [];
+      charges = run.hero.potions;
     }
     for (const ts of g.toasts) {
       if (ts.id <= lastToast) continue;
@@ -118,7 +124,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       else push(t, `aviso:${ts.key}`);
     }
     if (c.level !== level) { level = c.level; push(t, 'nivel', String(level)); }
-    if (c.stats.deaths !== deaths) { deaths = c.stats.deaths; push(t, 'morte', `${g.death?.killer ?? '?'}/${g.death?.tier ?? '?'}`); }
+    if (c.stats.deaths !== deaths) { deaths = c.stats.deaths; push(t, 'morte', `${g.death?.killer ?? '?'}/${g.death?.tier ?? '?'} cargas:${charges}`); }
     if (c.progress.cleared.length !== cleared) { cleared = c.progress.cleared.length; push(t, 'zona-vencida', c.progress.cleared.at(-1) ?? ''); }
     if (!seen.zones.has(c.mapChoice.zone)) { seen.zones.add(c.mapChoice.zone); push(t, 'zona-nova', c.mapChoice.zone); }
     if (c.mapChoice.circle > maxCircle) { maxCircle = c.mapChoice.circle; push(t, 'circulo', String(maxCircle)); }
@@ -151,9 +157,9 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         secPerKill: rep && rep.kills > 0 ? rep.ticks / RATE / rep.kills : 0, minHp, died: c.stats.deaths > 0 && events.at(-1)?.kind === 'morte',
         dps: Math.round(now.dps), ehp: Math.round(now.ehp), level: c.level,
         objective: `${s.objective.key} ${JSON.stringify(s.objective.params)}`, betterDrops: better, drops,
-        peakAlive, peakEngaged, ...bursts(killTicks), casts,
+        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks,
       });
-      minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {};
+      minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {}; drinks = 0;
     }
   }
   const wallet: Record<string, number> = {};
@@ -234,6 +240,8 @@ for (const persona of personas) {
         peakAlive: median(mw.map((m) => m.peakAlive)), peakEngaged: median(mw.map((m) => m.peakEngaged)),
         maxBurst: Math.max(0, ...mw.map((m) => m.maxBurst)), bursts5: mw.reduce((s, m) => s + m.bursts5, 0),
         bursts10: mw.reduce((s, m) => s + m.bursts10, 0),
+        drinks: mw.reduce((s, m) => s + m.drinks, 0),
+        deathsEmpty: inW.filter((e) => e.kind === 'morte' && e.detail.endsWith('cargas:0')).length,
       };
     });
     const avg = (k: keyof (typeof per)[number]): number => per.reduce((s, p) => s + (Number.isFinite(p[k]) ? p[k] : 0), 0) / per.length;
@@ -255,6 +263,8 @@ for (const persona of personas) {
       maiorAbateEm1s: +Math.max(...per.map((p) => p.maxBurst)).toFixed(0),
       abates5em1sPorMapa: +(avg('bursts5') / Math.max(1, avg('maps'))).toFixed(2),
       abates10em1sPorMapa: +(avg('bursts10') / Math.max(1, avg('maps'))).toFixed(2),
+      golesPorMapa: +(avg('drinks') / Math.max(1, avg('maps'))).toFixed(1),
+      mortesSemCarga: +avg('deathsEmpty').toFixed(1),
     };
   });
   const lastNovelty = median(runs.map((r) => r.events.filter((e) => NOVELTY.has(e.kind)).at(-1)?.min ?? 0));

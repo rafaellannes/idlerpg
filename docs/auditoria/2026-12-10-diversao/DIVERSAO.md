@@ -8,6 +8,8 @@ Survivors: mais hordas, limpar mais inimigos, melhorando as skills para dar dano
   duas sessões ativas (telas e skills novas) **não** está nesta medição.
 - **Fonte da verdade:** `docs/SPEC.md` não existe; valem `docs/design.md`, `docs/DECISOES.md`, `docs/retencao.md` e
   `docs/endgame-juice.md`.
+- **Adendo:** itens únicos, lojinha por área e poções, com a ordem de prioridades revisada, em
+  `ADENDO-unicos-loja-pocoes.md`.
 - **Papel desta sessão:** só mede e propõe. Nada do jogo foi alterado; a correção fica com outra sessão.
 
 ## Resumo

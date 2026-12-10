@@ -30,7 +30,9 @@
      "picoEmCombate": 7,
      "maiorAbateEm1s": 7,
      "abates5em1sPorMapa": 0.25,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 1.1,
+     "mortesSemCarga": 0
     },
     {
      "janela": "15-30 min",
@@ -52,7 +54,9 @@
      "picoEmCombate": 11,
      "maiorAbateEm1s": 13,
      "abates5em1sPorMapa": 2.17,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 3.4,
+     "mortesSemCarga": 1
     },
     {
      "janela": "30-60 min",
@@ -74,7 +78,9 @@
      "picoEmCombate": 12,
      "maiorAbateEm1s": 15,
      "abates5em1sPorMapa": 3.67,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 2,
+     "mortesSemCarga": 0.3
     },
     {
      "janela": "60-120 min",
@@ -96,7 +102,9 @@
      "picoEmCombate": 13,
      "maiorAbateEm1s": 17,
      "abates5em1sPorMapa": 5.68,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 3.1,
+     "mortesSemCarga": 0.8
     },
     {
      "janela": "120-180 min",
@@ -118,7 +126,9 @@
      "picoEmCombate": 14,
      "maiorAbateEm1s": 23,
      "abates5em1sPorMapa": 8.72,
-     "abates10em1sPorMapa": 0.08
+     "abates10em1sPorMapa": 0.08,
+     "golesPorMapa": 4.7,
+     "mortesSemCarga": 0.8
     },
     {
      "janela": "180-360 min",
@@ -140,7 +150,9 @@
      "picoEmCombate": 17,
      "maiorAbateEm1s": 25,
      "abates5em1sPorMapa": 16.97,
-     "abates10em1sPorMapa": 0.15
+     "abates10em1sPorMapa": 0.15,
+     "golesPorMapa": 12.2,
+     "mortesSemCarga": 5.3
     },
     {
      "janela": "360-600 min",
@@ -162,7 +174,9 @@
      "picoEmCombate": 22,
      "maiorAbateEm1s": 35,
      "abates5em1sPorMapa": 31.36,
-     "abates10em1sPorMapa": 0.63
+     "abates10em1sPorMapa": 0.63,
+     "golesPorMapa": 19.6,
+     "mortesSemCarga": 6.3
     }
    ],
    "usoSkills": [
@@ -493,7 +507,9 @@
      "picoEmCombate": 7,
      "maiorAbateEm1s": 7,
      "abates5em1sPorMapa": 0.31,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 0.6,
+     "mortesSemCarga": 0
     },
     {
      "janela": "15-30 min",
@@ -515,7 +531,9 @@
      "picoEmCombate": 11,
      "maiorAbateEm1s": 13,
      "abates5em1sPorMapa": 2.04,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 3.2,
+     "mortesSemCarga": 0.5
     },
     {
      "janela": "30-60 min",
@@ -537,7 +555,9 @@
      "picoEmCombate": 12,
      "maiorAbateEm1s": 14,
      "abates5em1sPorMapa": 3.83,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 1.7,
+     "mortesSemCarga": 0.3
     },
     {
      "janela": "60-120 min",
@@ -559,7 +579,9 @@
      "picoEmCombate": 13,
      "maiorAbateEm1s": 18,
      "abates5em1sPorMapa": 6.13,
-     "abates10em1sPorMapa": 0
+     "abates10em1sPorMapa": 0,
+     "golesPorMapa": 4,
+     "mortesSemCarga": 1
     },
     {
      "janela": "120-180 min",
@@ -581,7 +603,9 @@
      "picoEmCombate": 15,
      "maiorAbateEm1s": 21,
      "abates5em1sPorMapa": 12.09,
-     "abates10em1sPorMapa": 0.04
+     "abates10em1sPorMapa": 0.04,
+     "golesPorMapa": 7,
+     "mortesSemCarga": 0.8
     },
     {
      "janela": "180-360 min",
@@ -603,7 +627,9 @@
      "picoEmCombate": 19,
      "maiorAbateEm1s": 22,
      "abates5em1sPorMapa": 23.36,
-     "abates10em1sPorMapa": 0.23
+     "abates10em1sPorMapa": 0.23,
+     "golesPorMapa": 17.3,
+     "mortesSemCarga": 6
     },
     {
      "janela": "360-600 min",
@@ -625,7 +651,9 @@
      "picoEmCombate": 22,
      "maiorAbateEm1s": 35,
      "abates5em1sPorMapa": 30.52,
-     "abates10em1sPorMapa": 0.58
+     "abates10em1sPorMapa": 0.58,
+     "golesPorMapa": 17.1,
+     "mortesSemCarga": 3.3
     }
    ],
    "usoSkills": [
