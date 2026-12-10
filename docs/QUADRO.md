@@ -43,6 +43,23 @@ Decididas em 2026-12-10:
 - a aposta com ouro no Mercador entra (parte 8 da F1);
 - as metas de diversão da seção 8 do parecer são metas do projeto (`docs/DECISOES.md`).
 
+## Portas do servidor de desenvolvimento
+
+Uma porta por frente, para os saves de versões diferentes não se misturarem (ver `docs/FLUXO-GIT.md`).
+
+| Porta | Configuração | Quem usa |
+| --- | --- | --- |
+| 5173 | `oathbrand-dev` | pasta principal (o usuário jogando o `master`) |
+| 5174 | `oathbrand-dev-2` | ícones de talento (sessão de telas, `claude/f0a-icones`) |
+| 5175 | `oathbrand-dev-3` | F1 economia |
+| 5176 | `oathbrand-dev-4` | F4 combate |
+| 5177 | `oathbrand-dev-5` | F8 arte |
+| 5178 | `oathbrand-dev-6` | F10 interface (quando abrir) |
+| 5179 | `oathbrand-dev-7` | reserva |
+
+As configurações 5176–5179 estão no branch da coordenação; uma frente que ainda não tem a sua roda
+`npm run dev -- --port <porta> --strictPort` pelo terminal ou traz o `.claude/launch.json` no próximo rebase.
+
 ## Pendências herdadas da F0b
 
 - Arte da lâmina das Lâminas Espectrais ainda feita por código (frente de arte, depois da F0a).

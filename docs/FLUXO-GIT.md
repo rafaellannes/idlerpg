@@ -26,8 +26,11 @@ Ele entra junto com `release/` quando houver o que publicar.
 - **Arte com PixelLab:** a chave `pixellabtoken.json` existe só na pasta principal e fica fora do git. Na worktree,
   defina `$env:PIXELLAB_TOKEN` ou copie o arquivo para a raiz da worktree; o `.gitignore` já o ignora. Nunca o commite.
 - **ComfyUI / FLUX:** uma geração por vez, porque todas as sessões usam a mesma GPU.
-- **Servidor de desenvolvimento:** a pasta principal usa `oathbrand-dev` (5173). As worktrees usam `oathbrand-dev-2`
-  (5174) ou `oathbrand-dev-3` (5175) no `.claude/launch.json`. Cada porta tem seu próprio save (IndexedDB por origem).
+- **Servidor de desenvolvimento:** cada porta é de uma frente só, pela tabela de portas do `docs/QUADRO.md`. A pasta
+  principal usa `oathbrand-dev` (5173); as worktrees usam `oathbrand-dev-2` a `oathbrand-dev-7` (5174 a 5179) no
+  `.claude/launch.json`. Cada porta tem seu próprio save (IndexedDB por origem): duas versões do código na mesma porta
+  mandam o save para a quarentena ("versão antiga guardou sem conseguir abrir"). Isso é esperado no desenvolvimento,
+  não é defeito; os saves de desenvolvimento são descartáveis.
 - **Capturas:** `npm run test:browser` grava em `art/raw/fx-vitrine` dentro da própria worktree.
 
 ## Durante
