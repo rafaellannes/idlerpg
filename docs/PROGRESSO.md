@@ -88,12 +88,12 @@ visual, registros e commit.
    - abates de 10+ em 1 s antes de 3 h: resolvido, era a medida (`diversao.ts` não contava as janelas de 10+); corrigida na parte C, já são ~3 por mapa de 30 a 60 min (ver `docs/DECISOES.md`).
    - abates de 10+ em 1 s antes de 3 h (0,1–0,2 por mapa): grupos maiores ou mais juntos nas primeiras zonas, em `zones.json` (área da F6).
 3i. [x] **Abrasados, a raridade dos únicos** (2026-12-10, frente F5; detalhes em `docs/DECISOES.md`):
-   - os 8 Abrasados do Guerreiro (`src/data/uniques.json`), save 12, drop por chefe com proteção contra azar, 1º garantido no
+   - os 8 Abrasados do Guerreiro (`src/data/uniques.json`), save 13, drop por chefe com proteção contra azar, 1º garantido no
      Círculo I, despertar por abates, aposta do Mercador com o Abrasado antes da tabela;
    - Bancada, filtro, bolsa e automação nunca destroem nem trocam um Abrasado;
    - carta com nome, cor de brasa, mecânica com os números dos dados, desvantagem e barra do despertar; chance por chefe nos Círculos;
-   - medido: 0,8–1,8 Abrasado/h, maior intervalo ≤ 2,17 h, Registro 4–8/8 em 10 h, nível 30 em 3,85–4,47 h (o Martelo da
-     semente 3 em 3,85 h, pelo +1 rank de área do Sineiro); 1ª hora igual.
+   - medido (com o Fervor): 1,1–1,8 Abrasado/h, maior intervalo ≤ 2,1 h, Registro 5–8/8 em 10 h, nível 30 em 3,85–4,52 h
+     (master 4,00–5,31 h); 1ª hora igual.
 
    Pendente:
    - previsão de dano da mecânica na dica e no "Equipar melhorias" (I7);
