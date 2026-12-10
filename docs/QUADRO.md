@@ -21,10 +21,10 @@ ajustar e delega pra outras num fluxo organizado".
 | F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game, na pasta principal (fluxo antigo) | em andamento |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
 | F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | em andamento |
-| F2 | Especificação de únicos e gatilhos (só documento; **entregue** em `cc19baf`, falta o nome) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
+| F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
 | F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | em andamento |
 | F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `claude/admiring-taussig-9b603d` | parte A em andamento |
-| F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Jurado e Fase 1 decididos) | — | aguardando |
+| F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Abrasado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
 | F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | partes 4 e lâmina em andamento |
 | F10 | Interface nova (UI/UX): base de fontes, escala e cores, avisos 1 por vez, HUD sem caixas, kit de janela, telas uma a uma, celular; inclui a F9 | `docs/auditoria/2026-12-10-ui/UI.md` | `src/ui`, `styles.css` | aprovação da direção pelo usuário; arte (textura, silhuetas) da frente de arte | — | aguardando aprovação |
@@ -36,15 +36,12 @@ ajustar e delega pra outras num fluxo organizado".
 
 Nenhuma no momento.
 
-- **Nome da raridade nova:** "Jurado" choca com o Ashensfall ("Juramento", "Lâmina Jurada", "Sangue Jurado"; foi por isso
-  que "Juramento" virou "Voto"). Proposta da coordenação: **Abrasado / Abrasada** (sem ocorrência no texto salvo do Ashensfall nem no
-  jogo). Esperando o usuário.
-- Três decisões pequenas da especificação F2 (Polimento em Jurado, efeito `grant`, aposta só dá os Jurados do Arauto depois
-  de achados): a coordenação segue com "sim", como a especificação recomenda, se o usuário não disser outra coisa.
 - F10 (interface): o protótipo só com CSS não convenceu ("continua feia igual"); proposta de começar pela fase de conceito
   visual (kit de interface em pixel art, 2–3 direções em imagem) antes de qualquer código.
 
 Decididas em 2026-12-10:
+- a raridade nova se chama **Abrasado** ("Jurado" chocava com o Ashensfall); F2 e F1 avisadas; as três decisões pequenas
+  da especificação ficam "sim" (Polimento em Abrasado, efeito `grant`, aposta só dá os do Arauto depois de achados);
 - Fervor do mapa na Fase 1; a bênção de 1 entre 3 fica para a Fase 2 (os Jurados já trazem escolha e crescimento);
 - partes 3 e 4 da identidade visual entram na fila (F8), com ~25–50 gerações do PixelLab para a abertura;
 - a raridade nova se chama **Jurado**, e os únicos entram na Fase 1 (avisadas F2 e F1);
