@@ -12,8 +12,8 @@ describe('balanceamento (simulador sem tela)', () => {
       const r = simulate(p.id, 2, 1);
       expect(r.level).toBeGreaterThanOrEqual(12);
       expect(r.level).toBeLessThanOrEqual(30);
-      expect(r.cleared.length).toBeGreaterThanOrEqual(3);
-      expect(r.killsPerHour).toBeGreaterThan(1500);
+      expect(r.cleared.length).toBeGreaterThanOrEqual(2); // ritmo do design desde 2026-12-10: 2 h vencem o Pátio e o Salão
+      expect(r.killsPerHour).toBeGreaterThan(1000); // combate mais lento desde 2026-12-10 (metas do design)
       expect(r.killsPerHour).toBeLessThan(7000);
       expect(r.deathsPerHour).toBeLessThan(6);
       expect(r.avgMapSeconds).toBeGreaterThan(30);

@@ -5,11 +5,11 @@ exports[`Game: simulação > golden: seed 2024 por 10 min de jogo 1`] = `
   "cleared": [
     "z1",
   ],
-  "deaths": 0,
-  "gold": 586,
-  "inv": 20,
-  "kills": 344,
+  "deaths": 1,
+  "gold": 276,
+  "inv": 2,
+  "kills": 245,
   "level": 3,
-  "maps": 8,
+  "maps": 5,
 }
 `;

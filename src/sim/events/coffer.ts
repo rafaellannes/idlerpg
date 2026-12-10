@@ -34,7 +34,7 @@ export class CofferEvent implements MapEvent {
       const n = this.rng.int(C.guards[0], C.guards[1]);
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2;
-        run.spawnMonster('coffer_guard', k === 0 ? 'elite' : 'normal', this.x + Math.cos(a) * 1.6, this.y + Math.sin(a) * 1.2, EV_COFFER);
+        run.spawnMonster('coffer_guard', k === 0 && !run.plan.gentle ? 'elite' : 'normal', this.x + Math.cos(a) * 1.6, this.y + Math.sin(a) * 1.2, EV_COFFER);
       }
       run.pushFx({ t: 'event', id: this.id, state: 'guarded', x: this.x, y: this.y });
       return;

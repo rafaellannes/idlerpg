@@ -58,10 +58,10 @@ export function craftCosts(recipe: RecipeId, item: Item, target?: string): Cost[
     case 'polish':
       return [{ kind: R.polish.material, amount: 1 }, { kind: 'gold', amount: Math.round(R.polish.gold * ilvlMult(item)) }];
     case 'temper': {
-      const target = item.temper + 1;
+      const nextLevel = item.temper + 1;
       return [
-        { kind: 'ash', amount: R.temper.ashPerLevel * target },
-        { kind: 'gold', amount: Math.round(R.temper.goldPerLevel * target * ilvlMult(item)) },
+        { kind: 'ash', amount: R.temper.ashPerLevel * nextLevel },
+        { kind: 'gold', amount: Math.round(R.temper.goldPerLevel * nextLevel * ilvlMult(item)) },
       ];
     }
   }

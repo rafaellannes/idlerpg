@@ -16,13 +16,20 @@ const version = process.argv[5] === 'versao';
 const zoneLimit = version ? DATA.flags.content.zoneLimit : Number.POSITIVE_INFINITY;
 if (version) console.log(`Modo versão: só as ${zoneLimit} primeiras zonas, Círculos nelas.`);
 
-/** Metas de ritmo do design (seção Balanceamento). Mortes "no tier certo" excluem tentativas de avançar. */
+/**
+ * Metas de ritmo do design (docs/design.md → "Metas de ritmo" e "Economia"), sem folga desde 2026-12-10 (decisão do
+ * usuário: "tem que balancear, está muito fácil"). Tempo para matar = do primeiro dano à morte.
+ * Mortes "no tier certo" excluem tentativas de avançar.
+ */
 const TARGETS = {
-  mapSeconds: [80, 260] as const,
-  bossSeconds: [20, 75] as const,
+  mapSeconds: [120, 240] as const,
+  commonTtk: [0.5, 1] as const,
+  rareTtk: [5, 8] as const,
+  bossTtk: [30, 60] as const,
   steadyDeathsPerHour: 1,
   totalDeathsPerHour: 4,
-  goldDrain: [0.3, 1] as const,
+  goldDrain: [0.8, 0.9] as const,
+  hoursToLevel30: [4, 6] as const,
 };
 
 function fmt(n: number, d = 1): string { return n.toFixed(d); }
@@ -37,20 +44,29 @@ for (const id of presets) {
   results.push(r);
   console.log(`\n== ${id} (${hours}h, seed ${seed}) em ${fmt((performance.now() - t0) / 1000)}s`);
   console.log(`  nível ${r.level} | mapas ${r.maps} | kills/h ${fmt(r.killsPerHour, 0)} | mortes/h ${fmt(r.deathsPerHour, 2)} (no tier certo ${fmt(r.steadyDeathsPerHour, 2)}) | círculo ${r.circle}`);
-  console.log(`  mapa médio ${fmt(r.avgMapSeconds)}s | boss médio ${fmt(r.avgBossSeconds)}s | DPS ${r.dps} | vida ${r.life}`);
+  console.log(`  mapa médio ${fmt(r.avgMapSeconds)}s | sala do chefe ${fmt(r.avgBossSeconds)}s | DPS ${r.dps} | vida ${r.life}`);
+  console.log(`  tempo para matar: comum ${fmt(r.ttkSeconds.normal, 2)}s | elite ${fmt(r.ttkSeconds.elite, 2)}s | raro ${fmt(r.ttkSeconds.rare, 2)}s | chefe ${fmt(r.ttkSeconds.boss)}s`);
+  const f = r.firstHour;
+  console.log(`  1ª hora: nível ${f.level} | mapas ${f.maps} | mapa ${fmt(f.avgMapSeconds)}s | comum ${fmt(f.ttkSeconds.normal, 2)}s | elite ${fmt(f.ttkSeconds.elite, 2)}s | raro ${fmt(f.ttkSeconds.rare, 2)}s | chefe ${fmt(f.ttkSeconds.boss)}s`);
   console.log(`  horas até nível: ${Object.entries(r.hoursToLevel).map(([l, h]) => `${l}→${fmt(h, 2)}h`).join('  ')}`);
   console.log(`  campanha concluída em: ${r.hoursToCircles === null ? 'não' : `${fmt(r.hoursToCircles, 2)}h`}`);
   console.log(`  ouro +${r.gold.gained} -${r.gold.spent} (dreno ${fmt(r.gold.drain * 100, 0)}%) | cinza +${r.ash.gained} -${r.ash.spent} | primorosos ${r.exquisiteKept}`);
+  console.log(`  carteira no fim: ${Object.entries(r.wallet).map(([k, v]) => `${k} ${v}`).join(' | ')}`);
 }
 
 let failures = 0;
 for (const r of results) {
   const problems: string[] = [];
   if (r.avgMapSeconds < TARGETS.mapSeconds[0] || r.avgMapSeconds > TARGETS.mapSeconds[1]) problems.push(`mapa ${fmt(r.avgMapSeconds)}s fora de ${TARGETS.mapSeconds.join('–')}s`);
-  if (r.avgBossSeconds < TARGETS.bossSeconds[0] || r.avgBossSeconds > TARGETS.bossSeconds[1]) problems.push(`boss ${fmt(r.avgBossSeconds)}s fora de ${TARGETS.bossSeconds.join('–')}s`);
+  const ttkChecks: [string, number, readonly [number, number]][] = [
+    ['comum', r.ttkSeconds.normal, TARGETS.commonTtk], ['raro', r.ttkSeconds.rare, TARGETS.rareTtk], ['chefe', r.ttkSeconds.boss, TARGETS.bossTtk],
+  ];
+  for (const [name, v, [lo, hi]] of ttkChecks) if (v < lo || v > hi) problems.push(`${name} morre em ${fmt(v, 2)}s, fora de ${lo}–${hi}s`);
+  const l30 = r.hoursToLevel[30];
+  if (l30 === undefined || l30 < TARGETS.hoursToLevel30[0] || l30 > TARGETS.hoursToLevel30[1]) problems.push(`nível 30 em ${l30 === undefined ? 'nunca' : `${fmt(l30, 2)}h`}, fora de ${TARGETS.hoursToLevel30.join('–')}h`);
   if (r.steadyDeathsPerHour > TARGETS.steadyDeathsPerHour) problems.push(`mortes no tier certo ${fmt(r.steadyDeathsPerHour, 2)}/h > ${TARGETS.steadyDeathsPerHour}`);
   if (r.deathsPerHour > TARGETS.totalDeathsPerHour) problems.push(`mortes totais ${fmt(r.deathsPerHour, 2)}/h > ${TARGETS.totalDeathsPerHour}`);
-  if (r.gold.drain < TARGETS.goldDrain[0]) problems.push(`dreno de ouro ${fmt(r.gold.drain * 100, 0)}% < ${TARGETS.goldDrain[0] * 100}%`);
+  if (r.gold.drain < TARGETS.goldDrain[0] || r.gold.drain > TARGETS.goldDrain[1]) problems.push(`dreno de ouro ${fmt(r.gold.drain * 100, 0)}% fora de ${TARGETS.goldDrain.map((x) => x * 100).join('–')}%`);
   if (problems.length) { failures++; console.log(`\n✗ ${r.preset}: ${problems.join('; ')}`); }
   else console.log(`\n✓ ${r.preset}: dentro das metas`);
 }

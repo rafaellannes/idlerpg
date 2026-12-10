@@ -3,7 +3,7 @@
     { "id": "brutality", "anyTags": ["physical"], "more": { "phys": 0.3 } },
     { "id": "wide", "anyTags": ["area"], "areaMore": 0.4 },
     { "id": "bleed", "allTags": ["attack", "physical"], "bleed": 0.6 },
-    { "id": "conv_light", "anyTags": ["attack"], "convert": { "to": "light", "pct": 0.6 }, "more": { "light": 0.1 }, "shock": 0.25 },
+    { "id": "conv_light", "anyTags": ["attack"], "convert": { "to": "light", "pct": 0.6 }, "shock": 0.1 },
     { "id": "conv_fire", "anyTags": ["attack"], "convert": { "to": "fire", "pct": 0.6 }, "more": { "fire": 0.1 }, "ignite": 0.25 },
     { "id": "conv_cold", "anyTags": ["attack"], "convert": { "to": "cold", "pct": 0.6 }, "more": { "cold": 0.1 }, "chill": 0.15 },
     { "id": "chain", "anyTags": ["melee", "projectile"], "addTargets": 1 },

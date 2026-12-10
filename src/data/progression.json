@@ -1,5 +1,5 @@
 {
-  "xpCurve": { "base": 303, "levelExp": 0.5, "growth": 1.1227 },
+  "xpCurve": { "base": 220, "levelExp": 0.5, "growth": 1.1346 },
   "legendXp": { "base": 4000000, "growth": 1.05 },
   "levelDiff": { "freeRange": 4, "penaltyPerLevel": 0.12, "minMult": 0.1 },
   "attrEffects": {
@@ -15,7 +15,7 @@
     "bleed": { "baseChance": 0, "dotFrac": 0.6, "duration": 3, "maxStacks": 5 },
     "ignite": { "baseChance": 0.15, "dotFrac": 0.8, "duration": 3 },
     "chill": { "slowPerStack": 0.12, "maxStacks": 3, "duration": 3, "freezeChance": 0.1, "freezeDuration": 1 },
-    "shock": { "baseChance": 0.15, "takenPerStack": 0.08, "maxStacks": 3, "duration": 3 }
+    "shock": { "baseChance": 0.15, "takenPerStack": 0.06, "maxStacks": 3, "duration": 3 }
   },
   "baseCritMulti": 150,
   "itemFind": { "softCap": 150, "max": 250 }

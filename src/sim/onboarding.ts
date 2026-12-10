@@ -22,6 +22,11 @@ export interface OnboardingHost {
   toast(key: string, kind: 'info' | 'good' | 'warn' | 'tip', params?: Record<string, string | number>): void;
 }
 
+/** Qualquer comando do jogador zera a contagem de mapas parados. */
+export function noteCommand(s: GameStateData): void {
+  s.onboarding.idleMaps = 0;
+}
+
 export function bump(s: GameStateData, counter: OnboardingCounter, n = 1): void {
   s.onboarding.counters[counter] = (s.onboarding.counters[counter] ?? 0) + n;
 }
@@ -99,6 +104,26 @@ export function activeStep(h: OnboardingHost, c: Character): OnboardingStep | nu
     if (triggered(h, c, st)) return st;
   }
   return null;
+}
+
+/**
+ * Jogador parado (auditoria P7.2, decisão do usuário em 2026-12-10): depois de N mapas seguidos sem nenhum comando
+ * (vencidos ou perdidos), liga as automações que ele ainda não liberou, com um aviso que fica até ele fechar.
+ * As que ele já liberou ficam como ele deixou (desligou à mão = continua desligada).
+ */
+export function noteIdleMap(h: OnboardingHost): void {
+  const o = h.s.onboarding;
+  if (o.skipped) return;
+  o.idleMaps++;
+  const need = DATA.onboarding.idleAuto.maps;
+  if (o.idleMaps < need) return;
+  const missing = AUTOMATIONS.filter((k) => !o.unlocked.includes(k));
+  if (missing.length === 0) return;
+  for (const key of missing) {
+    o.unlocked.push(key);
+    h.s.settings[key] = true;
+  }
+  h.toast('tip.idleAuto', 'tip', { n: need });
 }
 
 /** "Já conheço ARPG": tudo liberado, automações como o padrão antigo (ligadas). */

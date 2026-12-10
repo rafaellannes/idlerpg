@@ -1,8 +1,8 @@
 {
   "scaling": {
-    "hpBase": 2.42, "hpPow": 1.1, "hpGrowth": 1.041,
-    "dmgBase": 4.7, "dmgPow": 0.55, "dmgGrowth": 1.027,
-    "xpBase": 2, "xpPow": 0.5, "xpGrowth": 1.03,
+    "hpBase": 10, "hpPow": 0.75, "hpGrowth": 1.038,
+    "dmgBase": 2.6, "dmgPow": 0.7065, "dmgGrowth": 1.027,
+    "xpBase": 2.8, "xpPow": 0.49, "xpGrowth": 1.03,
     "goldBase": 3, "goldGrowth": 1.06
   },
   "tiers": {
@@ -21,29 +21,29 @@
     { "id": "skeleton", "hp": 1.0, "dmg": 1.0, "dmgType": "phys", "speed": 2.2, "range": 0.9, "attackTime": 1.3, "windup": 0.35, "xp": 1, "size": 1, "moves": [{ "type": "charge", "cooldown": 6, "minTier": "elite", "minLevel": 9, "mult": 1.5, "delay": 0.6 }] },
     { "id": "imp", "hp": 0.75, "dmg": 0.9, "dmgType": "fire", "speed": 2.6, "range": 4.5, "attackTime": 1.7, "windup": 0.4, "projectile": 6, "xp": 1, "size": 0.9, "res": { "fire": 0.4 }, "moves": [{ "type": "volley", "cooldown": 5, "minTier": "elite", "minLevel": 9, "mult": 0.8, "count": 3, "spread": 32 }] },
     { "id": "knight", "hp": 2.2, "dmg": 1.2, "dmgType": "phys", "speed": 1.6, "range": 1.1, "attackTime": 2.0, "windup": 0.5, "xp": 2, "size": 1.25, "dr": 0.15, "moves": [{ "type": "leap", "cooldown": 7, "minTier": "elite", "minLevel": 11, "mult": 1.7, "radius": 1.5, "delay": 0.9 }] },
-    { "id": "wraith", "hp": 0.8, "dmg": 0.95, "dmgType": "cold", "speed": 2.4, "range": 4.0, "attackTime": 1.6, "windup": 0.45, "projectile": 5, "xp": 1, "size": 1, "res": { "cold": 0.4 }, "moves": [{ "type": "nova", "cooldown": 6, "minTier": "elite", "minLevel": 11, "mult": 1.2, "radius": 1.8, "delay": 0.8, "dmgType": "cold" }] },
+    { "id": "wraith", "hp": 0.8, "dmg": 0.8, "dmgType": "cold", "speed": 2.4, "range": 4.0, "attackTime": 1.6, "windup": 0.45, "projectile": 5, "xp": 1, "size": 1, "res": { "cold": 0.4 }, "moves": [{ "type": "nova", "cooldown": 6, "minTier": "elite", "minLevel": 11, "mult": 1.2, "radius": 1.8, "delay": 0.8, "dmgType": "cold" }] },
     { "id": "gargoyle", "hp": 1.4, "dmg": 1.1, "dmgType": "light", "speed": 2.0, "range": 1.0, "attackTime": 1.4, "windup": 0.4, "xp": 1.5, "size": 1.1, "res": { "light": 0.3 }, "moves": [{ "type": "leap", "cooldown": 7, "minTier": "elite", "minLevel": 10, "mult": 1.6, "radius": 1.6, "delay": 0.9, "dmgType": "light" }] },
     { "id": "rupture_spawn", "hp": 0.7, "dmg": 0.9, "dmgType": "light", "speed": 3.0, "range": 0.9, "attackTime": 1.2, "windup": 0.3, "xp": 1.2, "size": 0.9, "moves": [{ "type": "charge", "cooldown": 5, "minTier": "normal", "mult": 1.1, "delay": 0.5 }] },
     { "id": "coffer_guard", "hp": 1.6, "dmg": 1.2, "dmgType": "phys", "speed": 2.0, "range": 1.0, "attackTime": 1.5, "windup": 0.4, "xp": 1.5, "size": 1.15, "moves": [{ "type": "leap", "cooldown": 6, "minTier": "normal", "mult": 1.5, "radius": 1.4, "delay": 0.9 }] }
   ],
   "bosses": [
-    { "id": "jailer", "hp": 30, "dmg": 1.3, "dmgType": "phys", "speed": 1.7, "range": 1.4, "attackTime": 1.6, "windup": 0.5, "xp": 30, "size": 2,
+    { "id": "jailer", "hp": 48, "dmg": 1.05, "dmgType": "phys", "speed": 1.7, "range": 1.4, "attackTime": 1.6, "windup": 0.5, "xp": 30, "size": 2,
       "abilities": [ { "type": "slam", "cooldown": 7, "radius": 2.2, "mult": 2.2, "delay": 1.2, "dmgType": "phys" },
-                     { "type": "summon", "cooldown": 12, "kind": "skeleton", "count": 3 } ] },
-    { "id": "frost_lady", "hp": 42, "dmg": 1.4, "dmgType": "cold", "speed": 1.8, "range": 4.5, "attackTime": 1.5, "windup": 0.5, "projectile": 6, "xp": 32, "size": 2, "res": { "cold": 0.5 },
+                     { "type": "summon", "cooldown": 18, "kind": "skeleton", "count": 3 } ] },
+    { "id": "frost_lady", "hp": 50, "dmg": 1.1, "dmgType": "cold", "speed": 1.8, "range": 4.5, "attackTime": 1.5, "windup": 0.5, "projectile": 6, "xp": 32, "size": 2, "res": { "cold": 0.5 },
       "abilities": [ { "type": "slam", "cooldown": 6, "radius": 2.4, "mult": 2.4, "delay": 1.3, "dmgType": "cold" },
-                     { "type": "summon", "cooldown": 13, "kind": "wraith", "count": 2 } ] },
-    { "id": "elder_gargoyle", "hp": 50, "dmg": 1.6, "dmgType": "light", "speed": 1.9, "range": 1.5, "attackTime": 1.4, "windup": 0.45, "xp": 34, "size": 2.1, "res": { "light": 0.4 },
+                     { "type": "summon", "cooldown": 19, "kind": "wraith", "count": 2 } ] },
+    { "id": "elder_gargoyle", "hp": 85, "dmg": 1.3, "dmgType": "light", "speed": 1.9, "range": 1.5, "attackTime": 1.4, "windup": 0.45, "xp": 34, "size": 2.1, "res": { "light": 0.4 },
       "abilities": [ { "type": "slam", "cooldown": 6, "radius": 2.6, "mult": 2.2, "delay": 1.1, "dmgType": "light" },
-                     { "type": "summon", "cooldown": 14, "kind": "gargoyle", "count": 2 } ] },
-    { "id": "forge_master", "hp": 56, "dmg": 1.7, "dmgType": "phys", "speed": 1.5, "range": 1.5, "attackTime": 1.7, "windup": 0.55, "xp": 36, "size": 2.3, "dr": 0.2, "res": { "fire": 0.3 },
+                     { "type": "summon", "cooldown": 20, "kind": "gargoyle", "count": 2 } ] },
+    { "id": "forge_master", "hp": 95, "dmg": 1.4, "dmgType": "phys", "speed": 1.5, "range": 1.5, "attackTime": 1.7, "windup": 0.55, "xp": 36, "size": 2.3, "dr": 0.2, "res": { "fire": 0.3 },
       "abilities": [ { "type": "slam", "cooldown": 6.5, "radius": 2.6, "mult": 2.2, "delay": 1.2, "dmgType": "fire" },
-                     { "type": "summon", "cooldown": 13, "kind": "imp", "count": 3 } ] },
-    { "id": "ember_lord", "hp": 77, "dmg": 1.9, "dmgType": "fire", "speed": 1.6, "range": 1.6, "attackTime": 1.6, "windup": 0.5, "xp": 60, "size": 2.8, "res": { "fire": 0.5 },
+                     { "type": "summon", "cooldown": 19, "kind": "imp", "count": 3 } ] },
+    { "id": "ember_lord", "hp": 130, "dmg": 1.55, "dmgType": "fire", "speed": 1.6, "range": 1.6, "attackTime": 1.6, "windup": 0.5, "xp": 60, "size": 2.8, "res": { "fire": 0.5 },
       "abilities": [ { "type": "slam", "cooldown": 5.5, "radius": 2.8, "mult": 2.2, "delay": 1.2, "dmgType": "fire" },
-                     { "type": "summon", "cooldown": 11, "kind": "imp", "count": 4 } ] },
-    { "id": "rupture_herald", "hp": 80, "dmg": 1.6, "dmgType": "light", "speed": 1.9, "range": 1.6, "attackTime": 1.4, "windup": 0.45, "xp": 80, "size": 2.6,
+                     { "type": "summon", "cooldown": 16, "kind": "imp", "count": 4 } ] },
+    { "id": "rupture_herald", "hp": 135, "dmg": 1.3, "dmgType": "light", "speed": 1.9, "range": 1.6, "attackTime": 1.4, "windup": 0.45, "xp": 80, "size": 2.6,
       "abilities": [ { "type": "slam", "cooldown": 5, "radius": 3.0, "mult": 2.2, "delay": 1.1, "dmgType": "light" },
-                     { "type": "summon", "cooldown": 12, "kind": "rupture_spawn", "count": 4 } ] }
+                     { "type": "summon", "cooldown": 17, "kind": "rupture_spawn", "count": 4 } ] }
   ]
 }

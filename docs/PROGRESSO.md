@@ -31,6 +31,10 @@ visual, registros e commit.
    Ruptura no nível 14, laboratório só no desenvolvimento, simulador com modo `versao`. Pendente: o martelo de crítico
    mata chefe um pouco rápido demais (16–19 s); perguntas 2 e 3 da auditoria (metas de ritmo, automação para quem
    não clica) explicadas ao usuário, esperando resposta.
+3d. [x] **Ritmo do design e automação para quem não mexe** (2026-12-10): metas do design sem folga no simulador
+   (tempo para matar por tipo, primeira hora separada), `npm run personas`, vida/dano/XP/materiais/densidade
+   rebalanceados, 2 mapas de aprendizado no Pátio, recuo que não prende o herói, automações ligadas com aviso depois de
+   2 mapas parados (save versão 8). Pendente: dreno de ouro que escale (43–100%, meta 80–90%).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
      silhuetas, cenário com marcos, logotipo, tipografia);

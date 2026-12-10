@@ -1,5 +1,6 @@
 {
   "bagFill": 0.75,
+  "idleAuto": { "maps": 2 },
   "automation": {
     "autoEquip": [{ "counter": "equip", "min": 3 }],
     "autoAllocate": [{ "counter": "attr", "min": 1 }, { "counter": "skill", "min": 1 }],

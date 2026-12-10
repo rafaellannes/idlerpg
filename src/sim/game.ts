@@ -10,7 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
-import { AUTOMATIONS, activeStep, automationUnlocked, bump, onboardingTabs, refreshOnboarding, skipOnboarding, type Automation, type OnboardingHost } from './onboarding';
+import { AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, onboardingTabs, refreshOnboarding, skipOnboarding, type Automation, type OnboardingHost } from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
@@ -80,7 +80,7 @@ export function newGameState(seed: number): GameStateData {
     trash: [],
     pity: {},
     seenTips: [],
-    onboarding: { counters: {}, done: [], unlocked: [], skipped: false },
+    onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0 },
     pendingLair: false,
   };
 }
@@ -219,7 +219,9 @@ export class Game {
     const z = content.zone;
     const bossLater = content.circle === 0 && !content.lair && z.bossFromMap !== undefined && !c.progress.cleared.includes(z.id)
       && (c.progress.zoneMaps[z.id] ?? 0) < z.bossFromMap - 1;
-    const plan = buildMapPlan(content, seed, !bossLater);
+    // Primeiros mapas da zona (gentleMaps): só comuns, para o herói novo não morrer antes do primeiro item.
+    const gentle = content.circle === 0 && !content.lair && (c.progress.zoneMaps[z.id] ?? 0) < (z.gentleMaps ?? 0);
+    const plan = buildMapPlan(content, seed, !bossLater, gentle);
     const events = rollEvents(plan, () => this.s.settings.ruptureChoice, this.unlockedTabs(c).has('league'));
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
     this.dropped.clear();
@@ -460,6 +462,7 @@ export class Game {
       failed: this.evaluateChecks(run.plan.content).filter((x) => !x.ok),
     };
     this.pushSample(c, run, true);
+    noteIdleMap(this.onbHost()); // morrer também conta como mapa sem comando
     this.allocateWaitedPoints(c); // morrer também fecha o mapa: o herói não fica fraco esperando pontos parados
     this.toast('toast.death', 'warn', { killer: info.killer });
     c.streak = 0;
@@ -500,7 +503,12 @@ export class Game {
     let next: { zone: string; circle: number } | null = null;
     if (content.circle === 0) {
       const z = this.nextCampaignZone(c);
-      if (z) next = { zone: z, circle: 0 };
+      // Sobe uma zona por vez: depois de recuar por mortes, a zona já vencida logo acima vem antes da próxima da
+      // campanha (antes o herói ficava para sempre abaixo se a próxima da campanha era forte demais).
+      const actZones = DATA.zones.acts[0]?.zones ?? [];
+      const up = actZones[actZones.indexOf(content.zone.id) + 1];
+      const climb = up !== undefined && up !== z && c.progress.cleared.includes(up) && this.zoneUnlocked(c, up) ? up : null;
+      if (z) next = { zone: climb ?? z, circle: 0 };
       else if (c.progress.circles && this.circlesAvailable) {
         const zones = this.circleZones();
         const zone = zones.includes(content.zone.id) ? content.zone.id : zones[0] ?? 'z1';
@@ -570,6 +578,8 @@ export class Game {
         if (!this.s.seenTips.includes(tab)) this.toast(`tip.${tab}`, 'tip');
       }
     }
+    // Jogador parado há N mapas: liga as automações que faltam antes de usá-las logo abaixo.
+    noteIdleMap(this.onbHost());
     // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
     this.allocateWaitedPoints(c);
@@ -809,6 +819,7 @@ export class Game {
     this.commandLog.push({ tick: this.s.tick, cmd, ok: r.ok });
     if (this.commandLog.length > COMMAND_LOG_SIZE) this.commandLog.shift();
     if (r.ok) {
+      if (!RUNTIME_ONLY_COMMANDS.has(cmd.type)) noteCommand(this.s);
       this.touch();
       if (this.char) refreshOnboarding(this.onbHost(), this.char);
       if (!RUNTIME_ONLY_COMMANDS.has(cmd.type)) this.saveHint = true;

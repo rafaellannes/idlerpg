@@ -86,6 +86,8 @@ export interface MapPlan {
   seed: number;
   biome: string;
   rooms: RoomPlan[];
+  /** Mapa de aprendizado (zona com `gentleMaps`): só monstros comuns fora do chefe, guardas de cofre inclusive. */
+  gentle: boolean;
 }
 
 const WALKABLE = new Set(['.', 'c', 'g', 'r', 'x', 'l', 'k']);
@@ -116,8 +118,11 @@ export function isWalkable(tiles: readonly string[], x: number, y: number): bool
   return ch !== undefined && WALKABLE.has(ch);
 }
 
-/** `withBoss` falso: o mapa termina na última sala comum (zona com `bossFromMap`, antes do mapa do chefe). */
-export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true): MapPlan {
+/**
+ * `withBoss` falso: o mapa termina na última sala comum (zona com `bossFromMap`, antes do mapa do chefe).
+ * `gentle`: mapa de aprendizado, sem elite nem raro (os sorteios acontecem igual; só o tier vira comum).
+ */
+export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true, gentle = false): MapPlan {
   const rng = new Rng(hash32(seed, 0x6d6170));
   const zone = content.zone;
   const biome = DATA.rooms.biomes[zone.biome];
@@ -130,9 +135,12 @@ export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true
     const raw = DATA.rooms.prefabs[prefab];
     if (!raw) throw new Error(`Sala desconhecida ${prefab}`);
     const tiles = mirrorPrefab(raw, rng.chance(0.5), rng.chance(0.5));
-    rooms.push({ prefab, tiles, boss, packs: planPacks(rng, content, tiles, boss), waves: boss ? [] : planWaves(rng, content), obstacles: findObstacles(tiles) });
+    const packs = planPacks(rng, content, tiles, boss);
+    const waves = boss ? [] : planWaves(rng, content);
+    if (gentle) for (const p of [...packs, ...waves.flat()]) if (p.tier === 'elite' || p.tier === 'rare') { p.tier = 'normal'; p.mods = []; }
+    rooms.push({ prefab, tiles, boss, packs, waves, obstacles: findObstacles(tiles) });
   }
-  return { content, seed, biome: zone.biome, rooms };
+  return { content, seed, biome: zone.biome, rooms, gentle };
 }
 
 /** Ondas de reforço: 1 ou 2 pacotes por onda, entrando pelas portas (esquerda ou direita, no meio da altura). */

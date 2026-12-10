@@ -971,6 +971,7 @@
   "onb.insignia.title": "Insígnia",
   "onb.insignia": "Encaixe a Insígnia numa skill em Skills ({key}). Ela muda como a skill funciona.",
   "onb.skip": "Já conheço ARPG: liberar tudo",
+  "tip.idleAuto": "Você passou {n} mapas sem mexer no jogo, então liguei as automações que faltavam: equipar melhorias, distribuir pontos e ordens de forja. Para fazer à mão, desligue cada uma em Opções.",
   "onb.auto.autoEquip": "Você equipou 3 vezes: agora o herói equipa as melhorias sozinho no fim de cada mapa (dá para desligar em Opções).",
   "onb.auto.autoAllocate": "Você já distribuiu atributos e subiu uma skill: agora o herói faz isso sozinho pelo preset da build (dá para desligar em Opções).",
   "onb.auto.autoForge": "Você já forjou à mão algumas vezes: agora as ordens de forja temperam e afinam os equipados no fim de cada mapa, guardando parte do ouro (dá para desligar em Opções).",

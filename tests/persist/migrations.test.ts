@@ -113,4 +113,18 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     // Assert
     expect(out.state.settings.autoForge).toBe(false);
   });
+
+  it('deve abrir um save da versão 7 com a contagem de mapas parados zerada', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    const onb = save.state.onboarding as unknown as Record<string, unknown>;
+    delete onb.idleMaps;
+    const raw = { ...save, version: 7 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.onboarding.idleMaps).toBe(0);
+  });
 });

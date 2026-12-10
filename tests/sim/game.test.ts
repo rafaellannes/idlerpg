@@ -407,6 +407,31 @@ describe('Game: avanço automático na campanha', () => {
     expect(c.mapChoice.zone).toBe('z2');
   });
 
+  it('depois de recuar, sobe de volta para a zona já vencida que aguenta, mesmo com a próxima da campanha forte demais', () => {
+    // Arrange: z1–z4 vencidas, o herói recuou para a z3; a z4 passa nos checks, a z5 não.
+    const g = makeGame(5, { zoneLimit: Number.POSITIVE_INFINITY });
+    const c = g.char!;
+    c.level = 20;
+    c.progress.cleared.push('z1', 'z2', 'z3', 'z4');
+    g.apply({ type: 'selectMap', zone: 'z3', circle: 0 });
+    c.streak = DATA.config.autoProgress.advanceAfter - 1;
+    const z4 = DATA.zoneById.get('z4')!;
+    const z5 = DATA.zoneById.get('z5')!;
+    const saved = [z4.checks, z5.checks] as const;
+    z4.checks = { life: 1 };
+    z5.checks = { life: 1e9 };
+
+    // Act
+    try {
+      finishMapUnhurt(g);
+    } finally {
+      [z4.checks, z5.checks] = saved;
+    }
+
+    // Assert
+    expect(c.mapChoice).toEqual({ zone: 'z4', circle: 0 });
+  });
+
   it('escolher o mapa à mão desfaz a espera (o jogador decidiu)', () => {
     // Arrange
     const g = makeGame(5);
@@ -439,6 +464,18 @@ function finishMap(g: Game): void {
   let guard = 0;
   while (g.char!.stats.maps === maps && guard++ < 20000) {
     weaken(g);
+    g.tick();
+  }
+}
+
+/** Como `finishMap`, mas os monstros não causam dano (o teste é sobre o avanço, não sobre a luta). */
+function finishMapUnhurt(g: Game): void {
+  const maps = g.char!.stats.maps;
+  let guard = 0;
+  while (g.char!.stats.maps === maps && guard++ < 20000) {
+    weaken(g);
+    const m = g.run?.mon;
+    if (m) for (let i = 0; i < m.n; i++) { m.dmg[i] = 0; m.extraDmg[i] = 0; }
     g.tick();
   }
 }

@@ -89,6 +89,18 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - Contrato ético: nada de tutorial que trava o jogo nem de pressa artificial; pular passos é sempre possível
   (opção "já conheço ARPG").
 
+### Ritmo da primeira hora (etapa de balanceamento, 2026-12-10)
+
+- [x] **Primeira vitória cedo e sem morte**: subida de nível no fim do 1º mapa (2,7–3,2 min) e 2 mapas de aprendizado
+      sem elite nem raro. Fontes: começar fácil para o jogador vencer cedo (Unity, FTUE) e limiares de nível baixos no
+      começo (GameAnalytics, ajuste de idle); o primeiro ganho rápido com retorno visual é o que segura quem experimenta
+      um idle (comentário de jogador no itch.io).
+- [x] **Sem pressa artificial e sem tutorial pesado**: tutorial lento é o maior ponto de abandono medido pela
+      devtodev; aqui o ritmo veio das metas do design (mapa de 2–4 min) e não de espera forçada.
+- [x] **Quem não mexe não fica para trás**: as automações ligam com aviso depois de 2 mapas parados.
+- [ ] **Medir onde o jogador sai**: funil por passo da primeira hora (devtodev, Unity) quando houver telemetria de
+      playtest; hoje as personas do simulador fazem esse papel.
+
 ### Telas de informação (etapa da revisão das telas, 2026-12-09)
 
 - [ ] **Selo de "algo a fazer" com o tipo**: ponto livre, Insígnia sem uso, item melhor na bolsa. Um ponto vermelho
@@ -153,5 +165,9 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - Salas feitas à mão como marcos entre salas sorteadas (Minecraft Dungeons): https://www.minecraft.net/en-us/article/the-road-dungeons
 - Marcos como chamada à ação: https://arxiv.org/html/2509.19030v1
 - Seta de melhoria e comparação por cor (devlog): https://caprog.itch.io/emoji-battle-clicker/devlog/1029688/inventory-ui-improvements-equipment-quality-of-life-improvements
+- Primeira experiência (FTUE): https://unity.com/how-to/10-first-time-user-experience-tips-games
+- Ajuste de idle (limiares do começo): https://www.gameanalytics.com/blog/how-to-make-an-idle-game-adjust
+- Tutorial e abandono: https://www.devtodev.com/resources/articles/how-to-optimize-your-game-tutorial
+- Primeiro ganho rápido num idle (comentário de jogador): https://itch.io/post/15616223
 - Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
   https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739

@@ -107,6 +107,8 @@ export class MonsterPool {
   level: Uint16Array;
   ab0: Float32Array;
   ab1: Float32Array;
+  /** Tick da sala em que tomou o primeiro dano (-1: intacto). Mede o tempo para matar (metas do design). */
+  hitAt: Int32Array;
 
   constructor(cap = 256) {
     this.cap = cap;
@@ -133,6 +135,7 @@ export class MonsterPool {
     this.windupMax = new Float32Array(cap);
     this.projSpeed = new Float32Array(cap);
     this.dr = new Float32Array(cap);
+    this.hitAt = new Int32Array(cap);
     this.size = new Float32Array(cap);
     this.stun = new Float32Array(cap);
     this.chill = new Float32Array(cap);
@@ -210,6 +213,7 @@ export class MonsterPool {
       return k >= 0 && k < 8 ? b | (1 << k) : b; // afixo desconhecido não vira "veloz" por engano
     }, 0);
     this.aggro[i] = 0;
+    this.hitAt[i] = -1;
     this.pack[i] = pack;
     this.event[i] = event;
     this.dmgType[i] = DMG_CODE[def.dmgType];

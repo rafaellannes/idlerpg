@@ -341,6 +341,8 @@ const zoneDef = z.object({
   unlocks: z.array(z.string()),
   /** O chefe só aparece a partir deste mapa na zona (antes, o mapa termina na última sala): dá tempo de aprender. */
   bossFromMap: z.number().int().min(1).optional(),
+  /** Os N primeiros mapas vencidos na zona são de aprendizado: sem elite nem raro (o herói novo não morre no 1º mapa). */
+  gentleMaps: z.number().int().min(0).optional(),
   /** Raridade máxima que cai na zona (0 Comum, 1 Encantado, 2 Primoroso): escada de raridade do começo. */
   rarityMax: z.number().int().min(0).max(2).optional(),
   /** A primeira vitória na zona garante uma Insígnia (ensina o encaixe). */
@@ -445,6 +447,8 @@ export const onboardingSchema = z.object({
   /** Fração da bolsa que abre o Filtro. */
   bagFill: z.number().min(0).max(1),
   /** A automação libera depois de N ações à mão ("o que o jogador repete vira automação"). */
+  /** Mapas seguidos sem comando do jogador até ligar as automações que faltam (com aviso). */
+  idleAuto: z.object({ maps: z.number().int().min(1) }),
   automation: z.object({
     autoEquip: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Alocar automaticamente gasta atributos E skills: só libera depois de o jogador fazer os dois à mão.

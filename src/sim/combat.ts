@@ -108,6 +108,8 @@ export class MapRun {
   ticks = 0;
   bossTicks = 0;
   kills = 0;
+  /** Tempo para matar por tier (normal, elite, raro, chefe), do primeiro dano à morte, em ticks. Só medição. */
+  readonly ttk = { sum: [0, 0, 0, 0], n: [0, 0, 0, 0] };
   xpGained = 0;
   goldGained = 0;
   fx: FrameFx[] = [];
@@ -664,6 +666,11 @@ export class MapRun {
     m.alive[i] = 0;
     m.hp[i] = 0;
     this.kills++;
+    if (m.event[i] === 0) { // enxame de evento (Ruptura) fica fora da medida
+      const tierIdx = m.tier[i]!;
+      this.ttk.sum[tierIdx] = (this.ttk.sum[tierIdx] ?? 0) + (m.hitAt[i]! < 0 ? 1 : this.ticks - m.hitAt[i]! + 1);
+      this.ttk.n[tierIdx] = (this.ttk.n[tierIdx] ?? 0) + 1;
+    }
     const kind = KIND_IDS[m.kind[i]] ?? 'skeleton';
     const tier = TIER_CODES[m.tier[i]] ?? 'normal';
     this.pushFx({ t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
@@ -722,6 +729,7 @@ export class MapRun {
     const aggroR = DATA.config.aggroRadius;
     for (let i = 0; i < m.n; i++) {
       if (!m.alive[i]) continue;
+      if (m.hitAt[i] < 0 && m.hp[i] < m.maxHp[i]) m.hitAt[i] = this.ticks;
       m.flash[i] = Math.max(0, m.flash[i] - DT);
       if (m.stun[i] > 0) { m.stun[i] -= DT; m.windup[i] = -1; continue; }
       if (m.freezeT[i] > 0) { m.windup[i] = -1; continue; }

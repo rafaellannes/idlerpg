@@ -61,6 +61,7 @@ npm run test:all     # os dois
 npm run typecheck    # tsc --noEmit
 npm run build        # build de produção + checagem do orçamento de bundle
 npm run balance      # simulador de balanceamento sem tela (scripts/balance.ts); `-- 10 1 all versao` com o limite desta versão
+npm run personas     # primeira hora de quem joga (parado e ativo, 8 sementes, limite desta versão): mortes, Pátio, campanha
 ```
 
 Modo de teste no navegador: `?test=1` (seed fixa, tempo congelado, `window.__TEST__`).

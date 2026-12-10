@@ -141,6 +141,8 @@ export const gameStateSchema = z.object({
     unlocked: z.array(z.string()),
     /** "Já conheço ARPG": tudo liberado de uma vez. */
     skipped: z.boolean(),
+    /** Mapas seguidos sem nenhum comando do jogador (liga as automações que faltam, onboarding.json → idleAuto). */
+    idleMaps: z.number().int().min(0),
   }),
   pendingLair: z.boolean(),
 });
