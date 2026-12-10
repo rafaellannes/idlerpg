@@ -54,7 +54,8 @@ export function BenchPanel({ state }: { state: StateSnapshot }) {
 }
 
 /** Materiais da forja e o ouro, ao lado do título da tela. */
-export function BenchPocket({ wallet }: { wallet: Record<string, number> }) {
+export function BenchPocket({ state }: { state: StateSnapshot }) {
+  const wallet = state.wallet;
   return (
     <span class="bc-bolso" role="list" aria-label={t('bench.pocket')}>
       {POCKET.map((k) => (

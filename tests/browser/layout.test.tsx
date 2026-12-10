@@ -249,7 +249,7 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
     mountBench(forgeState((g) => { g.char!.equipment.weapon!.heat = 5; }));
-    await document.fonts.ready;
+    await fontsLoaded();
 
     // Act
     const controls = await waitFor(() => {
@@ -273,7 +273,7 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
     // Arrange
     await page.viewport(w, h);
     mountBench(forgeState((g) => { g.char!.equipment.weapon!.heat = 9; }));
-    await document.fonts.ready;
+    await fontsLoaded();
     const reforge = (await waitFor(() => document.querySelector<HTMLElement>('.bc-ferr.f-reforge')))!;
 
     // Act
@@ -410,11 +410,17 @@ function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   return buildState(g, []);
 }
 
+/** As fontes do jogo carregadas de verdade antes de medir (achado da F10c: `fonts.ready` sozinho resolve cedo). */
+async function fontsLoaded(): Promise<void> {
+  await document.fonts.ready;
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+}
+
 function mountBench(state: StateSnapshot, c: GameClient = client()): void {
   openWindow.value = 'bench';
   render(
     <RuntimeProvider value={{ client: c, sfx: null }}>
-      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}} subtitle={(id) => (id === 'bench' ? <BenchPocket wallet={state.wallet} /> : null)}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}} subtitle={(id) => (id === 'bench' ? <BenchPocket state={state} /> : null)}>
         {(id) => <PanelOf id={id} state={state} />}
       </HeroScreen></div>
     </RuntimeProvider>,

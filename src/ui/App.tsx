@@ -181,7 +181,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <SaveWarning />
         <SaveNoticeCard />
       </div>
-      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => (id === 'character' && state.char ? t('char.level', { n: state.char.level }) : id === 'bench' ? <BenchPocket wallet={state.wallet} /> : null)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
+      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => (id === 'character' && state.char ? t('char.level', { n: state.char.level }) : id === 'bench' ? <BenchPocket state={state} /> : null)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
       <Toasts />
       <ConfirmHost />
     </main>
