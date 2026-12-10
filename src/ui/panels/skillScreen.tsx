@@ -479,12 +479,17 @@ function SkillCard({ h, pinned, onClose }: { h: Hover; pinned: boolean; onClose:
   );
 }
 
-/** Carta ao lado do alvo, dentro da tela, sem cobri-lo e sem cobrir os três números (abre à esquerda perto deles). */
+/**
+ * Carta embaixo do alvo, como no esqueleto (a trilha continua à vista); perto do pé da tela, em cima dele. Nunca cobre o
+ * alvo, fica dentro da tela e não passa por cima dos três números (para à esquerda deles).
+ */
 function place(b: DOMRect): Record<string, string> {
   const w = typeof innerWidth === 'number' ? innerWidth : 1440;
   const h = typeof innerHeight === 'number' ? innerHeight : 900;
   const nums = typeof document !== 'undefined' ? document.querySelector('.skl .numeros')?.getBoundingClientRect() : undefined;
   const limit = nums && nums.width > 0 && nums.left > w / 2 ? nums.left - 8 : w - 8;
-  const left = b.right + 12 + 320 <= limit ? b.right + 12 : Math.max(8, b.left - 332);
-  return b.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - b.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, b.top)}px` };
+  const left = Math.max(8, Math.min(b.left, limit - 320));
+  return b.bottom + 8 + CARD_H <= h ? { left: `${left}px`, top: `${b.bottom + 8}px` } : { left: `${left}px`, bottom: `${Math.max(8, h - b.top + 8)}px` };
 }
+/** Altura de uma carta comum (título, texto, prévia e nota), para decidir se ela cabe embaixo do alvo. */
+const CARD_H = 200;

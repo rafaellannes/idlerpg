@@ -367,7 +367,8 @@ function order(k: string): number {
  */
 export function ItemCarta(p: {
   item: ItemView; equipped?: boolean; compare?: boolean; pinned?: boolean; style?: Record<string, string>; keys?: string;
-  onClose?: () => void; children?: ComponentChildren;
+  /** Linha "vende por · desmancha em" (padrão: sim); sai quando as ações já mostram os valores nos ícones. */
+  value?: boolean; onClose?: () => void; children?: ComponentChildren;
 }) {
   const it = p.item;
   const b = it.base;
@@ -402,7 +403,7 @@ export function ItemCarta(p: {
           {d.dps === 0 && d.life === 0 && d.ehp === 0 ? <span>{t('equip.cmp.same')}</span> : null}
         </div>
       ) : null}
-      <div class="carta-pe">{t('item.sell', { v: fmt(it.sell) })} · {t('item.ash', { v: fmt(it.ash) })}</div>
+      {p.value !== false ? <div class="carta-pe">{t('item.sell', { v: fmt(it.sell) })} · {t('item.ash', { v: fmt(it.ash) })}</div> : null}
       {p.children ? <div class="carta-acoes">{p.children}</div> : null}
       {p.keys ? <div class="carta-teclas">{p.keys}</div> : null}
     </div>

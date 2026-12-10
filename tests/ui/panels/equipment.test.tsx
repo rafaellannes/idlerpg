@@ -364,6 +364,47 @@ describe('Equipamento: a carta do item', () => {
     expect(sent).toEqual([{ type: 'lock', itemId: it.id, locked: true }]);
   });
 
+  it('as ações da peça da bolsa são uma fileira de ícones com nome acessível, e cada um pede o seu comando; sem rodapé', () => {
+    // Arrange
+    const { game } = hero();
+    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }));
+    const state = buildState(game, []);
+    const it = state.inventory.at(-1)!;
+    const { client, sent } = fakeClient();
+    mount(state, client);
+    fireEvent.click(bagItem(it.id));
+    const card = document.querySelector<HTMLElement>('.carta')!;
+    const names = [...card.querySelectorAll<HTMLElement>('.carta-acoes button')].map((b) => b.getAttribute('aria-label'));
+
+    // Act
+    for (const b of card.querySelectorAll<HTMLElement>('.carta-acoes button')) fireEvent.click(b);
+
+    // Assert
+    expect(names).toEqual(['Equipar', `Vender por ${it.sell} de ouro`, `Desmanchar por ${it.ash} de Cinza Arcana`, 'Travar', 'Guardar no baú', 'Levar à bancada']);
+    expect([...card.querySelectorAll('.carta-acoes button')].every((b) => b.classList.contains('acao-ic') && b.querySelector('img'))).toBe(true);
+    expect(card.querySelector('.carta-teclas')).toBeNull();
+    expect(card.querySelector('.carta-pe')).toBeNull(); // os valores já estão nos ícones de ouro e Cinza
+    expect(sent.map((c) => c.type)).toEqual(['equip', 'sell', 'disenchant', 'lock', 'toChest', 'benchSelect']);
+  });
+
+  it('peça travada: vender e desmanchar ficam desligados, e o ícone do cadeado diz Destravar', () => {
+    // Arrange
+    const { game } = hero();
+    game.char!.inventory.push({ ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true });
+    const state = buildState(game, []);
+    const it = state.inventory.at(-1)!;
+    mount(state);
+
+    // Act
+    fireEvent.click(bagItem(it.id));
+    const card = document.querySelector<HTMLElement>('.carta')!;
+
+    // Assert
+    expect((within(card).getByRole('button', { name: /^Vender por/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(card).getByRole('button', { name: /^Desmanchar por/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(card).getByRole('button', { name: 'Destravar' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('a carta de uma peça equipada mostra Desequipar e não compara', () => {
     // Arrange
     const { state } = hero();

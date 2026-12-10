@@ -1064,6 +1064,38 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .comparar b { flex-basis: 100%; color: #7cf08a; font-weight: 600; }
 .carta-pe { padding: 6px 14px; border-top: 1px solid #2e2440; font-size: var(--fs-s); color: var(--pedra); }
 .carta-acoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-top: 1px solid #2e2440; }
+/* ações da peça: fileira de ícones de ferro (arte nativa, sem escala fracionada); o rótulo curto aparece ao passar o
+   mouse ou focar; no toque fica escrito embaixo, numa grade de 3 colunas (6 quando a carta é larga) */
+.carta-acoes:has(.acao-ic) { flex-wrap: nowrap; gap: 3px; padding: 8px 6px; }
+.acao-ic { position: relative; flex: none; width: 48px; height: 56px; padding: 2px 0 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center;
+  cursor: pointer; color: var(--osso); background: #120e18; border: 2px solid #3b3248; box-shadow: inset 0 0 0 1px #07060a, inset 0 0 10px #000;
+  touch-action: manipulation; }
+.acao-ic img { width: auto; height: auto; max-height: 36px; image-rendering: pixelated; pointer-events: none; }
+.acao-ic img.metade { width: 32px; height: 32px; image-rendering: auto; } /* o baú (64 px) pela metade exata */
+.acao-ic b { font: 700 var(--fs-s)/1 var(--t-titulo); color: var(--osso); padding-bottom: 3px; }
+.acao-ic .rotulo { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 2; white-space: nowrap; pointer-events: none;
+  padding: 3px 8px; background: #0e0c12; border: 1px solid var(--bronze); font: var(--fs-m) var(--t-titulo); color: var(--osso); visibility: hidden; }
+.acao-ic:hover .rotulo, .acao-ic:focus-visible .rotulo { visibility: visible; }
+.acao-ic:hover:not(:disabled) { border-color: var(--bronze); background: #1e1828; }
+.acao-ic:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.acao-ic.primaria { border-color: var(--brasa); box-shadow: inset 0 0 0 1px #07060a, 0 0 10px #f07a2455; }
+.acao-ic.on { border-color: #ffc04a; background: #2a2034; }
+.acao-ic:disabled { cursor: default; border-style: dashed; }
+.acao-ic:disabled img, .acao-ic:disabled b { opacity: 0.4; }
+@media (hover: none) {
+  .carta-acoes:has(.acao-ic) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .acao-ic { width: auto; height: auto; min-height: 64px; row-gap: 2px; }
+  .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 2px 4px; background: none; border: 0; font-size: var(--fs-s);
+    white-space: normal; text-align: center; line-height: 1.1; }
+}
+.retrato .carta-acoes:has(.acao-ic) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.retrato .acao-ic { width: auto; height: auto; min-height: 64px; row-gap: 2px; }
+.retrato .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 2px 4px; background: none; border: 0; font-size: var(--fs-s);
+  white-space: normal; text-align: center; line-height: 1.1; }
+@media (min-width: 480px) { .retrato .carta-acoes:has(.acao-ic) { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* a carta em pé rola por dentro (até 60% da altura): as ações ficam presas no pé dela, sempre à vista */
+.retrato .carta .carta-acoes, .carta.presa .carta-acoes:has(.acao-ic) { position: sticky; bottom: 0; z-index: 1; background: #0e0c12; }
+.retrato .acao-ic { min-height: 56px; }
 .carta-teclas { padding: 6px 14px 10px; font-size: var(--fs-s); color: var(--pedra); }
 /* computador baixo (1280 × 720): números e bolsa mais justos */
 @media (max-height: 760px) and (min-width: 901px) {
@@ -1421,7 +1453,8 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   --x0: 28px; --passo: 58px; --y-linha: 112px; --med: 56px; --grande: 112px; --vaga: 128px; }
 .skl-palco { grid-area: palco; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 20px; padding: 8px 12px; }
 /* a heroína e o poço */
-.skl-heroi { position: relative; flex: 0 1 300px; min-width: 160px; height: min(100%, 560px); display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+.skl-heroi { position: relative; flex: 0 1 300px; min-width: 160px; height: min(100%, 560px); display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center; gap: 6px; }
 .skl-heroina { position: relative; width: 100%; min-height: 0; display: grid; place-items: end center; line-height: 0; padding-bottom: 14px; }
 .skl-heroina .plataforma { bottom: 0; width: 82%; height: 56px; }

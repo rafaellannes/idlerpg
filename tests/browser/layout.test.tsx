@@ -678,6 +678,12 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     expect(card.querySelector('.unique-drawback')?.textContent).toContain('carga');
     expect(getComputedStyle(card.querySelector('.carta-nome')!).color).toBe('rgb(240, 122, 36)');
     expect(outside([card])).toEqual([]);
+    // as ações (fileira de ícones) ficam à vista dentro da carta, sem rolar, e recebem o clique
+    const actions = [...card.querySelectorAll<HTMLElement>('.carta-acoes .acao-ic')];
+    const box = card.getBoundingClientRect();
+    expect(actions.length).toBe(6);
+    expect(actions.filter((a) => { const r = a.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom + 1; }).map((a) => a.getAttribute('aria-label'))).toEqual([]);
+    expect(covered(actions.filter((a) => !(a as HTMLButtonElement).disabled))).toEqual([]);
   });
 
   it.each([
@@ -830,6 +836,7 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
 
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'notebook', w: 1366, h: 768 },
     { tela: 'computador-baixo', w: 1280, h: 720 },
     { tela: 'tablet-em-pe', w: 768, h: 1024 },
     { tela: 'celular-em-pe', w: 360, h: 780 },
@@ -848,7 +855,7 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     await page.screenshot({ path: `../../art/raw/telas2/skills-${tela}.png` });
     const controls = [...document.querySelectorAll<HTMLElement>('.skl .grande, .skl .irma, .skl .acao-skill, .skl .marca, .skl .medalhao, .skl .encaixe, .skl .gema, .skl .poco .acao')];
     const canvas = document.querySelector<HTMLCanvasElement>('.skl .heroi-sprite')!;
-    const box = document.querySelector<HTMLElement>('.skl-heroina')!.getBoundingClientRect();
+    const box = document.querySelector<HTMLElement>('.skl-heroi')!.getBoundingClientRect();
     const numbers = document.querySelector<HTMLElement>('.skl .numeros')!.getBoundingClientRect();
     const focus = document.querySelector<HTMLElement>('.skl-foco')!.getBoundingClientRect();
 
@@ -859,6 +866,7 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
     expect(Number.isInteger(canvas.getBoundingClientRect().width / canvas.width)).toBe(true);
     expect(canvas.getBoundingClientRect().height).toBeLessThanOrEqual(box.height + 1);
+    expect(canvas.getBoundingClientRect().width).toBeLessThanOrEqual(box.width + 1);
     if (portrait) {
       // em pé a tela rola: a 2ª captura mostra o fim (trilha e Insígnias)
       const body = document.querySelector<HTMLElement>('.janela-skills > .janela-corpo')!;
@@ -869,13 +877,14 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
       // no computador tudo cabe sem rolar, e o foco não passa por baixo dos três números
       expect(document.querySelector<HTMLElement>('.janela-skills > .janela-corpo')!.scrollHeight).toBeLessThanOrEqual(innerHeight);
       expect(focus.right).toBeLessThanOrEqual(numbers.left);
+      expect(canvas.getBoundingClientRect().right).toBeLessThanOrEqual(focus.left);
     }
   });
 
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
     { tela: 'computador-baixo', w: 1280, h: 720 },
-  ])('com o mouse na próxima marca, a carta não cobre a marca nem os três números, e os números mostram a prévia de +1 rank ($tela)', async ({ tela, w, h }) => {
+  ])('com o mouse na próxima marca, a carta abre embaixo dela (a trilha à vista) sem cobrir os três números, e os números mostram a prévia de +1 rank ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
     mountSkillScreen(skillState());
@@ -894,6 +903,7 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     const apart = (a: DOMRect, b: DOMRect) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
     expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
     expect(apart(c, m)).toBe(true);
+    expect(c.top).toBeGreaterThanOrEqual(m.bottom);
     expect(apart(c, n)).toBe(true);
     expect(document.querySelectorAll('.skl .numero .delta:not(.vazia)').length).toBeGreaterThan(0);
   });

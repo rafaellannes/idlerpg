@@ -732,3 +732,9 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   em pé a barra fica embaixo dos números e, no celular, a trilha fica de pé. Talentos e IA do herói ganharam o item
   Talentos do trilho (atalho N) até as telas deles. O número de inimigos da Suprema saiu do código do combate para
   `config.json → ultimatePack` (mesmo valor, 5) e vem no snapshot.
+- **F10, ações da carta do Equipamento (2026-12-10, pedido da coordenação):** a pilha de seis botões de texto da carta
+  presa virou uma fileira de ícones no pé da carta (elmo para equipar, ouro e Cinza com o valor embaixo, escudo para
+  travar, baú, bigorna; mochila para desequipar ou tirar do baú), com nome acessível completo e o rótulo curto ao passar
+  o mouse ou focar; no toque, o rótulo fica escrito e a fileira vira grade de 3 colunas presa no pé da carta. Saiu o
+  rodapé com os atalhos (estão nas Opções) e, na carta presa da bolsa, a linha "vende por · desmancha em" (o valor está
+  nos ícones). Antes e depois em `docs/auditoria/2026-12-10-f10/acoes/`.

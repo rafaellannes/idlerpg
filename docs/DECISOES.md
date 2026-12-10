@@ -438,3 +438,8 @@ Formato: data — decisão — por quê.
   esqueletos, também em Atributos. No celular de 360 px, 9 telas a 44 px não cabem no trilho de baixo: ele rola de lado,
   com a tela ativa à vista e a ponta esmaecida onde houver linha do tempo de rolagem. O limiar da Suprema
   (`ultimatePack`) foi para os dados; o texto "5 ou mais" virou parâmetro.
+- **Ações da carta do item (2026-12-10, F10; pedido da coordenação, achado "parece site")**: fileira de ícones com a arte
+  que já existe; o cadeado usa o glifo do escudo até haver arte de cadeado (pela `pixel-art-pipeline`, com aprovação) e o
+  baú (64 px) aparece pela metade exata. No computador os 6 ícones cabem numa fileira da carta de 320 px (48 px cada);
+  no toque o rótulo escrito não cabe em 6 colunas de celular, então são 3 colunas (6 quando a carta passa de 480 px), e
+  as ações ficam presas no pé da carta, que rola por dentro.

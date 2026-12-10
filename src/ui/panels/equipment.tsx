@@ -6,7 +6,7 @@ import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, ItemCarta, MaterialList, Num, Numero } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
-import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
 import { HeroSprite, heroScale } from '../heroSprite';
 import { selectTab } from '../nav';
 import { askConfirm, useAct, useRuntime } from '../runtime';
@@ -362,21 +362,15 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
 
       {pinShown ? (
         <ItemCarta item={pinShown.item} equipped={!!pinShown.from && pinShown.from !== 'chest'} compare pinned style={place(pinShown.at)}
-          onClose={() => setPinned(null)} keys={keysText(pinShown.from, touch)}>
+          onClose={() => setPinned(null)} value={!!pinShown.from}>
           <Actions item={pinShown.item} from={pinShown.from} chestTab={chestTab} run={run} />
         </ItemCarta>
       ) : hover && !ghost ? (
-        <ItemCarta item={hover.item} equipped={!!hover.from && hover.from !== 'chest'} compare style={place(hover.at)} keys={keysText(hover.from, touch)} />
+        <ItemCarta item={hover.item} equipped={!!hover.from && hover.from !== 'chest'} compare style={place(hover.at)} />
       ) : null}
       {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
     </div>
   );
-}
-
-function keysText(from: EquipSlot | 'chest' | null, touch: boolean): string {
-  if (from === 'chest') return t('equip.keys.chest');
-  if (from) return t('equip.keys.worn');
-  return t(touch ? 'equip.keys.touch' : 'equip.keys');
 }
 
 function boxOf(el: Element): Box {
@@ -429,25 +423,45 @@ function ItemTile(p: {
 }
 
 /** Ações da carta presa: o caminho no toque e as ações raras (travar, baú, bancada). */
+/**
+ * Ações da peça presa: uma fileira de ícones no pé da carta (não uma pilha de botões de texto). Cada ícone tem o nome
+ * acessível completo; o rótulo curto aparece ao passar o mouse ou focar e, no toque, fica escrito embaixo. Ouro e Cinza
+ * mostram quanto a peça rende.
+ */
 function Actions({ item, from, chestTab, run }: { item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void> }) {
   const bench = () => { void run({ type: 'benchSelect', itemId: item.id }); selectTab('bench'); };
-  if (from === 'chest') return <Button small onClick={() => void run({ type: 'fromChest', itemId: item.id })}>{t('act.fromChest')}</Button>;
+  const toBench = <ActionIcon key="bench" icon={matIcon('anvil')} short={t('act.toBench')} onClick={bench} />;
+  if (from === 'chest') return <ActionIcon icon={menuIcon('inventory')} short={t('act.fromChest')} primary onClick={() => void run({ type: 'fromChest', itemId: item.id })} />;
   if (from) {
     return (
       <>
-        <Button small onClick={() => void run({ type: 'unequip', slot: from })}>{t('act.unequip')}</Button>
-        <Button small onClick={bench}>{t('act.toBench')}</Button>
+        <ActionIcon icon={menuIcon('inventory')} short={t('act.unequip')} onClick={() => void run({ type: 'unequip', slot: from })} />
+        {toBench}
       </>
     );
   }
   return (
     <>
-      <Button small primary onClick={() => void run({ type: 'equip', itemId: item.id })}>{t('act.equip')}</Button>
-      <Button small disabled={item.locked} onClick={() => void run({ type: 'sell', itemId: item.id })}>{t('act.sell')} ({fmt(item.sell)})</Button>
-      <Button small disabled={item.locked} onClick={() => void run({ type: 'disenchant', itemId: item.id })}>{t('act.disenchant')} ({fmt(item.ash)})</Button>
-      <Button small onClick={() => void run({ type: 'lock', itemId: item.id, locked: !item.locked })}>{item.locked ? t('act.unlock') : t('act.lock')}</Button>
-      <Button small onClick={() => void run({ type: 'toChest', itemId: item.id, tab: chestTab })}>{t('act.toChest')}</Button>
-      <Button small onClick={bench}>{t('act.toBench')}</Button>
+      <ActionIcon icon={menuIcon('character')} short={t('act.equip')} primary onClick={() => void run({ type: 'equip', itemId: item.id })} />
+      <ActionIcon icon={matIcon('gold')} short={t('act.sell')} label={t('equip.act.sell', { v: fmt(item.sell) })} value={fmt(item.sell)} disabled={item.locked}
+        onClick={() => void run({ type: 'sell', itemId: item.id })} />
+      <ActionIcon icon={matIcon('ash')} short={t('act.disenchant')} label={t('equip.act.ash', { v: fmt(item.ash) })} value={fmt(item.ash)} disabled={item.locked}
+        onClick={() => void run({ type: 'disenchant', itemId: item.id })} />
+      <ActionIcon icon={glyphIcon('shield')} short={item.locked ? t('act.unlock') : t('act.lock')} pressed={item.locked}
+        onClick={() => void run({ type: 'lock', itemId: item.id, locked: !item.locked })} />
+      <ActionIcon icon={eventIcon('coffer')} short={t('act.toChest')} half onClick={() => void run({ type: 'toChest', itemId: item.id, tab: chestTab })} />
+      {toBench}
     </>
+  );
+}
+
+function ActionIcon(p: { icon: string | undefined; short: string; label?: string; value?: string; disabled?: boolean; primary?: boolean; pressed?: boolean; half?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" class={`acao-ic ${p.primary ? 'primaria' : ''} ${p.pressed ? 'on' : ''}`} aria-label={p.label ?? p.short} aria-pressed={p.pressed}
+      disabled={p.disabled} onClick={p.onClick}>
+      {p.icon ? <img class={p.half ? 'metade' : ''} src={p.icon} alt="" draggable={false} /> : null}
+      {p.value ? <b class="num">{p.value}</b> : null}
+      <span class="rotulo" aria-hidden="true">{p.short}</span>
+    </button>
   );
 }
