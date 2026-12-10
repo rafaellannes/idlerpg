@@ -18,9 +18,17 @@ export function mitigate(pk: DmgPacket, dr: number, res: EleRes): DmgPacket {
   return { phys: pk.phys * (1 - dr), fire: pk.fire * (1 - res.fire), cold: pk.cold * (1 - res.cold), light: pk.light * (1 - res.light) };
 }
 
-/** Aplica as doenças de um acerto (`dealt` = dano já reduzido, por tipo). `roll` sorteia 0–1. */
-export function applyAilments(m: MonsterPool, i: number, dealt: DmgPacket, ch: AilmentChances, roll: () => number): void {
+/** O que o acerto aplicou agora (para os gatilhos "ao queimar", "ao chocar" e "ao congelar"). */
+export const APPLIED = { ignite: 1, shock: 2, freeze: 4 } as const;
+
+/**
+ * Aplica as doenças de um acerto (`dealt` = dano já reduzido, por tipo). `roll` sorteia 0–1. Devolve a máscara do que
+ * foi aplicado agora (`APPLIED`): queimadura só se o monstro não queimava, choque quando o acúmulo sobe, congelamento
+ * quando sai de 0.
+ */
+export function applyAilments(m: MonsterPool, i: number, dealt: DmgPacket, ch: AilmentChances, roll: () => number): number {
   const A = DATA.progression.ailments;
+  let applied = 0;
   if (dealt.phys > 0 && ch.bleed > 0 && roll() < ch.bleed) {
     const dps = (A.bleed.dotFrac * dealt.phys) / A.bleed.duration;
     // Acima do limite, o novo entra no lugar de um acúmulo médio (a soma não cresce sem fim).
@@ -29,19 +37,25 @@ export function applyAilments(m: MonsterPool, i: number, dealt: DmgPacket, ch: A
   }
   if (dealt.fire > 0 && ch.ignite > 0 && roll() < ch.ignite) {
     const dps = (A.ignite.dotFrac * dealt.fire) / A.ignite.duration;
+    if (m.burnT[i] <= 0) applied |= APPLIED.ignite;
     if (dps >= m.burnDps[i] || m.burnT[i] <= 0) m.burnDps[i] = dps;
     m.burnT[i] = A.ignite.duration;
   }
   if (dealt.cold > 0) {
     const atMax = m.chillStacks[i] >= A.chill.maxStacks;
-    if (atMax && m.tier[i] !== BOSS_TIER && ch.freeze > 0 && roll() < ch.freeze) m.freezeT[i] = A.chill.freezeDuration;
+    if (atMax && m.tier[i] !== BOSS_TIER && ch.freeze > 0 && roll() < ch.freeze) {
+      if (m.freezeT[i] <= 0) applied |= APPLIED.freeze;
+      m.freezeT[i] = A.chill.freezeDuration;
+    }
     m.chillStacks[i] = Math.min(A.chill.maxStacks, m.chillStacks[i] + 1);
     m.chill[i] = A.chill.duration;
   }
   if (dealt.light > 0 && ch.shock > 0 && roll() < ch.shock) {
+    if (m.shockStacks[i] < A.shock.maxStacks) applied |= APPLIED.shock;
     m.shockStacks[i] = Math.min(A.shock.maxStacks, m.shockStacks[i] + 1);
     m.shockT[i] = A.shock.duration;
   }
+  return applied;
 }
 
 /** Multiplicador de velocidade do monstro (anda, prepara e recupera o golpe): 0 se congelado. */

@@ -19,6 +19,7 @@ import {
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
+import { resolveTriggers } from './triggers';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
 import {
   EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
@@ -259,7 +260,9 @@ export class Game {
     this.dropped.clear();
     this.mapItems = 0;
     this.mapBest = null;
-    this.run = new MapRun(plan, this.stats(), loadoutSkills(c), c.ai, this.hooks, events);
+    const skills = loadoutSkills(c);
+    this.run = new MapRun(plan, this.stats(), skills, c.ai, this.hooks, events);
+    this.run.trig.setTriggers(resolveTriggers(c, skills));
     this.pointsAtMapStart = { skill: c.skillPoints, attr: c.attrPoints };
   }
 
@@ -268,7 +271,9 @@ export class Game {
     const c = this.char;
     if (!c || !this.run) return;
     this.touch();
-    this.run.setStats(this.stats(), loadoutSkills(c), c.ai);
+    const skills = loadoutSkills(c);
+    this.run.setStats(this.stats(), skills, c.ai);
+    this.run.trig.setTriggers(resolveTriggers(c, skills));
   }
 
   private readonly hooks: RunHooks = {

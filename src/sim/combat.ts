@@ -8,14 +8,16 @@ import {
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
 import type { MoveDef } from '../data/schemas';
-import { applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
+import { APPLIED, applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
+import { AIL_BIT, TriggerRuntime, type TrigEvent, type TrigFire, type TrigHost } from './triggers';
 import type { AiConfig } from './state';
 import type { MapEvent } from './events/types';
 
 const DT = 1 / DATA.config.tickRate;
 
 export type FrameFx =
-  | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h' }
+  /** `d`: profundidade do gatilho que causou (número juntado por monstro no tick; sem `d`, golpe direto). */
+  | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h'; d?: number }
   | { t: 'miss'; x: number; y: number; kind: 'evade' | 'block' }
   | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean; rk?: number }
   | { t: 'die'; x: number; y: number; kind: string; tier: number }
@@ -28,6 +30,10 @@ export type FrameFx =
   | { t: 'pickup'; x: number; y: number }
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
   | { t: 'matk'; x: number; y: number; a: number; kind: string }
+  /** Efeito de gatilho sem arte própria: tipo, raio, profundidade e elemento; `pts` no arco (pares x, y). */
+  | { t: 'trig'; e: string; x: number; y: number; r: number; d: number; el: DmgType; pts?: number[] }
+  /** Cadeia de gatilhos que terminou com `n` elos (a partir de 3). */
+  | { t: 'chain'; x: number; y: number; n: number }
   /** Gole de poção, com o tipo (a Cura também manda o `heal` com o número). */
   | { t: 'potion'; x: number; y: number; kind: string };
 
@@ -125,7 +131,13 @@ export interface HeroRt {
   lastHit: DeathInfo | null;
 }
 
-export class MapRun {
+/** De onde veio um acerto de efeito de gatilho: a cadeia, a profundidade e o coeficiente que ele leva adiante. */
+interface TrigOrigin {
+  depth: number; coef: number; chain: number; rootSkill: string | null;
+  addAilment: Partial<Record<'bleed' | 'ignite' | 'shock' | 'chill' | 'freeze', number>> | undefined;
+}
+
+export class MapRun implements TrigHost {
   readonly plan: MapPlan;
   readonly rng: Rng;
   readonly mon = new MonsterPool(256);
@@ -157,6 +169,12 @@ export class MapRun {
   private packCounter = 0;
   /** Degraus de vida já pagos por chefe (id do monstro → quantos), para a carga de poção durante a luta. */
   private bossPaid = new Map<number, number>();
+  /** Gatilhos (docs/especificacao-unicos-gatilhos.md): fila por tick com sorteio próprio. Sem gatilho ativo, nada muda. */
+  readonly trig: TriggerRuntime;
+  /** Acerto de efeito em andamento (o `hitMonster` lê daqui a cadeia, a profundidade e o coeficiente). */
+  private origin: TrigOrigin | null = null;
+  /** Números dos acertos de efeito, juntados por monstro dentro do tick. */
+  private trigNumbers = new Map<number, { v: number; crit: boolean; dt: DmgType; d: number; x: number; y: number }>();
 
   constructor(
     plan: MapPlan,
@@ -168,6 +186,7 @@ export class MapRun {
   ) {
     this.plan = plan;
     this.rng = new Rng(hash32(plan.seed, 0x636f6d62));
+    this.trig = new TriggerRuntime(hash32(plan.seed, 0x74726967), this);
     this.baseStats = stats;
     this.stats = stats;
     this.events = events;
@@ -310,6 +329,10 @@ export class MapRun {
     this.tickGround();
     this.tickDots();
     this.tickBossCharges();
+    if (this.trig.active) {
+      this.trig.process();
+      this.flushTrigNumbers();
+    }
     if (this.hero.hp <= 0) {
       this.die();
       return;
@@ -883,11 +906,15 @@ export class MapRun {
     }
   }
 
-  /** Aplica um acerto do herói no monstro i. */
-  hitMonster(i: number, pk: DmgPacket, s: ResolvedSkill | null, canCrit: boolean): void {
+  /**
+   * Aplica um acerto do herói no monstro i. `src` nomeia golpes derivados para o coeficiente dos gatilhos (espinhos e
+   * reflexo têm 0); um acerto de efeito de gatilho vem com `this.origin`.
+   */
+  hitMonster(i: number, pk: DmgPacket, s: ResolvedSkill | null, canCrit: boolean, src?: string): void {
     const m = this.mon;
     if (!m.alive[i]) return;
     const st = this.stats;
+    const org = this.origin;
     const crit = canCrit && this.rng.chance(Math.min(DATA.progression.caps.crit, st.critChance * (1 + (s?.critMore ?? 0))) / 100);
     const low = m.hp[i] / m.maxHp[i] < (s?.executeMoreBelow ?? 0);
     // Armadura só no físico, resistência por elemento; depois crítico, execução, choque e variação (regra 3).
@@ -902,20 +929,162 @@ export class MapRun {
     m.flash[i] = 0.12;
     if (!m.aggro[i]) this.aggroPack(m.pack[i]);
     const mainType: DmgType = pk.phys >= Math.max(pk.fire, pk.cold, pk.light) ? 'phys' : pk.fire >= Math.max(pk.cold, pk.light) ? 'fire' : pk.cold >= pk.light ? 'cold' : 'light';
-    this.pushFx({ t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' });
-    const leech = (st.leech + (s?.leech ?? 0)) / 100;
+    if (org) this.addTrigNumber(i, dmg, crit, mainType, org.depth);
+    else this.pushFx({ t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' });
+    // Acerto de efeito: roubo de vida, Fúria e chance de doença vêm multiplicados pelo coeficiente.
+    const k2 = org ? org.coef : 1;
+    const leech = (st.leech + (s?.leech ?? 0)) / 100 * k2;
     if (leech > 0) this.hero.hp = Math.min(st.life, this.hero.hp + dmg * leech);
-    this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit);
+    this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit * k2);
     const chances = ailmentChances(st, s);
     const mode = s ? this.modeSkill() : null;
     if (mode) { chances.ignite += mode.modeIgnite; chances.shock += mode.modeShock; }
-    applyAilments(m, i, dealt, chances, () => this.rng.next());
+    if (org) {
+      chances.bleed = chances.bleed * k2 + (org.addAilment?.bleed ?? 0);
+      chances.ignite = chances.ignite * k2 + (org.addAilment?.ignite ?? 0);
+      chances.shock = chances.shock * k2 + (org.addAilment?.shock ?? 0);
+      chances.freeze = chances.freeze * k2 + (org.addAilment?.freeze ?? 0);
+    }
+    const applied = applyAilments(m, i, dealt, chances, () => this.rng.next());
     if (s && s.vuln > 0 && m.alive[i]) { m.vulnT[i] = s.vulnDur; m.vulnAmt[i] = Math.max(m.vulnAmt[i], s.vuln); }
     if (s) {
       if (s.stunChance > 0 && this.rng.chance(s.stunChance) && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.stunDuration);
       if (s.executeBelow > 0 && m.tier[i] < 3 && m.hp[i] / m.maxHp[i] < s.executeBelow) m.hp[i] = 0;
     }
-    if (m.hp[i] <= 0) this.kill(i);
+    let ctx: { depth: number; coef: number; chain: number; rootSkill: string | null } | undefined;
+    if (this.trig.active) {
+      ctx = org ? { depth: org.depth, coef: org.coef, chain: org.chain, rootSkill: org.rootSkill }
+        : { depth: 0, coef: TriggerRuntime.skillCoef(src ?? s?.def.id ?? null), chain: this.trig.newChain(), rootSkill: s?.def.id ?? null };
+      if (ctx.coef > 0) {
+        this.emitEvent('hit', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
+        if (crit) this.emitEvent('crit', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
+        if (applied & APPLIED.ignite) this.emitEvent('ignite', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
+        if (applied & APPLIED.shock) this.emitEvent('shock', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
+        if (applied & APPLIED.freeze) this.emitEvent('freeze', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
+      }
+    }
+    if (m.hp[i] <= 0) this.kill(i, ctx);
+  }
+
+  // ─────────────────────────────── gatilhos ───────────────────────────────
+
+  /** Doenças do monstro agora, na máscara das condições (`AIL_BIT`). */
+  private ailMask(i: number): number {
+    const m = this.mon;
+    return (m.bleedT[i] > 0 ? AIL_BIT.bleed : 0) | (m.burnT[i] > 0 ? AIL_BIT.burn : 0) | (m.chillStacks[i] > 0 ? AIL_BIT.chill : 0)
+      | (m.freezeT[i] > 0 ? AIL_BIT.frozen : 0) | (m.shockStacks[i] > 0 ? AIL_BIT.shock : 0);
+  }
+
+  /** Emite um evento com os dados do alvo (ou de quem bateu, no bloqueio). */
+  private emitEvent(on: TrigEvent['on'], i: number, depth: number, coef: number, chain: number, rootSkill: string | null, pk: DmgPacket | null): void {
+    const m = this.mon;
+    const ok = i >= 0 && i < m.n;
+    this.trig.emit({
+      on, x: ok ? m.x[i]! : this.hero.x, y: ok ? m.y[i]! : this.hero.y, target: i, tier: ok ? m.tier[i]! : -1,
+      ail: ok ? this.ailMask(i) : 0, victimMaxHp: on === 'kill' && ok ? m.maxHp[i]! : 0, pk, depth, coef, chain, rootSkill,
+    });
+  }
+
+  private addTrigNumber(i: number, v: number, crit: boolean, dt: DmgType, d: number): void {
+    const cur = this.trigNumbers.get(i);
+    if (!cur) { this.trigNumbers.set(i, { v, crit, dt, d, x: this.mon.x[i]!, y: this.mon.y[i]! }); return; }
+    if (v > cur.v) cur.dt = dt;
+    cur.v += v;
+    cur.crit ||= crit;
+    cur.d = Math.max(cur.d, d);
+  }
+
+  /** Um número por monstro com a soma dos acertos de efeito do tick, o crítico e a maior profundidade. */
+  private flushTrigNumbers(): void {
+    for (const n of this.trigNumbers.values()) this.pushFx({ t: 'hit', x: n.x, y: n.y, v: Math.round(n.v), crit: n.crit, dt: n.dt, who: 'm', d: n.d });
+    this.trigNumbers.clear();
+  }
+
+  /** `TrigHost`: o efeito do gatilho que disparou (geometria e dano; os acertos emitem os eventos da cadeia). */
+  fire(f: TrigFire): void {
+    const d = f.trigger.def;
+    const ev = f.ev;
+    const h = this.hero;
+    if (d.effect === 'grant') {
+      const g = d.grant;
+      if (g.potion) this.grantCharges(g.potion);
+      if (g.fury) h.fury = Math.min(this.stats.furyMax, h.fury + g.fury);
+      if (g.heal && h.hp > 0) {
+        const v = this.stats.life * g.heal;
+        h.hp = Math.min(this.stats.life, h.hp + v);
+        this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(v) });
+      }
+      this.pushFx({ t: 'trig', e: 'grant', x: h.x, y: h.y, r: 0, d: 0, el: 'phys' });
+      return;
+    }
+    if (d.effect !== 'explode' && d.effect !== 'shockwave' && d.effect !== 'arc') return; // shards, embers e summon: C5
+    const pk = this.trigPacket(d.dmg, ev);
+    const el = mainTypeOf(pk);
+    const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment };
+    const targets: number[] = [];
+    const m = this.mon;
+    if (d.effect === 'arc') {
+      const pts = [ev.x, ev.y];
+      let x = ev.x;
+      let y = ev.y;
+      for (let j = 0; j < d.jumps; j++) {
+        let best = -1;
+        let bestD = d.range;
+        for (let k = 0; k < m.n; k++) {
+          if (!m.alive[k] || targets.includes(k) || k === ev.target) continue;
+          const dist = Math.hypot(m.x[k] - x, m.y[k] - y);
+          if (dist <= bestD) { bestD = dist; best = k; }
+        }
+        if (best < 0 || !f.firstHit(best)) break;
+        targets.push(best);
+        x = m.x[best]!; y = m.y[best]!;
+        pts.push(x, y);
+      }
+      this.pushFx({ t: 'trig', e: 'arc', x: ev.x, y: ev.y, r: d.range, d: f.depth, el, pts });
+    } else {
+      const r = d.radius * this.stats.areaMult;
+      for (let k = 0; k < m.n; k++) {
+        if (!m.alive[k]) continue;
+        if (Math.hypot(m.x[k] - ev.x, m.y[k] - ev.y) > r + m.size[k] * 0.3) continue;
+        if (f.firstHit(k)) targets.push(k);
+      }
+      if (targets.length > 0 || d.fx) {
+        if (d.fx) this.pushFx({ t: 'cast', skill: d.fx, x: ev.x, y: ev.y, a: 0, r, len: 0, w: 0 });
+        else this.pushFx({ t: 'trig', e: d.effect, x: ev.x, y: ev.y, r, d: f.depth, el });
+      }
+    }
+    for (const k of targets) {
+      if (!m.alive[k]) continue;
+      if (d.dmg.apply === 'ailmentOnly') {
+        // Só a doença do pacote (o estouro da Febre): chances do efeito × coeficiente, sem dano e sem o sorteio do combate.
+        const ch = { bleed: d.addAilment?.bleed ?? 0, ignite: d.addAilment?.ignite ?? 0, shock: d.addAilment?.shock ?? 0, freeze: d.addAilment?.freeze ?? 0 };
+        applyAilments(m, k, pk, ch, () => this.trig.rng.next());
+        continue;
+      }
+      this.origin = org;
+      this.hitMonster(k, pk, null, d.dmg.canCrit && d.dmg.from !== 'victimLife');
+      this.origin = null;
+      if (d.effect === 'shockwave' && m.alive[k] && d.stun > 0) m.stun[k] = Math.max(m.stun[k], m.tier[k] === 3 ? d.stun * 0.3 : d.stun);
+    }
+  }
+
+  /** Pacote do efeito: a origem (principal, o acerto ou a vida de quem morreu) × `eff`, convertido se pedir. */
+  private trigPacket(dmg: { from: 'main' | 'hit' | 'victimLife'; eff: number; type?: DmgType | undefined }, ev: TrigEvent): DmgPacket {
+    const main = this.skills[0];
+    let pk: DmgPacket = dmg.from === 'main' ? (main ? this.hitPk(main, {}) : { phys: 1, fire: 0, cold: 0, light: 0 })
+      : dmg.from === 'hit' ? (ev.pk ?? { phys: 0, fire: 0, cold: 0, light: 0 })
+        : { phys: ev.victimMaxHp, fire: 0, cold: 0, light: 0 };
+    pk = scalePk(pk, dmg.eff);
+    if (dmg.type) {
+      const tot = packetTotal(pk);
+      pk = { phys: 0, fire: 0, cold: 0, light: 0, [dmg.type]: tot };
+    }
+    return pk;
+  }
+
+  /** `TrigHost`: cadeia que terminou; a partir de 3 elos, o contador aparece na arena. */
+  chainEnd(_chain: number, links: number, x: number, y: number): void {
+    if (links >= 3) this.pushFx({ t: 'chain', x, y, n: links });
   }
 
   private aggroPack(pack: number): void {
@@ -923,9 +1092,14 @@ export class MapRun {
     for (let k = 0; k < m.n; k++) if (m.alive[k] && m.pack[k] === pack) m.aggro[k] = 1;
   }
 
-  kill(i: number): void {
+  /** Mata o monstro i. `ctx` é a cadeia do golpe que matou (para o evento "ao matar"); sem ele, uma cadeia nova. */
+  kill(i: number, ctx?: { depth: number; coef: number; chain: number; rootSkill: string | null }): void {
     const m = this.mon;
     if (!m.alive[i]) return;
+    if (this.trig.active) {
+      const c = ctx ?? { depth: 0, coef: 1, chain: this.trig.newChain(), rootSkill: null };
+      if (c.coef > 0) this.emitEvent('kill', i, c.depth, c.coef, c.chain, c.rootSkill, null);
+    }
     m.alive[i] = 0;
     m.hp[i] = 0;
     this.kills++;
@@ -1223,6 +1397,7 @@ export class MapRun {
     if (!marked && this.rng.chance(st.evade / 100)) { this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'evade' }); return; }
     if (!marked && this.rng.chance(st.block / 100)) {
       this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'block' });
+      if (this.trig.active) this.emitEvent('block', src, 0, 1, this.trig.newChain(), null, null);
       if (h.riposteT > 0 || this.skills.some((sk) => sk?.blockRiposte)) this.riposte(src);
       return;
     }
@@ -1245,12 +1420,12 @@ export class MapRun {
     h.hp -= dmg;
     if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
     if (src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5 && this.skills.some((sk) => sk?.chillAttackers)) applyAilments(this.mon, src, { phys: 0, fire: 0, cold: 1, light: 0 }, { bleed: 0, ignite: 0, shock: 0, freeze: 0 }, () => 1);
-    if (st.thorns > 0 && src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5) this.hitMonster(src, { phys: st.thorns, fire: 0, cold: 0, light: 0 }, null, false);
+    if (st.thorns > 0 && src >= 0 && this.mon.alive[src] && this.heroDist(src) < 2.5) this.hitMonster(src, { phys: st.thorns, fire: 0, cold: 0, light: 0 }, null, false, 'thorns');
     h.hurtT = 0.2;
     h.lastHit = { killer: kind, tier, dmgType: type, amount: Math.round(dmg) };
     this.pushFx({ t: 'hit', x: h.x, y: h.y, v: Math.round(dmg), crit: false, dt: type, who: 'h' });
     if (st.reflect > 0 && type === 'phys' && src >= 0 && this.mon.alive[src]) {
-      this.hitMonster(src, { phys: raw * st.reflect, fire: 0, cold: 0, light: 0 }, null, false);
+      this.hitMonster(src, { phys: raw * st.reflect, fire: 0, cold: 0, light: 0 }, null, false, 'reflect');
     }
     if (rip && h.hp > 0) this.riposte(src);
   }
@@ -1327,7 +1502,7 @@ export class MapRun {
         if (!this.mon.alive[i]) continue;
         if (inLine(g.x, g.y, a, len, g.w, this.mon.x[i], this.mon.y[i])) {
           this.mon.hp[i] -= g.dps * DT;
-          if (this.mon.hp[i] <= 0) this.kill(i);
+          if (this.mon.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: TriggerRuntime.skillCoef('ground'), chain: this.trig.newChain(), rootSkill: null } : undefined);
         }
       }
       if (g.t > 0) keep.push(g);
@@ -1342,7 +1517,8 @@ export class MapRun {
       const dot = tickAilments(m, i, DT);
       if (dot <= 0) continue;
       m.hp[i] -= dot;
-      if (m.hp[i] <= 0) this.kill(i);
+      // Abate por doença começa uma cadeia nova, mais fraca (regra 12 da especificação).
+      if (m.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: DATA.triggers.rules.dotKillCoef, chain: this.trig.newChain(), rootSkill: null } : undefined);
     }
   }
 
@@ -1474,6 +1650,10 @@ export function buildFlasks(stats: HeroStats, ai: AiConfig, prev: Flask[]): Flas
     out.push({ slot: i, type: def.id, when, at: cfg.at, max, charges: old ? Math.min(max, old.charges) : max, cd: old?.cd ?? 0 });
   }
   return out;
+}
+
+function mainTypeOf(pk: DmgPacket): DmgType {
+  return pk.phys >= Math.max(pk.fire, pk.cold, pk.light) ? 'phys' : pk.fire >= Math.max(pk.cold, pk.light) ? 'fire' : pk.cold >= pk.light ? 'cold' : 'light';
 }
 
 function clamp(v: number, a: number, b: number): number {
