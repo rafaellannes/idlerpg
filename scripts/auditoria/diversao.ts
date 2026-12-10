@@ -19,6 +19,7 @@ import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { loadoutSkills, mainDps } from '../../src/sim/skills';
 import { computeEhp } from '../../src/sim/stats';
+import { bursts } from './bursts';
 import { outDir } from './out';
 
 type Persona = 'parado' | 'ativo' | 'decide' | 'semfervor';
@@ -187,7 +188,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         secPerKill: rep && rep.kills > 0 ? rep.ticks / RATE / rep.kills : 0, minHp, died: c.stats.deaths > 0 && events.at(-1)?.kind === 'morte',
         dps: Math.round(now.dps), ehp: Math.round(now.ehp), level: c.level,
         objective: `${s.objective.key} ${JSON.stringify(s.objective.params)}`, betterDrops: better, drops,
-        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks, chains3, trigDepth, trigDeferred, trigDropped, fervor,
+        peakAlive, peakEngaged, ...bursts(killTicks, RATE), casts, drinks, chains3, trigDepth, trigDeferred, trigDropped, fervor,
       });
       minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {}; drinks = 0;
       chains3 = 0; trigDepth = 0; trigDeferred = 0; trigDropped = 0;
@@ -224,21 +225,6 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   return { events, maps, end };
 }
 
-/** Abates em massa: maior número de mortes numa janela de 1 s e quantas janelas (sem sobrepor) tiveram 5+ e 10+. */
-function bursts(ticks: number[]): { maxBurst: number; bursts5: number; bursts10: number } {
-  let maxBurst = 0;
-  let bursts5 = 0;
-  let bursts10 = 0;
-  let j = 0;
-  let lastCounted = -Infinity;
-  for (let i = 0; i < ticks.length; i++) {
-    while (ticks[i]! - ticks[j]! >= RATE) j++;
-    const n = i - j + 1;
-    maxBurst = Math.max(maxBurst, n);
-    if (ticks[i]! - lastCounted >= RATE && n >= 5) { bursts5++; if (n >= 10) bursts10++; lastCounted = ticks[i]!; }
-  }
-  return { maxBurst, bursts5, bursts10 };
-}
 
 function median(xs: number[]): number {
   if (!xs.length) return NaN;
