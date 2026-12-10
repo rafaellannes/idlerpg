@@ -6,7 +6,10 @@
  * Saída: $AUDIT_OUT/diversao/<persona>-<semente>.json (linha do tempo) e resumo.json + resumo no console.
  *
  * Personas iguais às de `npm run personas`: "parado" nunca dá comando; "ativo" equipa as melhorias e distribui os
- * pontos sugeridos ao fim de cada mapa.
+ * pontos sugeridos ao fim de cada mapa. "decide" (F6, meta do achado D2) faz o mesmo que a ativa e escolhe o Fervor à
+ * mão, acima do que o automático aceita: sobe 1 ponto depois de `fervor.auto.after` mapas sem morrer (sem olhar os
+ * checks) e, depois de o recuo descer o Fervor, espera `fervor.auto.afterFall` mapas. "semfervor" é a parada com o
+ * Fervor automático desligado no começo (o jogo de antes da F6, para comparar).
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +20,7 @@ import { loadoutSkills, mainDps } from '../../src/sim/skills';
 import { computeEhp } from '../../src/sim/stats';
 import { outDir } from './out';
 
-type Persona = 'parado' | 'ativo';
+type Persona = 'parado' | 'ativo' | 'decide' | 'semfervor';
 const personas = (process.argv[2] ?? 'parado,ativo').split(',') as Persona[];
 const minutes = Number(process.argv[3] ?? 180);
 const seeds = (process.argv[4] ?? '11,12,13,14').split(',').map(Number);
@@ -44,6 +47,8 @@ interface MapRow {
   drinks: number;
   /** Gatilhos (especificação, 1.8): cadeias de 3+ elos, maior profundidade, eventos adiados e descartados no mapa. */
   chains3: number; trigDepth: number; trigDeferred: number; trigDropped: number;
+  /** Fervor do mapa jogado (0 fora dos Círculos). */
+  fervor: number;
 }
 
 function score(g: Game): { dps: number; ehp: number } {
@@ -60,6 +65,7 @@ function equipSig(g: Game): string {
 function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; end: Record<string, unknown> } {
   const g = new Game(newGameState(seed), { zoneLimit });
   g.apply({ type: 'createChar', name: 'Diversao', skipCampaign: false });
+  if (persona === 'semfervor') g.apply({ type: 'setFervorAuto', on: false });
   const c = g.char!;
   const events: Ev[] = [];
   const maps: MapRow[] = [];
@@ -91,6 +97,10 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   let trigSeen = { deferred: 0, dropped: 0 };
   const rankSeen = new Set<string>();
   const ticks = minutes * 60 * RATE;
+  let fervor = 0;
+  let calm = 0;
+  let decideDeaths = 0;
+  let decideFervor = 0;
 
   for (let t = 1; t <= ticks; t++) {
     g.tick();
@@ -124,6 +134,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         }
       }
       run.fx = [];
+      fervor = run.plan.content.fervor;
       charges = run.hero.potions;
       if (run !== trigRun) { trigRun = run; trigSeen = { deferred: 0, dropped: 0 }; }
       trigDeferred += run.trig.stats.deferred - trigSeen.deferred;
@@ -150,10 +161,11 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
 
     if (c.stats.maps !== mapsDone) {
       mapsDone = c.stats.maps;
-      if (persona === 'ativo') {
+      if (persona === 'ativo' || persona === 'decide') {
         g.apply({ type: 'equipUpgrades' });
         if (c.attrPoints > 0 || c.skillPoints > 0) g.apply({ type: 'suggest' });
       }
+      if (persona === 'decide') decideFervorStep();
       const now = score(g);
       const s2 = equipSig(g);
       if (s2 !== sig) {
@@ -171,18 +183,36 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
         secPerKill: rep && rep.kills > 0 ? rep.ticks / RATE / rep.kills : 0, minHp, died: c.stats.deaths > 0 && events.at(-1)?.kind === 'morte',
         dps: Math.round(now.dps), ehp: Math.round(now.ehp), level: c.level,
         objective: `${s.objective.key} ${JSON.stringify(s.objective.params)}`, betterDrops: better, drops,
-        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks, chains3, trigDepth, trigDeferred, trigDropped,
+        peakAlive, peakEngaged, ...bursts(killTicks), casts, drinks, chains3, trigDepth, trigDeferred, trigDropped, fervor,
       });
       minHp = 1; better = 0; drops = 0; peakAlive = 0; peakEngaged = 0; killTicks = []; casts = {}; drinks = 0;
       chains3 = 0; trigDepth = 0; trigDeferred = 0; trigDropped = 0;
     }
   }
+  /** Persona "decide": Fervor à mão acima dos checks (sobe sem olhar os checks, o recuo por mortes é a única trava). */
+  function decideFervorStep(): void {
+    const n = c.mapChoice.circle;
+    if (!c.progress.circles || n <= 0) return;
+    const cur = g.fervorOf(c, n);
+    if (c.stats.deaths !== decideDeaths) { decideDeaths = c.stats.deaths; calm = 0; }
+    else calm++;
+    if (cur < decideFervor) calm = DATA.zones.fervor.auto.after - DATA.zones.fervor.auto.afterFall; // o recuo desceu
+    decideFervor = cur;
+    if (c.fervor.auto || (calm >= DATA.zones.fervor.auto.after && cur < DATA.zones.fervor.max)) {
+      const next = c.fervor.auto ? Math.max(cur, g.fervorTarget(c, n)) : cur + 1;
+      g.apply({ type: 'setFervor', circle: n, level: next });
+      decideFervor = next;
+      calm = 0;
+    }
+  }
+
   const wallet: Record<string, number> = {};
   for (const k of Object.keys(g.s.wallet)) wallet[k] = Math.round(g.eco.balance(k));
   const end = {
     level: c.level, maps: c.stats.maps, deaths: c.stats.deaths, cleared: [...c.progress.cleared], circle: maxCircle,
     attrPoints: c.attrPoints, skillPoints: c.skillPoints, inventory: c.inventory.length, wallet,
     unlocked: [...g.s.onboarding.unlocked], skillsUsed: c.loadout.filter(Boolean),
+    fervorBest: { ...c.fervor.best },
   };
   return { events, maps, end };
 }
@@ -259,6 +289,7 @@ for (const persona of personas) {
         deathsEmpty: inW.filter((e) => e.kind === 'morte' && e.detail.endsWith('cargas:0')).length,
         chains3: mw.reduce((s, m) => s + m.chains3, 0), trigDepth: Math.max(0, ...mw.map((m) => m.trigDepth)),
         trigDeferred: mw.reduce((s, m) => s + m.trigDeferred, 0), trigDropped: mw.reduce((s, m) => s + m.trigDropped, 0),
+        fervor: mw.length ? mw.reduce((s, m) => s + m.fervor, 0) / mw.length : 0,
       };
     });
     const avg = (k: keyof (typeof per)[number]): number => per.reduce((s, p) => s + (Number.isFinite(p[k]) ? p[k] : 0), 0) / per.length;
@@ -286,6 +317,7 @@ for (const persona of personas) {
       profundidadeMax: Math.max(...per.map((p) => p.trigDepth)),
       adiadosPorMapa: +(avg('trigDeferred') / Math.max(1, avg('maps'))).toFixed(1),
       descartados: per.reduce((s, p) => s + p.trigDropped, 0),
+      fervorMedio: +avg('fervor').toFixed(1),
     };
   });
   const lastNovelty = median(runs.map((r) => r.events.filter((e) => NOVELTY.has(e.kind)).at(-1)?.min ?? 0));
@@ -314,6 +346,6 @@ for (const persona of personas) {
   console.log('primeira vez (min, mediana):', JSON.stringify(firsts));
   console.log(`última novidade: ${lastNovelty.toFixed(0)} min | última recompensa: ${lastReward.toFixed(0)} min`);
   console.log('objetivo parado mais longo:', stalls.map((s) => `${s.minutes.toFixed(0)} min "${s.objective}" desde ${s.from.toFixed(0)}`).join(' | '));
-  console.log('fim:', runs.map((r) => `s${r.seed} nv${r.end.level} mapas ${r.end.maps} mortes ${r.end.deaths} círculo ${r.end.circle} pontos ${r.end.attrPoints}/${r.end.skillPoints} bolsa ${r.end.inventory} ${JSON.stringify(r.end.wallet)}`).join('\n     '));
+  console.log('fim:', runs.map((r) => `s${r.seed} nv${r.end.level} mapas ${r.end.maps} mortes ${r.end.deaths} círculo ${r.end.circle} fervor ${JSON.stringify(r.end.fervorBest)} pontos ${r.end.attrPoints}/${r.end.skillPoints} bolsa ${r.end.inventory} ${JSON.stringify(r.end.wallet)}`).join('\n     '));
 }
 writeFileSync(join(out, 'resumo.json'), JSON.stringify(summary, null, 1));
