@@ -23,7 +23,7 @@ ajustar e delega pra outras num fluxo organizado".
 | F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | em andamento |
 | F2 | Especificação de únicos e gatilhos (só documento) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
 | F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | F0a e F0b integradas (`arena.ts`) | — | aguardando |
-| F4 | Combate: poções → gatilhos e horda → variedade | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `branch a confirmar` | parte A em andamento |
+| F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `branch a confirmar` | parte A em andamento |
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Jurado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
 | F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 espera a F0a integrada | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | partes 4 e lâmina em andamento |
@@ -52,5 +52,7 @@ Decididas em 2026-12-10:
 - 2026-12-10: quadro criado; F1 e F2 abertas a partir de `d2cca5d`; as sessões F0a e F0b foram avisadas para terminar,
   commitar no `master` e avisar a coordenação com o hash. F3, F4 e F5 esperam as frentes F0 porque mexem em `arena.ts` e
   `combat.ts`, que estão com mudanças grandes ainda sem commit.
+- 2026-12-10: a F4 perguntou sobre o Antídoto; a heroína não sofre doença hoje (`src/sim/ailments.ts` só nos monstros). Decisão da
+  coordenação: Antídoto e gatilhos de doença saem da parte A e entram na C, junto com as doenças na heroína e a regra por Círculo.
 - 2026-12-10: F0b terminou (`87ee534`, `bdefd73`); `combat.ts` livre, F4 parte A aberta. F3 segue esperando a F0a
   (`arena.ts`, `room.ts`, `rooms.json`, `snapshot.ts`, `snapshots.ts` e `schemas.ts` ainda sem commit na pasta principal).
