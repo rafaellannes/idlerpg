@@ -177,12 +177,14 @@ export function baseStats(item: Item): BaseStats {
   const b = baseOf(item);
   const m = temperMult(item);
   const out: BaseStats = {};
-  if (b.dmg) out.dmg = [Math.round(b.dmg[0] * m), Math.round(b.dmg[1] * m)];
+  // Uma casa decimal: com arredondamento inteiro, a Têmpera em arma de dano baixo não mudava nada (8 × 1,04 = 8).
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  if (b.dmg) out.dmg = [r1(b.dmg[0] * m), r1(b.dmg[1] * m)];
   if (b.aps !== undefined) out.aps = b.aps;
   if (b.crit !== undefined) out.crit = b.crit;
-  if (b.armor !== undefined) out.armor = Math.round(b.armor * m);
+  if (b.armor !== undefined) out.armor = r1(b.armor * m);
   if (b.block !== undefined) out.block = b.block;
-  if (b.life !== undefined) out.life = Math.round(b.life * m);
+  if (b.life !== undefined) out.life = r1(b.life * m);
   return out;
 }
 

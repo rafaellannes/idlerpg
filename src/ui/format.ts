@@ -41,6 +41,11 @@ export function affixRange(a: AffixView): string {
   return t('item.range', { min: num(a.min), max: num(a.max) });
 }
 
+/** Até uma casa decimal, com vírgula (stats base com Têmpera: 8,3). */
+export function dec1(v: number): string {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
 export function signedPct(v: number): string {
   const p = Math.round(v * 1000) / 10;
   if (Math.abs(p) < 0.1) return '±0%';

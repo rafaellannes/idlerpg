@@ -95,6 +95,8 @@ export class Game {
   death: DeathSummary | null = null;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
+  benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null } | null = null;
   /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
   readonly commandLog: { tick: number; cmd: Command; ok: boolean }[] = [];
   /** Marcado quando algo importante mudou (equipar, craft, avanço de mapa...): o driver salva logo em seguida. */
@@ -859,6 +861,7 @@ export class Game {
       }
       case 'craft': return this.counted(this.craft(cmd.recipe, cmd.itemId, cmd.confirm ?? false), 'craft');
       case 'benchSelect': {
+        if (this.benchItem !== cmd.itemId) this.benchLast = null;
         this.benchItem = cmd.itemId;
         return { ok: true };
       }
@@ -1009,9 +1012,20 @@ export class Game {
     const chk = checkCraft(recipe, f.item, this.eco);
     if (!chk.ok) return { ok: false, err: chk.reason };
     if (chk.needsConfirm && !confirm) return { ok: false, err: 'confirm.reforgeTempered', needsConfirm: true };
+    const c = this.needChar();
+    const before = structuredClone(f.item);
+    const equipped = f.where === 'equip';
+    const scoreBefore = equipped ? this.score(computeStats(c)) : null;
     const r = applyCraft(recipe, f.item, this.eco);
     if (!r.ok) return { ok: false, err: r.reason };
-    if (f.where === 'equip') this.refreshRun();
+    if (equipped) this.refreshRun();
+    const scoreAfter = equipped ? this.score(computeStats(c)) : null;
+    const gain = (a: number, b: number) => (a > 0 ? b / a - 1 : 0);
+    this.benchLast = {
+      recipe, itemId: f.item.id, before,
+      dps: scoreBefore && scoreAfter ? gain(scoreBefore.dps, scoreAfter.dps) : null,
+      ehp: scoreBefore && scoreAfter ? gain(scoreBefore.ehp, scoreAfter.ehp) : null,
+    };
     return { ok: true };
   }
 

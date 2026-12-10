@@ -1,0 +1,139 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { signal } from '@preact/signals';
+import type { Command, CommandResult } from '../../../src/bridge/protocol';
+import type { StateSnapshot } from '../../../src/bridge/snapshots';
+import { setLang } from '../../../src/i18n';
+import { Game, newGameState } from '../../../src/sim/game';
+import { buildState } from '../../../src/sim/snapshot';
+import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
+import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
+import { makeItem } from '../../sim/helpers';
+
+afterEach(() => {
+  cleanup();
+  resetBenchTool();
+});
+
+describe('BenchPanel', () => {
+  it('deve separar a bancada em Forjar, Mercador e Receitas', () => {
+    // Arrange
+    const { state } = forge();
+
+    // Act
+    renderBench(state, fakeClient().client);
+
+    // Assert
+    for (const tab of ['Forjar', 'Mercador', 'Receitas']) expect(screen.getByRole('tab', { name: tab })).toBeTruthy();
+  });
+
+  it('escolher um item na coluna da esquerda pede benchSelect', () => {
+    // Arrange
+    const { state, weaponId } = forge(false);
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Espada Curta/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'benchSelect', itemId: weaponId });
+  });
+
+  it('cada ferramenta mostra quanto o jogador tem do material', () => {
+    // Arrange
+    const { state } = forge();
+
+    // Act
+    renderBench(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getByRole('radio', { name: /Polimento.*tem 3/ })).toBeTruthy();
+  });
+
+  it('escolher o Polimento mostra a chance de cada afixo subir e o botão usa a ferramenta escolhida', () => {
+    // Arrange
+    const { state, weaponId } = forge();
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /Polimento/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Usar Polimento/ }));
+
+    // Assert
+    expect(screen.getByText(/Chance de subir/)).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'craft', recipe: 'polish', itemId: weaponId });
+  });
+
+  it('a Têmpera mostra o dano base antes e depois', () => {
+    // Arrange
+    const { state } = forge();
+    renderBench(state, fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /Têmpera/ }));
+
+    // Assert
+    expect(screen.getByText(/Dano .* → /)).toBeTruthy();
+  });
+
+  it('depois de forjar mostra o antes e depois com o ganho de DPS do item equipado', () => {
+    // Arrange
+    const { state } = forge(true, (g) => {
+      g.apply({ type: 'craft', recipe: 'polish', itemId: g.char!.equipment.weapon!.id });
+    });
+
+    // Act
+    renderBench(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getByText('Antes')).toBeTruthy();
+    expect(screen.getByText('Depois')).toBeTruthy();
+    expect(screen.getByText(/DPS [+−±-]/)).toBeTruthy();
+  });
+
+  it('o Mercador vende os materiais e mostra a carteira', () => {
+    // Arrange
+    const { state } = forge();
+    renderBench(state, fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+
+    // Assert
+    expect(screen.getAllByRole('button', { name: /Comprar/ }).length).toBeGreaterThan(0);
+  });
+});
+
+// Helpers
+
+function forge(select = true, after: (g: Game) => void = () => undefined): { state: StateSnapshot; weaponId: string } {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const w = makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 20 });
+  g.char!.equipment.weapon = w;
+  g.eco.grant('polish', 3, 'teste');
+  g.eco.grant('gold', 10000, 'teste');
+  g.eco.grant('ash', 100, 'teste');
+  if (select) g.apply({ type: 'benchSelect', itemId: w.id });
+  after(g);
+  return { state: buildState(g, []), weaponId: w.id };
+}
+
+function fakeClient(reply: CommandResult = { ok: true }): { client: GameClient; sent: Command[] } {
+  const sent: Command[] = [];
+  const client: GameClient = {
+    testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null), lastRoom: null,
+    send: (cmd: Command): Promise<CommandResult> => { sent.push(cmd); return Promise.resolve(reply); },
+    onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
+  };
+  return { client, sent };
+}
+
+function renderBench(state: StateSnapshot, client: GameClient) {
+  return render(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={state} /></RuntimeProvider>);
+}

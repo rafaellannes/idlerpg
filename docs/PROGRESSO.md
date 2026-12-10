@@ -13,7 +13,7 @@ Ordem combinada com o usuário. Cada etapa termina com testes unitários e de na
 visual, registros e commit.
 
 1. [x] Combate, efeitos, Skills, Árvore da Brasa, testes de navegador e avanço automático (seção abaixo).
-2. [ ] **Bancada, tela** (`docs/analise-bancada.md`):
+2. [x] **Bancada, tela** (`docs/analise-bancada.md`; feito em 2026-12-09):
    - item no centro com ações por afixo;
    - prévia de cada ferramenta e "antes → depois";
    - martelada;
@@ -21,10 +21,30 @@ visual, registros e commit.
    - celular sem rolar a janela inteira.
 3. [ ] **Bancada, mecânicas dirigidas** (precisa aprovar regras e nomes): Calor do item, Grampo, Afinar e ordens de
    forja (idle). Meta: dreno de ouro de pelo menos 30% em todas as builds.
-4. [ ] **Progressão e loot** ("avança muito rápido sem distribuir nada"; o usuário deixou para depois).
-5. [ ] **Inventário e Personagem** (telas).
-6. [ ] **Revisão da Fase 1 com o usuário.**
-7. [ ] **Endgame com juice, mais para o fim do jogo** (decisão do usuário em 2026-12-09: "não precisa ser
+4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
+   - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
+     silhuetas, cenário com marcos, logotipo, tipografia);
+   - propor e aplicar por partes: interface, arena, ícones.
+   Junto: as janelas de Skills e da Árvore da Brasa com um vazio enorme embaixo (a janela deve ter a altura do
+   conteúdo) e os ícones repetidos nos ramos (todos os nós de Sangue com a mesma gota).
+5. [ ] **Progressão para testar** (pedido repetido em 2026-12-09: "não consegui distribuir muita coisa porque não
+   ganho os pontos e a campanha termina"; enquanto isso, laboratório de teste no modo de desenvolvimento):
+   - a campanha desta versão acaba no Salão e o jogador não chega a usar árvore, ranks nem bancada;
+   - rever o ritmo de pontos e o conteúdo até o limite da versão, e o que fazer depois dela;
+   - junto, o pedido anterior "avança muito rápido sem distribuir nada" (progressão e loot).
+6. [ ] **Tela de inventário** (pedido de 2026-12-09, captura com a bolsa vazia e o boneco grande demais).
+7. [ ] **Ícones:**
+   - [x] moedas da barra (ouro, Cinza, Lascas) com ícone desenhado (2026-12-09);
+   - glifos que destoam nas Skills (punho e chefe).
+8. [ ] **Painel das salas** ("essa parte de salas continua meio inútil"): repensar o que a trilha mostra ou trocar por
+   algo que ajude (minimapa, objetivo, o que vem na sala).
+9. [ ] **Monstros e chefes:**
+   - IA e movimentação dos monstros (cercar, recuar, flanquear);
+   - golpes próprios por chefe (mais que a pancada e a invocação);
+   - efeito da Ruptura melhor.
+10. [ ] **Personagem** (tela).
+11. [ ] **Revisão da Fase 1 com o usuário.**
+12. [ ] **Endgame com juice, mais para o fim do jogo** (decisão do usuário em 2026-12-09: "não precisa ser
    prioridade agora, mas é bom ter a ideia e as mecânicas estruturadas"; estrutura em `docs/endgame-juice.md`):
    - Fervor do mapa;
    - painel "Força da build";

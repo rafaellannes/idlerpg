@@ -57,7 +57,9 @@ Sistema:
 | Diablo 4 (Ferreiro) | Lembra a última receita. Diz claramente o limite. Perder um item bom numa ação e resets sem checkpoint geram as maiores queixas | Lembrar a última ferramenta; nenhuma ação destrói o item; avisar limites antes |
 | Hero Siege | Estação de crafting com as combinações visíveis; melhoria de estrelas 0–5 (antigamente com chance de falhar) | Receitas visíveis (já temos o Journal); Têmpera sem falha (já decidido) |
 
-## Proposta de rework (para aprovar)
+## Proposta de rework
+
+A parte da tela foi feita em 2026-12-09 (ver `docs/DECISOES.md`). As mecânicas dirigidas continuam esperando aprovação.
 
 ### Tela (Fase 1)
 

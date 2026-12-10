@@ -1,0 +1,71 @@
+{
+ "styles": {
+  "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols"
+ },
+ "items": [
+  {
+   "id": "m_ascension",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1801,
+   "prompt": "a glowing pale blue crystal stone shard with a small rising arrow carved into it, faint inner light"
+  },
+  {
+   "id": "m_reforge",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1802,
+   "prompt": "a heavy blacksmith hammer with an iron head glowing ember orange at the striking face"
+  },
+  {
+   "id": "m_polish",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1803,
+   "prompt": "a small round glass vial of golden oil with a cork stopper and a drop running down"
+  },
+  {
+   "id": "m_ash",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1804,
+   "prompt": "a small pile of grey arcane ash with faint violet sparks inside it"
+  },
+  {
+   "id": "m_gold",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1805,
+   "prompt": "a small stack of three gold coins with a worn embossed crown"
+  },
+  {
+   "id": "m_shard",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1806,
+   "prompt": "a jagged violet crystal shard fragment glowing with purple light"
+  },
+  {
+   "id": "m_heart",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1807,
+   "prompt": "a dark crystalline heart of violet stone pulsing with purple light"
+  },
+  {
+   "id": "m_anvil",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1808,
+   "prompt": "a black iron blacksmith anvil with a few glowing ember sparks above it"
+  }
+ ]
+}

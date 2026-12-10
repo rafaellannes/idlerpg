@@ -1,0 +1,23 @@
+{
+ "styles": {
+  "item": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys, worn leather browns and small ember orange accents, no text, no letters, no symbols"
+ },
+ "items": [
+  {
+   "id": "m_ash",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1821,
+   "prompt": "a small heap of pale silver-grey ash powder with a few tiny glowing violet embers in it, light colored"
+  },
+  {
+   "id": "m_gold",
+   "style": "item",
+   "w": 384,
+   "h": 384,
+   "seed": 1822,
+   "prompt": "three shiny gold coins stacked slightly fanned out, embossed with a simple flame mark"
+  }
+ ]
+}

@@ -1,99 +1,276 @@
-import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
+import { signal } from '@preact/signals';
+import { useState } from 'preact/hooks';
+import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { Command } from '../../bridge/protocol';
 import { fmt, names, t } from '../../i18n';
-import { Button, ItemCard, ItemSlot, MaterialList, Panel, TierBadge } from '../kit';
-import { costText } from '../format';
+import { Button, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
+import { affixText, dec1, signedPct } from '../format';
+import { matIcon } from '../icons';
 import { useAct, useSfx } from '../runtime';
 
-const RECIPES = ['ascension', 'reforge', 'polish', 'temper'] as const;
+/**
+ * Bancada (docs/analise-bancada.md): uma decisão por vez. À esquerda o item, no centro a bigorna com o item e o
+ * antes → depois, à direita as ferramentas com quanto o jogador tem e a prévia da escolhida. Mercador e Receitas
+ * ficam em abas próprias. Todos os números (custos, chances, base depois da Têmpera, ganho) vêm do worker.
+ */
+type BenchTab = 'forge' | 'vendor' | 'recipes';
+type Tool = 'polish' | 'temper' | 'ascension' | 'reforge';
+/** Da mais segura para a que troca tudo. */
+const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge'];
+const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge' };
+/** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
+const lastTool = signal<Tool>('polish');
+/** Para testes: volta à ferramenta inicial. */
+export function resetBenchTool(): void {
+  lastTool.value = 'polish';
+}
 
 export function BenchPanel({ state }: { state: StateSnapshot }) {
+  const [tab, setTab] = useState<BenchTab>('forge');
+  const tabs: BenchTab[] = ['forge', 'vendor', 'recipes'];
+  return (
+    <div class="bancada">
+      <div class="sk-abas" role="tablist">
+        {tabs.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} class={`sk-aba ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>
+            {t(`bench.tab.${k}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'forge' ? <ForgeTab state={state} /> : tab === 'vendor' ? <VendorTab state={state} /> : <RecipesTab />}
+    </div>
+  );
+}
+
+// ─────────────────────────────── Forjar ───────────────────────────────
+
+function ForgeTab({ state }: { state: StateSnapshot }) {
+  const b = state.bench;
+  // A chave muda quando o conteúdo do item muda: o cartão remonta, os afixos se revelam um a um e, se foi uma forja
+  // (há antes → depois), a martelada toca. Não depende da ordem em que chegam a resposta e o estado novo.
+  const sig = b ? `${b.item.id}:${b.item.temper}:${[...b.item.implicits, ...b.item.affixes].map((a) => `${a.id}${a.tier}${a.value}`).join()}` : '';
+  return (
+    <div class="bc-forja">
+      <ItemPicker state={state} selected={b?.item.id ?? null} />
+      <section class="bc-bigorna" aria-label={t('bench.anvil')}>
+        {matIcon('anvil') ? <img class="bc-bigorna-arte" src={matIcon('anvil')} alt="" /> : null}
+        {b ? (
+          <>
+            <div key={sig} class={`bc-peca ${b.last ? 'golpe' : ''}`}>
+              <ItemCard item={b.item} equipped={b.equipped} />
+              <i class="bc-faiscas" aria-hidden="true" />
+            </div>
+            {b.last ? <BeforeAfter b={b} /> : null}
+          </>
+        ) : <p class="muted bc-vazio">{t('bench.pick')}</p>}
+      </section>
+      {b ? <Tools b={b} /> : null}
+    </div>
+  );
+}
+
+function ItemPicker({ state, selected }: { state: StateSnapshot; selected: string | null }) {
+  const act = useAct();
+  const pick = (id: string) => void act({ type: 'benchSelect', itemId: id });
+  const equipped = Object.values(state.equipment).filter((x): x is ItemView => !!x);
+  const bag = state.inventory.toSorted((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl);
+  return (
+    <section class="bc-itens" aria-label={t('bench.items')}>
+      <h4>{t('bench.equippedItems')}</h4>
+      <div class="bc-grade">
+        {equipped.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
+      </div>
+      <h4>{t('bench.bagItems', { n: bag.length })}</h4>
+      <div class="bc-grade">
+        {bag.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
+      </div>
+    </section>
+  );
+}
+
+function Tools({ b }: { b: BenchView }) {
   const act = useAct();
   const play = useSfx();
-  const b = state.bench;
-  const equipped = Object.values(state.equipment).filter((x): x is ItemView => !!x);
-  const pick = (id: string) => void act({ type: 'benchSelect', itemId: id });
-  const craft = async (recipe: (typeof RECIPES)[number], itemId: string) => {
-    const cmd: Command = { type: 'craft', recipe, itemId };
+  const tool = lastTool.value;
+  const rec = b.recipes.find((r) => r.id === tool);
+  const use = async () => {
+    if (!rec) return;
+    const cmd: Command = { type: 'craft', recipe: tool, itemId: b.item.id };
     const r = await act(cmd);
-    if (r.ok) play(recipe === 'temper' ? 'material' : 'drop1');
+    if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
   };
   return (
-    <div class="bench">
-      <Panel title={t('bench.title')}>
-        {b ? (
-          <div class="bench-work">
-            {/* key muda a cada ação: os afixos novos reaparecem um a um (revelação com antecipação) */}
-            <ItemCard key={`${b.item.id}:${b.item.affixes.map((a) => `${a.id}${a.tier}${a.value}`).join()}:${b.item.temper}`} item={b.item} />
-            <div class="recipes">
-              {RECIPES.map((r) => {
-                const rec = b.recipes.find((x) => x.id === r);
-                if (!rec) return null;
-                return (
-                  <div key={r} class={`recipe ${rec.ok ? '' : 'recipe-off'}`}>
-                    <div class="row gap">
-                      <b>{t(`recipe.${r}`)}</b>
-                      <span class="muted small">{costText(rec.costs)}</span>
-                    </div>
-                    <p class="small muted">{t(`recipeDesc.${r}`)}</p>
-                    <div class="row gap">
-                      <Button small primary disabled={!rec.ok} onClick={() => void craft(r, b.item.id)}>{t('bench.do')}</Button>
-                      {rec.reason ? <span class="neg small">{t(rec.reason)}</span> : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {b.preview.pool.length ? (
-              <details class="preview" open>
-                <summary>{t('bench.pool')}</summary>
-                <p class="small">{t('bench.tiers', { t: b.preview.bestTier })}: {b.preview.tiers.map((x) => (
-                  <span key={x.tier} class="tier-chance"><TierBadge tier={x.tier} /> {Math.round(x.chance * 100)}%</span>
-                ))}</p>
-                <ul class="pool">
-                  {b.preview.pool.map((p) => <li key={p.id}><span>{t(`stat.${p.stat}`, { v: '#' })}</span> <b>{Math.round(p.chance * 1000) / 10}%</b></li>)}
-                </ul>
-              </details>
-            ) : null}
-          </div>
-        ) : <p class="muted">{t('bench.pick')}</p>}
-      </Panel>
+    <section class="bc-ferramentas" aria-label={t('bench.tools')}>
+      <div class="bc-lista" role="radiogroup" aria-label={t('bench.tools')}>
+        {TOOLS.map((id) => {
+          const r = b.recipes.find((x) => x.id === id);
+          if (!r) return null;
+          const mat = r.costs.find((c) => c.kind === TOOL_MAT[id]);
+          const icon = matIcon(TOOL_MAT[id]);
+          return (
+            <button key={id} type="button" role="radio" aria-checked={tool === id}
+              class={`bc-ferramenta ${tool === id ? 'on' : ''} ${r.ok ? '' : 'falta'}`}
+              aria-label={`${t(`recipe.${id}`)}, ${t('bench.have', { n: fmt(mat?.have ?? 0) })}`}
+              onClick={() => { lastTool.value = id; }}>
+              <span class="bc-icone" aria-hidden="true">{icon ? <img src={icon} alt="" /> : <i>{t(`recipe.${id}`).slice(0, 1)}</i>}</span>
+              <b>{t(`recipe.${id}`)}</b>
+              <small class="num">{t('bench.have', { n: fmt(mat?.have ?? 0) })}</small>
+            </button>
+          );
+        })}
+      </div>
+      {rec ? (
+        <div class="bc-previa" aria-live="polite">
+          <ToolPreview b={b} tool={tool} />
+          <p class="bc-custo">
+            {rec.costs.map((c) => (
+              <span key={c.kind} class={c.have >= c.amount ? '' : 'neg'}>
+                {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" /> : null}{fmt(c.amount)} {names.mat(c.kind)}
+              </span>
+            ))}
+          </p>
+          <Button primary disabled={!rec.ok} onClick={() => void use()}>{t('bench.use', { tool: t(`recipe.${tool}`) })}</Button>
+          {rec.reason ? <p class="neg small">{t(rec.reason)}</p> : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
-      <Panel title={t('inv.equipment')}>
-        <div class="grid">
-          {equipped.map((it) => <ItemSlot key={it.id} item={it} selected={b?.item.id === it.id} onClick={() => pick(it.id)} />)}
+function ToolPreview({ b, tool }: { b: BenchView; tool: Tool }) {
+  switch (tool) {
+    case 'temper': {
+      if (!b.temper) return <p>{t('bench.prev.temperMax')}</p>;
+      const { before, after } = b.temper;
+      return (
+        <div>
+          <p>{t('bench.prev.temper', { from: b.item.temper, to: b.item.temper + 1 })}</p>
+          <ul class="bc-mudanca">
+            {before.dmg && after.dmg ? <li>{t('bench.prev.dmg', { a: `${dec1(before.dmg[0])}–${dec1(before.dmg[1])}`, b: `${dec1(after.dmg[0])}–${dec1(after.dmg[1])}` })}</li> : null}
+            {before.armor !== undefined && after.armor !== undefined ? <li>{t('bench.prev.armor', { a: dec1(before.armor), b: dec1(after.armor) })}</li> : null}
+            {before.life !== undefined && after.life !== undefined ? <li>{t('bench.prev.life', { a: dec1(before.life), b: dec1(after.life) })}</li> : null}
+          </ul>
         </div>
-      </Panel>
-      <Panel title={t('inv.title', { n: state.inventory.length, max: state.inventorySize })}>
-        <div class="grid">
-          {state.inventory.map((it) => <ItemSlot key={it.id} item={it} selected={b?.item.id === it.id} onClick={() => pick(it.id)} />)}
+      );
+    }
+    case 'polish': {
+      const all = [...b.item.implicits, ...b.item.affixes];
+      return (
+        <div>
+          <p>{t('bench.prev.polish')}</p>
+          <ul class="bc-chances">
+            {all.map((a) => {
+              const p = b.polish.find((x) => x.id === a.id)?.improve ?? 0;
+              return (
+                <li key={a.id}>
+                  <span>{affixText(a)}</span>
+                  <i class="bc-barra" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden="true" />
+                  <b class="num">{Math.round(p * 100)}%</b>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <div class="row wrap gap">
-          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 0 })}>{t('bench.disenchantAll')} ({t('rarity.0')})</Button>
-          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('bench.disenchantAll')} ({t('rarity.1')})</Button>
+      );
+    }
+    case 'ascension':
+      return (
+        <div>
+          <p>{b.ascension ? (b.ascension.rarityTo > b.item.rarity
+            ? t('bench.prev.ascension', { rarity: t(`rarity.${b.ascension.rarityTo}`) })
+            : t('bench.prev.ascensionAdd')) : t('craft.err.full')}</p>
+          <Pool b={b} />
         </div>
-      </Panel>
+      );
+    case 'reforge':
+      return (
+        <div>
+          <p>{b.reforge ? t('bench.prev.reforge', { lose: b.reforge.lose, min: b.reforge.min, max: b.reforge.max }) : t('craft.err.needMagic')}</p>
+          <Pool b={b} />
+        </div>
+      );
+  }
+}
 
-      <Panel title={t('bench.vendor')}>
+function Pool({ b }: { b: BenchView }) {
+  if (!b.preview.pool.length) return null;
+  return (
+    <details class="bc-pool">
+      <summary>{t('bench.pool')}</summary>
+      <p class="small">{t('bench.tiers', { t: b.preview.bestTier })}: {b.preview.tiers.map((x) => (
+        <span key={x.tier} class="tier-chance"><TierBadge tier={x.tier} /> {Math.round(x.chance * 100)}%</span>
+      ))}</p>
+      <ul class="pool">
+        {b.preview.pool.map((p) => <li key={p.id}><span>{t(`stat.${p.stat}`, { v: '#' })}</span> <b>{dec1(p.chance * 100)}%</b></li>)}
+      </ul>
+    </details>
+  );
+}
+
+/** Última forja: o item como era e como ficou, e o ganho (equipado) ou a comparação com o equipado (bolsa). */
+function BeforeAfter({ b }: { b: BenchView }) {
+  const last = b.last!;
+  const gain = b.equipped && last.dps !== null && last.ehp !== null
+    ? t('bench.gain', { dps: signedPct(last.dps), ehp: signedPct(last.ehp) })
+    : b.item.cmp && last.before.cmp
+      ? t('bench.gainBag', { a: signedPct(last.before.cmp.dps), b: signedPct(b.item.cmp.dps) })
+      : null;
+  return (
+    <div class="bc-antes-depois">
+      <h4>{t('bench.result', { recipe: t(`recipe.${last.recipe}`) })}</h4>
+      {gain ? <p class={`bc-ganho num ${(last.dps ?? 0) >= 0 ? 'pos' : 'neg'}`}>{gain}</p> : null}
+      <div class="bc-comparar">
+        <div><h5>{t('bench.before')}</h5><ItemCard item={last.before} compact /></div>
+        <div><h5>{t('bench.after')}</h5><ItemCard item={b.item} compact /></div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────── Mercador e Receitas ───────────────────────────────
+
+function VendorTab({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  return (
+    <div class="bc-mercador">
+      <section>
+        <h4>{t('bench.vendor')}</h4>
         <ul class="vendor">
           {state.vendor.map((v) => (
             <li key={v.id} class="row gap">
+              <span class="bc-icone" aria-hidden="true">{matIcon(v.id) ? <img src={matIcon(v.id)} alt="" /> : null}</span>
               <span>{t(`vendor.${v.id}`)}</span>
-              <b>{fmt(v.price)} {names.mat('gold')}</b>
+              <b class="num">{fmt(v.price)} {names.mat('gold')}</b>
               <Button small disabled={(state.wallet.gold ?? 0) < v.price} onClick={() => void act({ type: 'buy', id: v.id as 'polish' | 'reforge' | 'ascension' | 'insignia' })}>{t('bench.buy')}</Button>
             </li>
           ))}
         </ul>
+      </section>
+      <section>
+        <h4>{t('bench.wallet')}</h4>
         <MaterialList wallet={state.wallet} />
-      </Panel>
-
-      <Panel title={t('bench.journal')}>
-        <dl class="journal">
-          {[...RECIPES, 'disenchant'].map((r) => (
-            <div key={r}><dt>{t(`recipe.${r}`)}</dt><dd class="small">{t(`recipeDesc.${r}`)}</dd></div>
-          ))}
-        </dl>
-      </Panel>
+      </section>
+      <section>
+        <h4>{t('recipe.disenchant')}</h4>
+        <p class="small muted">{t('recipeDesc.disenchant')}</p>
+        <div class="row wrap gap">
+          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 0 })}>{t('bench.disenchantAll')} ({t('rarity.0')})</Button>
+          <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('bench.disenchantAll')} ({t('rarity.1')})</Button>
+        </div>
+      </section>
     </div>
+  );
+}
+
+function RecipesTab() {
+  return (
+    <dl class="journal bc-receitas">
+      {[...TOOLS, 'disenchant'].map((r) => (
+        <div key={r}>
+          <dt>{matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool]) ? <img src={matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool])} alt="" /> : null}{t(`recipe.${r}`)}</dt>
+          <dd class="small">{t(`recipeDesc.${r}`)}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -189,8 +189,21 @@ export interface MapsView {
 
 export interface BenchView {
   item: ItemView;
-  recipes: { id: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number }[]; needsConfirm: boolean }[];
+  /** O item está equipado (o ganho do antes → depois vale para o personagem). */
+  equipped: boolean;
+  /** Custo de cada receita com quanto o jogador tem de cada material. */
+  recipes: { id: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number; have: number }[]; needsConfirm: boolean }[];
   preview: { bestTier: number; tiers: { tier: number; chance: number }[]; pool: { id: string; stat: StatKey; chance: number }[] };
+  /** Têmpera: stats base agora e no próximo nível (null se já está no máximo). */
+  temper: { before: ItemView['base']; after: ItemView['base'] } | null;
+  /** Polimento: chance de cada afixo (implícitos e afixos) sair com valor maior. */
+  polish: { id: string; improve: number }[];
+  /** Ascensão: raridade depois (igual se já é Primoroso) e quantos afixos entram. */
+  ascension: { rarityTo: 0 | 1 | 2; adds: number } | null;
+  /** Reforja: quantos afixos saem e a faixa de quantos entram. */
+  reforge: { lose: number; min: number; max: number } | null;
+  /** Última forja neste item: como era antes e o ganho (fração) de DPS e vida efetiva; null se não está equipado. */
+  last: { recipe: string; before: ItemView; dps: number | null; ehp: number | null } | null;
 }
 
 export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean }

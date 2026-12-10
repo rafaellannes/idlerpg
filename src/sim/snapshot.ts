@@ -7,7 +7,7 @@ import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
 import { bonusZoneAt, contentFor } from './map';
 import {
-  affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, resolveAffix, sellPrice,
+  affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
@@ -378,12 +378,25 @@ function benchView(g: Game): BenchView | null {
   if (!it) return null;
   const pv = craftPreview('reforge', it);
   const pvAsc = craftPreview('ascension', it);
+  const equipped = EQUIP_SLOTS.some((sl) => c.equipment[sl]?.id === it.id);
+  const counts = DATA.items.affixCount;
+  const count = it.rarity === 1 ? counts.enchanted : counts.exquisite;
+  const last = g.benchLast && g.benchLast.itemId === it.id ? g.benchLast : null;
   return {
-    item: itemView(g, it, false),
+    item: itemView(g, it, !equipped),
+    equipped,
     recipes: RECIPES.map((r) => {
       const chk = checkCraft(r, it, g.eco);
-      return { id: r, ok: chk.ok, reason: chk.reason ?? null, costs: chk.costs, needsConfirm: chk.needsConfirm };
+      const costs = chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) }));
+      return { id: r, ok: chk.ok, reason: chk.reason ?? null, costs, needsConfirm: chk.needsConfirm };
     }),
+    temper: it.temper < DATA.items.temper.max ? { before: baseStats(it), after: baseStats({ ...it, temper: it.temper + 1 }) } : null,
+    // O sorteio novo é uniforme: a chance de sair maior que o atual é 1 − sorteio atual.
+    polish: [...it.implicits, ...it.affixes].map((a) => ({ id: a.id, improve: 1 - a.roll })),
+    ascension: it.rarity < 2 ? { rarityTo: (it.rarity + 1) as 1 | 2, adds: 1 }
+      : it.affixes.length < maxAffixes(2) ? { rarityTo: 2, adds: 1 } : null,
+    reforge: it.rarity === 0 ? null : { lose: it.affixes.length, min: Math.min(count[0], maxAffixes(it.rarity)), max: Math.min(count[1], maxAffixes(it.rarity)) },
+    last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp } : null,
     preview: {
       bestTier: pv.bestTier,
       tiers: pv.tiers,

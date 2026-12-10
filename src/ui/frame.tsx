@@ -10,7 +10,7 @@ import chefePontaE from '../assets/ui/chefe-ponta-e.png';
 import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
-import { itemIcon, menuIcon, skillIcon } from './icons';
+import { itemIcon, matIcon, menuIcon, skillIcon } from './icons';
 import { MapReportCard, Objective } from './hud';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
@@ -71,9 +71,9 @@ export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: re
   return (
     <section class="dock">
       <div class="moedas num">
-        <span class="m-ouro" title={t('hud.gold')}>{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
-        <span class="m-cinza" title={names.mat('ash')}>{fmt(w.ash ?? 0)}</span>
-        <span class="m-lascas" title={names.mat('shard')}>{fmt(w.shard ?? 0)}</span>
+        <span class={`m-ouro ${matIcon('gold') ? 'com-icone' : ''}`} title={t('hud.gold')}><CoinIcon kind="gold" />{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
+        <span class={`m-cinza ${matIcon('ash') ? 'com-icone' : ''}`} title={names.mat('ash')}><CoinIcon kind="ash" />{fmt(w.ash ?? 0)}</span>
+        <span class={`m-lascas ${matIcon('shard') ? 'com-icone' : ''}`} title={names.mat('shard')}><CoinIcon kind="shard" />{fmt(w.shard ?? 0)}</span>
       </div>
       <nav class="menu" aria-label={t('hud.windows')}>
         {tabs.map((id) => {
@@ -90,6 +90,12 @@ export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: re
       </nav>
     </section>
   );
+}
+
+/** Ícone da moeda na barra (arte do material); sem arte, fica o losango do CSS. */
+function CoinIcon({ kind }: { kind: string }) {
+  const src = matIcon(kind);
+  return src ? <img class="moeda-icone" src={src} alt="" /> : null;
 }
 
 export function HeroCard({ state }: { state: StateSnapshot }) {

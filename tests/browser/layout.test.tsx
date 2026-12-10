@@ -8,7 +8,11 @@ import type { StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
+import { buildFrame } from '../../src/sim/snapshot';
+import { ZoneBoss } from '../../src/ui/frame';
+import { BenchPanel } from '../../src/ui/panels/bench';
 import { SkillsPanel } from '../../src/ui/panels/skills';
+import { makeItem } from '../sim/helpers';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 // Layout com o CSS de verdade no Chromium: o que o happy-dom não mede (transbordo, botão coberto por outro).
@@ -58,7 +62,74 @@ describe('janela de Skills no navegador', () => {
   });
 });
 
+describe('topo da arena no navegador', () => {
+  it('o enfeite da barra do chefe não cobre o nome da área', async () => {
+    // Arrange
+    await page.viewport(1280, 720);
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const frame = buildFrame(g)!;
+    frame.map.boss = { kind: 'frost_lady', frac: 0.7 };
+    const c = client();
+    c.hud.value = frame;
+
+    // Act
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><div style={{ position: 'relative', height: '200px', ['--k' as string]: '1' }}><ZoneBoss /></div></RuntimeProvider>, host());
+    const name = (await waitFor(() => document.querySelector<HTMLElement>('.nome-zona span')))!.getBoundingClientRect();
+    const crest = (await waitFor(() => document.querySelector<HTMLElement>('.chefe-ornamento')))!.getBoundingClientRect();
+
+    // Assert
+    expect(crest.top).toBeGreaterThanOrEqual(name.bottom - 1);
+  });
+});
+
+describe('bancada no navegador', () => {
+  it.each([
+    { tela: 'celular em pé', w: 390, h: 844 },
+    { tela: 'computador', w: 1280, h: 720 },
+  ])('itens, ferramentas e o botão de usar cabem na largura e recebem o clique ($tela)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountBench(forgeState());
+
+    // Act
+    const controls = await waitFor(() => {
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferramenta, .bc-previa .btn, .sk-aba')];
+      return l.length >= 8 ? l : null;
+    });
+
+    // Assert
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+  });
+});
+
 // Helpers
+
+function forgeState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const w = makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 20 });
+  g.char!.equipment.weapon = w;
+  for (let i = 0; i < 12; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
+  g.eco.grant('polish', 3, 'teste');
+  g.eco.grant('gold', 10000, 'teste');
+  g.apply({ type: 'benchSelect', itemId: w.id });
+  return buildState(g, []);
+}
+
+function mountBench(state: StateSnapshot): void {
+  render(
+    <RuntimeProvider value={{ client: client(), sfx: null }}>
+      <div class="janela janela-bench" style={{ position: 'static', maxWidth: '100vw' }}><BenchPanel state={state} /></div>
+    </RuntimeProvider>,
+    host(),
+  );
+}
 
 function host(): HTMLElement {
   let el = document.getElementById('raiz-teste');
@@ -79,14 +150,17 @@ function hero(setup: (g: Game) => void = () => undefined): StateSnapshot {
   return buildState(g, []);
 }
 
-function mountSkills(state: StateSnapshot): void {
-  const client: GameClient = {
+function client(): GameClient {
+  return {
     testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null), lastRoom: null,
     send: (_cmd: Command): Promise<CommandResult> => Promise.resolve({ ok: true }),
     onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
   };
+}
+
+function mountSkills(state: StateSnapshot): void {
   render(
-    <RuntimeProvider value={{ client, sfx: null }}>
+    <RuntimeProvider value={{ client: client(), sfx: null }}>
       <div class="janela janela-skills" style={{ position: 'static', maxWidth: '100vw' }}><SkillsPanel state={state} /></div>
     </RuntimeProvider>,
     host(),

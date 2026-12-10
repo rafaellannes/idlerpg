@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
-import { RARITY_SHAPE, affixRange, affixText, itemSubtitle, itemTitle, signedPct } from './format';
+import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, signedPct } from './format';
 import { itemIcon } from './icons';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
@@ -123,7 +123,7 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       onMouseLeave={() => p.onHover?.(null)}
       onFocus={() => p.onHover?.(it)}
       onBlur={() => p.onHover?.(null)}
-      aria-label={`${itemTitle(it)} (${t(`rarity.${it.rarity}`)})`}
+      aria-label={`${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${t(`rarity.${it.rarity}`)})`}
     >
       {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
         : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
@@ -151,10 +151,10 @@ export function ItemCard({ item, compact, equipped }: { item: ItemView; compact?
         {equipped ? <> · <b>{t('item.equipped')}</b></> : null}
       </div>
       <div class="item-base">
-        {b.dmg ? <div>{t('item.damage', { lo: b.dmg[0], hi: b.dmg[1] })} · {t('item.aps', { v: String(b.aps ?? 0).replace('.', ',') })} · {t('item.crit', { v: String(b.crit ?? 0).replace('.', ',') })}</div> : null}
-        {b.armor ? <div>{t('item.armor', { v: b.armor })}</div> : null}
+        {b.dmg ? <div>{t('item.damage', { lo: dec1(b.dmg[0]), hi: dec1(b.dmg[1]) })} · {t('item.aps', { v: String(b.aps ?? 0).replace('.', ',') })} · {t('item.crit', { v: String(b.crit ?? 0).replace('.', ',') })}</div> : null}
+        {b.armor ? <div>{t('item.armor', { v: dec1(b.armor) })}</div> : null}
         {b.block ? <div>{t('item.block', { v: b.block })}</div> : null}
-        {b.life ? <div>{t('item.lifeBase', { v: b.life })}</div> : null}
+        {b.life ? <div>{t('item.lifeBase', { v: dec1(b.life) })}</div> : null}
       </div>
       {item.implicits.length ? (
         <ul class="affixes implicits">

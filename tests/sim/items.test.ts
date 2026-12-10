@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { DATA } from '../../src/sim/data';
 import {
+  baseStats,
   affixValue, ashValue, bestTierForIlvl, generateItem, resolveAffix, sellPrice, tierChances,
 } from '../../src/sim/items';
 import type { Rarity } from '../../src/sim/state';
@@ -85,5 +86,21 @@ describe('geração de itens', () => {
   it('golden: item fixo pela seed', () => {
     const it = generateItem({ id: 'g', seed: 123456, ilvl: 30, rarity: 2, src: 'golden', tick: 0, era: 1 });
     expect({ base: it.baseId, implicits: it.implicits, affixes: it.affixes, name: it.name }).toMatchSnapshot();
+  });
+});
+
+describe('baseStats com Têmpera', () => {
+  it('cada nível de Têmpera aumenta o dano base mesmo em arma de dano baixo (antes o arredondamento engolia o +4%)', () => {
+    // Arrange
+    const it0 = makeItem({ rarity: 0, baseId: 'short_sword', ilvl: 1 });
+    const tempered = { ...it0, temper: 1 };
+
+    // Act
+    const a = baseStats(it0).dmg!;
+    const b = baseStats(tempered).dmg!;
+
+    // Assert
+    expect(b[0]).toBeGreaterThan(a[0]);
+    expect(b[1]).toBeGreaterThan(a[1]);
   });
 });
