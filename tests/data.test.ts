@@ -72,6 +72,27 @@ describe('dados de balanceamento', () => {
     expect(missing).toEqual([]);
   });
 
+  it('toda chave de texto montada nas telas da economia existe (automações, regras da lista, trocas, receitas, eventos)', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const { AUTOMATIONS, TASK_AUTOMATIONS } = await import('../src/sim/onboarding');
+    const { RECIPES } = await import('../src/sim/crafting');
+
+    // Act
+    const keys = [
+      ...AUTOMATIONS.flatMap((k) => [`settings.${k}`, `settings.lockedHint.${k}`, `onb.auto.${k}`]),
+      ...TASK_AUTOMATIONS.map((k) => `onb.task.${k}`),
+      ...['stock', 'insignias', 'shards', 'materials'].map((r) => `settings.shopList.${r}`),
+      ...DATA.economy.trades.flatMap((x) => [`mat.${x.from}`, `mat.${x.to}`]),
+      ...RECIPES.flatMap((r) => [`recipe.${r}`, `recipeDesc.${r}`]),
+      ...(Object.keys(DATA.flags.events) as string[]).flatMap((id) => [`event.${id}`]),
+      'event.merchant', 'chron.event.merchant',
+    ];
+
+    // Assert
+    expect(keys.filter((k) => typeof pt[k] !== 'string')).toEqual([]);
+  });
+
   it('nenhum arquivo de dados tem chave repetida no mesmo objeto (o JSON fica com a última e o zod não vê; auditoria)', () => {
     // Arrange
     const files = readdirSync('src/data').filter((f) => f.endsWith('.json'));

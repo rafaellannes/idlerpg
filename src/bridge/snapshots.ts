@@ -298,6 +298,8 @@ export interface StateSnapshot {
   attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'bench' | 'filter'; first: boolean } | null;
+  /** Limites da lista de compras (economy.json → shopList), para o texto das regras não ficar com número velho. */
+  shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number };
   /** Automações conquistadas: travada até N ações à mão. */
   automation: Record<Automation, { unlocked: boolean; have: number; need: number }>;
   seenTips: string[];

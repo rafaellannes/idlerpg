@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import { setLang } from '../../../src/i18n';
+import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { SettingsPanel } from '../../../src/ui/panels/settings';
@@ -47,6 +48,17 @@ describe('SettingsPanel: automações', () => {
     // Assert
     expect(screen.getByText(/libera depois de forjar um Coração à mão em Mapas \(0\/1\)/)).toBeTruthy();
   });
+
+  it('deve mostrar as regras da lista de compras com os limites dos dados', () => {
+    // Arrange
+    const { client } = fakeClient(false);
+
+    // Act
+    renderSettings(client, (g) => g.apply({ type: 'skipOnboarding' }));
+
+    // Assert
+    expect(screen.getByRole('switch', { name: `Lascas acima de ${DATA.economy.shopList.shardReserve} viram Cinza Arcana (o Coração sai delas)` })).toBeTruthy();
+  });
 });
 
 // Helpers
@@ -61,9 +73,10 @@ function fakeClient(lab: boolean): { client: GameClient; sent: Command[] } {
   return { client, sent };
 }
 
-function renderSettings(client: GameClient) {
+function renderSettings(client: GameClient, setup: (g: Game) => void = () => undefined) {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  setup(g);
   return render(<RuntimeProvider value={{ client, sfx: null }}><SettingsPanel state={buildState(g, [])} /></RuntimeProvider>);
 }

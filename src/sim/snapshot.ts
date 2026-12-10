@@ -656,6 +656,10 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
     guide: guideView(g),
     automation: automationView(g),
+    shopListLimits: {
+      insigniaKeep: DATA.economy.shopList.insigniaKeep, shardReserve: DATA.economy.shopList.shardReserve,
+      ...DATA.economy.shopList.materialKeep, spendPct: Math.round((1 - DATA.economy.shopList.keepGold) * 100),
+    },
     seenTips: [...g.s.seenTips],
   };
 }

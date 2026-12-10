@@ -49,7 +49,7 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           <div class="regras-lista" role="group" aria-label={t('settings.shopList')}>
             <span class="small">{t('settings.shopList')}</span>
             {SHOP_RULES.map((rule) => (
-              <Toggle key={rule} label={t(`settings.shopList.${rule}`)} checked={state.settings.shopList[rule]}
+              <Toggle key={rule} label={t(`settings.shopList.${rule}`, state.shopListLimits)} checked={state.settings.shopList[rule]}
                 onChange={(on) => void act({ type: 'setSettings', settings: { shopList: { ...state.settings.shopList, [rule]: on } } })} />
             ))}
           </div>

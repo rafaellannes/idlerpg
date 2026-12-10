@@ -487,7 +487,7 @@ export const economySchema = z.object({
     ashWant: z.number().int().min(0),
   }),
   shop: z.object({
-    size: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+    size: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),
     refreshMaps: z.number().int().min(1),
     exquisiteChance: z.number().min(0).max(1),
     price: z.array(z.number().min(0)).length(3),
@@ -546,7 +546,7 @@ export const eventsSchema = z.object({
   merchant: z.object({
     chance: z.number().min(0).max(1), triggerDistance: z.number().positive(), offers: z.number().int().min(1),
     exquisiteChance: z.number().min(0).max(1), priceMult: z.number().positive(),
-    ashChance: z.number().min(0).max(1), ashAmount: z.tuple([z.number().int().min(1), z.number().int().min(1)]), ashPrice: z.number().positive(),
+    ashChance: z.number().min(0).max(1), ashAmount: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'), ashPrice: z.number().positive(),
   }),
 });
 

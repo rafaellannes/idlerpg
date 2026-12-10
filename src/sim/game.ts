@@ -1274,12 +1274,19 @@ export class Game {
     if (rules.insignias) {
       const give = DATA.economy.insigniaTrade.give;
       let traded = 0;
-      for (const ins of DATA.insignias.insignias) {
-        while (this.eco.balance(`ins:${ins.id}`) >= L.insigniaKeep + give) {
-          const to = this.wantedInsignia(c, ins.id);
-          if (!apply) return 1;
-          if (!to || !this.trade('insignia', 1, ins.id, to).ok) break;
-          traded++;
+      // Repete até nenhuma passar do limite: a que recebe numa troca pode passar e precisa ser trocada também. Cada troca
+      // tira (give − 1) Insígnias do total, então termina.
+      let again = true;
+      while (again) {
+        again = false;
+        for (const ins of DATA.insignias.insignias) {
+          while (this.eco.balance(`ins:${ins.id}`) >= L.insigniaKeep + give) {
+            const to = this.wantedInsignia(c, ins.id);
+            if (!apply) return 1;
+            if (!to || !this.trade('insignia', 1, ins.id, to).ok) break;
+            traded++;
+            again = true;
+          }
         }
       }
       if (traded > 0) this.toast('toast.shopList.insignias', 'info', { n: traded });

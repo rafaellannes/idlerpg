@@ -42,6 +42,22 @@ describe('lista de compras', () => {
     expect(g.hasFittingInsignia(g.char!)).toBe(true);
   });
 
+  it('não deve deixar nenhuma Insígnia acima do limite, mesmo a que recebeu numa troca de outra', () => {
+    // Arrange: todas as que cabem na skill já estão no limite; a troca de uma empurra outra para cima dele
+    const g = hero({ skip: true });
+    const L = DATA.economy.shopList;
+    const limit = L.insigniaKeep + DATA.economy.insigniaTrade.give;
+    for (const ins of DATA.insignias.insignias) g.eco.grant(`ins:${ins.id}`, limit - 1, 'teste');
+    g.eco.grant(`ins:${DATA.insignias.insignias.at(-1)!.id}`, 6, 'teste');
+
+    // Act
+    g.shopOrders(g.char!);
+
+    // Assert
+    const over = DATA.insignias.insignias.filter((x) => g.eco.balance(`ins:${x.id}`) >= limit).map((x) => x.id);
+    expect(over).toEqual([]);
+  });
+
   it('deve transformar as Lascas acima da reserva em Cinza Arcana', () => {
     // Arrange
     const g = hero({ skip: true });
