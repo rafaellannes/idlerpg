@@ -674,3 +674,97 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 }
 /* aviso enquanto a arena carrega as imagens */
 .arena-carregando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 400 24px var(--t-display); color: var(--bronze); text-shadow: 2px 2px 0 #000; }
+
+/* ───────────── janela de Skills (docs/analise-sistemas.md 3.1) ─────────────
+   Vagas como cartões com ícone; skills da classe por tipo; a trilha de marcos é a peça marcante: barra de ferro com
+   losangos que acendem em brasa até o rank atual e as duas opções lado a lado nos marcos de escolha. */
+.sk { display: grid; gap: 10px; }
+.sk-abas { display: flex; gap: 4px; border-bottom: 1px solid #3a3038; }
+.sk-aba { font: 600 14px var(--t-titulo); padding: 6px 14px; background: #17121a; border: 1px solid #3a3038; border-bottom: none; color: var(--po); cursor: pointer; }
+.sk-aba.on { color: #fff3e0; background: #24161a; border-color: var(--bronze); box-shadow: inset 0 2px 0 var(--brasa); }
+.sk-aba:focus-visible { outline: 2px solid var(--brasa); outline-offset: 1px; }
+
+.sk-vagas { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 6px; align-items: stretch; }
+.sk-vaga { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; padding: 6px; text-align: left; background: #15111a; border: 1px solid #3b3440; color: var(--osso); cursor: pointer; }
+.sk-vaga .sk-icone { grid-row: 1 / 4; }
+.sk-vaga.on { border-color: var(--brasa); box-shadow: 0 0 10px #f0862a55; }
+.sk-vaga.vazia { opacity: 0.6; border-style: dashed; }
+.sk-vaga:focus-visible, .sk-tile-ic:focus-visible, .sk-opcao:focus-visible { outline: 2px solid var(--brasa); outline-offset: 1px; }
+.sk-vaga-tipo { font: 600 11px var(--t-titulo); color: var(--bronze); }
+.sk-vaga-nome { font: 13px var(--t-texto); }
+.sk-gemas { display: flex; gap: 4px; }
+.sk-gemas i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #6a5a48; }
+.sk-gemas i.cheia { background: var(--brasa); border-color: #ffd0a0; }
+.sk-pontos { display: grid; place-items: center; gap: 4px; padding: 4px 8px; font-size: 12px; color: var(--po); text-align: center; }
+.sk-pontos b { font-size: 20px; color: #ffd98a; }
+
+.sk-icone { position: relative; display: grid; place-items: center; width: 44px; height: 44px; background: #0c0a0e; border: 1px solid #5a4a38; }
+.sk-icone img { width: 40px; height: 40px; image-rendering: pixelated; }
+.sk-icone b { position: absolute; right: -4px; bottom: -4px; min-width: 16px; padding: 0 3px; font-size: 11px; background: #2a1a10; border: 1px solid var(--bronze); color: #ffd98a; }
+.sk-icone.grande { width: 56px; height: 56px; }
+.sk-icone.grande img { width: 52px; height: 52px; }
+
+.sk-corpo { display: grid; grid-template-columns: 172px 1fr; gap: 10px; align-items: start; }
+.sk-classe { display: grid; gap: 8px; }
+.sk-grupo h3 { margin: 0; font: 600 13px var(--t-titulo); color: var(--bronze); }
+.sk-grupo-uso { margin: 1px 0 4px; color: var(--po); line-height: 1.25; }
+.sk-linha { display: flex; gap: 8px; }
+.sk-tile { position: relative; }
+.sk-tile-ic { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: #0c0a0e; border: 1px solid #3b3440; cursor: pointer; filter: grayscale(0.85) brightness(0.7); }
+.sk-tile.aprendida .sk-tile-ic { filter: none; border-color: #6a5a48; }
+.sk-tile.on .sk-tile-ic { border-color: var(--brasa); box-shadow: 0 0 8px #f0862a77; }
+.sk-tile-ic img { width: 44px; height: 44px; image-rendering: pixelated; }
+.sk-tile-ic b { position: absolute; left: 0; right: 0; bottom: -2px; font-size: 10px; text-align: center; color: #e8d8bc; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.sk-mais { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; padding: 0; font: 700 13px/16px var(--t-num); background: #3a1a0c; border: 1px solid var(--brasa); color: #ffd0a0; cursor: pointer; }
+
+.sk-detalhe { display: grid; gap: 10px; padding: 8px; background: #120e14; border: 1px solid #3a3038; }
+.sk-cab { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: start; }
+.sk-cab h3 { margin: 0; font: 600 18px var(--t-titulo); color: #fff3e0; }
+.sk-cab p { margin: 2px 0; }
+.sk-uso { color: #c9b9a0; }
+.sk-acoes { display: grid; gap: 4px; justify-items: end; }
+
+.sk-trilha { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; padding: 18px 0 0; list-style: none; }
+.sk-trilha::before { content: ''; position: absolute; left: 4%; right: 4%; top: 25px; height: 4px; background: #2a2328; border-top: 1px solid #4a4048; border-bottom: 1px solid #000; }
+.sk-marco { position: relative; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.sk-marco-rank { position: absolute; top: -18px; font-size: 11px; color: var(--po); }
+.sk-marco.aceso .sk-marco-rank { color: #ffd98a; }
+.sk-losango { display: block; width: 14px; height: 14px; margin: 1px auto 3px; transform: rotate(45deg); background: #1a1620; border: 2px solid #5a4a38; }
+.sk-marco.aceso .sk-losango { background: var(--brasa); border-color: #ffd0a0; box-shadow: 0 0 8px #f0862acc; }
+.sk-losango.el-fogo { border-color: #ff8a3a; } .sk-losango.el-gelo { border-color: #7ad8ff; } .sk-losango.el-raio { border-color: #ffe866; } .sk-losango.el-sangue { border-color: #b3312c; }
+.sk-marco.aceso .sk-losango.el-gelo { background: #3a8ab0; } .sk-marco.aceso .sk-losango.el-raio { background: #c9a020; } .sk-marco.aceso .sk-losango.el-sangue { background: #8a1a14; }
+.sk-fixo, .sk-opcao { display: grid; gap: 2px; font-size: 12px; line-height: 1.25; }
+.sk-fixo b, .sk-opcao b { font: 600 12px var(--t-titulo); color: var(--osso); }
+.sk-fixo small, .sk-opcao small { color: var(--po); }
+.sk-marco:not(.aceso) .sk-fixo, .sk-marco:not(.aceso) .sk-opcao { opacity: 0.7; }
+.sk-opcoes { display: grid; gap: 4px; width: 100%; }
+.sk-opcao { padding: 4px; text-align: center; background: #15111a; border: 1px solid #3b3440; color: inherit; cursor: pointer; }
+.sk-opcao.on { border-color: var(--bronze); background: #221814; }
+.sk-marco.aceso .sk-opcao.on { border-color: var(--brasa); box-shadow: 0 0 8px #f0862a55; opacity: 1; }
+
+.sk-insignias h4 { margin: 0 0 4px; font: 600 13px var(--t-titulo); color: var(--bronze); }
+.sk-encaixes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sk-encaixe { display: grid; grid-template-columns: 18px 1fr auto; column-gap: 6px; align-items: center; padding: 6px; background: #0e0b10; border: 1px dashed #4a4048; font-size: 12px; }
+.sk-encaixe.cheio { border-style: solid; border-color: #6a5a48; }
+.sk-encaixe .sk-losango { grid-row: 1 / 3; }
+.sk-encaixe.cheio .sk-losango { background: #6a3aa8; border-color: #c9a0ff; }
+.sk-encaixe small { grid-column: 2; color: var(--po); }
+.sk-tirar { grid-row: 1 / 3; grid-column: 3; font-size: 11px; padding: 2px 6px; background: #1d1820; border: 1px solid #3b3440; color: var(--po); cursor: pointer; }
+.sk-guardadas { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.sk-guardadas button { display: grid; grid-template-columns: auto auto 1fr; column-gap: 6px; width: 100%; padding: 5px 8px; text-align: left; background: #15111a; border: 1px solid #3b3440; color: var(--osso); cursor: pointer; font-size: 12px; }
+.sk-guardadas button:hover, .sk-guardadas button:focus-visible { border-color: var(--bronze); outline: none; }
+.sk-guardadas small { grid-column: 1 / 4; color: var(--po); }
+.sk-guardadas .pos { color: #7cf08a; justify-self: end; } .sk-guardadas .neg { color: #ff8a7a; justify-self: end; }
+.sk-escolha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.sk-escolha > span { min-width: 180px; font-size: 13px; color: var(--osso); }
+@media (max-width: 700px) {
+  .sk-vagas { grid-template-columns: repeat(2, 1fr); }
+  .sk-corpo { grid-template-columns: 1fr; }
+  .sk-trilha { grid-template-columns: repeat(3, 1fr); row-gap: 18px; }
+  .sk-trilha::before { display: none; }
+}
+/* A janela de Skills precisa de largura para a trilha de marcos (6 colunas com nome e efeito). */
+html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px)); }
+.sk-marco { align-content: start; }
+.sk-fixo small, .sk-opcao small { font-size: 12px; }
+.sk-fixo b, .sk-opcao b { font-size: 13px; }

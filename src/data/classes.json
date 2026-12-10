@@ -21,10 +21,10 @@
           "ranks": [
             { "at": 2, "id": "cleave_edge", "add": { "critMore": 0.1 } },
             { "at": 4, "options": [{ "id": "cleave_wide", "add": { "targets": 2 } },{ "id": "cleave_bleed", "add": { "bleed": 0.4 } }] },
-            { "at": 5, "set": { "targets": 3 } },
+            { "at": 5, "id": "cleave_arc", "set": { "targets": 3 } },
             { "at": 6, "id": "cleave_rhythm", "set": { "comboEvery": 3, "comboMore": 0.6 } },
             { "at": 8, "options": [{ "id": "cleave_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "cleave_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
-            { "at": 10, "set": { "projectileEvery": 3 } }
+            { "at": 10, "id": "cleave_flying", "set": { "projectileEvery": 3 } }
           ] },
         { "id": "heavy", "kind": "main", "shape": "melee", "role": "single", "tier": 0,
           "tags": ["attack", "melee", "physical"],
@@ -33,10 +33,10 @@
           "ranks": [
             { "at": 2, "id": "heavy_stun", "add": { "stunChance": 0.15 } },
             { "at": 4, "options": [{ "id": "heavy_smash", "add": { "splash": 1 } },{ "id": "heavy_sunder", "set": { "vulnDur": 4 }, "add": { "vuln": 0.15 } }] },
-            { "at": 5, "set": { "splash": 1.3 } },
+            { "at": 5, "id": "heavy_impact", "set": { "splash": 1.3 } },
             { "at": 6, "id": "heavy_weight", "add": { "bossMore": 0.1 } },
             { "at": 8, "options": [{ "id": "heavy_thunder", "set": { "convertLight": 0.6 }, "add": { "shock": 0.5 } },{ "id": "heavy_quake", "set": { "fissure": 0.3, "convertFire": 0.3 }, "add": { "ignite": 0.2 } }] },
-            { "at": 10, "set": { "executeBelow": 0.12 } }
+            { "at": 10, "id": "heavy_execute", "set": { "executeBelow": 0.12 } }
           ] },
         { "id": "whirlwind", "kind": "area", "shape": "nova", "role": "clear", "tier": 0,
           "tags": ["attack", "melee", "area", "physical"],
@@ -45,10 +45,10 @@
           "ranks": [
             { "at": 2, "id": "ww_spin", "add": { "pulses": 1 } },
             { "at": 4, "options": [{ "id": "ww_tornado", "set": { "tornado": 2 } },{ "id": "ww_blood", "add": { "leech": 1 } }] },
-            { "at": 5, "set": { "radius": 2.4 } },
+            { "at": 5, "id": "ww_vortex_r", "set": { "radius": 2.4 } },
             { "at": 6, "id": "ww_wide", "add": { "radius": 0.4 } },
             { "at": 8, "options": [{ "id": "ww_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "ww_blizzard", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
-            { "at": 10, "set": { "pull": true } }
+            { "at": 10, "id": "ww_vortex", "set": { "pull": true } }
           ] },
         { "id": "seismic", "kind": "area", "shape": "wave", "role": "clear", "tier": 1,
           "tags": ["attack", "melee", "area", "physical"],
@@ -57,10 +57,10 @@
           "ranks": [
             { "at": 2, "id": "seis_long", "add": { "length": 1 } },
             { "at": 4, "options": [{ "id": "seis_wide", "add": { "width": 0.45 } },{ "id": "seis_tremor", "set": { "stunDuration": 0.5 }, "add": { "stunChance": 0.5 } }] },
-            { "at": 5, "set": { "fissure": 0.25 } },
+            { "at": 5, "id": "seis_broken", "set": { "fissure": 0.25 } },
             { "at": 6, "id": "seis_lasting", "add": { "fissureDur": 1.5 } },
             { "at": 8, "options": [{ "id": "seis_lava", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.3 } },{ "id": "seis_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.15 } }] },
-            { "at": 10, "set": { "waves": 3 } }
+            { "at": 10, "id": "seis_three", "set": { "waves": 3 } }
           ] },
         { "id": "warcry", "kind": "buff", "shape": "buff", "role": "survive", "tier": 1,
           "tags": ["buff", "duration"],
@@ -69,10 +69,10 @@
           "ranks": [
             { "at": 2, "id": "cry_long", "add": { "durationMore": 0.2 } },
             { "at": 4, "options": [{ "id": "cry_battle", "set": { "empowerHits": 3, "empowerMore": 0.35 } },{ "id": "cry_intim", "set": { "cryWeak": 0.2 } }] },
-            { "at": 5, "set": { "furyGrant": 25 } },
+            { "at": 5, "id": "cry_roar", "set": { "furyGrant": 25 } },
             { "at": 6, "id": "cry_fury", "add": { "furyGrant": 15 } },
             { "at": 8, "options": [{ "id": "cry_blood", "set": { "cryBleed": true } },{ "id": "cry_thunder", "set": { "cryShock": true } }] },
-            { "at": 10, "set": { "durationMult": 2 } }
+            { "at": 10, "id": "cry_echo", "set": { "durationMult": 2 } }
           ] },
         { "id": "ironskin", "kind": "buff", "shape": "aura", "role": "survive", "tier": 1,
           "tags": ["aura", "defense"],
@@ -81,10 +81,10 @@
           "ranks": [
             { "at": 2, "id": "skin_block", "add": { "auraBlock": 2 } },
             { "at": 4, "options": [{ "id": "skin_thorns", "set": { "auraThornsPerRank": 4 } },{ "id": "skin_stone", "set": { "auraDtr": 12 } }] },
-            { "at": 5, "set": { "auraBlock": 4 } },
+            { "at": 5, "id": "skin_wall", "set": { "auraBlock": 4 } },
             { "at": 6, "id": "skin_reflect", "add": { "reflect": 0.05 } },
             { "at": 8, "options": [{ "id": "skin_burst", "set": { "pulseEvery": 5, "pulseEff": 0.8 } },{ "id": "skin_frost", "set": { "chillAttackers": true } }] },
-            { "at": 10, "set": { "reflect": 0.15 } }
+            { "at": 10, "id": "skin_mirror", "set": { "reflect": 0.15 } }
           ] },
         { "id": "unleash", "kind": "ultimate", "shape": "slam", "role": "single", "tier": 2,
           "tags": ["attack", "melee", "area", "physical"],
@@ -93,10 +93,10 @@
           "ranks": [
             { "at": 2, "id": "unl_power", "add": { "effMore": 0.2 } },
             { "at": 4, "options": [{ "id": "unl_frenzy", "set": { "frenzy": 5, "frenzyAs": 30 } },{ "id": "unl_undying", "set": { "undying": 3 } }] },
-            { "at": 5, "set": { "stunAll": 1.5 } },
+            { "at": 5, "id": "unl_stunall", "set": { "stunAll": 1.5 } },
             { "at": 6, "id": "unl_after", "set": { "aftershocks": 1 } },
             { "at": 8, "options": [{ "id": "unl_inferno", "set": { "convertFire": 0.6 }, "add": { "ignite": 1 } },{ "id": "unl_storm", "set": { "convertLight": 0.6 }, "add": { "shock": 1 } }] },
-            { "at": 10, "set": { "aftershocks": 2 } }
+            { "at": 10, "id": "unl_quakes", "set": { "aftershocks": 2 } }
           ] },
         { "id": "blades", "kind": "ultimate", "shape": "projectile", "role": "clear", "tier": 2,
           "tags": ["attack", "projectile", "physical"],
@@ -105,10 +105,10 @@
           "ranks": [
             { "at": 2, "id": "bl_more", "add": { "projectiles": 2 } },
             { "at": 4, "options": [{ "id": "bl_sharp", "add": { "bleed": 0.5 } },{ "id": "bl_swift", "add": { "projSpeedMore": 0.4 } }] },
-            { "at": 5, "set": { "projectiles": 8 } },
+            { "at": 5, "id": "bl_fan", "set": { "projectiles": 8 } },
             { "at": 6, "id": "bl_power", "add": { "effMore": 0.2 } },
             { "at": 8, "options": [{ "id": "bl_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } },{ "id": "bl_storm", "set": { "convertLight": 0.5 }, "add": { "shock": 0.5 } }] },
-            { "at": 10, "set": { "returning": true } }
+            { "at": 10, "id": "bl_return", "set": { "returning": true } }
           ] }
       ],
       "nodes": [

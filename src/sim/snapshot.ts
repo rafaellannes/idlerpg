@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import type { BenchView, FrameSnapshot, ItemView, MapsView, StateSnapshot, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, FrameSnapshot, ItemView, MapsView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { StatKey } from '../data/schemas';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -8,7 +8,7 @@ import { bonusZoneAt, contentFor } from './map';
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, resolveAffix, sellPrice,
 } from './items';
-import { insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { automationProgress, automationUnlocked } from './onboarding';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
@@ -206,6 +206,66 @@ function statsView(g: Game, c: Character): StatsView {
   };
 }
 
+/** Números de um marco (o que soma e o que substitui), sem os liga/desliga. */
+function stepParams(st: { set?: Record<string, number | boolean>; add?: Record<string, number> }): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries({ ...st.set, ...st.add })) if (typeof v === 'number') out[k] = v;
+  return out;
+}
+
+/** Números de uma Insígnia para o texto (objetos achatados: more.phys → more_phys, convert.pct → convert_pct). */
+export function insigniaParams(id: string): Record<string, number> {
+  const ins = DATA.insigniaById.get(id);
+  const out: Record<string, number> = {};
+  if (!ins) return out;
+  for (const [k, v] of Object.entries(ins)) {
+    if (typeof v === 'number') out[k] = v;
+    else if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k2, v2] of Object.entries(v)) if (typeof v2 === 'number') out[`${k}_${k2}`] = v2;
+  }
+  return out;
+}
+
+function skillViews(g: Game, c: Character): SkillView[] {
+  const cls = classOf(c);
+  const stats = g.stats();
+  const resolved = loadoutSkills(c);
+  const cap = skillRankCap(c);
+  return cls.skills.map((def) => {
+    const rank = c.tree[def.id] ?? 0;
+    const slot = c.loadout.indexOf(def.id);
+    const choices = c.branches[def.id] ?? {};
+    const pair = c.insignias[def.id] ?? [null, null];
+    const live = slot >= 0 ? resolved[slot] : null;
+    const rankWithItems = live?.rank ?? rank;
+    const av = g.nodeAvailability(c, def.id);
+    const dpsOf = (ins: readonly (string | null)[]) => (rankWithItems > 0 && def.tags.includes('attack') ? mainDps(stats, resolveSkill(def, rankWithItems, ins, choices)) : 0);
+    const dps = dpsOf(pair);
+    const free = pair[0] === null ? 0 : pair[1] === null ? 1 : 0;
+    const insigniaOptions = DATA.insignias.insignias
+      .filter((ins) => insigniaFits(ins, def) && g.eco.balance(`ins:${ins.id}`) > 0)
+      .map((ins) => {
+        const next: [string | null, string | null] = [...pair];
+        next[free] = ins.id;
+        return { id: ins.id, count: g.eco.balance(`ins:${ins.id}`), gain: dps > 0 ? dpsOf(next) / dps - 1 : 0, params: insigniaParams(ins.id) };
+      });
+    return {
+      id: def.id, kind: def.kind, tier: def.tier, rank, rankWithItems, cap, slot: slot >= 0 ? slot : null,
+      canRankUp: av.ok && c.skillPoints > 0, err: av.ok ? null : av.err ?? null, dps: Math.round(dps),
+      milestones: def.ranks.map((r) => ({
+        at: r.at, reached: rankWithItems >= r.at, id: r.id ?? null, params: stepParams(r),
+        options: r.options ? r.options.map((o, k) => ({ id: o.id, chosen: choices[String(r.at)] ? choices[String(r.at)] === o.id : k === 0, params: stepParams(o) })) : null,
+      })),
+      insignias: [pair[0], pair[1]],
+      insigniaOptions,
+      socketedParams: Object.fromEntries(pair.filter((x): x is string => !!x).map((id) => [id, insigniaParams(id)])),
+      use: {
+        aura: def.shape === 'aura', cooldown: def.cooldown, mana: def.mana, furyCost: def.furyCost ?? 0, furyMin: def.furyMin ?? 0,
+        minEnemies: def.minEnemies ?? 1, duration: live?.duration ?? def.duration ?? 0,
+      },
+    };
+  });
+}
+
 function treeView(g: Game, c: Character): TreeView {
   const cls = classOf(c);
   const entries: TreeView['entries'] = [];
@@ -231,6 +291,7 @@ function treeView(g: Game, c: Character): TreeView {
     bag.push({ id: ins.id, count, fits: cls.skills.filter((s) => insigniaFits(ins, s)).map((s) => s.id) });
   }
   return {
+    skills: skillViews(g, c),
     points: c.skillPoints,
     attrPoints: c.attrPoints,
     spent: g.treeSpent(c),

@@ -1,0 +1,106 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { signal } from '@preact/signals';
+import type { Command, CommandResult } from '../../../src/bridge/protocol';
+import type { StateSnapshot } from '../../../src/bridge/snapshots';
+import { setLang } from '../../../src/i18n';
+import { Game, newGameState } from '../../../src/sim/game';
+import { buildState } from '../../../src/sim/snapshot';
+import { SkillsPanel } from '../../../src/ui/panels/skills';
+import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
+
+afterEach(() => cleanup());
+
+describe('SkillsPanel', () => {
+  it('deve mostrar as 4 vagas como cartões, sem menus de seleção do navegador', () => {
+    // Arrange
+    const { state } = hero();
+
+    // Act
+    const { container } = renderPanel(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getAllByRole('button', { name: /Principal|Área|Buff|Suprema/ }).length).toBeGreaterThanOrEqual(4);
+    expect(container.querySelectorAll('select').length).toBe(0);
+  });
+
+  it('deve mostrar a trilha de marcos da skill escolhida com nome e efeito de cada um', () => {
+    // Arrange
+    const { state } = hero((g) => { g.char!.tree.cleave = 4; });
+
+    // Act
+    renderPanel(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getByText('Fio Afiado')).toBeTruthy();
+    expect(screen.getByText('+2 alvos por golpe, em arco')).toBeTruthy();
+  });
+
+  it('escolher a outra opção de um marco deve pedir chooseBranch ao worker', () => {
+    // Arrange
+    const { state } = hero((g) => { g.char!.tree.cleave = 4; });
+    const { client, sent } = fakeClient();
+    renderPanel(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Sangria/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'chooseBranch', skillId: 'cleave', at: 4, optionId: 'cleave_bleed' });
+  });
+
+  it('as Insígnias guardadas aparecem com a descrição e o ganho de DPS, e encaixar pede setInsignia', () => {
+    // Arrange
+    const { state } = hero((g) => { g.eco.grant('ins:brutality', 1, 'teste'); });
+    const { client, sent } = fakeClient();
+    renderPanel(state, client);
+
+    // Act
+    const option = screen.getByRole('button', { name: /Insígnia da Brutalidade/ });
+    fireEvent.click(option);
+
+    // Assert
+    expect(option.textContent).toMatch(/\+30% mais dano físico/);
+    expect(option.textContent).toMatch(/DPS/);
+    expect(sent).toContainEqual({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' });
+  });
+
+  it('o "+" de rank deve pedir allocNode da skill (o Golpe Cortante já está no teto do nível 1)', () => {
+    // Arrange
+    const { state } = hero((g) => { g.char!.skillPoints = 1; });
+    const { client, sent } = fakeClient();
+    renderPanel(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Subir o rank de Golpe Pesado/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'allocNode', nodeId: 'heavy' });
+  });
+});
+
+// Helpers
+
+function hero(setup: (g: Game) => void = () => undefined): { state: StateSnapshot } {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  setup(g);
+  return { state: buildState(g, []) };
+}
+
+function fakeClient(reply: CommandResult = { ok: true }): { client: GameClient; sent: Command[] } {
+  const sent: Command[] = [];
+  const client: GameClient = {
+    testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null), lastRoom: null,
+    send: (cmd: Command): Promise<CommandResult> => { sent.push(cmd); return Promise.resolve(reply); },
+    onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
+  };
+  return { client, sent };
+}
+
+function renderPanel(state: StateSnapshot, client: GameClient) {
+  return render(<RuntimeProvider value={{ client, sfx: null }}><SkillsPanel state={state} /></RuntimeProvider>);
+}

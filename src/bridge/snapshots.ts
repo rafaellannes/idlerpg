@@ -106,7 +106,42 @@ export interface TreeEntryView {
   req: Record<string, number> | null;
 }
 
+/** Marco de rank de uma skill: fixo (com nome) ou escolha entre 2. `params` são os números dos dados. */
+export interface MilestoneView {
+  at: number;
+  reached: boolean;
+  id: string | null;
+  params: Record<string, number>;
+  options: { id: string; chosen: boolean; params: Record<string, number> }[] | null;
+}
+
+/** Uma skill da classe na janela de Skills (o worker calcula tudo; a tela só desenha). */
+export interface SkillView {
+  id: string;
+  kind: 'main' | 'area' | 'buff' | 'ultimate';
+  tier: number;
+  /** Rank pelos pontos e rank que vale (com "+rank" dos itens). */
+  rank: number;
+  rankWithItems: number;
+  cap: number;
+  /** Vaga em que está equipada (0–3) ou null. */
+  slot: number | null;
+  canRankUp: boolean;
+  err: string | null;
+  /** DPS da skill agora (0 para buff e aura). */
+  dps: number;
+  milestones: MilestoneView[];
+  insignias: [string | null, string | null];
+  /** Insígnias guardadas que cabem na skill, com o ganho de DPS ao encaixar no 1º encaixe livre (fração). */
+  insigniaOptions: { id: string; count: number; gain: number; params: Record<string, number> }[];
+  /** Números das Insígnias encaixadas, para descrever o efeito. */
+  socketedParams: Record<string, Record<string, number>>;
+  /** Como a IA usa a skill e quanto custa (para explicar Área, Buff/Aura e Suprema). */
+  use: { aura: boolean; cooldown: number; mana: number; furyCost: number; furyMin: number; minEnemies: number; duration: number };
+}
+
 export interface TreeView {
+  skills: SkillView[];
   points: number;
   attrPoints: number;
   spent: number;

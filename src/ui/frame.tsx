@@ -343,7 +343,7 @@ export function WindowHost({ children }: { children: (id: TabId) => ComponentChi
   const id = openWindow.value;
   if (!id) return null;
   return (
-    <section class="janela moldura" role="dialog" aria-label={t(`tab.${id}`)}>
+    <section class={`janela moldura janela-${id}`} role="dialog" aria-label={t(`tab.${id}`)}>
       <header class="janela-topo">
         <h2>{t(`tab.${id}`)}</h2>
         <button type="button" class="fechar" aria-label={t('act.close')} onClick={closeWindow}>×</button>
