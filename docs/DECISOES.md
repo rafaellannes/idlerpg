@@ -261,3 +261,25 @@ Formato: data — decisão — por quê.
   - **Achado no caminho:** o texto da Insígnia de raio mostrava "{more_light}" cru desde o ajuste do Martelo; teste novo cobre todo texto de Insígnia.
 - **Tela de Skills pelo esqueleto aprovado (2026-12-10, usuário: "Ficou boa, só não ficou muito claro como troco as skills e como redistribuo os pontos", depois "Sim, aprovada")**: barra com as 4 vagas embaixo; a skill em foco com a trilha de 10 ranks, os marcos e as escolhas dos ranks 4 e 8; as 3 opções da vaga no canto, com "na barra" na que está em uso e o botão "Pôr na barra" (ou "Aprender com 1 ponto"); Insígnias só as que cabem; a ampulheta redistribui todos os pontos com confirmação, e o botão direito devolve o último. Aqui um botão com verbo ficou, porque a ação precisava ser óbvia: a regra "sem botão com verbo" vale para listas e painéis, não para a ação principal da tela. Talentos e IA do herói saem desta tela (`docs/auditoria/2026-12-10-ui/prototipo-skills/README.md`).
 - **Equipamento aprovado, F5 e F6 abertas, cadeias cedo e economia (2026-12-10, usuário: "1 aprovado, 2 sim, 3 a primeira, 4 como recomendado, 5 pode")**: o Equipamento implementado pela F10 foi aprovado e entra no master; abrem as frentes F5 (itens únicos Abrasados) e F6 (Fervor do mapa), e a F3 volta para desenhar `trig` e `chain`; para as cadeias e os abates em massa aparecerem antes das 3 h, a heroína ganha uma Insígnia de cadeia de presente, encaixada sozinha por volta da 1ª hora (ensina o sistema sem deixar o começo mais difícil; as outras opções eram grupos maiores no começo ou a onda do Redemoinho mais cedo); os nomes provisórios da economia ficam (Calor, Afinar, Grampo, ordens de forja, Mercador Errante, Avivar o Calor, Lista de compras); a regra da tarefa parada fica; a aposta ganha garantia de Primoroso depois de N apostas sem ele; o próximo esqueleto é Talentos.
+- **Interface nova, partes 1 a 3 (2026-12-10, frente F10; estrutura aprovada pelo usuário: "Sim, é esse")**:
+  - **Tipografia:** Alegreya no texto e Alegreya SC nos números (`lining-nums tabular-nums`; o subconjunto já guarda os
+    algarismos de largura igual, conferido no navegador); escala de 6 tamanhos em `--fs-s/m/l/xl/t/d` (12, 14, 16, 20, 24,
+    48). Por quê: as fontes de sistema e os 10–16 tamanhos por tela eram a causa medida nº 2 da "cara de site" (UI.md).
+    O "Tamanho do texto" de Opções multiplica os tokens no corpo e nas janelas; o HUD fica fixo (caixas de tamanho fixo).
+  - **Um aviso por vez:** o mais novo substitui o anterior; uma dica com "Entendi" só sai para outra dica; todos vão para
+    a Crônica (menos a subida de nível, que o frame já registra), uma linha por entrada com o texto inteiro no `title`.
+  - **Atalhos de uma tecla** ficam nas preferências da interface (localStorage, não no save); desligados, pedem Shift.
+    "Reduzir tremidas" começa ligado com `prefers-reduced-motion` só quando não há preferência guardada.
+  - **Tela do Herói:** o jogo segue rodando atrás, escurecido; o HUD some e fica inerte enquanto ela está aberta. As telas
+    ainda não refeitas usam uma coluna de ferro centrada até ganharem o seu esqueleto.
+  - **Equipamento:** a "Defesa" é a vida efetiva (o dano que aguenta com armadura, bloqueio, esquiva e resistências), com a
+    explicação na dica; armadura sozinha ignoraria resistência e bloqueio. A prévia vem pronta do worker em `cmp.delta`
+    (DPS e vida arredondados como na ficha, vida efetiva), no melhor espaço para a peça. A área de baixo se chama **Bolsa**,
+    não "Baú" como no esqueleto: o jogo já tem o "Baú da Era" (guardar) e chama a bolsa de Bolsa em todos os textos.
+    A busca e a ordenação saíram; ficou o filtro por raridade (✦ ■ ◆ ★), como no esqueleto. Vender e desmanchar em lote
+    viraram clique no ouro e na fornalha, com confirmação. Arrastar usa eventos de ponteiro (não o arrastar nativo do
+    navegador, que não funciona no toque); no toque, segurar 350 ms antes, para a bolsa continuar rolando, e o menu de
+    contexto do toque longo não equipa. A carta presa (por clique ou toque) carrega as ações; com o mouse, a carta abre ao
+    lado da peça, sem cobri-la. Ícones no tamanho nativo (até 44 px) e a heroína em escala inteira, nada de escala
+    fracionada; arma e escudo em dobro só quando o espaço alto comporta.
+  - **Comparação de itens** passa a contar os +rank de skill do equipamento hipotético (antes, os do equipamento atual).

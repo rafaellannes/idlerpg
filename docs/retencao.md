@@ -209,3 +209,17 @@ e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechani
 - [x] **Aposta com ouro decidida pelo usuário (2026-12-10) e feita na F1, parte 8**: só ouro ganho no jogo, chance de cada
       raridade à vista antes de apostar, limite por área que renova por mapas, a automação nunca aposta. Pendente: proteção
       contra azar para o Primoroso da aposta (item 4 do contrato); o Abrasado na aposta já nasce com a dele (`gamble:unique`).
+
+## Etapa da interface nova (2026-12-10, frente F10)
+
+Referências desta etapa: a reforma das dicas do Last Epoch ([fórum](https://forum.lastepoch.com/t/overhauling-tooltips-to-better-present-information/16076)),
+a prévia do PoE 2 com o inventário mais claro ([PC Gamer](https://pcgamer.com/path-of-exile-2-preview)) e o equilíbrio
+entre informação e expressão na UI ([Game Developer](https://www.gamedeveloper.com/design/-ux-design-balancing-information-and-its-expressiveness---analysis-of-ui-information-presentation-of-games)).
+
+- [x] **Retorno imediato ao equipar** (som, brilho no espaço e na heroína, número que rola até o valor novo): a recompensa
+      do drop termina no corpo da heroína, não numa lista.
+- [x] **Prévia antes de decidir** (os três números mostram quanto mudam ao passar o mouse; marca de melhor na bolsa): a
+      escolha é informada, sem tentativa e erro.
+- [x] **Um aviso por vez, histórico na Crônica**: menos interrupção; nada se perde.
+- Contrato ético: nenhuma marca de "novo" ou de "melhor" pisca sem parar para puxar o clique; a marca de novo some ao
+      passar o mouse e nada na tela tem prazo.

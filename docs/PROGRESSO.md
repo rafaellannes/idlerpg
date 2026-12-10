@@ -564,3 +564,34 @@ Falta: brilho contínuo da guarda armada do Revide (precisa de campo no snapshot
   - quadro de 28×28 e contorno osso;
   - nenhum é cópia dos glifos fúria, força, crítico e sangue.
 - Antes × depois no esqueleto: `art/raw/atributos-esqueleto/antes-depois.png`.
+## Interface nova, partes 1 a 3 (frente F10 do `docs/QUADRO.md`, 2026-12-10)
+
+Pela estrutura aprovada pelo usuário ("Sim, é esse"; esqueleto em `docs/auditoria/2026-12-10-ui/prototipo-equipamento/`).
+Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs/auditoria/2026-12-10-f10/parte1..3`.
+
+- **Parte 1, base:** texto em Alegreya e números em Alegreya SC com algarismos tabulares (saíram system-ui, Consolas e
+  Bahnschrift); escala de 6 tamanhos (12, 14, 16, 20; 24 e 48 nos títulos) em tokens `--fs-*`, com o "Tamanho do texto"
+  valendo nas janelas; um aviso por vez numa faixa acima do altar (no celular em pé, embaixo da arena), com o histórico
+  na Crônica; acessibilidade A1–A6 (contraste sem opacidade, "+" e "−" de 24 px, chave "Atalhos de uma tecla" em Opções,
+  "Reduzir tremidas" ligado com `prefers-reduced-motion` no primeiro uso, `main` e `h1`, títulos da Bancada em sequência,
+  contorno de foco no Fechar).
+- **Parte 2, Tela do Herói** (`src/ui/heroScreen.tsx`): menu de tela cheia no lugar das janelas soltas, trilho de ícones
+  grandes à esquerda (embaixo no celular em pé), nome da tela em Jacquard, jogo rodando atrás escurecido e o HUD inerte;
+  Esc fecha, os atalhos trocam de tela, setas andam pelo trilho, o foco entra e volta. As telas ainda não refeitas
+  aparecem numa coluna de ferro centrada.
+- **Parte 3, Equipamento** (`src/ui/panels/equipment.tsx`, `src/ui/heroSprite.tsx`): a heroína grande respirando, do
+  atlas da arena, em escala inteira; os 10 espaços em volta do corpo com a silhueta da peça; Dano, Vida e Defesa grandes
+  com a prévia do worker (`cmp.delta`); bolsa com brilho de raridade, marca de melhor, de novo e de travado, filtro por
+  raridade, o contador de vendidos da F1, Baú da Era, Lixeira e Materiais; fornalha e ouro para soltar peças; ação
+  direta (arrastar com o ponteiro, inclusive no toque segurando; dois cliques; botão direito; Enter e Delete); carta do
+  item com faixa de raridade e comparação (`ItemCarta` no kit), presa por clique com as ações; som e brilho ao equipar.
+- **Defeito achado e corrigido:** a comparação de itens (marca de melhor, "Equipar melhorias") usava os +rank de skill do
+  equipamento atual e subestimava peça com "+skills"; achado pelo teste de propriedade da prévia
+  (`tests/sim/itemPreview.test.ts`). O golden de 10 min não mudou.
+- **Medido** (`ui-metricas.ts` e `a11y.ts`, 1440 e 360 px): 0 bloco em fonte de sistema em todas as telas (antes 17–74),
+  no máximo 6 tamanhos de letra (antes 10–16), 1 aviso (antes 4), Equipamento com 70 palavras (o inventário tinha 229);
+  axe sem violação nas 16 telas nas duas larguras.
+- **Pendente / para as próximas telas** (cada uma começa por esqueleto em HTML aprovado pelo usuário, montado pela
+  coordenação): Atributos, Skills, Talentos, Bancada, Mapas, Filtro e Opções; os ícones do menu são 32 × 36 e ficam
+  pequenos nos botões de 68 px do trilho (pedem arte maior pela `pixel-art-pipeline`); o som de equipar usa o "unlock"
+  até a frente de efeitos (F3) dar um próprio; o cartão de morte fica atrás da Tela do Herói enquanto ela está aberta.
