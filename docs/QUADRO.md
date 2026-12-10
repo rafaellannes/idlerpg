@@ -18,7 +18,7 @@ ajustar e delega pra outras num fluxo organizado".
 
 | # | Frente | Itens (achados) | Arquivos principais | Depende de | Sessão / branch | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita** até `40bc227`; faltam os ícones de talento |
+| F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita e integrada**: atmosfera e ícones de skill até `40bc227`; 20 ícones de talento e 4 glifos refeitos em `cf39d7b` |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
 | F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** até a parte 9 (`4ee6e7c`, save 10); parte 10 aberta: backup do save (R4 da reauditoria) |
 | F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
@@ -82,6 +82,8 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: F0a encerrada: ícones de talento integrados (`cf39d7b`, 665 testes; vitrine adiada porque a F3 mede FPS na GPU).
 
 - 2026-12-10: integrados F4 parte A (`42cf058`: poções e balanceamento, save 11), F1 parte 9 (`4ee6e7c`), F8 lâmina e
   marca (`6a2253a`, a abertura ficou no branch) e a reauditoria (`b5f23e4`); 662 testes e 59 de navegador. Achados da
