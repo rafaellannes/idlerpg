@@ -556,6 +556,11 @@ Testes: `tests/render/feel.test.ts`, `heroOverlay.test.ts`, `numbers.test.ts`, `
 
 Falta: brilho contínuo da guarda armada do Revide (precisa de campo no snapshot), `depth` nos golpes em cadeia (F4, parte B), mover o `switch` de sons do `App.tsx` para `src/audio` (F10).
 
+Parte 6 (2026-12-10): a arena desenha as reações em cadeia da F4 (`trig` por tipo com teto de 24 por frame, `chain` com
+"x5", pausa e tremida, brasas no chão, lâmina errante), som por gatilho subindo 2 semitons por elo, fanfarra de fim de
+cadeia, "sala limpa" e a guarda armada do Revide (campo `hero.guard` no snapshot). Falta: mover o `switch` de sons do
+`App.tsx` para `src/audio` (F10).
+
 ### Emblemas de atributo (feitos)
 
 - Para a tela de Atributos (esqueleto aprovado em `docs/auditoria/2026-12-10-ui/prototipo-atributos`, branch da

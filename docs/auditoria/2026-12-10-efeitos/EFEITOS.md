@@ -135,6 +135,41 @@ Meta da coordenação (60 fps no 1% pior com 200 monstros e CPU 4×): cumprida n
 (68–85, conforme a carga da máquina). Para medir de novo: GPU sem outro programa segurando VRAM (`nvidia-smi` abaixo de
 ~3 GB), máquina sem outro banco ou geração rodando, e a mediana de 3 rodadas (`BENCH_CPU=4 BENCH_SCENES=pico`).
 
+## Parte 6: reações em cadeia na arena (gatilhos da F4 parte B)
+
+Pedido da coordenação depois da integração da F4 parte B (`369910e`), aprovado pelo usuário: as cadeias aconteciam, mas
+a arena ignorava `trig` e `chain`, as brasas no chão viravam uma rachadura de comprimento zero e a lâmina errante não era
+desenhada. Commit `3b1dc49`.
+
+| Evento | O que a arena desenha | Som | Teto |
+| --- | --- | --- | --- |
+| `trig` arc | raio em zigue-zague de alvo em alvo (`pts`), brilho largo por baixo, estalo em cada alvo | `zap` | 24 gatilhos por frame (especificação C6); acima, só os números |
+| `trig` shockwave / explode | onda achatada até o raio (+ poeira) / clarão no miolo e faíscas | `boom` | idem |
+| `trig` shards | estalo de cristal no ponto de saída (os cortes voam como projéteis) | `shard` | idem |
+| `trig` embers | chama curta; o círculo em brasa fica no chão pulsando, com faíscas | `ember` | idem |
+| `trig` summon | coluna fria e anel; a lâmina errante gira e some no fim (`summons`) | `summon` | idem |
+| `trig` grant | faíscas douradas e brilho leve no corpo dela | — (frequente) | idem |
+| `chain` (3+ elos) | "x5" no fim da cadeia, mais quente com mais elos; anel; com 4+ elos, pausa de 40 ms e tremida | fanfarra subindo com os elos | 2 rótulos por frame |
+| Golpe com `d` | número esquenta por elo (amarelo, laranja, vermelho claro) | — | teto de números |
+| Guarda do Revide armada | silhueta de aço atrás do corpo (`hero.guard`, campo novo no snapshot) | — | — |
+| Sala limpa (`fight` → `toExit`/`done`) | (a marca no chão é da F8) | acorde curto | 1 por segundo |
+
+- Cor do gatilho: pelo elemento; físico esquenta pelo elo (a mesma escala dos números). Cada elo deixa o efeito 10% maior.
+- Som de gatilho: um por tipo por frame, 2 semitons acima por elo do mais fundo (até uma oitava).
+- "Reduzir tremidas e flashes" corta a pausa e a tremida do fim de cadeia e metade das faíscas; os raios e anéis ficam.
+- O 3º elo continua #ff5a3a, não o #b8361a da `game-feel`: o escuro tinha 3,3:1 de contraste com o contorno dos números.
+- Capturas: `screens/lado/p6-cadeia.png` (onda do Redemoinho e estilhaços de verdade; 40 ondas num frame viram 24),
+  `screens/lado/p6-raio-x5.png` (raio e "x5"), `screens/lado/p6-guarda.png` (antes | depois da guarda armada).
+- Teste: `FrameBudget` (teto por frame, propriedade de nunca passar do teto), sons por elo e "sala limpa"
+  (`tests/audio/layers.test.ts`), vitrine com a cena "reações em cadeia" exigindo exatamente 24 gatilhos desenhados de 40.
+
+Banco do pico com CPU 4×, antes (`master` `369910e`) e depois, em seguida, com a máquina calma (CPU a 15–17%):
+antes 215,1 fps de média / 64,1 no 1% pior / quadro máximo 23,7 ms (`logs/cadeia-calmo-A.json`); depois 214,5 / 64,5 /
+23,6 ms (`logs/cadeia-calmo-B.json`). Sem custo mensurável, e acima de 60. Uma rodada só por par: a máquina passou mais de
+30 min saturada por outras frentes (dois `balance.ts` de 10 h, `diversao.ts` de 600 min, testes de navegador da F10 e da F5).
+As 3 rodadas aos pares feitas nesse período (`logs/cadeia-A*.json`, `cadeia-B*.json`) não valem como número absoluto
+(até o `master` deu 5–11 fps), mas em nenhum par o código novo ficou atrás.
+
 ## Revisão adversarial
 
 Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`, `systematic-debugging` e
