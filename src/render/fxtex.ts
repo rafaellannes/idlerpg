@@ -12,7 +12,6 @@ export interface FxTextures {
   arc: Texture;
   beam: Texture;
   orb: Texture;
-  bladeProj: Texture;
   spark: Texture;
   hand: Texture;
   crystal: Texture;
@@ -108,11 +107,6 @@ export function buildFxTextures(): FxTextures {
       x.fillStyle = '#ffffff';
       x.fillRect(1, 0, 3, 5);
       x.fillRect(0, 1, 5, 3);
-    }),
-    bladeProj: canvasTex(9, 3, (x) => {
-      x.fillStyle = '#ffffff';
-      x.fillRect(0, 1, 9, 1);
-      x.fillRect(2, 0, 6, 3);
     }),
     spark: canvasTex(2, 2, (x) => {
       x.fillStyle = '#ffffff';

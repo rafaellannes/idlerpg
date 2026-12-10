@@ -1,0 +1,29 @@
+{
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    {
+      "id": "vfx_lamina",
+      "style": "vfx",
+      "w": 768,
+      "h": 384,
+      "seed": 8101,
+      "count": 3,
+      "prompt": "a single ghostly spectral sword blade flying horizontally, the sharp tip pointing to the right, no hilt and no handle, translucent pale cyan and white glowing steel with a bright white edge, a short wispy ghost trail streaming behind it to the left",
+      "escolhida": "vfx_lamina-3.png (semente 8103): lâmina fina sem guarda com o rastro espectral atrás; a 1 tinha correntes soltas no cabo, a 2 o rastro do lado da ponta",
+      "processar": "node scripts/art/fx.mjs --in art/raw/lote22-lamina/vfx_lamina-3.png --out src/assets/fx/blade.png --level 1 --band 4 --squash 0.3 --height 14 --colors 12 --gray 1 --lim 40 --tip 12",
+      "nota": "encurtada 0,3 e afinada na ponta: na densidade das artes de efeito (4 px de arte por pixel lógico) a lâmina comprida virava um risco de 1 px; agora tem ~3,5 px lógicos de espessura, como a barra antiga"
+    },
+    {
+      "id": "vfx_marca",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8201,
+      "count": 3,
+      "prompt": "a brand mark of glowing molten ember burned into the ground, seen from directly above: one thick circular ring of orange ember, slightly taller than wide, with a single small flame-shaped drip hanging from the bottom of the ring, a few short runic notches around the outside of the ring, symmetrical, simple bold shape",
+      "escolhida": "vfx_marca-1.png (semente 8201): anel grosso de brasa com a gota embaixo; estados em scripts/art/marca.mjs (art/prompts/marca.json)"
+    }
+  ]
+}

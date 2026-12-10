@@ -7,6 +7,12 @@
 // --gray 1: passa para tons de cinza (efeito tingido pelo jogo, ex.: estrela de impacto na cor do elemento).
 // --smooth 1: redução por média, sem limitar a paleta (luz com degradê, ex.: coluna do drop; a paleta curta a
 //   transformava num retângulo duro).
+// Para projétil comprido (lâmina das Lâminas Espectrais), antes de recortar:
+// --level 1: gira até o efeito ficar na horizontal (reta pelos pontos mais claros de cada coluna), ponta à direita;
+// --band N: guarda só a faixa das linhas mais claras, com N pixels de folga (tira fumaça solta acima e abaixo);
+// --squash K: encurta na horizontal (K < 1) com média: lâmina longa e fina vira uma barra de 2 px no tamanho do jogo.
+// --tip N: depois de reduzir, afina as últimas N colunas até uma ponta na linha mais forte (encurtar deixa a ponta
+//   rombuda, como uma cunha).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -17,8 +23,61 @@ const a = {};
 for (let i = 2; i < process.argv.length; i += 2) a[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!a.in || !a.out) throw new Error('uso: --in <png> --out <png> --height N');
 const LIM = Number(a.lim ?? 24);
-const src = PNG.sync.read(readFileSync(a.in));
+const src = prepare(PNG.sync.read(readFileSync(a.in)));
 const { width: W, height: H, data } = src;
+
+/** --level, --band e --squash (ver o topo). Devolve a imagem pronta para o recorte pela luz. */
+function prepare(img) {
+  const lum = (im, x, y) => { const i = (y * im.width + x) * 4; return im.data[i] + im.data[i + 1] + im.data[i + 2]; };
+  let out = img;
+  if (a.level === '1') {
+    let sx = 0; let sy = 0; let sxx = 0; let sxy = 0; let n = 0;
+    for (let x = 0; x < out.width; x++) {
+      let by = 0; let bv = 0;
+      for (let y = 0; y < out.height; y++) { const v = lum(out, x, y); if (v > bv) { bv = v; by = y; } }
+      if (bv > 600) { sx += x; sy += by; sxx += x * x; sxy += x * by; n++; }
+    }
+    const th = Math.atan((n * sxy - sx * sy) / (n * sxx - sx * sx));
+    const r = new PNG({ width: out.width, height: out.height });
+    const cx = out.width / 2; const cy = out.height / 2; const c = Math.cos(th); const s = Math.sin(th);
+    for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) {
+      const ox = cx + (x - cx) * c - (y - cy) * s; const oy = cy + (x - cx) * s + (y - cy) * c;
+      const x0 = Math.floor(ox); const y0 = Math.floor(oy); const fx = ox - x0; const fy = oy - y0; const o = (y * r.width + x) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        let v = 0;
+        for (const [xx, yy, w] of [[x0, y0, (1 - fx) * (1 - fy)], [x0 + 1, y0, fx * (1 - fy)], [x0, y0 + 1, (1 - fx) * fy], [x0 + 1, y0 + 1, fx * fy]]) {
+          if (xx >= 0 && yy >= 0 && xx < out.width && yy < out.height) v += out.data[(yy * out.width + xx) * 4 + ch] * w;
+        }
+        r.data[o + ch] = Math.round(v);
+      }
+      r.data[o + 3] = 255;
+    }
+    console.log(`nivelado: ${(th * 180 / Math.PI).toFixed(1)}°`);
+    out = r;
+  }
+  if (a.band) {
+    const pad = Number(a.band);
+    const rows = [];
+    for (let y = 0; y < out.height; y++) { let c = 0; for (let x = 0; x < out.width; x++) if (lum(out, x, y) > 450) c++; if (c > 40) rows.push(y); }
+    if (rows.length) {
+      const y0 = rows[0] - pad; const y1 = rows.at(-1) + pad;
+      for (let y = 0; y < out.height; y++) if (y < y0 || y > y1) for (let x = 0; x < out.width; x++) { const i = (y * out.width + x) * 4; out.data[i] = 0; out.data[i + 1] = 0; out.data[i + 2] = 0; }
+    }
+  }
+  if (a.squash) {
+    const k = Number(a.squash);
+    const r = new PNG({ width: Math.max(1, Math.round(out.width * k)), height: out.height });
+    for (let y = 0; y < r.height; y++) for (let x = 0; x < r.width; x++) {
+      const acc = [0, 0, 0]; let n = 0;
+      for (let xx = Math.floor(x / k); xx < Math.min(out.width, Math.ceil((x + 1) / k)); xx++) { const i = (y * out.width + xx) * 4; for (let ch = 0; ch < 3; ch++) acc[ch] += out.data[i + ch]; n++; }
+      const o = (y * r.width + x) * 4;
+      for (let ch = 0; ch < 3; ch++) r.data[o + ch] = Math.round(acc[ch] / Math.max(1, n));
+      r.data[o + 3] = 255;
+    }
+    out = r;
+  }
+  return out;
+}
 let x0 = W; let y0 = H; let x1 = -1; let y1 = -1;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const i = (y * W + x) * 4;
@@ -66,5 +125,21 @@ execFileSync(process.execPath, ['scripts/art/pixelate.mjs', '--in', tmp, '--out'
   '--colors', String(a.colors ?? 20), '--bg', 'keep', '--outline', '0', '--shadow', '0'], { stdio: 'pipe' });
 const out = PNG.sync.read(readFileSync(a.out));
 lightToAlpha(out.data);
+if (a.tip) {
+  // Ponta: acha a última coluna cheia; N colunas antes dela, o meio da faixa cheia é o eixo; dali até a borda a meia
+  // altura permitida cai até zero (triângulo), e o que passa dela some.
+  const N = Number(a.tip);
+  const alpha = (x, y) => out.data[(y * out.width + x) * 4 + 3];
+  let last = out.width - 1;
+  while (last > 0 && ![...Array(out.height).keys()].some((y) => alpha(last, y) > 128)) last--;
+  const x0 = Math.max(0, last - N);
+  const solid = [...Array(out.height).keys()].filter((y) => alpha(x0, y) > 128);
+  const axis = solid.length ? (solid[0] + solid.at(-1)) / 2 : out.height / 2;
+  const half = solid.length / 2;
+  for (let x = x0; x < out.width; x++) {
+    const h = x > last ? -1 : half * (1 - (x - x0) / Math.max(1, last - x0 + 1));
+    for (let y = 0; y < out.height; y++) if (Math.abs(y - axis) > h + 0.5) out.data[(y * out.width + x) * 4 + 3] = 0;
+  }
+}
 writeFileSync(a.out, PNG.sync.write(out));
 console.log(`${a.out}: ${out.width}×${out.height} (recorte ${crop.width}×${crop.height})`);

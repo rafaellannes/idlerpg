@@ -14,6 +14,7 @@ import fxWarnUrl from '../assets/fx/warn.png';
 import fxAshUrl from '../assets/fx/ash.png';
 import fxEmberUrl from '../assets/fx/ember.png';
 import fxSmokeUrl from '../assets/fx/smoke.png';
+import fxBladeUrl from '../assets/fx/blade.png';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -43,6 +44,8 @@ interface FxArt {
   slash: Texture; hit: Texture; beam: Texture; dust: Texture;
   /** Efeitos dos monstros (lote 16 do FLUX): garra, moedas do baú, bola de fogo, lança e espinhos de gelo, aviso no chão. */
   claw: Texture; coins: Texture; fireball: Texture; iceshard: Texture; icespikes: Texture; warn: Texture;
+  /** Lâmina das Lâminas Espectrais (FLUX, lote 22), em cinza: o jogo tinge pelo elemento. */
+  blade: Texture;
 }
 /** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
 interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
@@ -374,6 +377,7 @@ export class Arena {
       claw: await Assets.load<Texture>(fxClawUrl), coins: await Assets.load<Texture>(fxCoinsUrl),
       fireball: await Assets.load<Texture>(fxFireballUrl), iceshard: await Assets.load<Texture>(fxIceshardUrl),
       icespikes: await Assets.load<Texture>(fxIcespikesUrl), warn: await Assets.load<Texture>(fxWarnUrl),
+      blade: await Assets.load<Texture>(fxBladeUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
@@ -1339,9 +1343,10 @@ export class Arena {
         s.scale.set(d, d * 0.7);
         s.tint = el !== 'phys' ? EL_TINT[el] ?? 0xffffff : 0xffffff;
       } else {
-        s.texture = this.fx.bladeProj;
+        // Lâmina espectral: arte do FLUX (ponta à direita), na densidade das outras artes de efeito (HD por pixel lógico).
+        s.texture = this.fxArt.blade;
         s.rotation = ang;
-        s.scale.set(1);
+        s.scale.set(1 / HD);
         s.tint = el === 'cold' ? 0x9fdcff : el === 'light' ? 0xfff29a : el === 'fire' ? 0xffa060 : 0x9ff3ff;
       }
       s.position.set(f.proj[i]! * TILE, f.proj[i + 1]! * TILE - 8);

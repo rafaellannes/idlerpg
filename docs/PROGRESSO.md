@@ -486,3 +486,19 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
   dreno de ouro 80/94/71 → 41/99/54 (semente 1) e 69/90/65 → 68/70/57 (semente 3), com o blood_whirl da semente 1 ganhando
   +56% de ouro por um item com 76% de achado de ouro; nível 30 do living_wall saiu da meta (3,59 e 3,92 h). Primeira hora
   igual. Pendente para o balanceamento (F4): o ritmo até o nível 30 já estava abaixo de 4 h nas outras builds.
+
+## Identidade visual, frente F8 (2026-12-10)
+
+Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais, no branch `claude/f8-arte-identidade-d1d016`.
+
+### Lâmina das Lâminas Espectrais (feita)
+
+- A lâmina desenhada por código (barra de 9×3, pendência herdada da F0b) virou arte de efeito do FLUX local (lote 22,
+  3 sementes, GPU livre combinada com a sessão de telas): `src/assets/fx/blade.png`, 48×14, em cinza para o jogo
+  tingir pelo elemento.
+- O `scripts/art/fx.mjs` ganhou `--level`, `--band`, `--squash` e `--tip`: nivelar, recortar a faixa, encurtar e
+  afinar a ponta de um projétil comprido. A receita está em `art/prompts/lote22-lamina.json`.
+- Arena: a textura entra com as outras artes de efeito (`fxArt.blade`, escala 1/HD); `bladeProj` saiu de `fxtex.ts`.
+- Teste `tests/render/bladeArt.test.ts`: cinza, comprida com a ponta à direita, tamanho de projétil.
+- Comparação na vitrine: `art/raw/lamina/vitrine/antes-depois2.png`.
+
