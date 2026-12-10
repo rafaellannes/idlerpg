@@ -1,0 +1,11 @@
+{
+  "rules": { "maxDepth": 4, "maxDepthEco": 5, "maxPerTick": 48, "maxQueue": 256, "dotKillCoef": 0.5, "maxSummons": 6 },
+  "skillCoef": {
+    "whirlwind": 0.5, "tornado": 0.4, "blades": 0.6, "aura_pulse": 0.25, "awaken_end": 0.8, "ground": 0.2,
+    "thorns": 0, "reflect": 0
+  },
+  "summons": [
+    { "id": "wandering_blade", "speed": 8, "range": 5, "hitEvery": 0.5, "dmg": { "from": "main", "eff": 0.35, "type": "phys" } }
+  ],
+  "previewTargets": { "explode": 3, "shockwave": 4, "arc": 3, "shards": 2, "embers": 2, "summon": 1 }
+}

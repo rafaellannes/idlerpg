@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey } from '../data/schemas';
+import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey, type TriggerDef } from '../data/schemas';
 import { affixValue, baseStats, resolveAffix } from './items';
 import { EQUIP_SLOTS, type Attrs, type Character, type EquipSlot, type Item } from './state';
 
@@ -83,9 +83,12 @@ export function skillDef(id: string): SkillDef {
 /** Escolha em cada marco (rank do marco → id da opção). */
 export type BranchChoices = Readonly<Record<string, string>>;
 
-/** Os marcos que valem no rank, com a opção escolhida (sem escolha, a primeira). */
-function activeSteps(def: SkillDef, rank: number, choices: BranchChoices): { set?: Record<string, number | boolean>; add?: Record<string, number> }[] {
-  const out: { set?: Record<string, number | boolean>; add?: Record<string, number> }[] = [];
+/** Marco (ou opção escolhida dele) que vale no rank. */
+export interface ActiveStep { set?: Record<string, number | boolean>; add?: Record<string, number>; triggers?: TriggerDef[] }
+
+/** Os marcos que valem no rank, com a opção escolhida (sem escolha, a primeira), na ordem dos ranks. */
+export function activeSteps(def: SkillDef, rank: number, choices: BranchChoices): ActiveStep[] {
+  const out: ActiveStep[] = [];
   for (const r of def.ranks) {
     if (rank < r.at) continue;
     if (r.options) out.push(r.options.find((o) => o.id === choices[String(r.at)]) ?? r.options[0]!);

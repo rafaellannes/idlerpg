@@ -13,12 +13,30 @@ import filtersJson from '../data/filters.json';
 import eventsJson from '../data/events.json';
 import onboardingJson from '../data/onboarding.json';
 import potionsJson from '../data/potions.json';
+import triggersJson from '../data/triggers.json';
 import {
   affixesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
-  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, progressionSchema, roomsSchema, zonesSchema,
-  type AffixDef, type BaseDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
+  insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, triggersDataSchema, progressionSchema, roomsSchema, zonesSchema,
+  type AffixDef, type BaseDef, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type ZoneDef,
 } from '../data/schemas';
 import { raritySchema } from './state';
+
+export interface TriggerSource { where: string; list: readonly TriggerDef[] }
+
+/**
+ * Gatilhos de todas as fontes (docs/especificacao-unicos-gatilhos.md, 1.1): o id é único no jogo inteiro (a recarga e
+ * o "uma vez por cadeia" usam o id), a invocação existe em `triggers.json` e a skill de `when` existe. Lança erro legível.
+ */
+export function indexTriggers(sources: readonly TriggerSource[], summonIds: ReadonlySet<string>, skillIds: ReadonlySet<string>): Map<string, TriggerDef> {
+  const out = new Map<string, TriggerDef>();
+  for (const { where, list } of sources) for (const t of list) {
+    if (out.has(t.id)) throw new Error(`Gatilho repetido: ${t.id} (${where})`);
+    out.set(t.id, t);
+    if (t.effect === 'summon' && !summonIds.has(t.summon)) throw new Error(`Gatilho ${t.id}: invocação desconhecida ${t.summon}`);
+    for (const sid of [t.when?.skill, t.when?.heroBuff]) if (sid && !skillIds.has(sid)) throw new Error(`Gatilho ${t.id}: skill desconhecida ${sid}`);
+  }
+  return out;
+}
 
 /** Carrega e valida todos os JSON de balanceamento. Lança erro legível se algum dado estiver inválido. */
 function loadData() {
@@ -42,6 +60,7 @@ function loadData() {
   const events = parse('events', eventsSchema, eventsJson);
   const onboarding = parse('onboarding', onboardingSchema, onboardingJson);
   const potions = parse('potions', potionsSchema, potionsJson);
+  const triggers = parse('triggers', triggersDataSchema, triggersJson);
 
   const affixById = new Map<string, AffixDef>();
   for (const a of [...affixes.affixes, ...affixes.implicits]) affixById.set(a.id, a);
@@ -92,10 +111,20 @@ function loadData() {
   if (potionTypeById.size !== potions.types.length) throw new Error('Poções: tipo repetido');
   if (potionTriggerById.size !== potions.triggers.length) throw new Error('Poções: gatilho repetido');
   if (!potionTriggerById.has(potions.slotDefault.trigger)) throw new Error(`Poções: gatilho padrão desconhecido ${potions.slotDefault.trigger}`);
+  const sources: TriggerSource[] = insignias.insignias.map((ins) => ({ where: `Insígnia ${ins.id}`, list: ins.triggers ?? [] }));
+  for (const cls of classes.classes) {
+    for (const n of cls.nodes) sources.push({ where: `talento ${n.id}`, list: n.triggers ?? [] });
+    for (const sk of cls.skills) for (const r of sk.ranks) {
+      sources.push({ where: `${sk.id} rank ${r.at}`, list: r.triggers ?? [] });
+      for (const o of r.options ?? []) sources.push({ where: `${sk.id} rank ${r.at} ${o.id}`, list: o.triggers ?? [] });
+    }
+  }
+  const triggerById = indexTriggers(sources, new Set(triggers.summons.map((x) => x.id)), new Set(skillById.keys()));
 
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById, potionTypeById, potionTriggerById,
+    triggers, triggerById,
   };
 }
 

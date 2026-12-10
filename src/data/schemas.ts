@@ -26,6 +26,104 @@ export type DmgType = z.infer<typeof dmgType>;
 const range = z.tuple([z.number(), z.number()]);
 const statMods = z.partialRecord(statKey, z.number());
 
+// ─────────────── gatilhos (docs/especificacao-unicos-gatilhos.md, parte 1) ───────────────
+
+/** Eventos que disparam gatilhos. */
+export const TRIGGER_ON = ['hit', 'crit', 'kill', 'freeze', 'ignite', 'shock', 'block', 'minionDeath'] as const;
+export const triggerOn = z.enum(TRIGGER_ON);
+export type TriggerOn = z.infer<typeof triggerOn>;
+/** O que o gatilho faz. */
+export const TRIGGER_EFFECTS = ['explode', 'arc', 'shards', 'embers', 'summon', 'shockwave', 'grant'] as const;
+export const triggerEffect = z.enum(TRIGGER_EFFECTS);
+export type TriggerEffect = z.infer<typeof triggerEffect>;
+export const TRIGGER_AILMENTS = ['bleed', 'ignite', 'shock', 'chill', 'freeze'] as const;
+const ailmentKey = z.enum(TRIGGER_AILMENTS);
+/** Doenças do alvo que uma condição pode pedir. */
+export const VICTIM_AILMENTS = ['bleed', 'burn', 'chill', 'frozen', 'shock'] as const;
+export const TIERS = ['normal', 'elite', 'rare', 'boss'] as const;
+
+/** De onde sai o dano do efeito. */
+export const trigDmgSchema = z.object({
+  /** main: golpe da skill principal; hit: o pacote do acerto que disparou (antes da mitigação); victimLife: fração da
+   *  vida máxima de quem morreu (só com on = kill; nunca é crítico). */
+  from: z.enum(['main', 'hit', 'victimLife']),
+  /** Multiplicador sobre a origem (em `embers`, por segundo). */
+  eff: z.number().min(0),
+  /** Converte todo o dano para este tipo; sem `type`, mantém a mistura da origem. */
+  type: dmgType.optional(),
+  /** ailmentOnly: só aplica as doenças do pacote, sem dano. */
+  apply: z.enum(['hit', 'ailmentOnly']).default('hit'),
+  canCrit: z.boolean().default(true),
+});
+export type TrigDmg = z.infer<typeof trigDmgSchema>;
+
+/** Condições (todas precisam valer). Chave desconhecida é erro, para dado com erro de digitação não passar. */
+const trigWhen = z.strictObject({
+  victim: z.array(z.enum(VICTIM_AILMENTS)).optional(),
+  minTier: z.enum(TIERS).optional(),
+  /** A skill que começou a cadeia tem alguma destas tags. */
+  skillTags: z.array(z.string()).optional(),
+  skill: z.string().optional(),
+  /** Buff ativo na heroína (id). */
+  heroBuff: z.string().optional(),
+  /** Só eventos diretos (profundidade 0). */
+  direct: z.boolean().optional(),
+});
+
+const trigBase = {
+  id: z.string().min(1),
+  on: triggerOn,
+  /** Chance por evento, antes do coeficiente (efetiva = chance × coeficiente do evento). */
+  chance: z.number().min(0).max(1),
+  /** Recarga interna da fonte, em segundos. */
+  icd: z.number().min(0),
+  /** Coeficiente que o efeito passa adiante (0 = os acertos dele nunca disparam nada). */
+  procCoef: z.number().min(0).max(1),
+  when: trigWhen.optional(),
+  /** Chance extra de doença nos acertos do efeito. */
+  addAilment: z.partialRecord(ailmentKey, z.number().min(0).max(1)).optional(),
+  /** Efeito visual que a arena já desenha (`FrameFx` cast com este nome); sem ele, sai o `trig` genérico. */
+  fx: z.string().optional(),
+};
+
+export const triggerSchema = z.discriminatedUnion('effect', [
+  z.object({ ...trigBase, effect: z.literal('explode'), dmg: trigDmgSchema, radius: z.number().positive() }),
+  z.object({ ...trigBase, effect: z.literal('shockwave'), dmg: trigDmgSchema, radius: z.number().positive(), stun: z.number().min(0).default(0) }),
+  z.object({ ...trigBase, effect: z.literal('arc'), dmg: trigDmgSchema, jumps: z.number().int().min(1).max(8), range: z.number().positive() }),
+  z.object({ ...trigBase, effect: z.literal('shards'), dmg: trigDmgSchema, count: z.number().int().min(1).max(12),
+    speed: z.number().positive(), range: z.number().positive(), pierce: z.number().int().min(0) }),
+  z.object({ ...trigBase, effect: z.literal('embers'), dmg: trigDmgSchema, radius: z.number().positive(), duration: z.number().positive() }),
+  z.object({ ...trigBase, effect: z.literal('summon'), summon: z.string(), duration: z.number().positive(), max: z.number().int().min(1).max(4) }),
+  z.object({ ...trigBase, effect: z.literal('grant'), procCoef: z.literal(0),
+    grant: z.object({ potion: z.number().int().min(0).optional(), fury: z.number().min(0).optional(), heal: z.number().min(0).max(1).optional() }) }),
+]);
+export type TriggerDef = z.infer<typeof triggerSchema>;
+const triggerList = z.array(triggerSchema).optional();
+
+/** `src/data/triggers.json`: regras globais, coeficiente dos golpes e invocações. */
+export const triggersDataSchema = z.object({
+  rules: z.object({
+    maxDepth: z.number().int().min(1).max(6),
+    maxDepthEco: z.number().int().min(1).max(6),
+    /** Eventos processados por tick; o resto espera o tick seguinte. */
+    maxPerTick: z.number().int().min(1),
+    /** Acima disso o evento novo é descartado e contado. */
+    maxQueue: z.number().int().min(1),
+    /** Coeficiente do abate por sangramento ou queimadura (começa uma cadeia nova). */
+    dotKillCoef: z.number().min(0).max(1),
+    maxSummons: z.number().int().min(1),
+  }),
+  /** Coeficiente dos golpes (padrão 1), por id da skill ou do golpe derivado. */
+  skillCoef: z.record(z.string(), z.number().min(0).max(1)),
+  summons: z.array(z.object({
+    id: z.string(),
+    speed: z.number().positive(), range: z.number().positive(), hitEvery: z.number().positive(),
+    dmg: trigDmgSchema,
+  })),
+  /** Alvos esperados por efeito, só para a previsão de dano. */
+  previewTargets: z.partialRecord(triggerEffect, z.number().positive()),
+});
+
 export const configSchema = z.object({
   tickRate: z.number().int().positive(),
   tileSize: z.number().int().positive(),
@@ -157,7 +255,9 @@ const rankStep = z.object({
   id: z.string().optional(),
   set: stepSet.optional(),
   add: stepAdd.optional(),
-  options: z.array(z.object({ id: z.string(), set: stepSet.optional(), add: stepAdd.optional() })).length(2).optional(),
+  options: z.array(z.object({ id: z.string(), set: stepSet.optional(), add: stepAdd.optional(), triggers: triggerList })).length(2).optional(),
+  /** Gatilhos que o marco liga (com a skill na barra e o rank ≥ `at`). */
+  triggers: triggerList,
 });
 export const skillKind = z.enum(['main', 'area', 'buff', 'ultimate']);
 export type SkillKind = z.infer<typeof skillKind>;
@@ -247,6 +347,8 @@ const nodeDef = z.object({
   max: z.number().int().positive(),
   mods: statMods,
   req: z.record(z.string(), z.number().int()).optional(),
+  /** Gatilhos enquanto o nó estiver comprado. */
+  triggers: triggerList,
 });
 export type NodeDef = z.infer<typeof nodeDef>;
 
@@ -296,6 +398,8 @@ const insigniaDef = z.object({
   stunChance: z.number().optional(),
   leech: z.number().optional(),
   durationMore: z.number().optional(),
+  /** Gatilhos só nos eventos cuja raiz é a skill onde a Insígnia está encaixada. */
+  triggers: triggerList,
 });
 export type InsigniaDef = z.infer<typeof insigniaDef>;
 export const insigniasSchema = z.object({ insignias: z.array(insigniaDef) });
