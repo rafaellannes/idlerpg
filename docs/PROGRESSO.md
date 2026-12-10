@@ -86,6 +86,20 @@ visual, registros e commit.
 
    Pendente:
    - abates de 10+ em 1 s antes de 3 h: resolvido, era a medida (`diversao.ts` não contava as janelas de 10+); corrigida na parte C, já são ~3 por mapa de 30 a 60 min (ver `docs/DECISOES.md`).
+   - abates de 10+ em 1 s antes de 3 h (0,1–0,2 por mapa): grupos maiores ou mais juntos nas primeiras zonas, em `zones.json` (área da F6).
+3i. [x] **Abrasados, a raridade dos únicos** (2026-12-10, frente F5; detalhes em `docs/DECISOES.md`):
+   - os 8 Abrasados do Guerreiro (`src/data/uniques.json`), save 12, drop por chefe com proteção contra azar, 1º garantido no
+     Círculo I, despertar por abates, aposta do Mercador com o Abrasado antes da tabela;
+   - Bancada, filtro, bolsa e automação nunca destroem nem trocam um Abrasado;
+   - carta com nome, cor de brasa, mecânica com os números dos dados, desvantagem e barra do despertar; chance por chefe nos Círculos;
+   - medido: 0,9–1,3 Abrasado/h, maior intervalo ≤ 2,18 h, Registro 3–7/8 em 10 h, nível 30 em 3,86–4,51 h; 1ª hora igual.
+
+   Pendente:
+   - previsão de dano da mecânica na dica e no "Equipar melhorias" (I7);
+   - tela do Registro de Abrasados (I8, com a F10);
+   - arte: escudete, anel de brasas, 8 ícones e feixe próprio; som `drop3` (I9, com aprovação);
+   - quem joga parado nunca equipa um Abrasado (a automação só sugere): decidir se o 1º garantido entra sozinho;
+   - proteção contra azar do Primoroso da aposta (decisão do usuário).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador

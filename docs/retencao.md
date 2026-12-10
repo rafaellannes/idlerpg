@@ -244,3 +244,21 @@ sensação de autonomia; o automático tira controle, mas não piora a experiên
       vem depois).
 - [x] **Sem castigo para quem fica parado**: Fervor 0 é o jogo de antes; o automático nunca passa do que a build aguenta.
 - Contrato ético: nada de cronômetro ou de bônus que some; o Fervor não custa recurso e não tem prazo.
+
+## Etapa dos Abrasados (2026-12-10, frente F5)
+
+Referências desta etapa, além das da especificação (`docs/especificacao-unicos-gatilhos.md`: PoE 2, Last Epoch, Diablo 4):
+a [mitigação de azar do Old School RuneScape](https://oldschool.runescape.wiki/w/Bad_luck_mitigation) (chance que sobe perto
+do limite e proteção contra repetidos, para cada peça sair ao menos uma vez) e a discussão de que um contador de garantia à
+vista também é um empurrão para continuar gastando ([pity system, G2A](https://www.g2a.com/news/glossary/what-is-a-pity-system-in-gaming-how-guaranteed-pulls-and-drop-protection-work/);
+[GameDev.net](https://gamedev.net/news/3360-stop-bad-rng-build-a-pity-system/)).
+
+- [x] **Chance à vista e garantia**: os Círculos mostram "X% por vitória agora · garantido em até N vitórias" por chefe, e o
+      Mercador mostra a linha do Abrasado e "garantido em até N apostas", pelas mesmas funções do sorteio.
+- [x] **Proteção contra azar que acompanha o jogador**: os dois chefes dos Círculos dividem o contador, então trocar de zona
+      não zera nem divide a espera (antes: até 3,3 h sem Abrasado). Maior intervalo medido: 2,18 h.
+- [x] **Proteção contra repetidos (newBias)**: o que falta no Registro pesa o dobro, como a proteção de jóias do OSRS.
+- [x] **Nada se perde**: o Abrasado nunca vai para a lixeira nem é vendido pela automação; o Registro fica fora da Era.
+- [x] **Recompensa média nos desertos**: o despertar (500, 2.000, 6.000 abates) é determinístico, com barra na carta.
+- [ ] **Contador de aposta como empurrão**: "garantido em até N apostas" pode puxar para apostar o ouro todo. Fica aceitável
+      porque é ouro ganho no jogo, com limite por área que renova por mapas; observar no teste com pessoas.
