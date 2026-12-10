@@ -283,3 +283,9 @@ Formato: data — decisão — por quê.
     lado da peça, sem cobri-la. Ícones no tamanho nativo (até 44 px) e a heroína em escala inteira, nada de escala
     fracionada; arma e escudo em dobro só quando o espaço alto comporta.
   - **Comparação de itens** passa a contar os +rank de skill do equipamento hipotético (antes, os do equipamento atual).
+- **Prévia por passar o mouse nunca mexe no layout e não existe no toque (2026-12-10, F10, achado R1 da reauditoria)**: a
+  prévia que empurrava a bolsa fazia o toque errar o item no celular e no tablet em pé. Em `.retrato` e com `(hover: none)`
+  (`canHover()` em `ui/touch.ts`) o primeiro toque escolhe a peça e a escolha é a prévia; o espaço da diferença fica sempre
+  reservado. Toque e clique se testam com ponteiro de verdade (projeto `browser-toque`, `userEvent.click`), nunca com
+  `element.click()`. Regra acrescentada na skill `game-ui`. O cartão de morte fica no canto de baixo à esquerda (no lugar
+  da Crônica, que registra a morte), não no centro da arena.

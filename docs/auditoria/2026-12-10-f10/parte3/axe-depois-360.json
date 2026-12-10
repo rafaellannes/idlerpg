@@ -63,7 +63,7 @@
     },
     {
      "id": "color-contrast",
-     "count": 14
+     "count": 12
     }
    ],
    "passes": 39
@@ -81,7 +81,7 @@
      "count": 23
     }
    ],
-   "passes": 41
+   "passes": 42
   },
   {
    "screen": "Personagem",

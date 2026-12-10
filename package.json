@@ -15,7 +15,7 @@
     "coverage": "vitest run --coverage",
     "balance": "tsx scripts/balance.ts",
     "personas": "tsx scripts/personas.ts",
-    "test:browser": "vitest run --project browser",
+    "test:browser": "vitest run --project browser --project browser-toque",
     "test:all": "vitest run"
   },
   "dependencies": {

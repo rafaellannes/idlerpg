@@ -12,7 +12,7 @@ import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
 import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
-import { Toasts } from '../../src/ui/hud';
+import { DeathCard, Toasts } from '../../src/ui/hud';
 import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
 import { pushToasts } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
@@ -592,7 +592,35 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
     const overlaps = !(c.right <= i.left || c.left >= i.right || c.bottom <= i.top || c.top >= i.bottom);
     expect(overlaps).toBe(false);
-    expect(document.querySelectorAll('.numero .delta').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { tela: 'tablet em pé (iPad)', w: 768, h: 1024 },
+    { tela: 'tablet em pé grande', w: 820, h: 1180 },
+    { tela: 'computador', w: 1024, h: 768 },
+  ])('clique de ponteiro de verdade numa peça: seleciona, mostra as ações e a bolsa não se mexe sob o ponteiro ($tela; R1/R5)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountEquipment(fullBagState());
+    const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!;
+    await new Promise((r) => setTimeout(r, 100));
+    const top = () => Math.round(item.getBoundingClientRect().top);
+    const tops = [top()];
+
+    // Act
+    await userEvent.hover(item);
+    for (let i = 0; i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); tops.push(top()); }
+    await userEvent.click(item);
+    for (let i = 0; i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); tops.push(top()); }
+    const actions = [...document.querySelectorAll<HTMLElement>('.carta.presa button')];
+
+    // Assert
+    expect(new Set(tops).size).toBe(1);
+    expect(actions.length).toBeGreaterThanOrEqual(3);
+    expect(outside(actions)).toEqual([]);
+    expect(covered(actions)).toEqual([]);
   });
 
   it('arrastar uma peça da bolsa até a fornalha desmancha; até a heroína, equipa', async () => {
@@ -640,6 +668,47 @@ function dragTo(from: HTMLElement, to: HTMLElement): void {
   window.dispatchEvent(new PointerEvent('pointermove', at(x1, y1)));
   window.dispatchEvent(new PointerEvent('pointerup', { ...at(x1, y1), buttons: 0 }));
 }
+
+describe('cartão de morte e aviso fora do centro da arena (reauditoria, top 10 item 4; P3.1)', () => {
+  afterEach(() => { chronicle.value = []; document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador baixo', w: 1280, h: 720 },
+    { tela: 'celular em pé', w: 360, h: 780 },
+  ])('o cartão de morte fica no canto, longe do centro da arena e do altar, e recebe o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+    const { c, state } = hudGame();
+    const dead: StateSnapshot = { ...state, death: { killer: 'skeleton', tier: 'normal', dmgType: 'phys', amount: 42, content: 'z1', failed: [], potions: 0, potionsMax: 3, tips: [] } };
+    pushToasts([{ id: 9, key: 'toast.advance', kind: 'info' }], 30);
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz"><Chronicle /><BottomBlock state={dead} /><DeathCard state={dead} /></div><Toasts /></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.death-card')))!;
+    await page.screenshot({ path: `../../art/raw/telas2/morte-${tela.replace(/ /g, '-')}.png` });
+    const r = card.getBoundingClientRect();
+    const bar = document.querySelector<HTMLElement>('.bloco')!.getBoundingClientRect();
+    const arenaCenter = portrait ? { x: innerWidth / 2, y: innerHeight * 0.23 } : { x: innerWidth / 2, y: innerHeight / 2 };
+    const covers = (b: DOMRect, x: number, y: number) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    const overlaps = (a: DOMRect, b: DOMRect) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+
+    // Assert
+    expect(covers(r, arenaCenter.x, arenaCenter.y)).toBe(false);
+    expect(overlaps(r, bar)).toBe(false);
+    expect(r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight).toBe(true);
+    expect(covered([...card.querySelectorAll<HTMLElement>('button')])).toEqual([]);
+    for (const t of document.querySelectorAll<HTMLElement>('.toast')) expect(overlaps(t.getBoundingClientRect(), r)).toBe(false);
+  });
+});
 
 function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
   switch (id) {

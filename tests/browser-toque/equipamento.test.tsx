@@ -1,0 +1,151 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { commands, page } from 'vitest/browser';
+import { render } from 'preact';
+import { signal } from '@preact/signals';
+import '../../src/ui/styles.css';
+import type { Command, CommandResult } from '../../src/bridge/protocol';
+import type { StateSnapshot } from '../../src/bridge/snapshots';
+import { setLang } from '../../src/i18n';
+import { DATA } from '../../src/sim/data';
+import { Game, newGameState } from '../../src/sim/game';
+import { buildState } from '../../src/sim/snapshot';
+import { HeroScreen } from '../../src/ui/heroScreen';
+import { TAB_ORDER, openWindow } from '../../src/ui/nav';
+import { EquipmentPanel } from '../../src/ui/panels/equipment';
+import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
+import { makeItem } from '../sim/helpers';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    /** Toque de dedo do Playwright (vitest.config.ts). */
+    tap: (selector: string) => Promise<void>;
+  }
+}
+
+/**
+ * Achado R1 da reauditoria (2026-12-10): no celular em pé, tocar num item da bolsa não o selecionava. A prévia ligava
+ * pelo "mouse" de compatibilidade do toque, mexia na altura do que estava acima da bolsa e o item saía de baixo do dedo.
+ * O teste antigo clicava pelo DOM e passava com o defeito. Aqui o toque é o do Playwright, com o contexto em modo toque.
+ */
+afterEach(() => {
+  render(null, host());
+  openWindow.value = null;
+  document.documentElement.classList.remove('retrato');
+});
+
+describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
+  it('o primeiro toque numa peça da bolsa seleciona e mostra a carta com as ações, dentro da tela', async () => {
+    // Arrange
+    await mount();
+    const before = itemTop(0);
+
+    // Act
+    await commands.tap('.bolsa-grade .item >> nth=0');
+    await frames(3);
+
+    // Assert
+    const card = document.querySelector<HTMLElement>('.carta.presa');
+    expect(card).not.toBeNull();
+    const actions = [...card!.querySelectorAll<HTMLElement>('button')];
+    expect(actions.length).toBeGreaterThanOrEqual(3);
+    for (const b of actions) {
+      const r = b.getBoundingClientRect();
+      expect(r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1).toBe(true);
+    }
+    expect(itemTop(0)).toBe(before);
+    expect(document.querySelector('.carta:not(.presa)')).toBeNull();
+  });
+
+  it('o segundo toque, em outra peça, troca a carta para ela', async () => {
+    // Arrange
+    await mount();
+    await commands.tap('.bolsa-grade .item >> nth=0');
+    await frames(2);
+    const second = document.querySelectorAll<HTMLElement>('.bolsa-grade .item')[1]!;
+
+    // Act
+    await commands.tap('.bolsa-grade .item >> nth=1');
+    await frames(2);
+
+    // Assert: a carta presa agora descreve a segunda peça, e só ela
+    const first = document.querySelectorAll<HTMLElement>('.bolsa-grade .item')[0]!;
+    expect(document.querySelectorAll('.carta.presa').length).toBe(1);
+    expect(second.getAttribute('aria-describedby')).toBe('carta-item');
+    expect(first.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('tocar no espaço da arma mostra a carta com Desequipar', async () => {
+    // Arrange
+    await mount();
+
+    // Act
+    await commands.tap('.espaco[data-slot="weapon"]');
+    await frames(2);
+
+    // Assert
+    const card = document.querySelector<HTMLElement>('.carta.presa');
+    expect([...card!.querySelectorAll('button')].some((b) => b.textContent === 'Desequipar')).toBe(true);
+  });
+
+  it('nada acima da bolsa muda de altura com o toque (a bolsa fica parada sob o dedo)', async () => {
+    // Arrange
+    await mount();
+    const tops = [itemTop(0)];
+
+    // Act
+    await commands.tap('.bolsa-grade .item >> nth=0');
+    for (let i = 0; i < 4; i++) { await frames(1); tops.push(itemTop(0)); }
+
+    // Assert
+    expect(new Set(tops).size).toBe(1);
+  });
+});
+
+async function mount(): Promise<void> {
+  await page.viewport(360, 780);
+  document.documentElement.classList.add('retrato');
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < DATA.config.inventorySize; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
+  const state: StateSnapshot = buildState(g, []);
+  openWindow.value = 'inventory';
+  render(
+    <RuntimeProvider value={{ client: client(), sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{() => <EquipmentPanel state={state} />}</HeroScreen></div>
+    </RuntimeProvider>,
+    host(),
+  );
+  for (let i = 0; i < 100 && !document.querySelector('.bolsa-grade .item'); i++) await frames(1);
+  await new Promise((r) => setTimeout(r, 100)); // ouvintes do arrasto entram num efeito
+}
+
+function itemTop(i: number): number {
+  return Math.round(document.querySelectorAll<HTMLElement>('.bolsa-grade .item')[i]!.getBoundingClientRect().top);
+}
+
+function frames(n: number): Promise<void> {
+  return new Promise((res) => {
+    const step = (k: number) => (k <= 0 ? res() : requestAnimationFrame(() => step(k - 1)));
+    step(n);
+  });
+}
+
+function client(): GameClient {
+  return {
+    testMode: true, state: signal(null), hud: signal(null), errors: signal([]), lastSaved: signal(null), saveError: signal(null), lastRoom: null,
+    send: (_cmd: Command): Promise<CommandResult> => Promise.resolve({ ok: true }),
+    onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
+  };
+}
+
+function host(): HTMLElement {
+  let el = document.getElementById('raiz-teste');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'raiz-teste';
+    document.body.append(el);
+  }
+  return el;
+}

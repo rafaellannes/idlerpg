@@ -595,3 +595,10 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   coordenação): Atributos, Skills, Talentos, Bancada, Mapas, Filtro e Opções; os ícones do menu são 32 × 36 e ficam
   pequenos nos botões de 68 px do trilho (pedem arte maior pela `pixel-art-pipeline`); o som de equipar usa o "unlock"
   até a frente de efeitos (F3) dar um próprio; o cartão de morte fica atrás da Tela do Herói enquanto ela está aberta.
+- **F10, achado R1 da reauditoria e cartão de morte (2026-12-10):** no Equipamento, a prévia não muda a altura de nada (a
+  diferença dos três números tem lugar fixo, invisível sem prévia) e, em pé ou sem mouse (`(hover: none)`), não há prévia
+  por passar o mouse: o primeiro toque escolhe a peça, prende a carta com as ações e mostra a prévia nos números. Projeto
+  de teste novo `browser-toque` (Chromium em modo toque, toque de verdade do Playwright pelo comando `tap`), no
+  `npm run test:browser`; clique de ponteiro de verdade em 768, 820 e 1024 px. Os testes falham com a correção desfeita
+  (a bolsa descia 19 px sob o dedo). O cartão de morte saiu do centro da arena: canto de baixo à esquerda, no lugar da
+  Crônica (em pé, logo abaixo da arena, sem chegar à barra). Ícone de Vida do Equipamento: a gota (`glyphs/blood`).

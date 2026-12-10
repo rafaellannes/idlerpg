@@ -6,12 +6,12 @@ import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, ItemCarta, MaterialList, Num } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
-import { itemIcon, matIcon, skillIcon } from '../icons';
+import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { HeroSprite, heroScale } from '../heroSprite';
 import { selectTab } from '../nav';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { isFresh, markSeen } from '../seen';
-import { isTouch } from '../touch';
+import { canHover, isTouch } from '../touch';
 
 /**
  * Equipamento (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-equipamento):
@@ -200,15 +200,17 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   // ─── carta do item: segue o mouse; com o teclado, abre ao lado da peça em foco ───
   const show = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
     markSeen(item.id);
+    if (!canHover()) return;
     if (!drag.current?.started) setHover({ item, from, at: boxOf(el) });
   };
   const toggle = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
     if (suppressClick.current) return;
+    markSeen(item.id);
     setPinned((cur) => (cur?.item.id === item.id ? null : { item, from, at: boxOf(el) }));
   };
 
-  // prévia dos três números: a peça da bolsa sob o mouse, em foco ou sendo arrastada
-  const previewId = ghost?.payload.from === null ? ghost.payload.id : hover?.from === null ? hover.item.id : null;
+  // prévia dos três números: a peça da bolsa arrastada, sob o mouse (ou em foco) ou escolhida (no toque, a escolha é a prévia)
+  const previewId = ghost?.payload.from === null ? ghost.payload.id : hover?.from === null ? hover.item.id : pinShown?.from === null ? pinShown.item.id : null;
   const preview = previewId ? state.inventory.find((i) => i.id === previewId)?.cmp ?? null : null;
   const aim = preview?.slot ?? null;
 
@@ -254,7 +256,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       {st ? (
         <section class="numeros" aria-label={t('equip.numbers')}>
           <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(st.dps)} delta={preview?.delta.dps ?? 0} />
-          <Numero k="vida" icon={matIcon('heart')} label={t('equip.life')} value={Math.round(st.life)} delta={preview?.delta.life ?? 0} />
+          <Numero k="vida" icon={glyphIcon('blood')} label={t('equip.life')} value={Math.round(st.life)} delta={preview?.delta.life ?? 0} />
           <Numero k="defesa" icon={itemIcon('tower_shield')} label={t('equip.defense')} value={st.ehp.total} delta={preview?.delta.ehp ?? 0} hint={t('equip.defense.hint')} />
         </section>
       ) : null}
@@ -382,7 +384,9 @@ function Numero({ k, icon, label, value, delta, hint }: { k: string; icon: strin
       {icon ? <img src={icon} alt="" /> : <span />}
       <div>
         <small>{label}</small>
-        <b class="num"><Num value={value} />{delta !== 0 ? <span class={`delta ${delta > 0 ? 'sobe' : 'desce'}`}>{delta > 0 ? '▲' : '▼'}{fmt(Math.abs(delta))}</span> : null}</b>
+        {/* a diferença tem lugar fixo (invisível sem prévia): ligar a prévia não pode mudar a altura de nada (R1) */}
+        <b class="num"><Num value={value} /><span class={`delta ${delta > 0 ? 'sobe' : delta < 0 ? 'desce' : 'vazia'}`} aria-hidden={delta === 0}>
+          {delta !== 0 ? `${delta > 0 ? '▲' : '▼'}${fmt(Math.abs(delta))}` : '▲0'}</span></b>
       </div>
     </div>
   );

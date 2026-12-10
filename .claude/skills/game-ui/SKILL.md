@@ -52,6 +52,11 @@ keyboard, and has an accessible name.
 - Anything floating (item hint, upgrade list, tooltip) must stay inside the viewport at every width; on touch it opens
   as a sheet, not on hover.
 - Touch targets ≥ 44 px on coarse pointers (`@media (pointer: coarse)`), including tabs, small slots and filter fields.
+- Hover previews never change the size or position of anything (reserve the space, toggle `visibility`), and there is no
+  hover preview in `.retrato` or with `(hover: none)` (`canHover()` in `ui/touch.ts`): on touch the first tap selects and
+  the selection is the preview. A preview that pushed the bag down made taps miss the item on phones and portrait tablets
+  (re-audit R1, 2026-12-10). Test taps and clicks with a real pointer (`userEvent.click`, or the `tap` command of the
+  `browser-toque` project), never `element.click()`.
 - Toasts: at most 2 visible, never over the arena's center or over an open window; one-time tips are shown once per
   account. The death card goes to a corner, never on top of a window.
 - Every window should be wrapped in an error boundary, so a broken panel shows "this window failed" and the HUD keeps

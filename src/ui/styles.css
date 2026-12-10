@@ -478,7 +478,17 @@ small { font-size: var(--fs-s); }
 .janela-falhou p { margin: 0; } .janela-falhou small { color: var(--po); }
 
 /* avisos e cartões sobre o mundo */
-.hud-raiz .death-card { left: 50%; right: auto; top: 30%; bottom: auto; transform: translateX(-50%); z-index: 6; } /* alerta: acima das janelas, para o Fechar ficar alcançável */
+/* cartão de morte no canto de baixo à esquerda, no lugar da Crônica (que registra a morte): no centro ele cobria a arena e
+   as janelas (reauditoria, top 10 item 4). Moldura de ferro como os outros cartões do HUD; acima da Crônica. */
+.hud-raiz .death-card { left: 18px; right: auto; top: auto; bottom: 18px; width: 380px; max-width: none; transform: scale(var(--k)); transform-origin: bottom left;
+  z-index: 6; padding: 0 6px 2px; border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; background: #292e32 padding-box;
+  image-rendering: pixelated; border-radius: 0; color: var(--osso); }
+.hud-raiz .death-card h3 { margin: 0 0 4px; font: 600 var(--fs-l) var(--t-titulo); color: #ff8a7a; }
+.hud-raiz .death-card p { margin: 0 0 4px; }
+/* em pé: logo abaixo da arena, por cima da rota e do objetivo, sem chegar à barra de skills (rola se faltar altura) */
+.retrato .hud-raiz .death-card { left: 8px; right: 8px; width: auto; top: calc(var(--arena-h) + 4px); bottom: auto; transform: none; overflow: auto;
+  max-height: calc(100vh - var(--arena-h) - var(--nav-h) - 214px * var(--k) - 12px); }
+.retrato .jogo:has(.death-card) .toasts { display: none; }
 /* relatório do mapa: na coluna da direita, abaixo do objetivo (antes cobria o alto da sala); some em 5 s */
 .hud-raiz .direita .report-card { position: static; left: auto; top: auto; transform: none; max-width: none; background: #292e32 padding-box; padding: 0 4px 2px;
   border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; image-rendering: pixelated; border-radius: 0; font-size: var(--fs-s); }
@@ -1160,9 +1170,13 @@ button.bc-afixo { cursor: pointer; }
 .numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 0 28px 0 8px; }
 .numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
 .numero img { width: auto; height: auto; justify-self: center; image-rendering: pixelated; }
+/* a gota de Vida (glifo de 18 × 28) em dobro, inteiro, para ter o peso dos outros dois ícones */
+.numero.n-vida img { width: 36px; height: 56px; }
+.retrato .numero.n-vida img { width: 18px; height: 28px; }
 .numero small { display: block; font: var(--fs-l) var(--t-titulo); color: var(--pedra); }
 .numero b { display: block; font: 700 var(--fs-d)/1 var(--t-titulo); color: var(--osso); white-space: nowrap; }
-.numero .delta { margin-left: 10px; font: 700 var(--fs-xl) var(--t-titulo); vertical-align: middle; }
+.numero .delta { display: inline-block; min-width: 4ch; margin-left: 10px; font: 700 var(--fs-xl) var(--t-titulo); vertical-align: middle; }
+.numero .delta.vazia { visibility: hidden; }
 .delta.sobe, .comparar .sobe { color: #7cf08a; } .delta.desce, .comparar .desce { color: #ff8a7a; }
 /* bolsa, fornalha e ouro */
 .bolsa { grid-area: bolsa; display: grid; grid-template-columns: minmax(0, 1fr) 170px; grid-template-rows: auto auto; gap: 8px 18px; padding: 10px 28px 14px;
@@ -1248,7 +1262,7 @@ button.bc-afixo { cursor: pointer; }
 .retrato .numero img { max-height: 32px; } /* os ícones altos (44 px) dobrariam a fileira */
 .retrato .numero small { font-size: var(--fs-s); }
 .retrato .numero b { font-size: var(--fs-t); }
-.retrato .numero .delta { display: block; margin: 0; font-size: var(--fs-m); }
+.retrato .numero .delta { display: block; min-width: 0; margin: 0; font-size: var(--fs-m); }
 .retrato .bolsa { grid-template-columns: minmax(0, 1fr); padding: 8px 8px 12px; }
 .retrato .alvos { grid-column: 1; grid-row: auto; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
 .retrato .bolsa-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }

@@ -90,7 +90,7 @@ describe('Equipamento: os três números grandes e a prévia', () => {
     expect(d.ehp).toBeGreaterThan(0);
     expect(d.dps).toBe(0);
     expect(numbers().defesa).toContain(`▲${d.ehp}`);
-    expect(document.querySelector('.numero.n-dano .delta')).toBeNull();
+    expect(document.querySelector('.numero.n-dano .delta')!.classList.contains('vazia')).toBe(true);
   });
 
   it('ao tirar o mouse, a prévia some', () => {
@@ -106,7 +106,7 @@ describe('Equipamento: os três números grandes e a prévia', () => {
     fireEvent.mouseLeave(el);
 
     // Assert
-    expect(document.querySelectorAll('.numero .delta').length).toBe(0);
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBe(0);
   });
 });
 
@@ -376,6 +376,39 @@ describe('Equipamento: a carta do item', () => {
     const card = document.querySelector<HTMLElement>('.carta')!;
     expect(within(card).getByRole('button', { name: 'Desequipar' })).toBeTruthy();
     expect(card.querySelector('.comparar')).toBeNull();
+  });
+});
+
+describe('Equipamento em pé ou no toque (achado R1: no toque, a prévia é a seleção)', () => {
+  afterEach(() => document.documentElement.classList.remove('retrato'));
+
+  it('em pé, passar o "mouse" do toque não abre carta nem prévia', () => {
+    // Arrange
+    document.documentElement.classList.add('retrato');
+    const { state, item } = withBagItem();
+    mount(state);
+
+    // Act
+    fireEvent.mouseEnter(bagItem(item));
+    fireEvent.focus(bagItem(item));
+
+    // Assert
+    expect(document.querySelector('.carta')).toBeNull();
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBe(0);
+  });
+
+  it('em pé, tocar escolhe a peça: a carta fica presa e os números mostram a prévia dela', () => {
+    // Arrange
+    document.documentElement.classList.add('retrato');
+    const { state, item } = withBagItem();
+    mount(state);
+
+    // Act
+    fireEvent.click(bagItem(item));
+
+    // Assert
+    expect(document.querySelector('.carta.presa')).toBeTruthy();
+    expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBeGreaterThan(0);
   });
 });
 
