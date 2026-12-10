@@ -86,7 +86,12 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   const [ghost, setGhost] = useState<{ icon: string; x: number; y: number; target: string | null; payload: DragPayload } | null>(null);
   const boneco = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(4);
-  const drag = useRef<{ payload: DragPayload; icon: string; x0: number; y0: number; started: boolean; touch: boolean; timer: ReturnType<typeof setTimeout> | null } | null>(null);
+  /**
+   * Arrasto em curso. No toque, segurar 350 ms só arma o arrasto (`armed`); ele começa quando o dedo anda. Segurar e
+   * soltar sem andar é um toque lento e escolhe a peça: antes, o arrasto começava sozinho aos 350 ms e o toque lento
+   * (de quem toca devagar, ou o do teste com a máquina carregada) não fazia nada.
+   */
+  const drag = useRef<{ payload: DragPayload; icon: string; x0: number; y0: number; started: boolean; touch: boolean; armed: boolean; timer: ReturnType<typeof setTimeout> | null; held: () => void } | null>(null);
   const suppressClick = useRef(false);
   /** O último aperto foi de dedo: no toque, segurar abre o menu de contexto, que aqui não pode equipar. */
   const touchPress = useRef(false);
@@ -156,7 +161,8 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       if (!d) return;
       const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
       if (!d.started) {
-        if (d.touch) { if (far > 8) { if (d.timer) clearTimeout(d.timer); drag.current = null; } return; }
+        // no toque, andar antes de armar é rolar a bolsa; depois de armar, é arrastar
+        if (d.touch && !d.armed) { if (far > 8) { if (d.timer) clearTimeout(d.timer); drag.current = null; } return; }
         if (far > 6) begin(e.clientX, e.clientY);
         return;
       }
@@ -167,7 +173,16 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       drag.current = null;
       if (!d) return;
       if (d.timer) clearTimeout(d.timer);
-      if (!d.started) return;
+      if (!d.started) {
+        // toque lento (segurou e soltou sem andar): escolhe a peça aqui, porque depois de segurar o navegador nem
+        // sempre manda o clique; o clique que vier logo depois é ignorado para não fechar a carta
+        if (d.touch && d.armed) {
+          suppressClick.current = true;
+          setTimeout(() => { suppressClick.current = false; }, 600);
+          d.held();
+        }
+        return;
+      }
       suppressClick.current = true;
       setTimeout(() => { suppressClick.current = false; }, 0);
       setGhost(null);
@@ -192,8 +207,10 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
     touchPress.current = e.pointerType === 'touch';
     if (e.button !== 0) return;
     const touch = e.pointerType === 'touch';
-    const d = { payload: { id: item.id, slot: item.slot, from }, icon: itemIcon(item.baseId) ?? '', x0: e.clientX, y0: e.clientY, started: false, touch, timer: null as ReturnType<typeof setTimeout> | null };
-    if (touch) d.timer = setTimeout(() => begin(d.x0, d.y0), 350);
+    const el = e.currentTarget instanceof Element ? e.currentTarget : null;
+    const held = () => { markSeen(item.id); if (el) setPinned((cur) => (cur?.item.id === item.id ? null : { item, from, at: boxOf(el) })); };
+    const d = { payload: { id: item.id, slot: item.slot, from }, icon: itemIcon(item.baseId) ?? '', x0: e.clientX, y0: e.clientY, started: false, touch, armed: false, timer: null as ReturnType<typeof setTimeout> | null, held };
+    if (touch) d.timer = setTimeout(() => { d.armed = true; }, 350);
     drag.current = d;
   };
 

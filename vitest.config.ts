@@ -20,6 +20,45 @@ const tap: BrowserCommand<[selector: string]> = async (ctx, selector) => {
   await ctx.iframe.locator(selector).first().tap();
 };
 
+/** CPU mais lenta (Chromium, por CDP), para reproduzir a máquina carregada nos testes de toque; 1 volta ao normal. */
+const throttle: BrowserCommand<[rate: number]> = async (ctx, rate) => {
+  const cdp = await ctx.page.context().newCDPSession(ctx.page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+  await cdp.detach();
+};
+
+/**
+ * Dedo parado sobre o seletor por `ms` antes de soltar (toque lento, sem mexer), pelo CDP. Reproduz o toque que o
+ * Playwright faz quando a máquina está carregada e o fim do toque chega atrasado.
+ */
+const touchHold: BrowserCommand<[selector: string, ms: number]> = async (ctx, selector, ms) => {
+  const box = await ctx.iframe.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`sem caixa: ${selector}`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await ctx.page.context().newCDPSession(ctx.page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await new Promise((r) => setTimeout(r, ms));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+};
+
+/** Arrasto de dedo: segura `holdMs` sobre `from`, anda em passos até `to` e solta (pelo CDP). */
+const touchDrag: BrowserCommand<[from: string, to: string, holdMs: number]> = async (ctx, from, to, holdMs) => {
+  const a = await ctx.iframe.locator(from).first().boundingBox();
+  const b = await ctx.iframe.locator(to).first().boundingBox();
+  if (!a || !b) throw new Error(`sem caixa: ${from} ou ${to}`);
+  const x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, x1 = b.x + b.width / 2, y1 = b.y + b.height / 2;
+  const cdp = await ctx.page.context().newCDPSession(ctx.page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+  await new Promise((r) => setTimeout(r, holdMs));
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 8, y: y0 + ((y1 - y0) * i) / 8 }] });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+};
+
 export default defineConfig({
   test: {
     testTimeout: 60000,
@@ -64,7 +103,7 @@ export default defineConfig({
             }),
             instances: [{ browser: 'chromium', viewport: { width: 360, height: 780 } }],
             screenshotFailures: false,
-            commands: { tap },
+            commands: { tap, throttle, touchHold, touchDrag },
           },
         },
       },

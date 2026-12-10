@@ -644,3 +644,10 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   `attrSuggest`, `attrSuggestPreview`, `attrSpent` e `suggest` com `only: 'attrs'` (`src/sim/origin.ts`). A lista de
   heróis foi para Opções e o ritmo da sessão para Mapas, até as telas deles. Medido: 95 palavras (a tela de Personagem
   tinha 408), 6 tamanhos, 0 fonte de sistema, axe sem violação em 1440 e 360 px.
+- **F10, teste de toque instável (2026-12-10, pedido da coordenação):** causa achada com evidência: com a máquina
+  carregada, o Playwright solta o dedo atrasado; aos 350 ms o arrasto começava sozinho e engolia o clique, então o toque
+  não escolhia a peça (reproduzido: dedo parado 400 e 600 ms → sem carta; 100 e 300 ms → carta). Correção: no toque,
+  segurar só arma o arrasto, que começa quando o dedo anda; os testes esperam o estado (a carta) e não um número fixo de
+  quadros, e rolam até a bolsa antes de tocar. Em pé, a fornalha e o ouro vão para cima da grade (embaixo das 60 casas
+  ficavam fora da tela e não dava para arrastar até eles); teste novo de arrastar com o dedo até a fornalha. Pendente: o
+  teste do toque lento de 600 ms ainda falha às vezes (pulado, com nota) mesmo escolhendo a peça no fim do toque armado.

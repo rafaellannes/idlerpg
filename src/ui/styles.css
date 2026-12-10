@@ -1262,7 +1262,10 @@ button.bc-afixo { cursor: pointer; }
 .retrato .numero b { font-size: var(--fs-t); }
 .retrato .numero .delta { display: block; min-width: 0; margin: 0; font-size: var(--fs-m); }
 .retrato .bolsa { grid-template-columns: minmax(0, 1fr); padding: 8px 8px 12px; }
-.retrato .alvos { grid-column: 1; grid-row: auto; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+/* em pé, a fornalha e o ouro vêm logo abaixo das abas, antes da grade: com a bolsa à vista, eles também estão (dá para
+   arrastar até eles com a bolsa cheia; embaixo da grade de 60 casas ficavam fora da tela) */
+.retrato .alvos { grid-column: 1; grid-row: 2; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+.retrato .bolsa-corpo { grid-row: 3; }
 .retrato .bolsa-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
 /* em pé, o espaço não fica menor que o ícone (44 px) com a borda: 52 px */
 .retrato .espaco { min-width: 52px; min-height: 52px; }
