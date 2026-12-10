@@ -520,7 +520,10 @@ export class Arena {
       // Doenças: congelado (gelo forte e parado), lento (azulado), queimando e chocado (piscam), com partículas.
       v.iced = (flags & 128) !== 0;
       const blink = (this.frameStamp & 1) === 0;
-      const frozen = v.iced ? 0x8fd0ff : flags & 8 ? 0xb8dcff : flags & 32 && blink ? 0xffc49a : flags & 64 && blink ? 0xfff2b0 : 0xffffff;
+      // Afixos de raro (bits 9+): blindado puxa para o aço, frenético pulsa em vermelho.
+      const mods = flags >> 9;
+      const modTint = mods & 4 ? 0xc8d0e0 : mods & 8 && blink ? 0xffb0a0 : 0xffffff;
+      const frozen = v.iced ? 0x8fd0ff : flags & 8 ? 0xb8dcff : flags & 32 && blink ? 0xffc49a : flags & 64 && blink ? 0xfff2b0 : modTint;
       if (!this.opts.reduceFx()) {
         const px = v.x * TILE;
         const py = v.y * TILE - 10;
@@ -528,6 +531,9 @@ export class Arena {
         if (flags & 64 && this.rng.next() < 0.5) this.burst(px, py - 4, 0xffe866, 1, 42);
         if (flags & 256 && this.rng.next() < 0.35) this.burst(px, py + 6, 0xb3312c, 1, 10);
         if (v.iced && this.rng.next() < 0.3) this.burst(px, py, 0xd8f4ff, 1, 12);
+        // Raro em chamas solta brasas; veloz deixa poeira para trás.
+        if (mods & 2 && this.rng.next() < 0.7) this.burst(px, py - 2, 0xff7a2a, 1, 22);
+        if (mods & 1 && this.rng.next() < 0.5) this.burst(px, py + 8, 0xb8c8e0, 1, 8);
       }
       if (v.art) {
         // Olha para onde anda; na preparação do golpe, para a heroína. O golpe começa quando a preparação começa.
@@ -941,7 +947,8 @@ export class Arena {
         const big = e.skill === 'heavy';
         // Crescente de brasa varrendo na direção do golpe (arte desenhada; a lâmina da heroína tem runas em brasa).
         // Elemento do marco ou da Insígnia tinge o golpe; o golpe forte do Ritmo sai maior, com impacto.
-        const reach = ((e.r + 0.4) * TILE * 2 * (big ? 1.2 : 1) * (e.big ? 1.35 : 1)) / this.fxArt.slash.width;
+        const rk = e.rk ?? 0;
+        const reach = ((e.r + 0.4) * TILE * 2 * (big ? 1.2 : 1) * (e.big ? 1.35 : 1) * (1 + rk * 0.15)) / this.fxArt.slash.width;
         const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : big ? 0xffd8a0 : 0xffffff;
         if (e.big) this.burst(x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, e.el && e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffd8a0 : 0xffd8a0, 8, 50);
         this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.5, y + Math.sin(e.a) * TILE * 0.4, tint, big ? 0.24 : 0.18, (s, k) => {
@@ -949,6 +956,14 @@ export class Arena {
           s.scale.set(reach * (0.85 + k * 0.2), reach * 0.75 * (0.85 + k * 0.2));
           s.alpha = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
         });
+        if (rk >= 2) {
+          // Rank 10: um eco do crescente, um pouco atrás e mais fraco (o golpe "dobra" na tela).
+          this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.3, y + Math.sin(e.a) * TILE * 0.25, tint, big ? 0.3 : 0.24, (s, k) => {
+            s.rotation = e.a + 0.9 - k * 1.4;
+            s.scale.set(reach * 0.8 * (0.85 + k * 0.2), reach * 0.6 * (0.85 + k * 0.2));
+            s.alpha = (k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75) * 0.5;
+          });
+        }
         if (e.w > 0) {
           this.addSprite(this.fx.ring, x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, 0xffb060, 0.25, (s, k) => {
             s.scale.set(((e.w * TILE * 2) / 64) * (0.5 + k * 0.5));
@@ -964,7 +979,8 @@ export class Arena {
         const life = Math.max(0.3, e.len);
         const d = (e.r * TILE * 2) / this.fxArt.slash.width;
         const turns = Math.max(2, life * 2.5);
-        for (const phase of [0, Math.PI]) {
+        // Rank 10: três crescentes no giro (antes, dois).
+        for (const phase of (e.rk ?? 0) >= 2 ? [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3] : [0, Math.PI]) {
           this.addSprite(this.fxArt.slash, x, y, wtint, life, (s, k) => {
             s.position.set(this.heroPx, this.heroPy - 6);
             s.rotation = phase + k * Math.PI * 2 * turns;

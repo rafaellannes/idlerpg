@@ -49,3 +49,42 @@ describe('buildFrame cooldown das skills', () => {
     expect(noMana.block[0]).toBeNull();
   });
 });
+
+describe('buildFrame raro em destaque', () => {
+  it('deve mandar o raro vivo da sala com os afixos dele, para a barra no alto', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const run = g.run!;
+    run.mon.clear();
+    run.mon.spawn('skeleton', 'rare', 5, 8, 6, 0, ['swift', 'burning']);
+
+    // Act
+    const rare = buildFrame(g)!.map!.rare;
+
+    // Assert
+    expect(rare).toEqual({ kind: 'skeleton', mods: ['swift', 'burning'], frac: 1 });
+  });
+});
+
+describe('efeito do golpe por rank', () => {
+  it('o golpe manda a faixa de rank (0 até o 4, 1 do 5 ao 9, 2 no 10) para a arena crescer o efeito', () => {
+    // Arrange
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    const c = g.char!;
+    c.tree.cleave = 10;
+    g.tick();
+    const run = g.run!;
+    run.setStats(g.stats(), loadoutSkills(c), c.ai);
+    run.mon.clear();
+    const i = run.mon.spawn('skeleton', 'normal', 5, run.hero.x + 1, run.hero.y, 0, []);
+
+    // Act
+    run.cast(0, run.skills[0]!, i);
+
+    // Assert
+    expect(run.fx.find((e) => e.t === 'cast')).toMatchObject({ rk: 2 });
+  });
+});

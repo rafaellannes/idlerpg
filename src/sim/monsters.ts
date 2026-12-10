@@ -95,6 +95,8 @@ export class MonsterPool {
   resFire: Float32Array;
   resCold: Float32Array;
   resLight: Float32Array;
+  /** Afixos de raro em bits (ordem de monsters.json → rareMods), para a arena e a barra do raro. */
+  modBits: Uint8Array;
   /** Quebra-Armadura: toma `vulnAmt` a mais enquanto `vulnT` > 0. Grito Intimidador: causa `weakAmt` a menos. */
   vulnT: Float32Array;
   vulnAmt: Float32Array;
@@ -146,6 +148,7 @@ export class MonsterPool {
     this.resFire = new Float32Array(cap);
     this.resCold = new Float32Array(cap);
     this.resLight = new Float32Array(cap);
+    this.modBits = new Uint8Array(cap);
     this.vulnT = new Float32Array(cap);
     this.vulnAmt = new Float32Array(cap);
     this.weakT = new Float32Array(cap);
@@ -202,6 +205,7 @@ export class MonsterPool {
     this.alive[i] = 1;
     this.kind[i] = kindIndex(kindId);
     this.tier[i] = TIER_CODES.indexOf(tier);
+    this.modBits[i] = mods.reduce((b, id) => b | (1 << Math.max(0, DATA.monsters.rareMods.findIndex((r) => r.id === id))), 0) & (mods.length ? 0xff : 0);
     this.aggro[i] = 0;
     this.pack[i] = pack;
     this.event[i] = event;

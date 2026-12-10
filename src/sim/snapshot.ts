@@ -1,6 +1,7 @@
 import { DATA } from './data';
 import type { BenchView, FrameSnapshot, ItemView, MapsView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { StatKey } from '../data/schemas';
+import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
@@ -18,6 +19,21 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 // ─────────────────────────────── frame ───────────────────────────────
 
+/** O raro vivo mais perto da heroína, com os afixos (a barra do raro no alto). */
+function rareInRoom(run: MapRun): { kind: string; mods: string[]; frac: number } | null {
+  const m = run.mon;
+  let best = -1;
+  let bestD = Infinity;
+  for (let i = 0; i < m.n; i++) {
+    if (!m.alive[i] || m.tier[i] !== 2) continue;
+    const d = Math.hypot(m.x[i] - run.hero.x, m.y[i] - run.hero.y);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best < 0) return null;
+  const mods = DATA.monsters.rareMods.filter((_, k) => m.modBits[best]! & (1 << k)).map((r) => r.id);
+  return { kind: KIND_IDS[m.kind[best]!] ?? '', mods, frac: Math.round((m.hp[best]! / m.maxHp[best]!) * 100) / 100 };
+}
+
 export function buildFrame(g: Game): FrameSnapshot | null {
   const run = g.run;
   const c = g.char;
@@ -32,7 +48,8 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     // Estado do monstro em bits: 1 atordoado, 2 preparando golpe, 4 acertado, 8 lento (frio), 16 em alerta,
     // 32 queimando, 64 chocado, 128 congelado, 256 sangrando (a arena desenha cada doença).
     const flags = (m.stun[i] > 0 ? 1 : 0) | (m.windup[i] >= 0 ? 2 : 0) | (m.flash[i] > 0 ? 4 : 0) | (m.chillStacks[i] > 0 ? 8 : 0) | (m.aggro[i] ? 16 : 0)
-      | (m.burnT[i] > 0 ? 32 : 0) | (m.shockStacks[i] > 0 ? 64 : 0) | (m.freezeT[i] > 0 ? 128 : 0) | (m.bleedT[i] > 0 ? 256 : 0);
+      | (m.burnT[i] > 0 ? 32 : 0) | (m.shockStacks[i] > 0 ? 64 : 0) | (m.freezeT[i] > 0 ? 128 : 0) | (m.bleedT[i] > 0 ? 256 : 0)
+      | (m.modBits[i] << 9); // afixos de raro a partir do bit 9 (veloz, em chamas, blindado, frenético)
     const frac = m.hp[i] / m.maxHp[i];
     mons.push(m.id[i], m.kind[i], m.tier[i], Math.round(m.x[i] * 100) / 100, Math.round(m.y[i] * 100) / 100, Math.round(frac * 100) / 100, flags, m.size[i], m.event[i]);
     if (m.tier[i] === 3) boss = { kind: KIND_IDS[m.kind[i]] ?? '', frac };
@@ -79,6 +96,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       bossRoom: run.plan.rooms.some((r) => r.boss),
       foes: { left: run.mon.aliveCount(), total: Math.max(run.roomSpawned, run.mon.aliveCount()) },
       wave: run.wave,
+      rare: rareInRoom(run),
     },
   };
 }

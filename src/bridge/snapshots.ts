@@ -38,6 +38,8 @@ export interface FrameSnapshot {
     foes: { left: number; total: number };
     /** Onda de reforço atual da sala e quantas há (1 de 1 = sem ondas). */
     wave: { n: number; of: number };
+    /** O raro vivo mais perto, com os afixos (barra dourada no alto). */
+    rare: { kind: string; mods: string[]; frac: number } | null;
     /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
     bossRoom: boolean };
 }

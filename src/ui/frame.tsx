@@ -156,6 +156,18 @@ export function ZoneName({ zone, circle, level }: { zone: string; circle: number
   );
 }
 
+/** Raro vivo na sala: barra dourada com o nome e os afixos (Veloz, Em chamas...), como a barra do chefe. */
+export function RareBar({ rare }: { rare: { kind: string; mods: string[]; frac: number } }) {
+  const name = t('hud.rareOf', { name: names.mon(rare.kind) });
+  const mods = rare.mods.map((id) => t(`rmod.${id}`)).join(', ');
+  return (
+    <div class="raro-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rare.frac * 100)} aria-label={`${name}: ${mods}`}>
+      <i style={{ width: `${(rare.frac * 100).toFixed(1)}%` }} />
+      <span><b>{name}</b>{mods ? <small>{mods}</small> : null}</span>
+    </div>
+  );
+}
+
 /** Quando um reforço entra na sala: "Onda 2 de 3!" no alto por um instante. */
 export function WaveBanner({ room, wave }: { room: number; wave: { n: number; of: number } }) {
   const key = `${room}:${wave.n}`;
@@ -182,6 +194,7 @@ export function ZoneBoss() {
     <section class="zona">
       <ZoneName zone={m.zone} circle={m.circle} level={m.level} />
       <WaveBanner room={m.room} wave={m.wave} />
+      {!m.boss && m.rare ? <RareBar rare={m.rare} /> : null}
       {m.boss ? (
         <div class="chefe" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.boss.frac * 100)} aria-label={names.mon(m.boss.kind)}>
           <i style={{ width: `${(m.boss.frac * 100).toFixed(1)}%` }} />

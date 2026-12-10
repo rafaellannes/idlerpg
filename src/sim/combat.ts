@@ -17,7 +17,7 @@ const DT = 1 / DATA.config.tickRate;
 export type FrameFx =
   | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h' }
   | { t: 'miss'; x: number; y: number; kind: 'evade' | 'block' }
-  | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean }
+  | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean; rk?: number }
   | { t: 'die'; x: number; y: number; kind: string; tier: number }
   | { t: 'drop'; x: number; y: number; r: number; label: string; better: boolean }
   | { t: 'heal'; x: number; y: number; v: number }
@@ -28,6 +28,11 @@ export type FrameFx =
   | { t: 'pickup'; x: number; y: number }
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
   | { t: 'matk'; x: number; y: number; a: number; kind: string };
+
+/** Faixa de rank para o efeito crescer: 0 até o 4, 1 do 5 ao 9, 2 do 10 em diante. */
+export function rankTier(rank: number): number {
+  return rank >= 10 ? 2 : rank >= 5 ? 1 : 0;
+}
 
 export interface KillInfo {
   kind: string;
@@ -444,7 +449,7 @@ export class MapRun {
           }
         }
         if (s.fissure > 0) this.ground.push({ x: tx - 0.7, y: ty, x2: tx + 0.7, y2: ty, w: 1.1, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
-        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.range, len: 0, w: s.splash * area, el, big: combo });
+        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.range, len: 0, w: s.splash * area, el, big: combo });
         if (s.projectileEvery > 0 && h.attackCount % s.projectileEvery === 0) {
           this.fireProjectiles(slot, s, h.face, 1, scalePk(pk, 0.8));
         }
@@ -453,7 +458,7 @@ export class MapRun {
       case 'nova': {
         h.channel = { slot, pulses: s.pulses, t: 0 };
         h.castT = 0;
-        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0, el });
+        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0, el });
         if (s.pull) this.pullMonsters(s.radius * area * 1.6);
         if (s.tornado > 0) this.releaseTornadoes(slot, s, hitDamage(st, s, { furyHigh, extraMore }));
         break;
@@ -472,7 +477,7 @@ export class MapRun {
           if (s.fissure > 0) {
             this.ground.push({ x: h.x, y: h.y, x2: h.x + Math.cos(a) * len, y2: h.y + Math.sin(a) * len, w, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
           }
-          this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a, r: 0, len, w, el });
+          this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a, r: 0, len, w, el });
         }
         break;
       }
@@ -483,13 +488,13 @@ export class MapRun {
         for (let k = 0; k < s.aftershocks; k++) {
           this.telegraphs.push({ x: tx, y: ty, r: r + 1 + k * 0.6, t: 0.5 * (k + 1), max: 0.5 * (k + 1), dmg: packetTotal(pk) * 0.5, type: 'phys', kind: 'hero', tier: 'normal', fromHero: true });
         }
-        this.pushFx({ t: 'cast', skill: s.def.id, x: tx, y: ty, a: h.face, r, len: 0, w: 0, el });
+        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: tx, y: ty, a: h.face, r, len: 0, w: 0, el });
         break;
       }
       case 'projectile': {
         const pk = hitDamage(st, s, { furyConsumed, furyHigh, extraMore });
         this.fireProjectiles(slot, s, h.face, s.projectiles, pk);
-        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread, el });
+        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread, el });
         break;
       }
       case 'buff': {
@@ -499,7 +504,7 @@ export class MapRun {
         if (s.furyGrant > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyGrant);
         if (s.empowerHits > 0) { h.empowerHits = s.empowerHits; h.empowerMore = s.empowerMore; }
         this.cryEffects(s);
-        this.pushFx({ t: 'cast', skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
+        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
         break;
       }
       case 'aura':

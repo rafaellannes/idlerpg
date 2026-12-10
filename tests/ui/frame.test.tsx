@@ -5,7 +5,7 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, WaveBanner, ZoneName, chronText, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RareBar, RoomTrail, UpgradeButton, WaveBanner, ZoneName, chronText, rateText } from '../../src/ui/frame';
 import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
@@ -225,6 +225,20 @@ describe('UpgradeButton', () => {
 
     // Assert
     expect(screen.queryByRole('button', { name: /Equipar melhorias/ })).toBeNull();
+  });
+});
+
+describe('RareBar', () => {
+  it('deve mostrar o raro com os afixos que ele tem', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RareBar rare={{ kind: 'skeleton', mods: ['swift', 'burning'], frac: 0.5 }} />);
+
+    // Assert
+    expect(screen.getByText('Esqueleto Raro')).toBeTruthy();
+    expect(screen.getByText('Veloz, Em chamas')).toBeTruthy();
   });
 });
 
