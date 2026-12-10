@@ -18,7 +18,7 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
    For a specific question write a throwaway probe in `scripts/_probe.ts` using `simulate` / `Game` + `botStep`,
    and delete it afterwards.
 3. Change data in `src/data/*.json` (never hardcode numbers). One lever at a time.
-4. Re-run both seeds; compare against the design targets below, not only against `scripts/balance.ts` (`TARGETS`).
+4. Re-run both seeds and compare against the design targets below (`scripts/balance.ts` checks the same numbers in `TARGETS`).
 5. Update golden snapshots only on purpose (`npx vitest run -u`), and record the reason in `docs/DECISOES.md`.
 
 ## Targets (from the design)
@@ -29,10 +29,11 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
   thousands either, or crafting decisions stop mattering.
 - Level 30 around 4–6 h; Circle III around 8–10 h; level 100 in 2–3 weeks (Phase 2 curves).
 
-`scripts/balance.ts` still checks looser alarm limits (map 80–260 s, boss 20–75 s, gold drain ≥ 30%) and does not
-measure common or rare time to kill, so "✓ dentro das metas" there does not mean the design targets are met. The first
-audit (`docs/auditoria/2026-12-10/AUDITORIA.md`, P6.1 and P6.2) measured bosses at 6–20 s, commons dying in one hit and
-gold drains of 12–21% over 30 h. Until the user decides which targets are official, report both.
+Since commit `02ea2ee` (2026-12-10, user: "tem que balancear, está muito fácil") `scripts/balance.ts` checks exactly
+these targets (`TARGETS`: map 120–240 s, common 0.5–1 s, rare 5–8 s, boss 30–60 s, deaths, gold drain 80–90%, level 30
+in 4–6 h) and prints time to kill per tier and the first hour. Before it, the script checked looser limits and the first
+audit (`docs/auditoria/2026-12-10/AUDITORIA.md`, P6.1 and P6.2) measured bosses at 6–20 s and gold drains of 12–21%.
+Still open at that commit: gold drain 43–100%, varying more with the seed than with the build (`docs/DECISOES.md`).
 
 ## Levers and what they move
 
@@ -52,9 +53,11 @@ gold drains of 12–21% over 30 h. Until the user decides which targets are offi
 - Effective HP must weight the worst resistance, or "equip upgrades" ignores the hole that kills.
 - Unspent points and unequipped items make the idle hero die. Since 2026-12-09 automations are *earned* (docs/jornada-progressiva.md):
   locked until the player equips 3 times and allocates by hand, which happens within the first ~7 min for a guided
-  novice. The balance simulator plays as a veteran (`skipOnboarding`). Measure the journey per persona
-  (`npx tsx scripts/playtest/personas.ts 60 1`, and seed 3) after touching early-game data, and the version left running
-  with no clicks (`npx tsx scripts/playtest/fatia.ts 3 1`).
+  novice. Since `02ea2ee` they also switch on by themselves, with a notice, after 2 maps in a row without any command
+  (`onboarding.json → idleAuto.maps`). The balance simulator plays as a veteran (`skipOnboarding`). After touching
+  early-game data measure: the first hour idle and active (`npm run personas`, 8 seeds, this version's zones), the
+  tutorial journey of a passive, guided and veteran player (`npx tsx scripts/playtest/jornada.ts 60 1`, and seed 3) and
+  the version left running with no clicks (`npx tsx scripts/playtest/fatia.ts 3 1`).
 - Checks must reflect real danger (the lair passed its checks and still killed): validate checks against simulated
   deaths, not intuition.
 

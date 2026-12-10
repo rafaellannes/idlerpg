@@ -85,5 +85,7 @@ Escritas para este projeto, com o `skill-creator` para testar se disparam na hor
 - Ficaram para depois os agentes de teste do Playwright (esperam o `@playwright/test`). A `memory-leak-debugging` entrou
   no mesmo dia, junto com o servidor MCP `chrome-devtools` (ver `mcps.md`).
 - Ferramentas da auditoria versionadas em `scripts/auditoria/`; `personas.ts` e `fatia.ts` saíram de `art/raw/` (fora do git)
-  para `scripts/playtest/`.
+  para `scripts/playtest/`. Ao levar ao master, que já tinha um `scripts/personas.ts` novo (`npm run personas`: primeira
+  hora parado e ativo), a cópia virou `scripts/playtest/jornada.ts` (passivo, guiado e veterano no tutorial), e a
+  `arpg-balance` passou a dizer que o `balance.ts` cobra as metas do design (commit `02ea2ee`).
 - Na tabela da seção 4, todas as marcadas com `*` passaram a existir.
