@@ -1,0 +1,1777 @@
+{
+ "width": 1440,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [
+    {
+     "id": "landmark-one-main",
+     "impact": "moderate",
+     "tags": [
+      "cat.semantics",
+      "best-practice"
+     ],
+     "description": "Ensure the document has a main landmark",
+     "help": "Document should have one main landmark",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/landmark-one-main?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        "html"
+       ],
+       "html": "<html lang=\"pt-BR\" class=\"test-mode\" style=\"--text-scale: 1;\">",
+       "failureSummary": "Fix all of the following:\n  Document does not have a main landmark"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        "h1"
+       ],
+       "html": "<h1 class=\"title\">Oathbrand</h1>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".subtitle"
+       ],
+       "html": "<p class=\"subtitle\">A Era da Cinza</p>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        "section:nth-child(3)"
+       ],
+       "html": "<section class=\"panel \">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        "section:nth-child(4) > header"
+       ],
+       "html": "<header class=\"panel-head\"><h2>Heróis desta Era</h2></header>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        "input"
+       ],
+       "html": "<input class=\"input\" maxlength=\"24\" placeholder=\"Nome do herói\" aria-label=\"Nome\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 25
+  },
+  {
+   "screen": "hud",
+   "violations": [
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 34
+  },
+  {
+   "screen": "Inventário",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        "button[aria-label=\"Elmo\"] > .slot-label"
+       ],
+       "html": "<span class=\"slot-label\">Elmo</span>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.5 (foreground color: #6f6676, background color: #292e32, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 28
+    }
+   ],
+   "passes": 44
+  },
+  {
+   "screen": "Inventário › Materiais",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Inventário › Lixeira",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Inventário › Baú da Era",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 21
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Personagem",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 41
+    }
+   ],
+   "passes": 48
+  },
+  {
+   "screen": "Skills",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        "button[aria-label=\"Buff/Aura: vaga vazia\"] > .sk-vaga-tipo"
+       ],
+       "html": "<span class=\"sk-vaga-tipo\">Buff/Aura</span>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #7d5836, background color: #120f17, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "tags": [
+      "cat.sensory-and-visual-cues",
+      "wcag22aa",
+      "wcag258"
+     ],
+     "description": "Ensure touch targets have sufficient size and space",
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/target-size?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Golpe Cortante\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Golpe Cortante\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      },
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Golpe Pesado\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Golpe Pesado\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      },
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Revide\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Revide\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      },
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Redemoinho\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Redemoinho\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      },
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Fissura\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Fissura\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      },
+      {
+       "target": [
+        "button[aria-label=\"Subir o rank de Salto Brutal\"]"
+       ],
+       "html": "<button type=\"button\" class=\"sk-mais\" aria-label=\"Subir o rank de Salto Brutal\">+</button>",
+       "failureSummary": "Fix any of the following:\n  Target has insufficient size (18px by 18px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 18px instead of at least 24px."
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 34
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Skills › Talentos",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 32
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Skills › IA do herói",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Filtro",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Bancada",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "tags": [
+      "cat.semantics",
+      "best-practice"
+     ],
+     "description": "Ensure the order of headings is semantically correct",
+     "help": "Heading levels should only increase by one",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/heading-order?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        "h4:nth-child(1)"
+       ],
+       "html": "<h4>Equipados</h4>",
+       "failureSummary": "Fix any of the following:\n  Heading order invalid"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 28
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Bancada › Mercador",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "tags": [
+      "cat.semantics",
+      "best-practice"
+     ],
+     "description": "Ensure the order of headings is semantically correct",
+     "help": "Heading levels should only increase by one",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/heading-order?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        "section:nth-child(1) > h4"
+       ],
+       "html": "<h4>Vendedor</h4>",
+       "failureSummary": "Fix any of the following:\n  Heading order invalid"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Bancada › Receitas",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Mapas",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".zona-locked > .rota-info > .rota-linha > .rota-nome"
+       ],
+       "html": "<b class=\"rota-nome\">Salão da Geada</b>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #7b7267, background color: #0e0c12, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 24
+    }
+   ],
+   "passes": 38
+  },
+  {
+   "screen": "Opções",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ],
+     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".tom-plain:nth-child(1) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(2) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(3) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(4) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      {
+       "target": [
+        ".tom-plain:nth-child(5) > time"
+       ],
+       "html": "<time class=\"num\">0:30</time>",
+       "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.78 (foreground color: #6f6676, background color: #22262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      }
+     ]
+    },
+    {
+     "id": "region",
+     "impact": "moderate",
+     "tags": [
+      "cat.keyboard",
+      "best-practice",
+      "RGAAv4",
+      "RGAA-9.2.1"
+     ],
+     "description": "Ensure all page content is contained by landmarks",
+     "help": "All page content should be contained by landmarks",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/region?application=axeAPI",
+     "nodes": [
+      {
+       "target": [
+        ".moedas"
+       ],
+       "html": "<div class=\"moedas num\">",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      },
+      {
+       "target": [
+        ".zona"
+       ],
+       "html": "<section class=\"zona\"><div class=\"nome-zona\"><span>Pátio em Cinzas</span><small>Nível 1</small></div></section>",
+       "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+      }
+     ]
+    }
+   ],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 40
+  }
+ ],
+ "extra": {
+  "tabCriar": {
+   "visited": 2,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói"
+   ]
+  },
+  "tabHud": {
+   "visited": 5,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi"
+   ]
+  },
+  "tabBancada": {
+   "visited": 13,
+   "noVisibleFocus": [
+    "button:Fechar"
+   ],
+   "trapped": false,
+   "order": [
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador",
+    "button:Receitas",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador",
+    "button:Receitas",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador"
+   ]
+  },
+  "trancadas": [
+   "Ruptura"
+  ],
+  "escNaoFecha": [],
+  "animacoesComMovimentoReduzido": 0,
+  "animacoesSemPreferencia": 0
+ }
+}
