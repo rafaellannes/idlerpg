@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto das Opções</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12; --bom: #7cf08a; --ruim: #ff7a6a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr; grid-template-rows: 78px minmax(0, 1fr);
+  grid-template-areas: "trilho titulo" "trilho palco"; background: radial-gradient(ellipse 40% 40% at 40% 50%, #241a2a 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1280px; height: 740px; display: grid; grid-template-columns: 1.35fr 1fr .8fr; gap: 24px; }
+.coluna { display: flex; flex-direction: column; gap: 12px; }
+.coluna h2 { margin: 0; font: 400 30px 'Jacquard 12'; color: var(--bronze); }
+.sub { font: 15px 'Alegreya'; color: var(--pedra); }
+
+/* automações: selos que acendem quando conquistados */
+.selo { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; background: #120e18; border: 2px solid #3b3248; }
+.selo.ligado { border-color: #6a4a2a; background: linear-gradient(90deg, #2a1408, #120e18); }
+.selo.trancado { opacity: .7; }
+.selo .icone { width: 64px; height: 64px; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; border-radius: 50%; }
+.selo.ligado .icone { border-color: var(--brasa); box-shadow: 0 0 12px #f07a2477; }
+.selo.trancado .icone img { filter: grayscale(1) brightness(.5); }
+.selo .icone img { width: 40px; height: auto; }
+.selo b { display: block; font: 700 18px 'Alegreya SC'; }
+.selo .falta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 14px 'Alegreya SC'; color: var(--pedra); }
+.selo .falta .gomos { display: flex; gap: 3px; }
+.selo .falta .gomos i { width: 14px; height: 8px; background: #2e2440; } .selo .falta .gomos i.cheio { background: var(--bronze); }
+.sub-op { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sub-op button, .escolhas button { height: 34px; padding: 0 10px; background: #0e0c12; border: 2px solid #3b3248; font: 15px 'Alegreya SC'; cursor: pointer; }
+.sub-op button.on, .escolhas button.on { border-color: var(--brasa); color: var(--ouro); }
+.sub-op button:focus-visible, .escolhas button:focus-visible { outline: 2px solid #6fe3ff; }
+
+/* interruptor de ferro com brasa (no lugar da caixa de marcar) */
+.chave { width: 64px; height: 34px; border-radius: 17px; background: #1d1726; border: 2px solid #4a3d5c; position: relative; cursor: pointer; padding: 0; }
+.chave::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6e5f80, #2e2440); transition: left .15s, background .15s; }
+.chave.on { border-color: var(--brasa); }
+.chave.on::after { left: 33px; background: radial-gradient(circle at 40% 35%, #fff2b0, #f07a24 55%, #b8361a); box-shadow: 0 0 10px #f07a24; }
+.chave[disabled] { opacity: .35; cursor: default; }
+.chave:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 2px; }
+
+/* corrente com losango de bronze (no lugar do controle deslizante) */
+.linha { display: grid; grid-template-columns: 90px 1fr 48px; align-items: center; gap: 10px; font: 16px 'Alegreya SC'; }
+.corrente { position: relative; height: 26px; cursor: pointer; }
+.corrente::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: repeating-linear-gradient(90deg, #6e5f80 0 6px, transparent 6px 9px); }
+.corrente .cheia { position: absolute; left: 0; top: 11px; height: 4px; background: repeating-linear-gradient(90deg, var(--bronze) 0 6px, transparent 6px 9px); }
+.corrente .losango { position: absolute; top: 3px; width: 20px; height: 20px; transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, #f0c080, #8a5a2a); border: 2px solid #3a2616; }
+.corrente:focus-visible { outline: 2px solid #6fe3ff; }
+.linha b { font-variant-numeric: tabular-nums; text-align: right; }
+.bloco { padding: 12px; background: #120e18; border: 2px solid #3b3248; display: grid; gap: 10px; }
+.bloco h3 { margin: 0; font: 700 18px 'Alegreya SC'; color: var(--osso); }
+.par { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 16px 'Alegreya SC'; }
+.par small { display: block; font: 14px 'Alegreya'; color: var(--pedra); }
+.escolhas { display: flex; gap: 6px; flex-wrap: wrap; }
+.aa1 { font-size: 15px !important; } .aa2 { font-size: 18px !important; } .aa3 { font-size: 22px !important; }
+
+/* a Era */
+.era { display: grid; gap: 12px; }
+.salvo { display: flex; align-items: center; gap: 10px; font: 16px 'Alegreya SC'; }
+.salvo .luz { width: 12px; height: 12px; border-radius: 50%; background: var(--bom); box-shadow: 0 0 8px var(--bom); }
+.btn { height: 44px; padding: 0 14px; background: #15111b; border: 2px solid #4a3d5c; font: 700 16px 'Alegreya SC'; cursor: pointer; }
+.btn:hover { border-color: var(--bronze); }
+.btn.perigo { border-color: #6a1a10; color: var(--ruim); }
+.btn:focus-visible { outline: 2px solid #6fe3ff; }
+.lab { padding: 10px 12px; border: 2px dashed #6a4a2a; background: #1a120c; display: grid; gap: 8px; }
+.lab b { font: 700 16px 'Alegreya SC'; color: var(--ouro); }
+.atalhos { font: 14px 'Alegreya SC'; color: var(--pedra); line-height: 1.6; }
+.atalhos kbd { display: inline-block; min-width: 22px; padding: 0 5px; text-align: center; background: #1d1726; border: 1px solid #4a3d5c; border-bottom-width: 3px; font: 700 13px 'Alegreya SC'; color: var(--osso); }
+
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, #3a2a10, #0e0c12); font: 700 18px 'Alegreya SC'; color: var(--ouro); }
+.carta p { margin: 0; padding: 8px 14px; font-size: 16px; }
+.confirma { position: fixed; inset: 0; display: none; place-items: center; background: #07060acc; z-index: 40; }
+.confirma.aberta { display: grid; }
+.confirma .quadro { width: 460px; background: #0e0c12; border: 3px solid var(--ruim); padding: 20px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.confirma h2 { margin: 0; font: 400 34px 'Jacquard 12'; color: var(--ruim); }
+.confirma input { width: 100%; height: 40px; background: #120e18; border: 2px solid #4a3d5c; color: var(--osso); font: 18px 'Alegreya SC'; text-align: center; }
+.confirma .escolhas2 { display: flex; gap: 14px; }
+.confirma .escolhas2 button { min-width: 140px; height: 46px; background: #15111b; border: 2px solid #4a3d5c; font: 700 17px 'Alegreya SC'; cursor: pointer; }
+.confirma .escolhas2 button.sim { border-color: var(--ruim); color: var(--ruim); }
+.confirma .escolhas2 button[disabled] { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <a href="../prototipo-bancada/bancada.html" aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></a>
+    <a href="../prototipo-mercador/mercador.html" aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></a>
+    <a href="../prototipo-mapas/mapas.html" aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas</span></a>
+    <a href="../prototipo-filtro/filtro.html" aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro</span></a>
+    <button class="ativo" aria-label="Opções" aria-current="page"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções</span></button>
+  </nav>
+  <div class="titulo"><h1>Opções</h1></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <section class="coluna" aria-label="Automações">
+        <h2>Automações</h2><div class="sub">Cada uma é conquistada fazendo a tarefa à mão algumas vezes. Ligue só as que quiser.</div>
+        <div id="selos" style="display:grid;gap:10px"></div>
+      </section>
+      <section class="coluna" aria-label="Som e tela">
+        <h2>Som e tela</h2>
+        <div class="bloco"><h3>Som</h3><div id="volumes" style="display:grid;gap:8px"></div><div class="par">Mudo <button class="chave" id="mudo" role="switch" aria-checked="false" aria-label="Mudo"></button></div></div>
+        <div class="bloco"><h3>Tela</h3>
+          <div class="par">Tamanho do texto <div class="escolhas" id="texto" role="radiogroup" aria-label="Tamanho do texto"></div></div>
+          <div class="par">Números de dano <div class="escolhas" id="numeros" role="radiogroup" aria-label="Números de dano"></div></div>
+          <div class="par"><span>Reduzir tremidas e flashes<small>Desliga a tremida e a pausa de impacto; mantém o clarão do golpe.</small></span><button class="chave" id="reduz" role="switch" aria-checked="false" aria-label="Reduzir tremidas e flashes"></button></div>
+          <div class="par"><span>Atalhos de uma tecla<small id="atalho-desc"></small></span><button class="chave on" id="atalho" role="switch" aria-checked="true" aria-label="Atalhos de uma tecla"></button></div>
+          <div class="par">Idioma <div class="escolhas" id="idioma" role="radiogroup" aria-label="Idioma"></div></div>
+        </div>
+      </section>
+      <section class="coluna era" aria-label="A Era">
+        <h2>A Era</h2>
+        <div class="bloco">
+          <div class="salvo"><span class="luz"></span><span id="salvo">Salvo há 12 s</span></div>
+          <button class="btn" id="salvar">Salvar agora</button>
+          <button class="btn" id="exportar">Copiar relatório de erros</button>
+          <div class="sub">Nenhum erro registrado.</div>
+        </div>
+        <div class="lab"><b>Laboratório de teste</b><span class="sub">Só no npm run dev e no modo de teste.</span>
+          <div class="escolhas"><button class="btn" style="height:34px">+5 níveis</button><button class="btn" style="height:34px">Materiais</button><button class="btn" style="height:34px">Item Primoroso</button></div></div>
+        <div class="bloco"><h3>Atalhos</h3><div class="atalhos"><kbd>I</kbd> Equipamento · <kbd>C</kbd> Atributos · <kbd>T</kbd> Skills · <kbd>B</kbd> Bancada · <kbd>M</kbd> Mapas · <kbd>F</kbd> Filtro · <kbd>Esc</kbd> fecha</div></div>
+        <button class="btn perigo" id="apagar" style="margin-top:auto">Apagar a Era e começar outra</button>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="carta" id="carta"></div>
+<div class="confirma" id="confirma" role="dialog" aria-modal="true"><div class="quadro"><h2>Apagar a Era</h2><p>Todo o progresso desta Era some: heróis, itens, Círculos. Isso não pode ser desfeito.</p>
+  <span class="sub">Para confirmar, escreva APAGAR.</span><input id="conf-txt" aria-label="Escreva APAGAR para confirmar"><div class="escolhas2"><button class="sim" id="conf-sim" disabled>Apagar</button><button id="conf-nao">Manter</button></div></div></div>
+<script>
+const IC = { equip: '{{menu:inventory}}', alloc: '{{menu:character}}', forge: '{{material:anvil}}', heart: '{{material:heart}}', shop: '{{material:gold}}' };
+// Automações do jogo (settings.*, automation no snapshot, onboarding.json): conquistadas à mão; o estado aqui é de mentira.
+const AUTO = [
+  { id: 'equip', nome: 'Equipar melhorias sozinho', desc: 'No fim de cada mapa, veste o que for melhor.', tem: 3, precisa: 3, on: true, sub: 'criterio' },
+  { id: 'alloc', nome: 'Pôr pontos sozinho', desc: 'Distribui atributos e skills pela build escolhida.', tem: 2, precisa: 2, on: true },
+  { id: 'forge', nome: 'Ordens de forja', desc: 'Tempera e afina os equipados no fim do mapa; guarda 40% do ouro.', tem: 1, precisa: 1, on: false },
+  { id: 'heart', nome: 'Forja do Coração', desc: 'Mantém um Coração da Ruptura pronto quando houver Lascas.', tem: 0, precisa: 1, on: false, como: 'forje um Coração à mão em Mapas' },
+  { id: 'shop', nome: 'Lista de compras', desc: 'No fim do mapa, compra e troca no Mercador pelas regras.', tem: 1, precisa: 2, on: false, como: 'compre ou troque à mão no Mercador', sub: 'lista' },
+];
+let criterio = 'balanced';
+const LISTA = { stock: ['Melhorias até 30% do ouro', true], insignias: ['Insígnias repetidas (guarda 2)', true], shards: ['Lascas acima de 120 em Cinza', true], materials: ['Sobras em Cinza (guarda 3, 2, 5)', false] };
+const VOL = { geral: 80, efeitos: 70, loot: 90 };
+let texto = 1, numeros = 'all', idioma = 'pt-BR';
+const $ = (q) => document.querySelector(q);
+
+function desenhaSelos() {
+  $('#selos').innerHTML = AUTO.map((a) => {
+    const livre = a.tem >= a.precisa;
+    let sub = '';
+    if (a.sub === 'criterio' && livre) sub = `<div class="sub-op" role="radiogroup" aria-label="O que conta como melhor">${[['balanced', 'Equilibrado'], ['dps', 'Mais dano'], ['ehp', 'Mais vida efetiva']].map(([k, t]) => `<button class="${criterio === k ? 'on' : ''}" data-c="${k}" role="radio" aria-checked="${criterio === k}">${t}</button>`).join('')}</div>`;
+    if (a.sub === 'lista' && livre) sub = `<div class="sub-op">${Object.entries(LISTA).map(([k, [t, on]]) => `<button class="${on ? 'on' : ''}" data-l="${k}" aria-pressed="${on}">${t}</button>`).join('')}</div>`;
+    return `<div class="selo ${livre ? (a.on ? 'ligado' : '') : 'trancado'}" data-id="${a.id}"><span class="icone"><img src="${IC[a.id]}" alt=""></span><div><b>${a.nome}</b><span class="sub">${a.desc}</span>` +
+      (livre ? '' : `<div class="falta"><span class="gomos">${Array.from({ length: a.precisa }, (_, i) => `<i class="${i < a.tem ? 'cheio' : ''}"></i>`).join('')}</span>para liberar: ${a.como} (${a.tem} de ${a.precisa})</div>`) +
+      `</div><button class="chave ${a.on && livre ? 'on' : ''}" role="switch" aria-checked="${a.on && livre}" aria-label="${a.nome}" ${livre ? '' : 'disabled'} data-id="${a.id}"></button>${sub}</div>`;
+  }).join('');
+  document.querySelectorAll('#selos .chave').forEach((b) => b.addEventListener('click', () => { const a = AUTO.find((x) => x.id === b.dataset.id); a.on = !a.on; desenhaSelos(); som(a.on ? 520 : 260, .12, 'triangle'); }));
+  document.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => { criterio = b.dataset.c; desenhaSelos(); }));
+  document.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => { LISTA[b.dataset.l][1] = !LISTA[b.dataset.l][1]; desenhaSelos(); }));
+}
+function desenhaSom() {
+  $('#volumes').innerHTML = Object.entries(VOL).map(([k, v]) => `<div class="linha"><span>${k[0].toUpperCase() + k.slice(1)}</span><div class="corrente" tabindex="0" role="slider" aria-label="Volume ${k}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" data-k="${k}"><span class="cheia" style="width:${v}%"></span><span class="losango" style="left:${v}%"></span></div><b>${v}%</b></div>`).join('');
+  document.querySelectorAll('.corrente').forEach((c) => {
+    const ajusta = (x) => { const r = c.getBoundingClientRect(); VOL[c.dataset.k] = Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * 20) * 5; desenhaSom(); };
+    c.addEventListener('pointerdown', (e) => { ajusta(e.clientX); const mov = (ev) => ajusta(ev.clientX); addEventListener('pointermove', mov); addEventListener('pointerup', () => removeEventListener('pointermove', mov), { once: true }); });
+    c.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { VOL[c.dataset.k] = Math.max(0, Math.min(100, VOL[c.dataset.k] + (e.key === 'ArrowRight' ? 5 : -5))); desenhaSom(); document.querySelector(`.corrente[data-k="${c.dataset.k}"]`).focus(); } });
+  });
+}
+function desenhaTela() {
+  $('#texto').innerHTML = [1, 2, 3].map((n) => `<button class="aa${n} ${texto === n ? 'on' : ''}" data-t="${n}" role="radio" aria-checked="${texto === n}" aria-label="${['Normal', 'Grande', 'Maior'][n - 1]}">Aa</button>`).join('');
+  $('#numeros').innerHTML = [['all', 'Todos'], ['crit', 'Só críticos'], ['off', 'Nenhum']].map(([k, t]) => `<button class="${numeros === k ? 'on' : ''}" data-n="${k}" role="radio" aria-checked="${numeros === k}">${t}</button>`).join('');
+  $('#idioma').innerHTML = [['pt-BR', 'Português'], ['en', 'English']].map(([k, t]) => `<button class="${idioma === k ? 'on' : ''}" data-i="${k}" role="radio" aria-checked="${idioma === k}">${t}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { texto = Number(b.dataset.t); desenhaTela(); }));
+  document.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => { numeros = b.dataset.n; desenhaTela(); }));
+  document.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { idioma = b.dataset.i; desenhaTela(); }));
+  $('#atalho-desc').textContent = $('#atalho').classList.contains('on') ? 'I, C, T... abrem as telas.' : 'Só com Shift (Shift+I, Shift+C...).';
+}
+['mudo', 'reduz', 'atalho'].forEach((id) => $('#' + id).addEventListener('click', () => { const b = $('#' + id); b.classList.toggle('on'); b.setAttribute('aria-checked', b.classList.contains('on')); desenhaTela(); som(400, .1, 'triangle'); }));
+$('#salvar').addEventListener('click', () => { $('#salvo').textContent = 'Salvo agora'; som(660, .15, 'triangle'); });
+$('#exportar').addEventListener('click', () => { $('#exportar').textContent = 'Copiado'; setTimeout(() => { $('#exportar').textContent = 'Copiar relatório de erros'; }, 1500); });
+$('#apagar').addEventListener('click', () => { $('#confirma').classList.add('aberta'); $('#conf-txt').value = ''; $('#conf-sim').disabled = true; $('#conf-txt').focus(); });
+$('#conf-txt').addEventListener('input', () => { $('#conf-sim').disabled = $('#conf-txt').value.trim().toUpperCase() !== 'APAGAR'; });
+$('#conf-nao').addEventListener('click', () => $('#confirma').classList.remove('aberta'));
+$('#conf-sim').addEventListener('click', () => { $('#confirma').classList.remove('aberta'); $('#salvo').textContent = 'Era apagada (no esqueleto, nada acontece)'; });
+let audio;
+function som(f, dur, tipo, vol = .12) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+desenhaSelos(); desenhaSom(); desenhaTela(); encaixaTela();
+</script>
+</body>
+</html>
