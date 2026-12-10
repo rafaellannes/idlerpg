@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto da tela de Talentos</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --sangue: #e0483a; --ferro: #8ab8ff; --furia: #f07a24; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 150px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho soma soma";
+  background: radial-gradient(ellipse 38% 46% at 30% 52%, #3a1a10 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .nivel { font: 18px 'Alegreya SC'; color: var(--pedra); }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 980px; height: 600px; }
+.plataforma { position: absolute; left: 140px; bottom: 106px; width: 240px; height: 60px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, #f07a2455, #b8361a22 60%, transparent); }
+.heroi { position: absolute; left: 140px; bottom: 126px; width: calc({{heroiW}}px * 3); height: calc({{heroiH}}px * 3); transform: translateX(-50%);
+  background: url('{{heroi}}') 0 0 / calc({{heroiW}}px * 3 * {{heroiN}}) 100% no-repeat; animation: respira 1s steps({{heroiN}}) infinite; transition: filter .2s; }
+@keyframes respira { to { background-position-x: calc({{heroiW}}px * -3 * {{heroiN}}); } }
+.heroi.aura { filter: drop-shadow(0 0 16px var(--aura)); }
+.poco { position: absolute; left: 140px; bottom: 34px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; }
+.brasas { display: flex; align-items: flex-end; gap: 6px; height: 44px; }
+.brasa { width: 24px; height: 40px; }
+.tingida { filter: sepia(1) saturate(9) hue-rotate(-14deg) brightness(1.05) drop-shadow(0 0 6px #f07a24); }
+.poco .conta { font: 700 24px 'Alegreya SC'; white-space: nowrap; }
+.poco .conta.zero { color: var(--pedra); font-weight: 400; font-size: 19px; }
+.poco .acao { width: 50px; height: 50px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; padding: 0; }
+.poco .acao:hover, .poco .acao:focus-visible { border-color: var(--bronze); }
+.dica-unica { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); white-space: nowrap; font: 15px 'Alegreya'; color: var(--pedra); transition: opacity .6s; }
+.voo { position: fixed; width: 24px; height: 40px; pointer-events: none; z-index: 30; }
+
+/* a árvore: três ramos que crescem de baixo para cima, com os andares que abrem pelos pontos gastos */
+.arvore { position: absolute; left: 300px; top: 0; width: 680px; height: 600px; }
+.arvore svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.arvore line { stroke: #2e2440; stroke-width: 4; }
+.arvore line.acesa { stroke: var(--cor); filter: drop-shadow(0 0 4px var(--cor)); }
+.andar { position: absolute; left: 40px; right: 0; height: 0; border-top: 2px dashed #3b3248; }
+.andar.aberto { border-top-color: #6a4a2a; }
+.andar span { position: absolute; left: -40px; top: -15px; width: 34px; height: 30px; display: grid; place-items: center; font: 700 16px 'Alegreya SC';
+  background: #120e18; border: 2px solid #3b3248; color: var(--pedra); cursor: help; }
+.andar.aberto span { border-color: var(--brasa); color: var(--ouro); }
+.raiz { position: absolute; bottom: 0; width: 200px; transform: translateX(-50%); text-align: center; font: 400 26px 'Jacquard 12'; color: var(--cor); cursor: help; }
+.no { position: absolute; width: 60px; height: 60px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: #120e18;
+  border: 3px solid #3b3248; box-shadow: inset 0 0 12px #000; cursor: pointer; padding: 0; }
+.no.notavel { width: 78px; height: 78px; border-width: 4px; border-color: #6e5f80; }
+.no img { width: 28px; height: auto; }
+.no.notavel img { width: 36px; }
+.no b { position: absolute; right: -8px; bottom: -6px; min-width: 30px; padding: 0 4px; font: 700 14px/18px 'Alegreya SC'; background: #0e0c12; border: 1px solid #3b3248; text-align: center; }
+.no.aceso { border-color: var(--cor); box-shadow: inset 0 0 12px #000, 0 0 12px var(--cor); }
+.no.aceso b { border-color: var(--cor); color: var(--osso); }
+.no.cheio b { color: var(--ouro); }
+.no.livre { animation: pulsa .9s ease-in-out infinite alternate; }
+.no.trancado img, .no.semreq img { filter: grayscale(1) brightness(.55); }
+.no.trancado { opacity: .5; }
+@keyframes pulsa { from { box-shadow: inset 0 0 12px #000, 0 0 2px #ffc04a; } to { box-shadow: inset 0 0 12px #000, 0 0 16px #ffc04a; } }
+.no:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 3px; }
+.no.recebe { animation: recebe .4s ease-out; }
+@keyframes recebe { 0% { background: var(--cor); } 100% { background: #120e18; } }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); } .delta.nada { color: var(--pedra); }
+
+/* a soma: o que a árvore dá agora, em ícones com número */
+.soma { grid-area: soma; display: flex; align-items: center; gap: 22px; padding: 0 32px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.soma h2 { margin: 0; font: 400 24px 'Jacquard 12'; color: var(--bronze); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 6px; border-left: 3px solid var(--cor); background: #15111b; cursor: help; }
+.chip img { width: 28px; height: auto; }
+.chip b { font: 700 22px 'Alegreya SC'; font-variant-numeric: tabular-nums; }
+.chip small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.soma .vazia { color: var(--pedra); }
+
+.carta { position: fixed; width: 320px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 21px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 10px 14px 0; font-size: 16px; }
+.carta p:last-child { padding-bottom: 10px; }
+.carta .falta { color: var(--ruim); }
+.carta .nota { color: var(--pedra); font-size: 15px; }
+.confirma { position: fixed; inset: 0; display: none; place-items: center; background: #07060aaa; z-index: 40; }
+.confirma.aberta { display: grid; }
+.confirma .quadro { width: 460px; background: #0e0c12; border: 3px solid var(--bronze); box-shadow: inset 0 0 0 2px #07060a, 0 20px 50px #000; padding: 20px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.confirma h2 { margin: 0; font: 400 36px 'Jacquard 12'; color: var(--ouro); }
+.confirma p { margin: 0; font-size: 17px; }
+.confirma .preco { font: 16px 'Alegreya SC'; color: var(--pedra); }
+.confirma .escolhas { display: flex; gap: 14px; margin-top: 6px; }
+.confirma .escolhas button { min-width: 130px; height: 48px; background: #15111b; border: 2px solid #4a3d5c; font: 700 18px 'Alegreya SC'; cursor: pointer; }
+.confirma .escolhas button.sim { border-color: var(--brasa); color: var(--ouro); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <button class="ativo" aria-label="Talentos" aria-current="page"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></button>
+    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (ainda sem esqueleto)</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Talentos</h1><span class="nivel">Nível 34</span></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <div class="plataforma"></div>
+      <div class="heroi" id="heroi" aria-hidden="true"></div>
+      <div class="poco">
+        <div class="brasas" id="brasas" aria-hidden="true"></div>
+        <span class="conta" id="conta" aria-live="polite"></span>
+        <button class="acao" id="redistribuir" aria-label="Redistribuir os pontos da árvore"><img src="{{glyph:time}}" alt=""></button>
+        <span class="dica-unica" id="dica">Clique num talento aceso para pôr 1 ponto</span>
+      </div>
+      <div class="arvore" id="arvore"></div>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="soma" aria-label="O que a árvore dá"><h2>A árvore dá</h2><div class="chips" id="chips"></div></section>
+</div>
+<div class="carta" id="carta"></div>
+<div class="confirma" id="confirma" role="dialog" aria-modal="true" aria-labelledby="conf-titulo"><div class="quadro"><h2 id="conf-titulo">Redistribuir</h2><p id="conf-texto"></p><span class="preco" id="conf-preco"></span><div class="escolhas"><button class="sim" id="conf-sim">Devolver</button><button id="conf-nao">Manter</button></div></div></div>
+<script>
+// Talentos do Guerreiro, tirados de src/data/classes.json (nodes) e src/i18n/pt-BR.json.
+const TALENTOS = [{"id": "thick", "nome": "Couro Grosso", "ramo": "blood", "tier": 0, "max": 5, "notavel": false, "req": null, "efeito": "+5% de vida máxima aumentada", "trig": null}, {"id": "bloodlust", "nome": "Sede de Sangue", "ramo": "blood", "tier": 1, "max": 3, "notavel": false, "req": {"thick": 2}, "efeito": "0,4% do dano de ataque vira vida", "trig": null}, {"id": "wild_heart", "nome": "Coração Selvagem", "ramo": "blood", "tier": 1, "max": 1, "notavel": true, "req": {"bloodlust": 1}, "efeito": "+12% de vida máxima aumentada; Regenera 0,4% da vida por segundo", "trig": null}, {"id": "recovery", "nome": "Recuperação", "ramo": "blood", "tier": 2, "max": 3, "notavel": false, "req": {"wild_heart": 1}, "efeito": "Regenera 0,3% da vida por segundo", "trig": null}, {"id": "open_wounds", "nome": "Feridas Abertas", "ramo": "blood", "tier": 2, "max": 3, "notavel": false, "req": {"wild_heart": 1}, "efeito": "+6% de chance de causar sangramento", "trig": null}, {"id": "blood_feast", "nome": "Banquete de Sangue", "ramo": "blood", "tier": 3, "max": 1, "notavel": true, "req": {"open_wounds": 1}, "efeito": "+6 de vida a cada abate; +15% de dano contra inimigos com doença", "trig": null}, {"id": "plating", "nome": "Placas Rebitadas", "ramo": "iron", "tier": 0, "max": 5, "notavel": false, "req": null, "efeito": "+10% de armadura aumentada", "trig": null}, {"id": "iron_will", "nome": "Vontade de Ferro", "ramo": "iron", "tier": 1, "max": 5, "notavel": false, "req": {"plating": 2}, "efeito": "+3% em todas as resistências", "trig": null}, {"id": "raised_guard", "nome": "Guarda Erguida", "ramo": "iron", "tier": 1, "max": 1, "notavel": true, "req": {"iron_will": 1}, "efeito": "+25% de armadura aumentada; +4% de chance de bloqueio", "trig": null}, {"id": "spiked_skin", "nome": "Pele de Espinhos", "ramo": "iron", "tier": 2, "max": 3, "notavel": false, "req": {"raised_guard": 1}, "efeito": "4 de dano físico devolvido a quem bate corpo a corpo", "trig": null}, {"id": "firm_stance", "nome": "Postura Firme", "ramo": "iron", "tier": 2, "max": 3, "notavel": false, "req": {"raised_guard": 1}, "efeito": "2% de dano recebido a menos", "trig": null}, {"id": "living_plate", "nome": "Placa Viva", "ramo": "iron", "tier": 3, "max": 1, "notavel": true, "req": {"firm_stance": 1}, "efeito": "+8% em todas as resistências; +8% de vida máxima aumentada", "trig": null}, {"id": "brute", "nome": "Força Bruta", "ramo": "fury", "tier": 0, "max": 5, "notavel": false, "req": null, "efeito": "+6% de dano físico aumentado", "trig": null}, {"id": "rhythm", "nome": "Ritmo de Batalha", "ramo": "fury", "tier": 1, "max": 5, "notavel": false, "req": {"brute": 1}, "efeito": "+3% de velocidade de ataque", "trig": null}, {"id": "rage", "nome": "Ira Crescente", "ramo": "fury", "tier": 1, "max": 3, "notavel": false, "req": {"brute": 2}, "efeito": "+1 de Fúria por acerto", "trig": null}, {"id": "battle_trance", "nome": "Transe de Batalha", "ramo": "fury", "tier": 1, "max": 1, "notavel": true, "req": {"rage": 1}, "efeito": "+8% de velocidade de ataque; +1 de Fúria por acerto", "trig": null}, {"id": "precision", "nome": "Precisão Brutal", "ramo": "fury", "tier": 1, "max": 5, "notavel": false, "req": {"rhythm": 1}, "efeito": "+10% de chance de crítico aumentada", "trig": null}, {"id": "savage", "nome": "Golpes Selvagens", "ramo": "fury", "tier": 2, "max": 5, "notavel": false, "req": {"precision": 3}, "efeito": "+8% de multiplicador de crítico", "trig": null}, {"id": "contained", "nome": "Fúria Contida", "ramo": "fury", "tier": 2, "max": 2, "notavel": false, "req": {"battle_trance": 1}, "efeito": "+20 de Fúria máxima", "trig": null}, {"id": "veteran", "nome": "Veterano", "ramo": "fury", "tier": 3, "max": 1, "notavel": true, "req": {"contained": 1}, "efeito": "+20% de dano com Fúria ≥ 50", "trig": null}];
+const RAMOS = {"blood": {"nome": "Sangue", "tema": "Vida, roubo de vida e sangramento"}, "iron": {"nome": "Ferro", "tema": "Armadura, resistências e bloqueio"}, "fury": {"nome": "Fúria", "tema": "Dano, velocidade, crítico e Fúria"}};
+const IC = { ember: '{{fx:ember}}', time: '{{glyph:time}}' };
+const ICT = {
+  thick: '{{talent:thick}}', bloodlust: '{{talent:bloodlust}}', wild_heart: '{{talent:wild_heart}}', recovery: '{{talent:recovery}}', open_wounds: '{{talent:open_wounds}}',
+  blood_feast: '{{talent:blood_feast}}', plating: '{{talent:plating}}', iron_will: '{{talent:iron_will}}', raised_guard: '{{talent:raised_guard}}', spiked_skin: '{{talent:spiked_skin}}',
+  firm_stance: '{{talent:firm_stance}}', living_plate: '{{talent:living_plate}}', brute: '{{talent:brute}}', rhythm: '{{talent:rhythm}}', rage: '{{talent:rage}}',
+  battle_trance: '{{talent:battle_trance}}', precision: '{{talent:precision}}', savage: '{{talent:savage}}', contained: '{{talent:contained}}', veteran: '{{talent:veteran}}',
+};
+const COR = { blood: '#e0483a', iron: '#8ab8ff', fury: '#f07a24' };
+const ANDARES = [0, 5, 12, 22];
+// Posição de cada talento: profundidade (de baixo para cima) e faixa dentro do ramo (-1, 0, +1).
+const POS = {
+  thick: [0, 0], bloodlust: [1, 0], wild_heart: [2, 0], recovery: [3, -1], open_wounds: [3, 1], blood_feast: [4, 1],
+  plating: [0, 0], iron_will: [1, 0], raised_guard: [2, 0], spiked_skin: [3, -1], firm_stance: [3, 1], living_plate: [4, 1],
+  brute: [0, 0], rhythm: [1, -1], rage: [1, 1], precision: [2, -1], battle_trance: [2, 1], savage: [3, -1], contained: [3, 1], veteran: [4, 1],
+};
+const RAMO_X = { blood: 150, iron: 370, fury: 590 };
+const yDe = (d) => 500 - d * 100;
+const T = Object.fromEntries(TALENTOS.map((t) => [t.id, t]));
+// Estado de mentira (nível 34): a árvore e as skills usam os mesmos pontos; os andares abrem pelo total gasto nos dois.
+let pontos = 3, gastoSkills = 16, resetGratis = true;
+const rank = { thick: 5, bloodlust: 2, wild_heart: 1, plating: 2, iron_will: 1, brute: 3 };
+for (const t of TALENTOS) rank[t.id] ??= 0;
+const gasto = () => gastoSkills + Object.values(rank).reduce((a, b) => a + b, 0);
+// Quanto cada ponto mexe nos três números (no jogo, a prévia vem pronta do worker).
+const EFEITO = {
+  thick: { vida: 52 }, bloodlust: { vida: 6 }, wild_heart: { vida: 126, def: 40 }, recovery: { vida: 10 }, open_wounds: { dano: 6 }, blood_feast: { dano: 18, vida: 30 },
+  plating: { def: 60 }, iron_will: { def: 45 }, raised_guard: { def: 160 }, spiked_skin: { dano: 3 }, firm_stance: { def: 50 }, living_plate: { def: 120, vida: 84 },
+  brute: { dano: 15 }, rhythm: { dano: 12 }, rage: { dano: 5 }, battle_trance: { dano: 32 }, precision: { dano: 9 }, savage: { dano: 11 }, contained: { dano: 4 }, veteran: { dano: 40 },
+};
+const $ = (q) => document.querySelector(q);
+const br = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+
+function calcula(extra) {
+  const t = { dano: 300, vida: 700, def: 1400 };
+  for (const [id, r] of Object.entries(rank)) for (const [k, v] of Object.entries(EFEITO[id] ?? {})) t[k] += v * (r + (extra === id ? 1 : 0));
+  return t;
+}
+function anima(el, de, para) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 320); el.textContent = br(Math.round(de + (para - de) * k)); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+let ultimo = calcula();
+function numeros(previa) {
+  const t = calcula();
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (t[k] !== ultimo[k]) anima(el, ultimo[k], t[k]); else el.textContent = br(t[k]);
+    const d = $('#d-' + k);
+    if (previa) { const v = previa[k] - t[k]; d.textContent = v === 0 ? '—' : (v > 0 ? '▲' + br(v) : '▼' + br(-v)); d.className = 'delta ' + (v > 0 ? 'sobe' : v < 0 ? 'desce' : 'nada'); }
+    else d.textContent = '';
+  }
+  ultimo = t;
+}
+
+function estado(t) {
+  const aberto = gasto() >= ANDARES[t.tier];
+  const req = Object.entries(t.req ?? {}).filter(([id, n]) => rank[id] < n);
+  const pode = aberto && req.length === 0 && rank[t.id] < t.max;
+  return { aberto, req, pode };
+}
+function desenhaArvore() {
+  const a = $('#arvore');
+  let svg = '<svg viewBox="0 0 680 600" aria-hidden="true">';
+  for (const t of TALENTOS) for (const pai of Object.keys(t.req ?? {})) {
+    const [d1, l1] = POS[pai], [d2, l2] = POS[t.id], x0 = RAMO_X[t.ramo];
+    svg += `<line x1="${x0 + l1 * 70}" y1="${yDe(d1)}" x2="${x0 + l2 * 70}" y2="${yDe(d2)}" class="${rank[pai] > 0 && rank[t.id] > 0 ? 'acesa' : ''}" style="--cor:${COR[t.ramo]}"/>`;
+  }
+  svg += '</svg>';
+  let h = svg;
+  // Linhas dos andares: entre as profundidades 0|1, 2|3 e 3|4.
+  [[450, 1], [250, 2], [150, 3]].forEach(([y, i]) => {
+    h += `<div class="andar ${gasto() >= ANDARES[i] ? 'aberto' : ''}" style="top:${y}px"><span data-i="${i}">${ANDARES[i]}</span></div>`;
+  });
+  for (const [b, x] of Object.entries(RAMO_X)) h += `<div class="raiz" data-ramo="${b}" style="left:${x}px;--cor:${COR[b]}">${RAMOS[b].nome}</div>`;
+  for (const t of TALENTOS) {
+    const [d, l] = POS[t.id], e = estado(t), r = rank[t.id];
+    const cls = ['no', t.notavel ? 'notavel' : '', r > 0 ? 'aceso' : '', r >= t.max ? 'cheio' : '', e.pode && pontos > 0 ? 'livre' : '', !e.aberto ? 'trancado' : e.req.length ? 'semreq' : ''].join(' ');
+    h += `<button class="${cls}" data-id="${t.id}" style="left:${RAMO_X[t.ramo] + l * 70}px;top:${yDe(d)}px;--cor:${COR[t.ramo]}" aria-label="${t.nome}${t.notavel ? ', notável' : ''}, ${r} de ${t.max}"><img src="${ICT[t.id]}" alt=""><b>${r}/${t.max}</b></button>`;
+  }
+  a.innerHTML = h;
+  a.querySelectorAll('.no').forEach((n) => {
+    const t = T[n.dataset.id];
+    n.addEventListener('click', () => poe(t, n));
+    n.addEventListener('mouseenter', (ev) => mostra(t, ev));
+    n.addEventListener('mousemove', posiciona);
+    n.addEventListener('mouseleave', () => { esconde(); numeros(null); $('#heroi').classList.remove('aura'); });
+    n.addEventListener('focus', () => { const r = n.getBoundingClientRect(); mostra(t, { clientX: r.right, clientY: r.top }); });
+    n.addEventListener('blur', () => { esconde(); numeros(null); });
+  });
+  a.querySelectorAll('.andar span').forEach((s) => {
+    const i = Number(s.dataset.i);
+    s.addEventListener('mouseenter', (ev) => carta('#c4894a', `Andar ${i + 1}`, `abre com ${ANDARES[i]} pontos gastos`,
+      [`Você gastou ${gasto()} pontos na árvore (skills e talentos contam juntos).`, gasto() >= ANDARES[i] ? 'Aberto.' : `Faltam ${ANDARES[i] - gasto()}.`], ev));
+    s.addEventListener('mousemove', posiciona); s.addEventListener('mouseleave', esconde);
+  });
+  a.querySelectorAll('.raiz').forEach((s) => {
+    s.addEventListener('mouseenter', (ev) => carta(COR[s.dataset.ramo], RAMOS[s.dataset.ramo].nome, '', [RAMOS[s.dataset.ramo].tema], ev));
+    s.addEventListener('mousemove', posiciona); s.addEventListener('mouseleave', esconde);
+  });
+}
+function mostra(t, ev) {
+  const e = estado(t), r = rank[t.id];
+  const linhas = [(t.max > 1 ? 'Por ponto: ' : '') + t.efeito];
+  if (t.trig) linhas.push(t.trig);
+  if (!e.aberto) linhas.push(`<span class="falta">Abre com ${ANDARES[t.tier]} pontos gastos na árvore (você tem ${gasto()}).</span>`);
+  for (const [id, n] of e.req) linhas.push(`<span class="falta">Precisa de ${n} em ${T[id].nome}.</span>`);
+  if (r >= t.max) linhas.push('<span class="nota">No máximo.</span>');
+  else if (e.pode && pontos === 0) linhas.push('<span class="nota">Sem pontos: cada nível dá 1.</span>');
+  carta(COR[t.ramo], t.nome, `${RAMOS[t.ramo].nome}${t.notavel ? ' · notável' : ''} · ${r} de ${t.max}`, linhas, ev);
+  const h = $('#heroi'); h.style.setProperty('--aura', COR[t.ramo]); h.classList.add('aura');
+  if (e.pode && pontos > 0) numeros(calcula(t.id));
+}
+
+function desenhaPoco() {
+  const b = $('#brasas'); b.innerHTML = '';
+  for (let i = 0; i < Math.min(pontos, 5); i++) b.insertAdjacentHTML('beforeend', `<img class="brasa tingida" src="${IC.ember}" alt="">`);
+  const c = $('#conta'); c.textContent = pontos === 0 ? 'nenhum ponto' : pontos === 1 ? '1 ponto' : pontos + ' pontos'; c.classList.toggle('zero', pontos === 0);
+}
+function desenhaSoma() {
+  const somas = {};
+  for (const t of TALENTOS) if (rank[t.id] > 0) for (const parte of t.efeito.split('; ')) {
+    const m = parte.match(/^([+]?)([\d,]+)(%?)(.*)$/);
+    if (!m) { somas[parte] = { v: null, ramo: t.ramo, id: t.id, txt: parte }; continue; }
+    const chave = m[3] + m[4];
+    const v = parseFloat(m[2].replace(',', '.')) * rank[t.id];
+    somas[chave] = { v: (somas[chave]?.v ?? 0) + v, pre: m[1], pct: m[3], resto: m[4].trim(), ramo: t.ramo, id: t.id };
+  }
+  const c = $('#chips');
+  const lista = Object.values(somas);
+  c.innerHTML = lista.length ? lista.map((s) => s.v === null ? '' :
+    `<span class="chip" style="--cor:${COR[s.ramo]}" data-d="${s.resto}"><img src="${ICT[s.id]}" alt=""><b>${s.pre}${br(s.v, s.v % 1 ? 1 : 0)}${s.pct}</b><small>${s.resto.replace(/^de /, '')}</small></span>`).join('')
+    : '<span class="vazia">Nenhum talento ainda.</span>';
+}
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function voa(de, para, fim) {
+  const r1 = de.getBoundingClientRect(), r2 = para.getBoundingClientRect();
+  const img = document.createElement('img'); img.src = IC.ember; img.className = 'voo tingida'; img.alt = '';
+  img.style.left = (r1.left + r1.width / 2 - 12) + 'px'; img.style.top = (r1.top + r1.height / 2 - 20) + 'px';
+  document.body.appendChild(img);
+  const dx = r2.left + r2.width / 2 - r1.left - r1.width / 2, dy = r2.top + r2.height / 2 - r1.top - r1.height / 2;
+  img.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx / 2}px, ${dy / 2 - 100}px) scale(1.4)` }, { transform: `translate(${dx}px, ${dy}px) scale(.6)`, opacity: .4 }],
+    { duration: reduzido ? 1 : 420, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { img.remove(); fim(); };
+}
+function poe(t, n) {
+  const e = estado(t);
+  if (!e.pode || pontos <= 0) { n.animate([{ transform: 'translate(-56%,-50%)' }, { transform: 'translate(-44%,-50%)' }, { transform: 'translate(-50%,-50%)' }], { duration: 220 }); som(90, .18, 'square', .1); return; }
+  const antes = calcula();
+  pontos--; desenhaPoco();
+  voa($('#conta'), n, () => {
+    rank[t.id]++;
+    const abriu = ANDARES.some((x) => gasto() === x);
+    desenhaArvore(); desenhaSoma(); ultimo = antes; numeros(null);
+    const novo = $(`.no[data-id="${t.id}"]`); novo.classList.add('recebe');
+    som(330, .1, 'triangle'); setTimeout(() => som(t.notavel ? 700 : 440, .2, 'triangle'), 80);
+    if (abriu) setTimeout(() => som(880, .3, 'triangle'), 200);
+    if (novo.matches(':hover')) mostra(t, { clientX: novo.getBoundingClientRect().right, clientY: novo.getBoundingClientRect().top });
+    $('#dica').style.opacity = 0;
+  });
+}
+
+const conf = $('#confirma');
+$('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', resetGratis ? '1 grátis nesta Era' : 'custa 408 de ouro',
+  ['Devolve todos os pontos da árvore: talentos e ranks de skill. As skills da barra ficam no rank 1 e as Insígnias voltam para a sacola.'], e));
+$('#redistribuir').addEventListener('mousemove', posiciona);
+$('#redistribuir').addEventListener('mouseleave', esconde);
+$('#redistribuir').addEventListener('click', () => {
+  esconde();
+  $('#conf-texto').textContent = `Devolver os ${gasto() - 4} pontos da árvore (talentos e skills) para o poço? As skills da barra ficam no rank 1.`;
+  $('#conf-preco').textContent = resetGratis ? 'Grátis desta vez: 1 por Era. Depois, 408 de ouro.' : 'Custa 408 de ouro.';
+  conf.classList.add('aberta'); $('#conf-sim').focus();
+});
+const fecha = () => { conf.classList.remove('aberta'); $('#redistribuir').focus(); };
+$('#conf-nao').addEventListener('click', fecha);
+conf.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); });
+$('#conf-sim').addEventListener('click', () => {
+  conf.classList.remove('aberta');
+  const antes = calcula();
+  document.querySelectorAll('.no.aceso').forEach((n) => voa(n, $('#conta'), () => {}));
+  setTimeout(() => {
+    pontos += gasto() - 4; for (const id of Object.keys(rank)) rank[id] = 0; gastoSkills = 4; resetGratis = false; // as 4 skills da barra ficam no rank 1 (Game.resetTree)
+    desenhaPoco(); desenhaArvore(); desenhaSoma(); ultimo = antes; numeros(null); som(160, .4, 'sawtooth', .1);
+  }, 460);
+});
+
+function carta(cor, nome, base, linhas, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>` + linhas.map((l) => `<p>${l}</p>`).join('');
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 12) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+desenhaPoco(); desenhaArvore(); desenhaSoma(); numeros(null); encaixaTela();
+</script>
+</body>
+</html>

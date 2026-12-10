@@ -188,6 +188,7 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
     <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
     <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
     <button class="ativo" aria-label="Skills" aria-current="page"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></button>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
     <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada (ainda sem esqueleto)</span></button>
     <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
     <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
@@ -498,13 +499,13 @@ function esconde() { $('#carta').style.display = 'none'; }
 // Redistribuir: devolve todos os pontos de skill ao poço (1 grátis por Era, depois ouro), com confirmação de jogo.
 let resetGratis = true;
 const conf = $('#confirma');
-$('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', resetGratis ? '1 grátis nesta Era' : 'custa 408 de ouro', 'Devolve todos os pontos de skill ao poço. Para tirar só o último ponto, use o botão direito na marca.', '', '', e));
+$('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', resetGratis ? '1 grátis nesta Era' : 'custa 408 de ouro', 'Devolve todos os pontos da árvore (ranks de skill e talentos); as skills da barra ficam no rank 1. Para tirar só o último ponto, use o botão direito na marca.', '', '', e));
 $('#redistribuir').addEventListener('mousemove', posiciona);
 $('#redistribuir').addEventListener('mouseleave', esconde);
 $('#redistribuir').addEventListener('click', () => {
   esconde();
-  const gastos = SKILLS.reduce((t, x) => t + st[x.id].rank, 0);
-  $('#conf-texto').textContent = `Devolver os ${gastos} pontos de skill para o poço? As Insígnias voltam para a sacola.`;
+  const gastos = SKILLS.reduce((t, x) => t + Math.max(0, st[x.id].rank - (naBarra(x.id) ? 1 : 0)), 0);
+  $('#conf-texto').textContent = `Devolver os ${gastos} pontos de skill (e os de talento) para o poço? As skills da barra ficam no rank 1 e as Insígnias voltam para a sacola.`;
   $('#conf-preco').textContent = resetGratis ? 'Grátis desta vez: 1 por Era. Depois, 408 de ouro.' : 'Custa 408 de ouro.';
   conf.classList.add('aberta'); $('#conf-sim').focus();
 });
@@ -516,7 +517,7 @@ $('#conf-sim').addEventListener('click', () => {
   const antes = calcula();
   document.querySelectorAll('.vaga button').forEach((b) => voa(b, $('#conta'), () => {}));
   setTimeout(() => {
-    for (const x of SKILLS) { const e = st[x.id]; pontos += e.rank; e.rank = 0; e.agora = 0; e.esc = {}; for (const g of e.ins) if (g) sacola[g] = (sacola[g] ?? 0) + 1; e.ins = [null, null]; }
+    for (const x of SKILLS) { const e = st[x.id], fica = naBarra(x.id) ? 1 : 0; pontos += Math.max(0, e.rank - fica); e.rank = Math.min(e.rank, fica); e.agora = 0; e.esc = {}; for (const g of e.ins) if (g) sacola[g] = (sacola[g] ?? 0) + 1; e.ins = [null, null]; }
     resetGratis = false; desenhaPoco(); mostra(vendo); ultimo = antes; numeros(null); som(160, .4, 'sawtooth', .1);
   }, 460);
 });

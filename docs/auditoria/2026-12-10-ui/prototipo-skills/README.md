@@ -20,8 +20,8 @@ Pedido do usuário (2026-12-10): "Sim, monta o esqueleto de Skills", depois de a
   cliques na opção ou arrastar até a vaga também trocam. Uma skill não aprendida mostra "Aprender com 1 ponto".
   Passar o mouse numa opção mostra, nos três números, o que muda com a troca. (Ajuste depois do pedido do usuário:
   "não ficou muito claro como troco as skills".)
-- **Redistribuir:** a ampulheta ao lado do poço devolve todos os pontos de skill, com confirmação de jogo (1 grátis por
-  Era, depois ouro; as Insígnias voltam para a sacola). O botão direito numa marca devolve só o último ponto posto.
+- **Redistribuir:** a ampulheta ao lado do poço devolve todos os pontos da árvore (skills e talentos), com confirmação de jogo (1 grátis por
+  Era, depois ouro; as skills da barra ficam no rank 1, como em `Game.resetTree`, e as Insígnias voltam para a sacola). O botão direito numa marca devolve só o último ponto posto.
   (Ajuste pelo mesmo pedido: "como eu redistribuo os pontos".)
 - **Trilha de ranks:** 10 marcas na linha. Laranja são os seus pontos, azul o que vem dos itens. A próxima marca pulsa:
   clique (ou no ícone grande) e uma brasa voa até ela. O botão direito devolve o ponto que você acabou de pôr. Uma
