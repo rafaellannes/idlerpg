@@ -1,0 +1,21 @@
+{
+  "styles": {
+    "glyph": "small RPG ability modifier glyph icon, bold simple 16-bit pixel art symbol centered, plain flat light gray background, thick dark outline, strong readable silhouette, limited palette, no text, no letters, no frame"
+  },
+  "items": [
+    { "id": "g_fire", "style": "glyph", "w": 384, "h": 384, "seed": 1701, "prompt": "a single stylized orange and yellow flame" },
+    { "id": "g_cold", "style": "glyph", "w": 384, "h": 384, "seed": 1702, "prompt": "a single pale blue six pointed snowflake ice crystal" },
+    { "id": "g_light", "style": "glyph", "w": 384, "h": 384, "seed": 1703, "prompt": "a single bright yellow zigzag lightning bolt" },
+    { "id": "g_blood", "style": "glyph", "w": 384, "h": 384, "seed": 1704, "prompt": "a single dark red blood drop" },
+    { "id": "g_targets", "style": "glyph", "w": 384, "h": 384, "seed": 1705, "prompt": "three small steel arrowheads spreading out in a fan" },
+    { "id": "g_crit", "style": "glyph", "w": 384, "h": 384, "seed": 1706, "prompt": "a sharp golden four pointed star burst" },
+    { "id": "g_time", "style": "glyph", "w": 384, "h": 384, "seed": 1707, "prompt": "a small bronze hourglass" },
+    { "id": "g_shield", "style": "glyph", "w": 384, "h": 384, "seed": 1708, "prompt": "a small iron heater shield with rivets" },
+    { "id": "g_speed", "style": "glyph", "w": 384, "h": 384, "seed": 1709, "prompt": "three bold white speed lines with a small wing" },
+    { "id": "g_area", "style": "glyph", "w": 384, "h": 384, "seed": 1710, "prompt": "concentric orange rings expanding from a center dot" },
+    { "id": "g_boss", "style": "glyph", "w": 384, "h": 384, "seed": 1711, "prompt": "a small horned skull with a red crown" },
+    { "id": "g_stun", "style": "glyph", "w": 384, "h": 384, "seed": 1712, "prompt": "three small yellow stars circling in a ring" },
+    { "id": "g_fury", "style": "glyph", "w": 384, "h": 384, "seed": 1713, "prompt": "a glowing ember red fist" },
+    { "id": "g_power", "style": "glyph", "w": 384, "h": 384, "seed": 1714, "prompt": "a heavy iron hammer head with an impact crack" }
+  ]
+}

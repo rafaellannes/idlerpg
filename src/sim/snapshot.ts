@@ -40,7 +40,8 @@ export function buildFrame(g: Game): FrameSnapshot | null {
   const proj: number[] = [];
   for (const p of run.proj) proj.push(p.x, p.y, p.vx, p.vy);
   const mproj: number[] = [];
-  for (const p of run.mproj) mproj.push(p.x, p.y, DMG_CODE[p.type]);
+  // Projétil de monstro: posição, tipo de dano, espécie (para a arte) e direção (para girar a arte).
+  for (const p of run.mproj) mproj.push(p.x, p.y, DMG_CODE[p.type], KIND_IDS.indexOf(p.kind), Math.round(p.vx * 100) / 100, Math.round(p.vy * 100) / 100);
   const tele: number[] = [];
   for (const t of run.telegraphs) tele.push(t.x, t.y, t.r, 1 - t.t / t.max, DMG_CODE[t.type], t.fromHero ? 1 : 0);
   const ground: number[] = [];

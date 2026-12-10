@@ -25,7 +25,9 @@ export type FrameFx =
   | { t: 'spawn'; x: number; y: number; kind: string }
   | { t: 'event'; id: string; state: string; x: number; y: number }
   | { t: 'level'; level: number }
-  | { t: 'pickup'; x: number; y: number };
+  | { t: 'pickup'; x: number; y: number }
+  /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
+  | { t: 'matk'; x: number; y: number; a: number; kind: string };
 
 export interface KillInfo {
   kind: string;
@@ -865,6 +867,7 @@ export class MapRun {
       return;
     }
     if (dist <= m.range[i] + DATA.config.heroRadius + m.size[i] * 0.25 + 0.6) {
+      this.pushFx({ t: 'matk', x: m.x[i], y: m.y[i], a: Math.atan2(this.hero.y - m.y[i], this.hero.x - m.x[i]), kind });
       this.heroHit(m.dmg[i], type, kind, tier, false, i);
       if (m.extraType[i] >= 0) this.heroHit(m.extraDmg[i], dmgTypeOf(m.extraType[i]), kind, tier, false, -1);
     }

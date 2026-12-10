@@ -156,6 +156,22 @@ export function ZoneName({ zone, circle, level }: { zone: string; circle: number
   );
 }
 
+/** Quando um reforço entra na sala: "Onda 2 de 3!" no alto por um instante. */
+export function WaveBanner({ room, wave }: { room: number; wave: { n: number; of: number } }) {
+  const key = `${room}:${wave.n}`;
+  const prev = useRef(key);
+  const [show, setShow] = useState<string | null>(null);
+  useEffect(() => {
+    if (prev.current === key) return;
+    prev.current = key;
+    if (wave.n <= 1) return;
+    setShow(key);
+    const id = setTimeout(() => setShow(null), 2200);
+    return () => clearTimeout(id);
+  }, [key, wave.n]);
+  return show ? <div key={show} class="onda-anuncio" role="status">{t('hud.waveIn', { n: wave.n })} <small>{t('hud.trail.wave', { n: wave.n, of: wave.of })}</small></div> : null;
+}
+
 /** Topo central: zona e, quando há chefe, a barra com o nome dentro. */
 export function ZoneBoss() {
   const { client } = useRuntime();
@@ -165,6 +181,7 @@ export function ZoneBoss() {
   return (
     <section class="zona">
       <ZoneName zone={m.zone} circle={m.circle} level={m.level} />
+      <WaveBanner room={m.room} wave={m.wave} />
       {m.boss ? (
         <div class="chefe" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.boss.frac * 100)} aria-label={names.mon(m.boss.kind)}>
           <i style={{ width: `${(m.boss.frac * 100).toFixed(1)}%` }} />

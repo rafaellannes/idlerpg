@@ -5,7 +5,7 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, ZoneName, chronText, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, WaveBanner, ZoneName, chronText, rateText } from '../../src/ui/frame';
 import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
@@ -225,6 +225,20 @@ describe('UpgradeButton', () => {
 
     // Assert
     expect(screen.queryByRole('button', { name: /Equipar melhorias/ })).toBeNull();
+  });
+});
+
+describe('WaveBanner', () => {
+  it('deve anunciar a onda nova quando o reforço entra (e não a primeira)', () => {
+    // Arrange
+    setLang('pt-BR');
+    const { rerender } = render(<WaveBanner room={1} wave={{ n: 1, of: 2 }} />);
+
+    // Act
+    rerender(<WaveBanner room={1} wave={{ n: 2, of: 2 }} />);
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toMatch(/Onda 2!/);
   });
 });
 

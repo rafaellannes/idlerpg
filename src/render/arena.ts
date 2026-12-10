@@ -5,6 +5,12 @@ import fxSlashUrl from '../assets/fx/slash.png';
 import fxHitUrl from '../assets/fx/hit.png';
 import fxBeamUrl from '../assets/fx/beam.png';
 import fxDustUrl from '../assets/fx/dust.png';
+import fxClawUrl from '../assets/fx/claw.png';
+import fxCoinsUrl from '../assets/fx/coins.png';
+import fxFireballUrl from '../assets/fx/fireball.png';
+import fxIceshardUrl from '../assets/fx/iceshard.png';
+import fxIcespikesUrl from '../assets/fx/icespikes.png';
+import fxWarnUrl from '../assets/fx/warn.png';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -29,7 +35,11 @@ import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } f
  * Posições interpoladas entre frames (10/s); efeitos são sprites pré-desenhados reaproveitados em pool.
  */
 /** Sprites de efeito desenhados (fundo preto, para somar luz). */
-interface FxArt { slash: Texture; hit: Texture; beam: Texture; dust: Texture }
+interface FxArt {
+  slash: Texture; hit: Texture; beam: Texture; dust: Texture;
+  /** Efeitos dos monstros (lote 16 do FLUX): garra, moedas do baú, bola de fogo, lança e espinhos de gelo, aviso no chão. */
+  claw: Texture; coins: Texture; fireball: Texture; iceshard: Texture; icespikes: Texture; warn: Texture;
+}
 /** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
 interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
 
@@ -327,6 +337,9 @@ export class Arena {
     const fxArt: FxArt = {
       slash: await Assets.load<Texture>(fxSlashUrl), hit: await Assets.load<Texture>(fxHitUrl),
       beam: await Assets.load<Texture>(fxBeamUrl), dust: await Assets.load<Texture>(fxDustUrl),
+      claw: await Assets.load<Texture>(fxClawUrl), coins: await Assets.load<Texture>(fxCoinsUrl),
+      fireball: await Assets.load<Texture>(fxFireballUrl), iceshard: await Assets.load<Texture>(fxIceshardUrl),
+      icespikes: await Assets.load<Texture>(fxIcespikesUrl), warn: await Assets.load<Texture>(fxWarnUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
@@ -831,8 +844,30 @@ export class Arena {
       case 'drop':
         this.dropFx(e.x * TILE, e.y * TILE, e.r, e.label, e.better);
         break;
+      case 'matk': {
+        // Golpe de monstro: garra (Aparição, Cria da Ruptura) ou corte curto; perto do monstro, na direção da heroína.
+        const claw = e.kind === 'wraith' || e.kind === 'rupture_spawn';
+        const mx = e.x * TILE + Math.cos(e.a) * TILE * 0.6;
+        const my = e.y * TILE - 8 + Math.sin(e.a) * TILE * 0.4;
+        const tex = claw ? this.fxArt.claw : this.fxArt.slash;
+        const sc = (claw ? 14 : 18) / tex.width;
+        this.addSprite(tex, mx, my, claw ? 0xc8ecff : 0xd8d0c4, 0.18, (s, k) => {
+          s.rotation = e.a + (claw ? 0.6 : -0.6 + k * 1.1);
+          s.scale.set(sc * (0.9 + k * 0.2));
+          s.alpha = (1 - k) * 0.85;
+        });
+        break;
+      }
       case 'slam': {
         const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
+        if (e.dt === 'cold') {
+          // Golpe de frio: espinhos de gelo brotando do chão.
+          const sc = (e.r * TILE * 2.2) / this.fxArt.icespikes.width;
+          this.addSprite(this.fxArt.icespikes, e.x * TILE, e.y * TILE - 4, 0xffffff, 0.45, (s, k) => {
+            s.scale.set(sc * (0.5 + Math.min(1, k * 3) * 0.5), sc * 0.75 * (0.5 + Math.min(1, k * 3) * 0.5));
+            s.alpha = k < 0.6 ? 1 : (1 - k) / 0.4;
+          });
+        }
         this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.35, (s, k) => {
           s.scale.set(((e.r * TILE * 2) / 64) * (0.6 + k * 0.5));
           s.alpha = 1 - k;
@@ -845,7 +880,7 @@ export class Arena {
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
         break;
       case 'event': {
-        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : 0x9ff3ff;
+        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : 0x9ff3ff;
         this.addSprite(this.fx.ring, e.x * TILE, e.y * TILE, col, 0.6, (s, k) => {
           s.scale.set(0.3 + k * 1.6);
           s.alpha = 1 - k;
@@ -862,6 +897,12 @@ export class Arena {
             s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
           });
           this.burst(bx, by - 8, 0xffe08a, 26, 75);
+          const cs = 40 / this.fxArt.coins.width;
+          this.addSprite(this.fxArt.coins, bx, by - 10, 0xffffff, 0.8, (s, k) => {
+            s.scale.set(cs * (0.4 + k * 0.9));
+            s.position.set(bx, by - 10 - k * 8);
+            s.alpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7;
+          });
           if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.2);
         }
         break;
@@ -1044,11 +1085,15 @@ export class Arena {
       s.label = `p:${f.proj[i + 2]}:${f.proj[i + 3]}`;
       this.shotsInUse.push(s);
     }
-    for (let i = 0; i + 2 < f.mproj.length + 1; i += 3) {
+    for (let i = 0; i + 5 < f.mproj.length + 1; i += 6) {
       const s = this.shotPool.take();
-      s.texture = this.fx.orb;
+      const el = ELEMENTS[f.mproj[i + 2]!] ?? 'phys';
+      const ang = Math.atan2(f.mproj[i + 5]!, f.mproj[i + 4]!);
+      // Fogo: bola de fogo; frio: lança de gelo (a arte aponta para cima e para a direita); o resto: a esfera tingida.
+      if (el === 'fire') { s.texture = this.fxArt.fireball; s.rotation = ang; s.scale.set(1 / HD * 1.3); s.tint = 0xffffff; }
+      else if (el === 'cold') { s.texture = this.fxArt.iceshard; s.rotation = ang + 0.59; s.scale.set(1 / HD * 1.3); s.tint = 0xffffff; }
+      else { s.texture = this.fx.orb; s.rotation = 0; s.tint = ELEMENT_COLOR[el] ?? 0xffffff; }
       s.anchor.set(0.5);
-      s.tint = ELEMENT_COLOR[ELEMENTS[f.mproj[i + 2]!] ?? 'phys'] ?? 0xffffff;
       s.position.set(f.mproj[i]! * TILE, f.mproj[i + 1]! * TILE - 8);
       s.label = '';
       this.shotsInUse.push(s);
@@ -1065,18 +1110,21 @@ export class Arena {
       const r = t[i + 2]! * TILE;
       const frac = t[i + 3]!;
       const col = t[i + 5] ? 0xffb060 : ELEMENT_COLOR[ELEMENTS[t[i + 4]!] ?? 'phys'] ?? 0xff4a3a;
+      // Aviso no chão: círculo de runas na cor do elemento (girando devagar) e o miolo enchendo até o golpe.
       const zone = this.groundPool.take();
-      zone.texture = this.fx.disc;
+      zone.texture = this.fxArt.warn;
       zone.anchor.set(0.5);
-      zone.tint = t[i + 5] ? col : 0xff3a2a;
-      zone.alpha = 0.22;
-      zone.scale.set((r * 2) / 64, (r * 2) / 64 * 0.75);
+      zone.tint = t[i + 5] ? col : col === 0xf2ead8 ? 0xff5a3a : col;
+      zone.alpha = 0.55 + frac * 0.4;
+      zone.rotation = 0;
+      zone.scale.set((r * 2) / this.fxArt.warn.width, ((r * 2) / this.fxArt.warn.width) * 0.75);
       zone.position.set(x, y);
       const fill = this.groundPool.take();
-      fill.texture = this.fx.ring;
+      fill.texture = this.fx.disc;
       fill.anchor.set(0.5);
-      fill.tint = col;
-      fill.alpha = 0.85;
+      fill.tint = zone.tint;
+      fill.alpha = 0.16 + frac * 0.14;
+      fill.rotation = 0;
       fill.scale.set(((r * 2) / 64) * frac, ((r * 2) / 64) * frac * 0.75);
       fill.position.set(x, y);
       this.groundInUse.push(zone, fill);

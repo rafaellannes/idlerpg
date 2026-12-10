@@ -4,6 +4,62 @@
     "p": "pillar", "r": "rune", "x": "debris", "g": "grass", "k": "candle", "E": "entrance", "D": "exit"
   },
   "prefabs": {
+    "ring": [
+      "####################",
+      "#wwtwwwwbwwbwwwwtww#",
+      "#..................#",
+      "#.......p..p.......#",
+      "#.....p......p.....#",
+      "E.......r..r.......D",
+      "E.......r..r.......D",
+      "#.....p......p.....#",
+      "#.......p..p.......#",
+      "#..k............k..#",
+      "#..................#",
+      "####################"
+    ],
+    "lanes": [
+      "####################",
+      "#wwbwwwtwwwwtwwwbww#",
+      "#..................#",
+      "#..xx.........xx...#",
+      "#....x.......x.....#",
+      "E.....x..r..x......D",
+      "E......x...x.......D",
+      "#.......x.x........#",
+      "#..................#",
+      "#..k.....p.....k...#",
+      "#..................#",
+      "####################"
+    ],
+    "scattered": [
+      "####################",
+      "#wtwwwbwwwwwwbwwwtw#",
+      "#..................#",
+      "#..p.....x.....p...#",
+      "#.......k..........#",
+      "E...x.......cc...x.D",
+      "E...........cc.....D",
+      "#.....p.........p..#",
+      "#..x.....k.........#",
+      "#.........p....x...#",
+      "#..................#",
+      "####################"
+    ],
+    "runic": [
+      "####################",
+      "#wtwwwwbwwwwbwwwwtw#",
+      "#..................#",
+      "#..k...r....r...k..#",
+      "#.....r..rr..r.....#",
+      "E....r..r..r..r....D",
+      "E....r..r..r..r....D",
+      "#.....r..rr..r.....#",
+      "#..k...r....r...k..#",
+      "#..................#",
+      "#..x............x..#",
+      "####################"
+    ],
     "hall_carpet": [
       "####################",
       "#wwtwwwbwwwwbwwwtww#",
@@ -146,8 +202,8 @@
     ]
   },
   "biomes": {
-    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes"], "boss": "boss_pit", "palette": "courtyard", "ambient": 0.55 },
-    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris"], "boss": "boss_throne", "palette": "hall", "ambient": 0.45 },
+    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": 0.55 },
+    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": 0.45 },
     "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": 0.3 },
     "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": 0.38 },
     "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": 0.42 },
