@@ -35,6 +35,28 @@ names.forEach((n, i) => {
 let html = fs.readFileSync(path.join(DIR, 'modelo.html'), 'utf8');
 html = html.replaceAll('{{heroi}}', b64(PNG.sync.write(strip), 'image/png'))
   .replaceAll('{{heroiW}}', String(cw)).replaceAll('{{heroiH}}', String(ch)).replaceAll('{{heroiN}}', String(names.length));
+// Várias animações da heroína (de frente) numa caixa comum, para trocar de uma para outra sem pular:
+// {{anim:parada}} {{anim:ataque}} (tiras), {{animN:parada}} (quadros), {{animW}} {{animH}} (tamanho do quadro).
+const pedidas = [...new Set([...html.matchAll(/\{\{anim:([a-z]+)\}\}/g)].map((m) => m[1]))];
+if (pedidas.length) {
+  const quadros = Object.fromEntries(pedidas.map((a) => [a, Object.keys(atlasJson.frames).filter((n) => n.startsWith(`${a}/south/`)).sort()]));
+  let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+  for (const n of Object.values(quadros).flat()) { const s = atlasJson.frames[n].spriteSourceSize; x0 = Math.min(x0, s.x); y0 = Math.min(y0, s.y); x1 = Math.max(x1, s.x + s.w); y1 = Math.max(y1, s.y + s.h); }
+  const w = x1 - x0, h = y1 - y0;
+  for (const [a, lista] of Object.entries(quadros)) {
+    const tira = new PNG({ width: w * lista.length, height: h });
+    lista.forEach((n, i) => {
+      const f = atlasJson.frames[n];
+      for (let y = 0; y < f.frame.h; y++) for (let x = 0; x < f.frame.w; x++) {
+        const s = ((f.frame.y + y) * atlas.width + (f.frame.x + x)) * 4;
+        const d = (((f.spriteSourceSize.y - y0) + y) * tira.width + i * w + (f.spriteSourceSize.x - x0) + x) * 4;
+        for (let k = 0; k < 4; k++) tira.data[d + k] = atlas.data[s + k];
+      }
+    });
+    html = html.replaceAll(`{{anim:${a}}}`, b64(PNG.sync.write(tira), 'image/png')).replaceAll(`{{animN:${a}}}`, String(lista.length));
+  }
+  html = html.replaceAll('{{animW}}', String(w)).replaceAll('{{animH}}', String(h));
+}
 const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', skill: 'skills', glyph: 'glyphs', fx: 'fx' };
 html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
   b64(fs.readFileSync(path.join(A, PASTAS[kind], `${id}.png`)), 'image/png'));
