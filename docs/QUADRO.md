@@ -20,13 +20,13 @@ ajustar e delega pra outras num fluxo organizado".
 | --- | --- | --- | --- | --- | --- | --- |
 | F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita e integrada**: atmosfera e ícones de skill até `40bc227`; 20 ícones de talento e 4 glifos refeitos em `cf39d7b` |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
-| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** até a parte 9 (`4ee6e7c`, save 10); parte 10 aberta: backup do save (R4 da reauditoria) |
+| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** até a parte 10 (`9821619`: backup do save, R4) |
 | F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
-| F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | em andamento; recebeu a queda de FPS com CPU 4× (R7 da reauditoria: 1% pior 132 → 15,5 fps) |
+| F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | **integrada** (`fa0d644`, partes 1–5 e R7); o R7 era a placa de vídeo quase sem memória por outro programa, não o jogo: pico com CPU 4× a 79–85 fps no 1% pior |
 | F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `claude/admiring-taussig-9b603d` | parte A **integrada** (`42cf058`, save 11); parte B em andamento (gatilhos, horda, acúmulo); ritmo reajustado no fim da parte B |
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Abrasado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
-| F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | lâmina e marca no chão **integradas** (`6a2253a`); abertura (`d30cd8a`) espera a base da F10; emblemas de atributo em andamento (até 12 gerações) |
+| F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | lâmina, marca e os 4 emblemas de atributo **integrados** (`0d3aa21`); abertura (`072bf29`) espera a base da F10 |
 | F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 em andamento (porta 5178), com o R1 da reauditoria (toque na bolsa) na parte 1; depois do Equipamento, Atributos (esqueleto aprovado) |
 | F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
@@ -41,6 +41,8 @@ Da F1 (nada trava; o jogo segue com o provisório):
 
 
 Decididas em 2026-12-10:
+- esqueleto de **Skills** feito e ajustado a pedido (trocar a skill da vaga e redistribuir ficaram explícitos); aguarda aprovação;
+  os esqueletos abrem pelo servidor `prototipos-ui` (porta 5190), porque o app mostra HTML de fora do projeto sem script;
 - esqueleto da tela de **Atributos aprovado** ("Gostei da tela de Atributos"): `docs/auditoria/2026-12-10-ui/prototipo-atributos/`;
   a F10 faz depois do Equipamento; a F8 desenha os 4 emblemas;
 - cada tela nova da interface começa por um esqueleto clicável em HTML, como o do Equipamento, que o usuário aprova
@@ -71,6 +73,7 @@ Uma porta por frente, para os saves de versões diferentes não se misturarem (v
 | 5177 | `oathbrand-dev-5` | F8 arte |
 | 5178 | `oathbrand-dev-6` | F10 interface (quando abrir) |
 | 5179 | `oathbrand-dev-7` | F3 efeitos |
+| 5190 | `prototipos-ui` | esqueletos de tela em HTML (`docs/auditoria/2026-12-10-ui/`), servidor estático |
 
 As configurações 5176–5179 estão no branch da coordenação; uma frente que ainda não tem a sua roda
 `npm run dev -- --port <porta> --strictPort` pelo terminal ou traz o `.claude/launch.json` no próximo rebase.
@@ -82,6 +85,9 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: integrados F3 (`fa0d644`, 704 testes, 67 de navegador), F1 parte 10 (`9821619`) e os emblemas da F8 (`0d3aa21`, 710
+  testes). F4 parte B segue no branch, com o texto da Insígnia do Trovão corrigido.
 
 - 2026-12-10: F0a encerrada: ícones de talento integrados (`cf39d7b`, 665 testes; vitrine adiada porque a F3 mede FPS na GPU).
 

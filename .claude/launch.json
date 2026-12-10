@@ -91,6 +91,20 @@
         "--strictPort"
       ],
       "port": 5179
+    },
+    {
+      "name": "prototipos-ui",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5190",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs/auditoria/2026-12-10-ui"
+      ],
+      "port": 5190
     }
   ]
 }

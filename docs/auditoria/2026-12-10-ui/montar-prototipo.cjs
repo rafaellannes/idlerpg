@@ -57,8 +57,8 @@ if (pedidas.length) {
   }
   html = html.replaceAll('{{animW}}', String(w)).replaceAll('{{animH}}', String(h));
 }
-const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', skill: 'skills', glyph: 'glyphs', fx: 'fx' };
-html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
+const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', skill: 'skills', glyph: 'glyphs', fx: 'fx', attr: 'attrs' };
+html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx|attr):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
   b64(fs.readFileSync(path.join(A, PASTAS[kind], `${id}.png`)), 'image/png'));
 html = html.replace(/\{\{font:([a-z0-9-]+)\}\}/g, (_, id) => b64(fs.readFileSync(path.join(A, 'fonts', `${id}.woff2`)), 'font/woff2'));
 const sobra = html.match(/\{\{[^}]+\}\}/);

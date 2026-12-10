@@ -155,7 +155,7 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
     <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
   </nav>
   <div class="titulo"><h1>Atributos</h1><span class="nivel">Nível 34</span></div>
-  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final; emblemas provisórios</div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
   <main class="palco">
     <div class="roda" id="roda">
       <div class="plataforma"></div>
@@ -191,17 +191,17 @@ nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-
 </div>
 <script>
 const IC = {
-  power: '{{glyph:power}}', crit: '{{glyph:crit}}', blades: '{{skill:blades}}', blood: '{{glyph:blood}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}',
+  power: '{{glyph:power}}', crit: '{{glyph:crit}}', blades: '{{skill:blades}}', blood: '{{glyph:blood}}', eFor: '{{attr:str}}', eDes: '{{attr:dex}}', eInt: '{{attr:int}}', eVit: '{{attr:vit}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}',
   light: '{{glyph:light}}', shield: '{{glyph:shield}}', speed: '{{glyph:speed}}', targets: '{{glyph:targets}}', time: '{{glyph:time}}', mace: '{{item:war_mace}}',
   buckler: '{{item:buckler}}', boots: '{{item:leather_boots}}', gold: '{{material:gold}}', ember: '{{fx:ember}}',
 };
 // Os números abaixo são de mentira, para o esqueleto: no jogo, o worker manda o total, a origem e a prévia de +1 ponto.
 const ATR = {
-  for: { nome: 'Força', cor: '#f07a24', icone: 'power', x: 0, y: 40, inicial: 3, seus: 19, itens: 6, ganho: ['+10 de vida', '+2,5% de dano físico'] },
-  des: { nome: 'Destreza', cor: '#c07af0', icone: 'crit', x: 0, y: 290, inicial: 2, seus: 6, itens: 0, ganho: ['+2% de crítico aumentado', '+0,6% de esquiva', '+0,75% de velocidade de ataque'] },
-  int: { nome: 'Inteligência', cor: '#8ab8ff', icone: 'blades', x1: true, x: 584, y: 40, inicial: 1, seus: 1, itens: 0, ganho: ['+10 de mana', '+2,5% de dano elemental'],
+  for: { nome: 'Força', cor: '#f07a24', icone: 'eFor', x: 0, y: 40, inicial: 3, seus: 19, itens: 6, ganho: ['+10 de vida', '+2,5% de dano físico'] },
+  des: { nome: 'Destreza', cor: '#c07af0', icone: 'eDes', x: 0, y: 290, inicial: 2, seus: 6, itens: 0, ganho: ['+2% de crítico aumentado', '+0,6% de esquiva', '+0,75% de velocidade de ataque'] },
+  int: { nome: 'Inteligência', cor: '#8ab8ff', icone: 'eInt', x: 584, y: 40, inicial: 1, seus: 1, itens: 0, ganho: ['+10 de mana', '+2,5% de dano elemental'],
     nota: 'Seu dano é físico: o dano elemental não muda o seu dano por segundo.' },
-  vit: { nome: 'Vitalidade', cor: '#e0483a', icone: 'blood', x: 584, y: 290, inicial: 2, seus: 12, itens: 8, ganho: ['+25 de vida', '+0,25 de vida regenerada por segundo'] },
+  vit: { nome: 'Vitalidade', cor: '#e0483a', icone: 'eVit', x: 584, y: 290, inicial: 2, seus: 12, itens: 8, ganho: ['+25 de vida', '+0,25 de vida regenerada por segundo'] },
 };
 const ORDEM = ['for', 'des', 'int', 'vit'];
 const SUGESTAO = { for: 1, des: 1, vit: 1 };
