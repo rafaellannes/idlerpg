@@ -157,12 +157,15 @@ describe('dados de balanceamento', () => {
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
     const { insigniaParams } = await import('../src/sim/snapshot');
 
-    // Act
+    const en = (await import('../src/i18n/en.json')).default as Record<string, unknown>;
+
+    // Act: o pt-BR precisa ter tudo; o en é parcial (cai para o pt-BR), mas o que existe também não pode ter chave crua
     const bad = DATA.insignias.insignias.flatMap((ins) => {
       const desc = pt[`ins.${ins.id}.desc`];
       if (typeof pt[`ins.${ins.id}`] !== 'string' || typeof desc !== 'string') return [`${ins.id}: sem texto`];
       const keys = new Set(Object.keys(insigniaParams(ins.id)));
-      return [...desc.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).filter((h) => !keys.has(h)).map((h) => `${ins.id}: {${h}}`);
+      return [desc, en[`ins.${ins.id}.desc`]].filter((d): d is string => typeof d === 'string')
+        .flatMap((d) => [...d.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).filter((h) => !keys.has(h)).map((h) => `${ins.id}: {${h}}`));
     });
 
     // Assert
