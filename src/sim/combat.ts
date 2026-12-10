@@ -7,7 +7,7 @@ import {
   ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type HitContext, type ResolvedSkill,
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
-import type { MoveDef } from '../data/schemas';
+import type { AbilityDef, MoveDef } from '../data/schemas';
 import { APPLIED, applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
 import { AIL_BIT, TriggerRuntime, type TrigEvent, type TrigFire, type TrigHost } from './triggers';
 import type { AiConfig } from './state';
@@ -109,7 +109,12 @@ interface Telegraph {
   x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean;
   /** Investida e salto: o monstro (índice) vai até o centro do aviso quando ele dispara. */
   mover?: number;
+  /** Golpe de poça: ao disparar, deixa fogo no chão com este raio, duração (s) e dano por segundo. */
+  pool?: { r: number; t: number; dps: number };
 }
+/** Perigo no chão que fere a heroína (poça de fogo de chefe): um golpe a cada `HAZARD_PULSE` s enquanto ela está dentro. */
+export interface Hazard { x: number; y: number; r: number; t: number; dps: number; type: DmgType; kind: string; tier: MonsterTier; next: number }
+const HAZARD_PULSE = 0.5;
 interface Ground { x: number; y: number; x2: number; y2: number; w: number; dps: number; t: number }
 
 export type RunPhase = 'fight' | 'toExit' | 'transition' | 'done' | 'dead';
@@ -183,6 +188,7 @@ export class MapRun implements TrigHost {
   proj: HeroProj[] = [];
   mproj: MonProj[] = [];
   telegraphs: Telegraph[] = [];
+  hazards: Hazard[] = [];
   ground: Ground[] = [];
   embers: Embers[] = [];
   summons: Summon[] = [];
@@ -336,6 +342,7 @@ export class MapRun implements TrigHost {
     this.proj = [];
     this.mproj = [];
     this.telegraphs = [];
+    this.hazards = [];
     this.ground = [];
     this.embers = [];
     this.summons = [];
@@ -408,6 +415,7 @@ export class MapRun implements TrigHost {
     if (this.embers.length > 0) this.tickEmbers();
     if (this.summons.length > 0) this.tickSummons();
     this.tickTelegraphs();
+    this.tickHazards();
     this.tickGround();
     this.tickDots();
     this.tickBossCharges();
@@ -561,15 +569,8 @@ export class MapRun implements TrigHost {
     if (h.castT > 0) { h.castT -= DT; return; }
     h.castSkill = null;
 
-    // Golpe marcado: depois do tempo de reação, sai do círculo pelo caminho mais curto.
-    const danger = this.telegraphs.find((t) => !t.fromHero && t.max - t.t >= DATA.config.aiReactTime && Math.hypot(h.x - t.x, h.y - t.y) < t.r + 0.3);
-    if (danger) {
-      const d = Math.hypot(h.x - danger.x, h.y - danger.y) || 0.01;
-      const ax = d > 0.05 ? (h.x - danger.x) / d : 1;
-      const ay = d > 0.05 ? (h.y - danger.y) / d : 0;
-      this.moveHero(danger.x + ax * (danger.r + 0.8), danger.y + ay * (danger.r + 0.8));
-      return;
-    }
+    // Golpe marcado (depois do tempo de reação) ou poça no chão: sai pelo caminho mais curto.
+    if (this.escapeDanger()) return;
 
     // Modo cauteloso: recua quando a vida está baixa e não há poção.
     if (this.ai.mode === 'cautious' && h.hp / this.stats.life < this.ai.potionAt && (h.potions === 0 || h.potionCd > 0)) {
@@ -602,6 +603,43 @@ export class MapRun implements TrigHost {
     const main = this.skills[0];
     const reach = (main?.range ?? 1.4) + tr;
     if (dist > reach * 0.9) this.moveHero(tx, ty);
+  }
+
+  /**
+   * Fuga dos avisos e das poças. Com um perigo só, sai em linha reta (como sempre foi). Se esse ponto cair em outro
+   * aviso (anel, linha, chuva), procura o ponto livre mais perto em volta dela.
+   */
+  private escapeDanger(): boolean {
+    const h = this.hero;
+    const react = DATA.config.aiReactTime;
+    const zones: { x: number; y: number; r: number }[] = [];
+    for (const t of this.telegraphs) if (!t.fromHero && t.max - t.t >= react) zones.push(t);
+    for (const z of this.hazards) zones.push(z);
+    if (zones.length === 0) return false;
+    const inside = (x: number, y: number): boolean => zones.some((z) => Math.hypot(x - z.x, y - z.y) < z.r + 0.3);
+    const danger = zones.find((z) => Math.hypot(h.x - z.x, h.y - z.y) < z.r + 0.3);
+    if (!danger) return false;
+    const d = Math.hypot(h.x - danger.x, h.y - danger.y) || 0.01;
+    const ax = d > 0.05 ? (h.x - danger.x) / d : 1;
+    const ay = d > 0.05 ? (h.y - danger.y) / d : 0;
+    const sx = danger.x + ax * (danger.r + 0.8);
+    const sy = danger.y + ay * (danger.r + 0.8);
+    if (zones.length === 1 || !inside(clamp(sx, 1.5, 18.5), clamp(sy, 2.6, 10.4))) { this.moveHero(sx, sy); return true; }
+    for (const step of [0.8, 1.4, 2.1, 3, 4.2]) {
+      let best: { x: number; y: number } | null = null;
+      let bestD = Infinity;
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const x = clamp(h.x + Math.cos(a) * step, 1.5, 18.5);
+        const y = clamp(h.y + Math.sin(a) * step, 2.6, 10.4);
+        if (inside(x, y)) continue;
+        const dd = Math.hypot(x - h.x, y - h.y);
+        if (dd < bestD) { bestD = dd; best = { x, y }; }
+      }
+      if (best) { this.moveHero(best.x, best.y); return true; }
+    }
+    this.moveHero(sx, sy);
+    return true;
   }
 
   private skillWanted(s: ResolvedSkill, dist: number, tr: number): boolean {
@@ -1521,27 +1559,72 @@ export class MapRun implements TrigHost {
 
   private tickBossAbilities(i: number): void {
     const m = this.mon;
-    const def = kindDef(m.kind[i]);
-    const abs = def.abilities ?? [];
-    for (let k = 0; k < abs.length && k < 2; k++) {
+    const abs = kindDef(m.kind[i]).abilities ?? [];
+    const cds = [m.ab0, m.ab1, m.ab2, m.ab3];
+    for (let k = 0; k < abs.length && k < cds.length; k++) {
       const ab = abs[k];
-      if (!ab) continue;
-      const arr = k === 0 ? m.ab0 : m.ab1;
+      const arr = cds[k];
+      if (!ab || !arr) continue;
       arr[i] -= DT;
       if (arr[i] > 0) continue;
       arr[i] = ab.cooldown;
-      if (ab.type === 'slam') {
-        const delay = ab.delay ?? 1.2;
-        this.telegraphs.push({
-          x: this.hero.x, y: this.hero.y, r: ab.radius ?? 2.4, t: delay, max: delay, dmg: m.dmg[i] * (ab.mult ?? 2.5),
-          type: ab.dmgType ?? 'phys', kind: def.id, tier: 'boss', fromHero: false,
-        });
-      } else if (ab.type === 'summon' && ab.kind) {
-        const n = ab.count ?? 2;
-        for (let s = 0; s < n; s++) {
-          const a = (s / n) * Math.PI * 2;
+      this.useBossAbility(i, ab);
+    }
+  }
+
+  /** Golpe de chefe (`monsters.json → bosses[].abilities`): avisos no chão em forma de pancada, linha, anel, chuva ou poça. */
+  useBossAbility(i: number, ab: AbilityDef): void {
+    const m = this.mon;
+    const def = kindDef(m.kind[i]);
+    const h = this.hero;
+    const type = ab.dmgType ?? (ab.type === 'pools' ? 'fire' : 'phys');
+    const dmg = m.dmg[i] * (ab.mult ?? 2.5);
+    const n = Math.max(1, ab.count ?? 1);
+    const delay = ab.delay ?? 1.2;
+    const stagger = ab.stagger ?? 0;
+    const r = ab.radius ?? 1;
+    const dist = ab.dist ?? 1;
+    const warn = (x: number, y: number, k: number, pool?: Telegraph['pool']): void => {
+      const t = delay + stagger * k;
+      this.telegraphs.push({ x: clamp(x, 1.5, 18.5), y: clamp(y, 2.6, 10.4), r, t, max: t, dmg, type, kind: def.id, tier: 'boss', fromHero: false, ...(pool ? { pool } : {}) });
+    };
+    switch (ab.type) {
+      case 'slam': {
+        this.telegraphs.push({ x: h.x, y: h.y, r: ab.radius ?? 2.4, t: delay, max: delay, dmg, type: ab.dmgType ?? 'phys', kind: def.id, tier: 'boss', fromHero: false });
+        break;
+      }
+      case 'summon': {
+        if (!ab.kind) break;
+        const count = ab.count ?? 2;
+        for (let s = 0; s < count; s++) {
+          const a = (s / count) * Math.PI * 2;
           this.spawnMonster(ab.kind, 'normal', m.x[i] + Math.cos(a) * 1.5, m.y[i] + Math.sin(a) * 1.5, EV_NONE);
         }
+        break;
+      }
+      case 'line': {
+        const a = Math.atan2(h.y - m.y[i], h.x - m.x[i]);
+        for (let k = 0; k < n; k++) warn(m.x[i] + Math.cos(a) * dist * (k + 1), m.y[i] + Math.sin(a) * dist * (k + 1), k);
+        break;
+      }
+      case 'ring': {
+        const a0 = Math.atan2(h.y - m.y[i], h.x - m.x[i]);
+        for (let k = 0; k < n; k++) {
+          const a = a0 + (k / n) * Math.PI * 2;
+          warn(m.x[i] + Math.cos(a) * dist, m.y[i] + Math.sin(a) * dist, 0);
+        }
+        break;
+      }
+      case 'rain':
+      case 'pools': {
+        const pool = ab.type === 'pools' ? { r, t: ab.duration ?? 3, dps: dmg } : undefined;
+        for (let k = 0; k < n; k++) {
+          // O primeiro cai onde ela está; os outros, sorteados até `dist` dela (raiz: espalha por igual no círculo).
+          const a = this.rng.next() * Math.PI * 2;
+          const d = k === 0 && ab.type === 'pools' ? 0 : Math.sqrt(this.rng.next()) * dist;
+          warn(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, k, pool);
+        }
+        break;
       }
     }
   }
@@ -1667,9 +1750,29 @@ export class MapRun implements TrigHost {
       } else if (Math.hypot(this.hero.x - t.x, this.hero.y - t.y) <= t.r) {
         this.heroHit(t.dmg, t.type, t.kind, t.tier, true, -1);
       }
+      if (t.pool) this.hazards.push({ x: t.x, y: t.y, r: t.pool.r, t: t.pool.t, dps: t.pool.dps, type: t.type, kind: t.kind, tier: t.tier, next: 0 });
     }
     this.telegraphs = keep;
   }
+
+  /** Poças de fogo: um golpe a cada meio segundo em quem está dentro (sem esquiva nem bloqueio); somem no fim. */
+  private tickHazards(): void {
+    if (this.hazards.length === 0) return;
+    const h = this.hero;
+    const keep: Hazard[] = [];
+    for (const z of this.hazards) {
+      z.t -= DT;
+      z.next -= DT;
+      if (z.next <= 1e-9) {
+        z.next += HAZARD_PULSE;
+        if (Math.hypot(h.x - z.x, h.y - z.y) <= z.r) this.heroHit(z.dps * HAZARD_PULSE, z.type, z.kind, z.tier, true, -1);
+      }
+      if (z.t > 1e-9) keep.push(z);
+    }
+    this.hazards = keep;
+  }
+
+  tickHazardsForTest(): void { this.tickHazards(); }
 
   private tickGround(): void {
     if (this.ground.length === 0) return;

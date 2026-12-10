@@ -82,6 +82,8 @@ export function buildFrame(g: Game): FrameSnapshot | null {
   const ground: number[] = [];
   for (const gr of run.ground) ground.push(gr.x, gr.y, gr.x2, gr.y2, gr.w);
   for (const e of run.embers) ground.push(e.x, e.y, e.x, e.y, e.r);
+  // Poças de fogo de chefe: a arena desenha como círculo em brasa (o mesmo das brasas de gatilho).
+  for (const z of run.hazards) ground.push(z.x, z.y, z.x, z.y, z.r);
   const summons: number[] = [];
   for (const sm of run.summons) summons.push(sm.x, sm.y, sm.kind, sm.t / sm.max);
   const content = run.plan.content;

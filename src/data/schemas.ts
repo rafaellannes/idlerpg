@@ -426,8 +426,15 @@ const insigniaDef = z.object({
 export type InsigniaDef = z.infer<typeof insigniaDef>;
 export const insigniasSchema = z.object({ insignias: z.array(insigniaDef) });
 
+/**
+ * Golpe de chefe, sempre com aviso no chão (menos a invocação). slam: pancada onde a heroína está; summon: chama
+ * `count` monstros `kind`; line: `count` avisos do chefe na direção dela, a cada `dist`, cada um `stagger` s depois
+ * (onda que avança); ring: `count` avisos em anel a `dist` do chefe; rain: `count` avisos sorteados até `dist` dela,
+ * um a cada `stagger` s; pools: avisos que viram poça de fogo no chão por `duration` s (dano por segundo = `mult` × o
+ * dano do chefe; a arena desenha a poça como brasa, então só fogo). Dano do golpe = `mult` × o dano do chefe.
+ */
 const ability = z.object({
-  type: z.enum(['slam', 'summon']),
+  type: z.enum(['slam', 'summon', 'line', 'ring', 'rain', 'pools']),
   cooldown: z.number(),
   radius: z.number().optional(),
   mult: z.number().optional(),
@@ -435,7 +442,11 @@ const ability = z.object({
   dmgType: dmgType.optional(),
   kind: z.string().optional(),
   count: z.number().int().optional(),
-});
+  dist: z.number().min(0).optional(),
+  stagger: z.number().min(0).optional(),
+  duration: z.number().positive().optional(),
+}).refine((a) => a.type !== 'pools' || (a.dmgType ?? 'fire') === 'fire', { message: 'poça só de fogo (a arena desenha brasa)' });
+export type AbilityDef = z.infer<typeof ability>;
 /**
  * Golpe especial de monstro comum, elite ou raro (os chefes usam `abilities`). Liberado pelo tipo do monstro
  * (`minTier`) e, para os comuns, pelo nível da área (`minLevel`): quanto mais difícil, mais golpes.

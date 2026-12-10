@@ -107,6 +107,9 @@ export class MonsterPool {
   level: Uint16Array;
   ab0: Float32Array;
   ab1: Float32Array;
+  /** Recarga do 3º golpe (o próprio do chefe) e do 4º (o golpe que a regra do Círculo dá ao chefe). */
+  ab2: Float32Array;
+  ab3: Float32Array;
   /** Tick da sala em que tomou o primeiro dano (-1: intacto). Mede o tempo para matar (metas do design). */
   hitAt: Int32Array;
 
@@ -161,6 +164,8 @@ export class MonsterPool {
     this.level = new Uint16Array(cap);
     this.ab0 = new Float32Array(cap);
     this.ab1 = new Float32Array(cap);
+    this.ab2 = new Float32Array(cap);
+    this.ab3 = new Float32Array(cap);
   }
 
   clear(): void {
@@ -257,6 +262,8 @@ export class MonsterPool {
     const ab = tier === 'boss' ? def.abilities ?? [] : movesFor(def, tier, level);
     this.ab0[i] = (ab[0]?.cooldown ?? 0) * (0.4 + (i % 3) * 0.2);
     this.ab1[i] = (ab[1]?.cooldown ?? 0) * 0.7;
+    this.ab2[i] = (ab[2]?.cooldown ?? 0) * 0.5;
+    this.ab3[i] = 0;
     return i;
   }
 }
