@@ -1,0 +1,31 @@
+{
+  "nota": "Emblemas de atributo da tela de Atributos (esqueleto aprovado em docs/auditoria/2026-12-10-ui/prototipo-atributos, branch da coordenação). PixelLab create_1_direction_object, sidescroller, 28 px, 64 candidatos (16 por atributo), estilo: glifos power, fury, crit, blood e speed de src/assets/glyphs; 10 gerações. Empacotados por node scripts/art/emblemas.mjs em src/assets/attrs/<atributo>.png (contorno osso de 1 px como os glifos, acento no matiz do atributo). Base de 28 px, mostrados a 56 px (2x).",
+  "pixellab": {
+    "objeto": "d13c4600-36d2-4d68-99cb-1a1fad4e7b23",
+    "candidatos": "art/raw/attrs/candidatos/c<i>.png"
+  },
+  "contorno": "#e8d8bc",
+  "emblemas": {
+    "str": {
+      "candidato": 8,
+      "cor": "#f07a24",
+      "ideia": "cabeça de touro com chifres e olhos em brasa (força bruta); não repete o punho da fúria nem a maça do power"
+    },
+    "dex": {
+      "candidato": 24,
+      "cor": "#c07af0",
+      "ideia": "olho de fera com pupila em fenda (reflexo e precisão); não repete a adaga do crit nem a asa da bota de velocidade"
+    },
+    "int": {
+      "candidato": 35,
+      "cor": "#8ab8ff",
+      "ideia": "tomo aberto com chama azul (saber e magia)"
+    },
+    "vit": {
+      "candidato": 48,
+      "cor": "#e0483a",
+      "ideia": "coração anatômico (vida); não repete a gota do sangue, que a ficha usa para a Vida; clareado (claridade) porque o carmesim original ficava longe do vermelho pedido",
+      "claridade": 1.45
+    }
+  }
+}

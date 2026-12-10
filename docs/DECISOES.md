@@ -238,3 +238,13 @@ Formato: data — decisão — por quê.
   - **Vitrine**: a chave da sala inclui a zona; antes, jogos novos com a mesma semente reaproveitavam a sala da cena anterior e várias capturas mostravam o chão errado.
 - **Números por cima da heroína e banco da F3 (2026-12-10)**: no pico, a pilha de críticos cobria a heroína inteira; o número de golpe nos monstros que passa pelo corpo dela fica com alfa 0,4 (dano recebido, BLQ e ESQ ficam opacos) e o teto duro de números baixou de 20 para 16. Banco com a GPU livre, antes e depois em seguida: pico com CPU 4× de 245,4 fps / 1% piores 73,6 para 221,7 / 67,3 (outra rodada: 223,9 / 74,5), meta > 60 cumprida. Medidas com a GPU ocupada por lote do FLUX ou com o ComfyUI segurando 10 GB de VRAM não valem (quadros de mais de 1 s até no cenário normal): o banco precisa da GPU livre e de uma medição por vez (porta fixa 4320).
 - **R7 da reauditoria: queda com a CPU 4× era da máquina, e a arena ganhou folga (2026-12-10, F3)**: reproduzido que a queda para ~10 fps no 1% pior vem da VRAM quase cheia (outro programa, o ComfyUI ocioso, segurando ~10,4 de 11 GB): com 8,9 GB presos de propósito, o mesmo código cai de 66,7 para 8,6 no pico; com 8 GB, não cai. A máquina compartilhada (CPU a 20–60%) ainda varia o 1% pior em ±15 fps entre rodadas. Para dar folga ao pico, a arena reaproveita os sprites dos algarismos, filtra a lista de números uma vez por frame e tem teto de 60 efeitos pequenos por frame (estrela de golpe e estouro de morte comum; crítico, elite, raro e chefe ficam fora): 1% pior do pico de 55,7–72,4 para 79,3–84,9 nas mesmas condições. O banco mede agora o tempo do frame da simulação e do quadro, e aceita `BENCH_CPU`, `BENCH_SCENES` e `BENCH_OUT`; regra para medir: VRAM livre, nenhuma outra medição ou geração rodando, mediana de 3 rodadas.
+- **Emblemas de atributo (2026-12-10, frente F8, pedido da coordenação para a tela de Atributos aprovada)**: touro
+  (Força), olho de fera (Destreza), tomo com chama (Inteligência) e coração (Vitalidade).
+  - Escolhidos para não repetir os glifos que já existem:
+    - o punho em chamas da fúria;
+    - a maça do power;
+    - a adaga do crítico;
+    - a asa da bota de velocidade;
+    - a gota do sangue, que a ficha usa para a Vida.
+  - Todos num quadro de 28×28: a tela mostra todo emblema a 56 px de altura, e com desenhos de alturas diferentes
+    (19 a 28 px) a escala sairia fracionária e borraria.

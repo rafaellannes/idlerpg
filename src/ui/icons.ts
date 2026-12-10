@@ -57,3 +57,10 @@ export function skillIcon(id: string): string | undefined {
 export function menuIcon(tab: string): string | undefined {
   return MENU_ICON[tab];
 }
+
+const attrs = import.meta.glob<string>('../assets/attrs/*.png', { eager: true, query: '?url', import: 'default' });
+/** Emblema de cada atributo na tela de Atributos (str, dex, int, vit), em escala inteira de 28 px para 56 px. */
+export const ATTR_ICON: Readonly<Record<string, string>> = byName(attrs);
+export function attrIcon(id: string): string | undefined {
+  return ATTR_ICON[id];
+}

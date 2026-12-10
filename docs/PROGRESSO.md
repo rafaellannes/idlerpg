@@ -534,3 +534,20 @@ Feito no branch `claude/f3-efeitos-eb7c22` (relatório: `docs/auditoria/2026-12-
 Testes: `tests/render/feel.test.ts`, `heroOverlay.test.ts`, `numbers.test.ts`, `tests/audio/*` (propriedades com fast-check) e cenas novas na vitrine (crítico, mortes por tipo, nível, drops, pico, números em 3 chãos).
 
 Falta: brilho contínuo da guarda armada do Revide (precisa de campo no snapshot), `depth` nos golpes em cadeia (F4, parte B), mover o `switch` de sons do `App.tsx` para `src/audio` (F10).
+
+### Emblemas de atributo (feitos)
+
+- Para a tela de Atributos (esqueleto aprovado em `docs/auditoria/2026-12-10-ui/prototipo-atributos`, branch da
+  coordenação), no lugar dos provisórios (maça, adaga, ícone das Lâminas e gota). Um por atributo:
+  - Força: cabeça de touro em brasa `#f07a24`;
+  - Destreza: olho de fera violeta `#c07af0`;
+  - Inteligência: tomo com chama azul `#8ab8ff`;
+  - Vitalidade: coração anatômico vermelho `#e0483a`.
+- PixelLab: 10 gerações (64 candidatos de 28 px, os glifos do jogo como estilo).
+- Contorno osso de 1 px como os glifos; quadro de 28×28 para os quatro escalarem 2× exato a 56 px.
+- Gerados por `node scripts/art/emblemas.mjs` (`art/prompts/emblemas-atributos.json`): `src/assets/attrs/<str|dex|int|vit>.png`.
+- `attrIcon(id)` e `ATTR_ICON` em `src/ui/icons.ts`. Teste `tests/ui/attrIcons.test.ts`:
+  - todo atributo com emblema;
+  - quadro de 28×28 e contorno osso;
+  - nenhum é cópia dos glifos fúria, força, crítico e sangue.
+- Antes × depois no esqueleto: `art/raw/atributos-esqueleto/antes-depois.png`.
