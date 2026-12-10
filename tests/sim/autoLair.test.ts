@@ -25,6 +25,7 @@ describe('forja do Coração automática', () => {
     // Arrange
     const g = circlesGame({ skip: true });
     g.apply({ type: 'setAutoMode', mode: 'repeat' });
+    g.apply({ type: 'setSettings', settings: { autoShop: false } }); // sem a lista, as Lascas de sobra ficam (só 1 Coração)
     g.eco.grant('shard', DATA.events.rupture.heartCost * 3, 'teste');
 
     // Act

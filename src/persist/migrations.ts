@@ -88,7 +88,10 @@ export const MIGRATIONS: Record<number, Migration> = {
     const onb = (state.onboarding ?? {}) as Json;
     return {
       ...state,
-      settings: { ...(state.settings as Json), autoHeart: onb.skipped === true },
+      settings: {
+        ...(state.settings as Json), autoHeart: onb.skipped === true, autoShop: onb.skipped === true,
+        shopList: { stock: true, insignias: true, shards: true, materials: true },
+      },
       onboarding: { ...onb, pending: {} },
       shop: { maps: 0, gen: 0, bought: {} },
       characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0, lairWait: 0 })),

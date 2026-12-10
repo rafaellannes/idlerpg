@@ -10,13 +10,13 @@ import type { OnboardingCounter, OnboardingStep } from '../data/schemas';
 import type { Character, GameStateData } from './state';
 
 /** Automações conquistadas: liberam depois de N ações à mão (onboarding.json → automation). */
-export const AUTOMATIONS = ['autoEquip', 'autoAllocate', 'autoForge', 'autoHeart'] as const;
+export const AUTOMATIONS = ['autoEquip', 'autoAllocate', 'autoForge', 'autoHeart', 'autoShop'] as const;
 export type Automation = (typeof AUTOMATIONS)[number];
 /**
  * Automações com uma tarefa que o jogo vê pendente (Lascas para um Coração): ligam sozinhas, com aviso, depois de
  * N mapas seguidos com a tarefa parada (onboarding.json → taskAuto), mesmo que o jogador mexa em outras coisas.
  */
-export const TASK_AUTOMATIONS: readonly Automation[] = ['autoHeart'];
+export const TASK_AUTOMATIONS: readonly Automation[] = ['autoHeart', 'autoShop'];
 
 /** O que o resto do jogo precisa saber (o Game implementa). */
 export interface OnboardingHost {

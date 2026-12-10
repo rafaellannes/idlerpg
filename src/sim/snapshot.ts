@@ -470,7 +470,7 @@ function guideView(g: Game): StateSnapshot['guide'] {
 
 function automationView(g: Game): StateSnapshot['automation'] {
   const view = (key: Automation) => ({ unlocked: automationUnlocked(g.s, key), ...automationProgress(g.s, key) });
-  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge'), autoHeart: view('autoHeart') };
+  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge'), autoHeart: view('autoHeart'), autoShop: view('autoShop') };
 }
 
 type Objective = StateSnapshot['objective'];

@@ -6,6 +6,8 @@ import { prefs, setPrefs } from '../prefs';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 
 const EQUIP_CRITERIA = ['balanced', 'dps', 'ehp'] as const;
+/** Regras da lista de compras, na ordem da tela. */
+const SHOP_RULES = ['stock', 'insignias', 'shards', 'materials'] as const;
 const LANGS: readonly Lang[] = ['pt-BR', 'en'];
 /** Nome de cada idioma escrito nele mesmo (não passa pela tradução). */
 const LANG_NAME: Record<Lang, string> = { 'pt-BR': 'Português (BR)', en: 'English (parcial)' };
@@ -43,6 +45,15 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
               onChange={(on) => void act({ type: 'setSettings', settings: { [key]: on } })} />
           );
         })}
+        {state.automation.autoShop.unlocked ? (
+          <div class="regras-lista" role="group" aria-label={t('settings.shopList')}>
+            <span class="small">{t('settings.shopList')}</span>
+            {SHOP_RULES.map((rule) => (
+              <Toggle key={rule} label={t(`settings.shopList.${rule}`)} checked={state.settings.shopList[rule]}
+                onChange={(on) => void act({ type: 'setSettings', settings: { shopList: { ...state.settings.shopList, [rule]: on } } })} />
+            ))}
+          </div>
+        ) : null}
       </Panel>
 
       <Panel title={`${t('settings.textScale')} · ${t('settings.volume')}`}>

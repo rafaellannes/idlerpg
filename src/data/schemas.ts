@@ -468,6 +468,17 @@ export const economySchema = z.object({
    * Encantado), preço base por raridade [Comum, Encantado, Primoroso] e crescimento por nível do item (o mesmo do ouro
    * dos monstros, monsters.json → scaling.goldGrowth, para o gasto acompanhar a renda).
    */
+  /**
+   * Lista de compras (automação): guarda `insigniaKeep` de cada Insígnia (troca as repetidas acima de keep + N), as
+   * Lascas até `shardReserve` e os materiais até `materialKeep` (o resto vira Cinza pelas trocas) e nunca gasta a fração
+   * `keepGold` do ouro em compras do estoque.
+   */
+  shopList: z.object({
+    insigniaKeep: z.number().int().min(0),
+    shardReserve: z.number().int().min(0),
+    materialKeep: z.object({ ascension: z.number().int().min(0), reforge: z.number().int().min(0), polish: z.number().int().min(0) }),
+    keepGold: z.number().min(0).max(1),
+  }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
     refreshMaps: z.number().int().min(1),
@@ -546,6 +557,8 @@ export const onboardingSchema = z.object({
     autoForge: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Forja do Coração: mantém um Coração pronto quando há Lascas (o Covil automático usa).
     autoHeart: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
+    // Lista de compras: trocas e compras do Mercador no fim do mapa, pelas regras ligadas.
+    autoShop: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
   }),
   steps: z.array(z.object({
     id: z.string(),

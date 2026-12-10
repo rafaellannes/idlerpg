@@ -10,7 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
-import { noteShopMap, shopAreas, stockOf } from './shop';
+import { currentAreaKey, noteShopMap, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
@@ -84,7 +84,8 @@ export function newGameState(seed: number): GameStateData {
     freeResetUsed: false,
     filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
     // Automações começam desligadas e travadas: liberam depois de o jogador fazer à mão (src/sim/onboarding.ts).
-    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false, autoHeart: false },
+    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false, autoHeart: false,
+      autoShop: false, shopList: { stock: true, insignias: true, shards: true, materials: true } },
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
@@ -638,6 +639,8 @@ export class Game {
     // Jogador parado há N mapas: liga as automações que faltam antes de usá-las logo abaixo. Tarefa parada: idem, uma a uma.
     noteIdleMap(this.onbHost());
     noteTaskMaps(this.onbHost());
+    // A lista de compras vem antes de equipar (o item comprado já entra) e da forja (a Cinza das trocas já serve).
+    this.shopOrders(c);
     // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
     this.allocateWaitedPoints(c);
@@ -779,8 +782,11 @@ export class Game {
   /** A automação tem trabalho pendente agora (regra da tarefa parada, src/sim/onboarding.ts). */
   private taskPending(key: Automation): boolean {
     const c = this.char;
-    if (!c || !this.unlockedTabs(c).has('league')) return false;
-    if (key === 'autoHeart') return this.eco.balance('heart') === 0 && this.eco.balance('shard') >= DATA.events.rupture.heartCost;
+    if (!c) return false;
+    const tabs = this.unlockedTabs(c);
+    // A tarefa só conta quando a janela dela já abriu (Ruptura para o Coração, Bancada para o Mercador).
+    if (key === 'autoHeart') return tabs.has('league') && this.eco.balance('heart') === 0 && this.eco.balance('shard') >= DATA.events.rupture.heartCost;
+    if (key === 'autoShop') return tabs.has('bench') && this.shopWork(c, false) > 0;
     return false;
   }
 
@@ -1219,6 +1225,85 @@ export class Game {
     if (!this.eco.spend([{ kind: tr.from, amount: tr.give * times }], `trade:${id}`)) return { ok: false, err: 'err.cost' };
     this.eco.grant(tr.to, tr.get * times, `trade:${id}`);
     return { ok: true };
+  }
+
+  /**
+   * Lista de compras (automação conquistada, adendo da auditoria de diversão, seção 2): no fim do mapa, pelas regras
+   * ligadas em settings.shopList, troca Insígnias repetidas por uma que cabe numa skill equipada, transforma Lascas e
+   * materiais acima da reserva em Cinza Arcana e compra do estoque da área as melhorias que cabem no ouro, sem nunca
+   * gastar a parte guardada (economy.json → shopList). Avisa só compras e trocas de Insígnia, não as conversões de rotina.
+   */
+  shopOrders(c: Character): void {
+    if (!this.autoOn('autoShop')) return;
+    this.shopWork(c, true);
+  }
+
+  /** O que a lista de compras faria agora; com `apply`, faz. Devolve quantas ações (para a regra da tarefa parada). */
+  private shopWork(c: Character, apply: boolean): number {
+    const L = DATA.economy.shopList;
+    const rules = this.s.settings.shopList;
+    let actions = 0;
+    if (rules.insignias) {
+      const give = DATA.economy.insigniaTrade.give;
+      let traded = 0;
+      for (const ins of DATA.insignias.insignias) {
+        while (this.eco.balance(`ins:${ins.id}`) >= L.insigniaKeep + give) {
+          const to = this.wantedInsignia(c, ins.id);
+          if (!apply) return 1;
+          if (!to || !this.trade('insignia', 1, ins.id, to).ok) break;
+          traded++;
+        }
+      }
+      if (traded > 0) this.toast('toast.shopList.insignias', 'info', { n: traded });
+      actions += traded;
+    }
+    // Lascas: guarda a reserva (o Coração sai dela); o resto vira Cinza. Materiais: guarda alguns de cada.
+    const convert = (id: 'shardAsh' | 'ascensionAsh' | 'reforgeAsh' | 'polishAsh', keep: number, roundUp: boolean): number => {
+      const tr = DATA.economy.trades.find((x) => x.id === id);
+      const extra = tr ? this.eco.balance(tr.from) - keep : 0;
+      if (!tr || extra <= 0) return 0;
+      const times = Math.min(roundUp ? Math.ceil(extra / tr.give) : Math.floor(extra / tr.give), Math.floor(this.eco.balance(tr.from) / tr.give));
+      if (times <= 0 || (roundUp && extra < tr.give)) return 0;
+      return !apply || this.trade(id, times).ok ? 1 : 0;
+    };
+    if (rules.shards) actions += convert('shardAsh', L.shardReserve, true);
+    if (rules.materials) {
+      actions += convert('ascensionAsh', L.materialKeep.ascension, false);
+      actions += convert('reforgeAsh', L.materialKeep.reforge, false);
+      actions += convert('polishAsh', L.materialKeep.polish, false);
+    }
+    if (rules.stock) {
+      const area = shopAreas(this, c).find((a) => a.key === currentAreaKey(c));
+      let budget = Math.floor(this.eco.balance('gold') * (1 - L.keepGold));
+      let bought = 0;
+      let spent = 0;
+      const slots = new Set<EquipSlot>();
+      for (const e of area ? stockOf(this.s, area) : []) {
+        if (e.bought || e.price > budget || c.inventory.length >= DATA.config.inventorySize) continue;
+        const cmp = this.compare(e.item);
+        if (cmp.gain <= 0.005 || slots.has(cmp.slot)) continue;
+        if (!apply) return actions + 1;
+        if (!area || !this.shopBuy(c, area.key, e.index).ok) continue;
+        slots.add(cmp.slot);
+        budget -= e.price;
+        spent += e.price;
+        bought++;
+      }
+      if (bought > 0) this.toast('toast.shopList.bought', 'good', { n: bought, gold: spent });
+      actions += bought;
+    }
+    return actions;
+  }
+
+  /** Insígnia que a lista pede na troca: a que cabe numa skill equipada e o jogador tem menos (senão, a que tem menos). */
+  private wantedInsignia(c: Character, except: string): string | null {
+    const skills = c.loadout.filter((x): x is string => !!x).map((sid) => skillDef(sid));
+    const others = DATA.insignias.insignias.filter((x) => x.id !== except);
+    const fitting = others.filter((x) => skills.some((sk) => insigniaFits(x, sk)));
+    const pool = fitting.length > 0 ? fitting : others;
+    let best: string | null = null;
+    for (const x of pool) if (best === null || this.eco.balance(`ins:${x.id}`) < this.eco.balance(`ins:${best}`)) best = x.id;
+    return best;
   }
 
   /** Compra o item `index` do estoque da área: o mesmo item que a tela mostra (mesma semente), pelo preço do nível. */

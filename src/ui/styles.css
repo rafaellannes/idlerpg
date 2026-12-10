@@ -1117,3 +1117,5 @@ button.bc-afixo { cursor: pointer; }
   .bc-trocas .vendor li > span:nth-child(2) { grid-column: 2 / -1; }
   .bc-trocas .vendor li > small { grid-column: 2; justify-self: start; }
 }
+/* regras da lista de compras: chaves recuadas logo abaixo da automação */
+.regras-lista { display: grid; gap: 2px; margin: 4px 0 0 18px; padding-left: 10px; border-left: 1px solid #3a3038; }

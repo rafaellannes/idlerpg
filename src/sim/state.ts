@@ -120,6 +120,10 @@ export const settingsSchema = z.object({
   autoForge: z.boolean(),
   /** Forja do Coração: mantém um Coração pronto quando há Lascas. */
   autoHeart: z.boolean(),
+  /** Lista de compras: trocas e compras do Mercador no fim do mapa. */
+  autoShop: z.boolean(),
+  /** Regras da lista de compras que o jogador liga e desliga. */
+  shopList: z.object({ stock: z.boolean(), insignias: z.boolean(), shards: z.boolean(), materials: z.boolean() }),
 });
 export type GameSettings = z.infer<typeof settingsSchema>;
 
