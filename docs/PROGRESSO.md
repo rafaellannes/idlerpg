@@ -19,8 +19,9 @@ visual, registros e commit.
    - martelada;
    - abas Forjar, Mercador e Receitas;
    - celular sem rolar a janela inteira.
-3. [~] **Bancada, mecânicas dirigidas** (2026-12-10): Calor do item, Afinar e Grampo feitos; dreno de ouro 42–85% em
-   todas as builds (meta ≥ 30%). Falta: ordens de forja (automação conquistada) e confirmar os nomes com o usuário.
+3. [x] **Bancada, mecânicas dirigidas** (2026-12-10): Calor do item, Afinar, Grampo e ordens de forja; dreno de ouro
+   42–85% em todas as builds (meta ≥ 30%); o filtro Iniciante desmancha Comuns para a Cinza chegar a quem joga no idle.
+   Nomes provisórios (Calor, Afinar, Grampo, ordens de forja): confirmar com o usuário.
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
      silhuetas, cenário com marcos, logotipo, tipografia);

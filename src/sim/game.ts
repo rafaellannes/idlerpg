@@ -10,7 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
-import { activeStep, automationUnlocked, bump, onboardingTabs, refreshOnboarding, skipOnboarding, type OnboardingHost } from './onboarding';
+import { AUTOMATIONS, activeStep, automationUnlocked, bump, onboardingTabs, refreshOnboarding, skipOnboarding, type Automation, type OnboardingHost } from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
@@ -75,7 +75,7 @@ export function newGameState(seed: number): GameStateData {
     freeResetUsed: false,
     filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
     // Automações começam desligadas e travadas: liberam depois de o jogador fazer à mão (src/sim/onboarding.ts).
-    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false },
+    settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false },
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
@@ -384,6 +384,33 @@ export class Game {
   }
 
   /**
+   * Ordens de forja (automação conquistada): no fim do mapa, Têmpera e Afinar (pior afixo) em cada equipado, sem nunca
+   * gastar a parte guardada do ouro (`config.autoForge.keepGold`). Avisa uma vez por mapa o que fez.
+   */
+  private forgeOrders(c: Character): void {
+    if (!this.autoOn('autoForge')) return;
+    let tempers = 0;
+    let refines = 0;
+    let gold = 0;
+    const tryCraft = (recipe: RecipeId, it: Item, affixId?: string): boolean => {
+      const chk = checkCraft(recipe, it, this.eco, affixId);
+      const cost = chk.costs.find((x) => x.kind === 'gold')?.amount ?? 0;
+      if (!chk.ok || cost > this.eco.balance('gold') * (1 - DATA.config.autoForge.keepGold)) return false;
+      if (!applyCraft(recipe, it, this.eco, affixId).ok) return false;
+      gold += cost;
+      return true;
+    };
+    for (const slot of EQUIP_SLOTS) {
+      const it = c.equipment[slot];
+      if (!it) continue;
+      if (tryCraft('temper', it)) tempers++;
+      const worst = it.affixes.filter((a) => checkCraft('refine', it, this.eco, a.id).ok).toSorted((a, b) => b.tier - a.tier)[0];
+      if (worst && tryCraft('refine', it, worst.id)) refines++;
+    }
+    if (tempers + refines > 0) this.toast('toast.forgeOrders', 'info', { tempers, refines, gold });
+  }
+
+  /**
    * Distribuição automática no fim do mapa: gasta só os pontos que já esperavam quando o mapa começou (o jogador teve
    * um mapa inteiro para usar). Os que chegaram durante o mapa esperam o próximo.
    */
@@ -527,6 +554,7 @@ export class Game {
     // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
     this.allocateWaitedPoints(c);
+    this.forgeOrders(c);
     this.tryAdvance(c, content, firstClear);
     refreshOnboarding(this.onbHost(), c);
     this.run = null;
@@ -622,7 +650,7 @@ export class Game {
   }
 
   /** Automação ligada E já conquistada (a opção salva sozinha não basta: src/sim/onboarding.ts). */
-  autoOn(key: 'autoEquip' | 'autoAllocate'): boolean {
+  autoOn(key: Automation): boolean {
     return this.s.settings[key] && automationUnlocked(this.s, key);
   }
 
@@ -797,7 +825,7 @@ export class Game {
         return { ok: true };
       }
       case 'setSettings': {
-        for (const key of ['autoEquip', 'autoAllocate'] as const) {
+        for (const key of AUTOMATIONS) {
           if (cmd.settings[key] && !automationUnlocked(this.s, key)) return { ok: false, err: 'err.automationLocked' };
         }
         Object.assign(this.s.settings, cmd.settings);

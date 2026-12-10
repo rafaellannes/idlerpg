@@ -44,6 +44,12 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           {t('settings.autoAllocate')}
           {state.automation.autoAllocate.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoAllocate', { have: state.automation.autoAllocate.have, need: state.automation.autoAllocate.need })}</span>}
         </label>
+        <label class={`check ${state.automation.autoForge.unlocked ? '' : 'check-travado'}`}>
+          <input type="checkbox" checked={state.settings.autoForge && state.automation.autoForge.unlocked} disabled={!state.automation.autoForge.unlocked}
+            onChange={(e) => void act({ type: 'setSettings', settings: { autoForge: (e.target as HTMLInputElement).checked } })} />
+          {t('settings.autoForge')}
+          {state.automation.autoForge.unlocked ? null : <span class="muted small"> · {t('settings.lockedHint.autoForge', { have: state.automation.autoForge.have, need: state.automation.autoForge.need })}</span>}
+        </label>
       </Panel>
 
       <Panel title={`${t('settings.textScale')} · ${t('settings.volume')}`}>

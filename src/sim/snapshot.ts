@@ -11,7 +11,7 @@ import {
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
-import { automationProgress, automationUnlocked } from './onboarding';
+import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
@@ -440,8 +440,8 @@ function guideView(g: Game): StateSnapshot['guide'] {
 }
 
 function automationView(g: Game): StateSnapshot['automation'] {
-  const view = (key: 'autoEquip' | 'autoAllocate') => ({ unlocked: automationUnlocked(g.s, key), ...automationProgress(g.s, key) });
-  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate') };
+  const view = (key: Automation) => ({ unlocked: automationUnlocked(g.s, key), ...automationProgress(g.s, key) });
+  return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge') };
 }
 
 function objective(g: Game, c: Character): StateSnapshot['objective'] {

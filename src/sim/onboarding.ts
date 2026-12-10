@@ -9,7 +9,9 @@ import { DATA } from './data';
 import type { OnboardingCounter, OnboardingStep } from '../data/schemas';
 import type { Character, GameStateData } from './state';
 
-export type Automation = 'autoEquip' | 'autoAllocate';
+/** Automações conquistadas: liberam depois de N ações à mão (onboarding.json → automation). */
+export const AUTOMATIONS = ['autoEquip', 'autoAllocate', 'autoForge'] as const;
+export type Automation = (typeof AUTOMATIONS)[number];
 
 /** O que o resto do jogo precisa saber (o Game implementa). */
 export interface OnboardingHost {
@@ -69,7 +71,7 @@ function finished(s: GameStateData, st: OnboardingStep): boolean {
 export function refreshOnboarding(h: OnboardingHost, c: Character): void {
   const o = h.s.onboarding;
   if (o.skipped) return;
-  for (const key of ['autoEquip', 'autoAllocate'] as const) {
+  for (const key of AUTOMATIONS) {
     if (!o.unlocked.includes(key) && automationProgress(h.s, key).have >= automationProgress(h.s, key).need) {
       o.unlocked.push(key);
       h.s.settings[key] = true;
@@ -102,7 +104,6 @@ export function activeStep(h: OnboardingHost, c: Character): OnboardingStep | nu
 /** "Já conheço ARPG": tudo liberado, automações como o padrão antigo (ligadas). */
 export function skipOnboarding(s: GameStateData): void {
   s.onboarding.skipped = true;
-  s.onboarding.unlocked = [...new Set([...s.onboarding.unlocked, ...onboardingTabs({ ...s, onboarding: { ...s.onboarding, skipped: true } }), 'autoEquip', 'autoAllocate'])];
-  s.settings.autoEquip = true;
-  s.settings.autoAllocate = true;
+  s.onboarding.unlocked = [...new Set([...s.onboarding.unlocked, ...onboardingTabs({ ...s, onboarding: { ...s.onboarding, skipped: true } }), ...AUTOMATIONS])];
+  for (const key of AUTOMATIONS) s.settings[key] = true;
 }

@@ -8,8 +8,8 @@ describe('filtro de loot', () => {
   const balanced = DATA.filters.presets.balanced!;
   const strict = DATA.filters.presets.strict!;
 
-  it('Iniciante guarda Encantado+ e vende Comum', () => {
-    expect(evaluateFilter(beginner, makeItem({ rarity: 0 }), false).action).toBe('sell');
+  it('Iniciante guarda Encantado+ e desmancha Comum (a Cinza da Têmpera e do Afinar chega a quem joga no idle)', () => {
+    expect(evaluateFilter(beginner, makeItem({ rarity: 0 }), false).action).toBe('disenchant');
     expect(evaluateFilter(beginner, makeItem({ rarity: 1 }), false).action).toBe('keep');
   });
 

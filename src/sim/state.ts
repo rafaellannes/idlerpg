@@ -110,6 +110,8 @@ export const settingsSchema = z.object({
   ruptureChoice: z.enum(['enter', 'ignore']),
   autoEquip: z.boolean(),
   autoAllocate: z.boolean(),
+  /** Ordens de forja (Têmpera e Afinar nos equipados no fim do mapa). */
+  autoForge: z.boolean(),
 });
 export type GameSettings = z.infer<typeof settingsSchema>;
 

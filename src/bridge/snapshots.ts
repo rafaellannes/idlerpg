@@ -257,7 +257,7 @@ export interface StateSnapshot {
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'bench' | 'filter'; first: boolean } | null;
   /** Automações conquistadas: travada até N ações à mão. */
-  automation: Record<'autoEquip' | 'autoAllocate', { unlocked: boolean; have: number; need: number }>;
+  automation: Record<'autoEquip' | 'autoAllocate' | 'autoForge', { unlocked: boolean; have: number; need: number }>;
   seenTips: string[];
 }
 

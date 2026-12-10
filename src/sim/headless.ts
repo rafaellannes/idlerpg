@@ -36,6 +36,8 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
   game.apply({ type: 'createChar', name: 'Sim', skipCampaign: false });
   // O simulador de balanceamento joga como veterano: sem a primeira hora guiada (automações liberadas).
   game.apply({ type: 'skipOnboarding' });
+  // O bot forja por conta própria (craftEquipped): sem as ordens de forja do jogo, para medir só a regra do bot.
+  game.apply({ type: 'setSettings', settings: { autoForge: false } });
   game.apply({ type: 'setFilter', preset: 'balanced' });
   game.apply({ type: 'setPreset', presetId });
   const c = game.char;

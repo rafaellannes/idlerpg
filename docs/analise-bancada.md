@@ -59,7 +59,7 @@ Sistema:
 
 ## Proposta de rework
 
-A parte da tela foi feita em 2026-12-09 e Calor, Afinar e Grampo em 2026-12-10 (ver `docs/DECISOES.md`). Faltam as ordens de forja.
+A parte da tela foi feita em 2026-12-09 e Calor, Afinar, Grampo e ordens de forja em 2026-12-10 (ver `docs/DECISOES.md`).
 
 ### Tela (Fase 1)
 

@@ -55,6 +55,8 @@ export const configSchema = z.object({
   telemetryMapWindow: z.number().int(),
   bonusZoneMinutes: z.number(),
   aiReactTime: z.number(),
+  /** Ordens de forja: fração do ouro que a automação nunca gasta. */
+  autoForge: z.object({ keepGold: z.number().min(0).max(1) }),
   /** Laboratório de teste: níveis por clique e materiais dados (só no modo de desenvolvimento ou de teste). */
   lab: z.object({ levels: z.number().int().positive(), materials: z.record(z.string(), z.number().int().positive()) }),
   autoProgress: z.object({
@@ -447,6 +449,8 @@ export const onboardingSchema = z.object({
     autoEquip: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Alocar automaticamente gasta atributos E skills: só libera depois de o jogador fazer os dois à mão.
     autoAllocate: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
+    // Ordens de forja: no fim do mapa, Têmpera e Afinar nos equipados (guardando parte do ouro).
+    autoForge: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
   }),
   steps: z.array(z.object({
     id: z.string(),

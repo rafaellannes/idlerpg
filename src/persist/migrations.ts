@@ -3,7 +3,7 @@ import { heatFor } from '../sim/items';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveFile {
   version: number;
@@ -69,6 +69,8 @@ export const MIGRATIONS: Record<number, Migration> = {
       }),
     };
   },
+  // 6 → 7: ordens de forja (automação nova). Começa desligada; libera pela contagem de forjas como as outras.
+  6: (state) => ({ ...state, settings: { ...(state.settings as Json), autoForge: false } }),
 };
 
 export class SaveError extends Error {}

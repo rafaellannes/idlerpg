@@ -99,4 +99,18 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(w.heatMax).toBe(w.heat);
     expect(w.clamp).toBeNull();
   });
+
+  it('deve abrir um save da versão 6 com as ordens de forja desligadas', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    const settings = save.state.settings as unknown as Record<string, unknown>;
+    delete settings.autoForge;
+    const raw = { ...save, version: 6 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.settings.autoForge).toBe(false);
+  });
 });

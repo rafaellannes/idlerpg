@@ -2,7 +2,8 @@
   "bagFill": 0.75,
   "automation": {
     "autoEquip": [{ "counter": "equip", "min": 3 }],
-    "autoAllocate": [{ "counter": "attr", "min": 1 }, { "counter": "skill", "min": 1 }]
+    "autoAllocate": [{ "counter": "attr", "min": 1 }, { "counter": "skill", "min": 1 }],
+    "autoForge": [{ "counter": "craft", "min": 3 }]
   },
   "steps": [
     { "id": "equip", "when": "upgradeInBag", "target": "inventory", "done": { "counter": "equip", "min": 3 } },
