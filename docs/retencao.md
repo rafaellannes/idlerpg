@@ -186,3 +186,23 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - Poderes em doses medidas (Infamous): https://gamedeveloper.com/game-platforms/interview-the-meticulous-pacing-of-i-infamous-i-
 - Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
   https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739
+
+## Etapa da economia e da lojinha (2026-12-10, frente F1)
+
+Referências desta etapa (pesquisa do adendo da auditoria de diversão, `docs/auditoria/2026-12-10-diversao/ADENDO-unicos-loja-pocoes.md`):
+vendedores e aposta do PoE 2 ([vendedores](https://poe2wiki.net/wiki/Vendor), [aposta](https://poe2wiki.net/wiki/Gambling)),
+Curiosidades do Diablo 4 ([Icy Veins](https://icy-veins.com/d4/guides/curiosities-guide); o vendedor virou a melhor fonte de
+itens, [Mein-MMO](https://mein-mmo.de/en/diablo-4-a-vendor-is-now-the-best-place-for-really-good-loot-expert-fears-a-nerf,1184750))
+e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechanics/games/path-of-exile/crafting-and-currency)).
+
+- [x] **Estoque que renova por mapas jogados, nunca pelo relógio**: não pune quem fica fora e não cria "volte antes que acabe".
+- [x] **Troca com taxa fixa e visível**: o jogador vê exatamente o que dá e o que recebe; nada de sorteio escondido.
+- [x] **Aviso único em vez de aviso repetido** (bolsa cheia): a conta fica na bolsa; o aviso amarelo a cada minuto era castigo.
+- [x] **Objetivo com gradiente de meta**: o que falta em números (tem/precisa) e barra de mapas até avançar; metas curtas
+      quando há o que fazer, em vez de um texto parado por horas.
+- [x] **Automação que se liga quando a tarefa fica parada**, com aviso e desligável (Coração, lista de compras): o recurso
+      deixa de empilhar sem o jogador perder a escolha.
+- [ ] **Mercador Errante**: as ofertas acabam com o mapa (2–3 min). O aviso não fala em prazo e a lista de compras compra
+      pelas regras do jogador, mas vale observar no teste com pessoas se isso cria pressa. Se criar: manter as ofertas até o
+      fim do mapa seguinte.
+- Contrato ético: a aposta com ouro (sorte por ouro do jogo, com chance à vista) continua fora até o usuário decidir.

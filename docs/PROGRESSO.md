@@ -392,3 +392,58 @@ UI Preact (`src/ui/`: HUD com globos, abas Inventário/Personagem/Skills/Filtro/
 tooltip com tiers, seletor de personagem, resumo da morte) → teste no navegador → CI (`.github/workflows/ci.yml`)
 + `scripts/bundle-budget.mjs` (o `npm run build` já referencia esse script) → manifest/service worker (PWA).
 Commits: sempre SEM linha Co-Authored-By (pedido do usuário).
+
+## Economia, objetivo e lojinha (frente F1 do `docs/QUADRO.md`, 2026-12-10)
+
+Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-diversao/DIVERSAO.md` (D3, D4, D5) e o adendo
+(seção 2). Decisões e porquês em `docs/DECISOES.md` (entrada "Frente F1").
+
+- Feito:
+  - **bolsa cheia** avisa uma vez por conta e a bolsa mostra quantos o jogo vendeu sozinho;
+  - **objetivo** com o que falta (nível e checks, tem/precisa), mapas até avançar, e metas curtas alternando por mapa
+    (Covil, Insígnia para encaixar, item para forjar);
+  - **Covil no modo avançar** quando a build passa nos checks dele (espera 15 mapas depois de vencer, 20 depois de perder);
+    **forja do Coração** como automação conquistada;
+  - **Mercador**: trocas de taxa fixa (Lascas, Pedras, Martelos e Óleos → Cinza; Lascas → Coração; 3 Insígnias iguais →
+    1 à escolha) e **estoque por área** (Pátio, Salão, Círculos; 4–6 Encantados e Primorosos do nível da área; renova a
+    cada 10 mapas jogados, nunca pelo relógio; preço pelo nível);
+  - **lista de compras** (automação conquistada, regras liga e desliga em Opções) e **Mercador Errante** (evento de mapa
+    com 3 ofertas; nome provisório);
+  - **Avivar o Calor** (nome provisório, escolha do usuário para o dreno de ouro): ouro devolve o Calor do item, preço
+    pelo nível que dobra a cada vez no mesmo item; as ordens de forja e o bot usam;
+  - **regra da tarefa parada**: 5 mapas com Lascas ou sobras paradas ligam a automação daquela tarefa, com aviso;
+  - save versão 9 (migração única da frente).
+- Testes: 532 unitários (novos: `bagFull`, `objective`, `autoLair`, `trades`, `shop`, `shopList`, `merchant`, `kindle`,
+  telas da Bancada, Opções, Ruptura e objetivo, migração 8 → 9, chaves de texto) e 51 de navegador (Mercador no celular
+  e no computador, com captura em `art/raw/telas2/mercador-*.png`).
+- Medição de diversão, 10 h, sementes 11–14, parado e ativo (`scripts/auditoria/diversao.ts`), antes → depois:
+
+  | | Antes (parecer) | Depois |
+  | --- | --- | --- |
+  | Lascas no fim | 6.638–11.966 | 111–280 |
+  | Insígnias iguais (máx.) | até 20 | 4–5 |
+  | Mapas no Covil | 0 em 8 partidas | 6–7 em 7 partidas; 0 na ativa da semente 14 (ver pendente) |
+  | Avisos de bolsa cheia | 583–784 | 1 |
+  | Objetivo parado (maior) | 65–333 min | 12–20 min |
+  | Ouro parado no fim | 61–122 mil | 13–82 mil |
+  | Nível em 10 h (parado) | 35–39, Círculos VI–VIII | 39–42, Círculo IX |
+  | Recompensas a cada 10 min, 1–2 h (parado) | 4,2 | 5,6 |
+
+- Simulador (`npm run balance -- 10 1 all versao` e semente 3), dreno de ouro: antes 82/85/98% e 45/100/43%; depois
+  70/98/57% e 41/95/59% (blood_whirl, living_wall, thunder_hammer). Primeira hora (`npm run personas`) igual: nível ~12,
+  Pátio aos 8–9 min, campanha aos 24–25 min, 0,3–1,1 morte/h.
+- Pendente:
+  - **dreno de ouro fora de 80–90% em 4 de 6 corridas**: até ~6 h o dreno passa de 95%; depois o bot chega ao Círculo X
+    (último desta versão), o equipamento fica no teto do nível do item e o ouro não tem onde ir. Fecha com conteúdo depois
+    do Círculo X ou troca de base (item de nível maior para afinar), não com outro sumidouro;
+  - **herói preso por resistência**: a ativa da semente 14 ficou no Círculo III das 2,5 h às 10 h com 11% de resistência a
+    raio (o Círculo IV pede 20%; o Covil, 25% depois da penalidade), sem nenhuma peça com raio no caminho; o parecer já
+    tinha o mesmo caso (ativa 13, 333 min no Círculo V). Proposta: a lista de compras comprar do estoque o que falta no
+    check e o "Equipar melhorias" pesar o check que trava o avanço;
+  - o tempo para matar chefe no simulador ficou acima de 60 s em 2 corridas porque o bot deixou de fazer o Covil (Arauto
+    nível 14) a cada 100 Lascas: antes eram 81–95 Covis em 10 h, a ~30 s cada, escondendo que os chefes dos Círculos já
+    levavam 71–80 s (hoje 74 s). Fica com a frente de combate (F4);
+  - a arena não desenha o Mercador Errante (`arena.ts` é da sessão de skills); a rota usa a moeda de ouro até ele ganhar
+    arte própria;
+  - confirmar com o usuário: nomes provisórios (Mercador Errante, Avivar o Calor, Lista de compras) e a regra da tarefa
+    parada.
