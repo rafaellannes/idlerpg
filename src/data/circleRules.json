@@ -1,4 +1,5 @@
 {
+  "maxPools": 16,
   "rules": [
     { "id": "vengeful", "rally": { "radius": 2.5, "seconds": 3, "speed": 25 } },
     { "id": "embers", "deathPool": { "chance": 0.3, "radius": 0.9, "delay": 0.4, "seconds": 3, "mult": 0.3 } },

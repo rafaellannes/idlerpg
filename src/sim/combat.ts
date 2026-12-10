@@ -1600,6 +1600,14 @@ export class MapRun implements TrigHost {
     return 1;
   }
 
+  /** Poças de fogo da regra no chão e avisadas (as de golpe de chefe não contam no teto). */
+  private deathPools(): number {
+    let n = 0;
+    for (const t of this.telegraphs) if (t.pool && t.tier !== 'boss') n++;
+    for (const z of this.hazards) if (z.tier !== 'boss') n++;
+    return n;
+  }
+
   /** Regra do Círculo quando um monstro morre: vingança nos vizinhos, explosão ou poça de fogo onde ele caiu. */
   private ruleOnDeath(i: number, kind: string, tier: MonsterTier): void {
     const r = this.rule;
@@ -1617,7 +1625,8 @@ export class MapRun implements TrigHost {
       const b = r.deathBurst;
       this.telegraphs.push({ x, y, r: b.radius, t: b.delay, max: b.delay, dmg: m.dmg[i] * b.mult, type: b.type ?? dmgTypeOf(m.dmgType[i]), kind, tier, fromHero: false });
     }
-    if (r.deathPool && this.rng.next() < r.deathPool.chance) {
+    // Sorteia sempre (a sequência do RNG não depende do teto); passa do teto de poças, não deixa outra.
+    if (r.deathPool && this.rng.next() < r.deathPool.chance && this.deathPools() < DATA.circleRules.maxPools) {
       const p = r.deathPool;
       this.telegraphs.push({ x, y, r: p.radius, t: p.delay, max: p.delay, dmg: 0, type: 'fire', kind, tier, fromHero: false, pool: { r: p.radius, t: p.seconds, dps: m.dmg[i] * p.mult } });
     }

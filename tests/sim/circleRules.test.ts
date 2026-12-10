@@ -106,6 +106,19 @@ describe('MapRun: efeitos das regras', () => {
     expect(run.hazards[0]!.type).toBe('fire');
   });
 
+  it('should never keep more fire pools than the cap, even when many monsters die at once', () => {
+    // Arrange
+    const { run } = ruleRun('embers', { deathPool: { ...R('embers').deathPool!, chance: 1 } });
+    const cap = DATA.circleRules.maxPools;
+
+    // Act
+    for (let k = 0; k < cap * 3; k++) run.kill(spawnAt(run, 'skeleton', 2 + (k % 16), 3 + (k % 7)));
+    for (let k = 0; k <= Math.ceil(R('embers').deathPool!.delay / DT); k++) run.tickTelegraphsForTest();
+
+    // Assert
+    expect(run.hazards.length).toBe(cap);
+  });
+
   it('should add cold to the hits of every monster in the frost Circle', () => {
     // Arrange
     const plain = ruleRun(null).run;
