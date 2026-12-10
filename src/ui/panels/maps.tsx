@@ -43,8 +43,9 @@ export function FervorControl({ f }: { f: FervorView }) {
             <p class="small">
               {pt.effect.level === 0 ? t('maps.fervor.none') : t('maps.fervor.gives', {
                 packs: pt.effect.packs, size: pct(pt.effect.packSize), rares: pt.effect.rares, waves: pt.effect.waves,
-                q: pct(pt.effect.quant), r: pct(pt.effect.rarity), xp: pct(pt.effect.xp),
+                q: pct(pt.effect.quant), r: pct(pt.effect.rarity),
               })}
+              {pt.effect.xp > 0 ? <> · {t('maps.fervor.xp', { xp: pct(pt.effect.xp) })}</> : null}
               {pt.effect.level > 0 ? <> · {t('maps.fervor.checks', { life: pct(pt.effect.checks.life), dps: pct(pt.effect.checks.dps) })}</> : null}
             </p>
           ) : null}

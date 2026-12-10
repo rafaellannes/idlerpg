@@ -53,10 +53,10 @@
   "bonusZone": { "quant": 0.5, "rarity": 0.25 },
   "fervor": {
     "max": 10,
-    "perPoint": { "packs": 0.2, "packSize": 0.05, "quant": 0.06, "rarity": 0.05, "xp": 0.03 },
+    "perPoint": { "packs": 0.2, "packSize": 0.05, "quant": 0.06, "rarity": 0.05, "xp": 0 },
     "rareEvery": 2,
     "waveEvery": 3,
-    "checks": { "life": 0.03, "dps": 0.08 },
+    "checks": { "life": 0.05, "dps": 0.08 },
     "auto": { "after": 3, "afterFall": 10, "below": 3 }
   },
   "ruptureBoss": { "id": "rupture_lair", "biome": "rupture", "level": 14, "rooms": [2, 2], "packs": [4, 5], "packSize": [4, 6],

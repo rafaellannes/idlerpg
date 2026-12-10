@@ -168,18 +168,24 @@ describe('Game: Fervor por Círculo', () => {
     expect(ok.success).toBe(true);
   });
 
-  it('deve dar mais XP por abate com Fervor, pelo multiplicador dos dados', () => {
-    // Arrange
-    const cold = circlesGame(TOP.n);
-    const hot = circlesGame(TOP.n);
-    hot.apply({ type: 'setFervor', circle: TOP.n, level: F.max });
+  it('deve multiplicar a XP por abate pelo bônus de XP por ponto dos dados', () => {
+    // Arrange: hoje o bônus é 0 (a XP a mais vem dos abates a mais); o teste liga um bônus para ver a regra
+    const before = F.perPoint.xp;
+    F.perPoint.xp = 0.05;
+    try {
+      const cold = circlesGame(TOP.n);
+      const hot = circlesGame(TOP.n);
+      hot.apply({ type: 'setFervor', circle: TOP.n, level: F.max });
 
-    // Act
-    const a = xpOfOneKill(cold);
-    const b = xpOfOneKill(hot);
+      // Act
+      const a = xpOfOneKill(cold);
+      const b = xpOfOneKill(hot);
 
-    // Assert
-    expect(b / a).toBeCloseTo(1 + fervorEffect(F.max).xp, 5);
+      // Assert
+      expect(b / a).toBeCloseTo(1 + F.max * 0.05, 5);
+    } finally {
+      F.perPoint.xp = before;
+    }
   });
 
   it('deve guardar o recorde de Fervor vencido por Círculo', () => {
