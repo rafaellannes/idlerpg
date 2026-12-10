@@ -6,11 +6,14 @@
  * - golpes seguidos no mesmo alvo e do mesmo tipo somam num número só.
  */
 
-export type NumberKind = 'phys' | 'fire' | 'cold' | 'light' | 'crit' | 'taken' | 'heal' | 'info';
+export type NumberKind = 'phys' | 'fire' | 'cold' | 'light' | 'crit' | 'taken' | 'heal' | 'info' | 'chain';
 
-/** Escala (pixels lógicos por pixel da fonte) para um pixel da fonte cair em N pixels inteiros da tela. */
+/**
+ * Escala (pixels lógicos por pixel da fonte) para um pixel da fonte cair em N pixels inteiros da tela. No mínimo 2 px
+ * de tela por pixel da fonte quando a resolução deixa (com 1 px, o número de 5×7 sumia no chão numa janela pequena).
+ */
 export function glyphScale(res: number, big: boolean): number {
-  const base = Math.max(1, Math.round(res * 0.6));
+  const base = Math.max(Math.min(2, Math.floor(res)), Math.round(res * 0.6), 1);
   const px = big ? base + 1 : base;
   return px / res;
 }
@@ -21,12 +24,49 @@ const ELEMENT: Record<'phys' | 'fire' | 'cold' | 'light', string> = {
   phys: '#fff4e0', fire: '#ff9a4a', cold: '#8ae4ff', light: '#fff07a',
 };
 
-/** Cor e tamanho do número de um golpe (`who`: 'm' monstro atingido, 'h' heroína atingida). */
-export function numberStyle(dt: 'phys' | 'fire' | 'cold' | 'light', crit: boolean, who: 'm' | 'h'): NumberStyle {
+/** Contorno escuro de todo número (render/font.ts glyph7): a cor de cada número precisa contrastar com ele. */
+export const NUMBER_OUTLINE = '#140a08';
+/** Cores dos textos que não são golpe: cura, esquiva/bloqueio e subida de nível. */
+export const INFO_COLORS = { heal: '#7cf08a', info: '#dcd6f0', level: '#ffd84a' } as const;
+
+/**
+ * Golpe em cadeia (um gatilho disparado por outro, frente de combate): o número esquenta a cada elo — amarelo, laranja,
+ * vermelho — e para no 3º (skill game-feel; o vermelho escuro #b8361a da proposta ficava sem contraste com o contorno,
+ * por isso o vermelho aqui é mais claro).
+ */
+const CHAIN = ['#ffc04a', '#ff8a2a', '#ff5a3a'] as const;
+export function chainColor(depth: number): string | null {
+  if (!(depth >= 1)) return null;
+  return CHAIN[Math.min(CHAIN.length, Math.floor(depth)) - 1] ?? null;
+}
+
+/**
+ * Cor e tamanho do número de um golpe (`who`: 'm' monstro atingido, 'h' heroína atingida; `depth`: elo da cadeia que
+ * causou o golpe, 0 = golpe direto).
+ */
+export function numberStyle(dt: 'phys' | 'fire' | 'cold' | 'light', crit: boolean, who: 'm' | 'h', depth = 0): NumberStyle {
   if (who === 'h') return { color: '#ff5a4a', big: false, suffix: '', kind: 'taken' };
   // O crítico só soma com crítico (somado com golpe comum virava um número enorme).
   if (crit) return { color: '#ffd84a', big: true, suffix: '!', kind: 'crit' };
+  const chain = chainColor(depth);
+  if (chain) return { color: chain, big: false, suffix: '', kind: 'chain' };
   return { color: ELEMENT[dt], big: false, suffix: '', kind: dt };
+}
+
+/** Contraste WCAG entre duas cores #rrggbb (1 a 21). */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const ch = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
 }
 
 export interface RecentNumber { x: number; y: number; t: number; kind: NumberKind }

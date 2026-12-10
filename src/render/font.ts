@@ -98,15 +98,24 @@ export function glyph7(ch: string, color: string): Texture {
   const hit = cache7.get(key);
   if (hit) return hit;
   const rows = GLYPHS7[ch] ?? GLYPHS7['-']!;
-  const c = makeCanvas(7, 9);
+  // Uma linha a mais embaixo para a sombra (o pivô continua em GLYPH7_HEIGHT; a sombra fica abaixo dele).
+  const c = makeCanvas(7, 10);
   const x = ctx2d(c);
   const on = (gx: number, gy: number) => rows[gy]?.[gx] === '1';
-  x.fillStyle = '#140a08';
+  const ring = (gx: number, gy: number) => !on(gx, gy) &&
+    (on(gx - 1, gy) || on(gx + 1, gy) || on(gx, gy - 1) || on(gx, gy + 1) || on(gx - 1, gy - 1) || on(gx + 1, gy + 1) || on(gx - 1, gy + 1) || on(gx + 1, gy - 1));
+  // Sombra de 1 pixel embaixo do contorno: o número "flutua" sobre o chão claro (gelo) e escuro (pedra).
+  x.fillStyle = 'rgba(0, 0, 0, 0.6)';
   for (let gy = -1; gy <= 7; gy++) {
     for (let gx = -1; gx <= 5; gx++) {
-      if (on(gx, gy)) continue;
-      if (on(gx - 1, gy) || on(gx + 1, gy) || on(gx, gy - 1) || on(gx, gy + 1) || on(gx - 1, gy - 1) || on(gx + 1, gy + 1) || on(gx - 1, gy + 1) || on(gx + 1, gy - 1)) x.fillRect(gx + 1, gy + 1, 1, 1);
+      const here = on(gx, gy) || ring(gx, gy);
+      const below = on(gx, gy + 1) || ring(gx, gy + 1);
+      if (here && !below) x.fillRect(gx + 1, gy + 2, 1, 1);
     }
+  }
+  x.fillStyle = '#140a08';
+  for (let gy = -1; gy <= 7; gy++) {
+    for (let gx = -1; gx <= 5; gx++) if (ring(gx, gy)) x.fillRect(gx + 1, gy + 1, 1, 1);
   }
   x.fillStyle = color;
   for (let gy = 0; gy < 7; gy++) for (let gx = 0; gx < 5; gx++) if (on(gx, gy)) x.fillRect(gx + 1, gy + 1, 1, 1);

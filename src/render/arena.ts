@@ -30,7 +30,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { MERGE_WINDOW, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, MERGE_WINDOW, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { FEEL, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
@@ -980,7 +980,9 @@ export class Arena {
       case 'hit': {
         const px = e.x * TILE;
         const py = e.y * TILE - 14;
-        this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who));
+        // Elo da cadeia (campo `depth` que a frente de combate vai mandar nos golpes disparados por gatilho; 0 = direto).
+        const depth = 'depth' in e && typeof e.depth === 'number' ? e.depth : 0;
+        this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who, depth));
         if (e.crit && e.who === 'm' && !reduce && this.frameHeroHits <= FEEL.crit.maxHits) {
           // Crítico com peso: tremida curta e pausa de 45 ms, com recarga (numa horda os críticos não travam a tela).
           if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma);
@@ -1013,11 +1015,11 @@ export class Arena {
         if ((this.opts.damageNumbers?.() ?? 'all') !== 'all' || !numberAllowed('info', false, this.liveNumbers)) break;
         if (this.recentInfo.some((r) => this.time - r.t < 0.5 && Math.abs(r.x - mx) < 12 && Math.abs(r.y - my) < 12)) break;
         this.recentInfo = [...this.recentInfo.filter((r) => this.time - r.t < 0.5), { x: mx, y: my, t: this.time }];
-        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, '#dcd6f0', false);
+        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, INFO_COLORS.info, false);
         break;
       }
       case 'heal':
-        this.number(`+${shortNumber(e.v)}`, e.x * TILE, e.y * TILE - 18, '#7cf08a', false);
+        this.number(`+${shortNumber(e.v)}`, e.x * TILE, e.y * TILE - 18, INFO_COLORS.heal, false);
         break;
       case 'cast':
         this.castFx(e, f);
@@ -1126,7 +1128,7 @@ export class Arena {
           s.alpha = 0.95 * (1 - k);
         });
         this.lightBoost = 1;
-        this.number(`NV${e.level}`, hx, hy - 26, '#ffd84a', true);
+        this.number(`NV${e.level}`, hx, hy - 26, INFO_COLORS.level, true);
         break;
       }
       case 'pickup':

@@ -464,6 +464,9 @@ async function play(s: Stage, name: string, ticks: number, shots: number[], each
 function feed(g: Game): void {
   const f = buildFrame(g);
   if (!f) return;
+  // A chave da sala é "semente:sala" e o jogo novo de cada cena tem a mesma semente: sem a zona na chave, a arena
+  // achava que era a mesma sala e não trocava o chão ao mudar de zona.
+  f.roomKey = `${f.roomKey}:${f.map.zone}`;
   rooms.attach(f, () => roomView(g));
   arena.onFrame(f);
 }
