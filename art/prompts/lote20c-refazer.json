@@ -20,6 +20,24 @@
    "seed": 2203,
    "count": 2,
    "prompt": "a thick bold jagged bright yellow lightning bolt filling the frame"
+  },
+  {
+   "id": "g_stun",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2205,
+   "count": 2,
+   "prompt": "three bright golden stars spinning in a circle above a dented iron helmet"
+  },
+  {
+   "id": "g_shield",
+   "style": "glyph",
+   "w": 384,
+   "h": 384,
+   "seed": 2207,
+   "count": 2,
+   "prompt": "a bright polished steel kite shield with a pointed bottom and a bronze rim, light colored metal"
   }
  ]
 }

@@ -365,7 +365,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .sala-chefe b { color: #ff9a8a; font-size: 14px; }
 .sala-saida b { color: #c9b9a0; }
 /* chefe: o crânio do glifo no lugar do ☠ de fonte */
-.sala img { transform: rotate(-45deg); width: 20px; height: 20px; image-rendering: pixelated; }
+.sala img { transform: rotate(-45deg); width: auto; height: auto; max-width: 20px; max-height: 20px; image-rendering: pixelated; }
 /* o que há em cada sala: losango dourado do raro e o desenho do evento (como no minimapa do PoE 2) */
 .sala-conteudo { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 22px; }
 .sala-conteudo.vazio { min-height: 22px; }
@@ -905,7 +905,8 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .sk-coluna.aceso .sk-ligacao { background: linear-gradient(90deg, #c4894a, var(--brasa)); box-shadow: 0 0 6px #f0862a99; }
 .sk-medalhoes { display: grid; gap: 6px; }
 .sk-medalhao { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 3px solid #4a4048; cursor: pointer; filter: grayscale(0.75) brightness(0.7); }
-.sk-medalhao img { width: 28px; height: 28px; image-rendering: pixelated; }
+/* glifos e talentos vêm no tamanho de exibição (28 px; notável 36): desenho 1:1, sem escala fracionada nem achatar */
+.sk-medalhao img { width: auto; height: auto; max-width: 28px; max-height: 28px; image-rendering: pixelated; }
 .sk-coluna.aceso .sk-medalhao.escolhido { filter: none; border-color: var(--brasa); box-shadow: 0 0 10px #f0862aaa; }
 .sk-coluna:not(.aceso) .sk-medalhao.escolhido { filter: grayscale(0.4) brightness(0.85); border-color: var(--bronze); }
 .sk-medalhao.outro { border-style: dashed; }
@@ -923,7 +924,7 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
   .sk-arvore { grid-template-columns: 1fr; } .sk-galhos { overflow-x: auto; }
   /* Celular: a árvore inteira cabe na largura (o marco do rank 10 não pode ficar escondido na rolagem). */
   .sk-coluna { padding-left: 14px; } .sk-ligacao { width: 14px; }
-  .sk-medalhao { width: 36px; height: 36px; } .sk-medalhao img { width: 24px; height: 24px; }
+  .sk-medalhao { width: 36px; height: 36px; }
   .sk-raiz { width: 40px; height: 40px; } .sk-raiz img { width: 34px; height: 34px; }
 }
 
@@ -951,9 +952,9 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .tal-fileira + .tal-fileira { border-top: 1px dashed #2a2228; }
 .tal-tranca { position: absolute; left: 3px; top: 2px; font-size: 10px; color: var(--bronze); letter-spacing: 0.02em; }
 .tal-no { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 2px solid #4a4048; cursor: pointer; filter: grayscale(0.7) brightness(0.75); }
-.tal-no img { width: 28px; height: 28px; image-rendering: pixelated; }
+.tal-no img { width: auto; height: auto; max-width: 28px; max-height: 28px; image-rendering: pixelated; }
 .tal-no.notavel { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #7a5a22; box-shadow: 0 0 0 2px #0e0b10, 0 0 0 3px #4a3a18; }
-.tal-no.notavel img { width: 36px; height: 36px; }
+.tal-no.notavel img { max-width: 36px; max-height: 36px; }
 .tal-no.livre { filter: none; border-color: #c8a060; }
 .tal-no.on { filter: none; border-color: var(--ramo); box-shadow: 0 0 8px color-mix(in srgb, var(--ramo) 60%, transparent); }
 .tal-no.notavel.on { border-color: #e8c060; box-shadow: 0 0 0 2px #0e0b10, 0 0 10px #e8c060; }

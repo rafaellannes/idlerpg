@@ -243,7 +243,7 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
 }) {
   const n = Math.max(1, rooms);
   const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
-  const bossIcon = glyphIcon('boss');
+  const bossIcon = glyphIcon('boss_room'); // versão de 20 px do crânio, para o losango (sem escala fracionada)
   // O que vem na próxima sala (como os raros e as mecânicas sempre visíveis no minimapa do PoE 2).
   const ahead = plan[room + 1];
   const aheadText = ahead ? contentsText(ahead) : '';

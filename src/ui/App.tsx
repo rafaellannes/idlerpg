@@ -151,7 +151,9 @@ function useHudBox(): void {
 
 function GameScreen({ state }: { state: StateSnapshot }) {
   useHudBox();
-  primeSeen(state.inventory.map((i) => i.id)); // o que já está na bolsa ao abrir o jogo não é "novo"
+  // O que já está na bolsa ao abrir o jogo não é "novo". Num efeito (gravar sinal durante a renderização pode
+  // renderizar em ciclo); só a primeira foto conta, então roda uma vez.
+  useEffect(() => { primeSeen(state.inventory.map((i) => i.id)); }, []);
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
   return (

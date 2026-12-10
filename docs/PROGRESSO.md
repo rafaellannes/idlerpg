@@ -36,11 +36,11 @@ visual, registros e commit.
    rebalanceados, 2 mapas de aprendizado no Pátio, recuo que não prende o herói, automações ligadas com aviso depois de
    2 mapas parados (save versão 8). Pendente: dreno de ouro que escale (43–100%, meta 80–90%).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
-   - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
-     silhuetas, cenário com marcos, logotipo, tipografia);
-   - propor e aplicar por partes: interface, arena, ícones.
-   Junto: as janelas de Skills e da Árvore da Brasa com um vazio enorme embaixo (a janela deve ter a altura do
-   conteúdo) e os ícones repetidos nos ramos (todos os nós de Sangue com a mesma gota).
+   - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
+   - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
+     nas janelas (2026-12-10);
+   - [ ] ícones próprios por talento (ramos sem ícone repetido): gerando;
+   - [ ] aplicar a proposta por partes depois do ok (ar da Era, luz e borda, marca no chão, abertura).
 5. [ ] **Progressão para testar** (pedido repetido em 2026-12-09: "não consegui distribuir muita coisa porque não
    ganho os pontos e a campanha termina"; enquanto isso, laboratório de teste no modo de desenvolvimento):
    - [x] laboratório de teste em Opções (+5 níveis, materiais, item Primoroso), só no desenvolvimento e no teste;
@@ -49,12 +49,14 @@ visual, registros e commit.
    - a campanha desta versão acaba no Salão e o jogador não chega a usar árvore, ranks nem bancada;
    - rever o ritmo de pontos e o conteúdo até o limite da versão, e o que fazer depois dela;
    - junto, o pedido anterior "avança muito rápido sem distribuir nada" (progressão e loot).
-6. [ ] **Tela de inventário** (pedido de 2026-12-09, captura com a bolsa vazia e o boneco grande demais).
+6. [x] **Tela de inventário** (2026-12-10): boneco menor com o quadro do herói ao lado (DPS, vida efetiva,
+   resistências e quanto muda ao passar o mouse), as 60 casas da bolsa, marca de novo, ordem em botões e rodapé.
 7. [ ] **Ícones:**
    - [x] moedas da barra (ouro, Cinza, Lascas) com ícone desenhado (2026-12-09);
-   - glifos que destoam nas Skills (punho e chefe).
-8. [ ] **Painel das salas** ("essa parte de salas continua meio inútil"): repensar o que a trilha mostra ou trocar por
-   algo que ajude (minimapa, objetivo, o que vem na sala).
+   - [ ] glifos que destoam nas Skills (punho e chefe): 10 refeitos e instalados em 2026-12-10 (estilo detalhado,
+     no tamanho do medalhão); fogo, raio, atordoar e escudo sendo refeitos.
+8. [x] **Painel das salas** (2026-12-10): rota do mapa com o que há em cada sala (raro, cofre, santuário, Ruptura,
+   chefe) e o que vem na próxima.
 9. [ ] **Monstros e chefes:**
    - IA e movimentação dos monstros (cercar, recuar, flanquear);
    - golpes próprios por chefe (mais que a pancada e a invocação);
