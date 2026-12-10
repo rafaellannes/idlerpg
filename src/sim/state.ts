@@ -80,6 +80,8 @@ export const characterSchema = z.object({
   /** Mapas concluídos seguidos e mortes seguidas no conteúdo atual (avançar / recuar automático). */
   streak: z.number().int().min(0),
   fails: z.number().int().min(0),
+  /** Venceu esta zona da campanha pela 1ª vez sem cumprir os checks da próxima: avança no 1º mapa em que passarem. */
+  awaitChecks: z.string().optional(),
   stats: z.object({ kills: z.number(), deaths: z.number(), maps: z.number(), createdTick: z.number() }),
   recentMaps: z.array(mapSampleSchema),
 });

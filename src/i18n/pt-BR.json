@@ -776,6 +776,7 @@
   "toast.batch": "{n} item(ns) processado(s)",
   "toast.fallback": "Morreu 2 vezes: recuando um nível para ficar mais forte",
   "toast.advance": "Avançando para conteúdo mais difícil",
+  "toast.holdChecks": "Ainda fraco para {zone}: o herói fica nesta área e avança sozinho quando cumprir os checks (veja em Mapas)",
   "toast.lairFailed": "O Arauto venceu desta vez. O Coração foi consumido.",
   "toast.gotInsignia": "Você recebeu: {id}",
   "toast.gotInsigniaGift": "Presente pela 1ª vitória em {zone}: {id}. Encaixe na skill principal em Skills (T) para ela bater mais forte.",

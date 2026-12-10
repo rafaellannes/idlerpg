@@ -404,6 +404,7 @@ export class Game {
   private stepBack(c: Character, content: ContentInfo): void {
     c.fails = 0;
     c.streak = 0;
+    delete c.awaitChecks;
     if (content.lair) {
       this.s.pendingLair = false;
       this.toast('toast.lairFailed', 'warn');
@@ -425,7 +426,8 @@ export class Game {
   private tryAdvance(c: Character, content: ContentInfo, firstClear: boolean): void {
     if (c.autoMode !== 'advance' || content.lair) return;
     const AP = DATA.config.autoProgress;
-    const ready = firstClear || c.streak >= AP.advanceAfter;
+    const waiting = content.circle === 0 && c.awaitChecks === content.zone.id;
+    const ready = firstClear || waiting || c.streak >= AP.advanceAfter;
     if (!ready) return;
     let next: { zone: string; circle: number } | null = null;
     if (content.circle === 0) {
@@ -441,8 +443,16 @@ export class Game {
     }
     if (!next) return;
     const nextContent = contentFor(next.zone, next.circle, this.s.tick, this.s.seed);
-    if (c.level < nextContent.level - AP.levelSlack) return;
-    if (!firstClear && this.evaluateChecks(nextContent).filter((r) => !r.ok).length > AP.maxFailedChecks) return;
+    // Primeira vitória também respeita nível e checks (antes passava direto e o herói morria na zona seguinte).
+    const weak = c.level < nextContent.level - AP.levelSlack || this.evaluateChecks(nextContent).filter((r) => !r.ok).length > AP.maxFailedChecks;
+    if (weak) {
+      if (firstClear) {
+        c.awaitChecks = content.zone.id;
+        this.toast('toast.holdChecks', 'info', { zone: next.zone });
+      }
+      return;
+    }
+    delete c.awaitChecks;
     c.mapChoice = next;
     c.streak = 0;
     this.toast('toast.advance', 'good');
@@ -482,8 +492,9 @@ export class Game {
         if (!this.s.seenTips.includes(tab)) this.toast(`tip.${tab}`, 'tip');
       }
     }
-    this.tryAdvance(c, content, firstClear);
+    // Equipa antes de decidir o avanço: o item que acabou de cair pode ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
+    this.tryAdvance(c, content, firstClear);
     refreshOnboarding(this.onbHost(), c);
     this.run = null;
     this.saveHint = true;
@@ -526,7 +537,12 @@ export class Game {
     const ch = content.checks;
     const dps = mainDps(stats, loadoutSkills(this.needChar())[0] ?? null);
     if (ch.life !== undefined) out.push({ key: 'life', need: ch.life, have: stats.life, ok: stats.life >= ch.life });
-    if (ch.dps !== undefined) out.push({ key: 'dps', need: ch.dps, have: Math.round(dps), ok: dps >= ch.dps });
+    if (ch.dps !== undefined) {
+      // Vida de sobra compensa parte do DPS: quem aguenta mais pode matar mais devagar (até o piso da configuração).
+      const spare = ch.life !== undefined && stats.life > 0 ? Math.min(1, Math.max(DATA.config.autoProgress.dpsFloor, ch.life / stats.life)) : 1;
+      const need = Math.round(ch.dps * spare);
+      out.push({ key: 'dps', need, have: Math.round(dps), ok: dps >= need });
+    }
     const resKeys = [['resFire', 'fire'], ['resCold', 'cold'], ['resLight', 'light']] as const;
     for (const [k, t] of resKeys) {
       const need = ch[k];
@@ -1122,6 +1138,7 @@ export class Game {
     c.mapChoice = { zone, circle };
     c.streak = 0;
     c.fails = 0;
+    delete c.awaitChecks; // o jogador escolheu o mapa: a espera automática acaba
     if (!this.s.pendingLair) this.run = null;
     return { ok: true };
   }

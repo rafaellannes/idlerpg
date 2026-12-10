@@ -57,6 +57,8 @@ export const configSchema = z.object({
   aiReactTime: z.number(),
   autoProgress: z.object({
     advanceAfter: z.number().int(), fallbackAfter: z.number().int(), maxFailedChecks: z.number().int(), levelSlack: z.number().int(),
+    /** Vida acima do check baixa o DPS exigido na mesma proporção, até esta fração (o tanque não fica preso por DPS). */
+    dpsFloor: z.number().min(0).max(1),
   }),
 });
 

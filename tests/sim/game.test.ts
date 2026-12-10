@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
 import { Game, newGameState, xpToNext } from '../../src/sim/game';
+import { contentFor } from '../../src/sim/map';
 import { buildState } from '../../src/sim/snapshot';
 import { gameStateSchema } from '../../src/sim/state';
 import { makeGame, makeItem } from './helpers';
@@ -362,3 +363,112 @@ function gameWithLimit(zoneLimit: number): Game {
   g.apply({ type: 'createChar', name: 'Limite', skipCampaign: false });
   return g;
 }
+
+describe('Game: avanço automático na campanha', () => {
+  it('vencer o chefe pela 1ª vez sem cumprir os checks da próxima zona não avança: o herói espera na zona', () => {
+    // Arrange
+    const g = makeGame(5);
+    const c = g.char!;
+    const z2 = contentFor('z2', 0, 0, 5);
+    c.level = z2.level;
+    expect(g.evaluateChecks(z2).some((r) => !r.ok)).toBe(true); // pré-condição: herói ainda fraco para o Salão
+
+    // Act
+    clearZoneOne(g);
+
+    // Assert
+    expect(c.progress.cleared).toContain('z1');
+    expect(c.mapChoice.zone).toBe('z1');
+    expect(g.toasts.map((x) => x.key)).toContain('toast.holdChecks');
+  });
+
+  it('esperando os checks, avança no fim do primeiro mapa em que eles passam (sem esperar a série de 8 mapas)', () => {
+    // Arrange
+    const g = makeGame(5);
+    const c = g.char!;
+    c.level = contentFor('z2', 0, 0, 5).level;
+    clearZoneOne(g);
+    const zone = DATA.zoneById.get('z2')!;
+    const saved = zone.checks;
+    zone.checks = { life: 1, dps: 1 };
+
+    // Act
+    try {
+      finishMap(g);
+    } finally {
+      zone.checks = saved;
+    }
+
+    // Assert
+    expect(c.mapChoice.zone).toBe('z2');
+  });
+
+  it('escolher o mapa à mão desfaz a espera (o jogador decidiu)', () => {
+    // Arrange
+    const g = makeGame(5);
+    const c = g.char!;
+    c.level = contentFor('z2', 0, 0, 5).level;
+    clearZoneOne(g);
+
+    // Act
+    g.apply({ type: 'selectMap', zone: 'z1', circle: 0 });
+
+    // Assert
+    expect(c.awaitChecks).toBeUndefined();
+  });
+});
+
+/** Joga até vencer o chefe do Pátio (5º mapa), com os monstros caindo num golpe. */
+function clearZoneOne(g: Game): void {
+  const c = g.char!;
+  c.progress.zoneMaps.z1 = 4;
+  let guard = 0;
+  while (!c.progress.cleared.includes('z1') && guard++ < 20000) {
+    weaken(g);
+    g.tick();
+  }
+}
+
+/** Joga até o fim do mapa atual (monstros caindo num golpe). */
+function finishMap(g: Game): void {
+  const maps = g.char!.stats.maps;
+  let guard = 0;
+  while (g.char!.stats.maps === maps && guard++ < 20000) {
+    weaken(g);
+    g.tick();
+  }
+}
+
+function weaken(g: Game): void {
+  const m = g.run?.mon;
+  if (!m) return;
+  for (let i = 0; i < m.n; i++) if (m.alive[i]) m.hp[i] = Math.min(m.hp[i]!, 1);
+}
+
+describe('Game.evaluateChecks: vida de sobra compensa DPS', () => {
+  it('com o dobro da vida pedida, o DPS exigido cai até o piso da configuração', () => {
+    // Arrange
+    const g = makeGame(5);
+    const z5 = contentFor('z5', 0, 0, 5);
+    const st = { ...g.stats(), life: z5.checks.life! * 2 };
+
+    // Act
+    const dps = g.evaluateChecks(z5, st).find((r) => r.key === 'dps')!;
+
+    // Assert
+    expect(dps.need).toBe(Math.round(z5.checks.dps! * DATA.config.autoProgress.dpsFloor));
+  });
+
+  it('com a vida no limite, o DPS exigido é o da zona', () => {
+    // Arrange
+    const g = makeGame(5);
+    const z5 = contentFor('z5', 0, 0, 5);
+    const st = { ...g.stats(), life: z5.checks.life! };
+
+    // Act
+    const dps = g.evaluateChecks(z5, st).find((r) => r.key === 'dps')!;
+
+    // Assert
+    expect(dps.need).toBe(z5.checks.dps);
+  });
+});

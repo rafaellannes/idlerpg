@@ -29,6 +29,7 @@ hordas, ondas e checks; inventário; Personagem.
   - piso de vida dos chefes nos Círculos (o chefe do Pátio deixou de ser o farm óbvio).
   - testes de navegador (`npm run test:browser`): layout real e vitrine de efeitos; corrigidos as caixas pretas dos efeitos, o anel de depuração, a Fenda Sísmica, o Grito, a aura invisível e a árvore de Skills no celular;
   - glifos nos medalhões das Skills e nos talentos.
+  - avanço automático respeita os checks também na 1ª vitória (espera com aviso), check de vida do Salão 260 e vida de sobra compensando DPS: 1ª hora com 2 mortes em 8 sementes (antes 8).
 - Pendente:
   - progressão e loot ("avança muito rápido sem distribuir nada", fica para depois por decisão do usuário);
   - economia (dreno de ouro);
