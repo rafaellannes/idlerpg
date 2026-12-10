@@ -28,15 +28,17 @@ export function presetById(id: string): BuildPreset {
   return p;
 }
 
-/** Distribui pontos de atributo seguindo as proporções do preset. */
-export function spendAttrs(game: Game, p: BuildPreset): void {
-  const c = game.char;
-  if (!c || c.attrPoints <= 0) return;
-  const cls = classOf(c);
+/**
+ * A ordem em que a sugestão põe os pontos livres: um por vez no atributo mais atrás da proporção do preset. Pura, para
+ * a tela de Atributos mostrar a distribuição antes do clique (a mesma que `spendAttrs` aplica).
+ */
+export function planAttrSequence(attrs: Readonly<Record<AttrKey, number>>, start: Readonly<Record<AttrKey, number>>, points: number, p: BuildPreset): AttrKey[] {
   const keys: AttrKey[] = ['str', 'dex', 'int', 'vit'];
-  while (c.attrPoints > 0) {
+  const cur = { ...attrs };
+  const out: AttrKey[] = [];
+  for (let left = points; left > 0; left--) {
     // Atributo mais atrás da proporção alvo.
-    const spent = keys.map((k) => Math.max(0, c.attrs[k] - cls.startAttrs[k]));
+    const spent = keys.map((k) => Math.max(0, cur[k] - start[k]));
     const total = spent.reduce((a, b) => a + b, 0) + 1;
     let best: AttrKey = 'vit';
     let bestGap = -Infinity;
@@ -44,8 +46,17 @@ export function spendAttrs(game: Game, p: BuildPreset): void {
       const gap = p.attrs[k] - (spent[i] ?? 0) / total;
       if (p.attrs[k] > 0 && gap > bestGap) { bestGap = gap; best = k; }
     });
-    game.apply({ type: 'allocAttr', attr: best, n: 1 });
+    cur[best] += 1;
+    out.push(best);
   }
+  return out;
+}
+
+/** Distribui pontos de atributo seguindo as proporções do preset. */
+export function spendAttrs(game: Game, p: BuildPreset): void {
+  const c = game.char;
+  if (!c || c.attrPoints <= 0) return;
+  for (const k of planAttrSequence(c.attrs, classOf(c).startAttrs, c.attrPoints, p)) game.apply({ type: 'allocAttr', attr: k, n: 1 });
 }
 
 export function spendSkills(game: Game, p: BuildPreset): void {

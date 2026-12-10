@@ -6,7 +6,8 @@ import type { Automation } from '../sim/onboarding';
 import type { EhpInfo } from '../sim/stats';
 import type { FervorEffect } from '../sim/map';
 import type { PotionsView } from '../sim/potionsView';
-import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
+import type { AiConfig, AttrKey, EquipSlot, GameSettings } from '../sim/state';
+import type { OriginPart } from '../sim/origin';
 
 /** Snapshot leve, todo tick (10/s; 1/s com a aba oculta). Arrays planos para não alocar objetos por monstro. */
 export interface FrameSnapshot {
@@ -95,6 +96,10 @@ export interface ItemView {
   cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot; delta: { dps: number; life: number; ehp: number } } | null;
 }
 
+/** Linhas da ficha de Atributos que mostram a origem do número. */
+export type OriginLine = 'crit' | 'critMulti' | 'aps' | 'weapon' | 'armor' | 'evade' | 'block' | 'regen' | 'move' | 'itemFind' | 'goldFind' | 'cdr'
+  | 'resFire' | 'resCold' | 'resLight';
+
 export interface StatsView {
   dps: number;
   ehp: EhpInfo;
@@ -124,6 +129,18 @@ export interface StatsView {
   /** O que 1 ponto de cada atributo dá (dos dados), para a ficha descrever o próximo ponto. */
   attrPerPoint: Record<'str' | 'dex' | 'int' | 'vit', { stat: StatKey; v: number }[]>;
   breakdown: { added: Record<DmgType, number>; physInc: number; eleInc: number; damageInc: number; attackSpeedInc: number; critChanceInc: number };
+  /** Tela de Atributos: os três números depois de +1 ponto em cada atributo (diferenças absolutas, como `cmp.delta`). */
+  attrPreview: Record<AttrKey, { dps: number; life: number; ehp: number }>;
+  /** Pontos seus (distribuídos e os iniciais da classe) e os que vêm de itens e talentos, por atributo. */
+  attrSplit: Record<AttrKey, { own: number; bonus: number }>;
+  /** De onde vem cada número da ficha: cada fonte (itens, talentos, auras, atributos) com o modificador e o valor. */
+  origin: Record<OriginLine, OriginPart[]>;
+  /** Valores de base dos números da ficha (arma equipada, ou desarmado; classe; dados). */
+  bases: { crit: number; aps: number; critMulti: number; regen: number; move: number };
+  /** Penalidade de resistência do conteúdo atual e de onde ela vem (área e Círculo). */
+  resZone: { zone: string; circle: number; penalty: number };
+  /** Tetos dos dados (resistência, esquiva, bloqueio, crítico, recarga, achado de itens). */
+  caps: { res: number; evade: number; block: number; crit: number; cdr: number; itemFind: number };
 }
 
 export interface TreeEntryView {
@@ -199,6 +216,11 @@ export interface TreeView {
   preset: string;
   resetCost: number;
   freeReset: boolean;
+  /** Tela de Atributos: quantos pontos livres a sugestão põe em cada atributo, e os três números com eles. */
+  attrSuggest: Record<AttrKey, number>;
+  attrSuggestPreview: { dps: number; life: number; ehp: number };
+  /** Pontos de atributo distribuídos (o que Redistribuir devolve). */
+  attrSpent: number;
 }
 
 export interface ZoneCard { zone: string; level: number; state: 'locked' | 'open' | 'cleared' | 'soon'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean }

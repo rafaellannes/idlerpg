@@ -1,20 +1,21 @@
 import { DATA } from './data';
-import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
-import { bonusZoneAt, contentFor, fervorEffect } from './map';
+import { bonusZoneAt, contentFor, fervorEffect, type ContentInfo } from './map';
+import { attrSourceMods, modSources, originParts, type OriginPart } from './origin';
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
-import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
+import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
-import { EQUIP_SLOTS, type Character, type Item } from './state';
+import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -253,6 +254,32 @@ function statsView(g: Game, c: Character): StatsView {
       physInc: Math.round(m.physInc), eleInc: Math.round(m.eleInc), damageInc: Math.round(m.damageInc),
       attackSpeedInc: Math.round(m.attackSpeedInc), critChanceInc: Math.round(m.critChanceInc),
     },
+    ...attrScreen(g, c, st, content),
+  };
+}
+
+/** Linhas da ficha de Atributos e os modificadores que entram em cada uma. */
+const ORIGIN_STATS: Record<OriginLine, StatKey[]> = {
+  crit: ['critChanceInc'], critMulti: ['critMulti'], aps: ['attackSpeedInc'], weapon: ['physAdd', 'physInc'], armor: ['armor', 'armorInc'],
+  evade: ['evade'], block: ['block'], regen: ['lifeRegen', 'lifeRegenPct'], move: ['moveSpeedInc'], itemFind: ['itemFind'], goldFind: ['goldFind'],
+  cdr: ['cdr'], resFire: ['resFire', 'resAll'], resCold: ['resCold', 'resAll'], resLight: ['resLight', 'resAll'],
+};
+
+/** O que a tela de Atributos mostra além dos totais: prévia de +1 ponto, pontos seus e dos itens, origem e tetos. */
+function attrScreen(g: Game, c: Character, st: HeroStats, content: ContentInfo): Pick<StatsView, 'attrPreview' | 'attrSplit' | 'origin' | 'bases' | 'resZone' | 'caps'> {
+  const keys: AttrKey[] = ['str', 'dex', 'int', 'vit'];
+  const src = modSources(c);
+  const fromAttrs = attrSourceMods(st);
+  const origin = Object.fromEntries((Object.keys(ORIGIN_STATS) as OriginLine[]).map((k) => [k, originParts(src, fromAttrs, ORIGIN_STATS[k])])) as Record<OriginLine, OriginPart[]>;
+  const cls = classOf(c);
+  const P = DATA.progression;
+  return {
+    attrPreview: Object.fromEntries(keys.map((k) => [k, g.previewAttrs({ [k]: 1 })])) as StatsView['attrPreview'],
+    attrSplit: Object.fromEntries(keys.map((k) => [k, { own: c.attrs[k], bonus: st.attrs[k] - c.attrs[k] }])) as StatsView['attrSplit'],
+    origin,
+    bases: { crit: st.weapon.crit, aps: st.weapon.aps, critMulti: P.baseCritMulti, regen: cls.base.lifeRegen, move: cls.base.moveSpeed },
+    resZone: { zone: content.zone.id, circle: content.circle, penalty: content.resPenalty },
+    caps: { res: P.caps.res, evade: P.caps.evade, block: P.caps.block, crit: P.caps.crit, cdr: P.caps.cdr, itemFind: P.itemFind.max },
   };
 }
 
@@ -345,6 +372,14 @@ function slotLockText(rule: ClassDef['slotUnlock'][SkillKind]): { key: string; p
   return null;
 }
 
+/** A sugestão de atributos em pontos (o que o clique aplica), a prévia dela e os pontos já distribuídos. */
+function attrSuggestView(g: Game, c: Character): Pick<TreeView, 'attrSuggest' | 'attrSuggestPreview' | 'attrSpent'> {
+  const plan = g.attrPlan();
+  const start = classOf(c).startAttrs;
+  const spent = (['str', 'dex', 'int', 'vit'] as const).reduce((a, k) => a + Math.max(0, c.attrs[k] - start[k]), 0);
+  return { attrSuggest: plan, attrSuggestPreview: c.attrPoints > 0 ? g.previewAttrs(plan) : { dps: 0, life: 0, ehp: 0 }, attrSpent: spent };
+}
+
 function treeView(g: Game, c: Character): TreeView {
   const cls = classOf(c);
   const entries: TreeView['entries'] = [];
@@ -388,6 +423,7 @@ function treeView(g: Game, c: Character): TreeView {
     preset: c.preset,
     resetCost: g.resetCost(c),
     freeReset: !g.s.freeResetUsed,
+    ...attrSuggestView(g, c),
   };
 }
 

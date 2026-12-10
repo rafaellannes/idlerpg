@@ -16,7 +16,7 @@ import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
 } from './onboarding';
-import { PRESETS, spendAttrs, spendSkills } from './bot';
+import { PRESETS, planAttrSequence, spendAttrs, spendSkills, type BuildPreset } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { resolveTriggers } from './triggers';
@@ -591,14 +591,44 @@ export class Game {
     this.pointsAtMapStart = { skill: 0, attr: 0 };
   }
 
-  /** "Sugestão": gasta pontos livres seguindo o preset de build do personagem. */
-  suggestAllocation(): void {
+  /** Preset de build do personagem (o escolhido, ou o primeiro da classe). */
+  private presetOf(c: Character): BuildPreset | undefined {
+    return PRESETS.find((x) => x.id === c.preset) ?? PRESETS.find((x) => x.classId === c.classId);
+  }
+
+  /** "Sugestão": gasta pontos livres seguindo o preset de build do personagem (`only: 'attrs'`: só os de atributo). */
+  suggestAllocation(only?: 'attrs'): void {
     const c = this.char;
     if (!c) return;
-    const p = PRESETS.find((x) => x.id === c.preset) ?? PRESETS.find((x) => x.classId === c.classId);
+    const p = this.presetOf(c);
     if (!p) return;
     spendAttrs(this, p);
-    spendSkills(this, p);
+    if (only !== 'attrs') spendSkills(this, p);
+  }
+
+  /** Quantos pontos livres a sugestão põe em cada atributo (a mesma conta que ela aplica). */
+  attrPlan(): Record<AttrKey, number> {
+    const c = this.needChar();
+    const out: Record<AttrKey, number> = { str: 0, dex: 0, int: 0, vit: 0 };
+    const p = this.presetOf(c);
+    if (!p || c.attrPoints <= 0) return out;
+    for (const k of planAttrSequence(c.attrs, classOf(c).startAttrs, c.attrPoints, p)) out[k] += 1;
+    return out;
+  }
+
+  /**
+   * Os três números da ficha (DPS e vida arredondados, vida efetiva) se a heroína tivesse estes pontos a mais: a prévia
+   * de +1 ponto e a da sugestão na tela de Atributos. Diferenças absolutas.
+   */
+  previewAttrs(add: Partial<Record<AttrKey, number>>): { dps: number; life: number; ehp: number } {
+    const c = this.needChar();
+    const attrs = { ...c.attrs };
+    for (const [k, v] of Object.entries(add) as [AttrKey, number][]) attrs[k] += v;
+    const before = this.stats();
+    const after = computeStats({ ...c, attrs });
+    const a = this.score(before);
+    const b = this.score(after);
+    return { dps: Math.round(b.dps) - Math.round(a.dps), life: Math.round(after.life) - Math.round(before.life), ehp: b.ehp - a.ehp };
   }
 
   private onDeath(run: MapRun, info: DeathInfo): void {
@@ -1276,6 +1306,12 @@ export class Game {
         return { ok: true };
       }
       case 'suggest': {
+        if (cmd.only === 'attrs') {
+          if (c.attrPoints <= 0) return { ok: false, err: 'err.noPoints' };
+          bump(this.s, 'attr');
+          this.suggestAllocation('attrs');
+          return { ok: true };
+        }
         if (c.attrPoints <= 0 && c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
         if (c.attrPoints > 0) bump(this.s, 'attr');
         if (c.skillPoints > 0) bump(this.s, 'skill');

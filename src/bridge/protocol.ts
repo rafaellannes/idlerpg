@@ -60,7 +60,8 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('deleteChar'), id: z.string() }),
   z.object({ type: z.literal('dismissDeath') }),
   z.object({ type: z.literal('setPreset'), presetId: z.string() }),
-  z.object({ type: z.literal('suggest') }),
+  /** Sugestão do preset; `only: 'attrs'` (tela de Atributos) não mexe nos pontos de skill. */
+  z.object({ type: z.literal('suggest'), only: z.literal('attrs').optional() }),
   z.object({ type: z.literal('markTip'), id: z.string() }),
   z.object({ type: z.literal('skipOnboarding') }),
 ]);
