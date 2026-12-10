@@ -18,7 +18,7 @@ ajustar e delega pra outras num fluxo organizado".
 
 | # | Frente | Itens (achados) | Arquivos principais | Depende de | Sessão / branch | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game, na pasta principal (fluxo antigo) | em andamento |
+| F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita** até `40bc227`; faltam os ícones de talento |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
 | F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | em andamento |
 | F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
@@ -30,7 +30,7 @@ ajustar e delega pra outras num fluxo organizado".
 | F10 | Interface nova (UI/UX): base de fontes, escala e cores, avisos 1 por vez, HUD sem caixas, kit de janela, telas uma a uma, celular; inclui a F9 | `docs/auditoria/2026-12-10-ui/UI.md` | `src/ui`, `styles.css` | aprovação da direção pelo usuário; arte (textura, silhuetas) da frente de arte | — | aguardando aprovação |
 | F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
-| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/<data>/` | F0a e F0b integradas | coordenação | aguardando |
+| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | cartão proposto ao usuário (sessão própria) | aguardando início |
 
 ## Decisões que esperam o usuário
 
@@ -72,6 +72,10 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: as sessões antigas terminaram; o branch da coordenação entrou no master por `scripts/git/integrar.mjs`
+  (`1503936`: fluxo, quadro, portas, pareceres e ferramentas; 498 testes, build e orçamento ok). Frentes avisadas para
+  `git rebase master`; F1 renumera o save para a versão 10.
 
 - 2026-12-10: quadro criado; F1 e F2 abertas a partir de `d2cca5d`; as sessões F0a e F0b foram avisadas para terminar,
   commitar no `master` e avisar a coordenação com o hash. F3, F4 e F5 esperam as frentes F0 porque mexem em `arena.ts` e
