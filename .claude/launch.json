@@ -105,6 +105,21 @@
         "docs/auditoria/2026-12-10-ui"
       ],
       "port": 5190
+    },
+    {
+      "name": "f10-interface",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/Rafael/Projetos/idlerpg/.claude/worktrees/f10-interface-a49259",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5178",
+        "--strictPort"
+      ],
+      "port": 5178
     }
   ]
 }
