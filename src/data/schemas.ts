@@ -49,7 +49,11 @@ export const configSchema = z.object({
   aggroRadius: z.number(),
   heroRadius: z.number(),
   monsterRadius: z.number(),
-  potion: z.object({ maxCharges: z.number().int(), healPct: z.number(), cooldown: z.number(), killsPerCharge: z.number().int() }),
+  potion: z.object({
+    maxCharges: z.number().int(), healPct: z.number(), cooldown: z.number(), killsPerCharge: z.number().int(),
+    /** Parte da cura total das cargas que a vida efetiva conta (a poção não é toda usada em cada luta). */
+    useFactor: z.number().min(0).max(1),
+  }),
   combatLogSize: z.number().int(),
   frameEventCap: z.number().int(),
   telemetryMapWindow: z.number().int(),

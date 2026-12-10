@@ -242,8 +242,17 @@ export function armorReduction(armor: number, monsterLevel: number): number {
 
 export interface EhpInfo { total: number; phys: number; fire: number; cold: number; light: number }
 
-/** Vida efetiva contra o conteúdo (nível do monstro e penalidade de resistência). */
+/**
+ * Cura esperada da poção por luta, em vida: cargas × cura × fator de uso (`config.json → potion.useFactor`).
+ * Sem ela, a vida efetiva ignorava a poção e "Equipar melhorias" nunca escolhia um afixo de poção.
+ */
+export function potionPool(stats: HeroStats): number {
+  return stats.life * Math.max(0, stats.potionCharges) * stats.potionHeal * DATA.config.potion.useFactor;
+}
+
+/** Vida efetiva contra o conteúdo (nível do monstro e penalidade de resistência), com a cura esperada da poção. */
 export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: number): EhpInfo {
+  const life = stats.life + potionPool(stats);
   const avoid = (1 - stats.evade / 100) * (1 - stats.block / 100);
   const physTaken = (1 - armorReduction(stats.armor, monsterLevel)) * avoid;
   const taken = (t: Exclude<DmgType, 'phys'>) => (1 - effectiveRes(stats, t, resPenalty) / 100) * avoid;
@@ -256,10 +265,10 @@ export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: n
   const keep = 1 - stats.damageTakenRed;
   const avg = (physTaken * 0.5 + ele * 0.5) * keep;
   return {
-    total: Math.round(stats.life / avg),
-    phys: Math.round(stats.life / (physTaken * keep)),
-    fire: Math.round(stats.life / (f * keep)),
-    cold: Math.round(stats.life / (c * keep)),
-    light: Math.round(stats.life / (l * keep)),
+    total: Math.round(life / avg),
+    phys: Math.round(life / (physTaken * keep)),
+    fire: Math.round(life / (f * keep)),
+    cold: Math.round(life / (c * keep)),
+    light: Math.round(life / (l * keep)),
   };
 }
