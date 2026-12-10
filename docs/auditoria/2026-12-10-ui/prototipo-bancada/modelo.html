@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto da Bancada</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --comum: #e8e8e8; --encantado: #5a8cff; --primoroso: #ffd84a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 210px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho pecas pecas";
+  background: radial-gradient(ellipse 30% 40% at 30% 55%, #4a200e 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .bolso { display: flex; gap: 16px; margin-left: 12px; }
+.titulo .bolso span { display: flex; align-items: center; gap: 4px; font: 700 18px 'Alegreya SC'; }
+.titulo .bolso img { height: 24px; width: auto; }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1000px; height: 580px; }
+
+/* prateleira de ferramentas: pegar uma, depois bater no item */
+.prateleira { position: absolute; left: 0; top: 10px; width: 150px; display: grid; gap: 8px; }
+.ferr { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; height: 76px; padding: 4px 8px; background: #120e18; border: 2px solid #3b3248; cursor: pointer; text-align: left; position: relative; }
+.ferr img { width: 44px; height: auto; justify-self: center; }
+.ferr b { display: block; font: 700 15px/1.1 'Alegreya SC'; }
+.ferr small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.ferr.on { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466; background: #2a1408; }
+.ferr.falta img { filter: grayscale(1) brightness(.6); }
+.ferr.falta small { color: var(--ruim); }
+.ferr:focus-visible { outline: 2px solid #6fe3ff; }
+
+/* a bigorna com a peça em cima e o Calor embaixo */
+.bigorna { position: absolute; left: 175px; top: 40px; width: 260px; height: 500px; }
+.peca { position: absolute; left: 50%; top: 70px; width: 132px; height: 132px; transform: translateX(-50%); display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  background: radial-gradient(closest-side, #f07a2444, transparent); }
+.peca img { width: 88px; height: auto; filter: drop-shadow(0 0 10px var(--rar)); }
+.peca.alvo { outline: 3px dashed var(--ouro); outline-offset: 6px; animation: chama .8s ease-in-out infinite alternate; }
+@keyframes chama { from { box-shadow: 0 0 6px #ffc04a55; } to { box-shadow: 0 0 26px #ffc04aaa; } }
+.peca.golpe { animation: golpe .35s ease-out; }
+@keyframes golpe { 0% { transform: translateX(-50%) scale(1.15); filter: brightness(2.4); } 100% { transform: translateX(-50%) scale(1); filter: none; } }
+.bigorna .base { position: absolute; left: 50%; top: 190px; width: 176px; transform: translateX(-50%); }
+.faiscas { position: absolute; left: 50%; top: 150px; width: 0; height: 0; pointer-events: none; }
+.faiscas i { position: absolute; width: 4px; height: 4px; background: #ffd27a; box-shadow: 0 0 6px #ffc04a; }
+.calor { position: absolute; left: 10px; right: 10px; top: 370px; }
+.calor .rotulo-calor { display: flex; justify-content: space-between; font: 700 16px 'Alegreya SC'; margin-bottom: 4px; }
+.calor .rotulo-calor span { color: var(--pedra); font-weight: 400; }
+.chamas { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; height: 22px; cursor: help; }
+.chamas i { background: #1d1726; box-shadow: inset 0 0 0 1px #07060a; }
+.chamas i.cheio { background: linear-gradient(0deg, #b8361a, #ffc04a); }
+.chamas i.gasta { background: repeating-linear-gradient(135deg, #6a1a10 0 3px, #2a0c08 3px 6px); }
+.avivar { margin-top: 8px; width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #15111b; border: 2px solid #3b3248; font: 700 15px 'Alegreya SC'; cursor: pointer; }
+.avivar img { height: 22px; width: auto; }
+.avivar:hover { border-color: var(--bronze); }
+
+/* a carta grande da peça, com os afixos clicáveis quando a ferramenta pede */
+.carta-peca { position: absolute; left: 455px; top: 0; width: 545px; background: #0e0c12ee; border: 2px solid var(--rar); box-shadow: 0 0 18px color-mix(in srgb, var(--rar) 30%, transparent); }
+.carta-peca .faixa { padding: 12px 16px 10px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 28%, #0e0c12), #0e0c12); }
+.carta-peca .nome { font: 700 26px 'Alegreya SC'; color: var(--rar); }
+.carta-peca .base { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.implicito { padding: 8px 16px; border-bottom: 1px solid #2e2440; font-size: 17px; }
+.afixos { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 4px; }
+.afixo { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; padding: 6px; border: 1px solid transparent; font-size: 17px; }
+.afixo .t { font: 700 13px 'Alegreya SC'; text-align: center; padding: 1px 0; background: #2e2440; }
+.afixo .t.t1, .afixo .t.t2 { background: #4a3810; color: var(--primoroso); }
+.afixo .faixa-val { font: 13px 'Alegreya SC'; color: var(--pedra); }
+.afixo.alvo { border-color: var(--ouro); cursor: pointer; animation: chama .8s ease-in-out infinite alternate; }
+.afixo.preso { border-color: var(--encantado); background: #1a2050aa; }
+.afixo.novo { animation: novo .9s ease-out; }
+@keyframes novo { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+.afixo .grampo { width: 34px; height: 30px; display: grid; place-items: center; background: #15111b; border: 2px solid #3b3248; cursor: pointer; padding: 0; }
+.afixo .grampo.on { border-color: var(--encantado); background: #2c48a8; }
+.afixo .grampo img { height: 18px; width: auto; }
+.vazio-afixo { color: #4a3d5c; font-style: italic; }
+
+.previa { position: absolute; left: 455px; width: 545px; padding: 12px 16px; background: #15111b; border: 2px solid #2e2440; }
+.previa h3 { margin: 0 0 6px; font: 700 19px 'Alegreya SC'; color: var(--ouro); }
+.previa p { margin: 0 0 6px; }
+.previa .chances { display: grid; grid-template-columns: 1fr 120px 44px; gap: 4px 10px; align-items: center; font-size: 15px; }
+.previa .barrinha { height: 8px; background: #2e2440; } .previa .barrinha i { display: block; height: 100%; background: var(--brasa); }
+.custo { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.custo span { display: flex; align-items: center; gap: 4px; font: 700 16px 'Alegreya SC'; }
+.custo span.falta { color: var(--ruim); }
+.custo img { height: 22px; width: auto; }
+.usar { margin-left: auto; height: 44px; padding: 0 18px; background: #2a1408; border: 2px solid var(--brasa); color: var(--ouro); font: 700 17px 'Alegreya SC'; cursor: pointer; box-shadow: 0 0 12px #f07a2455; }
+.usar[disabled] { opacity: .4; cursor: default; box-shadow: none; }
+.usar:focus-visible { outline: 2px solid #6fe3ff; }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); }
+
+/* as peças: o que está na heroína e na bolsa, para pôr na bigorna */
+.pecas { grid-area: pecas; padding: 10px 28px 14px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.pecas-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pecas-topo h2 { margin: 0; font: 400 24px 'Jacquard 12'; color: var(--bronze); }
+.pecas-topo small { font: 15px 'Alegreya'; color: var(--pedra); }
+.linha-pecas { display: flex; gap: 22px; }
+.grupo-pecas small { display: block; font: 14px 'Alegreya SC'; color: var(--pedra); margin-bottom: 4px; }
+.grade { display: grid; grid-template-columns: repeat(10, 56px); gap: 6px; }
+.item { width: 56px; height: 56px; display: grid; place-items: center; background: #120e18; border: 2px solid #3b3248; cursor: pointer; padding: 0; box-shadow: inset 0 0 10px #000; }
+.item img { height: 40px; width: auto; }
+.item.r1 { border-color: var(--encantado); } .item.r2 { border-color: var(--primoroso); }
+.item.na { outline: 3px solid var(--brasa); outline-offset: 2px; }
+.item:focus-visible { outline: 2px solid #6fe3ff; }
+
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 20px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 8px 14px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <button class="ativo" aria-label="Bancada" aria-current="page"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></button>
+    <button aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador (próximo esqueleto)</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Bancada</h1><div class="bolso" id="bolso" aria-label="Materiais"></div></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <div class="prateleira" id="prateleira" role="radiogroup" aria-label="Ferramentas"></div>
+      <div class="bigorna">
+        <button class="peca" id="peca" aria-label="Peça na bigorna"><img id="peca-img" src="" alt=""></button>
+        <div class="faiscas" id="faiscas"></div>
+        <img class="base" src="{{material:anvil}}" alt="">
+        <div class="calor">
+          <div class="rotulo-calor">Calor <span id="calor-num"></span></div>
+          <div class="chamas" id="chamas" aria-label="Calor da peça"></div>
+          <button class="avivar" id="avivar"><img src="{{material:gold}}" alt=""><span id="avivar-txt"></span></button>
+        </div>
+      </div>
+      <section class="carta-peca" id="carta-peca" aria-live="polite"></section>
+      <section class="previa" id="previa" aria-live="polite"></section>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="pecas" aria-label="Peças">
+    <div class="pecas-topo"><h2>Peças</h2><small>Clique numa peça para pô-la na bigorna</small></div>
+    <div class="linha-pecas">
+      <div class="grupo-pecas"><small>Na heroína</small><div class="grade" id="g-heroina" style="grid-template-columns: repeat(5, 56px)"></div></div>
+      <div class="grupo-pecas"><small>Na bolsa</small><div class="grade" id="g-bolsa"></div></div>
+    </div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<script>
+const IC = {
+  polish: '{{material:polish}}', ash: '{{material:ash}}', ascension: '{{material:ascension}}', reforge: '{{material:reforge}}', gold: '{{material:gold}}',
+  shield: '{{glyph:shield}}', anvil: '{{material:anvil}}',
+};
+const ITENS = {
+  war_mace: '{{item:war_mace}}', broadsword: '{{item:broadsword}}', iron_helm: '{{item:iron_helm}}', horned_helm: '{{item:horned_helm}}', chainmail: '{{item:chainmail}}',
+  cuirass: '{{item:cuirass}}', leather_gloves: '{{item:leather_gloves}}', spiked_gauntlets: '{{item:spiked_gauntlets}}', plate_greaves: '{{item:plate_greaves}}',
+  leather_boots: '{{item:leather_boots}}', gold_ring: '{{item:gold_ring}}', rupture_ring: '{{item:rupture_ring}}', crimson_amulet: '{{item:crimson_amulet}}',
+  tower_shield: '{{item:tower_shield}}', leather_belt: '{{item:leather_belt}}', hand_axe: '{{item:hand_axe}}', exile_helm: '{{item:exile_helm}}', onyx_amulet: '{{item:onyx_amulet}}',
+  silver_ring: '{{item:silver_ring}}', ashen_plate: '{{item:ashen_plate}}',
+};
+const RAR = ['Comum', 'Encantado', 'Primoroso'];
+const COR_RAR = ['#e8e8e8', '#5a8cff', '#ffd84a'];
+// Afixos de arma do jogo (affixes.json): faixas por tier, do pior (T5) ao melhor (T1). A peça de nível 30 chega até T2.
+const POOL = [
+  { id: 'physInc', txt: (v) => `+${v}% de dano físico aumentado`, t: [[5, 9], [10, 16], [17, 24], [25, 34], [35, 45]], dano: 1.4 },
+  { id: 'physAdd', txt: (v) => `+${v} de dano físico adicionado`, t: [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10]], dano: 8 },
+  { id: 'speed', txt: (v) => `+${v}% de velocidade de ataque`, t: [[2, 3], [4, 5], [6, 8], [9, 11], [12, 15]], dano: 2.2 },
+  { id: 'crit', txt: (v) => `+${v}% de chance de crítico`, t: [[6, 10], [11, 16], [17, 24], [25, 32], [33, 40]], dano: .8 },
+  { id: 'leech', txt: (v) => `${v}% do dano de ataque vira vida`, t: [[.3, .5], [.6, .8], [.9, 1.1], [1.2, 1.5], [1.6, 2]], vida: 40 },
+  { id: 'fireAdd', txt: (v) => `+${v} de dano de fogo adicionado`, t: [[1, 2], [2, 4], [4, 6], [6, 8], [8, 11]], dano: 5 },
+  { id: 'life', txt: (v) => `+${v} de vida máxima`, t: [[5, 12], [13, 24], [25, 40], [41, 60], [61, 85]], vida: 1 },
+];
+const P = Object.fromEntries(POOL.map((a) => [a.id, a]));
+const MELHOR = 3; // índice do melhor tier que o nível do item 30 permite (T2; o T1 pede nível 44)
+let semente = 7;
+const sorte = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+const rolar = (id, ti) => { const [a, b] = P[id].t[ti]; const v = a + (b - a) * sorte(); return Math.round(v * (b < 3 ? 10 : 1)) / (b < 3 ? 10 : 1); };
+const br = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const tierNome = (ti) => 'T' + (5 - ti);
+
+// Estado de mentira: a Maça da Ruína equipada, Primoroso, nível do item 30, Têmpera +2, Calor 14 de 20.
+let bolso = { polish: 12, ash: 340, ascension: 4, reforge: 3, gold: 20000 };
+const pecas = [
+  { id: 1, icone: 'war_mace', nome: 'Maça da Ruína', base: 'Maça · nível do item 30', r: 2, na: true, temper: 2, calor: 14, avivou: 0, dmg: [24, 38],
+    afixos: [{ id: 'physInc', ti: 2, v: 21 }, { id: 'physAdd', ti: 3, v: 5 }, { id: 'crit', ti: 1, v: 14 }, { id: 'fireAdd', ti: 2, v: 4 }] },
+  { id: 2, icone: 'horned_helm', nome: 'Coroa dos Chifres', base: 'Elmo · nível do item 28', r: 2, na: true, temper: 0, calor: 20, avivou: 0, afixos: [{ id: 'life', ti: 2, v: 31 }, { id: 'crit', ti: 0, v: 8 }] },
+  { id: 3, icone: 'cuirass', nome: 'Couraça da Brasa', base: 'Peitoral · nível do item 29', r: 1, na: true, temper: 1, calor: 9, avivou: 0, afixos: [{ id: 'life', ti: 3, v: 47 }, { id: 'leech', ti: 1, v: .7 }] },
+  { id: 4, icone: 'spiked_gauntlets', nome: 'Manoplas de Espinho', base: 'Luvas · nível do item 27', r: 1, na: true, temper: 0, calor: 20, avivou: 0, afixos: [{ id: 'speed', ti: 2, v: 7 }] },
+  { id: 5, icone: 'plate_greaves', nome: 'Grevas de Placa', base: 'Botas · nível do item 26', r: 0, na: true, temper: 0, calor: 0, avivou: 0, afixos: [{ id: 'life', ti: 1, v: 18 }] },
+];
+const BOLSA = ['broadsword', 'hand_axe', 'exile_helm', 'chainmail', 'ashen_plate', 'leather_gloves', 'leather_boots', 'gold_ring', 'rupture_ring', 'silver_ring', 'crimson_amulet', 'onyx_amulet', 'tower_shield', 'leather_belt', 'iron_helm'];
+const NOMES = { broadsword: 'Espada Larga', hand_axe: 'Machadinha', exile_helm: 'Elmo do Exílio', chainmail: 'Cota de Malha', ashen_plate: 'Placa de Cinza', leather_gloves: 'Luvas de Couro', leather_boots: 'Botas de Couro', gold_ring: 'Anel de Ouro', rupture_ring: 'Anel da Fenda', silver_ring: 'Anel de Prata', crimson_amulet: 'Amuleto Carmesim', onyx_amulet: 'Amuleto de Ônix', tower_shield: 'Escudo-Torre', leather_belt: 'Cinto de Couro', iron_helm: 'Elmo de Ferro' };
+BOLSA.forEach((ic, i) => pecas.push({ id: 10 + i, icone: ic, nome: NOMES[ic], base: 'na bolsa', r: i % 3, na: false, temper: 0, calor: i % 3 ? 20 : 0, avivou: 0,
+  afixos: i % 3 ? [{ id: POOL[i % POOL.length].id, ti: 1, v: rolar(POOL[i % POOL.length].id, 1) }] : [] }));
+let peca = pecas[0];
+let ferr = 'polish';
+let preso = null;
+let alvoAfinar = null;
+
+const FERR = {
+  polish: { nome: 'Polimento', mat: 'polish', custo: (p) => [['polish', 1]], pode: (p) => p.afixos.length > 0 },
+  temper: { nome: 'Têmpera', mat: 'ash', custo: (p) => [['ash', 20 + 20 * p.temper]], pode: (p) => p.temper < 5, erro: 'Têmpera no máximo (+5).' },
+  ascension: { nome: 'Ascensão', mat: 'ascension', custo: (p) => [['ascension', 1]], pode: (p) => p.afixos.length < 5, erro: 'Já tem 5 afixos.' },
+  reforge: { nome: 'Reforja', mat: 'reforge', custo: (p) => [['reforge', 1], ['gold', preso !== null ? 1350 : 900]], pode: (p) => p.r > 0 && (preso === null || p.calor >= 3), erro: 'Precisa ser Encantado ou Primoroso.' },
+  refine: { nome: 'Afinar', mat: 'ash', custo: (p) => [['ash', 36], ['gold', 150]], pode: (p) => p.r > 0 && p.calor >= 4, erro: 'Peça fria: sem Calor para Afinar.' },
+};
+const $ = (q) => document.querySelector(q);
+
+function contaNumeros(lista = pecas) {
+  const t = { dano: 120, vida: 640, def: 1500 };
+  for (const p of lista.filter((x) => x.na)) {
+    if (p.dmg) t.dano += (p.dmg[0] + p.dmg[1]) * (1 + p.temper * .04) * 1.6;
+    for (const a of p.afixos) { const d = P[a.id]; t.dano += (d.dano ?? 0) * a.v; t.vida += (d.vida ?? 0) * a.v; }
+    t.def += p.temper * 30;
+  }
+  return { dano: Math.round(t.dano), vida: Math.round(t.vida), def: Math.round(t.def) };
+}
+let ultimo = contaNumeros();
+function anima(el, de, para) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 360); el.textContent = br(Math.round(de + (para - de) * k)); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+function numeros(mostrarDelta) {
+  const t = contaNumeros();
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (t[k] !== ultimo[k]) anima(el, ultimo[k], t[k]); else el.textContent = br(t[k]);
+    const d = $('#d-' + k), v = t[k] - ultimo[k];
+    if (mostrarDelta && v) { d.textContent = (v > 0 ? '▲' : '▼') + br(Math.abs(v)); d.className = 'delta ' + (v > 0 ? 'sobe' : 'desce'); setTimeout(() => { d.textContent = ''; }, 2600); }
+  }
+  ultimo = t;
+}
+
+function desenhaBolso() {
+  $('#bolso').innerHTML = ['polish', 'ash', 'ascension', 'reforge', 'gold'].map((k) => `<span title="${k}"><img src="${IC[k]}" alt="">${k === 'gold' ? br(bolso.gold / 1000, 1) + 'k' : br(bolso[k])}</span>`).join('');
+}
+function desenhaPrateleira() {
+  const p = $('#prateleira');
+  p.innerHTML = Object.entries(FERR).map(([id, f]) => {
+    const falta = f.custo(peca).some(([k, n]) => bolso[k] < n) || !f.pode(peca);
+    return `<button class="ferr ${ferr === id ? 'on' : ''} ${falta ? 'falta' : ''}" role="radio" aria-checked="${ferr === id}" data-f="${id}"><img src="${IC[f.mat]}" alt=""><span><b>${f.nome}</b><small>${br(bolso[f.mat])}</small></span></button>`;
+  }).join('');
+  p.querySelectorAll('.ferr').forEach((b) => b.addEventListener('click', () => { ferr = b.dataset.f; alvoAfinar = null; tudo(); }));
+}
+function desenhaPeca() {
+  const p = peca, cor = COR_RAR[p.r];
+  document.querySelector('.mesa').style.setProperty('--rar', cor);
+  $('#peca-img').src = ITENS[p.icone];
+  $('#peca').classList.toggle('alvo', ferr !== 'refine' && FERR[ferr].pode(p) && !FERR[ferr].custo(p).some(([k, n]) => bolso[k] < n));
+  // Calor: 20 gomos; o que o próximo uso vai gastar aparece listrado
+  const gasto = ferr === 'refine' ? 8 : ferr === 'reforge' && preso !== null ? 6 : 0;
+  let ch = '';
+  for (let i = 0; i < 20; i++) ch += `<i class="${i < p.calor - gasto ? 'cheio' : i < p.calor ? 'gasta' : ''}"></i>`;
+  $('#chamas').innerHTML = ch;
+  $('#calor-num').textContent = p.r ? `${p.calor} de 20` : 'peça Comum não tem Calor';
+  const preco = 2000 * Math.pow(2, p.avivou);
+  $('#avivar').style.display = p.r && p.calor < 20 ? '' : 'none';
+  $('#avivar-txt').textContent = `Avivar por ${br(preco)}`;
+  const linhas = p.afixos.map((a, i) => {
+    const alvo = ferr === 'refine' && a.ti < MELHOR && p.calor >= 4;
+    return `<li class="afixo ${alvo ? 'alvo' : ''} ${preso === i && ferr === 'reforge' ? 'preso' : ''}" data-i="${i}"><span class="t ${'t' + (5 - a.ti)}">${tierNome(a.ti)}</span><span>${P[a.id].txt(br(a.v, a.v % 1 ? 1 : 0))} <span class="faixa-val">[${P[a.id].t[a.ti].join('–')}]</span></span>` +
+      (ferr === 'reforge' ? `<button class="grampo ${preso === i ? 'on' : ''}" data-i="${i}" aria-label="Prender este afixo com o Grampo"><img src="${IC.shield}" alt=""></button>` : '<span></span>') + '</li>';
+  }).join('');
+  const vagas = Array.from({ length: Math.max(0, (p.r === 0 ? 0 : p.r === 1 ? 2 : 5) - p.afixos.length) }, () => '<li class="afixo"><span></span><span class="vazio-afixo">espaço livre</span><span></span></li>').join('');
+  $('#carta-peca').innerHTML = `<div class="faixa"><div class="nome">${p.r === 2 ? '★' : p.r === 1 ? '◆' : '■'} ${p.nome}</div><div class="base">${RAR[p.r]} · ${p.base}${p.temper ? ` · Têmpera +${p.temper}` : ''}</div></div>` +
+    (p.dmg ? `<div class="implicito">Dano ${br(p.dmg[0] * (1 + p.temper * .04), 1)}–${br(p.dmg[1] * (1 + p.temper * .04), 1)}</div>` : '') + `<ul class="afixos">${linhas}${vagas}</ul>`;
+  document.querySelectorAll('.afixo.alvo').forEach((li) => li.addEventListener('click', () => { alvoAfinar = Number(li.dataset.i); usar(); }));
+  document.querySelectorAll('.grampo').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.i); preso = preso === i ? null : i; tudo(); }));
+  $('#previa').style.top = ($('#carta-peca').offsetHeight + 12) + 'px';
+}
+function desenhaPrevia() {
+  const f = FERR[ferr], p = peca;
+  const custo = f.custo(p), falta = custo.some(([k, n]) => bolso[k] < n), pode = f.pode(p);
+  let corpo = '';
+  if (ferr === 'polish') corpo = `<p>Sorteia de novo o valor de cada afixo, sem mudar o tier.</p><div class="chances">${p.afixos.map((a) => {
+    const [lo, hi] = P[a.id].t[a.ti], c = Math.round(100 * (hi - a.v) / Math.max(.01, hi - lo));
+    return `<span>${P[a.id].txt(br(a.v, a.v % 1 ? 1 : 0))} <span class="faixa-val">[${lo}–${hi}]</span></span><span class="barrinha"><i style="width:${c}%"></i></span><b>${c}%</b>`; }).join('')}</div><p class="faixa-val">Chance de cada valor subir.</p>`;
+  if (ferr === 'temper') corpo = p.temper < 5 ? `<p>Têmpera +${p.temper} → +${p.temper + 1}: os stats base sobem 4%. Nunca falha.</p>${p.dmg ? `<p>Dano ${br(p.dmg[0] * (1 + p.temper * .04), 1)}–${br(p.dmg[1] * (1 + p.temper * .04), 1)} → <b>${br(p.dmg[0] * (1 + (p.temper + 1) * .04), 1)}–${br(p.dmg[1] * (1 + (p.temper + 1) * .04), 1)}</b></p>` : ''}` : '<p>Têmpera no máximo (+5).</p>';
+  if (ferr === 'ascension') corpo = p.afixos.length < 5 ? `<p>${p.r < 2 ? `Vira <b style="color:${COR_RAR[p.r + 1]}">${RAR[p.r + 1]}</b> e ganha` : 'Ganha'} 1 afixo novo, sorteado entre os que a peça aceita.</p>` : '<p>Já tem 5 afixos.</p>';
+  if (ferr === 'reforge') corpo = p.r ? `<p>Troca ${preso === null ? `os ${p.afixos.length} afixos` : `${p.afixos.length - 1} afixos`} por novos, sorteados. A Têmpera fica.</p><p class="faixa-val">${preso === null ? 'Prenda 1 afixo com o Grampo (o botão ao lado do afixo) para ele ficar. Custa mais ouro e gasta 3–6 de Calor.' : 'O afixo preso fica igual. Custa 1,5× o ouro e gasta 3–6 de Calor.'}</p>` : '<p>Precisa ser Encantado ou Primoroso.</p>';
+  if (ferr === 'refine') corpo = p.calor >= 4 ? `<p>Sobe 1 tier de um afixo, até o melhor que o nível da peça permite (T2). <b>Clique no afixo</b> que pulsa.</p><p class="faixa-val">Gasta 4–8 de Calor (a peça tem ${p.calor}). Peça fria não aceita mais.</p>` : '<p>Peça fria: sem Calor para Afinar. Avive o Calor com ouro.</p>';
+  const custoHtml = custo.map(([k, n]) => `<span class="${bolso[k] < n ? 'falta' : ''}"><img src="${IC[k]}" alt="">${br(n)}</span>`).join('');
+  const rotulo = ferr === 'refine' ? 'Escolha o afixo acima' : `Usar ${f.nome === 'Têmpera' ? 'a Têmpera' : f.nome === 'Ascensão' ? 'a Pedra de Ascensão' : f.nome === 'Reforja' ? 'o Martelo de Reforja' : 'o Óleo de Polimento'}`;
+  $('#previa').innerHTML = `<h3>${f.nome}</h3>${corpo}<div class="custo">${custoHtml}<button class="usar" id="usar" ${!pode || falta || ferr === 'refine' ? 'disabled' : ''}>${rotulo}</button></div>`;
+  $('#usar').addEventListener('click', usar);
+}
+function desenhaPecas() {
+  const g1 = $('#g-heroina'), g2 = $('#g-bolsa');
+  const cel = (p) => `<button class="item r${p.r} ${p === peca ? 'na' : ''}" data-id="${p.id}" aria-label="${p.nome}"><img src="${ITENS[p.icone]}" alt=""></button>`;
+  g1.innerHTML = pecas.filter((p) => p.na).map(cel).join('');
+  g2.innerHTML = pecas.filter((p) => !p.na).map(cel).join('');
+  document.querySelectorAll('.item').forEach((b) => {
+    const p = pecas.find((x) => x.id === Number(b.dataset.id));
+    b.addEventListener('click', () => { peca = p; preso = null; tudo(); som(260, .08, 'triangle'); });
+    b.addEventListener('mouseenter', (e) => carta(COR_RAR[p.r], p.nome, `${RAR[p.r]} · ${p.base}`, p.afixos.map((a) => P[a.id].txt(br(a.v, a.v % 1 ? 1 : 0))).join('<br>') || 'Sem afixos', e));
+    b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', esconde);
+  });
+}
+function tudo() { desenhaBolso(); desenhaPrateleira(); desenhaPeca(); desenhaPrevia(); desenhaPecas(); }
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function faiscas() {
+  const f = $('#faiscas'); f.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('i'); f.appendChild(s);
+    const ang = Math.PI * (1 + sorte()), d = 40 + sorte() * 70;
+    s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d}px)`, opacity: 0 }], { duration: 420 + sorte() * 200, easing: 'ease-out', fill: 'forwards' });
+  }
+}
+function usar() {
+  const f = FERR[ferr], p = peca;
+  if (!f.pode(p) || f.custo(p).some(([k, n]) => bolso[k] < n)) { som(90, .18, 'square', .1); return; }
+  for (const [k, n] of f.custo(p)) bolso[k] -= n;
+  let novos = [];
+  if (ferr === 'polish') p.afixos.forEach((a) => { a.v = rolar(a.id, a.ti); });
+  if (ferr === 'temper') p.temper++;
+  if (ferr === 'ascension') { if (p.r < 2) p.r++; const livres = POOL.filter((x) => !p.afixos.some((a) => a.id === x.id)); const n = livres[Math.floor(sorte() * livres.length)]; const ti = Math.floor(sorte() * (MELHOR + 1)); p.afixos.push({ id: n.id, ti, v: rolar(n.id, ti) }); novos = [p.afixos.length - 1]; }
+  if (ferr === 'reforge') {
+    const fica = preso !== null ? p.afixos[preso] : null;
+    if (fica) p.calor -= 3 + Math.floor(sorte() * 4);
+    const qtd = 3 + Math.floor(sorte() * 2) - (fica ? 1 : 0);
+    const livres = POOL.filter((x) => x.id !== fica?.id).sort(() => sorte() - .5).slice(0, qtd);
+    p.afixos = (fica ? [fica] : []).concat(livres.map((x) => { const ti = Math.floor(sorte() * (MELHOR + 1)); return { id: x.id, ti, v: rolar(x.id, ti) }; }));
+    preso = fica ? 0 : null; novos = p.afixos.map((_, i) => i).filter((i) => !fica || i > 0);
+  }
+  if (ferr === 'refine' && alvoAfinar !== null) { const a = p.afixos[alvoAfinar]; a.ti = Math.min(MELHOR, a.ti + 1); a.v = rolar(a.id, a.ti); p.calor -= 4 + Math.floor(sorte() * 5); novos = [alvoAfinar]; alvoAfinar = null; }
+  p.calor = Math.max(0, p.calor);
+  tudo();
+  novos.forEach((i) => document.querySelector(`.afixo[data-i="${i}"]`)?.classList.add('novo'));
+  const pc = $('#peca'); pc.classList.remove('golpe'); void pc.offsetWidth; pc.classList.add('golpe');
+  faiscas(); som(180, .08, 'square'); setTimeout(() => som(ferr === 'temper' ? 520 : 760, .22, 'triangle'), 60);
+  if (p.na) numeros(true);
+}
+$('#peca').addEventListener('click', () => { if (ferr !== 'refine') usar(); });
+$('#peca').addEventListener('mouseenter', (e) => carta('#f07a24', ferr === 'refine' ? 'Afinar' : `Bater com ${FERR[ferr].nome}`, '', ferr === 'refine' ? 'Clique no afixo que pulsa, na carta ao lado.' : 'Clique na peça para usar a ferramenta escolhida.', e));
+$('#peca').addEventListener('mousemove', posiciona); $('#peca').addEventListener('mouseleave', esconde);
+$('#chamas').addEventListener('mouseenter', (e) => carta('#f07a24', 'Calor', `${peca.calor} de 20`, 'Afinar e o Grampo gastam Calor. Peça fria não aceita mais; o Avivar devolve o Calor cheio por ouro, e o preço dobra a cada vez na mesma peça.', e));
+$('#chamas').addEventListener('mousemove', posiciona); $('#chamas').addEventListener('mouseleave', esconde);
+$('#avivar').addEventListener('click', () => { const preco = 2000 * Math.pow(2, peca.avivou); if (bolso.gold < preco) { som(90, .18, 'square', .1); return; } bolso.gold -= preco; peca.avivou++; peca.calor = 20; tudo(); som(440, .3, 'sawtooth', .08); });
+
+function carta(cor, nome, base, texto, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>${texto ? `<p>${texto}</p>` : ''}`;
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+tudo(); numeros(false); encaixaTela();
+</script>
+</body>
+</html>
