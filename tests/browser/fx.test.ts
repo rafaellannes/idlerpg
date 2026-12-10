@@ -212,11 +212,14 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
     const cleave = resolveSkill(skillDef('cleave'), 5, [], {});
     s.run.stats.critChance = 100;
 
+    const before = kicked();
+
     // Act
     await play(s, 'peso-critico', 8, [0, 1, 2, 4], (t) => { if (t === 0 || t === 4) s.run.cast(0, cleave, target); });
 
-    // Assert
+    // Assert: o crítico soma trauma à câmera (tremida), além de desenhar sem erro.
     expect(errors).toEqual([]);
+    expect(kicked()).toBeGreaterThan(before);
   });
 
   it('mortes de comum, elite, raro e chefe desenham camadas diferentes', async () => {
@@ -224,16 +227,23 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
     const s = await stage('z2');
     const ids = [['skeleton', 'normal'], ['skeleton', 'elite'], ['skeleton', 'rare'], ['frost_lady', 'boss']].map(([kind, tier], k) =>
       foe(s.run, kind!, tier as MonsterTier, 2 + k * 2.2, 0));
+    s.run.stats.critChance = 0; // só as mortes tremem a câmera nesta cena
+    const trauma: number[] = [];
 
     // Act
     await play(s, 'peso-mortes', 17, [1, 2, 5, 6, 9, 10, 13, 14, 16], (t) => {
+      trauma.push(kicked());
       pin(s, ids);
       const k = [1, 5, 9, 13].indexOf(t);
       if (k >= 0) s.run.kill(ids[k]!);
     });
 
-    // Assert
+    // Assert: cada morte treme a câmera mais que a anterior (elite < raro < chefe).
     expect(errors).toEqual([]);
+    const shook = (from: number, to: number) => trauma[to]! - trauma[from]!;
+    expect(shook(5, 9)).toBeGreaterThan(0);
+    expect(shook(9, 13)).toBeGreaterThan(shook(5, 9));
+    expect(shook(13, 16)).toBeGreaterThan(shook(9, 13));
   });
 
   it('subida de nível: coluna de luz e brilho na heroína', async () => {
@@ -436,6 +446,11 @@ function feed(g: Game): void {
   if (!f) return;
   rooms.attach(f, () => roomView(g));
   arena.onFrame(f);
+}
+
+/** Trauma somado pela arena desde o começo (cresce a cada tremida). */
+function kicked(): number {
+  return arena.debugInfo().kicked ?? 0;
 }
 
 function wait(ms: number): Promise<void> {

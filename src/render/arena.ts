@@ -32,6 +32,7 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { MERGE_WINDOW, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
+import { FEEL, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
@@ -123,6 +124,9 @@ interface MonsterView {
 
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
 interface Corpse { v: MonsterView; at: number }
+
+/** Cor do aro e do estouro na morte por tipo (elite azul, raro dourado; a mesma da aura no chão). */
+const DEATH_RING: Record<number, number> = { 1: 0x7aa8ff, 2: 0xffd84a };
 
 
 function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
@@ -233,6 +237,8 @@ export class Arena {
   private liveNumbers = 0;
   private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
+  /** Clarão branco somado na tela inteira (morte de chefe; desligado em "reduzir tremidas e flashes"). */
+  private readonly screenFlash = new Sprite(Texture.WHITE);
   /** Fundo em volta da sala: o próprio chão, escurecido e desfocado (a masmorra continua na penumbra). */
   private readonly backdrop = new TilingSprite({ texture: Texture.EMPTY, width: 1, height: 1 });
   /** Onde a sala começa dentro do canvas (pixels lógicos) e o tamanho lógico do canvas. */
@@ -288,13 +294,21 @@ export class Arena {
   private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number; base: number }[] = [];
   private roomLights: Light[] = [];
   private ambient = 1;
-  private shake = 0;
+  /** Tremida por trauma (soma por evento, decai) e pausa de impacto (render/feel.ts). */
+  private readonly trauma = new Trauma();
+  private readonly stop = new HitStop();
+  /** Câmera lenta curta depois da morte de chefe (segundos reais que faltam). */
+  private slowmo = 0;
+  /** Golpes da heroína neste frame: crítico só pausa a tela quando acerta poucos (numa horda, não trava). */
+  private frameHeroHits = 0;
+  /** Trauma somado desde o começo (só para os testes conferirem quanto cada evento tremeu). */
+  private kicked = 0;
+  /** Reforço da luz da heroína (subida de nível), decai. */
+  private lightBoost = 0;
   /** Objetos dos eventos em HD (carregados no create; sem eles, os desenhados em código). */
   eventArt: Readonly<EventArt> | null = null;
   /** Marca em brasa nas portas e no altar do chefe (brandMark.ts); entra depois de carregar a arte. */
   private marks: BrandMarks | null = null;
-  /** Congela a arena por um instante (peso do golpe): morte de chefe, drop Primoroso. */
-  private hitStop = 0;
   /** Abates em sequência (janela curta) para o contador "x12" sobre o herói. */
   private streak = 0;
   private streakT = 0;
@@ -326,7 +340,9 @@ export class Arena {
     // Rocha fora da sala bem apagada (a fumaça do ar da Era cobre a grade dos blocos); a vinheta do CSS escurece
     // rumo à beira da tela.
     this.backdrop.tint = 0x44404c;
-    app.stage.addChild(this.backdrop, this.world, this.fade);
+    this.screenFlash.blendMode = 'add';
+    this.screenFlash.alpha = 0;
+    app.stage.addChild(this.backdrop, this.world, this.screenFlash, this.fade);
 
     // Partículas: estrela de luz pequena (arte), não mais o quadradinho desenhado em código.
     this.sparkPool = new Pool(this.fxAdd, () => {
@@ -493,6 +509,8 @@ export class Arena {
     this.world.position.set(this.ox, this.oy);
     this.fade.width = this.lw;
     this.fade.height = this.lh;
+    this.screenFlash.width = this.lw;
+    this.screenFlash.height = this.lh;
     this.layoutBackdrop();
     this.air.setView({ x: -this.ox, y: -this.oy, w: this.lw, h: this.lh });
     // A vinheta (CSS, .arena-host::after) parte das quinas da sala (com a câmera, a sala cobre a tela: sem vinheta).
@@ -535,7 +553,7 @@ export class Arena {
     return {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
-      monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.hitStop,
+      monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
     };
   }
 
@@ -658,6 +676,8 @@ export class Arena {
     }
     this.syncShots(f);
     this.syncGround(f);
+    this.frameHeroHits = 0;
+    for (const e of f.fx) if (e.t === 'hit' && e.who === 'm') this.frameHeroHits++;
     for (const e of f.fx) this.spawnFx(e, f);
     this.cur = f;
     this.frameAt = performance.now();
@@ -802,6 +822,13 @@ export class Arena {
 
   // ─────────────────────────────── efeitos ───────────────────────────────
 
+  /** Soma trauma à câmera (nada em "reduzir tremidas e flashes"). */
+  private kick(amount: number): void {
+    if (this.opts.reduceFx()) return;
+    this.trauma.add(amount);
+    this.kicked += amount;
+  }
+
   private addEffect(obj: Container | null, life: number, step: (k: number, dt: number) => void, done?: () => void): void {
     this.effects.push({ obj, t: 0, life, step, done });
   }
@@ -887,7 +914,7 @@ export class Arena {
     this.addEffect(c, big ? 0.9 : 0.7, (k) => {
       c.y = Math.round(y - 10 * Math.sqrt(k));
       c.alpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
-      if (big) c.scale.set(k < 0.12 ? base * (1.5 - k / 0.24) : base);
+      if (big) c.scale.set(k < 0.12 ? base * (1.8 - (0.8 * k) / 0.12) : base);
     }, () => {
       for (const ch of c.removeChildren()) ch.destroy();
       this.numberPool.give(c);
@@ -921,17 +948,29 @@ export class Arena {
         const px = e.x * TILE;
         const py = e.y * TILE - 14;
         this.damageNumber(e.v, px, py, numberStyle(e.dt, e.crit, e.who));
-        if (e.crit && !reduce) this.shake = Math.max(this.shake, 0.12);
+        if (e.crit && e.who === 'm' && !reduce && this.frameHeroHits <= FEEL.crit.maxHits) {
+          // Crítico com peso: tremida curta e pausa de 45 ms, com recarga (numa horda os críticos não travam a tela).
+          if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma);
+        }
         if (e.who === 'm') {
           // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
           const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
-          const size = (e.crit ? 22 : 14) / this.fxArt.hit.width;
+          const size = (e.crit ? 28 : 14) / this.fxArt.hit.width;
           const rot = this.rng.next() * Math.PI;
-          this.addSprite(this.fxArt.hit, px, py + 8, col, e.crit ? 0.24 : 0.16, (s, k) => {
+          this.addSprite(this.fxArt.hit, px, py + 8, col, e.crit ? 0.26 : 0.16, (s, k) => {
             s.rotation = rot;
             s.scale.set(size * (0.7 + k * 0.6));
             s.alpha = 1 - k * k;
           });
+          if (e.crit) {
+            // Crítico: miolo branco girando ao contrário (a estrela "estala" maior que a do golpe comum).
+            const core = 12 / this.fxArt.hit.width;
+            this.addSprite(this.fxArt.hit, px, py + 8, 0xffffff, 0.14, (s, k) => {
+              s.rotation = rot + Math.PI / 4 - k;
+              s.scale.set(core * (1.2 - k * 0.5));
+              s.alpha = 1 - k;
+            });
+          }
         }
         break;
       }
@@ -952,11 +991,7 @@ export class Arena {
         break;
       case 'die': {
         const color = e.tier < 0 ? 0xc07af0 : KIND_PARTICLE[e.kind] ?? 0xffffff;
-        this.burst(e.x * TILE, e.y * TILE - 6, color, e.tier === 3 ? 28 : e.tier >= 1 ? 14 : 8, e.tier === 3 ? 70 : 45);
-        if (e.tier === 3) {
-          this.hitStop = Math.max(this.hitStop, 0.09);
-          if (!reduce) this.shake = Math.max(this.shake, 0.35);
-        }
+        this.deathFx(e.x * TILE, e.y * TILE, e.tier, color);
         if (e.tier >= 0) {
           this.streak++;
           this.streakT = 1.6;
@@ -997,7 +1032,7 @@ export class Arena {
         if (e.dt !== 'cold') this.dustPuff(e.x * TILE, e.y * TILE, e.r * TILE * 1.8, 0.5);
         this.burst(e.x * TILE, e.y * TILE, col, 12, 60);
         this.debris(e.x * TILE, e.y * TILE, 8, 55);
-        if (!reduce) this.shake = Math.max(this.shake, 0.25);
+        this.kick(FEEL.slam.trauma);
         break;
       }
       case 'spawn':
@@ -1033,7 +1068,7 @@ export class Arena {
             s.position.set(bx, by - 10 - k * 8);
             s.alpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7;
           });
-          if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.2);
+          this.kick(FEEL.coffer.trauma);
         }
         break;
       }
@@ -1049,7 +1084,16 @@ export class Arena {
           sp.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
         });
         for (let i = 0; i < 18; i++) this.spark(hx + (this.rng.next() - 0.5) * 16, hy, 0xffd84a, 0, -40 - this.rng.next() * 60, 0.9, -10);
-        this.number('NV', hx, hy - 26, '#ffd84a', true);
+        // A heroína acende inteira (silhueta dourada somada), um anel de luz abre nos pés e a luz dela cresce um instante.
+        this.overlay.flash(0xffe6a0, 0.9, 0.55);
+        this.addSprite(this.fx.ring, hx, hy + 3, 0xffe08a, 0.6, (s, k) => {
+          s.position.set(this.heroPx, this.heroPy + 3);
+          const d = ((TILE * 4.4) / 64) * (0.2 + k * 0.8);
+          s.scale.set(d, d * 0.55);
+          s.alpha = 0.95 * (1 - k);
+        });
+        this.lightBoost = 1;
+        this.number(`NV${e.level}`, hx, hy - 26, '#ffd84a', true);
         break;
       }
       case 'pickup':
@@ -1143,7 +1187,7 @@ export class Arena {
           });
         }
         this.debris(x + Math.cos(e.a) * e.len * TILE * 0.5, y + 8 + Math.sin(e.a) * e.len * TILE * 0.5, 10, 50);
-        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.18);
+        this.kick(FEEL.seismic.trauma);
         break;
       }
       case 'unleash': {
@@ -1156,7 +1200,7 @@ export class Arena {
           s.alpha = 0.7 * (1 - k);
         });
         this.burst(x, y + 8, 0xffc04a, 20, 80);
-        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.3);
+        this.kick(FEEL.unleash.trauma);
         break;
       }
       case 'blades':
@@ -1217,7 +1261,7 @@ export class Arena {
         this.dustPuff(x, ly, e.r * TILE * 2.4, 0.6);
         this.debris(x, ly, 12, 60);
         if (e.w > 0) this.dustPuff(x, ly + 2, e.w * TILE * 1.6, 1.2);
-        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.22);
+        this.kick(FEEL.leapLand.trauma);
         break;
       }
       case 'bloodfever': {
@@ -1257,7 +1301,7 @@ export class Arena {
           s.alpha = 0.9 * (1 - k);
         });
         this.burst(this.heroPx, this.heroPy - 6, col, 18, 70);
-        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.2);
+        this.kick(FEEL.awaken.trauma);
         break;
       }
       case 'awaken_end': {
@@ -1277,7 +1321,7 @@ export class Arena {
         }
         this.burst(x, y, col, 22, 85);
         this.debris(x, y + 8, 10, 55);
-        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.32);
+        this.kick(FEEL.awakenEnd.trauma);
         break;
       }
       case 'warcry': {
@@ -1302,6 +1346,80 @@ export class Arena {
     void f;
   }
 
+  /**
+   * Morte por tipo (skill game-feel): o comum estoura e pisca; o elite abre um aro azul com pausa de 30 ms; o raro, dois
+   * aros dourados, uma coluna curta e pausa de 60 ms; o chefe, três ondas, coluna alta, clarão na tela, pausa de 90 ms,
+   * tremida forte e câmera lenta curta. `x`, `y` = pés do monstro.
+   */
+  private deathFx(x: number, y: number, tier: number, color: number): void {
+    // Todos: estouro na cor da espécie e um "pop" de luz branca no peito.
+    this.burst(x, y - 6, color, tier === 3 ? 28 : tier >= 1 ? 12 : 8, tier === 3 ? 70 : 45);
+    const pop = 12 / this.fxArt.hit.width;
+    this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.12, (s, k) => {
+      s.scale.set(pop * (0.6 + k * 0.8));
+      s.alpha = 0.9 * (1 - k);
+    });
+    if (tier === 1 || tier === 2) {
+      const ring = DEATH_RING[tier] ?? 0xffffff;
+      const d = ((tier === 2 ? 3.6 : 2.6) * TILE) / 64;
+      for (const [delay, a0] of (tier === 2 ? [[0, 1], [0.14, 0.7]] : [[0, 0.95]]) as [number, number][]) {
+        this.addSprite(this.fx.ring, x, y, ring, 0.45, (s, k) => {
+          const kk = Math.max(0, (k - delay) / (1 - delay));
+          s.scale.set(d * (0.25 + kk * 0.85), d * 0.55 * (0.25 + kk * 0.85));
+          s.alpha = k < delay ? 0 : a0 * (1 - kk);
+        });
+      }
+      this.addSprite(this.fx.disc, x, y - 2, ring, 0.25, (s, k) => {
+        s.scale.set(d * 0.6 * (0.6 + k * 0.4), d * 0.35 * (0.6 + k * 0.4));
+        s.alpha = 0.6 * (1 - k);
+      });
+      this.burst(x, y - 8, ring, tier === 2 ? 16 : 10, 65);
+      if (tier === 2) {
+        // Raro: coluna curta dourada (como o drop, mais baixa) e faíscas brancas.
+        const lh = 40 / this.fxArt.beam.height;
+        this.addSprite(this.fxArt.beam, x, y + 3, 0xffd84a, 0.7, (s, k) => {
+          s.anchor.set(0.5, 1);
+          s.scale.set(lh * 1.1, lh * (0.5 + Math.min(1, k * 5) * 0.5));
+          s.alpha = 0.9 * (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9);
+        });
+        this.burst(x, y - 10, 0xffffff, 6, 80);
+      }
+      const feel = tier === 2 ? FEEL.rare : FEEL.elite;
+      this.stop.request(feel.stop, this.time);
+      this.kick(feel.trauma);
+      return;
+    }
+    if (tier !== 3) return;
+    // Chefe: três ondas largas, disco de luz, coluna alta, pedras, clarão na tela e câmera lenta.
+    this.burst(x, y - 10, 0xffffff, 12, 100);
+    const d = (TILE * 7) / 64;
+    for (const [delay, a0] of [[0, 1], [0.1, 0.75], [0.22, 0.5]] as const) {
+      this.addSprite(this.fx.ring, x, y, 0xffe8c0, 0.8, (s, k) => {
+        const kk = Math.max(0, (k - delay) / (1 - delay));
+        s.scale.set(d * (0.15 + kk * 0.85), d * 0.55 * (0.15 + kk * 0.85));
+        s.alpha = k < delay ? 0 : a0 * (1 - kk);
+      });
+    }
+    this.addSprite(this.fx.disc, x, y - 4, color, 0.4, (s, k) => {
+      s.scale.set(d * 0.7 * (0.5 + k * 0.5), d * 0.4 * (0.5 + k * 0.5));
+      s.alpha = 0.7 * (1 - k);
+    });
+    const lh = 110 / this.fxArt.beam.height;
+    this.addSprite(this.fxArt.beam, x, y + 3, 0xfff0d0, 1.4, (s, k) => {
+      s.anchor.set(0.5, 1);
+      s.scale.set(lh * 1.6, lh * (0.3 + Math.min(1, k * 4) * 0.7));
+      s.alpha = k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92;
+    });
+    this.debris(x, y, 16, 70);
+    this.stop.request(FEEL.boss.stop, this.time);
+    this.kick(FEEL.boss.trauma);
+    if (!this.opts.reduceFx()) {
+      this.slowmo = 0.35;
+      this.screenFlash.alpha = 0.32;
+      this.addEffect(this.screenFlash, 0.3, (k) => { this.screenFlash.alpha = 0.32 * (1 - k); });
+    }
+  }
+
   private dropFx(x: number, y: number, rarity: number, label: string, better: boolean): void {
     if (rarity < 0) {
       const color = label.startsWith('ins:') ? 0xc07af0 : MATERIAL_COLOR[label] ?? 0xffffff;
@@ -1321,7 +1439,7 @@ export class Arena {
         });
       }
       this.addEffect(null, gather, () => undefined, () => {
-        this.hitStop = Math.max(this.hitStop, 0.06);
+        this.stop.request(FEEL.primoroso.stop, this.time);
         this.burst(x, y - 8, 0xffd84a, 14, 60);
         this.revealDrop(x, y, rarity, better);
       });
@@ -1551,14 +1669,15 @@ export class Arena {
 
   // ─────────────────────────────── por frame ───────────────────────────────
 
-  /** Efeitos de luz (fxAdd) vivos sobre o corpo da heroína: decide a cópia por cima e o contorno. */
+  /** Efeitos de luz (fxAdd) grandes e vivos sobre o corpo da heroína: decidem a cópia por cima e o contorno. */
   private fxNearHero(): number {
     const cx = this.heroPx;
     const cy = this.heroPy - 10;
     let n = 0;
     for (const e of this.effects) {
       const o = e.obj;
-      if (!o || o.parent !== this.fxAdd || !o.visible || o.alpha < 0.15) continue;
+      // Só efeitos grandes (crescente, anel, coluna): as faíscas de 4 px não escondem ninguém.
+      if (!o || o.parent !== this.fxAdd || !o.visible || o.alpha < 0.15 || Math.abs(o.width) < 8) continue;
       if (Math.abs(o.x - cx) < 14 && Math.abs(o.y - cy) < 16) n++;
     }
     return n;
@@ -1572,10 +1691,15 @@ export class Arena {
   }
 
   private update(ticker: Ticker): void {
-    const dt = Math.min(0.1, ticker.deltaMS / 1000);
-    if (this.hitStop > 0) {
-      this.hitStop -= dt;
-      if (!this.opts.reduceFx() && !this.opts.testMode) return; // congela tudo por um instante
+    const real = Math.min(0.1, ticker.deltaMS / 1000);
+    // Pausa de impacto: congela tudo por um instante ("reduzir tremidas e flashes" e o modo de teste não param).
+    const still = !this.opts.reduceFx() && !this.opts.testMode;
+    if (this.stop.step(real) && still) return;
+    // Câmera lenta curta na morte de chefe (o relógio da arena anda a 40%).
+    let dt = real;
+    if (this.slowmo > 0) {
+      this.slowmo -= real;
+      if (still) dt = real * 0.4;
     }
     this.time += dt;
     const f = this.cur;
@@ -1611,7 +1735,9 @@ export class Arena {
       const y = (v.py + (v.y - v.py) * k) * TILE;
       const moving = Math.abs(v.x - v.px) + Math.abs(v.y - v.py) > 0.01;
       const bob = this.opts.testMode ? 0 : moving ? Math.round(Math.sin(this.time * 14 + v.x) * 0.8) : 0;
-      v.root.position.set(Math.round(x), Math.round(y + 3 + bob));
+      // Recuo de 1 px para longe da heroína enquanto o golpe pisca (peso do acerto).
+      const recoil = v.flash.alpha > 0 ? Math.sign(v.x - this.hx) || 1 : 0;
+      v.root.position.set(Math.round(x) + recoil, Math.round(y + 3 + bob));
       v.root.zIndex = y;
       v.shadow.position.set(Math.round(x), Math.round(y + 3));
       if (v.aura) {
@@ -1636,6 +1762,9 @@ export class Arena {
       const t = this.time - c.at;
       const pose = monsterFrame({ face: c.v.face, moving: false, time: 0, frozen: false, deadFor: t, attackFor: null }, art.counts);
       c.v.body.texture = art.clips[pose.clip][pose.dir]?.[pose.frame] ?? c.v.body.texture;
+      // "Pop" da morte: o corpo pisca claro no primeiro instante (o mesmo quadro somado).
+      c.v.flash.texture = c.v.body.texture;
+      c.v.flash.alpha = Math.max(0, 0.8 - t * 5);
       this.setMonsterScale(c.v, pose.mirror);
       const end = deathSeconds(art.counts);
       const fade = Math.max(0, Math.min(1, (t - end - 0.6) / 0.6));
@@ -1707,7 +1836,8 @@ export class Arena {
     this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : mode, this.shadeAt(hx, hy, awake ? 1 : 0.8));
     this.heroLight.tint = awake ? 0xff7a2a : fever ? 0xd03040 : 0xffb46a;
     // Luz de base do bioma (rooms.json → atmosphere.heroLight): com a sala mais escura, a heroína abre uma poça quente.
-    this.heroLight.alpha = awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6;
+    this.heroLight.alpha = (awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6) + this.lightBoost * 0.35;
+    this.lightBoost = Math.max(0, this.lightBoost - dt * 1.2);
     this.overlay.sync(this.heroBody, this.fxNearHero(), this.monstersNearHero(hx, hy), dt, this.res, this.time, dead, this.opts.reduceFx());
     this.modeSparkT -= dt;
     if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {
@@ -1739,12 +1869,15 @@ export class Arena {
     this.streakLabel.position.set(Math.round(hx), Math.round(hy - 30));
     this.streakLabel.alpha = Math.min(1, this.streakT / 0.4);
 
-    // Câmera: tremida (desligada em "reduzir efeitos")
-    if (this.shake > 0 && !this.opts.reduceFx() && !this.opts.testMode) {
-      this.shake -= dt;
-      this.world.position.set(Math.round(this.ox) + Math.round((this.rng.next() - 0.5) * 3), this.oy + Math.round((this.rng.next() - 0.5) * 3));
+    // Câmera: tremida por trauma (desligada em "reduzir tremidas e flashes"), em pixel inteiro de tela.
+    this.trauma.update(real);
+    if (this.trauma.value > 0 && still) {
+      const q = Math.max(1, this.res);
+      const sx = Math.round(this.trauma.offset(shakeNoise(this.time, 0)) * q) / q;
+      const sy = Math.round(this.trauma.offset(shakeNoise(this.time, 1)) * q) / q;
+      this.world.position.set(Math.round(this.ox) + sx, this.oy + sy);
     } else {
-      this.shake = 0;
+      if (!still) this.trauma.reset();
       this.world.position.set(Math.round(this.ox), this.oy);
     }
 

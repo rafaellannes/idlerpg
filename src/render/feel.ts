@@ -1,0 +1,97 @@
+/**
+ * Peso dos golpes (sem PixiJS, testável): tremida por trauma e pausa de impacto. Skill `game-feel`.
+ * Só aparência: nada aqui muda a simulação (o worker não sabe que a arena tremeu ou parou).
+ */
+
+/**
+ * Tremida por "trauma" (Squirrel Eiserloh, "Math for Game Programmers: Juicing Your Cameras With Math", GDC 2016):
+ * cada evento SOMA trauma (0–1), a amplitude cresce com o quadrado do trauma e o trauma decai em linha reta.
+ * Dois golpes seguidos tremem mais que um (antes, `shake = max(...)` fazia os dois parecerem um só).
+ */
+export class Trauma {
+  private t = 0;
+
+  /**
+   * @param decayPerSec quanto trauma some por segundo
+   * @param maxOffset deslocamento máximo, em pixels lógicos da sala, com trauma 1
+   */
+  constructor(private readonly decayPerSec = 1.5, private readonly maxOffset = 2.5) {}
+
+  get value(): number { return this.t; }
+
+  /** Soma trauma de um evento (crítico, pancada, morte de chefe); o total nunca passa de 1. */
+  add(amount: number): void {
+    if (!(amount > 0)) return;
+    this.t = Math.min(1, this.t + amount);
+  }
+
+  update(dt: number): void {
+    this.t = Math.max(0, this.t - this.decayPerSec * Math.max(0, dt));
+  }
+
+  reset(): void { this.t = 0; }
+
+  /** Amplitude agora (pixels lógicos): cresce com o quadrado do trauma. */
+  amplitude(): number { return this.maxOffset * this.t * this.t; }
+
+  /** Deslocamento da câmera neste quadro para um eixo, a partir de um ruído em −1..1. */
+  offset(noise: number): number {
+    return this.amplitude() * Math.max(-1, Math.min(1, noise));
+  }
+}
+
+/**
+ * Ruído liso −1..1 para a tremida (soma de senos com fases diferentes por eixo): treme sem o pisca-pisca de um sorteio
+ * novo a cada quadro, e é o mesmo em qualquer taxa de quadros.
+ */
+export function shakeNoise(time: number, axis: 0 | 1): number {
+  const p = axis === 0 ? 0 : 1.7;
+  return Math.sin(time * 47 + p) * 0.6 + Math.sin(time * 83 + p * 2.3) * 0.4;
+}
+
+/**
+ * Pausa de impacto: congela a arena por alguns milissegundos. Pedidos no mesmo instante não se somam (vale o maior),
+ * e uma fonte que se repete (crítico) tem recarga própria para não travar a tela numa horda.
+ */
+export class HitStop {
+  private left = 0;
+  private readonly ready = new Map<string, number>();
+
+  get remaining(): number { return this.left; }
+
+  /** Pede uma pausa de `sec` segundos; com `key` e `cooldown`, a mesma fonte só pausa de novo depois da recarga. */
+  request(sec: number, now: number, key?: string, cooldown = 0): boolean {
+    if (!(sec > 0)) return false;
+    if (key !== undefined) {
+      if (now < (this.ready.get(key) ?? -Infinity)) return false;
+      this.ready.set(key, now + cooldown);
+    }
+    this.left = Math.max(this.left, sec);
+    return true;
+  }
+
+  /** Consome o tempo do quadro; devolve true se a arena deve ficar parada neste quadro. */
+  step(dt: number): boolean {
+    if (this.left <= 0) return false;
+    this.left = Math.max(0, this.left - Math.max(0, dt));
+    return true;
+  }
+
+  clear(): void { this.left = 0; }
+}
+
+/** Pausas e trauma por evento (ms de pausa e quanto trauma soma). Números de aparência, não de balanceamento. */
+export const FEEL = {
+  crit: { stop: 0.045, stopCooldown: 0.4, trauma: 0.3, maxHits: 4 },
+  elite: { stop: 0.03, trauma: 0.2 },
+  rare: { stop: 0.06, trauma: 0.35 },
+  boss: { stop: 0.09, trauma: 0.8 },
+  slam: { trauma: 0.45 },
+  leapLand: { trauma: 0.4 },
+  awaken: { trauma: 0.35 },
+  awakenEnd: { trauma: 0.5 },
+  unleash: { trauma: 0.45 },
+  seismic: { trauma: 0.35 },
+  coffer: { trauma: 0.35 },
+  primoroso: { stop: 0.06 },
+} as const;
