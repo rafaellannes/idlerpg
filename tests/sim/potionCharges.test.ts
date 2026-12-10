@@ -105,3 +105,52 @@ function killHero(g: Game, run: MapRun, tier: MonsterTier = 'boss'): void {
   run.tick();
   void g;
 }
+
+describe('MapRun: o chefe devolve carga enquanto apanha', () => {
+  it('cada degrau de vida do chefe que cai devolve as cargas da tabela, uma vez por degrau', () => {
+    // Arrange
+    const { run } = firstRun();
+    const P = DATA.config.potion.bossSteps;
+    run.hero.potions = 0;
+    const i = run.mon.spawn('jailer', 'boss', 5, run.hero.x + 6, run.hero.y, 0, []);
+
+    // Act: o chefe cai abaixo do 1º degrau, depois fica lá (o degrau não paga de novo)
+    run.mon.hp[i] = run.mon.maxHp[i]! * (P.at[0]! - 0.01);
+    run.tick();
+    const first = run.hero.potions;
+    run.tick();
+
+    // Assert
+    expect(first).toBe(Math.min(run.stats.potionCharges, P.charges));
+    expect(run.hero.potions).toBe(first);
+  });
+
+  it('um golpe que atravessa vários degraus paga todos eles', () => {
+    // Arrange
+    const { run } = firstRun();
+    const P = DATA.config.potion.bossSteps;
+    run.hero.potions = 0;
+    const i = run.mon.spawn('jailer', 'boss', 5, run.hero.x + 6, run.hero.y, 0, []);
+
+    // Act
+    run.mon.hp[i] = run.mon.maxHp[i]! * (P.at.at(-1)! - 0.01);
+    run.tick();
+
+    // Assert
+    expect(run.hero.potions).toBe(Math.min(run.stats.potionCharges, P.charges * P.at.length));
+  });
+
+  it('monstro que não é chefe não paga degrau', () => {
+    // Arrange
+    const { run } = firstRun();
+    run.hero.potions = 0;
+    const i = run.mon.spawn('skeleton', 'rare', 5, run.hero.x + 6, run.hero.y, 0, []);
+
+    // Act
+    run.mon.hp[i] = 1;
+    run.tick();
+
+    // Assert
+    expect(run.hero.potions).toBe(0);
+  });
+});

@@ -156,6 +156,8 @@ export class MapRun {
   stats: HeroStats;
   private baseStats: HeroStats;
   private packCounter = 0;
+  /** Degraus de vida já pagos por chefe (id do monstro → quantos), para a carga de poção durante a luta. */
+  private bossPaid = new Map<number, number>();
 
   constructor(
     plan: MapPlan,
@@ -308,6 +310,7 @@ export class MapRun {
     this.tickTelegraphs();
     this.tickGround();
     this.tickDots();
+    this.tickBossCharges();
     if (this.hero.hp <= 0) {
       this.die();
       return;
@@ -1006,10 +1009,7 @@ export class MapRun {
       h.killCounter = 0;
       charges++;
     }
-    if (charges > 0) {
-      h.potions = Math.min(this.stats.potionCharges, h.potions + charges);
-      for (const f of h.flasks) f.charges = Math.min(f.max, f.charges + charges);
-    }
+    this.grantCharges(charges);
     this.feverOnKill(i);
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
@@ -1049,6 +1049,31 @@ export class MapRun {
       hit++;
     }
     if (hit > 0) this.pushFx({ t: 'cast', skill: 'fever_burst', x: m.x[i], y: m.y[i], a: 0, r: 1.6, len: 0, w: 0 });
+  }
+
+  /** Cargas para a Cura e para as poções do cinto, até o máximo de cada uma. */
+  private grantCharges(n: number): void {
+    if (n <= 0) return;
+    const h = this.hero;
+    h.potions = Math.min(this.stats.potionCharges, h.potions + n);
+    for (const f of h.flasks) f.charges = Math.min(f.max, f.charges + n);
+  }
+
+  /** Chefe vivo que passou de um degrau de vida (`config.json → potion.bossSteps`) devolve carga, uma vez por degrau. */
+  private tickBossCharges(): void {
+    const S = DATA.config.potion.bossSteps;
+    if (S.charges <= 0 || S.at.length === 0) return;
+    const m = this.mon;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i] || m.tier[i] !== 3) continue;
+      const frac = m.hp[i] / m.maxHp[i];
+      let due = 0;
+      for (const at of S.at) if (frac <= at) due++;
+      const paid = this.bossPaid.get(m.id[i]) ?? 0;
+      if (due <= paid) continue;
+      this.bossPaid.set(m.id[i], due);
+      this.grantCharges((due - paid) * S.charges);
+    }
   }
 
   /** Remove um monstro sem recompensa (ex.: Ruptura fechando). */

@@ -55,6 +55,8 @@ export const configSchema = z.object({
     useFactor: z.number().min(0).max(1),
     /** Cargas devolvidas ao matar, por tier (além da carga a cada `killsPerCharge` abates). */
     chargesOnKill: z.object({ normal: z.number().int().min(0), elite: z.number().int().min(0), rare: z.number().int().min(0), boss: z.number().int().min(0) }),
+    /** O chefe devolve `charges` cada vez que a vida dele cai abaixo de um degrau (fração): a luta longa não seca o frasco. */
+    bossSteps: z.object({ at: z.array(z.number().gt(0).lt(1)), charges: z.number().int().min(0) }),
   }),
   combatLogSize: z.number().int(),
   frameEventCap: z.number().int(),
