@@ -299,8 +299,12 @@ export interface BenchView {
   /** Custo de cada receita com quanto o jogador tem de cada material. */
   recipes: { id: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number; have: number }[]; needsConfirm: boolean }[];
   preview: { bestTier: number; tiers: { tier: number; chance: number }[]; pool: { id: string; stat: StatKey; chance: number }[] };
-  /** Têmpera: stats base agora e no próximo nível (null se já está no máximo). */
-  temper: { before: ItemView['base']; after: ItemView['base'] } | null;
+  /**
+   * Têmpera: stats base agora e no próximo nível (null se já está no máximo) e, com o item equipado, os três números da
+   * Tela do Herói depois dela (diferenças absolutas, como `cmp.delta`). A Têmpera é a única ferramenta sem sorteio: as
+   * outras só mostram o resultado depois, em `last.delta`.
+   */
+  temper: { before: ItemView['base']; after: ItemView['base']; delta: { dps: number; life: number; ehp: number } | null } | null;
   /** Polimento: chance de cada afixo (implícitos e afixos) sair com valor maior. */
   polish: { id: string; improve: number }[];
   /** Ascensão: raridade depois (igual se já é Primoroso) e quantos afixos entram. */
@@ -309,10 +313,15 @@ export interface BenchView {
   reforge: { lose: number; min: number; max: number } | null;
   /** Afinar em cada afixo: pode ou não (motivo), custo com quanto tem e o tier novo. */
   refine: { affixId: string; ok: boolean; reason: string | null; costs: { kind: string; amount: number; have: number }[]; toTier: number }[];
+  /** Quantos afixos cabem na raridade do item (a carta mostra os espaços livres). */
+  maxAffixes: number;
   /** Faixa de Calor gasta: Afinar e Reforja com Grampo. */
   heatCost: { refine: [number, number]; clamp: [number, number] };
-  /** Última forja neste item: como era antes e o ganho (fração) de DPS e vida efetiva; null se não está equipado. */
-  last: { recipe: string; before: ItemView; dps: number | null; ehp: number | null } | null;
+  /**
+   * Última forja neste item: como era antes, o ganho (fração) de DPS e vida efetiva e as diferenças absolutas dos três
+   * números (`delta`); os ganhos são null se não está equipado. `n` conta as forjas (a tela anima a cada uma).
+   */
+  last: { recipe: string; before: ItemView; dps: number | null; ehp: number | null; delta: { dps: number; life: number; ehp: number } | null; n: number } | null;
 }
 
 export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean }

@@ -80,6 +80,13 @@ export function legendXpToNext(level: number): number {
 }
 
 /** Valor aproximado de um item para decidir o que sai quando o inventário enche (raridade, depois item level). */
+/** Diferenças absolutas dos três números da Tela do Herói (DPS e vida arredondados como a ficha mostra, vida efetiva). */
+export interface AbsDelta { dps: number; life: number; ehp: number }
+
+function absDelta(a: HeroStats, sa: { dps: number; ehp: number }, b: HeroStats, sb: { dps: number; ehp: number }): AbsDelta {
+  return { dps: Math.round(sb.dps) - Math.round(sa.dps), life: Math.round(b.life) - Math.round(a.life), ehp: sb.ehp - sa.ehp };
+}
+
 export function itemRank(it: Item): number {
   // Os modificadores fixos do Abrasado (`uq`) guardam tier 1 só por formato: não contam como afixo T1.
   return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (isFixedMod(a.id) ? 0 : 6 - a.tier), 0);
@@ -131,7 +138,11 @@ export class Game {
   /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
   private pointsAtMapStart = { skill: 0, attr: 0 };
   /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
-  benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null } | null = null;
+  /**
+   * Última forja na bancada: o item antes, o ganho em fração (DPS e vida efetiva) e, com o item equipado, as diferenças
+   * absolutas dos três números da Tela do Herói (Dano, Vida, Defesa), como `compare().abs`.
+   */
+  benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null; delta: AbsDelta | null; n: number } | null = null;
   /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
   readonly commandLog: { tick: number; cmd: Command; ok: boolean }[] = [];
   /** Marcado quando algo importante mudou (equipar, craft, avanço de mapa...): o driver salva logo em seguida. */
@@ -982,11 +993,11 @@ export class Game {
    * `abs`, as diferenças absolutas do que a ficha mostra (DPS e vida arredondados, vida efetiva), para a prévia dos
    * três números do Equipamento.
    */
-  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: { dps: number; life: number; ehp: number } } {
+  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: AbsDelta } {
     const c = this.needChar();
     const baseStats = this.stats();
     const base = this.score(baseStats);
-    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: { dps: number; life: number; ehp: number } } | null = null;
+    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: AbsDelta } | null = null;
     for (const slot of equipSlotsFor(slotOf(item))) {
       const eq: Equipment = { ...c.equipment, [slot]: item };
       const st = computeStats(c, { equipment: eq });
@@ -994,13 +1005,22 @@ export class Game {
       const d = base.dps > 0 ? sc.dps / base.dps - 1 : sc.dps > 0 ? 1 : 0;
       const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
       const gain = this.criterionGain(d, e);
-      if (!best || gain > best.gain) {
-        const abs = { dps: Math.round(sc.dps) - Math.round(base.dps), life: Math.round(st.life) - Math.round(baseStats.life), ehp: sc.ehp - base.ehp };
-        best = { dps: d, ehp: e, slot, gain, abs };
-      }
+      if (!best || gain > best.gain) best = { dps: d, ehp: e, slot, gain, abs: absDelta(baseStats, base, st, sc) };
     }
     if (!best) throw new Error('Item sem slot');
     return best;
+  }
+
+  /**
+   * Os três números da Tela do Herói (Dano, Vida, Defesa) com `item` no lugar da peça do espaço `slot`, em diferença
+   * absoluta do que a ficha mostra agora (a prévia da Têmpera na Bancada: a mesma peça um nível acima).
+   */
+  swapDelta(slot: EquipSlot, item: Item): AbsDelta {
+    const c = this.needChar();
+    const baseStats = this.stats();
+    const eq: Equipment = { ...c.equipment, [slot]: item };
+    const st = computeStats(c, { equipment: eq });
+    return absDelta(baseStats, this.score(baseStats), st, this.score(st, eq));
   }
 
   /** Automação ligada E já conquistada (a opção salva sozinha não basta: src/sim/onboarding.ts). */
@@ -1727,16 +1747,20 @@ export class Game {
     const c = this.needChar();
     const before = structuredClone(f.item);
     const equipped = f.where === 'equip';
-    const scoreBefore = equipped ? this.score(computeStats(c)) : null;
+    const statsBefore = equipped ? computeStats(c) : null;
+    const scoreBefore = statsBefore ? this.score(statsBefore) : null;
     const r = applyCraft(recipe, f.item, this.eco, affixId);
     if (!r.ok) return { ok: false, err: r.reason };
     if (equipped) this.refreshRun();
-    const scoreAfter = equipped ? this.score(computeStats(c)) : null;
+    const statsAfter = equipped ? computeStats(c) : null;
+    const scoreAfter = statsAfter ? this.score(statsAfter) : null;
     const gain = (a: number, b: number) => (a > 0 ? b / a - 1 : 0);
     this.benchLast = {
       recipe, itemId: f.item.id, before,
       dps: scoreBefore && scoreAfter ? gain(scoreBefore.dps, scoreAfter.dps) : null,
       ehp: scoreBefore && scoreAfter ? gain(scoreBefore.ehp, scoreAfter.ehp) : null,
+      delta: statsBefore && scoreBefore && statsAfter && scoreAfter ? absDelta(statsBefore, scoreBefore, statsAfter, scoreAfter) : null,
+      n: (this.benchLast?.n ?? 0) + 1,
     };
     return { ok: true };
   }

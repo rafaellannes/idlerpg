@@ -635,6 +635,23 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   (a bolsa descia 19 px sob o dedo). O cartão de morte saiu do centro da arena: canto de baixo à esquerda, no lugar da
   Crônica (em pé, logo abaixo da arena, sem chegar à barra). Ícone de Vida do Equipamento: a gota (`glyphs/blood`).
 
+## Bancada nova (frente F10b, 2026-12-10)
+
+- **Feito:** a Bancada pelo esqueleto aprovado (`src/ui/panels/bench.tsx`, bloco "Bancada (Tela do Herói)" no
+  `styles.css`): prateleira com as 5 ferramentas (material e quanto há; apagada quando não dá; setas no teclado; carta com
+  a receita), a peça na bigorna (clicar usa a ferramenta; golpe, faíscas e o som), o Calor em até 20 gomos com o gasto do
+  próximo uso listrado e o Avivar com o preço, a carta da peça com tier, faixa, espaços livres, o Grampo na Reforja, o
+  Afinar direto no afixo que pulsa e a chance do Polimento ao lado de cada afixo, a prévia com o custo em ícones e o botão
+  que diz o que acontece, os três números com a prévia da Têmpera e o ▲/▼ depois de cada forja, e as peças (na heroína e
+  na bolsa) embaixo. Materiais e ouro ao lado do título (`BenchPocket`, pelo `subtitle` da Tela do Herói). Em pé: números
+  numa fileira, prateleira em 5 ícones, a tela rola só na vertical e escolher uma peça volta para a bigorna.
+- **Worker:** `temper.delta`, `last.delta`, `last.n` e `maxAffixes` em `BenchView`; `Game.swapDelta` e `absDelta` (a
+  mesma conta do `compare().abs`). Teste: a prévia da Têmpera é igual ao que a ficha mostra depois de temperar.
+- **Provisório:** o Mercador antigo abre dentro da Bancada (botão "Mercador" na faixa das peças) até a tela própria dele.
+- **Medido:** axe sem violação em 1440 e 360 px; testes de navegador em 1440, 1366, 1280 × 720, 768 × 1024 e 360 × 780
+  (nada passa da largura, todo controle recebe o clique; capturas em `art/raw/telas2/bancada-*.png`).
+- **Falta:** a tela própria do Mercador (próximo esqueleto aprovado); ícone próprio do Grampo (hoje o glifo de escudo).
+
 ## Fervor do mapa (2026-12-10, frente F6)
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por

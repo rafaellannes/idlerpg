@@ -17,7 +17,7 @@ import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
 import { pushToasts } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
 import { userEvent } from 'vitest/browser';
-import { BenchPanel } from '../../src/ui/panels/bench';
+import { BenchPanel, BenchPocket, resetBenchTool } from '../../src/ui/panels/bench';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
@@ -235,32 +235,104 @@ describe('topo da arena no navegador', () => {
   });
 });
 
-describe('bancada no navegador', () => {
+describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, peças)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetBenchTool(); });
+
   it.each([
-    { tela: 'celular em pé', w: 390, h: 844 },
-    { tela: 'computador', w: 1280, h: 720 },
-  ])('itens, ferramentas e o botão de usar cabem na largura e recebem o clique ($tela)', async ({ w, h }) => {
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-1366', w: 1366, h: 768 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('ferramentas, peça, Avivar, botão de usar e peças cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
-    mountBench(forgeState());
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountBench(forgeState((g) => { g.char!.equipment.weapon!.heat = 5; }));
+    await document.fonts.ready;
 
     // Act
     const controls = await waitFor(() => {
-      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferramenta, .bc-previa .btn, .sk-aba')];
-      return l.length >= 8 ? l : null;
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferr, .bc-peca, .bc-avivar, .bc-usar, .bc-pecas .item, .bc-mercador-abrir')];
+      return l.length >= 20 ? l : null;
     });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector('.tela-corpo .janela-corpo')?.scrollTo(0, 0);
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-${tela}.png` });
 
     // Assert
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('Reforja: os Grampos de cada afixo cabem e recebem o clique; o botão de usar fica à vista ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountBench(forgeState((g) => { g.char!.equipment.weapon!.heat = 9; }));
+    await document.fonts.ready;
+    const reforge = (await waitFor(() => document.querySelector<HTMLElement>('.bc-ferr.f-reforge')))!;
+
+    // Act
+    await userEvent.click(reforge);
+    const clamps = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.bc-grampo')]; return l.length ? l : null; });
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-reforja-${tela}.png` });
+    const use = document.querySelector<HTMLElement>('.bc-usar')!.getBoundingClientRect();
+
+    // Assert
+    expect(outside(clamps)).toEqual([]);
+    expect(covered(clamps)).toEqual([]);
+    expect(use.bottom).toBeLessThanOrEqual(innerHeight);
+  });
+
+  it('clique de ponteiro de verdade na peça da bigorna usa a ferramenta escolhida', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    const state = forgeState();
+    mountBench(state, c);
+    const piece = (await waitFor(() => document.querySelector<HTMLElement>('.bc-peca')))!;
+
+    // Act
+    await userEvent.click(piece);
+
+    // Assert
+    expect(sent).toEqual([{ type: 'craft', recipe: 'polish', itemId: state.bench!.item.id }]);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('com o mouse numa peça embaixo, a carta fica dentro da tela e não cobre a peça ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountBench(forgeState());
+    const tile = (await waitFor(() => document.querySelector<HTMLElement>('.g-bolsa .item')))!;
+
+    // Act
+    await userEvent.hover(tile);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-carta-${tela}.png` });
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const e = tile.getBoundingClientRect();
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    expect(c.right <= e.left || c.left >= e.right || c.bottom <= e.top || c.top >= e.bottom).toBe(true);
   });
 
   it.each([
     { tela: 'celular', w: 390, h: 844 },
     { tela: 'computador', w: 1280, h: 720 },
-  ])('Mercador: as trocas e a troca de Insígnias cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
+  ])('Mercador (provisório, dentro da Bancada): as trocas e a troca de Insígnias cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
     mountBench(forgeState((g) => {
       g.eco.grant('ins:brutality', 7, 'teste');
       g.eco.grant('ins:wide', 3, 'teste');
@@ -275,15 +347,15 @@ describe('bancada no navegador', () => {
       g.apply({ type: 'shopView', area: 'z2' });
       g.s.pity['gamble:exquisite'] = 17;
     }));
-    const tab = await waitFor(() => [...document.querySelectorAll<HTMLElement>('.sk-aba')].find((b) => b.textContent === 'Mercador') ?? null);
-    tab.click();
+    const open = (await waitFor(() => document.querySelector<HTMLElement>('.bc-mercador-abrir')))!;
+    await userEvent.click(open);
 
     // Act
     const controls = await waitFor(() => {
       const l = [...document.querySelectorAll<HTMLElement>('.bc-mercador .btn, .bc-troca-ins .escolha button, .bc-aposta .escolha button')];
       return l.length >= 10 ? l : null;
     });
-    await page.screenshot({ path: `../../art/raw/telas2/mercador-${tela}.png`, element: document.querySelector<HTMLElement>('.janela-bench')! });
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-${tela}.png` });
     document.querySelector<HTMLElement>('.bc-aposta')!.scrollIntoView({ block: 'start' });
     await page.screenshot({ path: `../../art/raw/telas2/mercador-aposta-${tela}.png`, element: document.querySelector<HTMLElement>('.bc-aposta')! });
 
@@ -327,17 +399,24 @@ function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   const w = makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 20 });
   g.char!.equipment.weapon = w;
   for (let i = 0; i < 12; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
+  g.char!.equipment.helm = makeItem({ rarity: 1, baseId: 'iron_helm', ilvl: 18 });
+  g.char!.equipment.chest = makeItem({ rarity: 2, baseId: 'chainmail', ilvl: 18 });
   g.eco.grant('polish', 3, 'teste');
+  g.eco.grant('reforge', 2, 'teste');
+  g.eco.grant('ash', 400, 'teste');
   g.eco.grant('gold', 10000, 'teste');
   g.apply({ type: 'benchSelect', itemId: w.id });
   setup(g);
   return buildState(g, []);
 }
 
-function mountBench(state: StateSnapshot): void {
+function mountBench(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'bench';
   render(
-    <RuntimeProvider value={{ client: client(), sfx: null }}>
-      <div class="janela janela-bench" style={{ position: 'static', maxWidth: '100vw' }}><BenchPanel state={state} /></div>
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}} subtitle={(id) => (id === 'bench' ? <BenchPocket wallet={state.wallet} /> : null)}>
+        {(id) => <PanelOf id={id} state={state} />}
+      </HeroScreen></div>
     </RuntimeProvider>,
     host(),
   );

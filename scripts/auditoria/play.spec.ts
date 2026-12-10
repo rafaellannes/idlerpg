@@ -218,15 +218,15 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
 
   await step('bancada: Polimento, Têmpera, Ascensão, Reforja', async () => {
     await openTab(page, 'Bancada');
-    const pick = page.locator('.bc-itens button.slot.rarity-0, .bc-itens button.slot.rarity-1').first();
-    if (await pick.count()) await pick.click(); else await page.locator('.bc-itens button.slot').first().click();
+    const pick = page.locator('.bc-pecas .item.r0, .bc-pecas .item.r1').first();
+    if (await pick.count()) await pick.click(); else await page.locator('.bc-pecas .item').first().click();
     await sleep(200);
     await shot(page, 'bancada', w, 'item');
     const crafted: Record<string, boolean> = {};
     for (const [i, tool] of ['polimento', 'tempera', 'ascensao', 'reforja'].entries()) {
-      await page.locator('.bc-ferramenta').nth(i).click();
+      await page.locator('.bc-ferr').nth(i).click();
       await sleep(100);
-      const use = page.locator('.bc-previa .btn-primary');
+      const use = page.locator('.bc-usar');
       const before = await st(page);
       const enabled = await use.isEnabled();
       if (enabled) {
@@ -240,11 +240,10 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
       await shot(page, 'bancada', w, tool);
     }
     m.crafted = crafted;
-    for (const [aba, nome] of [['Mercador', 'mercador'], ['Receitas', 'receitas']] as const) {
-      await page.getByRole('tab', { name: aba }).click();
-      await sleep(150);
-      await shot(page, `bancada-${nome}`, w, 'normal');
-    }
+    // Mercador provisório dentro da Bancada (até a tela própria do Mercador no trilho)
+    await page.locator('.bc-mercador-abrir').click();
+    await sleep(150);
+    await shot(page, 'bancada-mercador', w, 'normal');
     await closeTab(page);
   });
 
@@ -573,9 +572,9 @@ async function checkinRun(browser: Browser, base: string): Promise<void> {
     const s1 = await st(page);
     if ((s1.wallet.ascension ?? 0) > 0 || (s1.wallet.polish ?? 0) > 0) {
       await tap('abrir Bancada', () => openTab(page, 'Bancada'));
-      await tap('escolher a arma equipada', () => page.locator('.bc-itens button.slot').first().click());
-      await tap('escolher Ascensão', () => page.locator('.bc-ferramenta').nth(2).click());
-      if (await page.locator('.bc-previa .btn-primary').isEnabled()) await tap('Usar Pedra de Ascensão', () => page.locator('.bc-previa .btn-primary').click());
+      await tap('escolher a arma equipada', () => page.locator('.g-heroina .item').first().click());
+      await tap('escolher Ascensão', () => page.locator('.bc-ferr').nth(2).click());
+      if (await page.locator('.bc-usar').isEnabled()) await tap('Usar Pedra de Ascensão', () => page.locator('.bc-usar').click());
       await tap('fechar Bancada', () => closeTab(page));
     }
     // 4) Pontos: Atributos → Sugestão; Skills → Sugestão.

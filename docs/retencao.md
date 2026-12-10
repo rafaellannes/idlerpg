@@ -226,6 +226,24 @@ entre informação e expressão na UI ([Game Developer](https://www.gamedevelope
 - Contrato ético: nenhuma marca de "novo" ou de "melhor" pisca sem parar para puxar o clique; a marca de novo some ao
       passar o mouse e nada na tela tem prazo.
 
+## Etapa da Bancada nova (2026-12-10, frente F10b)
+
+Referências desta etapa: o Forging Potential do Last Epoch, em que cada peça tem um orçamento de forja à vista e o pedido
+de quem joga é ver a faixa do gasto antes de usar ([fórum, mudanças da 0.8.4](https://forum.lastepoch.com/t/crafting-changes-coming-to-eternal-legends-update-0-8-4/45597),
+[guia da Maxroll](https://maxroll.gg/last-epoch/resources/beginner-crafting-guide)); a revisão sobre "juice" e sensação
+de competência, que mostra que o retorno amplificado ajuda, mas em excesso atrapalha a leitura
+([arXiv 2011.09201](https://arxiv.org/pdf/2011.09201)); e o conselho de manter a interface limpa justamente
+nos jogos com muito retorno ([Game Developer](https://gamedeveloper.com/design/6-mistakes-that-ll-drain-the-juice-out-of-your-game)).
+
+- [x] **Orçamento à vista antes de usar**: o Calor em gomos com o que o próximo uso pode gastar listrado (o teto da faixa
+      do worker), como o pedido dos jogadores do Last Epoch; peça fria diz o que fazer (Avivar, com o preço).
+- [x] **Prévia onde não há sorteio, resultado onde há**: a Têmpera mostra o ganho nos três números antes de usar; as
+      ferramentas que sorteiam mostram ▲/▼ nos três números depois, por 2,6 s, e os afixos que mudaram piscam em dourado.
+- [x] **Golpe curto e legível**: faíscas e brilho na peça por menos de 0,6 s, nada que cubra a carta; "Reduzir tremidas"
+      e o movimento reduzido do sistema desligam tudo.
+- Contrato ético: a Bancada não tem sorteio pago com dinheiro real, nem "quase acertou", nem chance escondida: a chance de
+  cada valor subir no Polimento fica ao lado do afixo, e o custo aparece antes do clique.
+
 ## Etapa do Fervor do mapa (2026-12-10, frente F6)
 
 Referências desta etapa: a Corrupção dos Monólitos do Last Epoch, que sobe vida e dano dos monstros junto com XP e raridade,

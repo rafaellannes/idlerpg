@@ -696,12 +696,12 @@ small { font-size: var(--fs-s); }
 .guia-equip .bolsa-grade .item:has(.melhor),
 .guia-attrs .roda.com-pontos .emblema,
 .guia-skills .sk-mais, .guia-skills .tal-no.livre,
-.guia-bench .bc-previa .btn-primary:not(:disabled),
+.guia-bench .bc-usar:not(:disabled),
 .guia-filter .preset,
 .guia-insignia .sk-guardadas button { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .roda.com-pontos .emblema,
-  .guia-skills .sk-mais, .guia-skills .tal-no.livre, .guia-bench .bc-previa .btn-primary, .guia-filter .preset, .guia-insignia .sk-guardadas button { animation: none; outline: 2px solid var(--brasa); } }
+  .guia-skills .sk-mais, .guia-skills .tal-no.livre, .guia-bench .bc-usar, .guia-filter .preset, .guia-insignia .sk-guardadas button { animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
@@ -920,102 +920,21 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, 100%); }
 /* Glifos dos medalhões e talentos: contorno claro de 1 px (os glifos escuros, como lanças e gota, sumiam no fundo). */
 .sk-medalhao img, .tal-no img { filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }
 
-/* ─────────────── Bancada (docs/analise-bancada.md): itens | bigorna | ferramentas ─────────────── */
-.janela.janela-bench { width: min(1060px, 100%); }
-.bancada .sk-abas { margin-bottom: 10px; }
-.bc-forja { display: grid; grid-template-columns: 216px minmax(0, 1fr) 264px; gap: 12px; align-items: start; }
-.bc-itens h3, .bc-ferramentas h3, .bc-antes-depois h3, .bc-mercador h3 { margin: 0 0 6px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
-.bc-itens h3 + .bc-grade { margin-bottom: 10px; }
-.bc-grade { display: grid; grid-template-columns: repeat(4, 48px); gap: 4px; }
-.bc-itens { max-height: 520px; overflow-y: auto; padding-right: 4px; }
-/* A bigorna: o item em cima de uma chapa de ferro com brasa por baixo. */
-.bc-bigorna { position: relative; padding: 12px 12px 18px; background: radial-gradient(ellipse 70% 38% at 50% 100%, #f0862a33, transparent 70%), linear-gradient(180deg, #16111a, #0d0a0f); border: 1px solid #3a3038; border-bottom: 4px solid #2a2028; box-shadow: inset 0 -10px 18px -12px #f0862a88; min-height: 220px; }
-.bc-vazio { margin: 70px 0; text-align: center; }
-.bc-peca { position: relative; }
-.bc-peca.golpe { animation: bc-golpe 0.32s ease-out; }
-.bc-peca.golpe .bc-faiscas { animation: bc-faiscas 0.45s ease-out forwards; }
-.bc-faiscas { position: absolute; left: 50%; bottom: -10px; width: 160px; height: 40px; margin-left: -80px; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #ffe8a0 0 1.5px, transparent 2px) 0 0 / 14px 11px, radial-gradient(circle, #ff9a3a 0 1.5px, transparent 2px) 6px 5px / 17px 13px; }
-@keyframes bc-golpe { 0% { transform: translateY(0); } 18% { transform: translateY(3px) scale(0.995); filter: brightness(1.5); } 100% { transform: none; filter: none; } }
-@keyframes bc-faiscas { 0% { opacity: 1; transform: translateY(0) scaleX(0.6); } 100% { opacity: 0; transform: translateY(-34px) scaleX(1.3); } }
-@media (prefers-reduced-motion: reduce) { .bc-peca.golpe, .bc-peca.golpe .bc-faiscas { animation: none; } }
-.bc-antes-depois { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #3a3038; }
-.bc-ganho { margin: 0 0 6px; font-size: var(--fs-m); }
-.bc-comparar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bc-comparar h4 { margin: 0 0 4px; font: 600 var(--fs-s) var(--t-titulo); color: var(--po); }
-/* Ferramentas: lista para escolher, prévia da escolhida e um botão só. */
-.bc-lista { display: grid; gap: 4px; margin-bottom: 10px; }
-.bc-ferramenta { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 8px; padding: 5px 8px; text-align: left; background: #120e14; border: 1px solid #3a3038; color: var(--osso); cursor: pointer; }
-.bc-ferramenta b { font: 600 var(--fs-m) var(--t-titulo); }
-.bc-ferramenta small { color: var(--po); }
-.bc-ferramenta.on { border-color: var(--brasa); background: linear-gradient(90deg, #2a1a14, #120e14); box-shadow: inset 3px 0 0 var(--brasa); }
-.bc-ferramenta.falta { opacity: 0.6; }
-.bc-ferramenta:focus-visible { outline: 2px solid #fff3e0; outline-offset: 1px; }
+/* ─────────────── Mercador antigo (provisório, dentro da Bancada até a tela própria do Mercador) ─────────────── */
+.bc-mercador h3 { margin: 0 0 6px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
 .bc-icone { display: grid; place-items: center; width: 34px; height: 34px; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 1px solid #4a4048; }
 .bc-icone img { width: 28px; height: 28px; image-rendering: pixelated; }
-.bc-icone i { font: 700 var(--fs-l) var(--t-titulo); color: var(--bronze); font-style: normal; }
-.bc-previa { padding: 10px; background: #0e0b10; border: 1px solid #3a3038; border-left: 3px solid var(--brasa); display: grid; gap: 8px; }
-.bc-previa p { margin: 0; font-size: var(--fs-m); line-height: 1.35; color: var(--osso); }
-.bc-mudanca { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-m); color: #ffd98a; }
-.bc-chances { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; font-size: var(--fs-s); }
-.bc-chances li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 2px 4px; }
-.bc-chances .bc-barra { position: absolute; left: 0; top: 0; bottom: 0; background: #f0862a26; border-right: 1px solid #f0862a88; }
-.bc-chances span, .bc-chances b { position: relative; }
-.bc-custo { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-m); }
-.bc-custo span { display: inline-flex; align-items: center; gap: 4px; }
-.bc-custo img { width: 18px; height: 18px; image-rendering: pixelated; }
-.bc-pool summary { cursor: pointer; color: var(--gold); font-size: var(--fs-s); }
 .bc-mercador { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .bc-mercador section:last-child { grid-column: 1 / -1; }
 .bc-mercador .bc-icone { width: 26px; height: 26px; }
 .bc-mercador .bc-icone img { width: 22px; height: 22px; }
-.bc-receitas dt { display: flex; align-items: center; gap: 6px; }
-.bc-receitas dt img { width: 20px; height: 20px; image-rendering: pixelated; }
-@media (max-width: 760px) {
-  /* Celular: itens numa faixa que rola de lado, a bigorna e as ferramentas embaixo; o botão fica sempre à vista. */
-  .bc-forja { grid-template-columns: 1fr; gap: 10px; }
-  .bc-itens { max-height: none; overflow: visible; display: flex; gap: 8px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
-  .bc-itens h3 { display: none; }
-  .bc-grade { display: flex; flex: 0 0 auto; gap: 4px; }
-  .bc-grade .slot { flex: 0 0 44px; width: 44px; height: 44px; }
-  .bc-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bc-ferramenta { grid-template-columns: 30px 1fr; }
-  .bc-ferramenta small { grid-column: 2; }
-  .bc-icone { width: 30px; height: 30px; }
-  .bc-comparar { grid-template-columns: 1fr; }
-  .bc-mercador { grid-template-columns: 1fr; }
-}
+@media (max-width: 760px) { .bc-mercador { grid-template-columns: 1fr; } }
 
 /* Moedas da barra com o ícone do material (o losango fica só como reserva, sem arte). */
 .moedas .com-icone::before { display: none; }
 .moedas span { display: inline-flex; align-items: center; }
 .moeda-icone { width: 20px; height: 20px; margin-right: 5px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 #000); }
 .retrato .moeda-icone { width: 16px; height: 16px; }
-
-/* A bigorna desenhada no fundo da área do item (o item fica por cima). */
-.bc-bigorna > * { position: relative; z-index: 1; }
-.bc-bigorna > .bc-bigorna-arte { position: absolute; z-index: 0; left: 50%; bottom: 8px; width: 132px; height: 132px; transform: translateX(-50%); image-rendering: pixelated; opacity: 0.45; pointer-events: none; }
-@media (max-width: 760px) { .bc-bigorna > .bc-bigorna-arte { display: none; } }
-.bc-bigorna { align-self: stretch; }
-
-/* Calor do item e ações por afixo (Afinar, Grampo). */
-.bc-calor { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 8px 2px 0; font-size: var(--fs-s); color: var(--po); }
-/* Calor com o botão de Avivar ao lado quando o item não está cheio */
-.bc-calor-linha { display: flex; align-items: center; gap: 8px; }
-.bc-calor-linha .bc-calor { flex: 1; }
-.bc-calor-linha .btn { margin-top: 8px; white-space: nowrap; }
-.bc-calor span { font: 600 var(--fs-s) var(--t-titulo); color: #ffb070; }
-.bc-calor i { position: relative; height: 8px; background: #0e0b10; border: 1px solid #3a2a20; }
-.bc-calor i b { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #7a2a10, #f0862a, #ffd38a); box-shadow: 0 0 6px #f0862a88; }
-.bc-calor.frio span { color: #8aa0b8; }
-.bc-calor.frio i b { background: #3a4a5a; box-shadow: none; }
-.bc-afixos { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
-.bc-afixo { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; text-align: left; font-size: var(--fs-m); color: var(--osso); background: #120e14; border: 1px solid #3a3038; }
-button.bc-afixo { cursor: pointer; }
-.bc-afixo.on { border-color: var(--brasa); box-shadow: inset 3px 0 0 var(--brasa); background: linear-gradient(90deg, #2a1a14, #120e14); }
-.bc-afixo.falta { opacity: 0.6; }
-.bc-afixo small { color: #ffd98a; white-space: nowrap; }
-.bc-dica { color: var(--po) !important; font-size: var(--fs-s) !important; }
 
 /* Save que não abriu (quarentena): aviso no alto, com a moldura de ferro do jogo. */
 .save-aviso { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 60; width: min(480px, 92vw); padding: 14px 16px 12px;
@@ -1406,3 +1325,187 @@ button.bc-afixo { cursor: pointer; }
 .unique-awaken { margin-top: 4px; font-size: var(--fs-s); color: #e8c8a8; }
 .unique-awaken-bar { display: block; height: 4px; margin-top: 2px; background: #2a1a12; border: 1px solid #5a3420; }
 .unique-awaken-bar i { display: block; height: 100%; background: var(--abrasado); }
+
+/* ══════════════════ Bancada (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-bancada: só a forja. Prateleira de ferramentas | bigorna com a peça e o Calor |
+   carta da peça e prévia; os três números na coluna da direita e as peças embaixo. Pegar a ferramenta e bater na peça. */
+.tela-bench .tela-topo { gap: 22px; }
+.bc-bolso { display: flex; align-items: center; gap: 16px; min-width: 0; overflow: hidden; }
+.bc-bolso-mat { display: flex; align-items: center; gap: 4px; }
+.bc-bolso-mat img { width: auto; height: auto; image-rendering: pixelated; }
+.bc-bolso-mat b { font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.forja { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "mesa numeros" "pecas pecas"; user-select: none; }
+/* a mesa no meio da altura que sobra; a carta e a prévia rolam por dentro se não couberem (100cqh: a altura da mesa) */
+.bc-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: 150px 260px minmax(0, 545px); grid-template-rows: auto;
+  column-gap: 20px; justify-content: center; align-content: center; align-items: start; padding: 10px 24px; container-type: size; }
+/* prateleira: pegar uma ferramenta, depois bater na peça */
+.bc-prateleira { display: grid; gap: 8px; align-content: start; padding-top: 10px; }
+.bc-ferr { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; height: 76px; padding: 4px 8px; text-align: left; cursor: pointer;
+  color: var(--osso); background: #120e18; border: 2px solid #3b3248; }
+.bc-ferr-icone { display: grid; place-items: center; }
+.bc-ferr-icone img { width: auto; height: auto; image-rendering: pixelated; }
+.bc-ferr b { display: block; font: 700 var(--fs-l)/1.1 var(--t-titulo); }
+.bc-ferr small { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.bc-ferr:hover { border-color: var(--bronze); }
+.bc-ferr.on { border-color: var(--brasa); background: #2a1408; box-shadow: 0 0 14px #f07a2466; }
+.bc-ferr.falta img { filter: grayscale(1) brightness(0.6); }
+.bc-ferr.falta small { color: #ff8a7a; }
+.bc-ferr:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* a bigorna: a peça em cima (o ícone em dobro), a bigorna em 4× e o Calor embaixo */
+.bc-bigorna { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 40px; }
+.bc-peca { position: relative; z-index: 1; width: 132px; height: 132px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 0; border-radius: 50%;
+  color: var(--osso); background: radial-gradient(closest-side, #f07a2444, transparent); touch-action: manipulation; }
+.bc-peca img { width: 88px; height: auto; image-rendering: pixelated; pointer-events: none; }
+.bc-peca.r1 img { filter: drop-shadow(0 0 10px #5a8cff); } .bc-peca.r2 img { filter: drop-shadow(0 0 10px #ffd84a); } .bc-peca.r0 img { filter: drop-shadow(0 0 8px #e8e8e855); }
+.bc-peca.alvo { outline: 3px dashed #ffc04a; outline-offset: 6px; animation: bc-chama 0.8s ease-in-out infinite alternate; }
+.bc-peca:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
+@keyframes bc-chama { from { box-shadow: 0 0 6px #ffc04a55; } to { box-shadow: 0 0 26px #ffc04aaa; } }
+.bc-peca-arte { display: grid; place-items: center; }
+.bc-peca-arte.golpe img { animation: bc-golpe 0.35s ease-out; }
+@keyframes bc-golpe { 0% { transform: scale(1.15); filter: brightness(2.4); } 100% { transform: none; } }
+.bc-peca.nega.b0 { animation: bc-nega0 0.3s; } .bc-peca.nega.b1 { animation: bc-nega1 0.3s; }
+@keyframes bc-nega0 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes bc-nega1 { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.bc-faiscas { position: absolute; left: 50%; top: 60%; width: 0; height: 0; pointer-events: none; }
+.bc-faiscas i { position: absolute; width: 4px; height: 4px; background: #ffd27a; box-shadow: 0 0 6px #ffc04a; opacity: 0; animation: bc-faisca 0.55s ease-out forwards; }
+@keyframes bc-faisca { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)); } }
+.bc-bigorna-arte { width: 176px; height: 168px; margin-top: -12px; image-rendering: pixelated; pointer-events: none; }
+.bc-vazio { width: 220px; height: 132px; margin: 0; display: grid; place-items: center; text-align: center; font: var(--fs-l) var(--t-texto); color: var(--pedra); }
+.bc-calor { width: 240px; margin-top: 22px; display: grid; gap: 4px; }
+.bc-calor-rotulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bc-calor-rotulo b { font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.bc-calor-rotulo span { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.bc-chamas { display: grid; gap: 2px; height: 22px; cursor: help; }
+.bc-chamas i { background: #1d1726; box-shadow: inset 0 0 0 1px #07060a; }
+.bc-chamas i.cheio { background: linear-gradient(0deg, #b8361a, #ffc04a); }
+.bc-chamas i.gasta { background: repeating-linear-gradient(135deg, #6a1a10 0 3px, #2a0c08 3px 6px); }
+.bc-calor.frio .bc-calor-rotulo span { color: #8ab8ff; }
+.bc-avivar { margin-top: 4px; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 8px; cursor: pointer;
+  color: var(--osso); background: #15111b; border: 2px solid #3b3248; font: 700 var(--fs-m) var(--t-titulo); }
+.bc-avivar img { width: auto; height: auto; max-height: 39px; image-rendering: pixelated; }
+.bc-avivar:hover:not(:disabled) { border-color: var(--bronze); }
+.bc-avivar:disabled { cursor: default; color: var(--pedra); border-style: dashed; }
+.bc-avivar:disabled img { filter: grayscale(1) brightness(0.6); }
+.bc-avivar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* a carta da peça (afixos clicáveis quando a ferramenta pede) e a prévia embaixo */
+.bc-direita { min-height: 0; max-height: 100cqh; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 2px; }
+.bc-carta { --rar: #e8e8e8; background: #0e0c12ee; border: 2px solid var(--rar); box-shadow: 0 0 18px color-mix(in srgb, var(--rar) 30%, transparent); }
+.bc-carta.r1 { --rar: #5a8cff; } .bc-carta.r2 { --rar: #ffd84a; }
+.bc-carta .faixa { padding: 10px 16px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 28%, #0e0c12), #0e0c12); }
+.bc-carta .carta-nome { margin: 0; font: 700 var(--fs-t)/1.15 var(--t-titulo); color: var(--rar); }
+.bc-carta.r1 .carta-nome { color: #8ab8ff; }
+.bc-carta .carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.bc-implicito { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 16px; border-bottom: 1px solid #2e2440; font: var(--fs-l) var(--t-texto); }
+.bc-afixos { list-style: none; margin: 0; padding: 6px 10px 8px; display: grid; gap: 2px; }
+.bc-afixos > li:has(> button.bc-afixo) { display: block; }
+.bc-afixo { width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 32px; padding: 2px 6px; text-align: left;
+  color: var(--osso); background: none; border: 1px solid transparent; font: var(--fs-l)/1.25 var(--t-texto); }
+.bc-afixo .range { font-size: var(--fs-s); }
+.bc-t { font: 700 var(--fs-s) var(--t-titulo); text-align: center; padding: 1px 0; color: var(--osso); background: #2e2440; }
+.bc-t.t1, .bc-t.t2 { background: #4a3810; color: #ffd84a; }
+.bc-t.fx { background: none; color: #ffd84a; }
+.bc-afixo.implicito { color: var(--pedra-clara); }
+button.bc-afixo.alvo { cursor: pointer; border-color: #ffc04a; animation: bc-chama 0.8s ease-in-out infinite alternate; }
+button.bc-afixo.alvo:hover { background: #2a1a10; }
+button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.bc-afixo .bc-sobe { font: 700 var(--fs-m) var(--t-titulo); color: #ffc04a; white-space: nowrap; }
+.bc-afixo .bc-teto { font: var(--fs-s) var(--t-titulo); color: var(--pedra); }
+.bc-afixo.preso { border-color: #5a8cff; background: #1a2050aa; }
+.bc-afixo.livre span { color: #6e5f80; font-style: italic; }
+.bc-afixos .novo0 { animation: bc-novo0 0.9s ease-out; } .bc-afixos .novo1 { animation: bc-novo1 0.9s ease-out; }
+@keyframes bc-novo0 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+@keyframes bc-novo1 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+.bc-grampo { width: 44px; height: 36px; padding: 0; display: grid; place-items: center; cursor: pointer; background: #15111b; border: 2px solid #3b3248; }
+.bc-grampo img { width: auto; height: auto; image-rendering: pixelated; filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8); }
+.bc-grampo:hover { border-color: var(--bronze); }
+.bc-grampo.on { border-color: #5a8cff; background: #2c48a8; }
+.bc-grampo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.bc-previa { padding: 10px 16px 12px; background: #15111b; border: 2px solid #2e2440; font: var(--fs-l)/1.3 var(--t-texto); }
+.bc-previa h3 { margin: 0 0 6px; font: 700 var(--fs-xl) var(--t-titulo); color: #ffc04a; }
+.bc-previa p { margin: 0 0 6px; }
+.bc-nota { color: var(--pedra-clara); font-size: var(--fs-m); }
+.bc-erro { color: #ff8a7a; font-size: var(--fs-m); }
+.bc-chance { display: grid; grid-template-columns: 96px 40px; gap: 8px; align-items: center; }
+.bc-chance b { text-align: right; font: 700 var(--fs-m) var(--t-titulo); }
+.bc-barrinha { height: 8px; background: #2e2440; } .bc-barrinha i { display: block; height: 100%; background: var(--brasa); }
+.bc-custo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; }
+/* o custo e o botão ficam à vista quando a carta e a prévia não cabem e rolam */
+.bc-direita .bc-custo { position: sticky; bottom: 0; z-index: 1; padding: 6px 0 2px; background: #15111b; }
+.bc-custo > span:not(.so-leitor) { display: flex; align-items: center; gap: 4px; }
+.bc-custo img { width: auto; height: auto; image-rendering: pixelated; }
+.bc-custo b { font: 700 var(--fs-l) var(--t-titulo); }
+.bc-custo .falta b { color: #ff8a7a; }
+.bc-usar { margin-left: auto; min-height: 44px; padding: 0 18px; cursor: pointer; color: #ffc04a; background: #2a1408; border: 2px solid var(--brasa);
+  font: 700 var(--fs-l) var(--t-titulo); box-shadow: 0 0 12px #f07a2455; }
+.bc-usar:hover:not(:disabled) { background: #3a1c0c; }
+.bc-usar:disabled { cursor: default; color: var(--pedra); border-color: #4a3d5c; background: #15111b; box-shadow: none; }
+.bc-usar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* as peças: o que está na heroína e na bolsa, para pôr na bigorna */
+.bc-pecas { grid-area: pecas; padding: 8px 28px 12px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; min-width: 0; }
+.bc-pecas-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.bc-pecas-topo h3 { margin: 0; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
+.bc-pecas-topo small { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
+.bc-mercador-abrir { margin-left: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; color: var(--osso);
+  background: #15111b; border: 2px solid #3b3248; font: 700 var(--fs-m) var(--t-titulo); }
+.bc-mercador-abrir img { width: auto; height: auto; max-height: 39px; image-rendering: pixelated; }
+.bc-mercador-abrir:hover { border-color: var(--bronze); }
+.bc-mercador-abrir:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.bc-pecas-linha { display: flex; gap: 22px; min-width: 0; }
+.bc-grupo h4 { margin: 0 0 4px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.bc-grupo.g-bolsa { flex: 1 1 auto; min-width: 0; }
+.bc-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; max-height: 126px; overflow-y: auto; padding: 4px; }
+.bc-grupo.g-heroina { flex: none; }
+/* o que está na heroína numa fileira só (até 10 peças); a bolsa fica com o resto da largura */
+.g-heroina .bc-grade { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 56px; }
+.forja .item { cursor: pointer; touch-action: manipulation; }
+.forja .item.na { outline: 3px solid var(--brasa); outline-offset: 2px; }
+.forja .item.na:focus-visible { outline-color: var(--cyan); }
+/* o Mercador antigo, provisório, numa coluna de ferro centrada */
+.bc-velho { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 0 24px 16px; }
+.bc-velho-corpo { justify-self: center; width: min(1060px, 100%); min-height: 0; overflow: auto; padding: 4px; border-style: solid; border-width: 28px;
+  border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) {
+  .bc-peca.alvo, button.bc-afixo.alvo { animation: none; }
+  .bc-peca-arte.golpe img, .bc-faiscas i, .bc-afixos .novo0, .bc-afixos .novo1 { animation: none; }
+}
+/* computador baixo (1280 × 720 e afins): a bigorna menor e as peças numa fileira só */
+@media (max-height: 800px) and (min-width: 901px) {
+  .bc-mesa { grid-template-columns: 136px 220px minmax(0, 545px); column-gap: 16px; padding-top: 4px; }
+  .bc-ferr { height: 60px; grid-template-columns: 44px minmax(0, 1fr); }
+  .bc-bigorna { padding-top: 16px; }
+  .bc-bigorna-arte { width: 132px; height: 126px; margin-top: -8px; }
+  .bc-calor { width: 210px; margin-top: 12px; }
+  .bc-grade { max-height: 64px; }
+  .bc-pecas { padding: 6px 20px 8px; }
+  .bc-pecas-topo h3 { font-size: var(--fs-xl); }
+  .bc-afixo { min-height: 30px; }
+  .bc-previa { padding: 8px 14px 10px; }
+}
+/* em pé: números numa fileira, a prateleira numa fileira de ícones, a bigorna, a carta e a prévia em coluna; rola só na vertical */
+.retrato .tela-bench .bc-bolso { display: none; }
+.retrato .forja { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "mesa" "pecas"; }
+.retrato .bc-mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: 10px; padding: 4px 8px; container-type: normal; }
+.retrato .bc-prateleira { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 0; }
+.retrato .bc-ferr { height: auto; min-height: 64px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 2px; text-align: center; }
+.retrato .bc-ferr b { font-size: var(--fs-s); }
+.retrato .bc-ferr-icone img { max-height: 28px; }
+.retrato .bc-bigorna { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; column-gap: 14px; padding: 10px 4px 4px 10px; }
+/* em pé a peça fica menor (o anel tracejado de 6 px em volta não pode passar da borda da tela) */
+.retrato .bc-peca { justify-self: center; width: 112px; height: 112px; }
+.retrato .bc-bigorna-arte { display: none; }
+.retrato .bc-calor { width: auto; margin-top: 0; }
+.retrato .bc-vazio { grid-column: 1 / -1; width: auto; }
+.retrato .bc-direita { max-height: none; overflow: visible; }
+.retrato .bc-chance { grid-template-columns: 44px 36px; gap: 4px; }
+.retrato .bc-usar { margin-left: 0; width: 100%; }
+.retrato .bc-direita .bc-custo { position: static; padding: 0; }
+.retrato .bc-pecas { padding: 8px 8px 12px; }
+.retrato .bc-pecas-topo { flex-wrap: wrap; }
+.retrato .bc-pecas-topo small { flex-basis: 100%; order: 3; font-size: var(--fs-m); }
+.retrato .bc-pecas-linha { flex-direction: column; gap: 8px; }
+.retrato .bc-grade, .retrato .g-heroina .bc-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); grid-auto-flow: row; gap: 4px; max-height: none; }
+.retrato .forja .item { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
+.retrato .bc-velho { padding: 0 4px 6px; }
+.retrato .bc-velho-corpo { border-width: 14px; border-image-width: 14px; }
+@media (pointer: coarse) { .bc-grampo { width: 44px; height: 44px; } .bc-afixo, .bc-avivar { min-height: 44px; } }

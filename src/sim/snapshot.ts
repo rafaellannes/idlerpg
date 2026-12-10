@@ -564,7 +564,8 @@ function benchView(g: Game): BenchView | null {
   if (!it) return null;
   const pv = craftPreview('reforge', it);
   const pvAsc = craftPreview('ascension', it);
-  const equipped = EQUIP_SLOTS.some((sl) => c.equipment[sl]?.id === it.id);
+  const slot = EQUIP_SLOTS.find((sl) => c.equipment[sl]?.id === it.id) ?? null;
+  const equipped = slot !== null;
   const counts = DATA.items.affixCount;
   const count = it.rarity === 1 ? counts.enchanted : counts.exquisite;
   const last = g.benchLast && g.benchLast.itemId === it.id ? g.benchLast : null;
@@ -576,7 +577,10 @@ function benchView(g: Game): BenchView | null {
       const costs = chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) }));
       return { id: r, ok: chk.ok, reason: chk.reason ?? null, costs, needsConfirm: chk.needsConfirm };
     }),
-    temper: it.temper < DATA.items.temper.max ? { before: baseStats(it), after: baseStats({ ...it, temper: it.temper + 1 }) } : null,
+    temper: it.temper < DATA.items.temper.max ? {
+      before: baseStats(it), after: baseStats({ ...it, temper: it.temper + 1 }),
+      delta: slot ? g.swapDelta(slot, { ...it, temper: it.temper + 1 }) : null,
+    } : null,
     // O sorteio novo é uniforme: a chance de sair maior que o atual é 1 − sorteio atual.
     polish: [...it.implicits, ...it.affixes].map((a) => ({ id: a.id, improve: 1 - a.roll })),
     ascension: it.rarity < 2 ? { rarityTo: (it.rarity + 1) as 1 | 2, adds: 1 }
@@ -585,9 +589,10 @@ function benchView(g: Game): BenchView | null {
       const chk = checkCraft('refine', it, g.eco, a.id);
       return { affixId: a.id, ok: chk.ok, reason: chk.reason ?? null, costs: chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) })), toTier: a.tier - 1 };
     }),
+    maxAffixes: maxAffixes(it.rarity),
     heatCost: { refine: DATA.economy.recipes.refine.heat, clamp: DATA.economy.recipes.clamp.heat },
     reforge: it.rarity === 0 ? null : { lose: it.affixes.length, min: Math.min(count[0], maxAffixes(it.rarity)), max: Math.min(count[1], maxAffixes(it.rarity)) },
-    last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp } : null,
+    last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp, delta: last.delta, n: last.n } : null,
     preview: {
       bestTier: pv.bestTier,
       tiers: pv.tiers,

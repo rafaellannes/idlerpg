@@ -332,3 +332,15 @@ Formato: data — decisão — por quê.
     - Carcereiro e Castelã **dividem o contador** da proteção (`pityKey: "circles"`) e garantem em **40** (era 50 por chefe). Quem alterna de zona (a zona de bônus gira) subia cada contador na metade do ritmo e passava 2,9–3,3 h sem Abrasado. A tabela continua a do chefe da zona escolhida. O Arauto segue com o contador dele (8%, garantia em 15).
   - **Medido** (10 h, sementes 1 e 3, modo versão, sobre o master `97dd28c`, com o Estopim da F4 e o Fervor da F6 a 2 pontos do limite): 1,2–1,6 Abrasado/h (o Fervor sobe a raridade e as vitórias por hora); 1º em 28–44 min (a 1ª vitória do Círculo I); maior intervalo 1,31–2,27 h; Registro 5–7/8; nível 30 em 3,85–4,49 h, contra 4,05–5,31 h no master. Sangue 4,45/4,05 → 4,48/3,85 h; Muralha 5,31/4,99 → 4,49/4,22 h; Martelo 4,30/4,35 → 3,90/4,01 h. Ficam abaixo de 4 h o Sangue da semente 3 (−5%, master em 4,05 h) e o Martelo da semente 1 (−9%), dentro do orçamento de +25%, com o master já perto da borda. O ganho do Elmo do Sineiro vem do "+1 rank nas skills de área" (o mesmo afixo de um elmo Primoroso); cortar o dano do arco quase não mudava o mapa, então o arco ficou como na especificação. Nenhuma build perde a fraqueza: o Sangue continua o mais lento contra chefe.
   - **Fica para depois:** previsão de dano da mecânica (`mechDps`, I7), tela do Registro (I8), arte do escudete, do anel de brasas e dos 8 ícones (I9, com aprovação; hoje o ícone é o da base), feixe próprio e som `drop3` (o drop usa o feixe do Primoroso maior, na cor de brasa, e o som `drop2`).
+- **Bancada nova (2026-12-10, F10b; esqueleto aprovado: "Sim, aprovada")**: a Bancada é só a forja, no desenho de
+  `docs/auditoria/2026-12-10-ui/prototipo-bancada/`. Desvios do esqueleto, todos por medida ou regra: (1) a chance de cada
+  valor subir no Polimento fica ao lado do afixo, na carta, e não numa lista repetida na prévia (com 2 implícitos e 5
+  afixos a lista dobrava a altura e a carta rolava em 1440 × 900); (2) o Calor tem no máximo 20 gomos, e com Calor maior
+  cada gomo vale mais de 1 ponto (com 38 de Calor, 38 gomos viravam fios); (3) a peça Comum do jogo tem Calor (o worker
+  manda `heatMax` > 0), então a frase "peça Comum não tem Calor" só aparece quando `heatMax` é 0; (4) a carta de cada
+  ferramenta da prateleira (mouse ou foco) é a receita dela (`recipeDesc`), o que era a aba Receitas; (5) os afixos
+  possíveis com a chance (`preview.pool`) saíram da tela, como no esqueleto. O worker passou a mandar a prévia da Têmpera
+  nos três números (`temper.delta`, só com a peça na heroína; a Têmpera é a única ferramenta sem sorteio), o resultado de
+  cada forja nos três números (`last.delta`) com um contador (`last.n`) e quantos afixos cabem na raridade
+  (`maxAffixes`). Até o Mercador ganhar a tela própria no trilho, o Mercador antigo abre por um botão na faixa das peças
+  ("Mercador") e volta por "Voltar à forja"; sair da Bancada fecha ele.

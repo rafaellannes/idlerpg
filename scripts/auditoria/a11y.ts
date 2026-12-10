@@ -118,7 +118,7 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
   for (const label of WINDOWS) {
     if (!(await openWindow(page, label))) { locked.push(label); continue; }
     screens.push(await runAxe(page, label));
-    // Abas internas da janela (Bancada: Forjar/Mercador/Receitas; Inventário: Lixeira/Materiais/Baú; Skills: árvore).
+    // Abas internas da janela (Equipamento: Bolsa/Baú/Lixeira/Materiais; Skills: árvore). A Bancada não tem abas: é só a forja.
     const tabs = page.locator('.tela-corpo [role="tab"]');
     const n = await tabs.count();
     for (let i = 1; i < n; i++) {

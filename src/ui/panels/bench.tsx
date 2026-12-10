@@ -1,317 +1,492 @@
+import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
-import type { Command } from '../../bridge/protocol';
 import type { SlotId } from '../../data/schemas';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
-import { RARITY_SHAPE, affixText, dec1, roman, signedPct } from '../format';
-import { matIcon } from '../icons';
+import { Button, Choice, ItemCard, ItemCarta, ItemSlot, MaterialList, Numero } from '../kit';
+import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, roman } from '../format';
+import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
+import { canHover, isTouch } from '../touch';
 
 /**
- * Bancada (docs/analise-bancada.md): uma decisão por vez. À esquerda o item, no centro a bigorna com o item e o
- * antes → depois, à direita as ferramentas com quanto o jogador tem e a prévia da escolhida. Mercador e Receitas
- * ficam em abas próprias. Todos os números (custos, chances, base depois da Têmpera, ganho) vêm do worker.
+ * Bancada (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-bancada): só a
+ * forja. A prateleira de ferramentas à esquerda, a bigorna com a peça e o Calor no meio, a carta da peça e a prévia da
+ * ferramenta à direita, os três números da heroína na coluna e as peças embaixo. Pegar a ferramenta e bater na peça:
+ * clicar na peça (ou no botão da prévia) usa a ferramenta; no Afinar, clicar no afixo que pulsa. Custos, chances, Calor,
+ * a prévia da Têmpera e o resultado nos três números vêm prontos do worker (`state.bench`).
  */
-type BenchTab = 'forge' | 'vendor' | 'recipes';
 type Tool = 'polish' | 'temper' | 'ascension' | 'reforge' | 'refine';
 /** Da mais segura para a que troca tudo; Afinar (dirigida, gasta Calor) por último. */
 const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge', 'refine'];
 const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge', refine: 'ash' };
+/** Materiais ao lado do título, na ordem da prateleira. */
+const POCKET = ['polish', 'ash', 'ascension', 'reforge', 'gold'] as const;
+/** Faíscas da martelada: ângulo (graus, para cima) e distância de cada uma. */
+const SPARKS: readonly [number, number][] = [[200, 70], [215, 95], [232, 60], [248, 104], [262, 78], [276, 110], [290, 66], [304, 98], [318, 74], [334, 90], [190, 52], [350, 58]];
+/** Tempo em que o resultado da forja fica à mostra nos três números (ms). */
+const RESULT_MS = 2600;
+
 /** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
 const lastTool = signal<Tool>('polish');
-/** Afixo escolhido para Afinar (na lista do item). */
-const refineTarget = signal<string | null>(null);
-/** Para testes: volta à ferramenta inicial. */
+/** Mercador antigo aberto dentro da Bancada (provisório, até o Mercador ganhar a tela própria no trilho). */
+const vendorOpen = signal(false);
+/** Para testes: volta à ferramenta inicial e fecha o Mercador. */
 export function resetBenchTool(): void {
   lastTool.value = 'polish';
-  refineTarget.value = null;
+  vendorOpen.value = false;
 }
 
 export function BenchPanel({ state }: { state: StateSnapshot }) {
-  const [tab, setTab] = useState<BenchTab>('forge');
-  const tabs: BenchTab[] = ['forge', 'vendor', 'recipes'];
-  return (
-    <div class="bancada">
-      <div class="sk-abas" role="tablist">
-        {tabs.map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} class={`sk-aba ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>
-            {t(`bench.tab.${k}`)}
-          </button>
-        ))}
+  // sair da Bancada fecha o Mercador: ao voltar, a tela abre na forja
+  useEffect(() => () => { vendorOpen.value = false; }, []);
+  if (vendorOpen.value) {
+    return (
+      <div class="bc-velho">
+        <div class="bc-velho-topo"><Button small onClick={() => { vendorOpen.value = false; }}>{t('bench.vendorBack')}</Button></div>
+        <div class="bc-velho-corpo"><VendorTab state={state} /></div>
       </div>
-      {tab === 'forge' ? <ForgeTab state={state} /> : tab === 'vendor' ? <VendorTab state={state} /> : <RecipesTab />}
-    </div>
-  );
+    );
+  }
+  return <Forge state={state} />;
 }
 
-// ─────────────────────────────── Forjar ───────────────────────────────
-
-function ForgeTab({ state }: { state: StateSnapshot }) {
-  const b = state.bench;
-  // A chave muda quando o conteúdo do item muda: o cartão remonta, os afixos se revelam um a um e, se foi uma forja
-  // (há antes → depois), a martelada toca. Não depende da ordem em que chegam a resposta e o estado novo.
-  const sig = b ? `${b.item.id}:${b.item.temper}:${[...b.item.implicits, ...b.item.affixes].map((a) => `${a.id}${a.tier}${a.value}`).join()}` : '';
+/** Materiais da forja e o ouro, ao lado do título da tela. */
+export function BenchPocket({ wallet }: { wallet: Record<string, number> }) {
   return (
-    <div class="bc-forja">
-      <ItemPicker state={state} selected={b?.item.id ?? null} />
-      <section class="bc-bigorna" aria-label={t('bench.anvil')}>
-        {matIcon('anvil') ? <img class="bc-bigorna-arte" src={matIcon('anvil')} alt="" /> : null}
-        {b ? (
-          <>
-            <div key={sig} class={`bc-peca ${b.last ? 'golpe' : ''}`}>
-              <ItemCard item={b.item} equipped={b.equipped} />
-              <i class="bc-faiscas" aria-hidden="true" />
-            </div>
-            <HeatBar item={b.item} kindle={b.recipes.find((r) => r.id === 'kindle') ?? null} />
-            {lastTool.value === 'refine' || lastTool.value === 'reforge' ? <AffixActions b={b} tool={lastTool.value} /> : null}
-            {b.last ? <BeforeAfter b={b} /> : null}
-          </>
-        ) : <p class="muted bc-vazio">{t('bench.pick')}</p>}
-      </section>
-      {b ? <Tools b={b} /> : null}
-    </div>
+    <span class="bc-bolso" role="list" aria-label={t('bench.pocket')}>
+      {POCKET.map((k) => (
+        <span key={k} role="listitem" class="bc-bolso-mat">
+          {matIcon(k) ? <img src={matIcon(k)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(wallet[k] ?? 0)}</b>
+          <span class="so-leitor">{names.mat(k)}: {fmt(wallet[k] ?? 0)}</span>
+        </span>
+      ))}
+    </span>
   );
 }
 
-function ItemPicker({ state, selected }: { state: StateSnapshot; selected: string | null }) {
+type Recipe = BenchView['recipes'][number];
+type Cost = Recipe['costs'][number];
+/** O que está sob o mouse (ou em foco): uma peça embaixo, a peça na bigorna ou o Calor. */
+type Hover = { kind: 'item'; item: ItemView; worn: boolean; at: DOMRect } | { kind: 'anvil'; at: DOMRect } | { kind: 'heat'; at: DOMRect }
+  | { kind: 'tool'; tool: Tool; at: DOMRect };
+
+function Forge({ state }: { state: StateSnapshot }) {
   const act = useAct();
-  const pick = (id: string) => void act({ type: 'benchSelect', itemId: id });
-  const equipped = Object.values(state.equipment).filter((x): x is ItemView => !!x);
-  const bag = state.inventory.toSorted((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl);
+  const play = useSfx();
+  const b = state.bench;
+  const tool = lastTool.value;
+  const touch = isTouch();
+  const [hover, setHover] = useState<Hover | null>(null);
+  /** Afixo sob o mouse no Afinar: a prévia mostra o custo dele. */
+  const [aim, setAim] = useState<string | null>(null);
+  /** Forja (`last.n`) cujo resultado está à mostra: golpe, faíscas, afixos novos e ▲/▼ nos três números. */
+  const [shown, setShown] = useState<number | null>(null);
+  const [deny, setDeny] = useState(0);
+
+  // Sem peça na bigorna: a arma (ou a primeira peça vestida, ou a da bolsa) sobe sozinha, como no esqueleto.
+  const firstId = state.equipment.weapon?.id ?? Object.values(state.equipment).find((x): x is ItemView => !!x)?.id ?? state.inventory[0]?.id ?? null;
+  useEffect(() => {
+    if (!b && firstId) void act({ type: 'benchSelect', itemId: firstId });
+  }, [!!b, firstId]);
+
+  // Forja nova (o contador do worker mudou): mostra o resultado por um tempo; ao abrir a tela, não.
+  const n = b?.last?.n ?? null;
+  const seen = useRef(n);
+  useEffect(() => {
+    if (n === null || n === seen.current) { seen.current = n; return; }
+    seen.current = n;
+    setShown(n);
+    const id = setTimeout(() => setShown((x) => (x === n ? null : x)), RESULT_MS);
+    return () => clearTimeout(id);
+  }, [n]);
+  const fresh = b?.last && shown !== null && b.last.n === shown ? b.last : null;
+
+  const recipe = (id: string): Recipe | null => b?.recipes.find((r) => r.id === id) ?? null;
+  const toolOk = (id: Tool): boolean => (id === 'refine' ? !!b?.refine.some((r) => r.ok) : !!recipe(id)?.ok);
+
+  const use = async (affixId?: string) => {
+    if (!b) return;
+    const ok = affixId ? b.refine.find((r) => r.affixId === affixId)?.ok : tool !== 'refine' && recipe(tool)?.ok;
+    if (!ok) { setDeny((d) => d + 1); return; }
+    setHover(null);
+    const r = await act(affixId ? { type: 'craft', recipe: 'refine', itemId: b.item.id, affixId } : { type: 'craft', recipe: tool, itemId: b.item.id });
+    if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
+  };
+  const pick = (id: string, el: Element) => {
+    setHover(null);
+    if (b?.item.id !== id) void act({ type: 'benchSelect', itemId: id });
+    // em pé, as peças ficam no fim da tela: depois de escolher, a tela volta para a bigorna
+    if (document.documentElement.classList.contains('retrato')) el.closest('.janela-corpo')?.scrollTo({ top: 0, behavior: prefs.peek().reduceFx ? 'auto' : 'smooth' });
+  };
+
+  const enter = (h: Hover) => { if (canHover()) setHover(h); };
+  const leave = () => setHover(null);
+
+  const st = state.stats;
+  // Os três números: o resultado da última forja por um tempo; antes de usar, a Têmpera (a única sem sorteio) prevê.
+  const delta = fresh?.delta ?? (tool === 'temper' ? b?.temper?.delta ?? null : null);
+
   return (
-    <section class="bc-itens" aria-label={t('bench.items')}>
-      <h3>{t('bench.equippedItems')}</h3>
-      <div class="bc-grade">
-        {equipped.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
-      </div>
-      <h3>{t('bench.bagItems', { n: bag.length })}</h3>
-      <div class="bc-grade">
-        {bag.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
-      </div>
-    </section>
+    <div class="forja">
+      <section class="bc-mesa" aria-label={t('bench.anvil')}>
+        <Shelf b={b} wallet={state.wallet} tool={tool} toolOk={toolOk} hover={hover} onHover={enter} onLeave={leave} />
+        <div class="bc-bigorna">
+          {b ? (
+            <button type="button"
+              class={`bc-peca r${b.item.rarity} ${tool !== 'refine' && toolOk(tool) ? 'alvo' : ''} ${deny ? `nega b${deny % 2}` : ''}`}
+              aria-label={t('bench.anvil.piece', { name: itemTitle(b.item), what: tool === 'refine' ? t(touch ? 'bench.anvil.refineHint.touch' : 'bench.anvil.refineHint') : t(`bench.use.${tool}`) })}
+              aria-describedby={hover?.kind === 'anvil' ? 'carta-bancada' : undefined}
+              onClick={() => { if (tool !== 'refine') void use(); else setDeny((d) => d + 1); }}
+              onMouseEnter={(e) => enter({ kind: 'anvil', at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={leave}
+              onFocus={(e) => enter({ kind: 'anvil', at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
+              {/* a arte remonta a cada forja (o golpe e as faíscas tocam de novo); o botão não, para o foco do teclado ficar nele */}
+              <span key={fresh ? `golpe${fresh.n}` : 'parada'} class={`bc-peca-arte ${fresh ? 'golpe' : ''}`} aria-hidden="true">
+                {itemIcon(b.item.baseId) ? <img src={itemIcon(b.item.baseId)} alt="" draggable={false} />
+                  : <span class="item-sigla">{names.base(b.item.baseId).slice(0, 2)}</span>}
+                {fresh ? <span class="bc-faiscas">{SPARKS.map(([a, d], i) => <i key={i} style={{ '--a': `${a}deg`, '--d': `${d}px`, animationDelay: `${(i % 4) * 30}ms` }} />)}</span> : null}
+              </span>
+            </button>
+          ) : <p class="bc-vazio">{t('bench.anvil.empty')}</p>}
+          {matIcon('anvil') ? <img class="bc-bigorna-arte" src={matIcon('anvil')} alt="" aria-hidden="true" /> : null}
+          {b ? <Heat b={b} tool={tool} onHover={enter} onLeave={leave} /> : null}
+        </div>
+        <div class="bc-direita">
+          {b ? <PieceCard b={b} tool={tool} fresh={fresh} onUse={(id) => void use(id)} onAim={setAim} /> : null}
+          {b ? <Preview b={b} tool={tool} aim={aim} touch={touch} ok={tool !== 'refine' && toolOk(tool)} onUse={() => void use()} /> : null}
+        </div>
+      </section>
+
+      {st ? (
+        <section class="numeros" aria-label={t('equip.numbers')}>
+          <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(st.dps)} delta={delta?.dps ?? 0} />
+          <Numero k="vida" icon={glyphIcon('blood')} label={t('equip.life')} value={Math.round(st.life)} delta={delta?.life ?? 0} />
+          <Numero k="defesa" icon={itemIcon('tower_shield')} label={t('equip.defense')} value={st.ehp.total} delta={delta?.ehp ?? 0} hint={t('equip.defense.hint')} />
+        </section>
+      ) : null}
+
+      <Pieces state={state} selected={b?.item.id ?? null} touch={touch} hover={hover} onPick={pick} onHover={enter} onLeave={leave} />
+
+      {hover ? <HoverCard h={hover} b={b} tool={tool} touch={touch} /> : null}
+    </div>
+  );
+}
+
+/** Prateleira: as cinco ferramentas, com o material e quanto há; apagada quando não dá para usar na peça. */
+function Shelf({ b, wallet, tool, toolOk, hover, onHover, onLeave }: {
+  b: BenchView | null; wallet: Record<string, number>; tool: Tool; toolOk: (id: Tool) => boolean;
+  hover: Hover | null; onHover: (h: Hover) => void; onLeave: () => void;
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const choose = (id: Tool) => { lastTool.value = id; };
+  const move = (i: number, dir: number) => {
+    const next = (i + dir + TOOLS.length) % TOOLS.length;
+    const id = TOOLS[next];
+    if (!id) return;
+    choose(id);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div class="bc-prateleira" role="radiogroup" aria-label={t('bench.shelf')}>
+      {TOOLS.map((id, i) => {
+        const mat = TOOL_MAT[id];
+        const have = wallet[mat] ?? 0;
+        const on = tool === id;
+        return (
+          <button key={id} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1}
+            class={`bc-ferr f-${id} ${on ? 'on' : ''} ${b && !toolOk(id) ? 'falta' : ''}`}
+            aria-label={t('bench.shelf.aria', { tool: t(`recipe.${id}`), mat: names.mat(mat), n: fmt(have) })}
+            aria-describedby={hover?.kind === 'tool' && hover.tool === id ? 'carta-bancada' : undefined}
+            onClick={() => choose(id)}
+            onMouseEnter={(e) => onHover({ kind: 'tool', tool: id, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}
+            onFocus={(e) => onHover({ kind: 'tool', tool: id, at: e.currentTarget.getBoundingClientRect() })} onBlur={onLeave}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(i, 1); }
+              else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(i, -1); }
+            }}>
+            <span class="bc-ferr-icone" aria-hidden="true">{matIcon(mat) ? <img src={matIcon(mat)} alt="" /> : null}</span>
+            <span class="bc-ferr-texto" aria-hidden="true"><b>{t(`recipe.${id}`)}</b><small class="num">{fmt(have)}</small></span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 /**
- * Calor do item: quanto ainda dá para Afinar e prender com Grampo. Quando falta Calor, "Avivar" devolve o Calor cheio
- * por ouro (o preço dobra a cada vez no mesmo item; custo e motivo vêm do worker).
+ * Calor em gomos (um por ponto); o que o próximo uso pode gastar (o teto da faixa do worker) aparece listrado. "Avivar
+ * por N" devolve o Calor cheio por ouro (preço e motivo vêm da receita `kindle`).
  */
-function HeatBar({ item, kindle }: { item: ItemView; kindle: BenchView['recipes'][number] | null }) {
+function Heat({ b, tool, onHover, onLeave }: { b: BenchView; tool: Tool; onHover: (h: Hover) => void; onLeave: () => void }) {
   const act = useAct();
-  const frac = item.heatMax > 0 ? item.heat / item.heatMax : 0;
+  const it = b.item;
+  const kindle = b.recipes.find((r) => r.id === 'kindle') ?? null;
   const gold = kindle?.costs.find((c) => c.kind === 'gold')?.amount ?? 0;
-  const show = kindle !== null && item.rarity > 0 && item.heat < item.heatMax;
+  const spend = tool === 'refine' ? b.heatCost.refine[1] : tool === 'reforge' && it.clamp ? b.heatCost.clamp[1] : 0;
+  const cold = it.heatMax <= 0;
+  // no máximo 20 gomos (como no esqueleto): com Calor maior, cada gomo vale mais de 1 ponto
+  const per = Math.max(1, Math.ceil(it.heatMax / 20));
+  const gomos = Math.ceil(it.heatMax / per);
   return (
-    <div class="bc-calor-linha">
-      <div class={`bc-calor ${item.heat === 0 ? 'frio' : ''}`} role="meter" aria-valuemin={0} aria-valuemax={item.heatMax} aria-valuenow={item.heat} aria-label={t('bench.heat')}>
-        <span>{t('bench.heat')}</span>
-        <i aria-hidden="true"><b style={{ width: `${Math.round(frac * 100)}%` }} /></i>
-        <small class="num">{item.heat}/{item.heatMax}</small>
-      </div>
-      {show ? (
-        <Button small disabled={!kindle.ok} title={kindle.reason ? t(kindle.reason) : t('recipeDesc.kindle')}
-          onClick={() => void act({ type: 'craft', recipe: 'kindle', itemId: item.id })}>
-          {t('bench.kindle', { gold: fmt(gold) })}
-        </Button>
+    <div class={`bc-calor ${it.heat === 0 && !cold ? 'frio' : ''}`}>
+      <div class="bc-calor-rotulo"><b>{t('bench.heat')}</b><span>{cold ? t('bench.heat.none') : t('bench.heat.of', { h: it.heat, m: it.heatMax })}</span></div>
+      {cold ? null : (
+        <div class="bc-chamas" role="meter" aria-valuemin={0} aria-valuemax={it.heatMax} aria-valuenow={it.heat}
+          aria-label={`${t('bench.heat.aria', { h: it.heat, m: it.heatMax })}${spend ? `, ${t('bench.heat.next', { n: Math.min(spend, it.heat) })}` : ''}`}
+          style={{ gridTemplateColumns: `repeat(${gomos}, minmax(0, 1fr))` }}
+          onMouseEnter={(e) => onHover({ kind: 'heat', at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}>
+          {Array.from({ length: gomos }, (_, i) => <i key={i} class={i * per < it.heat - spend ? 'cheio' : i * per < it.heat ? 'gasta' : ''} />)}
+        </div>
+      )}
+      {kindle && !cold && it.heat < it.heatMax ? (
+        <button type="button" class="bc-avivar" disabled={!kindle.ok} aria-describedby="bc-calor-dica"
+          onClick={() => void act({ type: 'craft', recipe: 'kindle', itemId: it.id })}>
+          {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t('bench.kindleFor', { gold: fmt(gold) })}</span>
+        </button>
       ) : null}
+      <span id="bc-calor-dica" class="so-leitor">{kindle?.reason ? t(kindle.reason) : t('bench.heat.hint')}</span>
     </div>
   );
 }
 
-/** Ações na linha de cada afixo: escolher o afixo para Afinar ou prender com o Grampo antes da Reforja. */
-function AffixActions({ b, tool }: { b: BenchView; tool: 'refine' | 'reforge' }) {
+/**
+ * A carta da peça: nome na cor da raridade, base, os números da base, os afixos com o tier e a faixa e os espaços
+ * livres. Na Reforja, cada afixo tem o Grampo; no Afinar, os que podem subir pulsam e um clique afina.
+ */
+function PieceCard({ b, tool, fresh, onUse, onAim }: {
+  b: BenchView; tool: Tool; fresh: BenchView['last']; onUse: (affixId: string) => void; onAim: (id: string | null) => void;
+}) {
   const act = useAct();
+  const it = b.item;
+  const base = it.base;
+  // afixos que mudaram na última forja (para piscar em dourado): os que não existiam iguais antes
+  const was = fresh ? new Set(fresh.before.affixes.map((a) => `${a.id}:${a.tier}:${a.value}`)) : null;
+  const free = Math.max(0, b.maxAffixes - it.affixes.length);
   return (
-    <ul class="bc-afixos" role={tool === 'refine' ? 'radiogroup' : 'list'} aria-label={t(tool === 'refine' ? 'bench.pickAffix' : 'bench.clampTitle')}>
-      {b.item.affixes.map((a) => {
-        if (tool === 'refine') {
-          const r = b.refine.find((x) => x.affixId === a.id);
-          const on = refineTarget.value === a.id;
-          return (
-            <li key={a.id}>
-              <button type="button" role="radio" aria-checked={on} class={`bc-afixo ${on ? 'on' : ''} ${r?.ok ? '' : 'falta'}`}
-                title={r?.reason ? t(r.reason) : undefined} onClick={() => { refineTarget.value = a.id; }}>
-                <span>{affixText(a)}</span>
-                <small class="num">{r?.reason === 'craft.err.tierCap' || !r || r.toTier < 1 ? t('bench.atCap', { t: a.tier }) : `T${a.tier} → T${r.toTier}`}</small>
-              </button>
-            </li>
-          );
-        }
-        const held = b.item.clamp === a.id;
-        return (
-          <li key={a.id}>
-            <div class={`bc-afixo ${held ? 'on' : ''}`}>
-              <span>{affixText(a)}</span>
-              <Button small primary={held} onClick={() => void act({ type: 'setClamp', itemId: b.item.id, affixId: held ? null : a.id })}>
-                {t(held ? 'bench.clamped' : 'bench.clamp')}
-              </Button>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Tools({ b }: { b: BenchView }) {
-  const act = useAct();
-  const play = useSfx();
-  const tool = lastTool.value;
-  // Afinar depende do afixo escolhido: custo, pode ou não e motivo vêm da linha desse afixo.
-  const target = tool === 'refine' ? b.refine.find((x) => x.affixId === refineTarget.value) ?? null : null;
-  const base = b.recipes.find((r) => r.id === tool);
-  const rec = tool === 'refine'
-    ? (target ? { ok: target.ok, reason: target.reason, costs: target.costs } : { ok: false, reason: 'craft.err.noTarget', costs: base?.costs ?? [] })
-    : base;
-  const use = async () => {
-    if (!rec) return;
-    const cmd: Command = { type: 'craft', recipe: tool, itemId: b.item.id, ...(target ? { affixId: target.affixId } : {}) };
-    const r = await act(cmd);
-    if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
-  };
-  return (
-    <section class="bc-ferramentas" aria-label={t('bench.tools')}>
-      <div class="bc-lista" role="radiogroup" aria-label={t('bench.tools')}>
-        {TOOLS.map((id) => {
-          const r = b.recipes.find((x) => x.id === id);
-          if (!r) return null;
-          const mat = r.costs.find((c) => c.kind === TOOL_MAT[id]);
-          const icon = matIcon(TOOL_MAT[id]);
-          return (
-            <button key={id} type="button" role="radio" aria-checked={tool === id}
-              class={`bc-ferramenta ${tool === id ? 'on' : ''} ${r.ok ? '' : 'falta'}`}
-              aria-label={`${t(`recipe.${id}`)}, ${t('bench.have', { n: fmt(mat?.have ?? 0) })}`}
-              onClick={() => { lastTool.value = id; }}>
-              <span class="bc-icone" aria-hidden="true">{icon ? <img src={icon} alt="" /> : <i>{t(`recipe.${id}`).slice(0, 1)}</i>}</span>
-              <b>{t(`recipe.${id}`)}</b>
-              <small class="num">{t('bench.have', { n: fmt(mat?.have ?? 0) })}</small>
-            </button>
-          );
-        })}
+    <section class={`bc-carta r${it.rarity}`} aria-labelledby="bc-carta-nome">
+      <div class="faixa">
+        <h3 class="carta-nome" id="bc-carta-nome"><span aria-hidden="true">{RARITY_SHAPE[it.rarity]}</span> {itemTitle(it)}</h3>
+        <div class="carta-base">{t(`rarity.${it.rarity}`)} · {itemSubtitle(it) ?? t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
+          {it.temper > 0 ? <> · {t('item.temper', { n: it.temper })}</> : null}{b.equipped ? <> · <b>{t('item.equipped')}</b></> : null}</div>
       </div>
-      {rec ? (
-        <div class="bc-previa" aria-live="polite">
-          <ToolPreview b={b} tool={tool} />
-          <p class="bc-custo">
-            {rec.costs.map((c) => (
-              <span key={c.kind} class={c.have >= c.amount ? '' : 'neg'}>
-                {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" /> : null}{fmt(c.amount)} {names.mat(c.kind)}
-              </span>
-            ))}
-          </p>
-          <Button primary disabled={!rec.ok} onClick={() => void use()}>{t('bench.use', { tool: t(`recipe.${tool}`) })}</Button>
-          {rec.reason ? <p class="neg small">{t(rec.reason)}</p> : null}
+      {base.dmg || base.armor || base.block || base.life ? (
+        <div class="bc-implicito">
+          {base.dmg ? <span>{t('item.damage', { lo: dec1(base.dmg[0]), hi: dec1(base.dmg[1]) })} · {t('item.aps', { v: String(base.aps ?? 0).replace('.', ',') })}</span> : null}
+          {base.armor ? <span>{t('item.armor', { v: dec1(base.armor) })}</span> : null}
+          {base.block ? <span>{t('item.block', { v: base.block })}</span> : null}
+          {base.life ? <span>{t('item.lifeBase', { v: dec1(base.life) })}</span> : null}
         </div>
       ) : null}
+      <ul class="bc-afixos">
+        {it.implicits.map((a) => (
+          <li key={a.id} class="bc-afixo implicito">
+            <span class="bc-t fx" aria-hidden="true">★</span><span>{affixText(a)} <span class="range">{affixRange(a)}</span></span>
+            {tool === 'polish' ? <Chance b={b} id={a.id} /> : <span />}
+          </li>
+        ))}
+        {it.affixes.map((a) => {
+          // a classe alterna a cada forja (novo0/novo1) para a animação tocar de novo na mesma linha
+          const novo = was && !was.has(`${a.id}:${a.tier}:${a.value}`) ? `novo${(fresh?.n ?? 0) % 2}` : '';
+          const tier = <span class={`bc-t t${a.tier}`} aria-hidden="true">T{a.tier}</span>;
+          const text = <span>{affixText(a)} <span class="range">{affixRange(a)}</span></span>;
+          if (tool === 'refine') {
+            const r = b.refine.find((x) => x.affixId === a.id);
+            const cap = !r || r.reason === 'craft.err.tierCap' || r.toTier < 1;
+            if (r?.ok) {
+              return (
+                <li key={a.id} class={novo}>
+                  <button type="button" class="bc-afixo alvo" aria-label={t('bench.refine.aria', { affix: affixText(a), from: a.tier, to: r.toTier })}
+                    onClick={() => onUse(a.id)} onMouseEnter={() => onAim(a.id)} onFocus={() => onAim(a.id)} onMouseLeave={() => onAim(null)} onBlur={() => onAim(null)}>
+                    {tier}{text}<small class="bc-sobe">T{a.tier} → T{r.toTier}</small>
+                  </button>
+                </li>
+              );
+            }
+            return <li key={a.id} class={`bc-afixo ${novo}`}>{tier}{text}<small class="bc-teto">{cap ? t('bench.refine.cap') : ''}</small></li>;
+          }
+          if (tool === 'reforge') {
+            const held = it.clamp === a.id;
+            return (
+              <li key={a.id} class={`bc-afixo ${held ? 'preso' : ''} ${novo}`}>
+                {tier}{text}
+                <button type="button" class={`bc-grampo ${held ? 'on' : ''}`} aria-pressed={held} aria-label={t('bench.clamp.aria', { affix: affixText(a) })}
+                  onClick={() => void act({ type: 'setClamp', itemId: it.id, affixId: held ? null : a.id })}>
+                  {glyphIcon('shield') ? <img src={glyphIcon('shield')} alt="" /> : null}
+                </button>
+              </li>
+            );
+          }
+          return <li key={a.id} class={`bc-afixo ${novo}`}>{tier}{text}{tool === 'polish' ? <Chance b={b} id={a.id} /> : <span />}</li>;
+        })}
+        {Array.from({ length: free }, (_, i) => <li key={`livre${i}`} class="bc-afixo livre"><span /><span>{t('bench.free')}</span><span /></li>)}
+      </ul>
     </section>
   );
 }
 
-function ToolPreview({ b, tool }: { b: BenchView; tool: Tool }) {
-  switch (tool) {
-    case 'temper': {
-      if (!b.temper) return <p>{t('bench.prev.temperMax')}</p>;
-      const { before, after } = b.temper;
-      return (
-        <div>
-          <p>{t('bench.prev.temper', { from: b.item.temper, to: b.item.temper + 1 })}</p>
-          <ul class="bc-mudanca">
-            {before.dmg && after.dmg ? <li>{t('bench.prev.dmg', { a: `${dec1(before.dmg[0])}–${dec1(before.dmg[1])}`, b: `${dec1(after.dmg[0])}–${dec1(after.dmg[1])}` })}</li> : null}
-            {before.armor !== undefined && after.armor !== undefined ? <li>{t('bench.prev.armor', { a: dec1(before.armor), b: dec1(after.armor) })}</li> : null}
-            {before.life !== undefined && after.life !== undefined ? <li>{t('bench.prev.life', { a: dec1(before.life), b: dec1(after.life) })}</li> : null}
-          </ul>
-        </div>
-      );
-    }
-    case 'polish': {
-      const all = [...b.item.implicits, ...b.item.affixes];
-      return (
-        <div>
-          <p>{t('bench.prev.polish')}</p>
-          <ul class="bc-chances">
-            {all.map((a) => {
-              const p = b.polish.find((x) => x.id === a.id)?.improve ?? 0;
-              return (
-                <li key={a.id}>
-                  <span>{affixText(a)}</span>
-                  <i class="bc-barra" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden="true" />
-                  <b class="num">{Math.round(p * 100)}%</b>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      );
-    }
-    case 'ascension':
-      return (
-        <div>
-          <p>{b.ascension ? (b.ascension.rarityTo > b.item.rarity
-            ? t('bench.prev.ascension', { rarity: t(`rarity.${b.ascension.rarityTo}`) })
-            : t('bench.prev.ascensionAdd')) : t('craft.err.full')}</p>
-          <Pool b={b} />
-        </div>
-      );
-    case 'reforge': {
-      const held = b.item.affixes.find((a) => a.id === b.item.clamp);
-      return (
-        <div>
-          <p>{b.reforge ? t('bench.prev.reforge', { lose: b.reforge.lose, min: b.reforge.min, max: b.reforge.max }) : t('craft.err.needMagic')}</p>
-          {b.reforge ? <p class="bc-dica">{held
-            ? t('bench.prev.clampOn', { affix: affixText(held), lo: b.heatCost.clamp[0], hi: b.heatCost.clamp[1] })
-            : t('bench.prev.clampHint')}</p> : null}
-          <Pool b={b} />
-        </div>
-      );
-    }
-    case 'refine':
-      return (
-        <div>
-          <p>{t('bench.prev.refine', { cap: b.item.bestTier, lo: b.heatCost.refine[0], hi: b.heatCost.refine[1], heat: b.item.heat })}</p>
-          {refineTarget.value && b.refine.some((x) => x.affixId === refineTarget.value) ? null : <p class="bc-dica">{t('bench.prev.refinePick')}</p>}
-        </div>
-      );
-  }
-}
-
-function Pool({ b }: { b: BenchView }) {
-  if (!b.preview.pool.length) return null;
+/** Polimento: a chance de o valor novo do afixo sair maior, ao lado dele na carta (barra e número). */
+function Chance({ b, id }: { b: BenchView; id: string }) {
+  const p = Math.round((b.polish.find((x) => x.id === id)?.improve ?? 0) * 100);
   return (
-    <details class="bc-pool">
-      <summary>{t('bench.pool')}</summary>
-      <p class="small">{t('bench.tiers', { t: b.preview.bestTier })}: {b.preview.tiers.map((x) => (
-        <span key={x.tier} class="tier-chance"><TierBadge tier={x.tier} /> {Math.round(x.chance * 100)}%</span>
-      ))}</p>
-      <ul class="pool">
-        {b.preview.pool.map((p) => <li key={p.id}><span>{t(`stat.${p.stat}`, { v: '#' })}</span> <b>{dec1(p.chance * 100)}%</b></li>)}
-      </ul>
-    </details>
+    <span class="bc-chance">
+      <span class="bc-barrinha" aria-hidden="true"><i style={{ width: `${p}%` }} /></span>
+      <b class="num"><span class="so-leitor">{t('bench.chance.aria')} </span>{p}%</b>
+    </span>
   );
 }
 
-/** Última forja: o item como era e como ficou, e o ganho (equipado) ou a comparação com o equipado (bolsa). */
-function BeforeAfter({ b }: { b: BenchView }) {
-  const last = b.last!;
-  const gain = b.equipped && last.dps !== null && last.ehp !== null
-    ? t('bench.gain', { dps: signedPct(last.dps), ehp: signedPct(last.ehp) })
-    : b.item.cmp && last.before.cmp
-      ? t('bench.gainBag', { a: signedPct(last.before.cmp.dps), b: signedPct(b.item.cmp.dps) })
-      : null;
+/** A prévia da ferramenta escolhida (o texto da receita com os números do worker), o custo e o botão de usar. */
+function Preview({ b, tool, aim, touch, ok, onUse }: { b: BenchView; tool: Tool; aim: string | null; touch: boolean; ok: boolean; onUse: () => void }) {
+  const it = b.item;
+  const rec = b.recipes.find((r) => r.id === tool) ?? null;
+  const target = tool === 'refine' ? b.refine.find((r) => r.affixId === aim) ?? b.refine.find((r) => r.ok) ?? b.refine[0] ?? null : null;
+  const costs: Cost[] = tool === 'refine' ? target?.costs ?? [] : rec?.costs ?? [];
+  const reason = tool === 'refine' ? (b.refine.some((r) => r.ok) ? null : target?.reason ?? 'craft.err.noAffix') : rec?.reason ?? null;
+  let body: ComponentChildren = null;
+  switch (tool) {
+    case 'polish':
+      body = <p>{t('bench.prev.polishNew')} <span class="bc-nota">{t('bench.prev.polishBeside')}</span></p>;
+      break;
+    case 'temper':
+      body = b.temper ? (
+        <>
+          <p>{t('bench.prev.temper', { from: it.temper, to: it.temper + 1 })}</p>
+          {b.temper.before.dmg && b.temper.after.dmg ? <p>{t('bench.prev.dmg', { a: `${dec1(b.temper.before.dmg[0])}–${dec1(b.temper.before.dmg[1])}`, b: `${dec1(b.temper.after.dmg[0])}–${dec1(b.temper.after.dmg[1])}` })}</p> : null}
+          {b.temper.before.armor !== undefined && b.temper.after.armor !== undefined ? <p>{t('bench.prev.armor', { a: dec1(b.temper.before.armor), b: dec1(b.temper.after.armor) })}</p> : null}
+          {b.temper.before.life !== undefined && b.temper.after.life !== undefined ? <p>{t('bench.prev.life', { a: dec1(b.temper.before.life), b: dec1(b.temper.after.life) })}</p> : null}
+          {b.temper.delta ? <p class="bc-nota">{t('bench.prev.temperNumbers')}</p> : null}
+        </>
+      ) : null;
+      break;
+    case 'ascension':
+      body = b.ascension ? (
+        <p>{b.ascension.rarityTo > it.rarity
+          ? t('bench.prev.ascensionNew', { rarity: t(`rarity.${b.ascension.rarityTo}`) })
+          : t('bench.prev.ascensionAddNew')}</p>
+      ) : null;
+      break;
+    case 'reforge': {
+      const held = it.affixes.find((a) => a.id === it.clamp);
+      body = b.reforge ? (
+        <>
+          <p>{held ? t('bench.prev.reforgeHeld', { affix: affixText(held), min: b.reforge.min, max: b.reforge.max })
+            : t('bench.prev.reforgeNew', { lose: b.reforge.lose, min: b.reforge.min, max: b.reforge.max })}</p>
+          <p class="bc-nota">{held ? t('bench.prev.clampOnNew', { lo: b.heatCost.clamp[0], hi: b.heatCost.clamp[1] })
+            : t('bench.prev.clampHintNew', { lo: b.heatCost.clamp[0], hi: b.heatCost.clamp[1] })}</p>
+        </>
+      ) : null;
+      break;
+    }
+    case 'refine':
+      body = reason === 'craft.err.cold' ? <p>{t('bench.prev.refineCold')}</p> : (
+        <>
+          <p>{t(touch ? 'bench.prev.refineNew.touch' : 'bench.prev.refineNew', { cap: it.bestTier })}</p>
+          <p class="bc-nota">{t('bench.prev.refineHeat', { lo: b.heatCost.refine[0], hi: b.heatCost.refine[1], heat: it.heat })}</p>
+        </>
+      );
+      break;
+  }
   return (
-    <div class="bc-antes-depois">
-      <h3>{t('bench.result', { recipe: t(`recipe.${last.recipe}`) })}</h3>
-      {gain ? <p class={`bc-ganho num ${(last.dps ?? 0) >= 0 ? 'pos' : 'neg'}`}>{gain}</p> : null}
-      <div class="bc-comparar">
-        <div><h4>{t('bench.before')}</h4><ItemCard item={last.before} compact /></div>
-        <div><h4>{t('bench.after')}</h4><ItemCard item={b.item} compact /></div>
+    <section class="bc-previa" aria-live="polite" aria-labelledby="bc-previa-titulo">
+      <h3 id="bc-previa-titulo">{t(`recipe.${tool}`)}</h3>
+      {body}
+      {tool !== 'temper' && tool !== 'refine' && b.equipped && ok ? <p class="bc-nota">{t('bench.prev.rollNumbers')}</p> : null}
+      {reason && reason !== 'craft.err.cold' ? <p class="bc-erro">{t(reason)}</p> : null}
+      <div class="bc-custo">
+        <span class="so-leitor">{t('bench.cost.aria')}:</span>
+        {costs.map((c) => (
+          <span key={c.kind} class={c.have >= c.amount ? '' : 'falta'}>
+            {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(c.amount)}</b>
+            <span class="so-leitor">{fmt(c.amount)} {names.mat(c.kind)}</span>
+          </span>
+        ))}
+        <button type="button" class="bc-usar" disabled={tool === 'refine' || !ok} onClick={onUse}>{t(`bench.use.${tool}`)}</button>
       </div>
+    </section>
+  );
+}
+
+/** As peças: o que está na heroína e o que está na bolsa. Um clique (ou Enter) põe a peça na bigorna. */
+function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
+  state: StateSnapshot; selected: string | null; touch: boolean; hover: Hover | null;
+  onPick: (id: string, el: Element) => void; onHover: (h: Hover) => void; onLeave: () => void;
+}) {
+  const worn = Object.values(state.equipment).filter((x): x is ItemView => !!x);
+  const bag = state.inventory.toSorted((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl);
+  const tile = (it: ItemView, isWorn: boolean) => {
+    const on = selected === it.id;
+    const icon = itemIcon(it.baseId);
+    const sub = itemSubtitle(it);
+    return (
+      <button key={it.id} type="button" class={`item r${it.rarity} ${on ? 'na' : ''}`} data-item={it.id} aria-pressed={on}
+        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: t(`rarity.${it.rarity}`) })}
+        aria-describedby={hover?.kind === 'item' && hover.item.id === it.id ? 'carta-item' : undefined}
+        onClick={(e) => onPick(it.id, e.currentTarget)}
+        onMouseEnter={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}
+        onFocus={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onBlur={onLeave}>
+        {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
+        {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
+      </button>
+    );
+  };
+  return (
+    <section class="bc-pecas" aria-labelledby="bc-pecas-titulo">
+      <div class="bc-pecas-topo">
+        <h3 id="bc-pecas-titulo">{t('bench.pieces')}</h3>
+        <small>{t(touch ? 'bench.pieces.hint.touch' : 'bench.pieces.hint')}</small>
+        <button type="button" class="bc-mercador-abrir" onClick={() => { vendorOpen.value = true; }}>
+          {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t('bench.vendorOpen')}</span>
+        </button>
+      </div>
+      <div class="bc-pecas-linha">
+        <div class="bc-grupo g-heroina">
+          <h4>{t('bench.pieces.worn')}</h4>
+          <div class="bc-grade">{worn.map((it) => tile(it, true))}</div>
+        </div>
+        <div class="bc-grupo g-bolsa">
+          <h4>{t('bench.pieces.bag')}</h4>
+          <div class="bc-grade">{bag.map((it) => tile(it, false))}{bag.length === 0 ? <p class="bolsa-vazia">{t('bench.pieces.bagEmpty')}</p> : null}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Carta que segue o mouse: a peça embaixo (a carta do item, com a comparação), a peça na bigorna ou o Calor. */
+function HoverCard({ h, b, tool, touch }: { h: Hover; b: BenchView | null; tool: Tool; touch: boolean }) {
+  if (h.kind === 'item') return <ItemCarta item={h.item} equipped={h.worn} compare style={place(h.at)} />;
+  // a carta de cada ferramenta da prateleira é a receita dela (o que antes ficava na aba Receitas)
+  if (h.kind === 'tool') {
+    return (
+      <div id="carta-bancada" class="carta tingida" role="tooltip" style={{ '--cor': '#f07a24', ...place(h.at) }}>
+        <div class="faixa"><div class="carta-nome">{t(`recipe.${h.tool}`)}</div><div class="carta-base">{names.mat(TOOL_MAT[h.tool])}</div></div>
+        <div class="carta-teclas">{t(`recipeDesc.${h.tool}`)}</div>
+      </div>
+    );
+  }
+  const title = h.kind === 'heat' ? t('bench.heat') : tool === 'refine' ? t('recipe.refine') : t('bench.anvil.strike', { tool: t(`recipe.${tool}`) });
+  const base = h.kind === 'heat' && b ? t('bench.heat.of', { h: b.item.heat, m: b.item.heatMax }) : null;
+  const text = h.kind === 'heat' ? t('bench.heat.hint')
+    : tool === 'refine' ? t(touch ? 'bench.anvil.refineHint.touch' : 'bench.anvil.refineHint') : t(touch ? 'bench.anvil.strikeHint.touch' : 'bench.anvil.strikeHint');
+  return (
+    <div id="carta-bancada" class="carta tingida" role="tooltip" style={{ '--cor': '#f07a24', ...place(h.at) }}>
+      <div class="faixa"><div class="carta-nome">{title}</div>{base ? <div class="carta-base">{base}</div> : null}</div>
+      <div class="carta-teclas">{text}</div>
     </div>
   );
 }
 
-// ─────────────────────────────── Mercador e Receitas ───────────────────────────────
+/** Carta ao lado do alvo, dentro da tela, sem cobri-lo; na metade de baixo da tela, cresce para cima. */
+function place(r: DOMRect): Record<string, string> {
+  const w = typeof innerWidth === 'number' ? innerWidth : 1440;
+  const h = typeof innerHeight === 'number' ? innerHeight : 900;
+  const left = r.right + 10 + 320 <= w - 8 ? r.right + 10 : Math.max(8, r.left - 330);
+  return r.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - r.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, r.top)}px` };
+}
+
+// ───────────── Mercador (provisório: sai para a tela própria no trilho, esqueleto em prototipo-mercador) ─────────────
 
 function VendorTab({ state }: { state: StateSnapshot }) {
   const act = useAct();
@@ -514,15 +689,3 @@ function InsigniaTrade({ state }: { state: StateSnapshot }) {
   );
 }
 
-function RecipesTab() {
-  return (
-    <dl class="journal bc-receitas">
-      {[...TOOLS, 'kindle', 'disenchant'].map((r) => (
-        <div key={r}>
-          <dt>{matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool]) ? <img src={matIcon(r === 'disenchant' ? 'ash' : TOOL_MAT[r as Tool])} alt="" /> : null}{t(`recipe.${r}`)}</dt>
-          <dd class="small">{t(`recipeDesc.${r}`)}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
