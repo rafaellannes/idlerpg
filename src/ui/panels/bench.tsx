@@ -4,7 +4,7 @@ import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots'
 import type { Command } from '../../bridge/protocol';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
-import { affixText, dec1, signedPct } from '../format';
+import { affixText, dec1, roman, signedPct } from '../format';
 import { matIcon } from '../icons';
 import { useAct, useSfx } from '../runtime';
 
@@ -319,6 +319,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         <h4>{t('bench.wallet')}</h4>
         <MaterialList wallet={state.wallet} />
       </section>
+      <Stock state={state} />
       <Trades state={state} />
       <section>
         <h4>{t('recipe.disenchant')}</h4>
@@ -329,6 +330,49 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         </div>
       </section>
     </div>
+  );
+}
+
+/** Nome da área do estoque: zona da campanha ou Círculo (c3 → "Círculo III"). */
+function areaName(key: string): string {
+  return key.startsWith('c') ? t('maps.circle', { n: roman(Number(key.slice(1))) }) : names.zone(key);
+}
+
+/**
+ * Estoque da área: itens Encantados e Primorosos do nível dela, renovados por mapas jogados (nunca pelo relógio). Clicar
+ * numa peça mostra o cartão e a comparação com o equipado; o preço e tudo o que aparece vêm do worker.
+ */
+function Stock({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const s = state.shop;
+  const [pick, setPick] = useState<number | null>(null);
+  const sel = s.items.find((e) => e.index === pick && !e.bought) ?? s.items.find((e) => !e.bought) ?? null;
+  const gold = state.wallet.gold ?? 0;
+  return (
+    <section class="bc-estoque">
+      <h4>{t('bench.stock', { area: areaName(s.area) })}</h4>
+      <p class="small muted">{t('bench.stockHint', { n: s.refreshIn })}</p>
+      {s.areas.length > 1 ? (
+        <Choice label={t('bench.stockArea')} value={s.area} options={s.areas.map((a) => a.key)} text={areaName}
+          onChange={(k) => { setPick(null); void act({ type: 'shopView', area: k }); }} />
+      ) : null}
+      <div class="bc-estoque-grade">
+        {s.items.map((e) => (
+          <div key={`${s.area}:${e.index}`} class={`bc-estoque-peca ${e.bought ? 'vendida' : ''}`}>
+            <ItemSlot item={e.item} selected={sel?.index === e.index} onClick={() => setPick(e.index)} />
+            <small class="num">{e.bought ? t('bench.soldOut') : `${fmt(e.price)}`}</small>
+          </div>
+        ))}
+      </div>
+      {sel ? (
+        <div class="bc-estoque-escolha">
+          <ItemCard item={sel.item} compact />
+          <Button primary disabled={gold < sel.price} onClick={() => void act({ type: 'shopBuy', area: s.area, index: sel.index })}>
+            {t('bench.stockBuy', { price: fmt(sel.price) })}
+          </Button>
+        </div>
+      ) : <p class="small muted">{t('bench.stockEmpty', { n: s.refreshIn })}</p>}
+    </section>
   );
 }
 

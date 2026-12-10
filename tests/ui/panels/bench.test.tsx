@@ -166,6 +166,23 @@ describe('BenchPanel', () => {
     expect(sent).toContainEqual({ type: 'trade', id: 'ascensionAsh', times: 4 });
   });
 
+  it('o Mercador mostra o estoque da área e compra a peça escolhida pelo preço dela', () => {
+    // Arrange
+    const { state } = forge(false);
+    const second = state.shop.items[1]!;
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+
+    // Act
+    fireEvent.click(document.querySelectorAll<HTMLElement>('.bc-estoque-grade .slot')[1]!);
+    fireEvent.click(screen.getByRole('button', { name: `Comprar por ${second.price.toLocaleString('pt-BR')} Ouro` }));
+
+    // Assert
+    expect(screen.getByText('Estoque: Pátio em Cinzas')).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'shopBuy', area: 'z1', index: 1 });
+  });
+
   it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {
     // Arrange
     const { state } = forge(false, (g) => g.eco.grant('ins:brutality', 5, 'teste'));

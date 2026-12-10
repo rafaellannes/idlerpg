@@ -90,6 +90,7 @@ export const MIGRATIONS: Record<number, Migration> = {
       ...state,
       settings: { ...(state.settings as Json), autoHeart: onb.skipped === true },
       onboarding: { ...onb, pending: {} },
+      shop: { maps: 0, gen: 0, bought: {} },
       characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), bagSold: 0, lairWait: 0 })),
     };
   },

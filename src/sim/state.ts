@@ -155,5 +155,11 @@ export const gameStateSchema = z.object({
     pending: z.record(z.string(), z.number().int().min(0)),
   }),
   pendingLair: z.boolean(),
+  /** Estoque do Mercador (src/sim/shop.ts): mapas desde a última renovação, renovação atual e índices comprados por área. */
+  shop: z.object({
+    maps: z.number().int().min(0),
+    gen: z.number().int().min(0),
+    bought: z.record(z.string(), z.array(z.number().int().min(0))),
+  }),
 });
 export type GameStateData = z.infer<typeof gameStateSchema>;

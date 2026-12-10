@@ -10,6 +10,7 @@ import { ashValue, equipSlotsFor, generateItem, sellPrice, slotOf } from './item
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
+import { noteShopMap, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
@@ -28,7 +29,7 @@ const COMMAND_LOG_SIZE = 100;
 /** Marca em `seenTips` de que o aviso de bolsa cheia já apareceu (aparece uma vez por conta). */
 const BAG_FULL_TIP = 'invFull';
 /** Comandos que só mudam estado de tela (não precisam disparar save). */
-const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissDeath']);
+const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissDeath', 'shopView']);
 
 export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
 
@@ -90,6 +91,7 @@ export function newGameState(seed: number): GameStateData {
     seenTips: [],
     onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
     pendingLair: false,
+    shop: { maps: 0, gen: 0, bought: {} },
   };
 }
 
@@ -103,6 +105,8 @@ export class Game {
   death: DeathSummary | null = null;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** Área cujo estoque o Mercador mostra (só da tela; null = a área atual). */
+  shopArea: string | null = null;
   /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
   lab = false;
   /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
@@ -595,6 +599,7 @@ export class Game {
     const c = this.needChar();
     const content = run.plan.content;
     c.stats.maps++;
+    noteShopMap(this.s); // o estoque do Mercador renova por mapas jogados, nunca pelo relógio
     this.pushSample(c, run, false);
     this.lastReport = {
       content: content.key, ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained,
@@ -1032,6 +1037,11 @@ export class Game {
         return { ok: true };
       }
       case 'lab': return this.labCommand(c, cmd.what);
+      case 'shopBuy': return this.counted(this.shopBuy(c, cmd.area, cmd.index), 'trade');
+      case 'shopView': {
+        this.shopArea = cmd.area;
+        return { ok: true };
+      }
       case 'benchSelect': {
         if (this.benchItem !== cmd.itemId) this.benchLast = null;
         this.benchItem = cmd.itemId;
@@ -1208,6 +1218,21 @@ export class Game {
     if (!tr) return { ok: false, err: 'err.unknown' };
     if (!this.eco.spend([{ kind: tr.from, amount: tr.give * times }], `trade:${id}`)) return { ok: false, err: 'err.cost' };
     this.eco.grant(tr.to, tr.get * times, `trade:${id}`);
+    return { ok: true };
+  }
+
+  /** Compra o item `index` do estoque da área: o mesmo item que a tela mostra (mesma semente), pelo preço do nível. */
+  private shopBuy(c: Character, key: string, index: number): CommandResult {
+    const area = shopAreas(this, c).find((a) => a.key === key);
+    const entry = area ? stockOf(this.s, area).find((e) => e.index === index) : undefined;
+    if (!area || !entry) return { ok: false, err: 'err.unknown' };
+    if (entry.bought) return { ok: false, err: 'err.soldOut' };
+    if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    if (!this.eco.spend([{ kind: 'gold', amount: entry.price }], `shop:${key}`)) return { ok: false, err: 'err.cost' };
+    c.inventory.push(generateItem({
+      id: this.nextId(), seed: entry.item.seed, ilvl: entry.item.ilvl, rarity: entry.item.rarity, src: `shop:${key}`, tick: this.s.tick, era: this.s.era.id,
+    }));
+    (this.s.shop.bought[key] ??= []).push(index);
     return { ok: true };
   }
 

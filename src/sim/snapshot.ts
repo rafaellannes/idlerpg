@@ -10,6 +10,7 @@ import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
 import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
+import { currentAreaKey, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { EQUIP_SLOTS, type Character, type Item } from './state';
@@ -553,6 +554,22 @@ function objective(g: Game, c: Character): Objective {
   return all[g.s.mapCounter % all.length] ?? main;
 }
 
+/** Estoque do Mercador: a área escolhida na tela (ou a atual), com preço, comparação e quando renova. */
+function shopView(g: Game, c: Character): StateSnapshot['shop'] {
+  const areas = shopAreas(g, c);
+  const has = (k: string) => areas.some((a) => a.key === k);
+  const cur = currentAreaKey(c);
+  const chosen = g.shopArea;
+  const key = chosen !== null && has(chosen) ? chosen : has(cur) ? cur : areas[0]?.key ?? cur;
+  const area = areas.find((a) => a.key === key);
+  return {
+    areas: areas.map((a) => ({ key: a.key, level: a.level })),
+    area: key,
+    items: area ? stockOf(g.s, area).map((e) => ({ index: e.index, price: e.price, bought: e.bought, item: itemView(g, e.item, true) })) : [],
+    refreshIn: DATA.economy.shop.refreshMaps - g.s.shop.maps,
+  };
+}
+
 /** Trocas do Mercador: taxa, quanto o jogador tem e quantas trocas dá para fazer agora. */
 function tradesView(g: Game): StateSnapshot['trades'] {
   const rate = (id: StateSnapshot['trades']['rates'][number]['id'], from: string, give: number, to: string, get: number) => {
@@ -613,6 +630,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     bench: benchView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     trades: tradesView(g),
+    shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps },
     toasts,
     death: g.death,
     report: g.lastReport,

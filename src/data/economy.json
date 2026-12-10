@@ -23,6 +23,7 @@
     { "id": "polishAsh", "from": "polish", "give": 1, "to": "ash", "get": 2 }
   ],
   "insigniaTrade": { "give": 3 },
+  "shop": { "size": [4, 6], "refreshMaps": 10, "exquisiteChance": 0.3, "price": [0, 400, 1500], "priceGrowth": 1.06 },
   "drops": {
     "itemChance": 0.012,
     "goldChance": 0.18,

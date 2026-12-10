@@ -37,6 +37,9 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setAutoMode'), mode: z.enum(['repeat', 'advance']) }),
   z.object({ type: z.literal('setSettings'), settings: settingsSchema.partial() }),
   z.object({ type: z.literal('forgeHeart') }),
+  /** Estoque do Mercador: comprar o item `index` da área (Pátio, Salão, Círculos); `shopView` só troca a área na tela. */
+  z.object({ type: z.literal('shopBuy'), area: z.string(), index: z.number().int().min(0) }),
+  z.object({ type: z.literal('shopView'), area: z.string() }),
   z.object({ type: z.literal('enterLair') }),
   z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
   /** Troca com taxa fixa no Mercador, `times` vezes. Insígnias: `from` (dá N iguais) e `to` (recebe 1). */

@@ -463,6 +463,18 @@ export const economySchema = z.object({
   })),
   /** N Insígnias iguais viram 1 à escolha. */
   insigniaTrade: z.object({ give: z.number().int().min(2) }),
+  /**
+   * Estoque por área: quantos itens (faixa), a cada quantos mapas jogados renova, chance de Primoroso (o resto é
+   * Encantado), preço base por raridade [Comum, Encantado, Primoroso] e crescimento por nível do item (o mesmo do ouro
+   * dos monstros, monsters.json → scaling.goldGrowth, para o gasto acompanhar a renda).
+   */
+  shop: z.object({
+    size: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+    refreshMaps: z.number().int().min(1),
+    exquisiteChance: z.number().min(0).max(1),
+    price: z.array(z.number().min(0)).length(3),
+    priceGrowth: z.number().min(1),
+  }),
   drops: z.object({
     itemChance: z.number(),
     goldChance: z.number(),
