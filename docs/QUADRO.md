@@ -1,0 +1,43 @@
+# Quadro de frentes
+
+Pedido do usuário em 2026-12-10: "vamos passar a controlar por aqui... você é tipo o chefe, analisa o que precisa
+ajustar e delega pra outras num fluxo organizado".
+
+- **Coordenação:** a sessão "Auditoria de protótipo IDLE ARPG" (`local_26e0983a-1529-4a4f-afe9-0c65bccd95e2`,
+  branch `claude/idle-arpg-prototype-audit-5f2def`). Ela analisa, delega, confere e integra; não escreve código do
+  jogo. Só ela edita este quadro.
+- **Regras de branch e integração:** `docs/FLUXO-GIT.md`.
+- **Evidências e prioridades:** `docs/auditoria/2026-12-10-diversao/DIVERSAO.md` e `ADENDO-unicos-loja-pocoes.md`.
+- **Como as frentes trabalham:**
+  - cada frente é uma sessão numa worktree própria;
+  - cada parte termina com commit no seu branch e um relatório para a coordenação;
+  - a coordenação revisa, faz o rebase quando precisa e integra com `node scripts/git/integrar.mjs`;
+  - as frentes não integram no `master` sozinhas.
+
+## Frentes
+
+| # | Frente | Itens (achados) | Arquivos principais | Depende de | Sessão / branch | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game, na pasta principal (fluxo antigo) | em andamento |
+| F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | em andamento |
+| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | a abrir agora | — |
+| F2 | Especificação de únicos e gatilhos (só documento) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | a abrir agora | — |
+| F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | F0a e F0b integradas (`arena.ts`) | — | aguardando |
+| F4 | Combate: poções → gatilhos e horda → variedade | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | F0b integrada; spec F2 aprovada | — | aguardando |
+| F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4; nome e escopo decididos | — | aguardando |
+| F6 | Decisões com troca (Fervor, bênção de 1 entre 3) | D2, D8 | `zones.json`, `game.ts` | decisão do usuário (Fase 1 ou 2) | — | aguardando |
+| F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
+| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/<data>/` | F0a e F0b integradas | coordenação | aguardando |
+
+## Decisões que esperam o usuário
+
+1. Nome da raridade nova (sugestão: Jurado) e se os únicos entram na Fase 1.
+2. Aposta com ouro no Mercador (fora da F1 até decidir).
+3. Fervor e bênção na Fase 1 ou na Fase 2.
+4. Metas de diversão da seção 8 do parecer como metas do projeto.
+5. Proposta de identidade visual (com a F0a).
+
+## Registro
+
+- 2026-12-10: quadro criado; F1 e F2 abertas. F3, F4 e F5 esperam as frentes F0 porque mexem em `arena.ts` e
+  `combat.ts`, que estão com mudanças grandes ainda sem commit.
