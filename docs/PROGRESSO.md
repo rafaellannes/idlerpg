@@ -451,3 +451,8 @@ Branch `claude/f1-economia-2b8bf0`. Evidências: `docs/auditoria/2026-12-10-dive
   à vista, preço pelo nível da área, 5 apostas por área renovadas com o estoque, só à mão; pronta para receber o Abrasado
   (`gamble.unique`, parte I11). Testes em `tests/sim/gamble.test.ts` e na tela da Bancada; captura em
   `art/raw/telas2/mercador-aposta-*.png`. Sugestão pendente: proteção contra azar para o Primoroso da aposta.
+- **Medição da F1 depois do rebase sobre o master com as skills novas** (mesmos comandos): diversão em 10 h, 8 partidas,
+  Lascas 118–289, no máximo 4–5 Insígnias iguais, Covil em todas (5–9 mapas, 1º aos 91–252 min; a ativa da semente 14
+  deixou de ficar presa), 1 aviso de bolsa cheia, objetivo parado no máximo 12–18 min, 1–4 mortes. Dreno de ouro no
+  simulador: 80/94/71% (semente 1) e 69/90/65% (semente 3), dentro de 80–90% em 2 de 6; o resto do pendente acima vale.
+  Primeira hora (`npm run personas`): nível 13, Pátio aos 9 min, campanha aos 25–28 min, 0,1–0,3 morte.
