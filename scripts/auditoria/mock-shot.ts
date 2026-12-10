@@ -1,6 +1,7 @@
 /**
  * Auditoria: captura dos mocks HTML estáticos de uma pasta em 1440×900 e 360×780 (página inteira no celular).
  *   npx tsx scripts/auditoria/mock-shot.ts docs/auditoria/<data>/mocks   → <AUDIT_OUT>/screens/mock-<nome>-<largura>.png
+ * Com MOCK_FULL=1, captura a página inteira também em 1440 (quadros mais altos que a tela).
  */
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -21,7 +22,7 @@ async function main(): Promise<void> {
         const page = await browser.newPage({ viewport: { width: w, height: h } });
         await page.goto(pathToFileURL(resolve(dir, f)).href);
         await page.waitForTimeout(500);
-        await page.screenshot({ path: `${screens}/mock-${f.replace('.html', '')}-${w}.png`, fullPage: w === 360 });
+        await page.screenshot({ path: `${screens}/mock-${f.replace('.html', '')}-${w}.png`, fullPage: w === 360 || process.env.MOCK_FULL === '1' });
         await page.close();
       }
     }
