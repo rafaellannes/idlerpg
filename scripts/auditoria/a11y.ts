@@ -187,8 +187,8 @@ async function zoom200(browser: Browser, base: string): Promise<Record<string, u
 }
 
 async function main(): Promise<void> {
-  const server = await preview({ preview: { port: 4320, strictPort: true, open: false }, logLevel: 'warn' });
-  const base = 'http://localhost:4320';
+  const server = await preview({ preview: { port: Number(process.env.AUDIT_PORT ?? 4320), strictPort: true, open: false }, logLevel: 'warn' });
+  const base = `http://localhost:${process.env.AUDIT_PORT ?? 4320}`;
   const browser = await chromium.launch({ executablePath: CHROME });
   try {
     for (const w of WIDTHS) {

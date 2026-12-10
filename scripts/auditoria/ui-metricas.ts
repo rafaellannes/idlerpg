@@ -4,6 +4,7 @@
  * controles há na tela, quanto da arena a interface cobre, e quais peças batem no checklist de "cara de IA".
  *
  * Uso: npm run build && npx tsx scripts/auditoria/ui-metricas.ts [larguras=1440,360]
+ * UI_DIST=<pasta> mede outra build (ex.: a do master, para o antes e depois).
  * Saída em $AUDIT_OUT/ui/metricas-<largura>.json e capturas em screens/ui-<tela>-<largura>.png.
  */
 import { writeFileSync } from 'node:fs';
@@ -28,6 +29,8 @@ interface Metrics {
   fonts: Record<string, number>; fontSizes: number; textColors: number; backgrounds: number; borders: number;
   radii: string[]; shadows: number; words: number; textBlocks: number; controls: number; smallText: number;
   uiCoverPct: number; allCapsLabels: number; centeredBlocks: number; nativeControls: number; emoji: number;
+  /** Avisos visíveis ao mesmo tempo (meta da F10: no máximo 1) e blocos de texto em fonte de sistema (meta: 0). */
+  toasts: number; systemFontBlocks: number;
 }
 
 async function measure(page: Page, screen: string): Promise<Metrics> {
@@ -89,6 +92,8 @@ async function measure(page: Page, screen: string): Promise<Metrics> {
       screen: name, fonts: Object.fromEntries(fonts), fontSizes: sizes.size, textColors: colors.size, backgrounds: bgs.size,
       borders: borders.size, radii: [...radii], shadows: shadows.size, words, textBlocks: blocks, controls, smallText: small,
       uiCoverPct: Math.round((covered / total) * 100), allCapsLabels: caps, centeredBlocks: centered, nativeControls: native, emoji,
+      toasts: document.querySelectorAll('.toast').length,
+      systemFontBlocks: [...fonts].filter(([f]) => !['Jacquard 12', 'Alegreya SC', 'Alegreya'].includes(f)).reduce((n, [, c]) => n + c, 0),
     };
   }, screen);
 }
@@ -103,8 +108,8 @@ async function openWindow(page: Page, label: string): Promise<boolean> {
 }
 
 async function main(): Promise<void> {
-  const server = await preview({ preview: { port: 4321, strictPort: true, open: false }, logLevel: 'warn' });
-  const base = 'http://localhost:4321';
+  const server = await preview({ preview: { port: Number(process.env.AUDIT_PORT ?? 4321), strictPort: true, open: false }, build: { outDir: process.env.UI_DIST ?? 'dist' }, logLevel: 'warn' });
+  const base = `http://localhost:${process.env.AUDIT_PORT ?? 4321}`;
   const browser = await chromium.launch({ executablePath: CHROME });
   try {
     for (const w of WIDTHS) {
@@ -147,6 +152,7 @@ async function main(): Promise<void> {
         tela: m.screen, fontes: Object.keys(m.fonts).length, tamanhos: m.fontSizes, coresTexto: m.textColors, fundos: m.backgrounds,
         bordas: m.borders, cantos: m.radii.length, sombras: m.shadows, palavras: m.words, controles: m.controls,
         textoPequeno: m.smallText, maiusculas: m.allCapsLabels, cobreTela: `${m.uiCoverPct}%`, nativos: m.nativeControls,
+        avisos: m.toasts, fonteSistema: m.systemFontBlocks,
       })));
       console.log('fontes por tela:', out.map((m) => `${m.screen}: ${Object.entries(m.fonts).map(([f, n]) => `${f}(${n})`).join(', ')}`).join(' | '));
       await ctx.close();

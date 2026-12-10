@@ -11,10 +11,12 @@ import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
 import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from './icons';
-import { MapReportCard, Objective } from './hud';
+import { MapReportCard, Objective, toastParams } from './hud';
 import { WindowBoundary } from './kit';
 import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
+import { prefs } from './prefs';
+import { shortcutLabel } from './hotkeys';
 import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import { touchKey } from './touch';
@@ -56,7 +58,7 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
   return (
     <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': `${(3 - col) * 60 + 21}px` }}>
       <b>{t(`onb.${g.id}.title`)}</b>
-      <p>{t(touchKey(`onb.${g.id}`, g.id === 'equip'), { key: KEY_OF[g.target] })}</p>
+      <p>{t(touchKey(`onb.${g.id}`, g.id === 'equip'), { key: shortcutLabel(g.target, prefs.value.singleKey) })}</p>
       {g.first ? <button type="button" class="guia-pular" onClick={() => void act({ type: 'skipOnboarding' })}>{t('onb.skip')}</button> : null}
     </section>
   );
@@ -67,6 +69,7 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
 /** Moedas (com o ouro por hora) sobre uma grade de botões de ícone com a tecla no canto, como no PoE e no Hero Siege. */
 export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> }) {
   const open = openWindow.value;
+  const single = prefs.value.singleKey;
   const w = state.wallet;
   const goldRate = rateText(state.telemetry.samples, state.telemetry.goldPerHour, 'hud.rate.gold');
   return (
@@ -80,10 +83,10 @@ export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: re
         {tabs.map((id) => {
           const icon = menuIcon(id);
           return (
-            <button key={id} type="button" aria-pressed={open === id} aria-label={t(`tab.${id}`)} title={`${t(`tab.${id}`)} (${KEY_OF[id]})`}
+            <button key={id} type="button" aria-pressed={open === id} aria-label={t(`tab.${id}`)} title={`${t(`tab.${id}`)} (${shortcutLabel(id, single)})`}
               class={`${open === id ? 'ativo' : ''} ${state.guide?.target === id ? 'guia-alvo' : ''}`} onClick={() => toggleWindow(id)}>
               {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${id}`).slice(0, 2)}</span>}
-              <kbd>{KEY_OF[id]}</kbd>
+              {single ? <kbd>{KEY_OF[id]}</kbd> : null}
               {dots[id] ? <span class={`ponto ponto-${dots[id]}`} title={t(`hud.attention.${id}.${dots[id]}`)} /> : null}
             </button>
           );
@@ -223,11 +226,11 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
   const m = client.hud.value?.map;
   return (
-    <aside class="direita">
+    <section class="direita" aria-label={t('hud.route')}>
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
-    </aside>
+    </section>
   );
 }
 
@@ -322,7 +325,7 @@ export function Chronicle() {
         </div>
       ) : null}
       {list.length ? (
-        <ul>{list.map((e) => <li key={e.id} class={`tom-${e.tone}`}><time class="num">{clock(e.at)}</time>{chronText(e)}</li>)}</ul>
+        <ul>{list.map((e) => { const text = chronText(e); return <li key={e.id} class={`tom-${e.tone}`} title={text}><time class="num">{clock(e.at)}</time>{text}</li>; })}</ul>
       ) : <p class="vazio">{t('hud.chronicle.empty')}</p>}
     </section>
   );
@@ -334,7 +337,7 @@ export function chronText(e: ChronEntry): string {
     case 'chron.drop': return t(e.key, { base: names.base(String(p.base)), rarity: t(`rarity.${p.rarity}`) });
     case 'chron.boss': return t(e.key, { boss: names.mon(String(p.kind)) });
     case 'chron.event.shrine': return t(e.key, { shrine: t(`buff.shrine_${p.kind}`) });
-    default: return t(e.key, p);
+    default: return t(e.key, toastParams(p));
   }
 }
 

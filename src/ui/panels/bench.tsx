@@ -82,11 +82,11 @@ function ItemPicker({ state, selected }: { state: StateSnapshot; selected: strin
   const bag = state.inventory.toSorted((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl);
   return (
     <section class="bc-itens" aria-label={t('bench.items')}>
-      <h4>{t('bench.equippedItems')}</h4>
+      <h3>{t('bench.equippedItems')}</h3>
       <div class="bc-grade">
         {equipped.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
       </div>
-      <h4>{t('bench.bagItems', { n: bag.length })}</h4>
+      <h3>{t('bench.bagItems', { n: bag.length })}</h3>
       <div class="bc-grade">
         {bag.map((it) => <ItemSlot key={it.id} item={it} selected={selected === it.id} onClick={() => pick(it.id)} />)}
       </div>
@@ -301,11 +301,11 @@ function BeforeAfter({ b }: { b: BenchView }) {
       : null;
   return (
     <div class="bc-antes-depois">
-      <h4>{t('bench.result', { recipe: t(`recipe.${last.recipe}`) })}</h4>
+      <h3>{t('bench.result', { recipe: t(`recipe.${last.recipe}`) })}</h3>
       {gain ? <p class={`bc-ganho num ${(last.dps ?? 0) >= 0 ? 'pos' : 'neg'}`}>{gain}</p> : null}
       <div class="bc-comparar">
-        <div><h5>{t('bench.before')}</h5><ItemCard item={last.before} compact /></div>
-        <div><h5>{t('bench.after')}</h5><ItemCard item={b.item} compact /></div>
+        <div><h4>{t('bench.before')}</h4><ItemCard item={last.before} compact /></div>
+        <div><h4>{t('bench.after')}</h4><ItemCard item={b.item} compact /></div>
       </div>
     </div>
   );
@@ -318,7 +318,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
   return (
     <div class="bc-mercador">
       <section>
-        <h4>{t('bench.vendor')}</h4>
+        <h3>{t('bench.vendor')}</h3>
         <ul class="vendor">
           {state.vendor.map((v) => (
             <li key={v.id} class="row gap">
@@ -331,7 +331,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         </ul>
       </section>
       <section>
-        <h4>{t('bench.wallet')}</h4>
+        <h3>{t('bench.wallet')}</h3>
         <MaterialList wallet={state.wallet} />
       </section>
       {state.merchant ? <Wanderer state={state} /> : null}
@@ -339,7 +339,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
       {state.shop.gamble ? <Gamble state={state} /> : null}
       <Trades state={state} />
       <section>
-        <h4>{t('recipe.disenchant')}</h4>
+        <h3>{t('recipe.disenchant')}</h3>
         <p class="small muted">{t('recipeDesc.disenchant')}</p>
         <div class="row wrap gap">
           <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 0 })}>{t('bench.disenchantAll')} ({t('rarity.0')})</Button>
@@ -357,7 +357,7 @@ function Wanderer({ state }: { state: StateSnapshot }) {
   const gold = state.wallet.gold ?? 0;
   return (
     <section class="bc-errante">
-      <h4>{t('bench.wanderer')}</h4>
+      <h3>{t('bench.wanderer')}</h3>
       <p class="small muted">{t('bench.wandererHint')}</p>
       <ul class="bc-errante-ofertas">
         {offers.map((o) => (
@@ -394,7 +394,7 @@ function Stock({ state }: { state: StateSnapshot }) {
   const gold = state.wallet.gold ?? 0;
   return (
     <section class="bc-estoque">
-      <h4>{t('bench.stock', { area: areaName(s.area) })}</h4>
+      <h3>{t('bench.stock', { area: areaName(s.area) })}</h3>
       <p class="small muted">{t('bench.stockHint', { n: s.refreshIn })}</p>
       {s.areas.length > 1 ? (
         <Choice label={t('bench.stockArea')} value={s.area} options={s.areas.map((a) => a.key)} text={areaName}
@@ -433,7 +433,7 @@ function Gamble({ state }: { state: StateSnapshot }) {
   const gold = state.wallet.gold ?? 0;
   return (
     <section class="bc-aposta">
-      <h4>{t('bench.gamble', { area: areaName(state.shop.area) })}</h4>
+      <h3>{t('bench.gamble', { area: areaName(state.shop.area) })}</h3>
       <p class="small muted">{t('bench.gambleHint')}</p>
       <div class="field">
         <span>{t('bench.gambleSlot')}</span>
@@ -460,7 +460,7 @@ function Trades({ state }: { state: StateSnapshot }) {
   const tr = state.trades;
   return (
     <section class="bc-trocas">
-      <h4>{t('bench.trades')}</h4>
+      <h3>{t('bench.trades')}</h3>
       <p class="small muted">{t('bench.tradesHint')}</p>
       <ul class="vendor">
         {tr.rates.map((r) => (
@@ -489,7 +489,7 @@ function InsigniaTrade({ state }: { state: StateSnapshot }) {
   const to = pickTo && targets.includes(pickTo) ? pickTo : targets[0] ?? null;
   return (
     <div class="bc-troca-ins">
-      <h5>{t('bench.tradeIns', { n: ins.give })}</h5>
+      <h4>{t('bench.tradeIns', { n: ins.give })}</h4>
       {from && to ? (
         <>
           <div class="field">

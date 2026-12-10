@@ -63,6 +63,8 @@ export function SettingsPanel({ state }: { state: StateSnapshot }) {
           ))}
         </div>
         <Toggle label={t('settings.reduceFx')} checked={p.reduceFx} onChange={(on) => setPrefs({ reduceFx: on })} />
+        <Toggle label={t('settings.singleKey')} hint={t(p.singleKey ? 'settings.singleKey.on' : 'settings.singleKey.off')} checked={p.singleKey}
+          onChange={(on) => setPrefs({ singleKey: on })} />
         <div class="row wrap gap" role="radiogroup" aria-label={t('settings.damageNumbers')}>
           <span class="small">{t('settings.damageNumbers')}:</span>
           {(['all', 'crit', 'off'] as const).map((m) => (

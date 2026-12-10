@@ -1,0 +1,353 @@
+{
+ "width": 1440,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 29
+  },
+  {
+   "screen": "hud",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 36
+  },
+  {
+   "screen": "Inventário",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 46
+  },
+  {
+   "screen": "Inventário › Materiais",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Inventário › Lixeira",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Inventário › Baú da Era",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 21
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Personagem",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 41
+    }
+   ],
+   "passes": 50
+  },
+  {
+   "screen": "Skills",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 35
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Skills › Talentos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 32
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Skills › IA do herói",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Filtro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 28
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada › Mercador",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 44
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "screen": "Bancada › Receitas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 21
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "screen": "Mapas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 24
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Opções",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 42
+  }
+ ],
+ "extra": {
+  "tabCriar": {
+   "visited": 2,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói"
+   ]
+  },
+  "tabHud": {
+   "visited": 5,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi"
+   ]
+  },
+  "tabBancada": {
+   "visited": 13,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador",
+    "button:Receitas",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador",
+    "button:Receitas",
+    "button:Entendi",
+    "button:Inventário",
+    "button:Personagem",
+    "button:Skills",
+    "button:Filtro",
+    "button:Bancada",
+    "button:Mapas",
+    "button:Opções",
+    "button:Equipar melhorias3",
+    "button:Fechar",
+    "button:Forjar",
+    "button:Mercador"
+   ]
+  },
+  "trancadas": [
+   "Ruptura"
+  ],
+  "escNaoFecha": [],
+  "animacoesComMovimentoReduzido": 0,
+  "animacoesSemPreferencia": 0
+ }
+}

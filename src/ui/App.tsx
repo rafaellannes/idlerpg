@@ -8,7 +8,8 @@ import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, W
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { primeSeen } from './seen';
-import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
+import { TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
+import { keyAction } from './hotkeys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel } from './panels/bench';
@@ -35,7 +36,7 @@ export function App() {
   useEffect(() => {
     if (!state || state.rev === lastRev.current) return;
     lastRev.current = state.rev;
-    pushToasts(state.toasts);
+    pushToasts(state.toasts, client.hud.peek()?.map.seconds ?? 0);
     for (const x of state.toasts) if (x.key === 'toast.unlock' || x.key === 'toast.renown' || x.key.startsWith('toast.slotOpen.')) sfx?.play('unlock');
   }, [state?.rev]);
 
@@ -67,11 +68,10 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       sfx?.unlock();
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Escape') { closeWindow(); return; }
-      const tab = SHORTCUTS[e.key.toLowerCase()];
-      if (tab && state && (state.tabs.includes(TAB_UNLOCK[tab]) || tab === 'settings')) toggleWindow(tab);
+      const a = keyAction({ key: e.key, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, tag: (e.target as HTMLElement | null)?.tagName ?? '' }, prefs.peek().singleKey);
+      if (!a) return;
+      if ('close' in a) { closeWindow(); return; }
+      if (state && (state.tabs.includes(TAB_UNLOCK[a.open]) || a.open === 'settings')) toggleWindow(a.open);
     };
     const unlock = () => sfx?.unlock();
     addEventListener('keydown', onKey);
@@ -81,13 +81,13 @@ export function App() {
 
   if (!state) return <div class="splash"><p>{t('loading')}</p></div>;
   // O aviso do save que não abriu vale também na criação: é onde o jogador cai quando nenhuma cópia abre.
-  if (!state.char) return <><CreateScreen state={state} /><SaveNoticeCard /></>;
+  if (!state.char) return <CreateScreen state={state} />;
   return <GameScreen state={state} />;
 }
 
 function CreateScreen({ state }: { state: StateSnapshot }) {
   return (
-    <div class="create-screen">
+    <main class="create-screen">
       <h1 class="title">{t('game.title')}</h1>
       <p class="subtitle">{t('game.subtitle')}</p>
       <Panel title={t('char.create.title')}>
@@ -96,7 +96,8 @@ function CreateScreen({ state }: { state: StateSnapshot }) {
       </Panel>
       <Heroes state={state} />
       <ConfirmHost />
-    </div>
+      <SaveNoticeCard />
+    </main>
   );
 }
 
@@ -159,8 +160,9 @@ function GameScreen({ state }: { state: StateSnapshot }) {
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
   return (
-    <div class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
-      <section class="mundo" aria-label="Arena">
+    <main class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
+      <h1 class="so-leitor">{t('game.title')}</h1>
+      <section class="mundo" aria-label={t('hud.arena')}>
         <ArenaView />
       </section>
       <div class="hud-raiz">
@@ -178,7 +180,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
       </div>
       <Toasts />
       <ConfirmHost />
-    </div>
+    </main>
   );
 }
 

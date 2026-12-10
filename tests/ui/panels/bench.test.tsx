@@ -256,6 +256,22 @@ describe('BenchPanel', () => {
   });
 });
 
+describe('BenchPanel: títulos em sequência (achado A5, heading-order)', () => {
+  it.each(['Forjar', 'Mercador', 'Receitas'])('na aba %s nenhum título pula de nível abaixo do título da janela (h2)', (tab) => {
+    // Arrange
+    const { state } = forge(true, (g) => { g.apply({ type: 'craft', recipe: 'temper', itemId: g.char!.equipment.weapon!.id }); });
+    renderBench(state, fakeClient().client);
+
+    // Act
+    fireEvent.click(screen.getByRole('tab', { name: tab }));
+    const levels = [2, ...[...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((h) => Number(h.tagName[1]))];
+
+    // Assert
+    const jumps = levels.flatMap((l, i) => (i > 0 && l > (levels[i - 1] ?? 2) + 1 ? [`h${levels[i - 1]} → h${l}`] : []));
+    expect(jumps).toEqual([]);
+  });
+});
+
 // Helpers
 
 function forge(select = true, after: (g: Game) => void = () => undefined): { state: StateSnapshot; weaponId: string } {

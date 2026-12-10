@@ -8,6 +8,7 @@ import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { SettingsPanel } from '../../../src/ui/panels/settings';
+import { prefs, setPrefs } from '../../../src/ui/prefs';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 
 afterEach(() => cleanup());
@@ -58,6 +59,24 @@ describe('SettingsPanel: automações', () => {
 
     // Assert
     expect(screen.getByRole('switch', { name: `Lascas acima de ${DATA.economy.shopList.shardReserve} viram Cinza Arcana (o Coração sai delas)` })).toBeTruthy();
+  });
+});
+
+describe('SettingsPanel: atalhos de uma tecla (achado A3, WCAG 2.1.4)', () => {
+  afterEach(() => setPrefs({ singleKey: true }));
+
+  it('a chave começa ligada e desligá-la guarda a escolha nas preferências', () => {
+    // Arrange
+    const { client } = fakeClient(false);
+    renderSettings(client);
+    const sw = screen.getByRole('switch', { name: /Atalhos de uma tecla/ });
+
+    // Act
+    fireEvent.click(sw);
+
+    // Assert
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    expect(prefs.value.singleKey).toBe(false);
   });
 });
 

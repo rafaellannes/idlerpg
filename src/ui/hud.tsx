@@ -100,7 +100,7 @@ export function Toasts() {
     <div class="toasts" aria-live="polite">
       {list.map((x) => (
         <div key={x.id} class={`toast toast-${x.kind}`}>
-          <span>{t(x.key, toastParams(x))}</span>
+          <span>{t(x.key, toastParams(x.params))}</span>
           {x.kind === 'tip' ? (
             <Button small onClick={() => {
               toastList.value = toastList.value.filter((y) => y.id !== x.id);
@@ -113,8 +113,9 @@ export function Toasts() {
   );
 }
 
-function toastParams(x: Toast): Record<string, string | number> {
-  const p: Record<string, string | number> = { ...x.params };
+/** Parâmetros de um aviso com os nomes traduzidos (chefe, zona, aba...); também para o histórico na Crônica. */
+export function toastParams(params: Toast['params']): Record<string, string | number> {
+  const p: Record<string, string | number> = { ...params };
   if (typeof p.boss === 'string') p.boss = names.mon(p.boss);
   if (typeof p.killer === 'string') p.killer = names.mon(p.killer);
   if (typeof p.tab === 'string') p.tab = t(`tab.${p.tab}`);

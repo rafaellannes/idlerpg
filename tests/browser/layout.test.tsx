@@ -10,7 +10,12 @@ import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
-import { BottomBlock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, RoomTrail, WindowHost, ZoneBoss } from '../../src/ui/frame';
+import { Toasts } from '../../src/ui/hud';
+import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
+import { pushToasts } from '../../src/ui/toasts';
+import { chronicle } from '../../src/ui/chronicle';
+import { userEvent } from 'vitest/browser';
 import { BenchPanel } from '../../src/ui/panels/bench';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { InventoryPanel } from '../../src/ui/panels/inventory';
@@ -399,6 +404,156 @@ function host(): HTMLElement {
     document.body.append(el);
   }
   return el;
+}
+
+describe('tipografia: só as fontes do jogo, numa escala curta (UI.md, metas da F10)', () => {
+  const FAMILIES = ['Jacquard 12', 'Alegreya SC', 'Alegreya'];
+  const SIZES = [12, 14, 16, 20, 24, 48];
+  afterEach(() => { openWindow.value = null; chronicle.value = []; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular em pé', w: 360, h: 780 },
+  ])('HUD: nenhum texto em fonte de sistema e todo tamanho de letra na escala ($tela)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    const { c, state } = hudGame();
+    pushToasts([{ id: 1, key: 'toast.advance', kind: 'info' }], 30);
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz">
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} /><HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+        </div><Toasts /></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await waitFor(() => document.querySelector('.cronica li'));
+    const t = typography(host());
+
+    // Assert
+    expect(t.families.filter((f) => !FAMILIES.includes(f))).toEqual([]);
+    expect(t.sizes.filter((x) => !SIZES.includes(x))).toEqual([]);
+  });
+
+  it.each(TAB_ORDER.map((tab) => ({ tab })))('janela $tab: fontes do jogo e no máximo 6 tamanhos de letra', async ({ tab }) => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const state = forgeState((g) => { g.apply({ type: 'setFilter', preset: 'custom' }); });
+    openWindow.value = tab as TabId;
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><div class="hud-raiz"><WindowHost>{(id) => <PanelOf id={id} state={state} />}</WindowHost></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await waitFor(() => document.querySelector('.janela-corpo *'));
+    const t = typography(host());
+
+    // Assert
+    expect(t.families.filter((f) => !FAMILIES.includes(f))).toEqual([]);
+    expect(t.sizes.filter((x) => !SIZES.includes(x))).toEqual([]);
+    expect(t.sizes.length).toBeLessThanOrEqual(6);
+  });
+
+  it('os números usam algarismos de largura igual (tabulares): "1111" e "8888" medem o mesmo', async () => {
+    // Arrange
+    render(<div class="hud-raiz"><span class="num" id="n1">1111</span><br /><span class="num" id="n8">8888</span></div>, host());
+    await document.fonts.ready;
+
+    // Act
+    const w1 = document.getElementById('n1')!.getBoundingClientRect().width;
+    const w8 = document.getElementById('n8')!.getBoundingClientRect().width;
+
+    // Assert
+    expect(getComputedStyle(document.getElementById('n1')!).fontFamily).toMatch(/^"?Alegreya SC/);
+    expect(Math.abs(w1 - w8)).toBeLessThan(0.5);
+  });
+});
+
+describe('acessibilidade no navegador (achados A2 e A6)', () => {
+  afterEach(() => { openWindow.value = null; });
+
+  it('os botões "+" e "−" de rank têm alvo de pelo menos 24×24 px (WCAG 2.5.8)', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    mountSkills(hero((g) => { g.char!.level = 30; g.char!.skillPoints = 3; g.char!.tree.cleave = 4; }));
+
+    // Act
+    const buttons = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.sk-mais, .sk-menos')]; return l.length ? l : null; });
+
+    // Assert
+    const small = buttons.flatMap((b) => { const r = b.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 ? [] : [`${b.getAttribute('aria-label')}: ${r.width}×${r.height}`]; });
+    expect(small).toEqual([]);
+  });
+
+  it('o Fechar da janela mostra o contorno de foco ao chegar pelo teclado', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    openWindow.value = 'settings';
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><div class="hud-raiz"><WindowHost>{() => <p>…</p>}</WindowHost></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const close = (await waitFor(() => document.querySelector<HTMLElement>('.fechar')))!;
+
+    // Act
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.tab();
+
+    // Assert
+    expect(document.activeElement).toBe(close);
+    const st = getComputedStyle(close);
+    expect(st.outlineStyle).not.toBe('none');
+    expect(parseFloat(st.outlineWidth)).toBeGreaterThanOrEqual(2);
+  });
+});
+
+function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
+  switch (id) {
+    case 'inventory': return <InventoryPanel state={state} />;
+    case 'character': return <CharacterPanel state={state} />;
+    case 'skills': return <SkillsPanel state={state} />;
+    case 'filter': return <FilterPanel state={state} />;
+    case 'bench': return <BenchPanel state={state} />;
+    case 'maps': return <MapsPanel state={state} />;
+    case 'league': return <LeaguePanel state={state} />;
+    case 'settings': return <SettingsPanel state={state} />;
+  }
+}
+
+function hudGame(): { c: GameClient; state: StateSnapshot } {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < 40; i++) g.tick();
+  const c = client();
+  c.hud.value = buildFrame(g)!;
+  chronicle.value = [{ id: 1, at: 12, key: 'chron.level', params: { level: 2 }, tone: 'plain' }];
+  return { c, state: buildState(g, []) };
+}
+
+/** Famílias (a primeira de cada pilha) e tamanhos de letra de todo texto visível dentro de `root`. */
+function typography(root: HTMLElement): { families: string[]; sizes: number[] } {
+  const families = new Set<string>();
+  const sizes = new Set<number>();
+  for (const el of root.querySelectorAll('*')) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim());
+    if (!own) continue;
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    if (r.width === 0 || r.height === 0 || s.visibility === 'hidden' || s.display === 'none') continue;
+    families.add(s.fontFamily.split(',')[0]!.replace(/["']/g, '').trim());
+    sizes.add(Math.round(parseFloat(s.fontSize) * 100) / 100);
+  }
+  return { families: [...families], sizes: [...sizes].toSorted((a, b) => a - b) };
 }
 
 function hero(setup: (g: Game) => void = () => undefined): StateSnapshot {
