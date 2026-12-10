@@ -472,8 +472,15 @@ function automationView(g: Game): StateSnapshot['automation'] {
   return { autoEquip: view('autoEquip'), autoAllocate: view('autoAllocate'), autoForge: view('autoForge') };
 }
 
-function objective(g: Game, c: Character): StateSnapshot['objective'] {
-  if (g.s.pendingLair) return { key: 'obj.lair', params: {} };
+type Objective = StateSnapshot['objective'];
+
+function goal(key: string, params: Objective['params'] = {}, extra: Partial<Omit<Objective, 'key' | 'params'>> = {}): Objective {
+  return { key, params, missing: [], bar: null, short: false, ...extra };
+}
+
+/** Objetivo principal: a próxima zona ou o próximo Círculo, com o que falta nos checks (auditoria de diversão, D5). */
+function mainObjective(g: Game, c: Character): Objective {
+  if (g.s.pendingLair) return goal('obj.lair');
   const next = (DATA.zones.acts[0]?.zones ?? []).find((z) => !c.progress.cleared.includes(z));
   // Zona fora desta versão não vira objetivo: o jogador não teria como cumprir.
   if (next && g.inLimit(next)) {
@@ -481,16 +488,69 @@ function objective(g: Game, c: Character): StateSnapshot['objective'] {
     // Antes do mapa do chefe (Pátio): explorar, com a contagem até ele aparecer.
     const seen = c.progress.zoneMaps[next] ?? 0;
     if (z?.bossFromMap && seen < z.bossFromMap - 1) {
-      return { key: 'obj.zoneScout', params: { zone: next, boss: z.boss, n: seen + 1, need: z.bossFromMap } };
+      return goal('obj.zoneScout', { zone: next, boss: z.boss, n: seen + 1, need: z.bossFromMap });
     }
-    return { key: 'obj.zone', params: { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 } };
+    const missing = g.readiness(contentFor(next, 0, g.s.tick, g.s.seed, g.circleZones())).missing;
+    return goal('obj.zone', { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 }, { missing });
   }
   // Campanha da versão vencida: os Círculos abrem (a zona seguinte, fora da versão, não vira objetivo).
-  if (!c.progress.circles || !g.circlesAvailable) return { key: 'obj.versionDone', params: {} };
+  if (!c.progress.circles || !g.circlesAvailable) return goal('obj.versionDone');
   const nextCircle = DATA.zones.circles.find((x) => x.n > c.mapChoice.circle);
-  if (nextCircle) return { key: 'obj.circle', params: { n: nextCircle.n } };
-  if (g.eco.balance('heart') > 0) return { key: 'obj.useHeart', params: {} };
-  return { key: 'obj.shards', params: { have: g.eco.balance('shard'), need: DATA.events.rupture.heartCost } };
+  if (nextCircle) {
+    const zones = g.circleZones();
+    const zone = zones.includes(c.mapChoice.zone) ? c.mapChoice.zone : zones[0] ?? 'z1';
+    const n = nextCircle.n;
+    const missing = g.readiness(contentFor(zone, n, g.s.tick, g.s.seed, zones)).missing;
+    if (missing.length) return goal('obj.circle', { n }, { missing });
+    if (c.autoMode !== 'advance') return goal('obj.circleManual', { n });
+    // Pronto: o avanço automático sobe depois de N mapas seguidos sem morrer (a barra anda a cada mapa).
+    const need = DATA.config.autoProgress.advanceAfter;
+    const have = Math.min(c.streak, need);
+    return goal('obj.circleReady', { n, maps: Math.max(1, need - have) }, { bar: { have, need } });
+  }
+  if (g.eco.balance('heart') > 0) return goal('obj.useHeart');
+  const cost = DATA.events.rupture.heartCost;
+  return goal('obj.shards', { have: g.eco.balance('shard'), need: cost }, { bar: { have: Math.min(g.eco.balance('shard'), cost), need: cost } });
+}
+
+/** Primeiro equipado que dá para forjar agora (Ascensão com Pedra na bolsa; Têmpera se as ordens de forja não fazem). */
+function forgeableSlot(g: Game, c: Character): string | null {
+  for (const slot of EQUIP_SLOTS) {
+    const it = c.equipment[slot];
+    if (!it) continue;
+    if (checkCraft('ascension', it, g.eco).ok) return slot;
+    if (!g.autoOn('autoForge') && checkCraft('temper', it, g.eco).ok) return slot;
+  }
+  return null;
+}
+
+/** Metas curtas: o que dá para fazer agora com o que o jogador já tem (Covil, Insígnia, forja). */
+function shortGoals(g: Game, c: Character): Objective[] {
+  const tabs = g.unlockedTabs(c);
+  const out: Objective[] = [];
+  const cost = DATA.events.rupture.heartCost;
+  const shards = g.eco.balance('shard');
+  const hearts = g.eco.balance('heart');
+  if (tabs.has('league') && (hearts > 0 || shards >= cost)) {
+    const lair = contentFor(DATA.zones.ruptureBoss.id, 0, g.s.tick, g.s.seed);
+    out.push(goal(hearts > 0 ? 'obj.short.lairReady' : 'obj.short.heart', { have: shards, need: cost, hearts },
+      { missing: g.readiness(lair).missing, short: true }));
+  }
+  if (tabs.has('skills') && g.hasFittingInsignia(c)) out.push(goal('obj.short.socket', {}, { short: true }));
+  const slot = tabs.has('bench') ? forgeableSlot(g, c) : null;
+  if (slot) out.push(goal('obj.short.forge', { slot }, { short: true }));
+  return out;
+}
+
+/**
+ * O objetivo da tela: o principal, alternando a cada mapa com as metas curtas quando há o que fazer. Antes só havia o
+ * principal, e ele ficava até 5 h com o mesmo texto (auditoria de diversão, D5).
+ */
+function objective(g: Game, c: Character): Objective {
+  const main = mainObjective(g, c);
+  if (g.s.pendingLair) return main;
+  const all = [main, ...shortGoals(g, c)];
+  return all[g.s.mapCounter % all.length] ?? main;
 }
 
 export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnapshot {
@@ -525,7 +585,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     tree: c ? treeView(g, c) : null,
     maps: c ? mapsView(g, c) : null,
     tabs: c ? [...g.unlockedTabs(c)] : [],
-    objective: c ? objective(g, c) : { key: 'obj.create', params: {} },
+    objective: c ? objective(g, c) : goal('obj.create'),
     filter: { preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets) },
     settings: { ...g.s.settings },
     trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),

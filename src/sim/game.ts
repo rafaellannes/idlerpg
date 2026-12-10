@@ -30,6 +30,8 @@ const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissD
 export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
 
 export interface CheckResult { key: keyof Checks; need: number; have: number; ok: boolean }
+/** O que falta para entrar num conteúdo: um check que não passa ou o nível (com a folga do avanço automático). */
+export interface Need { key: keyof Checks | 'level'; need: number; have: number }
 
 export interface DeathSummary {
   killer: string;
@@ -537,7 +539,8 @@ export class Game {
     if (!next) return;
     const nextContent = contentFor(next.zone, next.circle, this.s.tick, this.s.seed);
     // Primeira vitória também respeita nível e checks (antes passava direto e o herói morria na zona seguinte).
-    const weak = c.level < nextContent.level - AP.levelSlack || this.evaluateChecks(nextContent).filter((r) => !r.ok).length > AP.maxFailedChecks;
+    const need = this.readiness(nextContent);
+    const weak = need.levelShort || need.failed.length > AP.maxFailedChecks;
     if (weak) {
       if (firstClear) {
         c.awaitChecks = content.zone.id;
@@ -638,6 +641,22 @@ export class Game {
       for (const zid of c.progress.cleared) for (const u of DATA.zoneById.get(zid)?.unlocks ?? []) tabs.add(u);
     }
     return tabs;
+  }
+
+  /**
+   * Prontidão para um conteúdo, pela mesma regra do avanço automático: nível abaixo do conteúdo menos a folga trava, e
+   * os checks que não passam. O objetivo mostra isso como "o que falta".
+   */
+  readiness(content: ContentInfo): { levelShort: boolean; failed: CheckResult[]; missing: Need[] } {
+    const c = this.needChar();
+    const minLevel = content.level - DATA.config.autoProgress.levelSlack;
+    const levelShort = c.level < minLevel;
+    const failed = this.evaluateChecks(content).filter((r) => !r.ok);
+    const missing: Need[] = [
+      ...(levelShort ? [{ key: 'level' as const, need: minLevel, have: c.level }] : []),
+      ...failed.map(({ key, need, have }) => ({ key, need, have })),
+    ];
+    return { levelShort, failed, missing };
   }
 
   evaluateChecks(content: ContentInfo, stats: HeroStats = this.stats()): CheckResult[] {

@@ -1,7 +1,7 @@
 import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey } from '../data/schemas';
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { EventView } from '../sim/events/types';
-import type { CheckResult, DeathSummary, MapReport, Toast } from '../sim/game';
+import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
 import type { EhpInfo } from '../sim/stats';
 import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
 
@@ -253,7 +253,17 @@ export interface StateSnapshot {
   tree: TreeView | null;
   maps: MapsView | null;
   tabs: string[];
-  objective: { key: string; params: Record<string, string | number> };
+  /**
+   * Objetivo na tela: o principal (próxima zona ou Círculo) alternando a cada mapa com metas curtas (Covil, Insígnia,
+   * forja) quando há o que fazer. `missing`: o que falta nos checks (e o nível); `bar`: progresso numérico.
+   */
+  objective: {
+    key: string;
+    params: Record<string, string | number>;
+    missing: Need[];
+    bar: { have: number; need: number } | null;
+    short: boolean;
+  };
   filter: { preset: string; custom: FilterConfig; presets: string[] };
   settings: GameSettings;
   trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];

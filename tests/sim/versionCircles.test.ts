@@ -34,7 +34,7 @@ describe('Círculos nesta versão (pedido do usuário: "criar as zonas mais dif�
     const obj = buildState(g, []).objective;
 
     // Assert
-    expect(obj).toEqual({ key: 'obj.circle', params: { n: 1 } });
+    expect(obj).toMatchObject({ key: 'obj.circle', params: { n: 1 } });
   });
 
   it('os Círculos desta versão só têm as zonas da versão', () => {

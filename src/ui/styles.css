@@ -1090,3 +1090,6 @@ button.bc-afixo { cursor: pointer; }
 .save-copias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: #0e0b10; border: 1px solid #3a3038; }
 /* bolsa cheia: quantos o jogo já vendeu sozinho (aviso só na 1ª vez; depois a conta fica aqui) */
 .inv-vendidos { font: 12px var(--t-texto); color: var(--brasa); white-space: nowrap; }
+/* objetivo: o que falta nos checks numa linha própria; meta curta com o rótulo em brasa */
+.objective-falta { display: block; color: var(--po); font-size: 12px; font-variant-numeric: tabular-nums; }
+.objective-curta .objective-label { color: var(--brasa); }

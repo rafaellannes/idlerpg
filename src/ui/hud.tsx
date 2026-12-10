@@ -11,12 +11,17 @@ export function Objective({ state }: { state: StateSnapshot }) {
   const params: Record<string, string | number> = { ...o.params };
   if (typeof params.zone === 'string') params.zone = names.zone(params.zone);
   if (typeof params.boss === 'string') params.boss = names.mon(params.boss);
-  if (o.key === 'obj.circle' && typeof params.n === 'number') params.n = roman(params.n);
-  const shards = o.key === 'obj.shards' ? { have: Number(o.params.have), need: Number(o.params.need) } : null;
+  if (typeof params.slot === 'string') params.slot = t(`slot.${params.slot}`);
+  if (o.key.startsWith('obj.circle') && typeof params.n === 'number') params.n = roman(params.n);
   return (
-    <div class="objective" aria-live="polite">
-      <span class="objective-label">{t('hud.objective')}:</span> {t(o.key, params)}
-      {shards ? <Bar value={shards.have} max={shards.need} color="var(--violet)" segments={4} glowAt={0.9} slim /> : null}
+    <div class={`objective ${o.short ? 'objective-curta' : ''}`} aria-live="polite">
+      <span class="objective-label">{t(o.short ? 'hud.shortGoal' : 'hud.objective')}:</span> {t(o.key, params)}
+      {o.missing.length ? (
+        <span class="objective-falta">
+          {t('hud.missing')}: {o.missing.map((m) => t(`maps.check.${m.key}`, { have: fmt(m.have), need: fmt(m.need) })).join(' · ')}
+        </span>
+      ) : null}
+      {o.bar ? <Bar value={o.bar.have} max={o.bar.need} color="var(--violet)" segments={4} glowAt={0.9} slim /> : null}
     </div>
   );
 }
