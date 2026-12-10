@@ -22,6 +22,11 @@ visual, registros e commit.
 3. [x] **Bancada, mecânicas dirigidas** (2026-12-10): Calor do item, Afinar, Grampo e ordens de forja; dreno de ouro
    42–85% em todas as builds (meta ≥ 30%); o filtro Iniciante desmancha Comuns para a Cinza chegar a quem joga no idle.
    Nomes provisórios (Calor, Afinar, Grampo, ordens de forja): confirmar com o usuário.
+3b. [x] **Auditoria de 2026-12-10, urgentes e rápidas**: save em quarentena com aviso e restauração, inventário no
+   tablet, 21 nomes de Encantado, chave repetida, decimal da ficha, `.gitattributes`, CI e glossário. Pendentes da
+   auditoria (relatório na pasta da auditoria, `docs/AUDITORIA.md`): perguntas da seção 9, ritmo e conteúdo (P6.x),
+   telas secundárias e abertura (P2.x), legibilidade do pico (P3.1), reações em cadeia (4B.3), check-in (P7.2),
+   error boundary (P8.3), números do combate em `data/` (P8.4), download inicial < 3 MB.
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - analisar com referências o que dá cara própria (paleta por zona, molduras com o tema do juramento e da brasa,
      silhuetas, cenário com marcos, logotipo, tipografia);

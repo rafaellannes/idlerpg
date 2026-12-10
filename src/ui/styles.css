@@ -572,6 +572,11 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .inv-dica .item-card { background: transparent; border: 0; padding: 4px 2px; }
 .inv-dica .fechar { position: absolute; right: 2px; top: 0; z-index: 1; }
 @media (max-width: 760px) { .inv-abas { flex-wrap: wrap; width: auto; } .inv-dica, .inv-dica.dupla { position: relative; right: auto; top: auto; width: auto; max-height: none; } .inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr; } }
+/* Tablet em pé (761–900 px, classe .retrato do ui/layout.ts): a dica também vai para baixo da bolsa. Antes só valia até
+   760 px e, num iPad em pé, Equipar, Vender e Desmanchar ficavam fora da tela (auditoria P7.1). */
+.retrato .inv-abas { flex-wrap: wrap; width: auto; }
+.retrato .inv-dica, .retrato .inv-dica.dupla { position: relative; right: auto; top: auto; width: auto; max-height: none; }
+.retrato .inv-dica.dupla .inv-dica-cartas { grid-template-columns: 1fr; }
 /* líquido dos globos com textura de pixel (pontilhado 2 px) e superfície clara, como pixel art */
 .liquido i::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#0000002a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
 .liquido i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff55; box-shadow: 0 2px 0 #ffffff1a; }
@@ -966,3 +971,11 @@ button.bc-afixo { cursor: pointer; }
 .bc-afixo.falta { opacity: 0.6; }
 .bc-afixo small { color: #ffd98a; white-space: nowrap; }
 .bc-dica { color: var(--po) !important; font-size: 12px !important; }
+
+/* Save que não abriu (quarentena): aviso no alto, com a moldura de ferro do jogo. */
+.save-aviso { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 60; width: min(480px, 92vw); padding: 14px 16px 12px;
+  background: linear-gradient(180deg, #1a1218, #0e0b10); border: 2px solid #8a5a20; box-shadow: 0 0 0 1px #000, 0 10px 30px #000c; }
+.save-aviso h3 { margin: 0 0 6px; font: 600 18px var(--t-titulo); color: #ffd98a; }
+.save-aviso p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: var(--osso); }
+.save-copias { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.save-copias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: #0e0b10; border: 1px solid #3a3038; }

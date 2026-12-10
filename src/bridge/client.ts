@@ -1,4 +1,7 @@
 import { signal } from '@preact/signals';
+
+/** Aviso de save com problema: `unreadable` (começou do zero) ou `backupUsed` (abriu a cópia anterior). */
+export interface SaveNotice { kind: 'unreadable' | 'backupUsed' | 'restorable'; detail: string; text: string; copies?: { key: string; savedAt: number; name: string; level: number }[] }
 import type { Command, CommandResult } from './protocol';
 import type { FrameSnapshot, RoomView, StateSnapshot, UiMessage, WorkerMessage } from './snapshots';
 
@@ -9,6 +12,8 @@ export class SimClient {
   readonly ready = signal(false);
   readonly errors = signal<string[]>([]);
   readonly lastSaved = signal<number | null>(null);
+  /** Aviso de save com problema ao abrir (cópia ilegível guardada na quarentena). */
+  readonly saveNotice = signal<SaveNotice | null>(null);
   /** Última falha de gravação (null depois de um save bem-sucedido): a UI mostra aviso enquanto houver. */
   readonly saveError = signal<string | null>(null);
   /** Última sala recebida: a arena pode abrir no meio de uma sala (a sala só vem no 1º frame dela). */
@@ -25,6 +30,16 @@ export class SimClient {
     this.worker.addEventListener('message', (e: MessageEvent<WorkerMessage>) => this.onMessage(e.data));
     this.worker.addEventListener('error', (e) => this.pushError(`worker: ${e.message}`));
     this.post({ type: 'init', testMode, seed, lab });
+  }
+
+  /** Restaura a cópia da quarentena (o jogo atual fica guardado no arquivo). */
+  restoreSave(key: string): void {
+    this.post({ type: 'restoreSave', key });
+  }
+
+  /** Para de oferecer essas cópias (continuam guardadas). */
+  archiveSaves(keys: string[]): void {
+    this.post({ type: 'archiveSaves', keys });
   }
 
   private post(m: UiMessage): void {
@@ -58,6 +73,10 @@ export class SimClient {
       case 'saveFailed':
         this.saveError.value = m.message;
         this.pushError(`save: ${m.message}`);
+        break;
+      case 'saveNotice':
+        this.saveNotice.value = { kind: m.kind, detail: m.detail, text: m.text, ...(m.copies ? { copies: m.copies } : {}) };
+        this.pushError(`save: ${m.kind} (${m.detail})`);
         break;
       case 'report': {
         const waiters = this.reportWaiters;

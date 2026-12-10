@@ -81,14 +81,14 @@ describe('SkillsPanel', () => {
   });
 });
 
-describe('Árvore da Brasa (aba)', () => {
+describe('Talentos da classe (aba)', () => {
   it('deve mostrar os 3 ramos com nome, e os notáveis destacados', () => {
     // Arrange
     const { state } = hero();
     renderPanel(state, fakeClient().client);
 
     // Act
-    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Talentos' }));
 
     // Assert
     for (const b of ['Sangue', 'Ferro', 'Fúria']) expect(screen.getByRole('heading', { name: b })).toBeTruthy();
@@ -99,7 +99,7 @@ describe('Árvore da Brasa (aba)', () => {
     // Arrange
     const { state } = hero();
     renderPanel(state, fakeClient().client);
-    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Talentos' }));
 
     // Act
     fireEvent.mouseEnter(screen.getByRole('button', { name: /Sede de Sangue/ }));
@@ -114,7 +114,7 @@ describe('Árvore da Brasa (aba)', () => {
     const { state } = hero((g) => { g.char!.skillPoints = 2; });
     const { client, sent } = fakeClient();
     renderPanel(state, client);
-    fireEvent.click(screen.getByRole('tab', { name: 'Árvore da Brasa' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Talentos' }));
 
     // Act
     fireEvent.click(screen.getByRole('button', { name: /Couro Grosso/ }));

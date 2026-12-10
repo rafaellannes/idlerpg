@@ -95,5 +95,6 @@ SaveFile = { version: number; savedAt: number; lastSeen: number; state: GameStat
   (invariantes do crafting), golden (seed X por N ticks = resultado Y; receitas), migração de save.
 - UI: Vitest + Testing Library (kit e tooltip).
 - Navegador: projeto `browser` do Vitest no Chromium do Playwright já instalado (`npm run test:browser`; `CHROME` troca o executável). Layout com o CSS real (transbordo, controle coberto) e vitrine de efeitos da arena com capturas em `art/raw/fx-vitrine`. Fora do `npm test` (que roda em qualquer máquina) e do CI por enquanto.
+- Save: cópia que não abre vai para `quarentena-<data>-<cópia>` (nunca apagada pelo jogo) com aviso e botão para baixar; versão que consegue abrir uma cópia da quarentena oferece restaurar.
 - Simulador de balanceamento: `npm run balance` (e teste rápido no Vitest com as metas de ritmo).
 - CI (`.github/workflows/ci.yml`): typecheck → testes → build + orçamento de bundle (6 MB no total; `scripts/bundle-budget.ts` mostra o peso por parte, o download inicial e a memória de textura).

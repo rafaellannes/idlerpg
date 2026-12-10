@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../src/sim/data';
 
@@ -59,6 +61,28 @@ describe('dados de balanceamento', () => {
     expect(missing).toEqual([]);
   });
 
+  it('todo stat que sai em afixo tem nome de Encantado (senão o item mostra a chave crua, achado da auditoria P2.4)', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+
+    // Act
+    const missing = [...new Set(DATA.affixes.affixes.map((a) => a.stat))].filter((st) => !pt[`enchName.${st}`]);
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
+  it('nenhum arquivo de dados tem chave repetida no mesmo objeto (o JSON fica com a última e o zod não vê; auditoria)', () => {
+    // Arrange
+    const files = readdirSync('src/data').filter((f) => f.endsWith('.json'));
+
+    // Act
+    const dups = files.flatMap((f) => duplicateKeys(readFileSync(join('src/data', f), 'utf8')).map((k) => `${f}: ${k}`));
+
+    // Assert
+    expect(dups).toEqual([]);
+  });
+
   it('cada slot tem afixos suficientes para um Primoroso (5)', () => {
     for (const slot of Object.keys(DATA.items.slotWeights)) {
       const stats = new Set(DATA.affixes.affixes.filter((a) => a.slots.includes(slot as never)).map((a) => a.stat));
@@ -99,3 +123,42 @@ describe('dados de balanceamento', () => {
     expect(ids).toEqual(['swift', 'burning', 'armored', 'frenzied']);
   });
 });
+
+// Helpers
+
+/** Chaves repetidas dentro de um mesmo objeto JSON (o JSON.parse esconde: fica com a última). */
+function duplicateKeys(text: string): string[] {
+  const out: string[] = [];
+  const stack: (Set<string> | null)[] = [];
+  let i = 0;
+  const readString = (): string => {
+    let v = '';
+    i++;
+    while (i < text.length && text[i] !== '"') {
+      if (text[i] === '\\') i++;
+      v += text[i];
+      i++;
+    }
+    i++;
+    return v;
+  };
+  while (i < text.length) {
+    const ch = text[i]!;
+    if (ch === '{') { stack.push(new Set()); i++; continue; }
+    if (ch === '[') { stack.push(null); i++; continue; }
+    if (ch === '}' || ch === ']') { stack.pop(); i++; continue; }
+    if (ch === '"') {
+      const str = readString();
+      let j = i;
+      while (j < text.length && /\s/.test(text[j]!)) j++;
+      const keys = stack.at(-1);
+      if (text[j] === ':' && keys) {
+        if (keys.has(str)) out.push(str);
+        keys.add(str);
+      }
+      continue;
+    }
+    i++;
+  }
+  return out;
+}

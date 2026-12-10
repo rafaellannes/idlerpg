@@ -1,0 +1,2 @@
+# Snapshots do Vitest são gravados com LF; sem isto o checkout no Windows (CRLF) aparece "modificado" depois do npm test.
+*.snap text eol=lf

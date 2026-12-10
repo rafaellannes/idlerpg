@@ -11,6 +11,8 @@ import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
 import { ZoneBoss } from '../../src/ui/frame';
 import { BenchPanel } from '../../src/ui/panels/bench';
+import { InventoryPanel } from '../../src/ui/panels/inventory';
+import { isPortrait } from '../../src/ui/layout';
 import { SkillsPanel } from '../../src/ui/panels/skills';
 import { makeItem } from '../sim/helpers';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
@@ -25,13 +27,13 @@ describe('janela de Skills no navegador', () => {
   it.each([
     { tela: 'celular em pé', w: 390, h: 844 },
     { tela: 'computador', w: 1280, h: 720 },
-  ])('a Árvore da Brasa cabe na largura e todo talento recebe o clique ($tela)', async ({ w, h }) => {
+  ])('os Talentos da classe cabem na largura e todo talento recebe o clique ($tela)', async ({ w, h }) => {
     // Arrange
     await page.viewport(w, h);
     mountSkills(hero());
 
     // Act
-    (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /Brasa/.test(b.textContent ?? ''))))!.click();
+    (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /Talentos/.test(b.textContent ?? ''))))!.click();
     const talents = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.tal-no')]; return l.length ? l : null; });
 
     // Assert
@@ -59,6 +61,39 @@ describe('janela de Skills no navegador', () => {
     // Assert
     expect(tiles.length).toBe(8);
     expect(problems).toEqual([]);
+  });
+});
+
+describe('inventário no navegador', () => {
+  afterEach(() => document.documentElement.classList.remove('retrato'));
+
+  it.each([
+    { tela: 'celular em pé', w: 390, h: 844 },
+    { tela: 'tablet em pé (iPad)', w: 768, h: 1024 },
+    { tela: 'tablet em pé grande', w: 820, h: 1180 },
+    { tela: 'computador', w: 1280, h: 720 },
+  ])('a dica do item mostra Equipar, Vender e Desmanchar dentro da tela ($tela; auditoria P7.1)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait); // como o App faz
+    const state = bagState();
+    // Como no jogo: em pé a janela ocupa a largura; deitado ela fica à direita e a dica abre à esquerda dela.
+    const place = portrait ? { position: 'static', maxWidth: '100vw' } : { position: 'fixed', right: '8px', top: '8px', width: '620px' };
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="janela janela-inventory" style={place}><InventoryPanel state={state} /></div>
+      </RuntimeProvider>,
+      host(),
+    );
+
+    // Act
+    (await waitFor(() => document.querySelector<HTMLElement>('.bolsa .slot:not(.slot-empty)')))!.click();
+    const actions = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.inv-dica button')]; return l.length >= 3 ? l : null; });
+
+    // Assert
+    expect(outside(actions)).toEqual([]);
+    expect(covered(actions)).toEqual([]);
   });
 });
 
@@ -107,6 +142,14 @@ describe('bancada no navegador', () => {
 });
 
 // Helpers
+
+function bagState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.char!.inventory.push(makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 5 }));
+  return buildState(g, []);
+}
 
 function forgeState(): StateSnapshot {
   setLang('pt-BR');

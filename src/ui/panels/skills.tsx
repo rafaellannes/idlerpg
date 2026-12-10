@@ -1,5 +1,5 @@
 /**
- * Janela de Skills (docs/analise-sistemas.md 3.1, referências em docs/revisao-telas.md): abas Skills, Árvore da Brasa
+ * Janela de Skills (docs/analise-sistemas.md 3.1, referências em docs/revisao-telas.md): abas Skills, Talentos (a árvore da classe; "Árvore da Brasa" fica para a árvore depois do nível 100)
  * e IA. Na aba Skills: as 4 vagas como cartões com ícone, as 8 skills da classe por tipo, e a skill escolhida com a
  * trilha de marcos (2, 4, 5, 6, 8, 10; escolha entre 2 no 4 e no 8) e os encaixes de Insígnia com o efeito e o ganho.
  * Nada de menu do navegador: escolher é clicar num ícone ou numa opção. Tudo que é regra vem pronto do worker.
@@ -278,7 +278,7 @@ function insParams(s: SkillView, id: string): Record<string, number> {
   return s.insigniaOptions.find((o) => o.id === id)?.params ?? s.socketedParams[id] ?? {};
 }
 
-// ─────────────────────────────── aba Árvore da Brasa ───────────────────────────────
+// ─────────────────────────────── aba Talentos (árvore da classe) ───────────────────────────────
 
 const BRANCHES = ['blood', 'iron', 'fury'] as const;
 type Branch = (typeof BRANCHES)[number];
@@ -292,7 +292,7 @@ const TALENT_GLYPH: Record<string, string> = {
 };
 
 /**
- * Árvore da Brasa: três ramos (Sangue, Ferro, Fúria) lado a lado, em faixas que abrem com os pontos gastos.
+ * Talentos da classe: três ramos (Sangue, Ferro, Fúria) lado a lado, em faixas que abrem com os pontos gastos.
  * Notáveis são medalhões redondos maiores; o quadro ao lado diz o efeito por ponto e o que falta para liberar.
  */
 function PassiveTab({ state }: { state: StateSnapshot }) {

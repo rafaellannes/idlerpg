@@ -3,6 +3,7 @@ import { useContext } from 'preact/hooks';
 import { signal, type Signal } from '@preact/signals';
 import type { Command, CommandResult } from '../bridge/protocol';
 import type { FrameSnapshot, RoomView, StateSnapshot } from '../bridge/snapshots';
+import type { SaveNotice } from '../bridge/client';
 import type { Sfx, SfxName } from '../audio/sfx';
 import { t } from '../i18n';
 import { pushLocalToast } from './toasts';
@@ -17,6 +18,10 @@ export interface GameClient {
   readonly errors: Signal<string[]>;
   readonly lastSaved: Signal<number | null>;
   readonly saveError: Signal<string | null>;
+  /** Aviso de save com problema ao abrir (opcional nos clientes falsos dos testes). */
+  readonly saveNotice?: Signal<SaveNotice | null>;
+  restoreSave?(key: string): void;
+  archiveSaves?(keys: string[]): void;
   readonly lastRoom: { key: string; view: RoomView } | null;
   send(cmd: Command): Promise<CommandResult>;
   onFrame(fn: (f: FrameSnapshot) => void): () => void;

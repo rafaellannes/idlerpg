@@ -5,7 +5,7 @@ import { Arena } from '../render/arena';
 import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
-import { DeathCard, SaveWarning, Toasts, pushToasts } from './hud';
+import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { SHORTCUTS, TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
 import { prefs } from './prefs';
@@ -77,7 +77,8 @@ export function App() {
   }, [state?.tabs.join()]);
 
   if (!state) return <div class="splash"><p>{t('loading')}</p></div>;
-  if (!state.char) return <CreateScreen state={state} />;
+  // O aviso do save que não abriu vale também na criação: é onde o jogador cai quando nenhuma cópia abre.
+  if (!state.char) return <><CreateScreen state={state} /><SaveNoticeCard /></>;
   return <GameScreen state={state} />;
 }
 
@@ -167,6 +168,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <WindowHost>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</WindowHost>
         <DeathCard state={state} />
         <SaveWarning />
+        <SaveNoticeCard />
       </div>
       <Toasts />
       <ConfirmHost />

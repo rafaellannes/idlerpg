@@ -13,7 +13,7 @@
     { "id": "z4", "biome": "forge", "level": 11, "rooms": [5, 6], "packs": [3, 5], "packSize": [3, 6], "waves": [1, 2],
       "families": ["imp", "knight", "gargoyle"], "boss": "forge_master", "eliteChance": 0.13, "rareChance": 0.06,
       "checks": { "life": 450, "resFire": 15, "dps": 100 }, "unlocks": [] },
-    { "id": "z5", "biome": "throne", "level": 14, "rooms": [2, 2], "packs": [3, 4], "packSize": [4, 6], "waves": [2, 2], "waves": [2, 2],
+    { "id": "z5", "biome": "throne", "level": 14, "rooms": [2, 2], "packs": [3, 4], "packSize": [4, 6], "waves": [2, 2],
       "families": ["imp", "knight"], "boss": "ember_lord", "eliteChance": 0.15, "rareChance": 0.08,
       "checks": { "life": 560, "resFire": 30, "dps": 140 }, "unlocks": ["circles"], "actBoss": true }
   ],

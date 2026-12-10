@@ -5,7 +5,7 @@ import { DATA } from '../sim/data';
 import { Game, newGameState } from '../sim/game';
 import { buildFrame, buildState, roomView } from '../sim/snapshot';
 import { RoomSender } from './roomSender';
-import { loadGame, saveGame, wipeSaves } from '../persist/save';
+import { archiveQuarantine, loadGame, quarantineSaves, readQuarantine, restorable, restoreFromQuarantine, saveGame, wipeSaves } from '../persist/save';
 import { buildReport } from './report';
 
 /**
@@ -138,6 +138,16 @@ async function init(seed: number): Promise<void> {
   if (!testMode) {
     const r = await loadGame();
     if (r.file) state = r.file.state;
+    // Cópia que não abre vai para a quarentena antes de qualquer gravação, e o jogador fica sabendo (auditoria P8.1/P8.2).
+    if (r.unreadable.length) {
+      await quarantineSaves(r.unreadable);
+      const lost = r.unreadable.some((u) => u.key === 'current');
+      if (lost) post({ type: 'saveNotice', kind: r.file ? 'backupUsed' : 'unreadable', detail: r.error ?? '', text: JSON.stringify(r.unreadable.map((u) => u.raw)) });
+    } else {
+      // Cópia guardada antes (por uma aba antiga do jogo) que esta versão consegue abrir: oferece restaurar.
+      const copies = restorable(await readQuarantine());
+      if (copies.length) post({ type: 'saveNotice', kind: 'restorable', detail: '', text: '', copies });
+    }
     trustCurrent = r.source === 'current';
     if (r.error) reportError(`Save: ${r.error} (carregado: ${r.source})`);
   }
@@ -158,6 +168,20 @@ ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
       testMode = msg.testMode;
       lab = msg.lab;
       void init(msg.seed);
+      return;
+    case 'restoreSave':
+      void restoreFromQuarantine(msg.key).then((file) => {
+        if (!file) { reportError(`Save: a cópia ${msg.key} não abre mais`); return; }
+        game = new Game(file.state);
+        game.lab = lab;
+        trustCurrent = true;
+        rooms.reset();
+        sendFrame(true);
+        sendState(true);
+      });
+      return;
+    case 'archiveSaves':
+      void archiveQuarantine(msg.keys);
       return;
     case 'cmd': {
       if (!game) return;

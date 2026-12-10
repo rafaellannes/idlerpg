@@ -3,7 +3,7 @@ import type { StateSnapshot } from '../../bridge/snapshots';
 import { fmt, t } from '../../i18n';
 import { Button, Num, Panel } from '../kit';
 import { askConfirm, useAct } from '../runtime';
-import { attrHintText, seconds } from '../format';
+import { attrHintText, dec1, seconds } from '../format';
 
 const ATTRS = ['str', 'dex', 'int', 'vit'] as const;
 
@@ -46,7 +46,7 @@ export function CharacterPanel({ state }: { state: StateSnapshot }) {
           <dt>{t('char.aps')}</dt><dd>{String(s.aps).replace('.', ',')}</dd>
           <dt>{t('char.crit')}</dt><dd>{pct(s.critChance)}</dd>
           <dt>{t('char.critMulti')}</dt><dd>{pct(s.critMulti)}</dd>
-          <dt>{t('char.added')}</dt><dd>{(['phys', 'fire', 'cold', 'light'] as const).map((k) => `${s.breakdown.added[k]} ${t(`dmg.${k}`)}`).join(' · ')}</dd>
+          <dt>{t('char.added')}</dt><dd>{(['phys', 'fire', 'cold', 'light'] as const).map((k) => `${dec1(s.breakdown.added[k])} ${t(`dmg.${k}`)}`).join(' · ')}</dd>
           <dt>{t('char.inc')}</dt><dd>{s.breakdown.physInc}% / {s.breakdown.eleInc}% / {s.breakdown.damageInc}%</dd>
         </dl>
       </Panel>

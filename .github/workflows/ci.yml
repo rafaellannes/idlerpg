@@ -1,0 +1,22 @@
+# Portão mínimo de qualidade (auditoria de 2026-12-10, W1.12): tipos, lint, testes unitários e build com o orçamento.
+# Os testes de navegador (npm run test:browser) precisam do Chromium do Playwright e ainda rodam só na máquina.
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

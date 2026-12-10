@@ -113,6 +113,54 @@ function toastParams(x: Toast): Record<string, string | number> {
   return p;
 }
 
+/**
+ * Save com problema ao abrir: o jogador fica sabendo e pode baixar a cópia guardada na quarentena (ela nunca é
+ * apagada pelo jogo). Antes, a criação abria sem aviso e o save antigo sumia dois saves depois (auditoria P8.1/P8.2).
+ */
+export function SaveNoticeCard() {
+  const { client } = useRuntime();
+  const n = client.saveNotice?.value;
+  if (!n) return null;
+  const close = () => { if (client.saveNotice) client.saveNotice.value = null; };
+  if (n.kind === 'restorable') {
+    const copies = n.copies ?? [];
+    return (
+      <div class="save-aviso" role="alertdialog" aria-labelledby="save-aviso-titulo" aria-describedby="save-aviso-texto">
+        <h3 id="save-aviso-titulo">{t('saveNotice.restorable.title')}</h3>
+        <p id="save-aviso-texto">{t('saveNotice.restorable.body')}</p>
+        <ul class="save-copias">
+          {copies.map((c) => (
+            <li key={c.key}>
+              <span>{t('saveNotice.copy', { name: c.name, level: c.level })}</span>
+              <Button primary small onClick={() => { client.restoreSave?.(c.key); close(); }}>{t('saveNotice.restore', { name: c.name })}</Button>
+            </li>
+          ))}
+        </ul>
+        <Button onClick={() => { client.archiveSaves?.(copies.map((c) => c.key)); close(); }}>{t('saveNotice.keep')}</Button>
+      </div>
+    );
+  }
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([n.text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'oathbrand-save-guardado.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  return (
+    <div class="save-aviso" role="alertdialog" aria-labelledby="save-aviso-titulo" aria-describedby="save-aviso-texto">
+      <h3 id="save-aviso-titulo">{t(`saveNotice.${n.kind}.title`)}</h3>
+      <p id="save-aviso-texto">{t(`saveNotice.${n.kind}.body`)}</p>
+      <p class="muted small">{n.detail}</p>
+      <div class="row wrap gap">
+        <Button primary onClick={download}>{t('saveNotice.download')}</Button>
+        <Button onClick={close}>{t('saveNotice.ok')}</Button>
+      </div>
+    </div>
+  );
+}
+
 /** Aviso persistente quando o save falha (o jogador precisa saber). */
 export function SaveWarning() {
   const { client } = useRuntime();

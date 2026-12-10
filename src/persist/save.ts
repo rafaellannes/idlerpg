@@ -17,23 +17,130 @@ function db(): Promise<IDBPDatabase> {
   return dbPromise;
 }
 
-export interface LoadResult { file: SaveFile | null; source: 'current' | 'backup' | 'none'; error: string | null }
+export interface UnreadableCopy { key: 'current' | 'backup'; raw: unknown; error: string }
+export interface LoadResult {
+  file: SaveFile | null;
+  source: 'current' | 'backup' | 'none';
+  error: string | null;
+  /** Cópias que existem mas não abrem (versão futura, corrompidas): vão para a quarentena antes de qualquer gravação. */
+  unreadable: UnreadableCopy[];
+}
 
-/** Carrega `current`; se estiver corrompido ou inválido, cai para `backup` (última cópia boa). */
-export async function loadGame(): Promise<LoadResult> {
-  const d = await db();
+/**
+ * Qual cópia abrir: o `current` se for legível, senão o `backup`. Toda cópia ilegível entra em `unreadable` (antes o
+ * jogo abria a criação sem avisar e, dois saves depois, as cópias antigas sumiam: auditoria P8.1).
+ */
+export function pickLoad(current: unknown, backup: unknown): LoadResult {
   let error: string | null = null;
-  for (const key of ['current', 'backup'] as const) {
-    const raw: unknown = await d.get(STORE, key);
+  let chosen: { file: SaveFile; source: 'current' | 'backup' } | null = null;
+  const unreadable: UnreadableCopy[] = [];
+  for (const [key, raw] of [['current', current], ['backup', backup]] as const) {
     if (raw === undefined) continue;
     try {
-      return { file: migrateSave(raw), source: key, error };
+      const file = migrateSave(raw);
+      chosen ??= { file, source: key };
     } catch (e) {
-      error = `${key}: ${e instanceof Error ? e.message : String(e)}`;
+      const msg = e instanceof Error ? e.message : String(e);
+      error = `${key}: ${msg}`;
+      unreadable.push({ key, raw, error: msg });
     }
   }
-  return { file: null, source: 'none', error };
+  return { file: chosen?.file ?? null, source: chosen?.source ?? 'none', error, unreadable };
 }
+
+/** Carrega as duas cópias e escolhe (ver `pickLoad`). */
+export async function loadGame(): Promise<LoadResult> {
+  const d = await db();
+  return pickLoad(await d.get(STORE, 'current'), await d.get(STORE, 'backup'));
+}
+
+/** A cópia existe e não abre neste jogo: não pode ser sobrescrita sem antes ir para a quarentena. */
+export function unsafeToOverwrite(raw: unknown): boolean {
+  if (raw === undefined) return false;
+  try {
+    migrateSave(raw);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Move cópias ilegíveis para `quarentena-<data>-<cópia>` (sai de `current`/`backup`, então o save seguinte não guarda
+ * de novo). A quarentena nunca é apagada pelo jogo, nem por "Apagar save".
+ */
+export async function quarantineSaves(copies: readonly UnreadableCopy[], now = Date.now()): Promise<void> {
+  if (copies.length === 0) return;
+  const d = await db();
+  const tx = d.transaction(STORE, 'readwrite');
+  for (const c of copies) {
+    await tx.store.put(c.raw, `quarentena-${now}-${c.key}`);
+    await tx.store.delete(c.key);
+  }
+  await tx.done;
+}
+
+/** Cópia da quarentena que este jogo consegue abrir (ex.: save novo que uma aba antiga tinha guardado). */
+export interface RestorableCopy { key: string; savedAt: number; name: string; level: number }
+
+/** Das cópias da quarentena, as que abrem neste jogo, da mais nova para a mais velha, com o herói ativo de cada uma. */
+export function restorable(entries: readonly { key: string; raw: unknown }[]): RestorableCopy[] {
+  const stamp = (key: string) => Number(key.split('-')[1] ?? 0);
+  return entries.flatMap((e) => {
+    try {
+      const f = migrateSave(e.raw);
+      const c = f.state.characters.find((x) => x.id === f.state.active) ?? f.state.characters[0];
+      return [{ key: e.key, savedAt: f.savedAt, name: c?.name ?? '', level: c?.level ?? 0 }];
+    } catch {
+      return [];
+    }
+  }).toSorted((a, b) => stamp(b.key) - stamp(a.key));
+}
+
+/** Todas as cópias na quarentena. */
+export async function readQuarantine(): Promise<{ key: string; raw: unknown }[]> {
+  const d = await db();
+  const keys = (await d.getAllKeys(STORE)).map(String).filter((k) => k.startsWith('quarentena-'));
+  return Promise.all(keys.map(async (key) => ({ key, raw: await d.get(STORE, key) as unknown })));
+}
+
+/** Tira cópias da lista de oferta (vão para `arquivo-...`): continuam guardadas, mas o jogo não pergunta de novo. */
+export async function archiveQuarantine(keys: readonly string[]): Promise<void> {
+  const d = await db();
+  const tx = d.transaction(STORE, 'readwrite');
+  for (const key of keys) {
+    const raw: unknown = await tx.store.get(key);
+    if (raw === undefined) continue;
+    await tx.store.put(raw, key.replace(/^quarentena-/, 'arquivo-'));
+    await tx.store.delete(key);
+  }
+  await tx.done;
+}
+
+/**
+ * Restaura uma cópia da quarentena: o jogo atual vai antes para a quarentena (nada se perde), a cópia vira o `current` e
+ * sai da lista de oferta. Devolve o save aberto, ou null se a cópia não abre mais.
+ */
+export async function restoreFromQuarantine(key: string, now = Date.now()): Promise<SaveFile | null> {
+  const d = await db();
+  const raw: unknown = await d.get(STORE, key);
+  let file: SaveFile;
+  try {
+    file = migrateSave(raw);
+  } catch {
+    return null;
+  }
+  const tx = d.transaction(STORE, 'readwrite');
+  const cur: unknown = await tx.store.get('current');
+  if (cur !== undefined) await tx.store.put(cur, `arquivo-${now}-current`); // guardado, sem ser oferecido de volta
+  await tx.store.put(makeSaveFile(file.state, now), 'current');
+  await tx.done;
+  await archiveQuarantine([key]);
+  return file;
+}
+
+/** O backup já foi conferido nesta sessão (evita validar o save inteiro a cada gravação). */
+let backupChecked = false;
 
 /** Salva: o `current` válido vira `backup`, o novo vira `current` (numa transação). */
 /**
@@ -56,14 +163,28 @@ export async function saveGame(state: GameStateData, now = Date.now(), trustCurr
   const d = await db();
   const tx = d.transaction(STORE, 'readwrite');
   const prev: unknown = await tx.store.get('current');
+  // Nunca grava por cima de uma cópia que não abre (save de versão mais nova, corrompido): ela vai antes para a quarentena.
+  if (!trustCurrent && unsafeToOverwrite(prev)) await tx.store.put(prev, `quarentena-${now}-current`);
   // Grava o atual primeiro (o que importa se a aba fechar agora) e depois o backup.
   const keep = backupToKeep(prev, trustCurrent);
   await tx.store.put(makeSaveFile(state, now), 'current');
-  if (keep !== null) await tx.store.put(keep, 'backup');
+  if (keep !== null) {
+    if (!backupChecked) {
+      const oldBackup: unknown = await tx.store.get('backup');
+      if (unsafeToOverwrite(oldBackup)) await tx.store.put(oldBackup, `quarentena-${now}-backup`);
+      backupChecked = true;
+    }
+    await tx.store.put(keep, 'backup');
+  }
   await tx.done;
 }
 
+/** "Apagar save": tira o jogo atual e o backup; a quarentena fica (é a rede de segurança de quem perdeu o save). */
 export async function wipeSaves(): Promise<void> {
   const d = await db();
-  await d.clear(STORE);
+  const tx = d.transaction(STORE, 'readwrite');
+  await tx.store.delete('current');
+  await tx.store.delete('backup');
+  await tx.done;
+  backupChecked = false;
 }

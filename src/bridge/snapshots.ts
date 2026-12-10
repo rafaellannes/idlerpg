@@ -269,6 +269,11 @@ export type WorkerMessage =
   | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; needsConfirm?: boolean } }
   | { type: 'saved'; at: number }
   | { type: 'saveFailed'; message: string }
+  /**
+   * Save com problema ao abrir: `unreadable` (nada abriu; começa do zero) ou `backupUsed` (abriu a cópia anterior).
+   * As cópias ilegíveis já estão na quarentena; `text` é o conteúdo delas para o jogador baixar.
+   */
+  | { type: 'saveNotice'; kind: 'unreadable' | 'backupUsed' | 'restorable'; detail: string; text: string; copies?: { key: string; savedAt: number; name: string; level: number }[] }
   | { type: 'report'; text: string }
   | { type: 'error'; message: string };
 
@@ -277,6 +282,9 @@ export type UiMessage =
   | { type: 'init'; testMode: boolean; seed: number; lab: boolean }
   | { type: 'cmd'; id: number; cmd: unknown }
   | { type: 'visibility'; hidden: boolean }
+  /** Restaurar uma cópia da quarentena, ou deixar de oferecer (arquivar) as listadas. */
+  | { type: 'restoreSave'; key: string }
+  | { type: 'archiveSaves'; keys: string[] }
   | { type: 'save' }
   | { type: 'wipe' }
   | { type: 'report' }
