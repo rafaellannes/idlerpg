@@ -22,36 +22,31 @@ Evidência que motiva:
 
 ## Decisões
 
-Tomadas pelo usuário (repassadas pela coordenação em 2026-12-10):
-1. **Nome da raridade: Jurado**, e "Jurada" quando a peça pedir (seção 2.1).
-   - Fica registrado um choque com a regra do `CLAUDE.md` ("nem copiar nomes... do Ashensfall"): o Ashensfall usa
-     "Juramento", "Lâmina Jurada", "Sangue Jurado" e "caminho jurado" (22 ocorrências no texto salvo da wiki dele).
-   - Ao integrar, a exceção vai para `docs/DECISOES.md`, para uma auditoria futura não a tratar como erro.
-   - Cuidado que fica: nenhum nome do jogo usa "Lâmina Jurada" nem "Sangue Jurado".
-2. **Os únicos entram na Fase 1**, na versão atual: 8 Jurados do Guerreiro, zonas 1–2, Círculos I–X e o Covil da
+Todas tomadas pelo usuário (repassadas pela coordenação em 2026-12-10):
+1. **Nome da raridade: Abrasado**, concordando com a peça (Abrasado, Abrasada, Abrasadas). EN: *Emberwrought*
+   (seção 2.1).
+2. **Os únicos entram na Fase 1**, na versão atual: 8 Abrasados do Guerreiro, zonas 1–2, Círculos I–X e o Covil da
    Ruptura (3.0).
-3. **A aposta com ouro no Mercador foi aprovada** e está sendo feita na F1. A parte do Jurado na aposta está em 3.11.
+3. **A aposta com ouro no Mercador foi aprovada** e está sendo feita na F1. A parte do Abrasado na aposta está em 3.11.
+4. **Polimento em Abrasado: sim.** O Óleo rerrola os percentis dos modificadores fixos, como o Orbe Divino do PoE 2 nos
+   únicos. É mais um destino para o Óleo parado (D3).
+5. **Um 7º efeito, `grant`: sim** (dar poção, Fúria ou cura, sem dano). Fica fora da lista pedida, mas sem ele o cinto
+   da poção (resposta ao P1: 77–91% das mortes acontecem com o frasco vazio) não cabe no formato. Ele nunca encadeia
+   (coeficiente 0).
+6. **A aposta dá o Abrasado do espaço apostado; os do Arauto só depois de achados.** Assim a caça ao Covil continua
+   valendo (3.11).
 
 Ficam para a Fase 2: a fusão com Primoroso (o Potencial Lendário do Last Epoch), a absorção de cópias repetidas e os
-Jurados das outras classes.
-
-Ainda esperam o usuário (decisões pequenas, com recomendação):
-1. **Polimento em Jurado.** Recomendo que sim: o Óleo rerrola os percentis dos modificadores fixos, como o Orbe Divino
-   do PoE 2 nos únicos. É mais um destino para o Óleo parado (D3).
-2. **Um 7º efeito, `grant`** (dar poção, Fúria ou cura, sem dano). Recomendo que sim. Fica fora da lista pedida, mas sem
-   ele o cinto da poção (resposta ao P1: 77–91% das mortes acontecem com o frasco vazio) não cabe no formato. Ele nunca
-   encadeia (coeficiente 0).
-3. **Quais Jurados a aposta pode dar.** Recomendo: o do espaço apostado, menos os do Arauto, que só entram depois de
-   achados. Assim a caça ao Covil continua valendo (3.11).
+Abrasados das outras classes.
 
 ## Referências lidas
 
 | Jogo | O que a fonte diz | O que entra aqui |
 | --- | --- | --- |
-| Path of Exile 2 ([únicos](https://www.poe2wiki.net/wiki/Unique_item), lida no navegador embutido) | 452 únicos com nome, arte e modificadores pré-definidos. Os exclusivos "às vezes permitem builds novas". A maioria das moedas que mexem em afixos não funciona neles. Caem em 4 faixas: a faixa é sorteada primeiro, depois o item dentro dela. Raridade empurra para as faixas raras. Há drops restritos a chefes | Modificadores fixos guardados como percentil; Reforja e Ascensão recusadas; faixa sorteada antes do item; drop fixo por chefe; um Jurado abre uma build nova (o Camafeu) |
+| Path of Exile 2 ([únicos](https://www.poe2wiki.net/wiki/Unique_item), lida no navegador embutido) | 452 únicos com nome, arte e modificadores pré-definidos. Os exclusivos "às vezes permitem builds novas". A maioria das moedas que mexem em afixos não funciona neles. Caem em 4 faixas: a faixa é sorteada primeiro, depois o item dentro dela. Raridade empurra para as faixas raras. Há drops restritos a chefes | Modificadores fixos guardados como percentil; Reforja e Ascensão recusadas; faixa sorteada antes do item; drop fixo por chefe; um Abrasado abre uma build nova (o Camafeu) |
 | Path of Exile 2 ([Energia](https://www.poe2wiki.net/wiki/Energy) e [Gatilho](https://www.poe2wiki.net/wiki/Trigger)) | Efeitos diretos de skills disparadas não geram Energia: é o freio contra o laço infinito. Na 0.1.0d, gatilho calibrado para chefe disparava demais na horda; a correção foi pesar pelo "poder do monstro". Duas fontes disparando a mesma skill a desligam | Coeficiente que **multiplica** a cada elo (decai sozinho) e profundidade máxima; condição `minTier` para gatilhos de chefe e raro; cada gatilho tem uma fonte só |
 | Last Epoch ([equipamento único](https://lastepoch.fandom.com/wiki/Unique_Equipment), lido no navegador; [Maxroll: Vontade do Tecelão](https://maxroll.gg/last-epoch/resources/weavers-will-uniques); [Maxroll: lendários](https://maxroll.gg/last-epoch/resources/legendary-items-crafting-guide)) | Único: cor laranja, som de sino e feixe laranja ao cair; o crafting comum não mexe nele. Vontade do Tecelão: cada abate tem uma chance pequena de gastar 1 carga e subir ou somar um afixo, até 4 afixos de tier 7. Vontade do Tecelão e Potencial Lendário são exclusivos entre si. Únicos de chefe se caçam matando aquele chefe. Potencial Lendário (1–4) diz quantos afixos de um item exaltado passam na fusão | **Despertar por abates**, mas determinístico, com barra visível (melhor para quem assiste e para o gradiente de meta de `docs/retencao.md`); fusão com Primoroso fica para a Fase 2 |
-| Diablo 4 ([Códice de Poder](https://diablo4.wiki.fextralife.com/Codex_of_Power), [Aspectos](https://diablo4.wiki.fextralife.com/Legendary_Aspects), [Únicos](https://diablo4.wiki.fextralife.com/Unique_Equipment), [Míticos](https://diablo4.wiki.fextralife.com/Mythic_Unique_Equipment); wiki comunitária, porque o Icy Veins pede verificação anti-robô) | O Códice vale para a conta inteira e guarda o melhor valor de cada aspecto; nunca piora. Os míticos se caçam em chefes específicos | **Registro de Jurados** fora da Era (não some numa Era nova), com a melhor versão achada; tabela por chefe |
+| Diablo 4 ([Códice de Poder](https://diablo4.wiki.fextralife.com/Codex_of_Power), [Aspectos](https://diablo4.wiki.fextralife.com/Legendary_Aspects), [Únicos](https://diablo4.wiki.fextralife.com/Unique_Equipment), [Míticos](https://diablo4.wiki.fextralife.com/Mythic_Unique_Equipment); wiki comunitária, porque o Icy Veins pede verificação anti-robô) | O Códice vale para a conta inteira e guarda o melhor valor de cada aspecto; nunca piora. Os míticos se caçam em chefes específicos | **Registro de Abrasados** fora da Era (não some numa Era nova), com a melhor versão achada; tabela por chefe |
 | Risk of Rain 2 ([coeficiente de proc](https://riskofrain2.wiki.gg/wiki/Proc_Coefficient)) | O coeficiente multiplica a chance e a duração dos efeitos "ao acertar"; skills rápidas ou de vários acertos têm coeficiente baixo; efeito com coeficiente 0 nunca ativa outro (Ukulele 0,2, ATG 1,0) | `procCoef` por skill e por efeito; espinhos, reflexo, sangramento e queimadura com 0 |
 | Já no projeto | `game-feel` → "Chain reactions"; parecer de diversão S3 e D9; adendo, seção 1 | Fila FIFO por tick, profundidade 4 (5 com o Voto Eco), limite por tick, recarga por fonte, mesmo monstro uma vez por cadeia, números juntos |
 
@@ -67,13 +62,13 @@ Um sistema só, usado por quatro fontes:
 - Insígnias ("a skill com esta Insígnia, ao chocar, solta um arco");
 - talentos ("ao bloquear, ganha Fúria");
 - marcos de skill ("Febre de Sangue, rank 5: ao matar, estoura em sangue");
-- Jurados.
+- Abrasados.
 
 A regra é da simulação (worker, RNG com semente); a arena só desenha.
 
 ### 1.1 Formato de dados
 
-Os gatilhos ficam dentro da fonte (no JSON da Insígnia, do talento, do marco ou do Jurado). As regras globais e as
+Os gatilhos ficam dentro da fonte (no JSON da Insígnia, do talento, do marco ou do Abrasado). As regras globais e as
 invocações ficam num arquivo novo, `src/data/triggers.json`.
 
 ```ts
@@ -177,7 +172,7 @@ Onde cada fonte ganha o campo `triggers: z.array(triggerSchema).optional()`:
 | Insígnia | `insignias.json → insigniaDef` | Só nos eventos cuja raiz é a skill onde ela está encaixada (`when.skill` implícito) |
 | Talento | `classes.json` (nós da árvore) | Enquanto o nó estiver comprado |
 | Marco de skill | `rankStep` (`at`, `set`, `add`, `options` e agora `triggers`) | Com a skill na barra e o rank ≥ `at` |
-| Jurado | `uniques.json → mechanic` e `awaken[].triggers` | Equipado; números conforme o nível de despertar |
+| Abrasado | `uniques.json → mechanic` e `awaken[].triggers` | Equipado; números conforme o nível de despertar |
 
 Os gatilhos ativos são resolvidos fora do combate, numa função pura `resolveTriggers(char, skills) → ResolvedTrigger[]`
 em `src/sim/triggers.ts`. Cada `ResolvedTrigger` tem:
@@ -391,7 +386,7 @@ dano por disparo    = origem (main | hit médio | vida média dos monstros do co
 - O `grant` mostra "≈ +N goles por mapa".
 - A UI nunca calcula.
 
-**Prova:** para cada Jurado com o preset que ele favorece, numa luta de 10 min sem tela com semente fixa, a previsão
+**Prova:** para cada Abrasado com o preset que ele favorece, numa luta de 10 min sem tela com semente fixa, a previsão
 fica a ±35% do dano de 1 elo medido no `run.trig` daquela fonte.
 
 ### 1.10 Testes
@@ -420,7 +415,7 @@ Unitários:
 - paridade da Febre migrada (mesmos monstros sangrando, nenhum dano direto).
 
 Desempenho:
-- `scripts/auditoria/bench`, cenário "pico", com as Insígnias de cadeia e os Jurados de cadeia equipados: menos de
+- `scripts/auditoria/bench`, cenário "pico", com as Insígnias de cadeia e os Abrasados de cadeia equipados: menos de
   16,7 ms por quadro com a CPU 4× mais lenta;
 - o `process()` é O(`maxPerTick` × (gatilhos + monstros)) por tick.
 
@@ -428,52 +423,68 @@ Desempenho:
 
 ## Parte 2 — A raridade nova
 
-### 2.1 Nome: Jurado
+### 2.1 Nome: Abrasado
 
-Decisão do usuário. EN: *Sworn*.
+Decisão do usuário. EN: *Emberwrought* ("forjado na brasa").
 
-Cada peça é um juramento: poder com preço, como os Votos da Árvore da Brasa. Liga ao *oath* de Oathbrand.
+A peça passou pelo fogo que marca a heroína. Liga ao *brand* de Oathbrand (a marca em brasa) e à cor de brasa do
+feixe (2.2). Como os Votos da Árvore da Brasa, cada Abrasado dá um poder e cobra um preço.
+
+**Conferido:**
+
+| Onde | "Abrasad" (PT) | *Emberwrought* (EN) |
+| --- | --- | --- |
+| Texto salvo da wiki do Ashensfall | 0 | 0 |
+| `pt-BR.json`, `en.json`, `src/data` e `docs/` de todas as worktrees | 0 (só as decisões da coordenação) | 0 |
+| Wikis do PoE 1 e do PoE 2 | — | 0 |
+| Busca na web (Last Epoch, Hero Siege, Diablo) | — | 0 |
+
+*Scorched*, a sugestão em inglês, não serve: "Scorch"/"Scorched" é uma doença de fogo do PoE 1 (e "Scorched Farmlands"
+é uma área do PoE 2).
+
+Cuidado na tela: a doença de fogo continua "queima"/"queimando". "Abrasado" nunca descreve um monstro em chamas, só a
+raridade.
 
 **Concordância:** a etiqueta concorda com o nome da peça. O gênero é do idioma, então fica no i18n, não no dado de
 balanceamento:
-- `rarity.3` = "Jurado" e `rarity.3.f` = "Jurada" (plural, se a tela precisar: `rarity.3.mp`, `rarity.3.fp`);
-- cada Jurado diz o seu em `unique.<id>.gender` (`m`, `f`, `mp` ou `fp`).
+- `rarity.3` = "Abrasado" e `rarity.3.f` = "Abrasada" (plural, se a tela precisar: `rarity.3.mp`, `rarity.3.fp`);
+- cada Abrasado diz o seu em `unique.<id>.gender` (`m`, `f`, `mp` ou `fp`).
 
-| Jurado | Etiqueta |
+| Abrasado | Etiqueta |
 | --- | --- |
-| Flegetonte, Elmo do Sineiro, Camafeu da Castelã, Anel de Caronte | Jurado |
-| Porta de Dite, Cota da Pira | Jurada |
-| Botas do Desabamento | Juradas |
-| Cilício do Penitente | Jurado |
+| Flegetonte, Elmo do Sineiro, Camafeu da Castelã, Anel de Caronte | Abrasado |
+| Porta de Dite, Cota da Pira | Abrasada |
+| Botas do Desabamento | Abrasadas |
+| Cilício do Penitente | Abrasado |
 
 Um teste do i18n exige `gender` para todo id de `uniques.json`.
 
-**Choque com a regra do projeto** (anotado em "Decisões"):
-- o Ashensfall usa "Juramento", "Lâmina Jurada", "Sangue Jurado" e "caminho jurado";
-- o "Juramento" do jogo virou "Voto" em 2026-12-09 por esse motivo;
-- **nenhum nome de peça, skill ou marco pode virar "Lâmina Jurada" ou "Sangue Jurado"**; o teste de nomes
-  (`tests/data.test.ts` ou o de i18n) pode barrar as duas expressões.
-
-"Único" continua só como nome interno no código (`uniques.json`, `unique` no item). A tela usa só `t('rarity.3')`. Também
-não entram: Mítico, Épico, Lendário (Ashensfall, Diablo 4, Hero Siege, Last Epoch), Satânico (Hero Siege), Marcado (a
-heroína), Brasonado (base `crest_shield`), Selado (Selo de Mapa) e Gravado (Gravação).
+"Único" continua só como nome interno no código (`uniques.json`, `unique` no item, `gamble.unique`). A tela usa só
+`t('rarity.3')`. Também não entram:
+- Jurado (Ashensfall: "Juramento", "Lâmina Jurada", "Sangue Jurado");
+- Mítico, Épico, Lendário (Ashensfall, Diablo 4, Hero Siege, Last Epoch);
+- Satânico (Hero Siege);
+- Marcado (a heroína);
+- Brasonado (base `crest_shield`);
+- Selado (Selo de Mapa);
+- Gravado (Gravação).
 
 ### 2.2 Cor, forma, feixe e som do drop
 
 A escala da `game-feel` ganha um degrau acima do Primoroso. Os números de hoje estão em `arena.ts:1117–1165`
 (`dropFx`, `revealDrop`) e `sfx.ts` (`drop1`, `drop2`).
 
-| | Comum | Encantado | Primoroso (hoje) | **Jurado** |
+| | Comum | Encantado | Primoroso (hoje) | **Abrasado** |
 | --- | --- | --- | --- | --- |
 | Cor | `#e8e8e8` | `#5a8cff` | `#ffd84a` | Texto `#f07a24` (contraste de ~6,5:1 no painel escuro); feixe com miolo `#fff2d8` e borda `#f07a24` |
 | Forma | ■ | ◆ | ★ | **Escudete com chama** (silhueta de escudo heráldico, 11×13 px na arena). É diferente de quadrado, losango e estrela, para quem não separa ouro de laranja |
 | Feixe | 24 px, alfa 0,45, 1,6 s | 38 px, 1,6 s | 52 px, 2,2 s | **76 px, duas colunas** (miolo branco-quente por dentro da coluna de brasa), pulsa e fica 4 s |
-| Antecipação | — | — | 0,32 s, luz que se junta | **0,6 s**: brasas sobem do chão, a luz se junta e o som começa grave. Se o Jurado cai de chefe, a antecipação começa depois da morte do chefe, para as pausas não se somarem |
+| Antecipação | — | — | 0,32 s, luz que se junta | **0,6 s**: brasas sobem do chão, a luz se junta e o som começa grave. Se o Abrasado cai de chefe, a antecipação começa depois da morte do chefe, para as pausas não se somarem |
 | Pausa de impacto | — | — | 60 ms | 90 ms (vale a maior do quadro) |
 | Tremor | — | — | — | Trauma 0,35 |
 | Partículas | — | Faísca | 14 | 24 + anel de brasas no chão |
 | Som | Discreto | `drop1` | `drop2` (arpejo) | **`drop3`**: sino grave, quinta subindo e brilho (~1 s), com prioridade de drop |
-| Fora da arena | — | — | Crônica | Aviso no canto ("Jurado: Elmo do Sineiro"), nunca no centro da arena; Crônica; Registro |
+| Fora da arena | — | — | Crônica | Aviso no canto ("Abrasado: Elmo do Sineiro"), nunca no centro da arena; Crônica; Registro |
 | Camadas | 3 | 4 | 7 | **10** |
 
 Na bolsa e na dica:
@@ -492,24 +503,24 @@ O escudete e o anel de brasas precisam de arte (FLUX, junto do lote dos ícones 
 | Regra | Decisão |
 | --- | --- |
 | Têmpera | **Sim**, +4% por nível nos stats base, como em qualquer item |
-| Reforja, Pedra de Ascensão | **Não**: a Bancada recusa com motivo ("Jurado não se reforja") |
-| Afinar, Grampo | **Não**: o Jurado nasce com Calor 0, e a regra que já existe ("item frio não aceita") recusa |
-| Polimento | Recomendado **sim**: rerrola os percentis dos modificadores fixos (decisão 3) |
+| Reforja, Pedra de Ascensão | **Não**: a Bancada recusa com motivo ("Abrasado não se reforja") |
+| Afinar, Grampo | **Não**: o Abrasado nasce com Calor 0, e a regra que já existe ("item frio não aceita") recusa |
+| Polimento | **Sim** (decisão 4): rerrola os percentis dos modificadores fixos. Custo de Óleo e ouro como em qualquer item |
 | Desmanche | Só à mão, com confirmação (destrói algo difícil de refazer, regra do design). Devolve `ash.rarityBase[3]` |
-| Filtro de loot | Raridade 3 é **sempre guardada**: nenhuma regra do filtro vende ou desmancha um Jurado (`evaluateFilter`, filter.ts:27) |
-| Bolsa cheia | O Jurado nasce travado (`locked: true`), e o "vender o pior destravado" (game.ts:321) nunca o escolhe. Se não houver espaço, ele vai para o baú; com o baú cheio, a bolsa aceita até 5 Jurados acima do limite, com aviso. Nunca vai para a lixeira, que tem tamanho e apaga |
-| Equipar melhorias | **Nunca troca um Jurado sozinha**: não tira o equipado e não equipa o novo. No anel, a outra vaga continua livre para a automação. O Jurado novo aparece como sugestão, com a previsão do worker |
-| Ordens de forja | Temperam o Jurado; o Afinar o pula (Calor 0) |
+| Filtro de loot | Raridade 3 é **sempre guardada**: nenhuma regra do filtro vende ou desmancha um Abrasado (`evaluateFilter`, filter.ts:27) |
+| Bolsa cheia | O Abrasado nasce travado (`locked: true`), e o "vender o pior destravado" (game.ts:321) nunca o escolhe. Se não houver espaço, ele vai para o baú; com o baú cheio, a bolsa aceita até 5 Abrasados acima do limite, com aviso. Nunca vai para a lixeira, que tem tamanho e apaga |
+| Equipar melhorias | **Nunca troca um Abrasado sozinha**: não tira o equipado e não equipa o novo. No anel, a outra vaga continua livre para a automação. O Abrasado novo aparece como sugestão, com a previsão do worker |
+| Ordens de forja | Temperam o Abrasado; o Afinar o pula (Calor 0) |
 | Previsão | DPS com a mecânica e vida efetiva vêm do worker (1.9); a tela só mostra |
-| Bot do simulador | O preset ganha `uniques: [...]`, uma lista do que equipar se achar, para medir cada Jurado na build dele |
+| Bot do simulador | O preset ganha `uniques: [...]`, uma lista do que equipar se achar, para medir cada Abrasado na build dele |
 | Morte, Era nova | Nada se perde. O Registro fica fora da Era, como a Crônica |
-| Fase 3 (online) | Jurado negociável (`tradable: true`). O despertar fica no item, como a Têmpera |
-| Aposta do Mercador | Sim, depois do 1º Jurado, com chance visível e proteção própria; a automação não aposta (3.11) |
+| Fase 3 (online) | Abrasado negociável (`tradable: true`). O despertar fica no item, como a Têmpera |
+| Aposta do Mercador | Sim, depois do 1º Abrasado, com chance visível e proteção própria; a automação não aposta (3.11) |
 
 ### 2.4 Plano de save
 
 A versão de hoje no `master` é 8. A sessão de skills leva para 9 (trabalho sem commit), e a F1 pode subir de novo. A
-migração dos Jurados é **"a versão do `master` quando a F5 integrar" → +1**. Pela regra de `docs/FLUXO-GIT.md`, quem
+migração dos Abrasados é **"a versão do `master` quando a F5 integrar" → +1**. Pela regra de `docs/FLUXO-GIT.md`, quem
 integra depois renumera.
 
 Mudanças no formato (`src/sim/state.ts`):
@@ -519,13 +530,13 @@ export const raritySchema = z.union([z.literal(0), z.literal(1), z.literal(2), z
 
 export const itemSchema = z.object({
   // ...campos de hoje...
-  /** Jurado: qual (uniques.json) e quantos abates com ele equipado (o nível do despertar sai da tabela atual). */
+  /** Abrasado: qual (uniques.json) e quantos abates com ele equipado (o nível do despertar sai da tabela atual). */
   unique: z.object({ id: z.string(), kills: z.number().int().min(0) }).nullable(),
 });
 
 export const gameStateSchema = z.object({
   // ...campos de hoje...
-  /** Registro de Jurados (fora da Era): quantos achou, quando foi o 1º, melhor versão e maior despertar. */
+  /** Registro de Abrasados (fora da Era): quantos achou, quando foi o 1º, melhor versão e maior despertar. */
   uniqueLog: z.record(z.string(), z.object({
     found: z.number().int().min(1), firstTick: z.number().int().min(0),
     bestLevel: z.number().int().min(1), maxKills: z.number().int().min(0),
@@ -533,7 +544,7 @@ export const gameStateSchema = z.object({
 });
 ```
 
-Como um Jurado fica guardado:
+Como um Abrasado fica guardado:
 - `rarity: 3`;
 - `baseId` pela regra de nível (3.1);
 - `implicits: []`;
@@ -597,10 +608,10 @@ export const uniquesSchema = z.object({
   /** Abates com o item equipado para os níveis 1, 2 e 3 do despertar (crescentes). */
   awakenKills: z.tuple([z.number().int(), z.number().int(), z.number().int()])
     .refine(([a, b, c]) => 0 < a && a < b && b < c, 'despertar precisa crescer'),
-  /** Chance de um item que cai virar Jurado (antes da faixa), × o mesmo multiplicador de raridade do Primoroso. */
+  /** Chance de um item que cai virar Abrasado (antes da faixa), × o mesmo multiplicador de raridade do Primoroso. */
   globalChance: z.number().min(0).max(0.05),
   bandWeights: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
-  /** Peso a mais para o Jurado que ainda não está no Registro. */
+  /** Peso a mais para o Abrasado que ainda não está no Registro. */
   newBias: z.number().min(1),
   sources: z.array(z.object({
     boss: z.string(),
@@ -608,11 +619,11 @@ export const uniquesSchema = z.object({
     minCircle: z.number().int().min(0),
     chance: z.number().min(0).max(1),
     pity: z.object({ perWin: z.number().min(0), max: z.number().min(1) }),
-    /** Garantido na N-ésima vitória seguida sem Jurado deste chefe. */
+    /** Garantido na N-ésima vitória seguida sem Abrasado deste chefe. */
     guaranteeAt: z.number().int().min(1),
     uniques: z.array(z.string()).min(1),
   })),
-  /** O 1º Jurado, garantido na 1ª vitória do Círculo I com o Registro vazio, pelo preset do herói. */
+  /** O 1º Abrasado, garantido na 1ª vitória do Círculo I com o Registro vazio, pelo preset do herói. */
   first: z.record(z.string(), z.string()),
   uniques: z.array(uniqueDef),
 });
@@ -622,15 +633,15 @@ Referências cruzadas em `src/sim/data.ts`:
 - base existe e é do mesmo `slot`;
 - chefe existe em `monsters.json → bosses`;
 - todo id de `sources[].uniques` e de `first` existe;
-- cada Jurado aparece em pelo menos uma fonte;
+- cada Abrasado aparece em pelo menos uma fonte;
 - ids de gatilho únicos;
 - chaves de `awaken.add`/`set` válidas;
 - `builds` existem (preset ou skill).
 
 E nos números por raridade:
-- `items.json → maxAffixes` e `heat.rarity` passam para 4 posições (Jurado: 0);
-- `economy.json → sell.rarityBase` e `ash.rarityBase` também (Jurado: 60 e 25, a calibrar);
-- `rarityWeights` continua com 3, porque o Jurado não sai do sorteio de raridade.
+- `items.json → maxAffixes` e `heat.rarity` passam para 4 posições (Abrasado: 0);
+- `economy.json → sell.rarityBase` e `ash.rarityBase` também (Abrasado: 60 e 25, a calibrar);
+- `rarityWeights` continua com 3, porque o Abrasado não sai do sorteio de raridade.
 
 ### 2.6 Onde o código lê a raridade (o que a frente de itens precisa tocar)
 
@@ -651,7 +662,7 @@ E nos números por raridade:
 Armadilhas que já existem:
 - `affixCountFor` trata tudo que não é 0 nem 1 como Primoroso;
 - `maxAffixes(3)` hoje dá `undefined`;
-- a regra de filtro com `maxRarity: 2` deixaria o Jurado de fora (por isso a regra "sempre guardar" vem antes das
+- a regra de filtro com `maxRarity: 2` deixaria o Abrasado de fora (por isso a regra "sempre guardar" vem antes das
   regras);
 - os modificadores `uq` guardam `tier: 1`. Sem desvio, contariam como afixo T1:
   - no `countTierAtMost` (items.ts, usado pela regra `tierAtMost` do filter.ts:17);
@@ -667,36 +678,36 @@ cor em `RARITY_COLOR`, o som `dropN` e a posição N nas tabelas por raridade.
 
 ---
 
-## Parte 3 — 8 Jurados do Guerreiro
+## Parte 3 — 8 Abrasados do Guerreiro
 
 ### 3.0 Regras comuns
 
 **Escopo: Fase 1, versão atual** (`flags.json → content.zoneLimit` 2):
-- Pátio (z1, nível 1) e Salão (z2, nível 4) na campanha: lá não cai Jurado, porque é o começo;
+- Pátio (z1, nível 1) e Salão (z2, nível 4) na campanha: lá não cai Abrasado, porque é o começo;
 - Círculos I–X (níveis 8–44, nas salas das zonas 1 e 2): Carcereiro e Castelã, com a tabela de cada um;
 - Covil da Ruptura (nível 14): Arauto da Ruptura;
 - Mercador: a aposta da F1 (3.11).
 
 Os chefes de fora da versão (Gárgula Anciã, Mestre da Forja, Senhor das Brasas) ficam sem tabela por enquanto. Quando o
-limite da versão subir, cada um ganha Jurados próprios (as luvas estão livres). As bases dos 8 vão até o nível 38
+limite da versão subir, cada um ganha Abrasados próprios (as luvas estão livres). As bases dos 8 vão até o nível 38
 (égide cinérea), dentro do Círculo X.
 
 **Orçamento de poder** (`arpg-balance`):
 - os modificadores fixos valem mais ou menos um Primoroso de 3–4 afixos em tier 2–3; um bom Primoroso de 5 afixos T1
   ganha nos números;
-- o que o Jurado dá é a mecânica, e ele cobra um preço;
-- **nenhum Jurado dá "mais"**: os "mais" continuam só nos Votos, especializações e Insígnias. O dano dos gatilhos é uma
+- o que o Abrasado dá é a mecânica, e ele cobra um preço;
+- **nenhum Abrasado dá "mais"**: os "mais" continuam só nos Votos, especializações e Insígnias. O dano dos gatilhos é uma
   instância à parte, não um multiplicador;
-- toda build fecha as metas **sem** Jurado ("os raros carregam a build");
-- com o Jurado da build, o poder sobe no máximo 25% contra o Primoroso que o bot usa naquele espaço;
+- toda build fecha as metas **sem** Abrasado ("os raros carregam a build");
+- com o Abrasado da build, o poder sobe no máximo 25% contra o Primoroso que o bot usa naquele espaço;
 - a fraqueza visível da build continua: Sangue mais lento contra chefe, Muralha mais lenta para limpar, Martelo com
   menos vida.
 
 **Base que acompanha o nível:**
-- o Jurado cai na melhor base da sua lista com `dl` ≤ nível da área (é o item level do Last Epoch);
-- um Jurado achado num Círculo mais alto é uma versão melhor do mesmo item; dá motivo para caçar de novo, e o
+- o Abrasado cai na melhor base da sua lista com `dl` ≤ nível da área (é o item level do Last Epoch);
+- um Abrasado achado num Círculo mais alto é uma versão melhor do mesmo item; dá motivo para caçar de novo, e o
   Registro guarda a melhor versão;
-- o ícone é o do Jurado, não o da base.
+- o ícone é o do Abrasado, não o da base.
 
 **Despertar** (`awakenKills`: 500, 2.000 e 6.000 abates com o item equipado):
 - no ritmo medido (4.400–6.100 abates por hora em 10 h, menos no começo), fica perto de 10 min, 40 min e 2 h de uso;
@@ -708,25 +719,25 @@ limite da versão subir, cada um ganha Jurados próprios (as luvas estão livres
 
 **Tabela de drop** (`uniques.json → sources`):
 
-| Chefe | Onde cai | Chance por vitória | Proteção contra azar | Garantido em | Jurados (faixa) |
+| Chefe | Onde cai | Chance por vitória | Proteção contra azar | Garantido em | Abrasados (faixa) |
 | --- | --- | --- | --- | --- | --- |
-| Carcereiro Ossudo (`jailer`) | Círculos I+ jogados na zona do Pátio | 1,5% | +10% da chance por vitória sem Jurado deste chefe, até 3× (4,5%) | 50 vitórias | Cilício do Penitente (1), Porta de Dite (1, nível 12+), Flegetonte (2) |
+| Carcereiro Ossudo (`jailer`) | Círculos I+ jogados na zona do Pátio | 1,5% | +10% da chance por vitória sem Abrasado deste chefe, até 3× (4,5%) | 50 vitórias | Cilício do Penitente (1), Porta de Dite (1, nível 12+), Flegetonte (2) |
 | Castelã Gélida (`frost_lady`) | Círculos II+ jogados na zona do Salão | 1,5% | +10% por vitória, até 3× | 50 vitórias | Botas do Desabamento (1), Elmo do Sineiro (2), Camafeu da Castelã (2) |
 | Arauto da Ruptura (`rupture_herald`) | Covil da Ruptura (nível 14) | 8% | +25% por vitória, até 3× (24%) | 15 vitórias | Cota da Pira (3), Anel de Caronte (3) |
 | Qualquer monstro | Item que cai em área ≥ `minLevel` | 0,2% por item × multiplicador de raridade | — | — | Todos, pelas faixas (pesos 6, 3 e 1) |
 
 Como o sorteio funciona:
 - dentro da tabela do chefe, primeiro a faixa e depois o item, como no PoE 2;
-- o Jurado que ainda não está no Registro pesa ×2 (`newBias`).
+- o Abrasado que ainda não está no Registro pesa ×2 (`newBias`).
 
 O chefe de um mapa de Círculo é o da zona escolhida (`contentFor`, map.ts:34; o mapa termina no chefe, map.ts:133).
-Então **escolher a zona do Círculo é escolher a tabela de Jurados**, como caçar o único de um chefe no Last Epoch. A
+Então **escolher a zona do Círculo é escolher a tabela de Abrasados**, como caçar o único de um chefe no Last Epoch. A
 tela do mapa mostra a tabela de cada zona.
 
-**O 1º Jurado é garantido** na primeira vitória do Círculo I, se o Registro estiver vazio, e ensina a regra (mecânica
+**O 1º Abrasado é garantido** na primeira vitória do Círculo I, se o Registro estiver vazio, e ensina a regra (mecânica
 com preço) na build do jogador. O garantido ignora a tabela do chefe e o `minLevel` e sai na 1ª base da lista:
 
-| Preset | 1º Jurado |
+| Preset | 1º Abrasado |
 | --- | --- |
 | Redemoinho de Sangue | Cilício do Penitente |
 | Muralha Viva | Porta de Dite |
@@ -741,11 +752,11 @@ com preço) na build do jogador. O garantido ignora a tabela do chefe e o `minLe
 - **Por chefe:**
   - a chance começa em 1,5% e chega a 4,5% em 20 vitórias;
   - a chance de passar dessas 20 sem nenhum é ~55%;
-  - a média até o 1º fica em ~27 vitórias, ou 0,8–1,2 Jurado por hora;
+  - a média até o 1º fica em ~27 vitórias, ou 0,8–1,2 Abrasado por hora;
   - ~14% das sequências chegam à garantia de 50 vitórias (1,5–2,3 h).
-- **Total:** ~1,0–1,5 Jurado por hora, contando 0,2–0,3 do drop global (100–150 itens por hora).
+- **Total:** ~1,0–1,5 Abrasado por hora, contando 0,2–0,3 do drop global (100–150 itens por hora).
 - **Coleção:**
-  - os 3 de um chefe saem em ~4 Jurados daquela tabela (com o `newBias`), uns 3,5–5 h na mesma zona;
+  - os 3 de um chefe saem em ~4 Abrasados daquela tabela (com o `newBias`), uns 3,5–5 h na mesma zona;
   - os 3 do outro chefe pedem trocar a zona;
   - os 2 do Arauto dependem das idas ao Covil.
 - **Contrato de `docs/retencao.md`:**
@@ -762,12 +773,12 @@ uma tabela. Nesse caso, a zona com bônus de drop (`bonusZone`, que gira) pode g
 
 | Meta | Valor |
 | --- | --- |
-| 1º Jurado | Na 1ª vitória do Círculo I (mediana ≤ 40 min) |
-| Frequência entre 1 e 10 h | ≥ 1 Jurado a cada 90 min |
-| Maior intervalo sem Jurado | ≤ 2,5 h |
+| 1º Abrasado | Na 1ª vitória do Círculo I (mediana ≤ 40 min) |
+| Frequência entre 1 e 10 h | ≥ 1 Abrasado a cada 90 min |
+| Maior intervalo sem Abrasado | ≤ 2,5 h |
 | Registro em 10 h | ≥ 3/8 nas personas (uma zona só); 8/8 em 10–20 h para quem troca de zona e vai ao Covil (sonda própria na I10) |
-| Jurados equipados aos 6 h (persona ativa) | 2 ou mais |
-| Builds | Nenhuma fora das metas de ritmo, com e sem Jurados |
+| Abrasados equipados aos 6 h (persona ativa) | 2 ou mais |
+| Builds | Nenhuma fora das metas de ritmo, com e sem Abrasados |
 
 Os ids internos são em inglês, como as bases. Os nomes da tela ficam em `unique.<id>.name`, `.mech` e `.drawback` no
 i18n, com os números vindos dos dados.
@@ -834,7 +845,7 @@ i18n, com os números vindos dos dados.
 - **Desvantagem:** pesada: −10% de velocidade de ataque e −10% de velocidade de movimento.
 - **Build:** Muralha Viva (Revide com o marco "bloqueio revida", Pele de Ferro); ajuda a fraqueza dela (limpar) sem
   torná-la rápida.
-- **Onde cai:** Carcereiro Ossudo nos Círculos II+ (pelo nível), faixa 1. É o 1º Jurado garantido de quem joga a
+- **Onde cai:** Carcereiro Ossudo nos Círculos II+ (pelo nível), faixa 1. É o 1º Abrasado garantido de quem joga a
   Muralha.
 - **Despertar:**
 
@@ -869,7 +880,7 @@ i18n, com os números vindos dos dados.
 - **Desvantagem:** −20% de resistência a frio. Abre um buraco que outra peça precisa fechar: os checks dos Círculos
   cobram resistência.
 - **Build:** Martelo Trovejante (Golpe Pesado e Fissura com a Insígnia de Trovão).
-- **Onde cai:** Castelã Gélida nos Círculos II+, faixa 2. É o 1º Jurado garantido de quem joga o Martelo.
+- **Onde cai:** Castelã Gélida nos Círculos II+, faixa 2. É o 1º Abrasado garantido de quem joga o Martelo.
 - **Despertar:**
 
   | Nível | Abates | O que muda |
@@ -1042,7 +1053,7 @@ i18n, com os números vindos dos dados.
 
 - **Desvantagem:** −1 carga máxima de poção. Paga antes e recupera lutando.
 - **Build:** Redemoinho de Sangue (a Febre de Sangue vive de abates; a Fúria alimenta a Fúria Desencadeada) e quem
-  joga parado. É o 1º Jurado garantido do Sangue e o padrão.
+  joga parado. É o 1º Abrasado garantido do Sangue e o padrão.
 - **Onde cai:** Carcereiro Ossudo nos Círculos I+, faixa 1.
 - **Despertar:**
 
@@ -1062,9 +1073,9 @@ i18n, com os números vindos dos dados.
 | Chefe | Carcereiro | Carcereiro | Castelã | Arauto | Castelã | Arauto | Castelã | Carcereiro |
 
 - Os 8 `on` aparecem; os 6 efeitos pedidos também, mais o `grant`.
-- As 4 skills novas têm Jurado: Revide (Porta), Salto Brutal (Botas), Febre de Sangue (Flegetonte, Cilício) e Marca
+- As 4 skills novas têm Abrasado: Revide (Porta), Salto Brutal (Botas), Febre de Sangue (Flegetonte, Cilício) e Marca
   Desperta (Cota).
-- Nenhum Jurado usa luvas: o espaço fica livre para a Fase 2.
+- Nenhum Abrasado usa luvas: o espaço fica livre para a Fase 2.
 
 **Nomes conferidos:**
 - no texto salvo da wiki do Ashensfall (`art/raw/ref/ashens-wiki`, pasta principal): 0 ocorrências de Flegetonte,
@@ -1087,7 +1098,7 @@ Trocados no caminho por colisão:
 
 ### 3.10 Ícones (FLUX local)
 
-Arquivo proposto: `art/prompts/lote30-jurados.json`. O número é alto para não bater com os lotes 21 e 22 das sessões em
+Arquivo proposto: `art/prompts/lote30-abrasados.json`. O número é alto para não bater com os lotes 21 e 22 das sessões em
 andamento; renumerar na integração se quiser. Sementes 3001–3010, 4 imagens por item; ficar com a mais limpa.
 
 Custo: 40 imagens no FLUX local, sem custo em dinheiro. São ~20 min de GPU a ~30 s por imagem, com a GPU livre; com uma
@@ -1095,7 +1106,7 @@ aba de jogo aberta, chega a 6× mais lento (`docs/arte.md`).
 
 Pelo `pixel-art-pipeline`:
 - uma geração por vez na GPU, com a GPU livre;
-- importar com `node scripts/art/icons.mjs --src art/raw/lote30-jurados --dest src/assets/uniques`;
+- importar com `node scripts/art/icons.mjs --src art/raw/lote30-abrasados --dest src/assets/uniques`;
 - nome do arquivo = id do dado (`tests/ui/icons.test.ts`);
 - revisar cada imagem ampliada e lado a lado com os ícones de item do lote 9/10: cabo torto, arma duplicada, glifo sem
   sentido, fundo, contorno.
@@ -1106,27 +1117,27 @@ vira alfa por `scripts/art/fx.mjs`).
 ```json
 {
   "styles": {
-    "jurado": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys and worn leather browns, one ornate one-of-a-kind relic piece with a faint white-hot ember glow, no text, no letters, no symbols",
+    "abrasado": "single RPG inventory item icon, detailed 16-bit pixel art, centered, plain flat light gray background, dark outline, rich shading, top-left lighting, muted dark fantasy palette of iron greys and worn leather browns, one ornate one-of-a-kind relic piece with a faint white-hot ember glow, no text, no letters, no symbols",
     "fx": "single glowing magic effect sprite on a pure black background, detailed 16-bit pixel art, bright core, soft falloff, no text, no letters"
   },
   "items": [
-    { "id": "phlegethon", "style": "jurado", "w": 384, "h": 384, "seed": 3001, "count": 4,
+    { "id": "phlegethon", "style": "abrasado", "w": 384, "h": 384, "seed": 3001, "count": 4,
       "prompt": "a heavy bearded war axe of blackened iron with a crimson-stained blade, thin streams of glowing blood-red light running along the edge, a grip wrapped in dark red leather" },
-    { "id": "gate_of_dis", "style": "jurado", "w": 384, "h": 384, "seed": 3002, "count": 4,
+    { "id": "gate_of_dis", "style": "abrasado", "w": 384, "h": 384, "seed": 3002, "count": 4,
       "prompt": "a massive tower shield shaped like a barred iron city gate, riveted dark iron bars with faint ember orange light glowing between them, a heavy iron ring knocker in the center" },
-    { "id": "bellringer", "style": "jurado", "w": 384, "h": 384, "seed": 3003, "count": 4,
+    { "id": "bellringer", "style": "abrasado", "w": 384, "h": 384, "seed": 3003, "count": 4,
       "prompt": "a closed iron great helm shaped like a church bell, a small bronze bell hanging under the crest, crackling pale blue lightning arcs around the rim" },
-    { "id": "pyre_mail", "style": "jurado", "w": 384, "h": 384, "seed": 3004, "count": 4,
+    { "id": "pyre_mail", "style": "abrasado", "w": 384, "h": 384, "seed": 3004, "count": 4,
       "prompt": "a dark iron chain mail hauberk with a glowing ember brand burned into the chest, small flames licking from the links at the hem" },
-    { "id": "chatelaine_cameo", "style": "jurado", "w": 384, "h": 384, "seed": 3005, "count": 4,
+    { "id": "chatelaine_cameo", "style": "abrasado", "w": 384, "h": 384, "seed": 3005, "count": 4,
       "prompt": "a pale blue oval cameo pendant on a silver chain, a carved profile of a stern noble lady in frosted stone, frost crystals and tiny ice shards around the frame" },
-    { "id": "charon_ring", "style": "jurado", "w": 384, "h": 384, "seed": 3006, "count": 4,
+    { "id": "charon_ring", "style": "abrasado", "w": 384, "h": 384, "seed": 3006, "count": 4,
       "prompt": "a tarnished silver ring set with an old bone coin, a faint ghostly spectral blade circling the band in pale violet light" },
-    { "id": "rockfall_boots", "style": "jurado", "w": 384, "h": 384, "seed": 3007, "count": 4,
+    { "id": "rockfall_boots", "style": "abrasado", "w": 384, "h": 384, "seed": 3007, "count": 4,
       "prompt": "a pair of heavy plate greaves with cracked stone slabs bolted to the soles, dust and small falling rocks around them, dull ember glow inside the cracks" },
-    { "id": "penitent_cilice", "style": "jurado", "w": 384, "h": 384, "seed": 3008, "count": 4,
+    { "id": "penitent_cilice", "style": "abrasado", "w": 384, "h": 384, "seed": 3008, "count": 4,
       "prompt": "a spiked penitent belt of twisted iron links and worn leather with small hooked barbs, a tiny red potion vial hanging from the buckle" },
-    { "id": "fx_sworn_crest", "style": "fx", "w": 256, "h": 256, "seed": 3009, "count": 4,
+    { "id": "fx_rarity_crest", "style": "fx", "w": 256, "h": 256, "seed": 3009, "count": 4,
       "prompt": "a small heraldic shield silhouette made of white-hot light with an ember orange flame inside it, simple bold shape" },
     { "id": "fx_ember_ring", "style": "fx", "w": 384, "h": 384, "seed": 3010, "count": 4,
       "prompt": "a flat ring of glowing ember sparks and small flames on the ground seen from above, orange with white-hot specks" }
@@ -1134,39 +1145,39 @@ vira alfa por `scripts/art/fx.mjs`).
 }
 ```
 
-### 3.11 O Jurado na aposta do Mercador
+### 3.11 O Abrasado na aposta do Mercador
 
 A aposta com ouro foi aprovada pelo usuário e é feita na F1: no Mercador, o jogador escolhe o espaço, paga ouro ganho
 no jogo e a raridade sai no sorteio. Preço, pesos de raridade e limite por área são da F1. Esta seção define só a parte
-do Jurado.
+do Abrasado.
 
-**Quando a linha do Jurado aparece:**
-- só depois do 1º Jurado no Registro (`afterFirst`). O 1º sempre vem do chefe, garantido (3.0), e ensina o que é um
-  Jurado antes de ele virar aposta;
-- nas luvas não há Jurado nesta versão: a linha não aparece (0%).
+**Quando a linha do Abrasado aparece:**
+- só depois do 1º Abrasado no Registro (`afterFirst`). O 1º sempre vem do chefe, garantido (3.0), e ensina o que é um
+  Abrasado antes de ele virar aposta;
+- nas luvas não há Abrasado nesta versão: a linha não aparece (0%).
 
-**Qual Jurado pode sair:**
+**Qual Abrasado pode sair:**
 - o do espaço apostado (na versão, cada espaço tem no máximo um), se o nível da área do Mercador for ≥ `minLevel` dele;
-- os de faixa 3 (Cota da Pira e Anel de Caronte) só depois de achados no Registro (`foundOnlyBand: 3`, decisão 3
-  pendente). Assim o Covil continua sendo a caça deles;
+- os de faixa 3 (Cota da Pira e Anel de Caronte) só depois de achados no Registro (`foundOnlyBand: 3`, decisão 6).
+  Assim o Covil continua sendo a caça deles;
 - sai do mesmo `generateUnique()` do drop: base pelo nível da área do Mercador, percentis sorteados. Entra no Registro
   e pode ser a melhor versão.
 
 **Ordem do sorteio:**
-1. "Sai Jurado?" com `chance × proteção`.
+1. "Sai Abrasado?" com `chance × proteção`.
 2. Se não sair, a tabela de raridade da F1.
 
-A tabela na tela soma 100%: Jurado com p, e as outras raridades da F1 multiplicadas por (1 − p).
+A tabela na tela soma 100%: Abrasado com p, e as outras raridades da F1 multiplicadas por (1 − p).
 
 **Proteção contra azar:**
-- contador `pity['gamble:sworn']`, no `pity` que já existe (sem mudar o formato do save);
-- sobe 1 a cada aposta num espaço que **podia** dar Jurado e não deu, e zera quando sai;
+- contador `pity['gamble:unique']`, no `pity` que já existe (sem mudar o formato do save);
+- sobe 1 a cada aposta num espaço que **podia** dar Abrasado e não deu, e zera quando sai;
 - chance = `chance × min(max, 1 + perBet × contador)`;
 - a aposta número `guaranteeAt` é garantida;
-- é separada da proteção dos chefes: a aposta não mexe na `u:<chefe>`, e o drop não mexe na `gamble:sworn`;
+- é separada da proteção dos chefes: a aposta não mexe na `u:<chefe>`, e o drop não mexe na `gamble:unique`;
 - o contador é um só para todas as áreas, porque o limite de apostas por área (F1) não pode zerar a proteção.
 
-**Chance visível:** em cada espaço, o Mercador mostra "Jurado: X% agora · garantido em até N apostas". O worker calcula
+**Chance visível:** em cada espaço, o Mercador mostra "Abrasado: X% agora · garantido em até N apostas". O worker calcula
 com a mesma função que sorteia.
 
 **Automação:** a lista de compras automática da F1 **não aposta**. Apostar é decisão do jogador; a automação compra só
@@ -1178,33 +1189,33 @@ o que tem preço e resultado fixos (recomendação para a F1).
 - nenhuma oferta que some com o tempo;
 - o estoque e o limite renovam por mapas, como o resto do Mercador.
 
-**Números** (`economy.json → gamble.sworn`; o resto de `gamble` é da F1):
+**Números** (`economy.json → gamble.unique`; o resto de `gamble` é da F1):
 
 ```json
 "gamble": {
-  "sworn": { "chance": 0.025, "pity": { "perBet": 0.1, "max": 3 }, "guaranteeAt": 40, "afterFirst": true, "foundOnlyBand": 3 }
+  "unique": { "chance": 0.025, "pity": { "perBet": 0.1, "max": 3 }, "guaranteeAt": 40, "afterFirst": true, "foundOnlyBand": 3 }
 }
 ```
 
 ```ts
 // dentro do esquema de `gamble` que a F1 criar em src/data/schemas.ts
-sworn: z.object({
+unique: z.object({
   chance: z.number().min(0).max(0.2),
   pity: z.object({ perBet: z.number().min(0), max: z.number().min(1) }),
   guaranteeAt: z.number().int().min(1),
-  /** A linha do Jurado só aparece depois do 1º Jurado no Registro. */
+  /** A linha do Abrasado só aparece depois do 1º Abrasado no Registro. */
   afterFirst: z.boolean(),
-  /** Desta faixa para cima, o Jurado só sai na aposta depois de achado (3 = só os do Arauto). */
+  /** Desta faixa para cima, o Abrasado só sai na aposta depois de achado (3 = só os do Arauto). */
   foundOnlyBand: z.number().int().min(1).max(4),
 }),
 ```
 
 **Calibração** (`arpg-balance`):
-- **Conta:** 2,5% subindo até 7,5% em 20 apostas; ~37% das sequências passam das 20 sem Jurado; garantia na 40ª. A
-  média fica em ~18 apostas por Jurado.
-- **Meta:** um Jurado pela aposta custa **2–3 h de renda de ouro do nível**. Fica mais caro que caçar o chefe (~1 por
+- **Conta:** 2,5% subindo até 7,5% em 20 apostas; ~37% das sequências passam das 20 sem Abrasado; garantia na 40ª. A
+  média fica em ~18 apostas por Abrasado.
+- **Meta:** um Abrasado pela aposta custa **2–3 h de renda de ouro do nível**. Fica mais caro que caçar o chefe (~1 por
   hora na zona certa) e ao alcance de quem junta ouro: o parecer mediu 61–122 mil de ouro parados em 10 h.
-- **Como ajustar:** pelo preço da aposta que a F1 definir, mexer só em `gamble.sworn.chance`, uma alavanca por vez,
+- **Como ajustar:** pelo preço da aposta que a F1 definir, mexer só em `gamble.unique.chance`, uma alavanca por vez,
   com duas sementes.
 - **Dreno:** a aposta é dreno de ouro. Conferir que o dreno fica em 80–90% (`npm run balance`) com uma sonda que
   aposta uma parte fixa do ouro por mapa. As personas não apostam.
@@ -1221,15 +1232,15 @@ Dependências:
 | Parte | Espera |
 | --- | --- |
 | C1–C7 (combate, F4) | F0b (skills) integrada, porque mexe em `combat.ts`, e as poções (P1/P2), que vêm antes na mesma frente |
-| I1–I10 (itens, F5) | C3 (ganchos no `MapRun`). Nome (Jurado) e escopo (Fase 1) já decididos |
-| I11 (Jurado na aposta) | I2 e I5, e a aposta da F1 integrada no `master` |
+| I1–I10 (itens, F5) | C3 (ganchos no `MapRun`). Nome (Abrasado) e escopo (Fase 1) já decididos |
+| I11 (Abrasado na aposta) | I2 e I5, e a aposta da F1 integrada no `master` |
 
 Atritos:
 - **Arquivos:** I3 e as poções mexem em `stats.ts` (uma depois da outra). I1 e a F1 mexem na raridade e na versão do
   save; a F1 já usa a versão 9 no branch dela, e a sessão de skills também. Quem integrar depois renumera.
 - **Efeitos:** arte e efeitos da cadeia (C6) tocam `arena.ts` junto com a F3; combinar por mensagem.
-- **Aposta:** a F1 entrega a aposta sem Jurado (`economy.json → gamble`); a I11 só acrescenta o bloco `gamble.sworn`
-  e a linha do Jurado na tela do Mercador.
+- **Aposta:** a F1 entrega a aposta sem Abrasado (`economy.json → gamble`); a I11 só acrescenta o bloco `gamble.unique`
+  e a linha do Abrasado na tela do Mercador.
 
 ### Frente de combate (F4): gatilhos
 
@@ -1243,45 +1254,45 @@ Atritos:
 | **C6** Efeito e som | Número por profundidade (`d`), contador de cadeia, tom que sobe, pausa no fim de cadeia longa, teto de 24 efeitos por quadro, "Reduzir tremidas" | Unitário do teto e da cor por profundidade | Capturas antes e depois lado a lado (vitrine) e tabela de camadas da `game-feel`; bench "pico" < 16,7 ms com CPU 4× |
 | **C7** Conteúdo e medida | 3 Insígnias de cadeia (Faísca, mais uma de crítico e uma de abate) e 1 talento ("Eco do Escudo"); colunas novas no `diversao.ts` (1.8) | Dados válidos; Insígnia aplica o gatilho só na skill onde está | `npx tsx scripts/auditoria/diversao.ts parado,ativo 600 11,12,13,14 versao`: **≥ 1 cadeia de 3+ elos por mapa depois de 1 h** (S3), profundidade ≤ 4, `descartados` = 0; mapa de 120–240 s mantido (`npm run balance`) |
 
-### Frente de itens (F5): Jurados
+### Frente de itens (F5): Abrasados
 
 | Parte | O que entra | Teste | Como verificar |
 | --- | --- | --- | --- |
 | **I1** Raridade 3 no save | `raritySchema`, `item.unique`, `uniqueLog`, migração `vN → vN+1`, tabelas por raridade com 4 posições, `rarity.3` no i18n (nome decidido), `.rarity-3`, cor e `drop3` provisórios | Fixture `vN` com itens nos 4 lugares; ida e volta da raridade 3; teste de exaustividade (2.6) | `npm test`; `npx tsx scripts/auditoria/save-downgrade.ts` (build antigo põe o save novo na quarentena) |
 | **I2** Dados e geração | `uniques.json` com os 8, `uniquesSchema`, referências cruzadas, `DATA.uniqueById`, `generateUnique()` (base pelo nível, percentis, travado, Calor 0), prefixo `uq` no `resolveAffix` | Golden de `generateUnique` por id; propriedade: percentil 0–1 dá valor dentro da faixa; mudar a faixa muda o valor e não o `roll` | `npm test` |
-| **I3** Stats e mecânica | Modificadores e desvantagem no `computeStats`; regra `noLeech`; os gatilhos do Jurado entram no `resolveTriggers` com o nível do despertar | Para cada Jurado: diferença de stats ao equipar; gatilho presente; nível pelo número de abates | `npm test`; uma luta curta sem tela com cada Jurado mostra procs da fonte `u:<id>` |
-| **I4** Bancada, filtro e automação | Recusas (Ascensão, Reforja, Afinar, Grampo), Têmpera e Polimento (se aprovado), filtro sempre guarda, bolsa sem vender Jurado, "Equipar melhorias" sem troca, ordens só temperam, lista do bot | Propriedade (fast-check): em qualquer sequência de comandos e mapas, a automação nunca tira, vende, desmancha nem manda para a lixeira um Jurado | `npm test` |
-| **I5** Drop | Fontes por chefe, chance global, faixas, `newBias`, proteção contra azar `u:<chefe>`, garantia em N, 1º Jurado pelo preset, chance para a tela pela mesma função | Determinismo; a proteção sobe e zera; nunca mais de `guaranteeAt` vitórias seguidas sem Jurado do chefe; 1º garantido; chance mostrada = chance usada | `npm test`; `diversao.ts`: 1º Jurado na 1ª vitória do Círculo I |
+| **I3** Stats e mecânica | Modificadores e desvantagem no `computeStats`; regra `noLeech`; os gatilhos do Abrasado entram no `resolveTriggers` com o nível do despertar | Para cada Abrasado: diferença de stats ao equipar; gatilho presente; nível pelo número de abates | `npm test`; uma luta curta sem tela com cada Abrasado mostra procs da fonte `u:<id>` |
+| **I4** Bancada, filtro e automação | Recusas (Ascensão, Reforja, Afinar, Grampo), Têmpera e Polimento (com o desvio do prefixo `uq`), filtro sempre guarda, bolsa sem vender Abrasado, "Equipar melhorias" sem troca, ordens só temperam, lista do bot | Propriedade (fast-check): em qualquer sequência de comandos e mapas, a automação nunca tira, vende, desmancha nem manda para a lixeira um Abrasado | `npm test` |
+| **I5** Drop | Fontes por chefe, chance global, faixas, `newBias`, proteção contra azar `u:<chefe>`, garantia em N, 1º Abrasado pelo preset, chance para a tela pela mesma função | Determinismo; a proteção sobe e zera; nunca mais de `guaranteeAt` vitórias seguidas sem Abrasado do chefe; 1º garantido; chance mostrada = chance usada | `npm test`; `diversao.ts`: 1º Abrasado na 1ª vitória do Círculo I |
 | **I6** Despertar | Contagem no `Game.onKill` só dos equipados; níveis pela tabela atual; aviso, `{ t: 'awaken' }` e atualização dos gatilhos | O 500º abate sobe o nível; desequipado não conta; mudar `awakenKills` recalcula o nível | Evento `despertar` no `diversao.ts` entra nas recompensas (REWARD); deserto mediano cai |
 | **I7** Previsão | Taxas de evento da sessão (fora do save), `mechDps`, `compare().mech`, snapshot da dica e do Registro | Prova de 1.9: ±35% do dano de 1 elo medido, para os 8 com o preset deles | `npm test` |
-| **I8** Telas e drop | Com `game-ui` e `preact-ui`: dica (fixos, mecânica com números dos dados, desvantagem em vermelho, barra do despertar), Registro (silhuetas, chance por chefe, garantia, melhor versão), casa `.rarity-3`; na arena, feixe, escudete, antecipação, som e pausa (2.2) | `tests/browser/layout.test.tsx` em 390, 768, 820 e 1280 px; vitrine com o drop do Jurado | `npm run test:browser`; capturas do drop Comum → Jurado lado a lado (`game-feel`) |
+| **I8** Telas e drop | Com `game-ui` e `preact-ui`: dica (fixos, mecânica com números dos dados, desvantagem em vermelho, barra do despertar), Registro (silhuetas, chance por chefe, garantia, melhor versão), casa `.rarity-3`; na arena, feixe, escudete, antecipação, som e pausa (2.2) | `tests/browser/layout.test.tsx` em 390, 768, 820 e 1280 px; vitrine com o drop do Abrasado | `npm run test:browser`; capturas do drop Comum → Abrasado lado a lado (`game-feel`) |
 | **I9** Ícones | Lote do FLUX (3.10), `icons.mjs` → `src/assets/uniques/<id>.png`, escudete e anel de brasas | `tests/ui/icons.test.ts` (todo id tem ícone) | Revisão de imagem da `pixel-art-pipeline` antes de mostrar |
 | **I10** Balanceamento e medida | Ajustes só em `uniques.json` e `triggers.json` | Golden atualizados de propósito, motivo em `docs/DECISOES.md` | Ver abaixo |
-| **I11** Jurado na aposta | `gamble.sworn` no `economy.json` e no esquema; o sorteio do Jurado antes da tabela de raridade da F1; proteção `gamble:sworn`; chance por espaço no snapshot do Mercador; linha na tela (3.11) | Chance mostrada = chance usada; a proteção só sobe em aposta que podia dar Jurado e zera quando sai; garantia em `guaranteeAt`; sem linha antes do 1º Jurado; faixa 3 só depois de achada; luvas com 0%; a tabela da tela soma 100%; determinismo | `npm test`; sonda que aposta uma parte fixa do ouro por mapa: custo médio de um Jurado em 2–3 h de renda e dreno de ouro de 80–90% (`npm run balance`) |
+| **I11** Abrasado na aposta | `gamble.unique` no `economy.json` e no esquema; o sorteio do Abrasado antes da tabela de raridade da F1; proteção `gamble:unique`; chance por espaço no snapshot do Mercador; linha na tela (3.11) | Chance mostrada = chance usada; a proteção só sobe em aposta que podia dar Abrasado e zera quando sai; garantia em `guaranteeAt`; sem linha antes do 1º Abrasado; faixa 3 só depois de achada; luvas com 0%; a tabela da tela soma 100%; determinismo | `npm test`; sonda que aposta uma parte fixa do ouro por mapa: custo médio de um Abrasado em 2–3 h de renda e dreno de ouro de 80–90% (`npm run balance`) |
 
 Medições da I10:
-- `npm run balance -- 10 1 all versao` e `-- 10 3 all versao`: com e sem Jurados, todas as metas;
-- cada Jurado ≤ +25% de poder contra o Primoroso do bot no espaço;
+- `npm run balance -- 10 1 all versao` e `-- 10 3 all versao`: com e sem Abrasados, todas as metas;
+- cada Abrasado ≤ +25% de poder contra o Primoroso do bot no espaço;
 - a fraqueza de cada build continua visível;
-- `npm run personas`: a 1ª hora não muda (o 1º Jurado vem depois dela);
+- `npm run personas`: a 1ª hora não muda (o 1º Abrasado vem depois dela);
 - `diversao.ts` 600 min, sementes 11–14, colunas novas:
 
   | Coluna | Meta |
   | --- | --- |
-  | `juradosPorHora` | ≥ 1 a cada 90 min |
-  | `primeiroJuradoMin` | ≤ 40 |
-  | `maiorIntervaloSemJuradoMin` | ≤ 150 |
+  | `abrasadosPorHora` | ≥ 1 a cada 90 min |
+  | `primeiroAbrasadoMin` | ≤ 40 |
+  | `maiorIntervaloSemAbrasadoMin` | ≤ 150 |
   | `despertares` | — |
   | `registro` | ≥ 3/8 nas personas; 8/8 numa sonda que troca de zona e vai ao Covil |
-  | `dropsMelhoresPorMapa` depois de 6 h | ≥ 0,3, contando a sugestão de Jurado (D9) |
+  | `dropsMelhoresPorMapa` depois de 6 h | ≥ 0,3, contando a sugestão de Abrasado (D9) |
 
 Depois das duas frentes, a reauditoria (R) mede de novo S3 e D9 contra o parecer de 2026-12-10.
 
 Na integração, os documentos de referência ganham as linhas novas:
-- `docs/design.md`: tabela "Itens, raridades e crafting" com Jurado, e a decisão em aberto da linha 871 fechada;
-- `docs/DECISOES.md`: nome, escopo e a exceção à regra do Ashensfall ("Jurado" escolhido pelo usuário sabendo que lá
-  existem "Juramento", "Lâmina Jurada" e "Sangue Jurado");
-- `CLAUDE.md`: o glossário ganha "Jurado".
+- `docs/design.md`: tabela "Itens, raridades e crafting" com Abrasado, e a decisão em aberto da linha 871 fechada;
+- `docs/DECISOES.md`: nome (Abrasado, depois de "Jurado" ser descartado pelo choque com o Ashensfall), escopo e as
+  decisões 4 a 6;
+- `CLAUDE.md`: o glossário ganha "Abrasado".
 
 Fica para a coordenação ou a frente que integrar.
 
@@ -1291,26 +1302,26 @@ Fica para a coordenação ou a frente que integrar.
 
 | Skill | O que conferi | O que mudou por causa dela |
 | --- | --- | --- |
-| `game-feel` | Lista de `on` e `effect`; fila FIFO por tick com profundidade e coeficiente; chance × coeficiente; profundidade 4 (5 com Eco); teto por tick com espera; recarga por fonte; mesmo monstro uma vez por cadeia; números juntos por alvo e tick; cor por profundidade, contador a partir de 3, tom +2 semitons, pausa no fim; testes de fast-check e bench "pico"; tabela de camadas e escala Comum < Encantado < Primoroso < Jurado; a arena nunca decide | Jurado com 10 camadas contra 7 do Primoroso; antecipação que começa depois da morte do chefe (uma pausa por quadro); teto de 24 efeitos por quadro; heroína por cima dos efeitos; "Reduzir tremidas" mantém número e cor |
-| `arpg-balance` | Números só em `src/data`; percentil; "mais" só de Votos, especializações e Insígnias; toda build com fraqueza; raros carregam a build; medir antes, uma alavanca por vez, duas sementes; lições (evento que estica o próprio tempo, contêiner que enche) | Orçamento de poder (≤ +25%, metas sem Jurado); nenhum Jurado dá "mais"; desvantagens que acentuam a fraqueza em vez de apagá-la; bolsa e baú cheios nunca destroem Jurado; `maxQueue` e descarte contado (nada cresce sem teto); Jurado da aposta calibrado em horas de renda de ouro e dentro do dreno de 80–90%, mais caro que caçar o chefe |
+| `game-feel` | Lista de `on` e `effect`; fila FIFO por tick com profundidade e coeficiente; chance × coeficiente; profundidade 4 (5 com Eco); teto por tick com espera; recarga por fonte; mesmo monstro uma vez por cadeia; números juntos por alvo e tick; cor por profundidade, contador a partir de 3, tom +2 semitons, pausa no fim; testes de fast-check e bench "pico"; tabela de camadas e escala Comum < Encantado < Primoroso < Abrasado; a arena nunca decide | Abrasado com 10 camadas contra 7 do Primoroso; antecipação que começa depois da morte do chefe (uma pausa por quadro); teto de 24 efeitos por quadro; heroína por cima dos efeitos; "Reduzir tremidas" mantém número e cor |
+| `arpg-balance` | Números só em `src/data`; percentil; "mais" só de Votos, especializações e Insígnias; toda build com fraqueza; raros carregam a build; medir antes, uma alavanca por vez, duas sementes; lições (evento que estica o próprio tempo, contêiner que enche) | Orçamento de poder (≤ +25%, metas sem Abrasado); nenhum Abrasado dá "mais"; desvantagens que acentuam a fraqueza em vez de apagá-la; bolsa e baú cheios nunca destroem Abrasado; `maxQueue` e descarte contado (nada cresce sem teto); Abrasado da aposta calibrado em horas de renda de ouro e dentro do dreno de 80–90%, mais caro que caçar o chefe |
 | `zod-v4` | `discriminatedUnion`; `z.record` com 2 argumentos; `partialRecord` para chave enum opcional; `.int/.min/.max` em vez de checagem à mão; `safeParse` nas bordas; referências cruzadas em `data.ts`; sem `any` e sem cast; save com migração | `grant` com `procCoef: z.literal(0)` no próprio esquema; desvantagem só aceita valor ≤ 0; `awakenKills` crescente por `refine` |
 | `browser-platform` | Simulação só no worker; nada de `Date.now`/`Math.random` em `src/sim`; mudança de save = versão + migração + fixture; quarentena para save de versão futura; quadro leve e plano; previsões do worker | RNG de gatilho em fluxo próprio (sem gatilho, nada muda); `FrameSnapshot.summons` plano; taxas de evento na sessão, fora do save; numeração da migração combinada com F0b e F1. Na Fase 2, o progresso offline soma abates ao despertar pela mesma estimativa dos mapas recentes, nunca pelo pico |
 | `pixel-art-pipeline` | FLUX local para ícones; prompts versionados em `art/prompts`; nome = id do dado; `icons.mjs`; uma geração por vez na GPU livre; revisão ampliada e lado a lado; nada desenhado em código como arte final | Escudete e anel de brasas no mesmo lote (efeito com fundo preto → alfa); sementes 3001–3010 fora das usadas (até 2305 nos lotes 21) |
 
 Achados da revisão, já corrigidos neste documento:
-- "Brasonado" e 6 nomes de peça colidiam com o Ashensfall ou com nomes do próprio jogo (2.1 e 3.9) e foram trocados.
-  "Jurado" também colide com o Ashensfall, mas é decisão do usuário: o choque fica anotado em "Decisões" e vai para
-  `docs/DECISOES.md`.
-- Recarga por fonte impede cadeia do mesmo gatilho dentro de um tick. Por isso os Jurados de cadeia (Flegetonte,
+- "Jurado", "Brasonado" e 6 nomes de peça colidiam com o Ashensfall ou com nomes do próprio jogo (2.1 e 3.9) e foram
+  trocados; o usuário escolheu "Abrasado", sem colisão.
+- *Scorched*, o inglês sugerido para "Abrasado", é a doença "Scorch" do PoE 1; ficou *Emberwrought* (2.1).
+- Recarga por fonte impede cadeia do mesmo gatilho dentro de um tick. Por isso os Abrasados de cadeia (Flegetonte,
   Sineiro, Camafeu) usam recarga 0 e dependem do coeficiente que multiplica e do "uma vez por cadeia". Os de efeito
   pesado (Porta, Botas, Cilício, Caronte) usam recarga.
 - O índice do monstro morto pode ser reaproveitado antes do processamento: o evento de abate leva cópia dos dados de
   quem morreu.
-- A regra de filtro com `maxRarity: 2` deixaria o Jurado de fora: a regra "sempre guardar" vem antes das regras.
+- A regra de filtro com `maxRarity: 2` deixaria o Abrasado de fora: a regra "sempre guardar" vem antes das regras.
 - `affixCountFor` e `maxAffixes` tratam raridade ≥ 2 como Primoroso: entram no teste de exaustividade.
 - Os modificadores `uq`, com `tier: 1`, contariam como afixo T1 no filtro, no `itemRank` e no clarão da Bancada (2.6).
 - **O chefe de um Círculo é o da zona escolhida**, não um revezamento. A primeira conta de drop (4% por vitória)
-  daria ~2,5 Jurados por hora numa zona só; baixei para 1,5% subindo até 4,5%, com garantia em 50, e a meta do
+  daria ~2,5 Abrasados por hora numa zona só; baixei para 1,5% subindo até 4,5%, com garantia em 50, e a meta do
   Registro passou a depender de trocar de zona (3.0).
 - A invocação tinha dois coeficientes (o do gatilho e o da tabela de invocações). Ficou um só, o do gatilho
   (regra 13).
