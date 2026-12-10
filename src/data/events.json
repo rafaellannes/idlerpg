@@ -3,7 +3,7 @@
     "chance": 0.35, "circleChanceBonus": 0.1, "triggerDistance": 2.5,
     "radiusStart": 2, "radiusPerKill": 0.12, "radiusMax": 6.5,
     "durationStart": 10, "durationPerKill": 0.35, "durationMax": 28,
-    "spawnInterval": 1.1, "spawnCount": [1, 3], "rareEvery": 20, "maxAlive": 14, "maxAlivePerCircle": 5,
+    "spawnInterval": 1.1, "spawnCount": [2, 4], "rareEvery": 20, "maxAlive": 24, "maxAlivePerCircle": 6,
     "shardsPerKill": [0, 1], "ringChance": 0.25, "heartCost": 100,
     "autoLair": { "everyMaps": 15, "retryMaps": 20 }
   },

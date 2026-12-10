@@ -159,6 +159,9 @@ export const configSchema = z.object({
     /** O chefe devolve `charges` cada vez que a vida dele cai abaixo de um degrau (fração): a luta longa não seca o frasco. */
     bossSteps: z.object({ at: z.array(z.number().gt(0).lt(1)), charges: z.number().int().min(0) }),
   }),
+  /** Embalo (achado S4): +1 acúmulo a cada `killsPerStack` abates, até `max`, cada um com `mods`; parada fora de combate
+   *  perde 1 a cada `decayEvery` s. Zera a cada mapa. */
+  momentum: z.object({ killsPerStack: z.number().int().min(1), max: z.number().int().min(0), decayEvery: z.number().positive(), mods: statMods }),
   combatLogSize: z.number().int(),
   frameEventCap: z.number().int(),
   telemetryMapWindow: z.number().int(),

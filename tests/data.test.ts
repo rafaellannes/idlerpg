@@ -146,7 +146,7 @@ describe('dados de balanceamento', () => {
     const skills = DATA.classes.classes.flatMap((c) => c.skills).filter((s) => s.shape === 'buff').map((s) => s.id);
 
     // Act
-    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...DATA.potions.types.map((p) => flaskBuff(p.id))].map((id) => `buff.${id}`);
+    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...DATA.potions.types.map((p) => flaskBuff(p.id)), 'momentum'].map((id) => `buff.${id}`);
 
     // Assert
     expect(keys.filter((k) => !pt[k])).toEqual([]);

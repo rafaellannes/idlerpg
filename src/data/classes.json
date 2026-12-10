@@ -76,7 +76,7 @@
           ] },
         { "id": "leap", "kind": "area", "shape": "leap", "role": "clear",
           "tags": ["attack", "melee", "area", "physical"],
-          "cooldown": 7, "mana": 8, "eff": 1.2, "effPerRank": 0.09, "radius": 1.6, "range": 6.5, "leapMin": 2.6, "leapTime": 0.45,
+          "cooldown": 5.5, "mana": 8, "eff": 1.2, "effPerRank": 0.09, "radius": 1.6, "range": 6.5, "leapMin": 2.6, "leapTime": 0.45,
           "furyGain": 8, "stunChance": 1, "stunDuration": 0.5, "minEnemies": 2,
           "ranks": [
             { "at": 2, "id": "leap_far", "add": { "range": 1 } },

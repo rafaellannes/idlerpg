@@ -115,6 +115,8 @@ export interface HeroRt {
   potions: number; potionCd: number; killCounter: number;
   /** Poções das vagas do cinto (só as configuradas e abertas pelo cinto). */
   flasks: Flask[];
+  /** Embalo: acúmulos, abates desde o último e segundos parada fora de combate. */
+  momentum: number; momentumKills: number; momentumIdle: number;
   /** Escudo de poção (efeito `ward`): dano que ainda absorve, e o buff que o mantém. */
   ward: number;
   wardBuff: string | null;
@@ -203,7 +205,7 @@ export class MapRun implements TrigHost {
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
-      flasks: buildFlasks(stats, ai, []), ward: 0, wardBuff: null,
+      flasks: buildFlasks(stats, ai, []), ward: 0, wardBuff: null, momentum: 0, momentumKills: 0, momentumIdle: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
       channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
     };
@@ -232,11 +234,15 @@ export class MapRun implements TrigHost {
   }
 
   private recomputeStats(): void {
-    if (this.hero.buffs.length === 0) { this.stats = this.baseStats; return; }
+    if (this.hero.buffs.length === 0 && this.hero.momentum === 0) { this.stats = this.baseStats; return; }
     const extra: Partial<Record<StatKey, number>> = {};
     for (const b of this.hero.buffs) for (const [k, v] of Object.entries(b.mods)) {
       const key = k as StatKey;
       extra[key] = (extra[key] ?? 0) + (v ?? 0);
+    }
+    for (const [k, v] of Object.entries(DATA.config.momentum.mods)) {
+      const key = k as StatKey;
+      extra[key] = (extra[key] ?? 0) + (v ?? 0) * this.hero.momentum;
     }
     this.stats = this.hooks.statsWith(extra);
   }
@@ -388,10 +394,24 @@ export class MapRun implements TrigHost {
       this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: 'heal' });
     }
     if (h.ward > 0 && (!h.wardBuff || !this.hasBuff(h.wardBuff))) { h.ward = 0; h.wardBuff = null; }
+    this.tickMomentum();
     for (const f of h.flasks) {
       f.cd = Math.max(0, f.cd - DT);
       if (h.hp <= 0 || f.charges <= 0 || f.cd > 0 || this.hasBuff(flaskBuff(f.type)) || !this.flaskTriggered(f)) continue;
       this.drink(f);
+    }
+  }
+
+  /** Embalo: parada fora de combate perde 1 acúmulo a cada `decayEvery` s; em combate (até na luta de chefe), não. */
+  private tickMomentum(): void {
+    const h = this.hero;
+    if (h.momentum <= 0) return;
+    if (this.inCombat(6)) { h.momentumIdle = 0; return; }
+    h.momentumIdle += DT;
+    if (h.momentumIdle + 1e-9 >= DATA.config.momentum.decayEvery) {
+      h.momentumIdle = 0;
+      h.momentum--;
+      this.recomputeStats();
     }
   }
 
@@ -1210,6 +1230,11 @@ export class MapRun implements TrigHost {
     const h = this.hero;
     if (this.stats.lifeOnKill > 0 && h.hp > 0) h.hp = Math.min(this.stats.life, h.hp + this.stats.lifeOnKill);
     h.killCounter++;
+    h.momentumIdle = 0;
+    if (++h.momentumKills >= DATA.config.momentum.killsPerStack) {
+      h.momentumKills = 0;
+      if (h.momentum < DATA.config.momentum.max) { h.momentum++; this.recomputeStats(); }
+    }
     const P = DATA.config.potion;
     let charges = P.chargesOnKill[tier];
     if (h.killCounter >= P.killsPerCharge) {
