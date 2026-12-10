@@ -97,6 +97,8 @@ export class Game {
   benchItem: string | null = null;
   /** Laboratório de teste ligado (o worker liga no modo de desenvolvimento, de teste ou com ?lab=1). */
   lab = false;
+  /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
+  private pointsAtMapStart = { skill: 0, attr: 0 };
   /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
   benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null } | null = null;
   /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
@@ -209,6 +211,7 @@ export class Game {
     this.mapItems = 0;
     this.mapBest = null;
     this.run = new MapRun(plan, this.stats(), loadoutSkills(c), c.ai, this.hooks, events);
+    this.pointsAtMapStart = { skill: c.skillPoints, attr: c.attrPoints };
   }
 
   /** Reaplica stats no mapa em andamento depois de equipar/alocar algo. */
@@ -351,6 +354,7 @@ export class Game {
     }
     c.xp += amount;
     let leveled = false;
+    const hadPoints = c.skillPoints > 0 || c.attrPoints > 0;
     while (c.level < max && c.xp >= xpToNext(c.level)) {
       c.xp -= xpToNext(c.level);
       c.level++;
@@ -363,7 +367,8 @@ export class Game {
       this.saveHint = true;
       this.toast('toast.levelUp', 'good', { level: c.level });
       this.run?.pushFx({ t: 'level', level: c.level });
-      if (this.autoOn('autoAllocate')) this.suggestAllocation();
+      // A distribuição automática espera o jogador: o ponto novo fica até o fim do próximo mapa (decisão do usuário).
+      if (this.autoOn('autoAllocate') && !hadPoints) this.toast('toast.pointsWait', 'info');
       refreshOnboarding(this.onbHost(), c);
       this.refreshRun();
       if (this.run) this.run.hero.hp = this.run.stats.life;
@@ -375,8 +380,24 @@ export class Game {
       c.progress.bosses.push(kind);
       c.skillPoints += 1; // Renome
       this.toast('toast.renown', 'good', { boss: kind });
-      if (this.autoOn('autoAllocate')) this.suggestAllocation();
     }
+  }
+
+  /**
+   * Distribuição automática no fim do mapa: gasta só os pontos que já esperavam quando o mapa começou (o jogador teve
+   * um mapa inteiro para usar). Os que chegaram durante o mapa esperam o próximo.
+   */
+  private allocateWaitedPoints(c: Character): void {
+    if (!this.autoOn('autoAllocate')) return;
+    const waited = { skill: Math.min(c.skillPoints, this.pointsAtMapStart.skill), attr: Math.min(c.attrPoints, this.pointsAtMapStart.attr) };
+    if (waited.skill + waited.attr === 0) return;
+    const fresh = { skill: c.skillPoints - waited.skill, attr: c.attrPoints - waited.attr };
+    c.skillPoints = waited.skill;
+    c.attrPoints = waited.attr;
+    this.suggestAllocation();
+    c.skillPoints += fresh.skill;
+    c.attrPoints += fresh.attr;
+    this.pointsAtMapStart = { skill: 0, attr: 0 };
   }
 
   /** "Sugestão": gasta pontos livres seguindo o preset de build do personagem. */
@@ -397,6 +418,7 @@ export class Game {
       failed: this.evaluateChecks(run.plan.content).filter((x) => !x.ok),
     };
     this.pushSample(c, run, true);
+    this.allocateWaitedPoints(c); // morrer também fecha o mapa: o herói não fica fraco esperando pontos parados
     this.toast('toast.death', 'warn', { killer: info.killer });
     c.streak = 0;
     c.fails++;
@@ -459,6 +481,12 @@ export class Game {
     delete c.awaitChecks;
     c.mapChoice = next;
     c.streak = 0;
+    // Antes de entrar no conteúdo mais difícil, a distribuição automática usa os pontos parados (esperar aqui deixava
+    // o herói fraco justo na área nova: 4 mortes em 8 sementes na 1ª hora, contra 2).
+    if (this.autoOn('autoAllocate')) {
+      this.suggestAllocation();
+      this.pointsAtMapStart = { skill: 0, attr: 0 };
+    }
     this.toast('toast.advance', 'good');
   }
 
@@ -496,8 +524,9 @@ export class Game {
         if (!this.s.seenTips.includes(tab)) this.toast(`tip.${tab}`, 'tip');
       }
     }
-    // Equipa antes de decidir o avanço: o item que acabou de cair pode ser o que faltava para os checks.
+    // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
     if (this.autoOn('autoEquip')) this.equipUpgrades();
+    this.allocateWaitedPoints(c);
     this.tryAdvance(c, content, firstClear);
     refreshOnboarding(this.onbHost(), c);
     this.run = null;

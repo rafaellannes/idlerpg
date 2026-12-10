@@ -174,11 +174,13 @@ describe('Game: comandos', () => {
     expect(c.skillPoints).toBe(2);
   });
 
-  it('alocação automática (depois de liberada) gasta os pontos pelo preset ao subir de nível', () => {
+  it('alocação automática (depois de liberada) deixa os pontos para o jogador ao subir de nível; "Sugestão" gasta pelo preset', () => {
     const g = makeGame();
     g.apply({ type: 'skipOnboarding' });
     const c = g.char!;
     g.addXp(c, xpToNext(1) + xpToNext(2));
+    expect(c.skillPoints).toBeGreaterThan(0); // espera o jogador até o fim do próximo mapa (tests/sim/autoAllocate.test.ts)
+    g.apply({ type: 'suggest' });
     expect(c.attrPoints).toBe(0);
     expect(c.skillPoints).toBe(0);
     expect(g.apply({ type: 'setPreset', presetId: 'living_wall' }).ok).toBe(true);
