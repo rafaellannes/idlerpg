@@ -75,6 +75,8 @@ async function mount(): Promise<Command[]> {
   );
   for (let i = 0; i < 100 && !document.querySelector('.emblema'); i++) await new Promise((r) => requestAnimationFrame(r));
   await new Promise((r) => setTimeout(r, 100));
+  // fontes carregadas antes de medir: com a máquina carregada, a troca da fonte reserva pela do jogo mexia a roda depois
+  await document.fonts.ready;
   return sent;
 }
 

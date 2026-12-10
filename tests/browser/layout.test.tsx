@@ -609,6 +609,11 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     mountEquipment(fullBagState());
     const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!;
     await new Promise((r) => setTimeout(r, 100));
+    // Como quem vai mexer na bolsa: fontes carregadas e a peça à vista (senão o ponteiro do Playwright rola a página para
+    // alcançá-la, e a medida pegaria a rolagem, não o layout; em 768 × 1024 a 1ª peça ficava a 65 px da borda de baixo)
+    await document.fonts.ready;
+    item.scrollIntoView({ block: 'center' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const top = () => Math.round(item.getBoundingClientRect().top);
     const tops = [top()];
 

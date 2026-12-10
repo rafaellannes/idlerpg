@@ -52,10 +52,11 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     expect(card).not.toBeNull();
     const actions = [...card!.querySelectorAll<HTMLElement>('button')];
     expect(actions.length).toBeGreaterThanOrEqual(3);
-    for (const b of actions) {
+    const fora = actions.flatMap((b) => {
       const r = b.getBoundingClientRect();
-      expect(r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1).toBe(true);
-    }
+      return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 ? [] : [`${b.textContent} ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)}`];
+    });
+    expect(fora).toEqual([]);
     expect(itemTop(0)).toBe(before);
     expect(document.querySelector('.carta:not(.presa)')).toBeNull();
   });
@@ -154,7 +155,9 @@ async function mount(): Promise<Command[]> {
   );
   for (let i = 0; i < 100 && !document.querySelector('.bolsa-grade .item'); i++) await frames(1);
   await new Promise((r) => setTimeout(r, 100)); // ouvintes do arrasto entram num efeito
-  // Rola até a bolsa como quem vai mexer nela: assim o toque não precisa rolar a página e "a bolsa parada" mede só o layout.
+  // Fontes carregadas antes de medir (a troca da fonte reserva pela do jogo mexe o layout) e rola até a bolsa como quem
+  // vai mexer nela: assim o toque não precisa rolar a página e "a bolsa parada" mede só o layout.
+  await document.fonts.ready;
   document.querySelector<HTMLElement>('.bolsa')!.scrollIntoView({ block: 'start' });
   await frames(2);
   return sent;
