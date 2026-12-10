@@ -413,7 +413,7 @@ function skillViews(g: Game, c: Character): SkillView[] {
       socketedParams: Object.fromEntries(pair.filter((x): x is string => !!x).map((id) => [id, insigniaParams(id)])),
       use: {
         aura: def.shape === 'aura', cooldown: def.cooldown, mana: def.mana, furyCost: def.furyCost ?? 0, furyMin: def.furyMin ?? 0,
-        minEnemies: def.minEnemies ?? 1, duration: live?.duration ?? def.duration ?? 0,
+        minEnemies: def.kind === 'ultimate' ? DATA.config.ultimatePack : def.minEnemies ?? 1, duration: live?.duration ?? def.duration ?? 0,
       },
       rankPreview: av.ok && c.skillPoints > 0 ? g.previewChar((x) => ({ ...x, tree: { ...x.tree, [def.id]: rank + 1 } })) : null,
       swapPreview: rank > 0 && slot < 0 && cls.slotKinds.includes(def.kind)

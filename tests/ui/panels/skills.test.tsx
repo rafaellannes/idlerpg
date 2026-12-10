@@ -12,86 +12,15 @@ import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 
 afterEach(() => cleanup());
 
-describe('SkillsPanel', () => {
-  it('deve mostrar as 4 vagas como cartões, sem menus de seleção do navegador', () => {
-    // Arrange
-    const { state } = hero();
-
+// A aba Skills virou a tela própria: os testes das vagas, marcos, Insígnias, + e − estão em skillScreen.test.tsx.
+describe('Talentos e IA do herói (provisório, no item Talentos do trilho)', () => {
+  it('abre em Talentos e tem só as abas Talentos e IA do herói', () => {
     // Act
-    const { container } = renderPanel(state, fakeClient().client);
+    renderPanel(hero().state, fakeClient().client);
 
     // Assert
-    expect(screen.getAllByRole('button', { name: /Principal|Área|Buff|Suprema/ }).length).toBeGreaterThanOrEqual(4);
-    expect(container.querySelectorAll('select').length).toBe(0);
-  });
-
-  it('deve mostrar a trilha de marcos da skill escolhida com nome e efeito de cada um', () => {
-    // Arrange
-    const { state } = hero((g) => { g.char!.tree.cleave = 4; });
-
-    // Act
-    renderPanel(state, fakeClient().client);
-
-    // Assert: cada marco é um medalhão com nome; o efeito aparece no quadro ao passar o mouse
-    expect(screen.getByRole('button', { name: /Fio Afiado/ })).toBeTruthy();
-    fireEvent.mouseEnter(screen.getByRole('button', { name: /Corte Largo/ }));
-    expect(screen.getByText('+2 alvos por golpe, em arco')).toBeTruthy();
-  });
-
-  it('escolher a outra opção de um marco deve pedir chooseBranch ao worker', () => {
-    // Arrange
-    const { state } = hero((g) => { g.char!.tree.cleave = 4; });
-    const { client, sent } = fakeClient();
-    renderPanel(state, client);
-
-    // Act
-    fireEvent.click(screen.getByRole('button', { name: /Sangria/ }));
-
-    // Assert
-    expect(sent).toContainEqual({ type: 'chooseBranch', skillId: 'cleave', at: 4, optionId: 'cleave_bleed' });
-  });
-
-  it('as Insígnias guardadas aparecem com a descrição e o ganho de DPS, e encaixar pede setInsignia', () => {
-    // Arrange
-    const { state } = hero((g) => { g.eco.grant('ins:brutality', 1, 'teste'); });
-    const { client, sent } = fakeClient();
-    renderPanel(state, client);
-
-    // Act
-    const option = screen.getByRole('button', { name: /Insígnia da Brutalidade/ });
-    fireEvent.click(option);
-
-    // Assert
-    expect(option.textContent).toMatch(/\+30% mais dano físico/);
-    expect(option.textContent).toMatch(/DPS/);
-    expect(sent).toContainEqual({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' });
-  });
-
-  it('o "+" de rank deve pedir allocNode da skill', () => {
-    // Arrange
-    const { state } = hero((g) => { g.char!.skillPoints = 1; g.char!.level = 4; });
-    const { client, sent } = fakeClient();
-    renderPanel(state, client);
-
-    // Act
-    fireEvent.click(screen.getByRole('button', { name: /Subir o rank de Golpe Pesado/ }));
-
-    // Assert
-    expect(sent).toContainEqual({ type: 'allocNode', nodeId: 'heavy' });
-  });
-
-  it('o "−" devolve 1 rank comprado (respec grátis) e só aparece onde há rank comprado', () => {
-    // Arrange
-    const { state } = hero((g) => { g.char!.level = 4; g.char!.tree.cleave = 2; });
-    const { client, sent } = fakeClient();
-    renderPanel(state, client);
-
-    // Act
-    fireEvent.click(screen.getByRole('button', { name: /Devolver 1 rank de Golpe Cortante/ }));
-
-    // Assert
-    expect(sent).toContainEqual({ type: 'refundSkill', skillId: 'cleave' });
-    expect(screen.queryByRole('button', { name: /Devolver 1 rank de Golpe Pesado/ })).toBeNull();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Talentos', 'IA do herói']);
+    expect(screen.getByRole('tab', { name: 'Talentos' }).getAttribute('aria-selected')).toBe('true');
   });
 });
 

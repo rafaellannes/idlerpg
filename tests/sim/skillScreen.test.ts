@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { classOf } from '../../src/sim/stats';
+import { DATA } from '../../src/sim/data';
 
 /**
  * O que a tela de Skills precisa do worker (docs/auditoria/2026-12-10-ui/prototipo-skills/README.md): a prévia de +1
@@ -119,5 +120,20 @@ describe('insigniaOptions[].preview: os três números com a Insígnia encaixada
     // Assert
     expect(opt.preview).toEqual(diff(before, nums(g)));
     expect(opt.preview.dps).toBeGreaterThan(0);
+  });
+});
+
+describe('use.minEnemies da Suprema: quantos inimigos perto a IA espera para soltar', () => {
+  it('vem dos dados (config.ultimatePack), o mesmo número que o combate usa, e não 1 como as outras', () => {
+    // Arrange
+    const g = hero();
+
+    // Act
+    const ults = buildState(g, []).tree!.skills.filter((s) => s.kind === 'ultimate');
+
+    // Assert
+    expect(DATA.config.ultimatePack).toBeGreaterThan(1);
+    expect(ults.length).toBeGreaterThan(0);
+    for (const s of ults) expect(s.use.minEnemies).toBe(DATA.config.ultimatePack);
   });
 });

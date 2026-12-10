@@ -659,7 +659,7 @@ export class MapRun implements TrigHost {
       }
       case 'ultimate':
         if (s.def.shape === 'buff' && this.hasBuff(s.def.id)) return false;
-        return this.bossNear(4) || this.countNear(this.hero.x, this.hero.y, 4) >= 5 || (dist < 3 && this.mon.tier[this.hero.target] >= 1);
+        return this.bossNear(4) || this.countNear(this.hero.x, this.hero.y, 4) >= DATA.config.ultimatePack || (dist < 3 && this.mon.tier[this.hero.target] >= 1);
     }
   }
 

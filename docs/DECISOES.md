@@ -429,3 +429,12 @@ Formato: data — decisão — por quê.
   mesma heroína, com e sem o Voto ("e se"), porque duas corridas divergem nos drops (até ±30% na mesma semente). Proposta da
   árvore em `docs/proposta-arvore.md`, aguardando o esqueleto da tela e a decisão D1 (pontos de Talento separados).
 - **Árvore nova: pontos separados e nomes dos Votos (2026-12-10, respostas do usuário à `docs/proposta-arvore.md`)**: **pontos de Talento separados** dos ranks de skill (D1: Talento = 1 por nível a partir do 2 + Renome, só para a árvore; skill continua 1 por nível, só para ranks; save sobe de versão). Nomes: o Voto das cadeias de explosão (proposto "Estopim", que já é o nome de uma Insígnia) chama-se **Ruína em Cadeia**; o Voto de acumular e liberar chama-se **Pira Adormecida** (no lugar de "Brasa Contida", parecido com Fúria Contida). Entram no glossário com Pacto de Sangue, Bastião e Mão Firme. A simulação da etapa 2 (F11) pode começar já; a tela de Talentos espera o esqueleto novo.
+- **Skills (2026-12-10, F10; esqueleto aprovado)**: no ícone grande, um clique sobe 1 rank e não há duplo clique (o
+  esqueleto também trocava a skill com dois cliques ali, e os dois cliques simples antes gastavam 2 pontos); trocar é
+  arrastar, dois cliques na opção da vaga ou "Pôr na barra". No toque o ícone grande abre a carta com a descrição e
+  "Subir 1 rank" (sem mouse não havia como ler a skill); as marcas sobem direto, como os emblemas de Atributos. As
+  cartas abrem também no foco do teclado. Os glifos dos medalhões mantêm o contorno claro de 1 px da decisão dos
+  glifos escuros (o esqueleto não tinha). A brasa do poço (`fx/ember`, branca no atlas) é tingida de laranja como nos
+  esqueletos, também em Atributos. No celular de 360 px, 9 telas a 44 px não cabem no trilho de baixo: ele rola de lado,
+  com a tela ativa à vista e a ponta esmaecida onde houver linha do tempo de rolagem. O limiar da Suprema
+  (`ultimatePack`) foi para os dados; o texto "5 ou mais" virou parâmetro.

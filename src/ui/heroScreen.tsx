@@ -14,7 +14,7 @@ import { shortcutLabel } from './hotkeys';
  * Esc fecha (App), os atalhos de teclado trocam de tela, as setas andam pelo trilho.
  */
 /** Telas já refeitas na linguagem nova: usam a área toda, sem a coluna de ferro das antigas. */
-const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character', 'bench']);
+const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character', 'skills', 'bench']);
 
 export function HeroScreen({ tabs, dots, children, subtitle }: {
   tabs: readonly TabId[];
@@ -54,7 +54,7 @@ function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly Tab
   return (
     <section class={`tela-heroi tela-${id}`} role="dialog" aria-modal="true" aria-labelledby="tela-titulo">
       <nav class="trilho" aria-label={t('hero.screens')}>
-        <div role="tablist" aria-orientation="vertical" aria-label={t('hero.screens')}>
+        <div role="tablist" aria-orientation="vertical" aria-label={t('hero.screens')} data-abas={tabs.length} style={{ '--abas': String(tabs.length) }}>
           {tabs.map((tab) => {
             const icon = menuIcon(tab);
             const on = tab === id;

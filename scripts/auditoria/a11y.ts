@@ -22,7 +22,7 @@ if (!AXE) throw new Error('defina AXE_PATH com o caminho do axe.min.js (pacote a
 const axeSource = readFileSync(AXE, 'utf8');
 const OUT = outDir('a11y');
 const SHOTS = outDir('screens');
-const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
+const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Talentos', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -118,7 +118,7 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
   for (const label of WINDOWS) {
     if (!(await openWindow(page, label))) { locked.push(label); continue; }
     screens.push(await runAxe(page, label));
-    // Abas internas da janela (Equipamento: Bolsa/Baú/Lixeira/Materiais; Skills: árvore). A Bancada não tem abas: é só a forja.
+    // Abas internas da janela (Equipamento: Bolsa/Baú/Lixeira/Materiais; Talentos: IA do herói). A Bancada não tem abas: é só a forja.
     const tabs = page.locator('.tela-corpo [role="tab"]');
     const n = await tabs.count();
     for (let i = 1; i < n; i++) {

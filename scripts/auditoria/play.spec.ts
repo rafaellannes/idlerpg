@@ -282,11 +282,12 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     await closeTab(page);
     await openTab(page, 'Skills');
     const p0 = (await st(page)).tree?.points ?? 0;
-    const mais = page.locator('.sk-mais').first();
+    const mais = page.locator('.skl .marca.proxima').first();
     if (await mais.count()) { await mais.click(); await sleep(200); }
     m.skillClick = { before: p0, after: (await st(page)).tree?.points };
     await shot(page, 'skills', w, 'ponto-gasto');
-    await page.getByRole('tab', { name: /Árvore da Brasa|Talentos/ }).click();
+    await closeTab(page);
+    await openTab(page, 'Talentos');
     await sleep(150);
     const node = page.locator('.tal-ramo button').first();
     if (await node.count()) { await node.click(); await sleep(250); }

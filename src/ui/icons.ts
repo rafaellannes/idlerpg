@@ -55,7 +55,8 @@ export function skillIcon(id: string): string | undefined {
 }
 
 export function menuIcon(tab: string): string | undefined {
-  return MENU_ICON[tab];
+  // Talentos ainda sem ícone de menu: o talento "Coração Selvagem", como no esqueleto aprovado
+  return MENU_ICON[tab] ?? (tab === 'talents' ? TALENT_ICON.wild_heart : undefined);
 }
 
 const attrs = import.meta.glob<string>('../assets/attrs/*.png', { eager: true, query: '?url', import: 'default' });

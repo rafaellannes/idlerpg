@@ -1,10 +1,11 @@
 import { signal } from '@preact/signals';
 
-export const TAB_ORDER = ['inventory', 'character', 'skills', 'filter', 'bench', 'maps', 'league', 'settings'] as const;
+/** Ordem do trilho da Tela do Herói, a dos esqueletos aprovados (docs/auditoria/2026-12-10-ui/prototipo-*). */
+export const TAB_ORDER = ['inventory', 'character', 'skills', 'talents', 'bench', 'maps', 'filter', 'league', 'settings'] as const;
 export type TabId = (typeof TAB_ORDER)[number];
 
-/** Atalhos do design: I inventário, C personagem, T árvore, M mapas (+ F filtro, B bancada, R Ruptura, O opções). */
-export const SHORTCUTS: Record<string, TabId> = { i: 'inventory', c: 'character', t: 'skills', m: 'maps', f: 'filter', b: 'bench', r: 'league', o: 'settings' };
+/** Atalhos: I equipamento, C atributos, T skills, N talentos, M mapas (+ F filtro, B bancada, R Ruptura, O opções). */
+export const SHORTCUTS: Record<string, TabId> = { i: 'inventory', c: 'character', t: 'skills', n: 'talents', m: 'maps', f: 'filter', b: 'bench', r: 'league', o: 'settings' };
 
 /** Tecla de cada janela (o inverso de SHORTCUTS), para mostrar no menu. */
 export const KEY_OF: Record<TabId, string> = Object.fromEntries(Object.entries(SHORTCUTS).map(([k, v]) => [v, k.toUpperCase()])) as Record<TabId, string>;

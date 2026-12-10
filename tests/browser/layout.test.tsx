@@ -22,6 +22,7 @@ import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
 import { SkillsPanel } from '../../src/ui/panels/skills';
+import { SkillsScreen } from '../../src/ui/panels/skillScreen';
 import { SettingsPanel } from '../../src/ui/panels/settings';
 import { FilterPanel } from '../../src/ui/panels/filter';
 import { MapsPanel } from '../../src/ui/panels/maps';
@@ -37,14 +38,14 @@ afterEach(() => {
   render(null, host());
 });
 
-describe('janela de Skills no navegador', () => {
+describe('Talentos e IA do herói (tela provisória, no item Talentos do trilho) no navegador', () => {
   it.each([
     { tela: 'celular em pé', w: 390, h: 844 },
     { tela: 'computador', w: 1280, h: 720 },
   ])('os Talentos da classe cabem na largura e todo talento recebe o clique ($tela)', async ({ w, h }) => {
     // Arrange
     await page.viewport(w, h);
-    mountSkills(hero());
+    mountTalents(hero());
 
     // Act
     (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /Talentos/.test(b.textContent ?? ''))))!.click();
@@ -63,7 +64,7 @@ describe('janela de Skills no navegador', () => {
   ])('a aba IA do herói com 2 vagas de poção cabe na largura e cada opção recebe o clique ($tela)', async ({ w, h }) => {
     // Arrange: cinto de 2 vagas, uma com Fúria no gatilho "vida" (mostra tipo, gatilho e limite)
     await page.viewport(w, h);
-    mountSkills(hero((g) => {
+    mountTalents(hero((g) => {
       g.char!.equipment.belt = makeItem({ baseId: 'plate_belt', rarity: 0, ilvl: 30 });
       g.char!.ai = { ...g.char!.ai, potions: [{ type: 'fury', trigger: 'life', at: 0.6 }] };
       g.touch();
@@ -80,26 +81,6 @@ describe('janela de Skills no navegador', () => {
     expect(covered(options)).toEqual([]);
   });
 
-  it('no celular, a árvore de medalhões de cada skill da classe cabe na janela e cada medalhão recebe o clique', async () => {
-    // Arrange
-    await page.viewport(390, 844);
-    mountSkills(hero((g) => { g.char!.tree.cleave = 4; }));
-    const tiles = await waitFor(() => { const l = [...document.querySelectorAll<HTMLButtonElement>('.sk-tile-ic')]; return l.length ? l : null; });
-    const problems: string[] = [];
-
-    // Act
-    for (const tile of tiles) {
-      tile.click();
-      await new Promise((r) => setTimeout(r, 30));
-      const medals = [...document.querySelectorAll<HTMLElement>('.sk-medalhao')];
-      if (!medals.length) problems.push(`${tile.getAttribute('aria-label')}: sem medalhões`);
-      problems.push(...outside(medals), ...covered(medals));
-    }
-
-    // Assert
-    expect(tiles.length).toBe(DATA.classes.classes[0]!.skills.length);
-    expect(problems).toEqual([]);
-  });
 });
 
 
@@ -510,16 +491,16 @@ describe('tipografia: só as fontes do jogo, numa escala curta (UI.md, metas da 
 describe('acessibilidade no navegador (achados A2 e A6)', () => {
   afterEach(() => { openWindow.value = null; });
 
-  it('os botões "+" e "−" de rank têm alvo de pelo menos 24×24 px (WCAG 2.5.8)', async () => {
+  it('as marcas da trilha de ranks, os medalhões e os encaixes têm alvo de pelo menos 24×24 px (WCAG 2.5.8)', async () => {
     // Arrange
-    await page.viewport(1440, 900);
-    mountSkills(hero((g) => { g.char!.level = 30; g.char!.skillPoints = 3; g.char!.tree.cleave = 4; }));
+    await page.viewport(1280, 720);
+    mountSkillScreen(skillState());
 
     // Act
-    const buttons = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.sk-mais, .sk-menos')]; return l.length ? l : null; });
+    const targets = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.skl .marca, .skl .medalhao, .skl .encaixe, .skl .gema')]; return l.length ? l : null; });
 
     // Assert
-    const small = buttons.flatMap((b) => { const r = b.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 ? [] : [`${b.getAttribute('aria-label')}: ${r.width}×${r.height}`]; });
+    const small = targets.flatMap((b) => { const r = b.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 ? [] : [`${b.getAttribute('aria-label')}: ${r.width}×${r.height}`]; });
     expect(small).toEqual([]);
   });
 
@@ -844,6 +825,169 @@ describe('cartão de morte e aviso fora do centro da arena (reauditoria, top 10 
   });
 });
 
+describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('vagas, trilha, medalhões e Insígnias cabem na largura e recebem o clique; a heroína em escala inteira ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    mountSkillScreen(skillState());
+
+    // Act
+    const slots = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.skl-barra .vaga button')]; return l.length === 4 ? l : null; });
+    await document.fonts.ready;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot({ path: `../../art/raw/telas2/skills-${tela}.png` });
+    const controls = [...document.querySelectorAll<HTMLElement>('.skl .grande, .skl .irma, .skl .acao-skill, .skl .marca, .skl .medalhao, .skl .encaixe, .skl .gema, .skl .poco .acao')];
+    const canvas = document.querySelector<HTMLCanvasElement>('.skl .heroi-sprite')!;
+    const box = document.querySelector<HTMLElement>('.skl-heroina')!.getBoundingClientRect();
+    const numbers = document.querySelector<HTMLElement>('.skl .numeros')!.getBoundingClientRect();
+    const focus = document.querySelector<HTMLElement>('.skl-foco')!.getBoundingClientRect();
+
+    // Assert
+    expect(controls.length).toBeGreaterThan(20);
+    expect(outside([...slots, ...controls])).toEqual([]);
+    expect(covered([...slots, ...controls])).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    expect(Number.isInteger(canvas.getBoundingClientRect().width / canvas.width)).toBe(true);
+    expect(canvas.getBoundingClientRect().height).toBeLessThanOrEqual(box.height + 1);
+    if (portrait) {
+      // em pé a tela rola: a 2ª captura mostra o fim (trilha e Insígnias)
+      const body = document.querySelector<HTMLElement>('.janela-skills > .janela-corpo')!;
+      body.scrollTop = body.scrollHeight;
+      await new Promise((r) => setTimeout(r, 100));
+      await page.screenshot({ path: `../../art/raw/telas2/skills-${tela}-fim.png` });
+    } else {
+      // no computador tudo cabe sem rolar, e o foco não passa por baixo dos três números
+      expect(document.querySelector<HTMLElement>('.janela-skills > .janela-corpo')!.scrollHeight).toBeLessThanOrEqual(innerHeight);
+      expect(focus.right).toBeLessThanOrEqual(numbers.left);
+    }
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+  ])('com o mouse na próxima marca, a carta não cobre a marca nem os três números, e os números mostram a prévia de +1 rank ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountSkillScreen(skillState());
+    const next = (await waitFor(() => document.querySelector<HTMLElement>('.skl .marca.proxima')))!;
+
+    // Act
+    await userEvent.hover(next);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('#carta-skill')))!;
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/skills-carta-${tela}.png` });
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const m = next.getBoundingClientRect();
+    const n = document.querySelector<HTMLElement>('.skl .numeros')!.getBoundingClientRect();
+    const apart = (a: DOMRect, b: DOMRect) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    expect(apart(c, m)).toBe(true);
+    expect(apart(c, n)).toBe(true);
+    expect(document.querySelectorAll('.skl .numero .delta:not(.vazia)').length).toBeGreaterThan(0);
+  });
+
+  it('clique de ponteiro de verdade na próxima marca pede +1 rank (e a trilha não se mexe)', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    const state = skillState();
+    mountSkillScreen(state, c);
+    const next = (await waitFor(() => document.querySelector<HTMLElement>('.skl .marca.proxima')))!;
+    await allFonts();
+    const left = Math.round(next.getBoundingClientRect().left);
+
+    // Act
+    await userEvent.hover(next);
+    await userEvent.click(next);
+
+    // Assert
+    expect(sent).toEqual([{ type: 'allocNode', nodeId: state.tree!.loadout[0] }]);
+    expect(Math.round(next.getBoundingClientRect().left)).toBe(left);
+  });
+
+  it('arrastar uma opção da vaga até a vaga da barra troca a skill, e arrastar uma Insígnia até o encaixe encaixa', async () => {
+    // Arrange: uma 2ª principal aprendida, fora da barra
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    const state = skillState((g) => { const other = otherMain(g); g.apply({ type: 'allocNode', nodeId: other }); });
+    const other = state.tree!.skills.find((x) => x.kind === 'main' && x.rank > 0 && x.slot === null)!;
+    mountSkillScreen(state, c);
+    const sister = (await waitFor(() => document.querySelector<HTMLElement>(`.skl .irma[data-skill="${other.id}"]`)))!;
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Act
+    dragTo(sister, document.querySelector<HTMLElement>('.skl-barra [data-drop="vaga:main"] button')!);
+    await new Promise((r) => setTimeout(r, 50));
+    dragTo(document.querySelector<HTMLElement>('.skl .gema')!, document.querySelector<HTMLElement>('.skl [data-drop="encaixe:1"]')!);
+    await new Promise((r) => setTimeout(r, 50));
+
+    // Assert
+    expect(sent[0]).toEqual({ type: 'setLoadout', slot: 0, skillId: other.id });
+    expect(sent[1]).toMatchObject({ type: 'setInsignia', index: 1, skillId: other.id }); // depois da troca, a tela mostra a skill que entrou
+  });
+});
+
+/**
+ * Heroína no nível 34 com 3 pontos de skill, a principal da barra no rank 7 com uma Insígnia encaixada e outras quatro
+ * guardadas (como no esqueleto aprovado).
+ */
+function skillState(setup: (g: Game) => void = () => undefined): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const ch = g.char!;
+  ch.level = 34;
+  ch.progress.cleared.push('z1', 'z2');
+  g.syncSlots(ch); // as 4 vagas abertas, como depois do Ato
+  ch.skillPoints = 16;
+  const main = ch.loadout[0]!;
+  for (let i = 0; i < 6; i++) g.apply({ type: 'allocNode', nodeId: main });
+  // as outras 3 vagas com a 1ª skill de cada tipo (rank 3, 5 e 2)
+  const skills = DATA.classes.classes.find((k) => k.id === ch.classId)!.skills;
+  (['area', 'buff', 'ultimate'] as const).forEach((kind, k) => {
+    const id = skills.find((x) => x.kind === kind)!.id;
+    for (let i = 0; i < [2, 4, 1][k]!; i++) g.apply({ type: 'allocNode', nodeId: id });
+    g.apply({ type: 'setLoadout', slot: k + 1, skillId: id });
+  });
+  for (const [id, n] of [['brutality', 1], ['conv_fire', 2], ['haste', 1], ['execute', 1], ['chain', 1]] as const) g.eco.grant(`ins:${id}`, n, 'teste');
+  g.apply({ type: 'setInsignia', skillId: main, index: 0, insigniaId: 'brutality' });
+  setup(g);
+  return buildState(g, []);
+}
+
+/** A 1ª skill principal da classe que não está na barra. */
+function otherMain(g: Game): string {
+  const ch = g.char!;
+  return DATA.classes.classes.find((k) => k.id === ch.classId)!.skills.find((s) => s.kind === 'main' && !ch.loadout.includes(s.id))!.id;
+}
+
+function mountSkillScreen(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'skills';
+  render(
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
+    </RuntimeProvider>,
+    host(),
+  );
+}
+
 describe('Atributos no navegador (emblemas, poço, ficha)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
 
@@ -941,7 +1085,8 @@ function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
   switch (id) {
     case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <AttributesPanel state={state} />;
-    case 'skills': return <SkillsPanel state={state} />;
+    case 'skills': return <SkillsScreen state={state} />;
+    case 'talents': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;
@@ -995,10 +1140,10 @@ function client(): GameClient {
   };
 }
 
-function mountSkills(state: StateSnapshot): void {
+function mountTalents(state: StateSnapshot): void {
   render(
     <RuntimeProvider value={{ client: client(), sfx: null }}>
-      <div class="janela janela-skills" style={{ position: 'static', maxWidth: '100vw' }}><SkillsPanel state={state} /></div>
+      <div class="janela janela-talents" style={{ position: 'static', maxWidth: '100vw' }}><SkillsPanel state={state} /></div>
     </RuntimeProvider>,
     host(),
   );
@@ -1020,6 +1165,12 @@ function covered(els: HTMLElement[]): string[] {
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return top && (top === el || el.contains(top)) ? [] : [`${el.getAttribute('aria-label') ?? el.className} ← ${top?.className ?? 'nada'}`];
   });
+}
+
+/** Fontes do jogo todas carregadas: uma face que ainda não começou a carregar não entra no `fonts.ready`. */
+async function allFonts(): Promise<void> {
+  await document.fonts.ready;
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
 }
 
 async function waitFor<T>(get: () => T | null | undefined, ms = 3000): Promise<T> {

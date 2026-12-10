@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { t } from '../i18n';
@@ -22,10 +23,11 @@ import { LeaguePanel } from './panels/league';
 import { MapsPanel } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
 import { SkillsPanel } from './panels/skills';
+import { SkillsScreen } from './panels/skillScreen';
 
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
 const TAB_UNLOCK: Record<TabId, string> = {
-  inventory: 'inventory', character: 'character', skills: 'skills', filter: 'filter', bench: 'bench', maps: 'maps',
+  inventory: 'inventory', character: 'character', skills: 'skills', talents: 'skills', filter: 'filter', bench: 'bench', maps: 'maps',
   league: 'league', settings: 'settings',
 };
 
@@ -181,18 +183,28 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <SaveWarning />
         <SaveNoticeCard />
       </div>
-      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => (id === 'character' && state.char ? t('char.level', { n: state.char.level }) : id === 'bench' ? <BenchPocket state={state} /> : null)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
+      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => subtitleOf(id, state)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
       <Toasts />
       <ConfirmHost />
     </main>
   );
 }
 
+/** O que vai ao lado do nome da tela, no alto (o nível nas telas da heroína; cada tela acrescenta o seu caso). */
+function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
+  switch (id) {
+    case 'character': case 'skills': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
+    case 'bench': return <BenchPocket state={state} />;
+    default: return null;
+  }
+}
+
 function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
   switch (tab) {
     case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <AttributesPanel state={state} />;
-    case 'skills': return <SkillsPanel state={state} />;
+    case 'skills': return <SkillsScreen state={state} />;
+    case 'talents': return <SkillsPanel state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;

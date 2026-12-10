@@ -148,6 +148,8 @@ export const configSchema = z.object({
   mapEndTicks: z.number().int(),
   maxEventsPerMap: z.number().int(),
   aggroRadius: z.number(),
+  /** Inimigos perto (raio 4) para a IA soltar a Suprema fora de chefe e raro. */
+  ultimatePack: z.number().int().min(1),
   heroRadius: z.number(),
   monsterRadius: z.number(),
   potion: z.object({

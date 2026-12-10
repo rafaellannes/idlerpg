@@ -717,3 +717,18 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   explosões leva o maior estouro a 126 mortes em 1 s. Três dos quatro Votos medidos saíram fracos; os valores foram
   ajustados na proposta.
 - Próximo: decisão D1, esqueleto HTML da tela de Talentos (sessão coordenadora) e só depois a etapa 2 (simulação e testes).
+- **F10, Skills (2026-12-10, esqueleto aprovado pelo usuário com os 9 da fila):** a aba Skills virou tela própria
+  (`src/ui/panels/skillScreen.tsx`), no desenho de `docs/auditoria/2026-12-10-ui/prototipo-skills/`: a barra com as 4
+  vagas embaixo (rank, brasa quando há ponto, os 2 encaixes); a skill em foco no centro com o ícone grande, como a heroína
+  a usa (ícones com número: recarga, mana, Fúria, inimigos perto, duração, aura), as opções da vaga ("Pôr na barra" com
+  "sai X", dois cliques ou arrastar até a vaga), a trilha de 10 ranks (laranja os pontos, azul os itens, a próxima pulsa
+  e sobe com um clique e a brasa voa do poço; botão direito ou Delete devolve; tracejada no teto do nível, com o nível em
+  que abre) e os medalhões dos marcos (escolha em cima e embaixo; o marco alcançado acende) e as Insígnias (2 encaixes e
+  as guardadas que cabem, seta verde nas que dão dano; arrastar, dois cliques ou Enter encaixam; botão direito ou Delete
+  tira). A heroína à esquerda dá o golpe ao trocar de skill (quadros de ataque do atlas, com o corte da arena); o poço
+  tem o Redistribuir (confirmação com o preço). Os três números mostram a prévia de +1 rank, de trocar a skill da vaga e
+  de encaixar a Insígnia, prontas do worker (`rankPreview`, `swapPreview`, `insigniaOptions[].preview`,
+  `rankCapNext`). No toque, cada toque seleciona e prende a carta com a ação (Encaixar, Tirar, Devolver, Subir 1 rank);
+  em pé a barra fica embaixo dos números e, no celular, a trilha fica de pé. Talentos e IA do herói ganharam o item
+  Talentos do trilho (atalho N) até as telas deles. O número de inimigos da Suprema saiu do código do combate para
+  `config.json → ultimatePack` (mesmo valor, 5) e vem no snapshot.

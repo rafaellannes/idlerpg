@@ -21,6 +21,7 @@
   "mapEndTicks": 15,
   "maxEventsPerMap": 3,
   "aggroRadius": 7,
+  "ultimatePack": 5,
   "heroRadius": 0.4,
   "monsterRadius": 0.45,
   "potion": { "maxCharges": 3, "healPct": 0.35, "cooldown": 2, "killsPerCharge": 10, "useFactor": 0.5,
