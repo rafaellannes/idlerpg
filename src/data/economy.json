@@ -16,6 +16,13 @@
     { "id": "ascension", "price": 3000 },
     { "id": "insignia", "price": 2500 }
   ],
+  "trades": [
+    { "id": "shardAsh", "from": "shard", "give": 10, "to": "ash", "get": 1 },
+    { "id": "ascensionAsh", "from": "ascension", "give": 1, "to": "ash", "get": 8 },
+    { "id": "reforgeAsh", "from": "reforge", "give": 1, "to": "ash", "get": 6 },
+    { "id": "polishAsh", "from": "polish", "give": 1, "to": "ash", "get": 2 }
+  ],
+  "insigniaTrade": { "give": 3 },
   "drops": {
     "itemChance": 0.012,
     "goldChance": 0.18,

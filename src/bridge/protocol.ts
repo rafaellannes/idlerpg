@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { filterConfigSchema } from '../data/schemas';
+import { TRADE_IDS, filterConfigSchema } from '../data/schemas';
 import { aiSchema, equipSlot, settingsSchema } from '../sim/state';
 
 /** Comandos UI → worker. O worker valida com zod antes de aplicar. */
@@ -39,6 +39,11 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('forgeHeart') }),
   z.object({ type: z.literal('enterLair') }),
   z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
+  /** Troca com taxa fixa no Mercador, `times` vezes. Insígnias: `from` (dá N iguais) e `to` (recebe 1). */
+  z.object({
+    type: z.literal('trade'), id: z.enum(TRADE_IDS), times: z.number().int().min(1).max(100000),
+    from: z.string().optional(), to: z.string().optional(),
+  }),
   z.object({ type: z.literal('createChar'), name: z.string().min(1).max(24), skipCampaign: z.boolean() }),
   z.object({ type: z.literal('selectChar'), id: z.string() }),
   z.object({ type: z.literal('deleteChar'), id: z.string() }),

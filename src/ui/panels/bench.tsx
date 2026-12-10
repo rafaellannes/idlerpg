@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { Command } from '../../bridge/protocol';
 import { fmt, names, t } from '../../i18n';
-import { Button, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
+import { Button, Choice, ItemCard, ItemSlot, MaterialList, TierBadge } from '../kit';
 import { affixText, dec1, signedPct } from '../format';
 import { matIcon } from '../icons';
 import { useAct, useSfx } from '../runtime';
@@ -319,6 +319,7 @@ function VendorTab({ state }: { state: StateSnapshot }) {
         <h4>{t('bench.wallet')}</h4>
         <MaterialList wallet={state.wallet} />
       </section>
+      <Trades state={state} />
       <section>
         <h4>{t('recipe.disenchant')}</h4>
         <p class="small muted">{t('recipeDesc.disenchant')}</p>
@@ -327,6 +328,62 @@ function VendorTab({ state }: { state: StateSnapshot }) {
           <Button small onClick={() => void act({ type: 'disenchantAll', rarityMax: 1 })}>{t('bench.disenchantAll')} ({t('rarity.1')})</Button>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Trocas com taxa fixa e visível, sem sorteio: o jogador vê exatamente o que dá e o que recebe. */
+function Trades({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const tr = state.trades;
+  return (
+    <section class="bc-trocas">
+      <h4>{t('bench.trades')}</h4>
+      <p class="small muted">{t('bench.tradesHint')}</p>
+      <ul class="vendor">
+        {tr.rates.map((r) => (
+          <li key={r.id} class="row gap">
+            <span class="bc-icone" aria-hidden="true">{matIcon(r.from) ? <img src={matIcon(r.from)} alt="" /> : null}</span>
+            <span>{t('bench.tradeRate', { give: fmt(r.give), from: names.mat(r.from), get: fmt(r.get), to: names.mat(r.to) })}</span>
+            <small class="num">{t('bench.have', { n: fmt(r.have) })}</small>
+            <Button small disabled={r.max < 1} onClick={() => void act({ type: 'trade', id: r.id, times: 1 })}>{t('bench.tradeOne')}</Button>
+            {r.max > 1 ? <Button small onClick={() => void act({ type: 'trade', id: r.id, times: r.max })}>{t('bench.tradeAll', { n: fmt(r.max) })}</Button> : null}
+          </li>
+        ))}
+      </ul>
+      <InsigniaTrade state={state} />
+    </section>
+  );
+}
+
+function InsigniaTrade({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const ins = state.trades.insignia;
+  const ready = ins.owned.filter((x) => x.max > 0);
+  const [pickFrom, setFrom] = useState<string | null>(null);
+  const [pickTo, setTo] = useState<string | null>(null);
+  const from = ready.find((x) => x.id === pickFrom)?.id ?? ready[0]?.id ?? null;
+  const targets = ins.all.filter((id) => id !== from);
+  const to = pickTo && targets.includes(pickTo) ? pickTo : targets[0] ?? null;
+  return (
+    <div class="bc-troca-ins">
+      <h5>{t('bench.tradeIns', { n: ins.give })}</h5>
+      {from && to ? (
+        <>
+          <div class="field">
+            <span>{t('bench.tradeIns.give', { n: ins.give })}</span>
+            <Choice label={t('bench.tradeIns.give', { n: ins.give })} value={from} options={ready.map((x) => x.id)}
+              text={(id) => `${names.ins(id)} ×${ready.find((x) => x.id === id)?.count ?? 0}`} onChange={setFrom} />
+          </div>
+          <div class="field">
+            <span>{t('bench.tradeIns.get')}</span>
+            <Choice label={t('bench.tradeIns.get')} value={to} options={targets} text={(id) => names.ins(id)} onChange={setTo} />
+          </div>
+          <Button small primary onClick={() => void act({ type: 'trade', id: 'insignia', times: 1, from, to })}>
+            {t('bench.tradeIns.do', { n: ins.give })}
+          </Button>
+        </>
+      ) : <p class="small muted">{t('bench.tradeIns.none', { n: ins.give })}</p>}
     </div>
   );
 }

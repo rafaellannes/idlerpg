@@ -553,6 +553,27 @@ function objective(g: Game, c: Character): Objective {
   return all[g.s.mapCounter % all.length] ?? main;
 }
 
+/** Trocas do Mercador: taxa, quanto o jogador tem e quantas trocas dá para fazer agora. */
+function tradesView(g: Game): StateSnapshot['trades'] {
+  const rate = (id: StateSnapshot['trades']['rates'][number]['id'], from: string, give: number, to: string, get: number) => {
+    const have = g.eco.balance(from);
+    return { id, from, give, to, get, have, max: Math.floor(have / give) };
+  };
+  const give = DATA.economy.insigniaTrade.give;
+  return {
+    rates: [
+      rate('shardHeart', 'shard', DATA.events.rupture.heartCost, 'heart', 1),
+      ...DATA.economy.trades.map((x) => rate(x.id, x.from, x.give, x.to, x.get)),
+    ],
+    insignia: {
+      give,
+      owned: DATA.insignias.insignias.map((x) => ({ id: x.id, count: g.eco.balance(`ins:${x.id}`) }))
+        .filter((x) => x.count > 0).map((x) => ({ ...x, max: Math.floor(x.count / give) })),
+      all: DATA.insignias.insignias.map((x) => x.id),
+    },
+  };
+}
+
 export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnapshot {
   const c = g.char;
   const tr = DATA.config.tickRate;
@@ -591,6 +612,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),
     bench: benchView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
+    trades: tradesView(g),
     toasts,
     death: g.death,
     report: g.lastReport,

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
@@ -149,6 +149,36 @@ describe('BenchPanel', () => {
 
     // Assert
     expect(screen.getAllByRole('button', { name: /Comprar/ }).length).toBeGreaterThan(0);
+  });
+
+  it('o Mercador mostra a taxa fixa de cada troca e troca tudo de uma vez', () => {
+    // Arrange
+    const { state } = forge(false, (g) => g.eco.grant('ascension', 4, 'teste'));
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+    const row = screen.getByText('1 Pedra de Ascensão → 8 Cinza Arcana').closest('li')!;
+
+    // Act
+    fireEvent.click(within(row).getByRole('button', { name: 'Trocar tudo (4)' }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'trade', id: 'ascensionAsh', times: 4 });
+  });
+
+  it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {
+    // Arrange
+    const { state } = forge(false, (g) => g.eco.grant('ins:brutality', 5, 'teste'));
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('tab', { name: 'Mercador' }));
+
+    // Act
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Receber 1' })).getByRole('radio', { name: 'Insígnia do Sangramento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar 3 por 1' }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'trade', id: 'insignia', times: 1, from: 'brutality', to: 'bleed' });
   });
 });
 

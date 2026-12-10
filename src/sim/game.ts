@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
-import type { Checks, DmgType, SlotId, StatKey } from '../data/schemas';
+import type { Checks, DmgType, SlotId, StatKey, TradeId } from '../data/schemas';
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import { LocalEconomy } from './economy';
@@ -957,6 +957,7 @@ export class Game {
         return { ok: true };
       }
       case 'buy': return this.buy(cmd.id);
+      case 'trade': return this.counted(this.trade(cmd.id, cmd.times, cmd.from, cmd.to), cmd.id === 'shardHeart' ? 'heart' : 'trade');
       case 'forgeHeart': return this.counted(this.forgeHeart(), 'heart');
       default:
         break;
@@ -1184,6 +1185,29 @@ export class Game {
     } else {
       this.eco.grant(id, 1, 'vendor');
     }
+    return { ok: true };
+  }
+
+  /** Trocas do Mercador com taxa fixa e sem sorteio (economy.json → trades e insigniaTrade). Atômicas: tudo ou nada. */
+  trade(id: TradeId, times: number, from?: string, to?: string): CommandResult {
+    if (id === 'shardHeart') {
+      const cost = DATA.events.rupture.heartCost;
+      if (!this.eco.spend([{ kind: 'shard', amount: cost * times }], 'trade:shardHeart')) return { ok: false, err: 'err.cost' };
+      this.eco.grant('heart', times, 'trade:shardHeart');
+      return { ok: true };
+    }
+    if (id === 'insignia') {
+      if (!from || !to || !DATA.insigniaById.has(from) || !DATA.insigniaById.has(to)) return { ok: false, err: 'err.unknown' };
+      if (from === to) return { ok: false, err: 'err.sameInsignia' };
+      const give = DATA.economy.insigniaTrade.give;
+      if (!this.eco.spend([{ kind: `ins:${from}`, amount: give * times }], 'trade:insignia')) return { ok: false, err: 'err.cost' };
+      this.eco.grant(`ins:${to}`, times, 'trade:insignia');
+      return { ok: true };
+    }
+    const tr = DATA.economy.trades.find((x) => x.id === id);
+    if (!tr) return { ok: false, err: 'err.unknown' };
+    if (!this.eco.spend([{ kind: tr.from, amount: tr.give * times }], `trade:${id}`)) return { ok: false, err: 'err.cost' };
+    this.eco.grant(tr.to, tr.get * times, `trade:${id}`);
     return { ok: true };
   }
 

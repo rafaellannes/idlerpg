@@ -436,6 +436,12 @@ export const roomsSchema = z.object({
 export const MATERIAL_IDS = ['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart'] as const;
 export type MaterialId = (typeof MATERIAL_IDS)[number];
 
+/** Trocas do Mercador com taxa fixa (economy.json → trades); `shardHeart` usa events.rupture.heartCost. */
+export const MATERIAL_TRADE_IDS = ['shardAsh', 'ascensionAsh', 'reforgeAsh', 'polishAsh'] as const;
+export const TRADE_IDS = [...MATERIAL_TRADE_IDS, 'shardHeart', 'insignia'] as const;
+export type TradeId = (typeof TRADE_IDS)[number];
+const materialId = z.enum(['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart']);
+
 export const economySchema = z.object({
   sell: z.object({ rarityBase: z.array(z.number()).length(3), ilvlFactor: z.number(), temperFactor: z.number() }),
   ash: z.object({ rarityBase: z.array(z.number()).length(3), ilvlDiv: z.number(), temperRefund: z.number() }),
@@ -451,6 +457,12 @@ export const economySchema = z.object({
   }),
   ilvlCostFactor: z.number(),
   vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension', 'insignia']), price: z.number() })),
+  /** Troca sem sorteio: `give` de `from` vira `get` de `to`, sempre. */
+  trades: z.array(z.object({
+    id: z.enum(MATERIAL_TRADE_IDS), from: materialId, give: z.number().int().min(1), to: materialId, get: z.number().int().min(1),
+  })),
+  /** N Insígnias iguais viram 1 à escolha. */
+  insigniaTrade: z.object({ give: z.number().int().min(2) }),
   drops: z.object({
     itemChance: z.number(),
     goldChance: z.number(),
@@ -501,7 +513,7 @@ export const eventsSchema = z.object({
 // ─────────────── primeira hora: passos guiados (docs/jornada-progressiva.md) ───────────────
 
 /** Contadores de ações feitas à mão pelo jogador (a automação e os passos olham para eles). */
-export const onboardingCounter = z.enum(['equip', 'attr', 'skill', 'craft', 'filter', 'socket', 'heart']);
+export const onboardingCounter = z.enum(['equip', 'attr', 'skill', 'craft', 'filter', 'socket', 'heart', 'trade']);
 export type OnboardingCounter = z.infer<typeof onboardingCounter>;
 export const onboardingSchema = z.object({
   /** Fração da bolsa que abre o Filtro. */

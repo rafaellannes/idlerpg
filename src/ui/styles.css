@@ -1093,3 +1093,17 @@ button.bc-afixo { cursor: pointer; }
 /* objetivo: o que falta nos checks numa linha própria; meta curta com o rótulo em brasa */
 .objective-falta { display: block; color: var(--po); font-size: 12px; font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
+/* Mercador: trocas com taxa fixa (linha por troca) e troca de Insígnias (dar N iguais, receber 1 à escolha) */
+.bc-trocas { grid-column: 1 / -1; }
+.bc-troca-ins h5 { margin: 8px 0 4px; font: 600 13px var(--t-titulo); color: var(--bronze); }
+.bc-troca-ins .escolha { flex-wrap: wrap; }
+/* linha da troca em grade (colunas fixas para os botões ficarem alinhados entre as linhas): ícone | taxa | quanto tem |
+   Trocar | Trocar tudo; no celular a taxa ocupa a linha de cima e o resto desce alinhado */
+.bc-trocas .vendor li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px 72px 136px; gap: 4px 8px; align-items: center; }
+.bc-trocas .vendor small { justify-self: end; white-space: nowrap; }
+.bc-trocas .vendor .btn { width: 100%; white-space: nowrap; }
+@media (max-width: 760px) {
+  .bc-trocas .vendor li { grid-template-columns: 26px minmax(0, 1fr) 72px 136px; }
+  .bc-trocas .vendor li > span:nth-child(2) { grid-column: 2 / -1; }
+  .bc-trocas .vendor li > small { grid-column: 2; justify-self: start; }
+}

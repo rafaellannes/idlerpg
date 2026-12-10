@@ -286,6 +286,33 @@ describe('bancada no navegador', () => {
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
   });
+
+  it.each([
+    { tela: 'celular', w: 390, h: 844 },
+    { tela: 'computador', w: 1280, h: 720 },
+  ])('Mercador: as trocas e a troca de Insígnias cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    mountBench(forgeState((g) => {
+      g.eco.grant('ins:brutality', 7, 'teste');
+      g.eco.grant('ins:wide', 3, 'teste');
+      g.eco.grant('ascension', 4, 'teste');
+      g.eco.grant('shard', 260, 'teste');
+    }));
+    const tab = await waitFor(() => [...document.querySelectorAll<HTMLElement>('.sk-aba')].find((b) => b.textContent === 'Mercador') ?? null);
+    tab.click();
+
+    // Act
+    const controls = await waitFor(() => {
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-mercador .btn, .bc-troca-ins .escolha button')];
+      return l.length >= 10 ? l : null;
+    });
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-${tela}.png`, element: document.querySelector<HTMLElement>('.janela-bench')! });
+
+    // Assert
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+  });
 });
 
 // Helpers
@@ -308,7 +335,7 @@ function fullBagState(): StateSnapshot {
   return buildState(g, []);
 }
 
-function forgeState(): StateSnapshot {
+function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -319,6 +346,7 @@ function forgeState(): StateSnapshot {
   g.eco.grant('polish', 3, 'teste');
   g.eco.grant('gold', 10000, 'teste');
   g.apply({ type: 'benchSelect', itemId: w.id });
+  setup(g);
   return buildState(g, []);
 }
 

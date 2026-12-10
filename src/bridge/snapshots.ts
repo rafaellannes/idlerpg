@@ -1,4 +1,4 @@
-import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey } from '../data/schemas';
+import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey, TradeId } from '../data/schemas';
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
@@ -271,6 +271,14 @@ export interface StateSnapshot {
   trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
   bench: BenchView | null;
   vendor: { id: string; price: number }[];
+  /**
+   * Trocas com taxa fixa no Mercador: `give` de `from` vira `get` de `to`; `max` = quantas dá para fazer agora.
+   * Insígnias: `give` iguais viram 1 à escolha (`owned` com quantas trocas cada uma permite; `all` = as que dá para receber).
+   */
+  trades: {
+    rates: { id: TradeId; from: string; give: number; to: string; get: number; have: number; max: number }[];
+    insignia: { give: number; owned: { id: string; count: number; max: number }[]; all: string[] };
+  };
   toasts: Toast[];
   death: DeathSummary | null;
   report: MapReport | null;
