@@ -159,7 +159,7 @@ nenhum texto longo e sem nenhum sistema sem explicação.
   - o chefe vem no 5º mapa (antes, o mapa termina numa "Saída");
   - o Pátio não dá Primoroso.
 
-### Medição por persona (`art/raw/playtest/personas.ts`, 40 min, seeds 1 e 3)
+### Medição por persona (`scripts/playtest/personas.ts`, antes em `art/raw/playtest/`; 40 min, seeds 1 e 3)
 
 | Marco | Antes (todos) | Novato guiado | Veterano (pula) |
 | --- | --- | --- | --- |

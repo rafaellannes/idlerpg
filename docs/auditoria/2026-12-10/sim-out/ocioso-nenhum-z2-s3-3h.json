@@ -1,0 +1,157 @@
+{
+  "persona": "ocioso",
+  "preset": null,
+  "seed": 3,
+  "hours": 3,
+  "zoneLimit": "2",
+  "level": 11,
+  "maps": 130,
+  "kills": 5806,
+  "deaths": 2,
+  "deathsPerHour": 0.6666666666666666,
+  "deathsByContent": {
+    "z1": 2
+  },
+  "zone": "z1",
+  "circle": 0,
+  "cleared": [
+    "z1"
+  ],
+  "ttk": {
+    "normal": {
+      "n": 5162,
+      "p10": 0.1,
+      "median": 0.1,
+      "p90": 0.1,
+      "mean": 0.1
+    },
+    "elite": {
+      "n": 464,
+      "p10": 0.1,
+      "median": 0.1,
+      "p90": 0.9,
+      "mean": 0.31
+    },
+    "rare": {
+      "n": 62,
+      "p10": 1.8,
+      "median": 1.8,
+      "p90": 4.5,
+      "mean": 2.6
+    },
+    "boss": {
+      "n": 128,
+      "p10": 9.8,
+      "median": 11,
+      "p90": 11.8,
+      "mean": 10.7
+    }
+  },
+  "mapSeconds": {
+    "n": 130,
+    "p10": 68.4,
+    "median": 80.1,
+    "p90": 94.9,
+    "mean": 81,
+    "first5": [
+      81,
+      76,
+      81,
+      82,
+      75
+    ]
+  },
+  "levelAtSeconds": {
+    "5": 1228.9,
+    "10": 7039,
+    "20": null,
+    "30": null,
+    "40": null,
+    "60": null
+  },
+  "milestonesSeconds": {
+    "firstDrop": 6.2,
+    "firstGold": 4.4,
+    "firstEquipChange": null,
+    "firstLevelUp": 208.2,
+    "firstBossKill": 394.7,
+    "firstUnlock": 208.2,
+    "firstDeath": 720.4,
+    "zone2": null,
+    "campaignSliceDone": null
+  },
+  "gold": {
+    "gained": 14268,
+    "spent": 0,
+    "drain": 0,
+    "balance": 14268
+  },
+  "ash": {
+    "gained": 0,
+    "spent": 0,
+    "drain": 0,
+    "balance": 0
+  },
+  "wallet": {
+    "gold": 14268,
+    "reforge": 37,
+    "ascension": 29,
+    "polish": 53,
+    "ins:duration": 2,
+    "ins:conv_cold": 2,
+    "ins:execute": 2,
+    "ins:chain": 3,
+    "ins:bleed": 1,
+    "ins:conv_fire": 1,
+    "ins:conv_light": 1,
+    "ins:wide": 1
+  },
+  "finalDps": 9,
+  "finalLife": 215,
+  "weaponIlvl": 1,
+  "weaponBase": "short_sword",
+  "equippedRarities": {
+    "weapon": "0/ilvl1"
+  },
+  "attrPointsUnspent": 10,
+  "skillPointsUnspent": 11,
+  "bag": 60,
+  "hourly": [
+    {
+      "h": 1,
+      "level": 8,
+      "zone": "z1",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 9,
+      "life": 188,
+      "gold": 3780,
+      "ash": 0,
+      "bag": 60
+    },
+    {
+      "h": 2,
+      "level": 10,
+      "zone": "z1",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 9,
+      "life": 206,
+      "gold": 8986,
+      "ash": 0,
+      "bag": 60
+    },
+    {
+      "h": 3,
+      "level": 11,
+      "zone": "z1",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 9,
+      "life": 215,
+      "gold": 14268,
+      "ash": 0,
+      "bag": 60
+    }
+  ]
+}

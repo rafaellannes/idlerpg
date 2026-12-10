@@ -24,7 +24,7 @@ visual, registros e commit.
    Nomes provisórios (Calor, Afinar, Grampo, ordens de forja): confirmar com o usuário.
 3b. [x] **Auditoria de 2026-12-10, urgentes e rápidas**: save em quarentena com aviso e restauração, inventário no
    tablet, 21 nomes de Encantado, chave repetida, decimal da ficha, `.gitattributes`, CI e glossário. Pendentes da
-   auditoria (relatório na pasta da auditoria, `docs/AUDITORIA.md`): perguntas da seção 9, ritmo e conteúdo (P6.x),
+   auditoria (relatório em `docs/auditoria/2026-12-10/AUDITORIA.md`): perguntas da seção 9, ritmo e conteúdo (P6.x),
    telas secundárias e abertura (P2.x), legibilidade do pico (P3.1), reações em cadeia (4B.3), check-in (P7.2),
    error boundary (P8.3), números do combate em `data/` (P8.4), download inicial < 3 MB.
 3c. [x] **Versão mais longa** (2026-12-10): Círculos I–X nas zonas da versão (abrem ao vencer o Salão), Covil da

@@ -1,0 +1,260 @@
+{
+  "minutes": 10,
+  "samples": [
+    {
+      "minute": 0,
+      "jsHeapUsedMB": 6.2,
+      "jsHeapTotalMB": 11.3,
+      "domNodes": 351,
+      "os": {
+        "totalMB": 577,
+        "byType": {
+          "browser": 104.2,
+          "crashpad-handler": 7.4,
+          "gpu-process": 157.1,
+          "utility": 74.3,
+          "renderer": 234.4
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 135.1,
+        "maxMs": 9.5
+      }
+    },
+    {
+      "minute": 1,
+      "jsHeapUsedMB": 8.9,
+      "jsHeapTotalMB": 22.3,
+      "domNodes": 362,
+      "os": {
+        "totalMB": 592,
+        "byType": {
+          "browser": 118.4,
+          "crashpad-handler": 7.4,
+          "gpu-process": 133.6,
+          "utility": 77.4,
+          "renderer": 254.7
+        }
+      },
+      "fps": {
+        "mean": 143.2,
+        "low1": 94.8,
+        "maxMs": 27.9
+      }
+    },
+    {
+      "minute": 2,
+      "jsHeapUsedMB": 10.1,
+      "jsHeapTotalMB": 24.1,
+      "domNodes": 430,
+      "os": {
+        "totalMB": 607,
+        "byType": {
+          "browser": 118.4,
+          "crashpad-handler": 7.4,
+          "gpu-process": 145.1,
+          "utility": 77.5,
+          "renderer": 258.5
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 3,
+      "jsHeapUsedMB": 10,
+      "jsHeapTotalMB": 19.1,
+      "domNodes": 452,
+      "os": {
+        "totalMB": 604,
+        "byType": {
+          "browser": 118.4,
+          "crashpad-handler": 7.4,
+          "gpu-process": 138.8,
+          "utility": 77.4,
+          "renderer": 261.7
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.6,
+        "maxMs": 7.2
+      }
+    },
+    {
+      "minute": 4,
+      "jsHeapUsedMB": 9.9,
+      "jsHeapTotalMB": 26.1,
+      "domNodes": 447,
+      "os": {
+        "totalMB": 605,
+        "byType": {
+          "browser": 119.5,
+          "crashpad-handler": 7.4,
+          "gpu-process": 140.2,
+          "utility": 77.5,
+          "renderer": 260.4
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 5,
+      "jsHeapUsedMB": 10.6,
+      "jsHeapTotalMB": 25.8,
+      "domNodes": 477,
+      "os": {
+        "totalMB": 614,
+        "byType": {
+          "browser": 118.8,
+          "crashpad-handler": 7.5,
+          "gpu-process": 148.1,
+          "utility": 77.5,
+          "renderer": 261.6
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 6,
+      "jsHeapUsedMB": 7.9,
+      "jsHeapTotalMB": 17.1,
+      "domNodes": 489,
+      "os": {
+        "totalMB": 608,
+        "byType": {
+          "browser": 119.7,
+          "crashpad-handler": 7.5,
+          "gpu-process": 141,
+          "utility": 78.4,
+          "renderer": 261.8
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 7,
+      "jsHeapUsedMB": 8.3,
+      "jsHeapTotalMB": 25.3,
+      "domNodes": 490,
+      "os": {
+        "totalMB": 618,
+        "byType": {
+          "browser": 119.5,
+          "crashpad-handler": 7.4,
+          "gpu-process": 140.9,
+          "utility": 78.3,
+          "renderer": 271.4
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 8,
+      "jsHeapUsedMB": 12.1,
+      "jsHeapTotalMB": 26.3,
+      "domNodes": 482,
+      "os": {
+        "totalMB": 611,
+        "byType": {
+          "browser": 119.6,
+          "crashpad-handler": 7.4,
+          "gpu-process": 139.5,
+          "utility": 78.3,
+          "renderer": 266.6
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 9,
+      "jsHeapUsedMB": 8.4,
+      "jsHeapTotalMB": 19.6,
+      "domNodes": 505,
+      "os": {
+        "totalMB": 615,
+        "byType": {
+          "browser": 119.6,
+          "crashpad-handler": 7.4,
+          "gpu-process": 142,
+          "utility": 78.3,
+          "renderer": 267.9
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    },
+    {
+      "minute": 10,
+      "jsHeapUsedMB": 9.2,
+      "jsHeapTotalMB": 13.6,
+      "domNodes": 502,
+      "os": {
+        "totalMB": 621,
+        "byType": {
+          "browser": 119.8,
+          "crashpad-handler": 7.5,
+          "gpu-process": 147.9,
+          "utility": 78.5,
+          "renderer": 266.8
+        }
+      },
+      "fps": {
+        "mean": 144,
+        "low1": 140.8,
+        "maxMs": 7.1
+      }
+    }
+  ],
+  "background": {
+    "visibilityStateWhileHidden": "visible",
+    "hiddenMs": 60006,
+    "saveTickBefore": 6069,
+    "saveTickAfter": 6705,
+    "ticksAdvanced": 636,
+    "expectedTicks": 630,
+    "fpsAfterReturn": {
+      "mean": 144,
+      "low1": 140.8,
+      "maxMs": 7.1
+    },
+    "os": {
+      "totalMB": 671,
+      "byType": {
+        "browser": 122.1,
+        "crashpad-handler": 7.5,
+        "gpu-process": 146.7,
+        "utility": 78.4,
+        "renderer": 315.9
+      }
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,172 @@
+{
+  "persona": "bot",
+  "preset": "living_wall",
+  "seed": 1,
+  "hours": 3,
+  "zoneLimit": "2",
+  "level": 15,
+  "maps": 101,
+  "kills": 7960,
+  "deaths": 2,
+  "deathsPerHour": 0.6666666666666666,
+  "deathsByContent": {
+    "z2": 2
+  },
+  "zone": "z2",
+  "circle": 0,
+  "cleared": [
+    "z1",
+    "z2"
+  ],
+  "ttk": {
+    "normal": {
+      "n": 7095,
+      "p10": 0.1,
+      "median": 0.1,
+      "p90": 0.1,
+      "mean": 0.32
+    },
+    "elite": {
+      "n": 800,
+      "p10": 0.1,
+      "median": 0.1,
+      "p90": 2.9,
+      "mean": 1.04
+    },
+    "rare": {
+      "n": 99,
+      "p10": 1.2,
+      "median": 2.6,
+      "p90": 7.4,
+      "mean": 3.9
+    },
+    "boss": {
+      "n": 97,
+      "p10": 5.4,
+      "median": 9.6,
+      "p90": 16.3,
+      "mean": 10.32
+    }
+  },
+  "mapSeconds": {
+    "n": 101,
+    "p10": 75.5,
+    "median": 99.5,
+    "p90": 155.4,
+    "mean": 105,
+    "first5": [
+      89,
+      79,
+      84,
+      80,
+      94
+    ]
+  },
+  "levelAtSeconds": {
+    "5": 1154.9,
+    "10": 3156.3,
+    "20": null,
+    "30": null,
+    "40": null,
+    "60": null
+  },
+  "milestonesSeconds": {
+    "firstDrop": 2.2,
+    "firstGold": 0.8,
+    "firstEquipChange": 89.2,
+    "firstLevelUp": 166.3,
+    "firstBossKill": 426.8,
+    "firstUnlock": null,
+    "firstDeath": 684.2,
+    "zone2": 648.8,
+    "campaignSliceDone": 1521.2
+  },
+  "gold": {
+    "gained": 15262,
+    "spent": 9140,
+    "drain": 0.599,
+    "balance": 6122
+  },
+  "ash": {
+    "gained": 2068,
+    "spent": 1060,
+    "drain": 0.513,
+    "balance": 1008
+  },
+  "wallet": {
+    "gold": 6122,
+    "ascension": 26,
+    "polish": 80,
+    "ash": 1008,
+    "reforge": 40,
+    "ins:conv_cold": 3,
+    "ins:chain": 2,
+    "ins:bleed": 2,
+    "ins:duration": 6,
+    "ins:conv_light": 2,
+    "shard": 97,
+    "ins:haste": 4,
+    "ins:conv_fire": 2,
+    "ins:wide": 2,
+    "heart": 3,
+    "ins:vamp": 1,
+    "ins:quick_cd": 2
+  },
+  "finalDps": 86,
+  "finalLife": 884,
+  "weaponIlvl": 4,
+  "weaponBase": "short_sword",
+  "equippedRarities": {
+    "weapon": "2/ilvl4",
+    "shield": "2/ilvl4",
+    "chest": "2/ilvl4",
+    "belt": "2/ilvl4",
+    "boots": "2/ilvl4",
+    "helm": "2/ilvl4",
+    "gloves": "2/ilvl4",
+    "ring1": "2/ilvl4",
+    "amulet": "2/ilvl4",
+    "ring2": "2/ilvl4"
+  },
+  "attrPointsUnspent": 0,
+  "skillPointsUnspent": 0,
+  "bag": 0,
+  "hourly": [
+    {
+      "h": 1,
+      "level": 10,
+      "zone": "z2",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 41,
+      "life": 597,
+      "gold": 144,
+      "ash": 39,
+      "bag": 0
+    },
+    {
+      "h": 2,
+      "level": 14,
+      "zone": "z2",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 60,
+      "life": 814,
+      "gold": 892,
+      "ash": 309,
+      "bag": 0
+    },
+    {
+      "h": 3,
+      "level": 15,
+      "zone": "z2",
+      "circle": 0,
+      "deaths": 2,
+      "dps": 86,
+      "life": 884,
+      "gold": 6122,
+      "ash": 1008,
+      "bag": 0
+    }
+  ]
+}

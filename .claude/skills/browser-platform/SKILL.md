@@ -20,6 +20,8 @@ description: Web Worker protocol, IndexedDB (idb) saves, Web Locks tab lock, rea
 
 - Fixed step 10 ticks/s. Real time enters only through the driver: `performance.now()` deltas (monotonic),
   catch-up capped by `config.maxCatchUpTicks`, negative deltas ignored. Never use `Date.now()` in `src/sim`.
+- A hidden tab keeps simulating in the worker (frames 1/s). Measuring that needs a headed Chrome: headless Chromium keeps
+  a background page `visible`, so an automated test there proves nothing about RNF-09.
 - Offline progress (Phase 2) must use `lastSeen` from the save, cap elapsed time, ignore clocks moving backwards,
   and estimate from the average of recent maps (`character.recentMaps`), never the peak.
 
@@ -30,13 +32,29 @@ description: Web Worker protocol, IndexedDB (idb) saves, Web Locks tab lock, rea
 - `src/persist/migrations.ts`: `SAVE_VERSION`, `MIGRATIONS[n]` upgrades n→n+1, then zod validation
   (`gameStateSchema`). Changing the persistent shape = bump version + migration + fixture test in `tests/persist`.
 - Save every 30 s, when the tab hides, and (debounced) after important commands. Report failures to the UI.
+- **A save that does not open is never destroyed.** `pickLoad` separates "no save" from "save that this build cannot
+  read" (future version, corrupted). Unreadable copies go to `quarentena-<timestamp>-<copy>` before anything is written
+  (`quarantineSaves`), `unsafeToOverwrite` blocks writing over them, the player gets a visible notice with download and
+  restore (`restorable`, `restoreFromQuarantine`), and neither the game nor "Apagar save" deletes the quarantine. Before
+  this rule, opening an old build after playing a new one wiped both copies within two autosaves (first audit, P8.1).
+  Keep it when changing anything in `src/persist`.
+- Loading from `backup` because `current` broke is shown to the player too (worker message `saveNotice`, kinds
+  `unreadable`, `backupUsed` and `restorable`; UI in `src/ui/hud.tsx`), not only logged.
+- Testing: the decision logic is pure (`pickLoad`, `unsafeToOverwrite`, `restorable`, `backupToKeep`) and has unit tests
+  in `tests/persist/save.test.ts`; the IndexedDB path itself needs a real browser
+  (`scripts/auditoria/save-downgrade.ts` plays the downgrade end to end). The game also saves on `pagehide`, so a test that
+  tampers with the database must close the game page first and edit from another page of the same origin.
 - IndexedDB works the same inside Electron/Tauri/WebView2, so the save layer stays portable.
 
 ## Multiple tabs
 
-- `src/persist/lock.ts` uses `navigator.locks.request(name, { ifAvailable: true })`, held for the tab's life.
-- Without Web Locks: never simulate blindly. Fall back to a heartbeat in `localStorage` + `BroadcastChannel`;
-  if another live tab owns the save, open read-only with a warning.
+- `src/persist/lock.ts` uses `navigator.locks.request(name, { ifAvailable: true })`, held for the tab's life. The tab
+  without the lock shows a warning screen and does not start the worker; today it does not take over by itself when the
+  owner closes (the player must reload). If you change that, wait on the lock (`request` without `ifAvailable`) and
+  start only when it is granted.
+- Without Web Locks: never simulate blindly. The fallback is an ownership claim in `localStorage` with a 5 s heartbeat
+  (`claimWithStorage`, `keepClaimAlive`); a live owner means "busy". There is no read-only mode and no
+  `BroadcastChannel` yet.
 
 ## PWA
 

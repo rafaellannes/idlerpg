@@ -17,6 +17,11 @@ No `preact/compat` in this project.
   `client.hud` / `client.onFrame` (10/s) for HUD and the Pixi arena. Never re-render panels per frame.
 - All text through `t()` from `src/i18n` (PT-BR first). No hardcoded strings, no game names from other games.
 - Commands that return `needsConfirm` must show a confirmation and resend with `confirm: true`.
+- A text key built at runtime (``t(`enchName.${stat}`)``) needs a test that every possible key exists in `pt-BR.json`;
+  otherwise the player sees the raw key (21 Encantado names shipped that way before the first audit).
+- Look and layout rules for screens (kit components only, no native `<select>`/range/checkbox/radio, fonts, frames,
+  44 px touch targets, `.retrato` up to 900 px, hints inside the viewport, toasts off the arena, error boundary per
+  window) are in the `game-ui` skill: load it together with this one for any visible change.
 
 ## Preact 11 changes that bite (vs Preact 10 / React habits)
 

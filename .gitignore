@@ -43,3 +43,6 @@ pixellabtoken.json
 *.token
 .env
 .env.*
+
+# Capturas das auditorias (grandes; o relatório, os logs e os scripts entram no git)
+docs/auditoria/*/screens/

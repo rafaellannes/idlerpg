@@ -1,0 +1,19 @@
+{
+  "1_depois_de_jogar": {
+    "current": "v5: Original",
+    "backup": "v5: Original"
+  },
+  "2_build_antigo_ve": {
+    "current": "v999: Original",
+    "backup": "v999: Original"
+  },
+  "3_tela_ao_abrir": "tela de criação, sem aviso de save ilegível",
+  "4_apos_1_save": {
+    "current": "v5: Novo",
+    "backup": "v5: Novo"
+  },
+  "5_apos_2_saves_e_fechar": {
+    "current": "v5: Novo",
+    "backup": "v5: Novo"
+  }
+}

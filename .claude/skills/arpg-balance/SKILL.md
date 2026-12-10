@@ -11,19 +11,28 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
 ## Workflow (always in this order)
 
 1. State the hypothesis in one line ("players die too much in z3 because the Rupture swarm…").
-2. Measure first: `npm run balance -- 10 1` and `npm run balance -- 10 3` (hours, seed). For a single preset add its id.
+2. Measure first: `npm run balance -- 10 1` and `npm run balance -- 10 3` (hours, seed). For a single preset add its id;
+   add `versao` as the 4th argument to play only the zones this version ships (`flags.json → content.zoneLimit`), which
+   is what the player actually gets. Time to kill per monster tier, map length distribution, first-session milestones
+   and the idle player come from `npx tsx scripts/auditoria/ttk.ts <bot|ativo|ocioso> <horas> <seed> <zoneLimit|inf> [preset]`.
    For a specific question write a throwaway probe in `scripts/_probe.ts` using `simulate` / `Game` + `botStep`,
    and delete it afterwards.
 3. Change data in `src/data/*.json` (never hardcode numbers). One lever at a time.
-4. Re-run both seeds; compare against the targets in `scripts/balance.ts` (`TARGETS`).
+4. Re-run both seeds; compare against the design targets below, not only against `scripts/balance.ts` (`TARGETS`).
 5. Update golden snapshots only on purpose (`npx vitest run -u`), and record the reason in `docs/DECISOES.md`.
 
 ## Targets (from the design)
 
-- Common monster 0.5–1 s, rare 5–8 s, map boss 30–60 s, map 2–4 min (Phase 1 accepts 80–260 s average).
+- Common monster 0.5–1 s, rare 5–8 s, map boss 30–60 s, map 2–4 min.
 - Deaths in content the hero already clears: 0–1/h. Total including auto-advance attempts: ≤ 4/h.
-- Gold sinks consume 80–90% of income in the endgame (Phase 1 accepts ≥ 30% with the bot spending).
+- Gold sinks consume 80–90% of income in the endgame; materials (Pedras, Martelos, Óleos, Cinza) must not pile up by the
+  thousands either, or crafting decisions stop mattering.
 - Level 30 around 4–6 h; Circle III around 8–10 h; level 100 in 2–3 weeks (Phase 2 curves).
+
+`scripts/balance.ts` still checks looser alarm limits (map 80–260 s, boss 20–75 s, gold drain ≥ 30%) and does not
+measure common or rare time to kill, so "✓ dentro das metas" there does not mean the design targets are met. The first
+audit (`docs/auditoria/2026-12-10/AUDITORIA.md`, P6.1 and P6.2) measured bosses at 6–20 s, commons dying in one hit and
+gold drains of 12–21% over 30 h. Until the user decides which targets are official, report both.
 
 ## Levers and what they move
 
@@ -44,7 +53,8 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
 - Unspent points and unequipped items make the idle hero die. Since 2026-12-09 automations are *earned* (docs/jornada-progressiva.md):
   locked until the player equips 3 times and allocates by hand, which happens within the first ~7 min for a guided
   novice. The balance simulator plays as a veteran (`skipOnboarding`). Measure the journey per persona
-  (`art/raw/playtest/personas.ts`) after touching early-game data.
+  (`npx tsx scripts/playtest/personas.ts 60 1`, and seed 3) after touching early-game data, and the version left running
+  with no clicks (`npx tsx scripts/playtest/fatia.ts 3 1`).
 - Checks must reflect real danger (the lair passed its checks and still killed): validate checks against simulated
   deaths, not intuition.
 
@@ -52,4 +62,4 @@ Decisions already taken: `docs/DECISOES.md`. Latest simulator results: `docs/PRO
 
 - Every build has a visible weakness; no build best at clear, bossing and survival at once.
 - Punish lightly (map restart, no XP loss before Circle IV). Never let the idle hero get stuck dying.
-- "More" multipliers only from Oaths, specializations and Insígnias; everything else is "increased".
+- "More" multipliers only from Votos (keystones), specializations and Insígnias; everything else is "increased".

@@ -38,9 +38,14 @@ pixel art top-down. Inspirado em PoE (profundidade de build) + Hero Siege (estru
 ## Skills do projeto (`.claude/skills/`)
 
 Carregue a skill antes de mexer na área: `pixijs` (arena, `src/render`), `preact-ui` (`src/ui`, Preact 11 + signals),
-`browser-platform` (worker, save, trava de aba, PWA, empacotamento), `zod-v4` (schemas), `vite`, `vitest`,
-`javascript-testing-expert` (testes e fast-check), `arpg-balance` (qualquer número em `src/data`),
-`frontend-design` (qualquer mudança visual da UI ou mockup).
+`game-ui` (qualquer tela, janela, HUD, aviso ou mockup: kit, molduras, fontes, toque, celular),
+`frontend-design` (direção visual), `game-feel` (efeitos, números, som, pausa de impacto, gatilhos e cadeias),
+`pixel-art-pipeline` (gerar, revisar ou importar sprite, sala, ícone, efeito ou moldura), `browser-platform` (worker,
+save, trava de aba, PWA, empacotamento), `zod-v4` (schemas), `vite`, `vitest`, `javascript-testing-expert` (testes e
+fast-check), `arpg-balance` (qualquer número em `src/data`), `accessibility-engineering` (auditar acessibilidade das
+telas), `systematic-debugging` (qualquer bug ou teste falhando: causa raiz antes de corrigir),
+`verification-before-completion` (antes de dizer que algo está pronto) e `auditoria` (auditorias e reauditorias: só
+mede e propõe, não corrige; tudo em `docs/auditoria/<data>/`).
 Origem e licença de cada uma: `.claude/skills/SOURCES.md`. Skills só no projeto, nunca globais; skill de terceiros só
 depois de ler o conteúdo e conferir a licença.
 

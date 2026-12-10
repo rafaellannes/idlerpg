@@ -1,0 +1,112 @@
+<!doctype html>
+<!--
+  Auditoria — redesign da tela de abertura e escolha do herói (substitui "criar-*-vazio.png").
+  Só usa assets do jogo (fontes, molduras do PixelLab, atlas da heroína). Abrir no navegador (caminhos relativos até src/assets).
+  Paleta da SPEC (docs/design.md → Paleta base): pedra #1b1424 #2e2440 #4a3d5c #6e5f80 #9a8aa6; fogo #6a1a10 #b8361a #f07a24
+  #ffc04a #fff2b0; herói #1a2050 #2c48a8 #4a7ae0 #8ab8ff; raridade #e8e8e8 #5a8cff #ffd84a.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Oathbrand — abertura (mock da auditoria)</title>
+<style>
+  @font-face { font-family: 'Jacquard 12'; src: url('../../../../src/assets/fonts/jacquard12.woff2') format('woff2'); }
+  @font-face { font-family: 'Alegreya SC'; src: url('../../../../src/assets/fonts/alegreya-sc-700.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Alegreya SC'; src: url('../../../../src/assets/fonts/alegreya-sc-400.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Alegreya'; src: url('../../../../src/assets/fonts/alegreya-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Alegreya'; src: url('../../../../src/assets/fonts/alegreya-400-italico.woff2') format('woff2'); font-style: italic; }
+  :root { --pedra0: #1b1424; --pedra1: #2e2440; --pedra2: #4a3d5c; --pedra3: #6e5f80; --pedra4: #9a8aa6;
+    --brasa0: #6a1a10; --brasa1: #b8361a; --brasa2: #f07a24; --brasa3: #ffc04a; --brasa4: #fff2b0;
+    --heroi2: #4a7ae0; --heroi3: #8ab8ff; --runa: #c07af0; --osso: #e8dcc4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--pedra0); color: var(--osso); font: 18px/1.35 'Alegreya', Georgia, serif; }
+  /* Fundo: pedra do castelo em faixas (sem gradiente liso: degraus de 4 tons, como a luz em faixas da arena). */
+  body { background:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'96'%20height%3D'48'%20shape-rendering%3D'crispEdges'%3E%3Crect%20width%3D'96'%20height%3D'48'%20fill%3D'%231b1424'%2F%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'92'%20height%3D'20'%20fill%3D'%232e2440'%2F%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'92'%20height%3D'2'%20fill%3D'%234a3d5c'%2F%3E%3Crect%20x%3D'-46'%20y%3D'26'%20width%3D'92'%20height%3D'20'%20fill%3D'%232e2440'%2F%3E%3Crect%20x%3D'50'%20y%3D'26'%20width%3D'92'%20height%3D'20'%20fill%3D'%232e2440'%2F%3E%3Crect%20x%3D'50'%20y%3D'26'%20width%3D'92'%20height%3D'2'%20fill%3D'%234a3d5c'%2F%3E%3Crect%20x%3D'0'%20y%3D'26'%20width%3D'46'%20height%3D'2'%20fill%3D'%234a3d5c'%2F%3E%3C%2Fsvg%3E") 0 0 / 96px 48px,
+      var(--pedra1);
+    background-size: 96px 48px, auto;
+    display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; image-rendering: pixelated; }
+  .esquerda { position: relative; padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(90deg, #120d18 0 30%, #120d18e6 30% 55%, #120d18b3 55% 80%, transparent 80%); }
+  .logo { font: 96px/0.9 'Jacquard 12'; color: var(--brasa2); text-shadow: 4px 4px 0 var(--brasa0), 0 0 0 transparent; letter-spacing: 2px; margin: 0; }
+  .era { font: 700 22px 'Alegreya SC'; color: var(--brasa3); margin: 10px 0 0; letter-spacing: 1px; }
+  .era small { display: block; font: italic 16px 'Alegreya'; color: var(--pedra4); letter-spacing: 0; margin-top: 4px; }
+  /* Heroína grande em escala inteira (3×) sobre um pedestal de brasa. */
+  .palco { position: relative; height: 330px; display: grid; place-items: end center; }
+  .heroina { width: 219px; height: 270px; background: url('../../../../src/assets/sprites/heroi.png') 0 -1308px / 6144px 2013px no-repeat; image-rendering: pixelated; position: relative; z-index: 1; }
+  .pedestal { position: absolute; bottom: -6px; width: 260px; height: 36px; background: var(--brasa0); border-top: 4px solid var(--brasa1);
+    box-shadow: 0 -4px 0 var(--brasa2) inset, 0 8px 0 #0d0a12; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+  .marca { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; background: var(--brasa3);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); z-index: 2; }
+  .direita { padding: 40px 48px 40px 0; display: flex; align-items: center; }
+  /* Janela de ferro do jogo (nine-slice do PixelLab, src/assets/ui/janela.png). */
+  .janela { width: 100%; border: 28px solid; border-image: url('../../../../src/assets/ui/janela.png') 14 fill / 28px / 0 stretch; padding: 4px 6px 8px; }
+  .janela h2 { margin: -6px 0 14px; font: 700 24px 'Alegreya SC'; color: var(--brasa3); display: flex; align-items: center; gap: 12px; }
+  .janela h2::before, .janela h2::after { content: ''; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #8a6a3a 0 6px, transparent 6px 10px); }
+  .herois { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  .heroi { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 6px 10px 6px 6px; background: #14101a; border: 2px solid #3a2f44; }
+  .heroi.ativo { border-color: var(--brasa2); background: #1f140f; }
+  .retrato { width: 64px; height: 64px; border: 10px solid; border-image: url('../../../../src/assets/ui/celula.png') 19 / 10px / 0 stretch; background: #0d0a12; display: block; overflow: hidden; }
+  .retrato i { display: block; width: 44px; height: 44px; background: url('../../../../src/assets/sprites/heroi.png') -38px -880px / 4096px 1342px no-repeat; image-rendering: pixelated; }
+  .heroi b { font: 700 20px 'Alegreya SC'; color: var(--osso); display: block; }
+  .heroi span { font-size: 15px; color: var(--pedra4); }
+  .heroi .onde { color: var(--brasa3); }
+  .nivel { font: 28px/1 'Jacquard 12'; color: var(--brasa3); text-align: right; }
+  .nivel small { display: block; font: 13px 'Alegreya SC'; color: var(--pedra4); }
+  .vago { border-style: dashed; color: var(--pedra3); grid-template-columns: 1fr; text-align: center; padding: 14px; font: 15px 'Alegreya SC'; }
+  .forja { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .placa { background: #0f0b14; border: 2px solid var(--pedra2); border-bottom-color: var(--pedra3); color: var(--osso); padding: 10px 12px;
+    font: 18px 'Alegreya'; outline: none; }
+  .placa::placeholder { color: var(--pedra3); font-style: italic; }
+  .placa:focus { border-color: var(--heroi2); box-shadow: 0 0 0 2px #1a2050; }
+  .despertar { font: 700 18px 'Alegreya SC'; color: var(--brasa4); background: var(--brasa1); border: 0; padding: 0 22px; min-height: 48px; cursor: pointer;
+    box-shadow: inset 0 3px 0 var(--brasa2), inset 0 -4px 0 var(--brasa0), 0 0 0 2px #0d0a12, 0 4px 0 2px #0d0a12; text-shadow: 2px 2px 0 var(--brasa0); }
+  .despertar:hover { background: var(--brasa2); }
+  .classe { margin: 14px 0 0; display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; font-size: 15px; color: var(--pedra4); }
+  .classe img { width: 48px; height: 48px; image-rendering: pixelated; }
+  .classe b { color: var(--osso); font: 700 16px 'Alegreya SC'; }
+  .rodape { font: 14px 'Alegreya SC'; color: var(--pedra3); }
+  .rodape kbd { font: 14px 'Alegreya SC'; color: var(--osso); border: 1px solid var(--pedra2); padding: 0 5px; }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; }
+    .esquerda { padding: 20px 16px 0; background: #120d18d9; }
+    .logo { font-size: 60px; }
+    .palco { height: 200px; }
+    .heroina { width: 146px; height: 180px; background-size: 4096px 1342px; background-position: 0 -872px; }
+    .pedestal { width: 180px; height: 24px; }
+    .rodape { display: none; }
+    .direita { padding: 0 8px 16px; }
+    .janela { border-width: 20px; }
+    .forja { grid-template-columns: 1fr; }
+    .despertar { min-height: 52px; }
+    .heroi { grid-template-columns: 56px 1fr auto; }
+    .heroi.vago { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <section class="esquerda">
+    <div>
+      <h1 class="logo">Oathbrand</h1>
+      <p class="era">A Era da Cinza <small>Dia 3 de 70 · o castelo arde desde a primeira lua</small></p>
+    </div>
+    <div class="palco" aria-hidden="true"><div class="heroina"></div><div class="pedestal"></div><div class="marca"></div></div>
+    <p class="rodape"><kbd>Enter</kbd> continuar com Isolde · <kbd>N</kbd> novo herói · salvo há 12 s</p>
+  </section>
+  <section class="direita">
+    <div class="janela">
+      <h2>Heróis desta Era</h2>
+      <ul class="herois">
+        <li class="heroi ativo"><span class="retrato"><i></i></span><div><b>Isolde</b><span>Guerreiro · parou no <span class="onde">Salão da Geada</span></span></div><div class="nivel">14<small>nível</small></div></li>
+        <li class="heroi"><span class="retrato"><i></i></span><div><b>Aldegundes Brasaferro IV</b><span>Guerreiro · parou no <span class="onde">Pátio em Cinzas</span></span></div><div class="nivel">3<small>nível</small></div></li>
+        <li class="heroi vago">Vaga livre · 4 de 6</li>
+      </ul>
+      <form class="forja" onsubmit="return false">
+        <input class="placa" maxlength="24" placeholder="Nome gravado na marca em brasa…" aria-label="Nome do herói" />
+        <button class="despertar" type="submit">Despertar</button>
+      </form>
+      <div class="classe"><img src="../../../../src/assets/skills/cleave.png" alt="" /><div><b>Guerreiro</b> · Força e Fúria: acumula ao acertar, gasta em golpes fortes. Outras classes chegam com as próximas Eras.</div></div>
+    </div>
+  </section>
+</body>
+</html>
