@@ -41,7 +41,7 @@ describe('DeathCard', () => {
 
   it('toda dica que o worker pode mandar deve ter texto em pt-BR', () => {
     // Arrange
-    const keys = new Set([...deathTips(0), ...deathTips(1)]);
+    const keys = new Set([...deathTips(0), ...deathTips(1), ...deathTips(0, 'ignite')]);
 
     // Act
     const missing = [...keys].filter((k) => !(k in ptBR));

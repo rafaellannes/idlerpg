@@ -143,10 +143,11 @@ describe('dados de balanceamento', () => {
     // Arrange: buffs de skill (forma "buff"), o Frenesi do marco da suprema, santuários e poções do cinto
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
     const { flaskBuff } = await import('../src/sim/combat');
+    const { HERO_AILMENTS, ailBuff } = await import('../src/sim/heroAilments');
     const skills = DATA.classes.classes.flatMap((c) => c.skills).filter((s) => s.shape === 'buff').map((s) => s.id);
 
     // Act
-    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...DATA.potions.types.map((p) => flaskBuff(p.id)), 'momentum'].map((id) => `buff.${id}`);
+    const keys = [...skills, 'frenzy', ...DATA.events.shrine.kinds.map((k) => `shrine_${k.id}`), ...DATA.potions.types.map((p) => flaskBuff(p.id)), 'momentum', ...HERO_AILMENTS.map(ailBuff)].map((id) => `buff.${id}`);
 
     // Assert
     expect(keys.filter((k) => !pt[k])).toEqual([]);

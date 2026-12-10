@@ -162,6 +162,21 @@ export const configSchema = z.object({
   /** Embalo (achado S4): +1 acúmulo a cada `killsPerStack` abates, até `max`, cada um com `mods`; parada fora de combate
    *  perde 1 a cada `decayEvery` s. Zera a cada mapa. */
   momentum: z.object({ killsPerStack: z.number().int().min(1), max: z.number().int().min(0), decayEvery: z.number().positive(), mods: statMods }),
+  /**
+   * Doenças na heroína (parte C da F4), só a partir de `minLevel` do conteúdo (os Círculos): a campanha dos Fundamentos
+   * fica sem elas. `chance`: por golpe, na ordem comum, elite, raro, chefe. Fogo queima e o sangue sangra (dano por
+   * segundo = `dpsOfHit` × o golpe já reduzido); o gelo deixa lenta (`slow` % a menos de velocidade) e congela quando o
+   * golpe passa de `hitFrac` da vida; o raio aumenta o dano recebido em `takenInc` %. O Antídoto (poção) tira e protege.
+   */
+  heroAilments: z.object({
+    minLevel: z.number().int().min(1),
+    chance: z.object({ ignite: z.array(z.number().min(0).max(1)).length(4), bleed: z.array(z.number().min(0).max(1)).length(4), chill: z.array(z.number().min(0).max(1)).length(4), shock: z.array(z.number().min(0).max(1)).length(4) }),
+    ignite: z.object({ seconds: z.number().positive(), dpsOfHit: z.number().min(0) }),
+    bleed: z.object({ seconds: z.number().positive(), dpsOfHit: z.number().min(0) }),
+    chill: z.object({ seconds: z.number().positive(), slow: z.number().min(0).max(90) }),
+    freeze: z.object({ seconds: z.number().positive(), hitFrac: z.number().positive() }),
+    shock: z.object({ seconds: z.number().positive(), takenInc: z.number().min(0) }),
+  }),
   combatLogSize: z.number().int(),
   frameEventCap: z.number().int(),
   telemetryMapWindow: z.number().int(),
@@ -778,9 +793,10 @@ export type OnboardingStep = z.infer<typeof onboardingSchema>['steps'][number];
 /**
  * Condições que o código sabe avaliar para beber uma poção do cinto. Os gatilhos que o jogador escolhe ficam em dados
  * (`potions.json → triggers`, cada um aponta para uma condição); um gatilho novo (por exemplo, "ao pegar fogo", com o
- * Antídoto, na parte C) entra com uma condição aqui e o resto em dados.
+ * Antídoto, na parte C) entra com uma condição aqui e o resto em dados. `ailing`: qualquer doença; `chilled`: lenta ou
+ * congelada.
  */
-export const POTION_CONDITIONS = ['lifeBelow', 'bossInRoom', 'furyFull'] as const;
+export const POTION_CONDITIONS = ['lifeBelow', 'bossInRoom', 'furyFull', 'ailing', 'burning', 'chilled', 'bleeding'] as const;
 export const potionCondition = z.enum(POTION_CONDITIONS);
 export type PotionCondition = z.infer<typeof potionCondition>;
 
@@ -798,7 +814,9 @@ export const potionTypeSchema = z.object({
   ward: z.number().positive().optional(),
   /** Mods enquanto dura. */
   mods: statMods.optional(),
-}).refine((p) => p.lifeOverTime !== undefined || p.furyFill !== undefined || p.ward !== undefined || p.mods !== undefined, {
+  /** Antídoto: tira as doenças da heroína e protege delas enquanto dura. */
+  cure: z.literal(true).optional(),
+}).refine((p) => p.lifeOverTime !== undefined || p.furyFill !== undefined || p.ward !== undefined || p.mods !== undefined || p.cure !== undefined, {
   message: 'poção sem efeito',
 });
 export type PotionTypeDef = z.infer<typeof potionTypeSchema>;

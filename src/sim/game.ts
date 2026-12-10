@@ -3,6 +3,7 @@ import { Rng, hash32 } from './rng';
 import type { Checks, DmgType, SlotId, StatKey, TradeId } from '../data/schemas';
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
+import type { HeroAilment } from './heroAilments';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
@@ -52,14 +53,17 @@ export interface DeathSummary {
   potionsMax: number;
   /** O que fazer, em chaves de texto, decidido aqui (a tela só mostra). */
   tips: string[];
+  /** Doença que deu o golpe final ou em que a heroína estava presa (congelada). */
+  ailment?: HeroAilment;
 }
 
 /**
  * Conselho da morte pela poção: frasco vazio pede cinto de poção ou outra poção numa vaga do cinto; morrer com carga
- * sobrando foi um golpe grande.
+ * sobrando foi um golpe grande. Morrer por doença (queimando, sangrando, congelada) sugere o Antídoto antes.
  */
-export function deathTips(potions: number): string[] {
-  return potions === 0 ? ['death.tip.belt', 'death.tip.potionType'] : ['death.tip.burst'];
+export function deathTips(potions: number, ailment?: HeroAilment): string[] {
+  const base = potions === 0 ? ['death.tip.belt', 'death.tip.potionType'] : ['death.tip.burst'];
+  return ailment ? ['death.tip.antidote', ...base] : base;
 }
 
 export interface MapReport {
@@ -717,7 +721,8 @@ export class Game {
     this.death = {
       killer: info.killer, tier: info.tier, dmgType: info.dmgType, amount: info.amount, content: run.plan.content.key,
       failed: this.evaluateChecks(run.plan.content).filter((x) => !x.ok),
-      potions: run.hero.potions, potionsMax: run.stats.potionCharges, tips: deathTips(run.hero.potions),
+      potions: run.hero.potions, potionsMax: run.stats.potionCharges, tips: deathTips(run.hero.potions, info.ailment),
+      ...(info.ailment ? { ailment: info.ailment } : {}),
     };
     this.pushSample(c, run, true);
     noteIdleMap(this.onbHost()); // morrer também conta como mapa sem comando

@@ -12,6 +12,7 @@ import { APPLIED, applyAilments, mitigate, slowMult, takenMult, tickAilments } f
 import { AIL_BIT, TriggerRuntime, type TrigEvent, type TrigFire, type TrigHost } from './triggers';
 import type { AiConfig } from './state';
 import type { MapEvent } from './events/types';
+import { HERO_AILMENTS, ailBuff, ailmentCondition, heroAilmentsFrom, type HeroAilment } from './heroAilments';
 
 const DT = 1 / DATA.config.tickRate;
 
@@ -53,6 +54,9 @@ export function flaskBuff(type: string): string {
   return `potion_${type}`;
 }
 
+/** Buffs das poções que tiram e protegem das doenças (`cure` em `potions.json`). */
+const CURE_BUFFS = new Set(DATA.potions.types.filter((p) => p.cure).map((p) => flaskBuff(p.id)));
+
 /** Faixa de rank para o efeito crescer: 0 até o 4, 1 do 5 ao 9, 2 do 10 em diante. */
 export function rankTier(rank: number): number {
   return rank >= 10 ? 2 : rank >= 5 ? 1 : 0;
@@ -69,7 +73,8 @@ export interface KillInfo {
   boss: boolean;
 }
 
-export interface DeathInfo { killer: string; tier: MonsterTier; dmgType: DmgType; amount: number }
+/** `ailment`: a doença que deu o golpe final (queimadura, sangramento) ou em que a heroína estava presa (congelada). */
+export interface DeathInfo { killer: string; tier: MonsterTier; dmgType: DmgType; amount: number; ailment?: HeroAilment }
 
 export interface RunHooks {
   onKill(run: MapRun, info: KillInfo): void;
@@ -139,6 +144,11 @@ export interface HeroRt {
   hurtT: number;
   moving: boolean;
   lastHit: DeathInfo | null;
+  /** Fogo e sangue na heroína: dano por segundo e quem causou (vale enquanto o buff `ail_<id>` dura). */
+  ailDots: Partial<Record<'ignite' | 'bleed', { dps: number; kind: string; tier: MonsterTier }>>;
+  /** Dano das doenças juntado para o número na tela (um a cada segundo). */
+  ailNum: number;
+  ailNumT: number;
 }
 
 /** De onde veio um acerto de efeito de gatilho: a cadeia, a profundidade e o coeficiente que ele leva adiante. */
@@ -208,6 +218,7 @@ export class MapRun implements TrigHost {
       flasks: buildFlasks(stats, ai, []), ward: 0, wardBuff: null, momentum: 0, momentumKills: 0, momentumIdle: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
       channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
+      ailDots: {}, ailNum: 0, ailNumT: 0,
     };
     for (const e of this.events) e.onMapStart(this);
     this.enterRoom(0);
@@ -255,6 +266,56 @@ export class MapRun implements TrigHost {
   }
 
   hasBuff(id: string): boolean { return this.hero.buffs.some((b) => b.id === id); }
+
+  /** Protegida das doenças: a poção com `cure` (Antídoto) está valendo. */
+  private ailImmune(): boolean {
+    return this.hero.buffs.some((b) => CURE_BUFFS.has(b.id));
+  }
+
+  /** Doenças do golpe (regra em `heroAilments.ts`): cada uma vira o buff `ail_<id>`; fogo e sangue guardam o maior dano por segundo. */
+  private afflictHero(dmg: number, type: DmgType, kind: string, tier: MonsterTier): void {
+    if (dmg <= 0 || this.ailImmune()) return;
+    const h = this.hero;
+    for (const a of heroAilmentsFrom({ type, tier, dmg, life: this.stats.life, level: this.plan.content.level }, () => this.rng.next())) {
+      if (a.id === 'ignite' || a.id === 'bleed') {
+        const cur = this.hasBuff(ailBuff(a.id)) ? h.ailDots[a.id] : undefined;
+        h.ailDots[a.id] = cur && cur.dps >= a.dps ? cur : { dps: a.dps, kind, tier };
+      }
+      this.addBuff(ailBuff(a.id), a.mods, a.seconds);
+    }
+  }
+
+  /** Queimadura e sangramento tiram vida por segundo; o número sai junto, um por segundo. */
+  private tickHeroAilments(): void {
+    const h = this.hero;
+    if (h.hp <= 0) return;
+    for (const id of ['ignite', 'bleed'] as const) {
+      const dot = h.ailDots[id];
+      if (!dot) continue;
+      if (!this.hasBuff(ailBuff(id))) { delete h.ailDots[id]; continue; }
+      const d = dot.dps * DT;
+      h.hp -= d;
+      h.ailNum += d;
+      if (h.undyingT > 0 && h.hp < 1) h.hp = 1;
+      if (h.hp <= 0) h.lastHit = { killer: dot.kind, tier: dot.tier, dmgType: id === 'ignite' ? 'fire' : 'phys', amount: Math.round(dot.dps), ailment: id };
+    }
+    h.ailNumT += DT;
+    if (h.ailNumT >= 1 || (h.hp <= 0 && h.ailNum > 0)) {
+      if (h.ailNum >= 0.5) this.pushFx({ t: 'hit', x: h.x, y: h.y, v: Math.round(h.ailNum), crit: false, dt: h.ailDots.ignite ? 'fire' : 'phys', who: 'h' });
+      h.ailNum = 0;
+      h.ailNumT = 0;
+    }
+  }
+
+  /** Antídoto: tira todas as doenças (a proteção vem do buff da própria poção). */
+  private cureHero(): void {
+    const h = this.hero;
+    const ids = new Set(HERO_AILMENTS.map(ailBuff));
+    if (!h.buffs.some((b) => ids.has(b.id))) return;
+    h.buffs = h.buffs.filter((b) => !ids.has(b.id));
+    h.ailDots = {};
+    this.recomputeStats();
+  }
 
   grantFromEvent(kind: string, amount: number, reason: string): void {
     this.hooks.grant(kind, amount, reason);
@@ -339,7 +400,8 @@ export class MapRun implements TrigHost {
     if (this.room.boss) this.bossTicks++;
     this.tickHeroUpkeep();
     for (const e of this.events) e.onTick(this);
-    if (this.phase === 'fight') this.tickHeroAi();
+    if (this.hasBuff(ailBuff('freeze'))) this.hero.moving = false; // congelada: não anda nem ataca
+    else if (this.phase === 'fight') this.tickHeroAi();
     else if (this.phase === 'toExit') this.tickToExit();
     this.tickMonsters();
     this.tickProjectiles();
@@ -381,6 +443,7 @@ export class MapRun implements TrigHost {
     }
     if (changed) this.recomputeStats();
     h.hp = Math.min(s.life, h.hp + s.lifeRegen * DT);
+    this.tickHeroAilments();
     h.mana = Math.min(s.mana, h.mana + s.manaRegen * DT);
     if (!this.inCombat(6)) h.fury = Math.max(0, h.fury - s.furyDecay * DT);
     h.fury = Math.min(s.furyMax, h.fury);
@@ -423,6 +486,10 @@ export class MapRun implements TrigHost {
       case 'lifeBelow': return h.hp / s.life < f.at;
       case 'bossInRoom': return this.bossAlive();
       case 'furyFull': return s.furyMax > 0 && h.fury >= s.furyMax;
+      case 'ailing': return HERO_AILMENTS.some((a) => this.hasBuff(ailBuff(a)));
+      case 'burning':
+      case 'chilled':
+      case 'bleeding': return HERO_AILMENTS.some((a) => ailmentCondition(a) === f.when && this.hasBuff(ailBuff(a)));
     }
   }
 
@@ -448,6 +515,7 @@ export class MapRun implements TrigHost {
     }
     if (def.furyFill !== undefined) h.fury = Math.max(h.fury, s.furyMax * def.furyFill);
     if (def.ward) { h.ward = s.life * def.ward; h.wardBuff = buff; }
+    if (def.cure) this.cureHero();
     this.addBuff(buff, mods, def.duration);
     this.pushFx({ t: 'potion', x: h.x, y: h.y, kind: def.id });
   }
@@ -1516,6 +1584,7 @@ export class MapRun implements TrigHost {
     if (type === 'phys') dmg *= 1 - armorReduction(st.armor, this.level);
     else dmg *= 1 - effectiveRes(st, type, this.plan.content.resPenalty) / 100;
     dmg = Math.max(0, dmg * (1 - st.damageTakenRed));
+    this.afflictHero(dmg, type, kind, tier);
     if (h.ward > 0 && dmg > 0) {
       const absorbed = Math.min(h.ward, dmg);
       h.ward -= absorbed;
@@ -1705,7 +1774,9 @@ export class MapRun implements TrigHost {
     this.hero.hp = 0;
     this.hero.channel = null;
     this.hero.leap = null;
-    this.hooks.onDeath(this, this.hero.lastHit ?? { killer: 'unknown', tier: 'normal', dmgType: 'phys', amount: 0 });
+    const info = this.hero.lastHit ?? { killer: 'unknown', tier: 'normal', dmgType: 'phys', amount: 0 };
+    if (!info.ailment && this.hasBuff(ailBuff('freeze'))) info.ailment = 'freeze';
+    this.hooks.onDeath(this, info);
   }
 
   /** Para testes e simulador: barra de progresso do mapa (0..1). */
