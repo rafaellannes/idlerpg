@@ -26,7 +26,7 @@ export function DeathCard({ state }: { state: StateSnapshot }) {
   const d = state.death;
   if (!d) return null;
   return (
-    <div class="death-card" role="status">
+    <div class="death-card" role="alertdialog" aria-label={t('death.title')}>
       <h3>{t('death.title')}</h3>
       <p>{t('death.by', { killer: names.mon(d.killer), amount: fmt(d.amount), dmg: t(`dmg.${d.dmgType}`) })}</p>
       {d.failed.length ? (

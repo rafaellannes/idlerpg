@@ -437,7 +437,7 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .janela ~ .direita, .hud-raiz:has(.janela) .direita { visibility: hidden; }
 
 /* avisos e cartões sobre o mundo */
-.hud-raiz .death-card { left: 50%; right: auto; top: 30%; bottom: auto; transform: translateX(-50%); }
+.hud-raiz .death-card { left: 50%; right: auto; top: 30%; bottom: auto; transform: translateX(-50%); z-index: 6; } /* alerta: acima das janelas, para o Fechar ficar alcançável */
 /* relatório do mapa: na coluna da direita, abaixo do objetivo (antes cobria o alto da sala); some em 5 s */
 .hud-raiz .direita .report-card { position: static; left: auto; top: auto; transform: none; max-width: none; background: #292e32 padding-box; padding: 0 4px 2px;
   border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; image-rendering: pixelated; border-radius: 0; font-size: 12px; }
@@ -671,6 +671,16 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
 @media (max-height: 520px) and (orientation: landscape) {
   html:not(.retrato) .janela { top: 6px; bottom: 6px; }
+  /* Celular deitado (tela baixa): o menu de janelas ficava atrás do globo de Fúria. Vai para o canto de baixo à
+     esquerda, no lugar da Crônica (que nessa altura invadia o globo de Vida). */
+  html:not(.retrato) .cronica { display: none; }
+  html:not(.retrato) .dock { left: 8px; right: auto; bottom: calc(196px * var(--k) + 6px); transform-origin: bottom left; justify-items: start; }
+  html:not(.retrato) .menu { grid-template-columns: repeat(2, 56px); }
+  /* Avisos menores e no máximo 2; o balão do guia some com uma janela aberta (o destaque dentro dela já guia). */
+  .toasts { max-width: 300px; font-size: 12px; left: 50%; right: auto; top: 24px; bottom: auto; transform: translateX(-50%); align-items: center; }
+  .hud-raiz:has(.death-card) ~ .toasts, body:has(.death-card) .toasts { display: none; }
+  .toast:nth-child(n+3) { display: none; }
+  html:not(.retrato) .hud-raiz:has(.janela) .guia-balao { display: none; }
 }
 /* aviso enquanto a arena carrega as imagens */
 .arena-carregando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 400 24px var(--t-display); color: var(--bronze); text-shadow: 2px 2px 0 #000; }

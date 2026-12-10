@@ -7,7 +7,7 @@
 // Saída: art/raw/playtest/visual/<tela>/m-NN.png e art/raw/playtest/visual/index.html (abrir no navegador).
 // Em cada momento também confere se todo controle visível recebe o clique: o elemento no centro dele tem de ser
 // ele mesmo (a moldura da barra cobria "Equipar melhorias" e o clique não chegava). Controle coberto = falha
-// (código de saída 1). Uma janela por cima do HUD não conta: cobrir o que está atrás é o papel dela.
+// (código de saída 1). Uma camada de diálogo (janela, alerta) por cima de outra coisa não conta: cobrir é o papel dela.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -65,7 +65,10 @@ await pausa(800);
 return true;`;
 /** Controles visíveis cujo centro está coberto por outro elemento (o clique não chega neles). */
 const AUDITORIA = `
-const janela = (e) => !!e?.closest?.('.janela, [role=dialog], dialog');
+const CAMADA = '.janela, [role=dialog], [role=alertdialog], dialog';
+const janela = (e) => !!e?.closest?.(CAMADA);
+// Uma camada de diálogo (janela, alerta) cobrindo o que está atrás é o papel dela; o erro é um elemento comum cobrir.
+const outraCamada = (top, el) => janela(top) && top.closest(CAMADA) !== el.closest(CAMADA);
 const cortado = (el, x, y) => {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const o = getComputedStyle(p).overflow;
@@ -83,7 +86,7 @@ for (const el of document.querySelectorAll('button, select, input, a[href], [rol
   const x = r.left + r.width / 2; const y = r.top + r.height / 2;
   if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || cortado(el, x, y)) continue;
   const top = document.elementFromPoint(x, y);
-  if (!top || top === el || el.contains(top) || (janela(top) && !janela(el))) continue;
+  if (!top || top === el || el.contains(top) || outraCamada(top, el)) continue;
   const nome = (el.getAttribute('aria-label') || el.textContent || el.className || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40);
   cobertos.push(nome + ' <- ' + top.tagName.toLowerCase() + (top.className ? '.' + String(top.className).split(' ')[0] : ''));
 }
