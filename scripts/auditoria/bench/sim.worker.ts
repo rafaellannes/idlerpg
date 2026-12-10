@@ -8,6 +8,7 @@ import { Game, newGameState } from '../../../src/sim/game';
 import { buildFrame, roomView } from '../../../src/sim/snapshot';
 import { RoomSender } from '../../../src/worker/roomSender';
 import type { MapRun } from '../../../src/sim/combat';
+import { DATA } from '../../../src/sim/data';
 
 const ctx = self as unknown as { postMessage(m: unknown): void; addEventListener(type: 'message', fn: (e: MessageEvent) => void): void };
 const rooms = new RoomSender();
@@ -15,7 +16,9 @@ let timer: ReturnType<typeof setInterval> | null = null;
 const tickMs: number[] = [];
 
 ctx.addEventListener('message', (e: MessageEvent) => {
-  const { scenario, count } = e.data as { scenario: 'normal' | 'horda' | 'pico'; count: number };
+  const { scenario: raw, count } = e.data as { scenario: 'normal' | 'horda' | 'pico' | 'regra'; count: number };
+  // "regra": o pico com a regra de Círculo que mais deixa coisa no chão (Inferno: poças ao morrer), o pior caso da parte C da F4.
+  const scenario = raw === 'regra' ? 'pico' : raw;
   if (timer) clearInterval(timer);
   tickMs.length = 0;
   const g = new Game(newGameState(5));
@@ -41,6 +44,7 @@ ctx.addEventListener('message', (e: MessageEvent) => {
       run.mon.hp[i] = run.mon.maxHp[i]!;
     }
   };
+  if (raw === 'regra') g.run!.setRuleForTest(DATA.circleRuleById.get('inferno') ?? null);
   if (scenario !== 'normal') { g.run!.mon.clear(); fill(g.run!, scenario === 'pico'); }
   timer = setInterval(() => {
     const run = g.run;

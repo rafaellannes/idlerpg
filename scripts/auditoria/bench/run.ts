@@ -2,7 +2,7 @@
  * Auditoria: roda o banco de FPS (scripts/auditoria/bench/fps.html) no Chromium com o servidor de desenvolvimento do Vite.
  * Uso: npx tsx scripts/auditoria/bench/run.ts   → <AUDIT_OUT>/logs/11-fps.json e capturas <AUDIT_OUT>/screens/fps-*.png
  * Mede sem limitação de CPU e com CPU 4× mais lenta (aproxima notebook i5 com GPU integrada; não substitui o aparelho).
- * `BENCH_CPU=4` mede só a CPU 4× (padrão "1,4"); `BENCH_SCENES=pico` só os cenários da lista; `BENCH_OUT=nome` grava em logs/<nome>.json em vez de 11-fps.json.
+ * `BENCH_CPU=4` mede só a CPU 4× (padrão "1,4"); `BENCH_SCENES=pico` só os cenários da lista ("regra": o pico com a regra Inferno); `BENCH_OUT=nome` grava em logs/<nome>.json em vez de 11-fps.json.
  * Precisa da GPU livre: com outro programa segurando a VRAM perto do limite (ComfyUI ocioso com o modelo carregado,
  * ~10 de 11 GB), os quadros com a CPU 4× passam de 100 ms e a medida não vale (docs/auditoria/2026-12-10-efeitos/EFEITOS.md,
  * seção R7). Uma medição por vez (porta 4320); com a máquina ocupada por outras sessões, use a mediana de 3 rodadas.
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
         return ext && c ? String(c.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'sem WebGL';
       });
       const only = process.env.BENCH_SCENES?.split(',');
-      for (const [sc, n] of ([['normal', 0], ['horda', 200], ['pico', 200]] as const).filter(([name]) => !only || only.includes(name))) {
+      for (const [sc, n] of ([['normal', 0], ['horda', 200], ['pico', 200], ['regra', 200]] as const).filter(([name]) => !only || only.includes(name))) {
         const r = await page.evaluate(([s, k]) => window.auditBench.run(s, k, 10000), [sc, n] as const);
         await page.screenshot({ path: `${outDir('screens')}/fps-${sc}-cpu${cpu}x.png` });
         out.push({ cpuThrottle: cpu, gl, ...(r as Record<string, unknown>), errors: errors.splice(0) });
