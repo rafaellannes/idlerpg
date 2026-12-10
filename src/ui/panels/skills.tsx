@@ -5,11 +5,11 @@
  * Nada de menu do navegador: escolher é clicar num ícone ou numa opção. Tudo que é regra vem pronto do worker.
  */
 import { useState } from 'preact/hooks';
-import type { MilestoneView, SkillView, StateSnapshot, TreeEntryView } from '../../bridge/snapshots';
+import type { SkillView, StateSnapshot, TreeEntryView } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { Button, Panel } from '../kit';
 import { signedPct } from '../format';
-import { skillIcon } from '../icons';
+import { glyphIcon, skillIcon } from '../icons';
 import { useAct } from '../runtime';
 
 type Tab = 'skills' | 'tree' | 'ai';
@@ -143,40 +143,85 @@ function SkillDetail({ s, slotKinds }: { s: SkillView; slotKinds: string[] }) {
         </div>
       </header>
 
-      <ol class="sk-trilha" aria-label={t('skills.milestones')}>
-        {s.milestones.map((m) => <Milestone key={m.at} m={m} skillId={s.id} />)}
-      </ol>
+      <SkillTree s={s} />
 
       <Insignias s={s} />
     </section>
   );
 }
 
-function Milestone({ m, skillId }: { m: MilestoneView; skillId: string }) {
+/** Um nó da árvore: marco fixo ou uma das opções de um marco de escolha. */
+interface TreeNode { at: number; id: string; params: Record<string, number>; reached: boolean; chosen: boolean; choice: boolean }
+
+/**
+ * Árvore da skill (referência: árvores por skill do Last Epoch e do Hero Siege): o ícone da skill à esquerda, os marcos
+ * como medalhões com o glifo do efeito ligados por uma linha de ferro que acende até o rank atual, e os marcos de
+ * escolha abertos em dois ramos. Os detalhes do marco em foco ficam no quadro ao lado (o próximo a alcançar, se nenhum).
+ */
+function SkillTree({ s }: { s: SkillView }) {
   const act = useAct();
+  const [focus, setFocus] = useState<string | null>(null);
+  const nodes: TreeNode[] = s.milestones.flatMap((m): TreeNode[] => m.options
+    ? m.options.map((o) => ({ at: m.at, id: o.id, params: o.params, reached: m.reached, chosen: o.chosen, choice: true }))
+    : [{ at: m.at, id: m.id ?? `r${m.at}`, params: m.params, reached: m.reached, chosen: true, choice: false }]);
+  const next = nodes.find((n) => !n.reached && n.chosen) ?? nodes[nodes.length - 1]!;
+  const shown = nodes.find((n) => n.id === focus) ?? next;
   return (
-    <li class={`sk-marco ${m.reached ? 'aceso' : ''} ${m.options ? 'escolha' : ''}`}>
-      <span class="sk-marco-rank num">{m.at}</span>
-      {m.options ? (
-        <div class="sk-opcoes">
-          {m.options.map((o) => (
-            <button key={o.id} type="button" class={`sk-opcao ${o.chosen ? 'on' : ''}`} aria-pressed={o.chosen}
-              onClick={() => { if (!o.chosen) void act({ type: 'chooseBranch', skillId, at: m.at, optionId: o.id }); }}>
-              <i class={`sk-losango el-${elementOf(o.params)}`} aria-hidden="true" />
-              <b>{t(`branch.${o.id}`)}</b>
-              <small>{t(`branch.${o.id}.desc`, paramText(o.params))}</small>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div class="sk-fixo">
-          <i class={`sk-losango el-${elementOf(m.params)}`} aria-hidden="true" />
-          <b>{m.id ? t(`branch.${m.id}`) : ''}</b>
-          <small>{m.id ? t(`branch.${m.id}.desc`, paramText(m.params)) : ''}</small>
-        </div>
-      )}
-    </li>
+    <div class="sk-arvore">
+      <div class="sk-galhos" role="list" aria-label={t('skills.milestones')}>
+        <span class="sk-raiz">{skillIcon(s.id) ? <img src={skillIcon(s.id)} alt="" /> : null}</span>
+        {s.milestones.map((m) => (
+          <div key={m.at} role="listitem" class={`sk-coluna ${m.reached ? 'aceso' : ''} ${m.options ? 'bifurca' : ''}`}>
+            <span class="sk-ligacao" aria-hidden="true" />
+            <div class="sk-medalhoes">
+              {(m.options ?? [null]).map((o, k) => {
+                const id = o ? o.id : m.id ?? `r${m.at}`;
+                const params = o ? o.params : m.params;
+                const chosen = o ? o.chosen : true;
+                const g = glyphOf(params);
+                return (
+                  <button key={k} type="button" class={`sk-medalhao el-${g.el} ${chosen ? 'escolhido' : 'outro'}`}
+                    aria-label={`${t(`branch.${id}`)} (${t('skills.atRank', { n: m.at })})`} aria-pressed={o ? chosen : undefined}
+                    onMouseEnter={() => setFocus(id)} onFocus={() => setFocus(id)}
+                    onClick={() => { setFocus(id); if (o && !chosen) void act({ type: 'chooseBranch', skillId: s.id, at: m.at, optionId: o.id }); }}>
+                    {glyphIcon(g.icon) ? <img src={glyphIcon(g.icon)} alt="" /> : <i class="sk-losango" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            <span class="sk-marco-rank num">{m.at}</span>
+          </div>
+        ))}
+      </div>
+      <div class={`sk-dica ${shown.reached ? 'aceso' : ''}`} aria-live="polite">
+        <b>{t(`branch.${shown.id}`)}</b>
+        <span class="sk-dica-estado">
+          {shown.reached ? t('skills.reached', { n: shown.at }) : t('skills.needRank', { n: shown.at })}
+          {shown.choice ? ` · ${t(shown.chosen ? 'skills.chosen' : 'skills.otherOption')}` : ''}
+        </span>
+        <p>{t(`branch.${shown.id}.desc`, paramText(shown.params))}</p>
+      </div>
+    </div>
   );
+}
+
+/** Glifo e cor do marco pelo efeito (só desenho; os números vêm dos dados). */
+function glyphOf(params: Record<string, number>): { icon: string; el: string } {
+  const has = (...k: string[]) => k.some((x) => params[x]);
+  if (has('convertFire', 'ignite')) return { icon: 'fire', el: 'fogo' };
+  if (has('convertCold', 'chill')) return { icon: 'cold', el: 'gelo' };
+  if (has('convertLight', 'shock')) return { icon: 'light', el: 'raio' };
+  if (has('bleed', 'leech')) return { icon: 'blood', el: 'sangue' };
+  if (has('targets', 'projectileEvery', 'projectiles')) return { icon: 'targets', el: 'ferro' };
+  if (has('critMore')) return { icon: 'crit', el: 'ferro' };
+  if (has('bossMore', 'executeBelow')) return { icon: 'boss', el: 'ferro' };
+  if (has('stunChance', 'stunAll', 'vuln')) return { icon: 'stun', el: 'ferro' };
+  if (has('auraBlock', 'auraDtr', 'auraThornsPerRank', 'reflect', 'cryWeak')) return { icon: 'shield', el: 'ferro' };
+  if (has('durationMore', 'durationMult', 'frenzy', 'undying', 'fissureDur')) return { icon: 'time', el: 'ferro' };
+  if (has('pulses', 'projSpeedMore', 'speedMore')) return { icon: 'speed', el: 'ferro' };
+  if (has('furyGrant', 'empowerHits')) return { icon: 'fury', el: 'ferro' };
+  if (has('radius', 'width', 'length', 'splash', 'waves', 'tornado', 'pulseEvery', 'fissure')) return { icon: 'area', el: 'ferro' };
+  return { icon: 'power', el: 'ferro' };
 }
 
 /** Como a IA usa a skill e quanto custa: explica as vagas de Área, Buff/Aura e Suprema. */
@@ -189,15 +234,6 @@ function useText(s: SkillView): string {
   if (u.mana > 0) parts.push(t('skills.use.mana', { n: u.mana }));
   if (u.furyCost > 0) parts.push(t('skills.use.fury', { n: u.furyCost, min: u.furyMin }));
   return parts.join(' · ');
-}
-
-/** Cor do losango pelo elemento ou doença do marco (só desenho; os números vêm dos dados). */
-function elementOf(params: Record<string, number>): string {
-  if (params.convertFire || params.ignite) return 'fogo';
-  if (params.convertCold || params.chill) return 'gelo';
-  if (params.convertLight || params.shock) return 'raio';
-  if (params.bleed || params.vuln) return 'sangue';
-  return 'ferro';
 }
 
 function Insignias({ s }: { s: SkillView }) {

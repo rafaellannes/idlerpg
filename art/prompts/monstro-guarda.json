@@ -1,0 +1,30 @@
+{
+  "personagem": "Guarda do Cofre (PixelLab 6011f84f-5e88-43c5-8792-d482463f889f, estilo da heroína): aparece quando o Cofre Selado abre.",
+  "saida": "src/assets/sprites/guarda",
+  "tela": 208,
+  "pe": [
+    104,
+    186
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/guarda/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/guarda/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/guarda/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/guarda/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/guarda/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/guarda/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/guarda/ataque/ataque/south-east",
+      "east": "art/raw/pl/monstros/guarda/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/guarda/ataque-costas/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/guarda/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/guarda/morte/morte/south",
+      "east": "art/raw/pl/monstros/guarda/morte/morte/east",
+      "north": "art/raw/pl/monstros/guarda/morte/morte/north"
+    }
+  }
+}

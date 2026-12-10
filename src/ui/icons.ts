@@ -6,6 +6,7 @@
 const items = import.meta.glob<string>('../assets/items/*.png', { eager: true, query: '?url', import: 'default' });
 const skills = import.meta.glob<string>('../assets/skills/*.png', { eager: true, query: '?url', import: 'default' });
 const menu = import.meta.glob<string>('../assets/menu/*.png', { eager: true, query: '?url', import: 'default' });
+const glyphs = import.meta.glob<string>('../assets/glyphs/*.png', { eager: true, query: '?url', import: 'default' });
 
 function byName(mods: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(mods).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url]));
@@ -14,6 +15,12 @@ function byName(mods: Record<string, string>): Record<string, string> {
 export const ITEM_ICON: Readonly<Record<string, string>> = byName(items);
 export const SKILL_ICON: Readonly<Record<string, string>> = byName(skills);
 export const MENU_ICON: Readonly<Record<string, string>> = byName(menu);
+/** Glifos de efeito dos marcos de skill e das Insígnias (fogo, gelo, raio, sangue, alvos, crítico...). */
+export const GLYPH_ICON: Readonly<Record<string, string>> = byName(glyphs);
+
+export function glyphIcon(id: string): string | undefined {
+  return GLYPH_ICON[id];
+}
 
 export function itemIcon(baseId: string): string | undefined {
   return ITEM_ICON[baseId];

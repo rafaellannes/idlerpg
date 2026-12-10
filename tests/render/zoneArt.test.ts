@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
-import { KIT_ART, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
+import { EVENT_MONSTERS, KIT_ART, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
 
 describe('ZONE_ART', () => {
   it('cada zona registrada deve pedir a paleta e os monstros que os dados da zona usam', () => {
@@ -42,6 +42,16 @@ describe('arte das zonas em polimento', () => {
       const art = ZONE_ART[zone]!;
       return [art.palette in KIT_ART ? [] : [`${zone}: sala ${art.palette}`], art.monsters.filter((m) => !(m in MONSTER_ART))].flat();
     });
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('EVENT_MONSTERS', () => {
+  it('os monstros dos eventos têm atlas HD (eram desenhados em código: os "monstros amarelos genéricos")', () => {
+    // Act
+    const missing = EVENT_MONSTERS.filter((k) => !(k in MONSTER_ART) || !DATA.monsterById.has(k));
 
     // Assert
     expect(missing).toEqual([]);

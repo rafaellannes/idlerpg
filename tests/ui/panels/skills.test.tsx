@@ -32,8 +32,9 @@ describe('SkillsPanel', () => {
     // Act
     renderPanel(state, fakeClient().client);
 
-    // Assert
-    expect(screen.getByText('Fio Afiado')).toBeTruthy();
+    // Assert: cada marco é um medalhão com nome; o efeito aparece no quadro ao passar o mouse
+    expect(screen.getByRole('button', { name: /Fio Afiado/ })).toBeTruthy();
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /Corte Largo/ }));
     expect(screen.getByText('+2 alvos por golpe, em arco')).toBeTruthy();
   });
 

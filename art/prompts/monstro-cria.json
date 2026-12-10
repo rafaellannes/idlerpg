@@ -1,0 +1,30 @@
+{
+  "personagem": "Cria da Ruptura (PixelLab 647fe13c-0ce3-4fa8-9aec-7f2288decbca, estilo da heroína): monstro do evento da Ruptura.",
+  "saida": "src/assets/sprites/cria",
+  "tela": 168,
+  "pe": [
+    84,
+    152
+  ],
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/cria/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/cria/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/cria/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/cria/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/cria/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/cria/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/cria/ataque/ataque/south-east",
+      "east": "art/raw/pl/monstros/cria/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/cria/ataque-costas/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/cria/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/cria/morte/morte/south",
+      "east": "art/raw/pl/monstros/cria/morte/morte/east",
+      "north": "art/raw/pl/monstros/cria/morte/morte/north"
+    }
+  }
+}

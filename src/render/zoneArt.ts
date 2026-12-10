@@ -18,6 +18,10 @@ import diabreteData from '../assets/sprites/diabrete.json';
 import diabreteUrl from '../assets/sprites/diabrete.png';
 import esqueletoData from '../assets/sprites/esqueleto.json';
 import esqueletoUrl from '../assets/sprites/esqueleto.png';
+import guardaData from '../assets/sprites/guarda.json';
+import guardaUrl from '../assets/sprites/guarda.png';
+import criaData from '../assets/sprites/cria.json';
+import criaUrl from '../assets/sprites/cria.png';
 import espectroData from '../assets/sprites/espectro.json';
 import espectroUrl from '../assets/sprites/espectro.png';
 import type { RoomKitData } from './room';
@@ -36,6 +40,8 @@ export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; 
   knight: { data: cavaleiroData, url: cavaleiroUrl, scale: 1 },
   wraith: { data: espectroData, url: espectroUrl, scale: 1 },
   frost_lady: { data: castelaData, url: castelaUrl, scale: 1.2 },
+  coffer_guard: { data: guardaData, url: guardaUrl, scale: 1 },
+  rupture_spawn: { data: criaData, url: criaUrl, scale: 0.85 },
 };
 
 /** O que cada zona precisa (paleta da sala, famílias e chefe), na ordem da campanha. */
@@ -44,6 +50,9 @@ export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: read
   z2: { palette: 'hall', monsters: ['skeleton', 'knight', 'wraith', 'frost_lady'] },
 };
 export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
+
+/** Monstros dos eventos (baú e Ruptura): podem aparecer em qualquer zona, então entram com a zona 1. */
+export const EVENT_MONSTERS: readonly string[] = ['coffer_guard', 'rupture_spawn'];
 
 /** Próxima zona da campanha (para pré-carregar enquanto o herói ainda está na atual). */
 export function nextZone(zone: string): string | null {

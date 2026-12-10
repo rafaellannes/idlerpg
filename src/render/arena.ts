@@ -26,7 +26,7 @@ import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } f
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
-import { KIT_ART, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
+import { EVENT_MONSTERS, KIT_ART, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
@@ -352,6 +352,7 @@ export class Arena {
     arena.eventArt = ev;
     // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
     await arena.loadZone('z1');
+    await Promise.all(EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)));
     return arena;
   }
 
@@ -387,6 +388,9 @@ export class Arena {
       }
     });
   }
+
+  /** Carrega o atlas de um monstro (os de evento entram com a zona 1). */
+  loadMonsterArt(kind: string): Promise<void> { return this.loadMonster(kind); }
 
   private loadMonster(kind: string): Promise<void> {
     const src = MONSTER_ART[kind];

@@ -805,3 +805,29 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .sk-marco { align-content: start; }
 .sk-fixo small, .sk-opcao small { font-size: 12px; }
 .sk-fixo b, .sk-opcao b { font-size: 13px; }
+
+/* Árvore da skill: medalhões com glifo ligados por ferro que acende até o rank; escolhas em dois ramos; quadro de dica. */
+.sk-arvore { display: grid; grid-template-columns: 1fr 230px; gap: 10px; align-items: center; }
+.sk-galhos { display: flex; align-items: center; padding: 6px 0 2px; }
+.sk-raiz { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--bronze); background: #0c0a0e; box-shadow: 0 0 10px #f0862a44; }
+.sk-raiz img { width: 40px; height: 40px; image-rendering: pixelated; }
+.sk-coluna { position: relative; display: grid; justify-items: center; gap: 4px; padding: 0 0 0 26px; }
+.sk-ligacao { position: absolute; left: 0; top: calc(50% - 9px); width: 26px; height: 3px; background: #3a3038; box-shadow: 0 1px 0 #000; }
+.sk-coluna.aceso .sk-ligacao { background: linear-gradient(90deg, #c4894a, var(--brasa)); box-shadow: 0 0 6px #f0862a99; }
+.sk-medalhoes { display: grid; gap: 6px; }
+.sk-medalhao { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 3px solid #4a4048; cursor: pointer; filter: grayscale(0.75) brightness(0.7); }
+.sk-medalhao img { width: 28px; height: 28px; image-rendering: pixelated; }
+.sk-coluna.aceso .sk-medalhao.escolhido { filter: none; border-color: var(--brasa); box-shadow: 0 0 10px #f0862aaa; }
+.sk-coluna:not(.aceso) .sk-medalhao.escolhido { filter: grayscale(0.4) brightness(0.85); border-color: var(--bronze); }
+.sk-medalhao.outro { border-style: dashed; }
+.sk-medalhao.el-fogo.escolhido { border-color: #ff8a3a; } .sk-medalhao.el-gelo.escolhido { border-color: #7ad8ff; }
+.sk-medalhao.el-raio.escolhido { border-color: #ffe866; } .sk-medalhao.el-sangue.escolhido { border-color: #c03a30; }
+.sk-medalhao:hover, .sk-medalhao:focus-visible { filter: none; outline: 2px solid #fff3e0; outline-offset: 1px; }
+.sk-coluna .sk-marco-rank { position: static; font-size: 11px; color: var(--po); }
+.sk-coluna.aceso .sk-marco-rank { color: #ffd98a; }
+.sk-dica { align-self: stretch; display: grid; align-content: start; gap: 3px; padding: 8px 10px; background: #0e0b10; border: 1px solid #3a3038; border-left: 3px solid #4a4048; }
+.sk-dica.aceso { border-left-color: var(--brasa); }
+.sk-dica b { font: 600 15px var(--t-titulo); color: #fff3e0; }
+.sk-dica-estado { font-size: 11px; color: var(--bronze); }
+.sk-dica p { margin: 2px 0 0; font-size: 13px; color: var(--osso); line-height: 1.3; }
+@media (max-width: 700px) { .sk-arvore { grid-template-columns: 1fr; } .sk-galhos { overflow-x: auto; } }
