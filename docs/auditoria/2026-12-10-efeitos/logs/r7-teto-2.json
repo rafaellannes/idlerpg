@@ -1,0 +1,53 @@
+[
+  {
+    "cpuThrottle": 4,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "pico",
+    "count": 200,
+    "frames": 2243,
+    "fpsMean": 224.1,
+    "fps1pctLow": 81.4,
+    "frameMaxMs": 21.2,
+    "frameP95Ms": 6.6,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 200,
+    "fxPerTickMean": 18,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.414482758579583,
+      "p95": 0.9000000059604645,
+      "max": 3.3999999910593033
+    },
+    "arena": {
+      "time": 18.284800000000317,
+      "fade": 0,
+      "effects": 20,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 36,
+      "roomHd": 4,
+      "hitStop": 0,
+      "trauma": 0,
+      "kicked": 6.995500000000001
+    },
+    "onFrameMs": {
+      "n": 101,
+      "mean": 1.73,
+      "p95": 4.8,
+      "p99": 6.4,
+      "max": 7.6
+    },
+    "drawMs": {
+      "n": 2244,
+      "mean": 3.93,
+      "p95": 5.7,
+      "p99": 7.4,
+      "max": 15.2
+    },
+    "heapMB": 44,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]

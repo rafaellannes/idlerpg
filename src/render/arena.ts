@@ -125,6 +125,13 @@ interface MonsterView {
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
 interface Corpse { v: MonsterView; at: number }
 
+/**
+ * Teto de efeitos pequenos por frame da simulação (estrela de golpe conta 1, estouro de morte comum conta 3). Com 200
+ * monstros no Redemoinho eram ~200 estrelas e ~30 estouros por tick, criados e jogados fora: picos de coleta de lixo
+ * com a CPU 4× mais lenta (R7 da reauditoria). 60 por tick ainda enche a tela de luz.
+ */
+const MINOR_FX_PER_FRAME = 60;
+
 /** Cor do aro e do estouro na morte por tipo (elite azul, raro dourado; a mesma da aura no chão). */
 const DEATH_RING: Record<number, number> = { 1: 0x7aa8ff, 2: 0xffd84a };
 
@@ -263,6 +270,10 @@ export class Arena {
   private readonly addPool: Pool<Sprite>;
   private readonly groundPool: Pool<Sprite>;
   private readonly numberPool: Pool<Container>;
+  /** Sprites de algarismo livres (reaproveitados entre números). */
+  private readonly glyphPool: Sprite[] = [];
+  /** Efeitos pequenos criados neste frame (estrela de golpe, estouro de morte comum): teto por frame numa horda. */
+  private minorFx = 0;
   private readonly shotPool: Pool<Sprite>;
   private readonly dustPool: Pool<Sprite>;
   /** Rastro da heroína no Salto (cópias que somem), na camada dos projéteis. */
@@ -702,6 +713,9 @@ export class Arena {
     }
     this.syncShots(f);
     this.syncGround(f);
+    // Números recentes que ainda podem somar: filtrados uma vez por frame (antes, a cada golpe).
+    this.recentNumbers = this.recentNumbers.filter((r) => this.time - r.t <= MERGE_WINDOW);
+    this.minorFx = 0;
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
     for (const e of f.fx) {
@@ -942,15 +956,27 @@ export class Arena {
 
   /** Troca o texto de um número (soma de golpes): glifos 5×7, centrado. */
   private setNumberText(c: Container, text: string, color: string): void {
-    for (const ch of c.removeChildren()) ch.destroy();
+    // Reaproveita os sprites dos algarismos (no pico, cada golpe somado destruía e recriava todos: coleta de lixo).
     let ox = 0;
+    let i = 0;
     for (const ch of text) {
-      const g = new Sprite(glyph7(ch, color));
+      let g = c.children[i] as Sprite | undefined;
+      if (!g) {
+        g = this.glyphPool.pop() ?? new Sprite();
+        c.addChild(g);
+      }
+      g.texture = glyph7(ch, color);
       g.x = ox;
-      c.addChild(g);
+      i++;
       ox += GLYPH7_ADVANCE;
     }
+    this.releaseGlyphs(c, i);
     c.pivot.set(Math.round(ox / 2), GLYPH7_HEIGHT);
+  }
+
+  /** Devolve ao pool os algarismos de um número a partir do índice `from`. */
+  private releaseGlyphs(c: Container, from: number): void {
+    while (c.children.length > from) this.glyphPool.push(c.removeChildAt(c.children.length - 1) as Sprite);
   }
 
   /** Número que sobe e some. Escala em pixel inteiro de tela (render/numbers.ts glyphScale). */
@@ -971,7 +997,7 @@ export class Arena {
       c.alpha = (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) * (dim && numberOverHero(c.x - this.heroPx, c.y - this.heroPy) ? NUMBER_OVER_HERO_ALPHA : 1);
       if (big) c.scale.set(k < 0.12 ? base * (1.8 - (0.8 * k) / 0.12) : base);
     }, () => {
-      for (const ch of c.removeChildren()) ch.destroy();
+      this.releaseGlyphs(c, 0);
       this.numberPool.give(c);
       this.liveNumbers--;
     });
@@ -982,7 +1008,6 @@ export class Arena {
   private damageNumber(v: number, x: number, y: number, st: NumberStyle): void {
     const mode = this.opts.damageNumbers?.() ?? 'all';
     if (mode === 'off' || (mode === 'crit' && !st.big && st.kind !== 'taken')) return;
-    this.recentNumbers = this.recentNumbers.filter((r) => this.time - r.t <= MERGE_WINDOW);
     const i = findMerge(this.recentNumbers, x, y, this.time, st.kind);
     const hit = i >= 0 ? this.recentNumbers[i] : undefined;
     if (hit && hit.c.parent) {
@@ -1009,7 +1034,8 @@ export class Arena {
           // Crítico com peso: tremida curta e pausa de 45 ms, com recarga (numa horda os críticos não travam a tela).
           if (this.stop.request(FEEL.crit.stop, this.time, 'crit', FEEL.crit.stopCooldown)) this.kick(FEEL.crit.trauma, FEEL.crit.cap);
         }
-        if (e.who === 'm') {
+        // Numa horda (200 golpes num frame) a estrela de cada golpe some na sopa: teto por frame; crítico sempre tem a sua.
+        if (e.who === 'm' && (e.crit || this.minorFx++ < MINOR_FX_PER_FRAME)) {
           // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
           const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
           const size = (e.crit ? 28 : 14) / this.fxArt.hit.width;
@@ -1474,13 +1500,17 @@ export class Arena {
    * tremida forte e câmera lenta curta. `x`, `y` = pés do monstro.
    */
   private deathFx(x: number, y: number, tier: number, color: number): void {
-    // Todos: estouro na cor da espécie e um "pop" de luz branca no peito.
-    this.burst(x, y - 6, color, tier === 3 ? 28 : tier >= 1 ? 12 : 8, tier === 3 ? 70 : 45);
-    const pop = 12 / this.fxArt.hit.width;
-    this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.12, (s, k) => {
-      s.scale.set(pop * (0.6 + k * 0.8));
-      s.alpha = 0.9 * (1 - k);
-    });
+    // Todos: estouro na cor da espécie e um "pop" de luz branca no peito. Morte comum entra no teto de efeitos pequenos
+    // do frame (numa horda, dezenas morrem no mesmo tick); elite, raro e chefe sempre têm os seus.
+    if (tier >= 1 || this.minorFx < MINOR_FX_PER_FRAME) {
+      if (tier < 1) this.minorFx += 3;
+      this.burst(x, y - 6, color, tier === 3 ? 28 : tier >= 1 ? 12 : 8, tier === 3 ? 70 : 45);
+      const pop = 12 / this.fxArt.hit.width;
+      this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.12, (s, k) => {
+        s.scale.set(pop * (0.6 + k * 0.8));
+        s.alpha = 0.9 * (1 - k);
+      });
+    }
     if (tier === 1 || tier === 2) {
       const ring = DEATH_RING[tier] ?? 0xffffff;
       const d = ((tier === 2 ? 3.6 : 2.6) * TILE) / 64;

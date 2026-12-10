@@ -1,0 +1,80 @@
+[
+  {
+    "cpuThrottle": 4,
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "pico",
+    "count": 200,
+    "frames": 1161,
+    "fpsMean": 115.7,
+    "fps1pctLow": 11.2,
+    "frameMaxMs": 160.9,
+    "frameP95Ms": 34.1,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 200,
+    "fxPerTickMean": 18,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.6682758626239053,
+      "p95": 1.8999999910593033,
+      "max": 9.200000002980232
+    },
+    "arena": {
+      "time": 17.90770000000027,
+      "fade": 0,
+      "effects": 15,
+      "fadeEffects": 0,
+      "monsters": 200,
+      "corpses": 36,
+      "roomHd": 4,
+      "hitStop": 0,
+      "trauma": 0,
+      "kicked": 6.979000000000001
+    },
+    "onFrameMs": {
+      "n": 100,
+      "mean": 6.76,
+      "p95": 25.3,
+      "p99": 118.8,
+      "max": 118.8
+    },
+    "drawMs": {
+      "n": 1162,
+      "mean": 7.26,
+      "p95": 29.4,
+      "p99": 51.7,
+      "max": 101.1
+    },
+    "prof": {
+      "monstros": 690.3999999463558,
+      "monstros:max": 112.59999999403954,
+      "corpos": 37.79999992251396,
+      "corpos:max": 9.599999994039536,
+      "tiros+chao": 27.800000086426735,
+      "tiros+chao:max": 2.0999999940395355,
+      "fx": 558.0000000149012,
+      "fx:max": 98.29999999701977,
+      "total": 1321.300000011921,
+      "total:max": 118.79999999701977,
+      "ticks": 175,
+      "fx:cast": 14.200000002980232,
+      "fx:cast:max": 7,
+      "fx:matk": 10.799999982118607,
+      "fx:matk:max": 1.1000000089406967,
+      "fx:hit": 370.2000000923872,
+      "fx:hit:max": 17.799999997019768,
+      "fx:die": 93.69999991357327,
+      "fx:die:max": 10.5,
+      "fx:slam": 7.800000011920929,
+      "fx:slam:max": 2.7999999970197678,
+      "fx:miss": 2.8999999910593033,
+      "fx:miss:max": 2.2000000029802322,
+      "fx:drop": 3.2999999821186066,
+      "fx:drop:max": 2.3999999910593033
+    },
+    "heapMB": 47,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]

@@ -88,6 +88,53 @@ Medidas que não valem e por quê (ficam nos logs para registro):
 - Outra worktree (`determined-morse-0df8db`) rodou o mesmo banco na mesma porta durante a minha espera; o `run.ts` usa a porta
   fixa 4320, e duas medidas ao mesmo tempo estragam as duas. Esperei a porta liberar.
 
+## R7 da reauditoria: 200 monstros e pico com a CPU 4× mais lenta
+
+A reauditoria (`docs/auditoria/2026-12-10-reauditoria/AUDITORIA.md`, R7) mediu 15,5 fps no 1% pior com 200 monstros e
+10,6 no pico, com a CPU 4× mais lenta, e apontou a atmosfera e as skills novas. Depuração pela skill
+`systematic-debugging`, com o banco ganhando duas medidas novas (`onFrameMs`: tempo do frame da simulação, 10 por segundo;
+`drawMs`: update + desenho de cada quadro) e as opções `BENCH_CPU`, `BENCH_SCENES` e `BENCH_OUT` (`scripts/auditoria/bench`).
+
+**Causa (reproduzida): a máquina, não o código.** O mesmo código, com a CPU 4×, em seguida:
+
+| Condição | Horda (média / 1% pior) | Pico (média / 1% pior / quadro máximo) | Log |
+| --- | --- | --- | --- |
+| GPU livre (1,7–2,4 GB de VRAM) | 369,7 / 144,6 | 214,8 / 66,7 / 25 ms | `logs/r7-head.json` |
+| 8 GB de VRAM presos de propósito (9,9 GB no total) | 283 / 118,6 | 217,4 / 77,6 / 26 ms | `logs/r7-head-vram-ocupada.json` |
+| 8,9 GB presos (10,35 de 11 GB, como o ComfyUI ocioso) | 287,2 / 120,6 | **79,4 / 8,6 / 143 ms** | `logs/r7-head-vram-cheia.json` |
+
+Com a placa quase sem memória, o pico cai para o mesmo patamar do R7 (84,2 / 10,6 / 122 ms), e o tempo de CPU da arena
+sobe junto (`onFrame` p99 de 12 para 59 ms; quadro p95 de 6 para 47 ms): o driver trava as chamadas de WebGL. A memória foi
+presa com o PyTorch do ComfyUI (`torch.empty` de 8–8,9 GB, sem gerar nada, 4 min). A reauditoria mediu com a GPU "a 1–14%
+de uso", mas o servidor do ComfyUI segurava ~10,4 GB de VRAM parado, e na mesma hora a minha medida da arena do `master`
+deu o mesmo (91,4 / 10,7, `logs/bench-antes-gpu-livre.json`).
+
+Segundo fator: a máquina é compartilhada por várias sessões (CPU a 20–60%), e com a CPU 4× um soluço de coleta de lixo
+vira um quadro de 100 ms. O mesmo código, 3 rodadas seguidas, deu 72,4, 55,7 e 71,8 fps no 1% pior do pico
+(`logs/r7-ruido-*.json`); com instrumentação por seção, um único tick passou de 100 ms dentro do laço dos monstros, que
+leva 4 ms em média (`logs/r7-prof.json`).
+
+**Folga (o que o código fazia de lixo no pico):** cada golpe somado destruía e recriava os sprites dos algarismos; cada
+golpe criava uma estrela; cada morte comum, 9 sprites; a lista de números recentes era refiltrada a cada golpe. Agora os
+algarismos são reaproveitados (pool), a lista é filtrada uma vez por frame e há um teto de 60 efeitos pequenos por frame
+(estrela de golpe conta 1, estouro de morte comum conta 3; crítico, elite, raro e chefe ficam fora do teto).
+
+| Pico, CPU 4×, mesmas condições | 1% pior | `onFrame` p99 | Heap |
+| --- | --- | --- | --- |
+| Antes do teto (3 rodadas) | 72,4 · 55,7 · 71,8 | 11–15 ms | 54–66 MB |
+| Depois do teto (3 rodadas) | 84,9 · 81,4 · 79,3 | 6–10 ms | 39–44 MB |
+
+Os três cenários com a CPU 4×, em seguida, com a máquina carregada pelas outras sessões (CPU a 34–59%):
+
+| | Normal (1% pior) | Horda (média / 1% pior) | Pico (média / 1% pior) | Log |
+| --- | --- | --- | --- | --- |
+| Arena do `master` | 49,8 | 302,2 / 143 | 190,3 / 43,3 | `logs/r7-master.json` |
+| Esta frente, final | 417,6 | 292,2 / 139,1 | 215,7 / 68,2 | `logs/r7-final.json` |
+
+Meta da coordenação (60 fps no 1% pior com 200 monstros e CPU 4×): cumprida na horda com folga (139–145) e no pico
+(68–85, conforme a carga da máquina). Para medir de novo: GPU sem outro programa segurando VRAM (`nvidia-smi` abaixo de
+~3 GB), máquina sem outro banco ou geração rodando, e a mediana de 3 rodadas (`BENCH_CPU=4 BENCH_SCENES=pico`).
+
 ## Revisão adversarial
 
 Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`, `systematic-debugging` e
