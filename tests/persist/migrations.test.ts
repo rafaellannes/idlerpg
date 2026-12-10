@@ -193,4 +193,17 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(c.ai.potions).toEqual([]);
     expect(c.ai.potionAt).toBe(save.state.characters[0]!.ai.potionAt);
   });
+
+  it('deve abrir um save da versão 11 com o Fervor em 0 em todo Círculo, automático ligado e sem recorde', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    delete (save.state.characters[0] as unknown as Record<string, unknown>).fervor;
+    const raw = { ...save, version: 11 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.characters[0]!.fervor).toEqual({ auto: true, level: {}, best: {}, wait: 0 });
+  });
 });

@@ -508,6 +508,25 @@ const zoneDef = z.object({
   resPenalty: z.number().optional(),
 });
 export type ZoneDef = z.infer<typeof zoneDef>;
+/**
+ * Fervor do mapa (nome provisório; docs/endgame-juice.md, item 1): dificuldade que o jogador escolhe por Círculo, de 0 a
+ * `max`. Cada ponto soma `perPoint` ("aumentado": grupos a mais por sala com arredondamento para baixo, tamanho do grupo,
+ * quantidade, raridade e XP), 1 raro a mais por mapa a cada `rareEvery` pontos e 1 onda a mais por sala a cada
+ * `waveEvery`. Os checks de vida e DPS sobem por ponto (`checks`), e o modo avançar sobe 1 ponto depois de `auto.after`
+ * mapas limpos até o mais alto em que a build passa neles; depois de recuar por mortes, espera `auto.afterFall`.
+ */
+const fervorSchema = z.object({
+  max: z.number().int().min(1).max(20),
+  perPoint: z.object({
+    packs: z.number().min(0).max(1), packSize: z.number().min(0).max(0.5),
+    quant: z.number().min(0).max(0.5), rarity: z.number().min(0).max(0.5), xp: z.number().min(0).max(0.5),
+  }),
+  rareEvery: z.number().int().min(1),
+  waveEvery: z.number().int().min(1),
+  checks: z.object({ life: z.number().min(0).max(0.5), dps: z.number().min(0).max(0.5) }),
+  auto: z.object({ after: z.number().int().min(1), afterFall: z.number().int().min(1) }),
+});
+export type FervorDef = z.infer<typeof fervorSchema>;
 export const zonesSchema = z.object({
   acts: z.array(z.object({ id: z.string(), zones: z.array(z.string()) })),
   zones: z.array(zoneDef),
@@ -521,6 +540,7 @@ export const zonesSchema = z.object({
     bossHp: z.number().positive().optional(),
   })),
   bonusZone: z.object({ quant: z.number(), rarity: z.number() }),
+  fervor: fervorSchema,
   ruptureBoss: zoneDef,
 });
 

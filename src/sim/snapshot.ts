@@ -1,11 +1,11 @@
 import { DATA } from './data';
-import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
 import type { ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
-import { bonusZoneAt, contentFor } from './map';
+import { bonusZoneAt, contentFor, fervorEffect } from './map';
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
@@ -424,6 +424,32 @@ function mapsView(g: Game, c: Character): MapsView {
     bonusZone: bonusZoneAt(g.s.tick, g.s.seed, g.circleZones()),
     bonusMinutesLeft: Math.ceil((period - (g.s.tick % period)) / DATA.config.tickRate / 60),
     current: current ? { key: current.key, level: current.level, checks: g.evaluateChecks(current) } : null,
+    fervor: fervorView(g, c, current?.lair ? null : current?.circle ? current.fervor : null),
+  };
+}
+
+function fervorView(g: Game, c: Character, running: number | null): FervorView {
+  const F = DATA.zones.fervor;
+  const n = c.mapChoice.circle;
+  const unlocked = c.progress.circles && g.circlesAvailable;
+  const zone = g.circleZones()[0] ?? c.mapChoice.zone;
+  const points: FervorView['points'] = [];
+  for (let f = 0; f <= F.max; f++) {
+    const checks = unlocked && n > 0 ? g.evaluateChecks(contentFor(zone, n, g.s.tick, g.s.seed, g.circleZones(), f)) : [];
+    points.push({ effect: fervorEffect(f), checks, ok: checks.every((x) => x.ok) });
+  }
+  return {
+    unlocked,
+    auto: c.fervor.auto,
+    autoActive: c.fervor.auto && c.autoMode === 'advance' && unlocked,
+    max: F.max,
+    circle: n,
+    level: g.fervorOf(c, n),
+    running,
+    target: unlocked ? g.fervorTarget(c, n) : 0,
+    wait: c.fervor.wait,
+    byCircle: DATA.zones.circles.map((ci) => ({ n: ci.n, level: g.fervorOf(c, ci.n), best: c.fervor.best[String(ci.n)] ?? 0 })),
+    points,
   };
 }
 

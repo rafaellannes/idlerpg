@@ -28,6 +28,61 @@ export interface ContentInfo {
    * Primoroso (F1, parte 9).
    */
   rarityMax: number;
+  /** Fervor do mapa (0 fora dos Círculos): o que ele soma já está nos campos acima. */
+  fervor: number;
+  /** Multiplicador de XP por abate do conteúdo (o Fervor sobe; 1 no resto). */
+  xpMult: number;
+  /** Raros a mais no mapa (o Fervor soma 1 a cada `zones.json → fervor.rareEvery` pontos), em salas comuns. */
+  extraRares: number;
+}
+
+/** O que um nível de Fervor soma ao Círculo (a tela mostra antes de escolher; `contentFor` aplica). */
+export interface FervorEffect {
+  level: number;
+  /** Grupos a mais por sala comum. */
+  packs: number;
+  /** Tamanho dos grupos ("aumentado", fração). */
+  packSize: number;
+  /** Raros a mais por mapa. */
+  rares: number;
+  /** Ondas a mais por sala comum. */
+  waves: number;
+  quant: number;
+  rarity: number;
+  xp: number;
+  /** Checks de vida e DPS ("aumentado", fração). */
+  checks: { life: number; dps: number };
+}
+
+/** Nível de Fervor válido (inteiro de 0 ao máximo dos dados). */
+export function clampFervor(f: number): number {
+  return Math.max(0, Math.min(DATA.zones.fervor.max, Math.floor(Number.isFinite(f) ? f : 0)));
+}
+
+export function fervorEffect(level: number): FervorEffect {
+  const F = DATA.zones.fervor;
+  const f = clampFervor(level);
+  return {
+    level: f,
+    packs: Math.floor(f * F.perPoint.packs + 1e-9),
+    packSize: f * F.perPoint.packSize,
+    rares: Math.floor(f / F.rareEvery),
+    waves: Math.floor(f / F.waveEvery),
+    quant: f * F.perPoint.quant,
+    rarity: f * F.perPoint.rarity,
+    xp: f * F.perPoint.xp,
+    checks: { life: f * F.checks.life, dps: f * F.checks.dps },
+  };
+}
+
+/** Checks do conteúdo com o Fervor (vida e DPS sobem; resistências ficam). */
+function fervorChecks(ch: Checks, fx: FervorEffect): Checks {
+  if (fx.level === 0) return ch;
+  return {
+    ...ch,
+    ...(ch.life !== undefined ? { life: Math.round(ch.life * (1 + fx.checks.life)) } : {}),
+    ...(ch.dps !== undefined ? { dps: Math.round(ch.dps * (1 + fx.checks.dps)) } : {}),
+  };
 }
 
 /** A raridade mais alta que o sorteio de drop conhece (o tamanho de items.json → rarityWeights). */
@@ -39,14 +94,17 @@ export function bonusZoneAt(tick: number, seed: number, zones: readonly string[]
   return zones[hash32(seed, period, 77) % zones.length] ?? zones[0] ?? 'z1';
 }
 
-/** `bonusZones`: zonas dos Círculos nesta versão (a zona com bônus de drop é sorteada entre elas). */
-export function contentFor(zoneId: string, circle: number, tick: number, seed: number, bonusZones: readonly string[] = DATA.zones.circleZones): ContentInfo {
+/**
+ * `bonusZones`: zonas dos Círculos nesta versão (a zona com bônus de drop é sorteada entre elas). `fervor`: só vale nos
+ * Círculos (na campanha e no Covil é ignorado).
+ */
+export function contentFor(zoneId: string, circle: number, tick: number, seed: number, bonusZones: readonly string[] = DATA.zones.circleZones, fervor = 0): ContentInfo {
   if (zoneId === DATA.zones.ruptureBoss.id) {
     const z = DATA.zones.ruptureBoss;
     return {
       key: z.id, zone: z, circle: 0, level: z.level, resPenalty: z.resPenalty ?? 0, quant: 0.3, rarity: 0.5,
       packBonus: 0, checks: z.checks, bonus: false, lair: true, rooms: z.rooms, packs: z.packs, packSize: z.packSize, waves: [0, 0],
-      rarityMax: TOP_RARITY,
+      rarityMax: TOP_RARITY, fervor: 0, xpMult: 1, extraRares: 0,
     };
   }
   const zone = DATA.zoneById.get(zoneId);
@@ -55,19 +113,25 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     return {
       key: zone.id, zone, circle: 0, level: zone.level, resPenalty: 0, quant: 0, rarity: 0, packBonus: 0,
       checks: zone.checks, bonus: false, lair: false, rooms: zone.rooms, packs: zone.packs, packSize: zone.packSize,
-      waves: zone.waves ?? [0, 0], rarityMax: Math.min(zone.rarityMax ?? TOP_RARITY, TOP_RARITY),
+      waves: zone.waves ?? [0, 0], rarityMax: Math.min(zone.rarityMax ?? TOP_RARITY, TOP_RARITY), fervor: 0, xpMult: 1, extraRares: 0,
     };
   }
   const c = DATA.zones.circles.find((x) => x.n === circle);
   if (!c) throw new Error(`Círculo desconhecido: ${circle}`);
   const bonus = bonusZoneAt(tick, seed, bonusZones) === zone.id;
   const bz = DATA.zones.bonusZone;
+  const fx = fervorEffect(fervor);
+  const size = (n: number): number => Math.round(n * (1 + fx.packSize));
+  const waves = (c.waveBonus ?? 0) + fx.waves;
   return {
     key: `${zone.id}@${circle}`, zone, circle, level: c.level, resPenalty: c.resPenalty,
-    quant: c.quant + (bonus ? bz.quant : 0), rarity: c.rarity + (bonus ? bz.rarity : 0), packBonus: c.packBonus,
-    checks: c.checks, bonus, lair: false, rooms: c.rooms, packs: c.packs, packSize: c.packSize,
-    waves: [(zone.waves?.[0] ?? 0) + (c.waveBonus ?? 0), (zone.waves?.[1] ?? 0) + (c.waveBonus ?? 0)],
+    quant: c.quant + (bonus ? bz.quant : 0) + fx.quant, rarity: c.rarity + (bonus ? bz.rarity : 0) + fx.rarity,
+    packBonus: c.packBonus + fx.packs,
+    checks: fervorChecks(c.checks, fx), bonus, lair: false, rooms: c.rooms, packs: c.packs,
+    packSize: fx.level === 0 ? c.packSize : [size(c.packSize[0]), size(c.packSize[1])],
+    waves: [(zone.waves?.[0] ?? 0) + waves, (zone.waves?.[1] ?? 0) + waves],
     rarityMax: TOP_RARITY, // Círculo segue a regra dos Círculos, não a escada da zona base
+    fervor: fx.level, xpMult: 1 + fx.xp, extraRares: fx.rares,
   };
 }
 
@@ -151,6 +215,7 @@ export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true
     if (gentle) for (const p of [...packs, ...waves.flat()]) if (p.tier === 'elite' || p.tier === 'rare') { p.tier = 'normal'; p.mods = []; }
     rooms.push({ prefab, tiles, boss, packs, waves, obstacles: findObstacles(tiles) });
   }
+  if (!gentle) addExtraRares(content, seed, rooms);
   return { content, seed, biome: zone.biome, rooms, gentle };
 }
 
@@ -190,6 +255,36 @@ function spawnCells(tiles: readonly string[], minX: number): { x: number; y: num
   return cells;
 }
 
+/**
+ * Raros do Fervor: cada um num grupo próprio, numa sala comum sorteada. Sorteio à parte (outra semente), para o mapa
+ * sem Fervor sair igual ao de antes.
+ */
+function addExtraRares(content: ContentInfo, seed: number, rooms: RoomPlan[]): void {
+  const normal = rooms.filter((r) => !r.boss);
+  if (content.extraRares <= 0 || normal.length === 0) return;
+  const rng = new Rng(hash32(seed, 0x72617265));
+  for (let i = 0; i < content.extraRares; i++) {
+    const room = rng.pick(normal);
+    const cells = spawnCells(room.tiles, 5);
+    if (cells.length === 0) continue;
+    const cell = rng.pick(cells);
+    room.packs.push(rarePack(rng, content.zone, cell));
+  }
+}
+
+/** Grupo raro: 2–4 monstros com 1–2 modificadores de raro (a mesma ordem de sorteio de `planPacks`). */
+function rarePack(rng: Rng, zone: ZoneDef, cell: { x: number; y: number }): PackPlan {
+  const count = 1 + rng.int(1, 3);
+  const mods: string[] = [];
+  const pool = DATA.monsters.rareMods.map((m) => m.id);
+  const n = rng.int(1, 2);
+  for (let k = 0; k < n; k++) {
+    const m = rng.pick(pool);
+    if (!mods.includes(m)) mods.push(m);
+  }
+  return { kind: rng.pick(zone.families), tier: 'rare', count, x: cell.x, y: cell.y, mods };
+}
+
 function planPacks(rng: Rng, c: ContentInfo, tiles: readonly string[], boss: boolean): PackPlan[] {
   const zone = c.zone;
   const packs: PackPlan[] = [];
@@ -214,17 +309,12 @@ function planPacks(rng: Rng, c: ContentInfo, tiles: readonly string[], boss: boo
     used.push(cell);
     const roll = rng.next();
     const tier: MonsterTier = roll < zone.rareChance ? 'rare' : roll < zone.rareChance + zone.eliteChance ? 'elite' : 'normal';
-    const count = tier === 'rare' ? 1 + rng.int(1, 3) : rng.int(c.packSize[0], c.packSize[1]);
-    const mods: string[] = [];
     if (tier === 'rare') {
-      const pool = DATA.monsters.rareMods.map((m) => m.id);
-      const n = rng.int(1, 2);
-      for (let k = 0; k < n; k++) {
-        const m = rng.pick(pool);
-        if (!mods.includes(m)) mods.push(m);
-      }
+      packs.push(rarePack(rng, zone, cell));
+      continue;
     }
-    packs.push({ kind: rng.pick(zone.families), tier, count, x: cell.x, y: cell.y, mods });
+    const count = rng.int(c.packSize[0], c.packSize[1]);
+    packs.push({ kind: rng.pick(zone.families), tier, count, x: cell.x, y: cell.y, mods: [] });
   }
   return packs;
 }

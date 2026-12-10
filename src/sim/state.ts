@@ -109,6 +109,17 @@ export const characterSchema = z.object({
   bagSold: z.number().int().min(0),
   /** Mapas até o Covil automático poder voltar (depois de vencer ou de perder nele). */
   lairWait: z.number().int().min(0),
+  /**
+   * Fervor do mapa por Círculo (chave: número do Círculo). `auto`: o modo avançar sobe e desce sozinho pelos checks
+   * (escolher à mão desliga); `best`: recorde de Fervor vencido por Círculo (telemetria); `wait`: mapas limpos até o
+   * automático poder subir de novo.
+   */
+  fervor: z.object({
+    auto: z.boolean(),
+    level: z.record(z.string(), z.number().int().min(0)),
+    best: z.record(z.string(), z.number().int().min(0)),
+    wait: z.number().int().min(0),
+  }),
   stats: z.object({ kills: z.number(), deaths: z.number(), maps: z.number(), createdTick: z.number() }),
   recentMaps: z.array(mapSampleSchema),
 });

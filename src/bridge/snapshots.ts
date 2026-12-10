@@ -4,6 +4,7 @@ import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
 import type { Automation } from '../sim/onboarding';
 import type { EhpInfo } from '../sim/stats';
+import type { FervorEffect } from '../sim/map';
 import type { PotionsView } from '../sim/potionsView';
 import type { AiConfig, EquipSlot, GameSettings } from '../sim/state';
 
@@ -215,6 +216,30 @@ export interface MapsView {
   bonusZone: string;
   bonusMinutesLeft: number;
   current: { key: string; level: number; checks: CheckResult[] } | null;
+  fervor: FervorView;
+}
+
+/** Fervor do mapa (nome provisório): tudo pronto do worker; a tela só desenha e manda `setFervor` / `setFervorAuto`. */
+export interface FervorView {
+  /** Os Círculos estão abertos (o Fervor só vale neles). */
+  unlocked: boolean;
+  /** Automático do Fervor ligado e se ele age agora (só no modo avançar). */
+  auto: boolean;
+  autoActive: boolean;
+  max: number;
+  /** Círculo escolhido (0 fora dos Círculos) e o Fervor dele para o próximo mapa. */
+  circle: number;
+  level: number;
+  /** Fervor do mapa em andamento (null fora dos Círculos). */
+  running: number | null;
+  /** O mais alto em que a build passa nos checks do Círculo escolhido (até onde o automático sobe). */
+  target: number;
+  /** Mapas limpos até o automático poder subir de novo. */
+  wait: number;
+  /** Fervor escolhido e recorde vencido por Círculo. */
+  byCircle: { n: number; level: number; best: number }[];
+  /** O que cada nível dá (0 ao máximo), com os checks no Círculo escolhido (vazio fora dos Círculos). */
+  points: { effect: FervorEffect; checks: CheckResult[]; ok: boolean }[];
 }
 
 export interface BenchView {

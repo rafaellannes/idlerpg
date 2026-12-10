@@ -35,6 +35,10 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('undoTrash'), index: z.number().int().min(0) }),
   z.object({ type: z.literal('selectMap'), zone: z.string(), circle: z.number().int().min(0) }),
   z.object({ type: z.literal('setAutoMode'), mode: z.enum(['repeat', 'advance']) }),
+  /** Fervor do mapa no Círculo `circle` (0 ao máximo dos dados; o worker confere o máximo). Desliga o automático do Fervor. */
+  z.object({ type: z.literal('setFervor'), circle: z.number().int().min(1), level: z.number().int().min(0) }),
+  /** Automático do Fervor (no modo avançar, sobe até onde a build passa nos checks e desce pelo recuo). */
+  z.object({ type: z.literal('setFervorAuto'), on: z.boolean() }),
   z.object({ type: z.literal('setSettings'), settings: settingsSchema.partial() }),
   z.object({ type: z.literal('forgeHeart') }),
   /** Estoque do Mercador: comprar o item `index` da área (Pátio, Salão, Círculos); `shopView` só troca a área na tela. */

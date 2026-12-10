@@ -1,7 +1,7 @@
-import type { StateSnapshot, ZoneCard } from '../../bridge/snapshots';
+import type { FervorView, StateSnapshot, ZoneCard } from '../../bridge/snapshots';
 import type { CheckResult } from '../../sim/game';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice } from '../kit';
+import { Button, Choice, Stepper, Toggle } from '../kit';
 import { roman } from '../format';
 import { askConfirm, useAct } from '../runtime';
 
@@ -18,6 +18,45 @@ export function Checks({ list }: { list: readonly CheckResult[] }) {
           <li key={c.key} class={c.ok ? 'pos' : 'neg'}>{c.ok ? '✓' : '✗'} {t(`maps.check.${c.key}`, { have: fmt(c.have), need: fmt(c.need) })}</li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Fervor do mapa (nome provisório): controle mínimo até a janela de Mapas ganhar o esqueleto novo (F10). */
+export function FervorControl({ f }: { f: FervorView }) {
+  const act = useAct();
+  const pt = f.points[f.level];
+  const pct = (x: number) => Math.round(x * 100);
+  const records = f.byCircle.filter((c) => c.best > 0).map((c) => `${roman(c.n)} ${c.best}`).join(' · ');
+  return (
+    <div class="fervor">
+      <h3>{t('maps.fervor')}</h3>
+      <p class="muted small">{t('maps.fervor.desc')}</p>
+      {f.circle > 0 ? (
+        <>
+          <div class="row wrap gap">
+            <span>{t('maps.fervor.now', { f: f.level, n: roman(f.circle) })}</span>
+            <Stepper label={t('maps.fervor')} value={f.level} min={0} max={f.max}
+              onChange={(level) => void act({ type: 'setFervor', circle: f.circle, level })} />
+          </div>
+          {pt ? (
+            <p class="small">
+              {pt.effect.level === 0 ? t('maps.fervor.none') : t('maps.fervor.gives', {
+                packs: pt.effect.packs, size: pct(pt.effect.packSize), rares: pt.effect.rares, waves: pt.effect.waves,
+                q: pct(pt.effect.quant), r: pct(pt.effect.rarity), xp: pct(pt.effect.xp),
+              })}
+              {pt.effect.level > 0 ? <> · {t('maps.fervor.checks', { life: pct(pt.effect.checks.life), dps: pct(pt.effect.checks.dps) })}</> : null}
+            </p>
+          ) : null}
+          <p class={f.level > f.target ? 'neg small' : 'pos small'}>
+            {f.level > f.target ? t('maps.fervor.above') : t('maps.fervor.target', { f: f.target })}
+          </p>
+          {pt && pt.checks.length > 0 ? <Checks list={pt.checks} /> : null}
+        </>
+      ) : <p class="small">{t('maps.fervor.outside')}</p>}
+      <Toggle label={t('maps.fervor.auto')} checked={f.auto} hint={f.auto && !f.autoActive ? t('maps.fervor.autoIdle') : t('maps.fervor.autoHint')}
+        onChange={(on) => void act({ type: 'setFervorAuto', on })} />
+      {records ? <p class="muted small">{t('maps.fervor.records', { list: records })}</p> : null}
     </div>
   );
 }
@@ -70,6 +109,7 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
         {m.circlesUnlocked ? (
           <>
             <p class="small">{t('maps.bonus', { zone: names.zone(m.bonusZone), m: m.bonusMinutesLeft })}</p>
+            <FervorControl f={m.fervor} />
             {m.circles.map((c) => (
               <div key={c.n} class="circle">
                 <h3>{t('maps.circle', { n: roman(c.n) })}</h3>

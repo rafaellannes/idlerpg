@@ -8,7 +8,7 @@ import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
 import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, sellPrice, slotOf } from './items';
 import { PITY_KEYS, rollKillLoot, rollRarity, type LootCtx } from './loot';
-import { bonusZoneAt, buildMapPlan, contentFor, type ContentInfo, type MonsterTier } from './map';
+import { bonusZoneAt, buildMapPlan, clampFervor, contentFor, type ContentInfo, type MonsterTier } from './map';
 import { rollEvents } from './events';
 import { MerchantEvent } from './events/merchant';
 import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
@@ -209,7 +209,78 @@ export class Game {
       const zones = DATA.zones.acts[0]?.zones ?? [];
       c.mapChoice = { zone: zones[Math.min(zones.length, this.zoneLimit) - 1] ?? 'z1', circle: 0 };
     }
-    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed, this.circleZones());
+    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed, this.circleZones(), this.fervorOf(c, c.mapChoice.circle));
+  }
+
+  // ───────────────────────────── Fervor do mapa ─────────────────────────────
+
+  /** Fervor escolhido para o Círculo `circle` (0 na campanha, no Covil e antes de os Círculos abrirem). */
+  fervorOf(c: Character, circle: number): number {
+    if (circle <= 0 || !c.progress.circles) return 0;
+    return clampFervor(c.fervor.level[String(circle)] ?? 0);
+  }
+
+  /** O automático do Fervor age só no modo avançar, com os Círculos abertos e o automático do Fervor ligado. */
+  private fervorAutoOn(c: Character): boolean {
+    return c.fervor.auto && c.autoMode === 'advance' && c.progress.circles;
+  }
+
+  /**
+   * O Fervor mais alto em que a build passa nos checks do Círculo (a mesma regra do avanço automático: nível e no
+   * máximo `autoProgress.maxFailedChecks` checks falhando). 0 quando nem o Círculo sem Fervor passa.
+   */
+  fervorTarget(c: Character, circle: number): number {
+    if (circle <= 0 || !c.progress.circles) return 0;
+    const AP = DATA.config.autoProgress;
+    const zone = this.circleZones()[0] ?? c.mapChoice.zone;
+    let best = 0;
+    for (let f = 1; f <= DATA.zones.fervor.max; f++) {
+      const need = this.readiness(contentFor(zone, circle, this.s.tick, this.s.seed, this.circleZones(), f));
+      if (need.levelShort || need.failed.length > AP.maxFailedChecks) break;
+      best = f;
+    }
+    return best;
+  }
+
+  private setFervorLevel(c: Character, circle: number, level: number): void {
+    const f = clampFervor(level);
+    if (f === 0) delete c.fervor.level[String(circle)];
+    else c.fervor.level[String(circle)] = f;
+  }
+
+  /**
+   * Antes de cada mapa nos Círculos com o automático: o Fervor nunca fica acima do que a build aguenta pelos checks
+   * (Círculo novo, item trocado, Fervor guardado de antes).
+   */
+  private fervorClamp(c: Character): void {
+    const n = c.mapChoice.circle;
+    if (!this.fervorAutoOn(c) || n <= 0 || this.s.pendingLair) return;
+    const cur = this.fervorOf(c, n);
+    if (cur === 0) return;
+    const target = this.fervorTarget(c, n);
+    if (cur <= target) return;
+    this.setFervorLevel(c, n, target);
+    c.fervor.wait = DATA.zones.fervor.auto.after;
+    this.toast('toast.fervorDown', 'info', { n, f: target });
+  }
+
+  /**
+   * Fim de mapa: recorde de Fervor por Círculo e, no automático, sobe 1 ponto depois de `fervor.auto.after` mapas
+   * limpos seguidos, se a build passa nos checks do ponto seguinte.
+   */
+  private fervorOrders(c: Character, content: ContentInfo): void {
+    if (content.lair || content.circle <= 0) return;
+    const key = String(content.circle);
+    if (content.fervor > (c.fervor.best[key] ?? 0)) c.fervor.best[key] = content.fervor;
+    if (c.fervor.wait > 0) c.fervor.wait--;
+    if (!this.fervorAutoOn(c) || c.fervor.wait > 0) return;
+    const n = c.mapChoice.circle;
+    if (n !== content.circle) return; // mudou de Círculo neste mapa: o novo começa a contar
+    const cur = this.fervorOf(c, n);
+    if (cur >= DATA.zones.fervor.max || this.fervorTarget(c, n) <= cur) return;
+    this.setFervorLevel(c, n, cur + 1);
+    c.fervor.wait = DATA.zones.fervor.auto.after;
+    this.toast('toast.fervorUp', 'good', { n, f: cur + 1 });
   }
 
   /** No modo automático dentro dos Círculos, segue a zona com bônus de drop (gira a cada 30 min). */
@@ -245,6 +316,7 @@ export class Game {
     const c = this.needChar();
     this.followBonusZone(c);
     this.syncSlots(c); // a suprema abre ao chegar ao Salão: antes de montar o mapa, para já entrar na barra
+    this.fervorClamp(c);
     this.s.mapCounter++;
     const content = this.currentContent();
     const seed = hash32(this.s.seed, this.s.mapCounter, 0x6d6170);
@@ -305,7 +377,7 @@ export class Game {
     const diff = Math.abs(c.level - info.level);
     const L = DATA.progression.levelDiff;
     const mult = diff <= L.freeRange ? 1 : Math.max(L.minMult, 1 - (diff - L.freeRange) * L.penaltyPerLevel);
-    const xp = info.xp * mult * run.stats.xpMult;
+    const xp = info.xp * mult * run.stats.xpMult * run.plan.content.xpMult;
     run.xpGained += xp;
     this.addXp(c, xp);
     const loot = rollKillLoot(this.lootCtx(run), info.tier, info.level);
@@ -538,6 +610,7 @@ export class Game {
     this.toast('toast.death', 'warn', { killer: info.killer });
     c.streak = 0;
     c.fails++;
+    c.fervor.wait = Math.max(c.fervor.wait, DATA.zones.fervor.auto.after); // morrer adia a próxima subida do Fervor
     if (c.fails >= DATA.config.autoProgress.fallbackAfter) this.stepBack(c, run.plan.content);
     this.touch();
   }
@@ -554,6 +627,14 @@ export class Game {
       return;
     }
     if (c.autoMode !== 'advance') return;
+    // Com Fervor no Círculo, o recuo desce 1 ponto do Fervor antes de descer de Círculo.
+    const fervor = this.fervorOf(c, content.circle);
+    if (content.circle > 0 && fervor > 0) {
+      this.setFervorLevel(c, content.circle, fervor - 1);
+      c.fervor.wait = DATA.zones.fervor.auto.afterFall;
+      this.toast('toast.fervorFall', 'warn', { n: content.circle, f: fervor - 1 });
+      return;
+    }
     if (content.circle > 1) c.mapChoice = { zone: c.mapChoice.zone, circle: content.circle - 1 };
     else if (content.circle === 1) c.mapChoice = { zone: 'z4', circle: 0 };
     else {
@@ -692,6 +773,7 @@ export class Game {
     this.allocateWaitedPoints(c);
     this.forgeOrders(c);
     this.tryAdvance(c, content, firstClear);
+    this.fervorOrders(c, content);
     this.lairOrders(c, content);
     refreshOnboarding(this.onbHost(), c);
     this.run = null;
@@ -1152,6 +1234,22 @@ export class Game {
         c.autoMode = cmd.mode;
         return { ok: true };
       }
+      case 'setFervor': {
+        // Escolha à mão: vale para o próximo mapa naquele Círculo e desliga o automático do Fervor.
+        if (!this.circlesAvailable) return { ok: false, err: 'err.soon' };
+        if (!c.progress.circles) return { ok: false, err: 'err.circlesLocked' };
+        if (!DATA.zones.circles.some((x) => x.n === cmd.circle)) return { ok: false, err: 'err.badZone' };
+        if (cmd.level > DATA.zones.fervor.max) return { ok: false, err: 'err.badFervor' };
+        this.setFervorLevel(c, cmd.circle, cmd.level);
+        c.fervor.auto = false;
+        c.fervor.wait = 0;
+        return { ok: true };
+      }
+      case 'setFervorAuto': {
+        c.fervor.auto = cmd.on;
+        c.fervor.wait = 0;
+        return { ok: true };
+      }
       case 'enterLair': {
         if (this.s.pendingLair) return { ok: false, err: 'err.lairPending' };
         if (!this.eco.spend([{ kind: 'heart', amount: 1 }], 'enterLair')) return { ok: false, err: 'err.cost' };
@@ -1215,6 +1313,7 @@ export class Game {
       fails: 0,
       bagSold: 0,
       lairWait: 0,
+      fervor: { auto: true, level: {}, best: {}, wait: 0 },
       stats: { kills: 0, deaths: 0, maps: 0, createdTick: this.s.tick },
       recentMaps: [],
     };

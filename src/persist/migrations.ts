@@ -5,7 +5,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export interface SaveFile {
   version: number;
@@ -118,6 +118,13 @@ export const MIGRATIONS: Record<number, Migration> = {
       const c = ch as Json;
       return { ...c, ai: { ...(c.ai as Json), potions: [] } };
     }),
+  }),
+  /** 11 → 12: Fervor do mapa (F6), começando em 0 em todo Círculo, com o automático ligado e sem recorde. */
+  11: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({
+      ...(ch as Json), fervor: { auto: true, level: {}, best: {}, wait: 0 },
+    })),
   }),
 };
 
