@@ -68,4 +68,16 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(out.state.characters[0]!.attrs).toEqual(start);
     expect(out.state.characters[0]!.attrPoints).toBe(9 * DATA.config.attrPointsPerLevel);
   });
+
+  it('deve abrir um save da versão 4 sem espera de checks (o herói segue o avanço normal)', () => {
+    // Arrange
+    const raw = { ...structuredClone(playedSave()), version: 4 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.version).toBe(5);
+    expect(out.state.characters[0]!.awaitChecks).toBeUndefined();
+  });
 });

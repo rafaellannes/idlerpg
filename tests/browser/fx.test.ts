@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { Arena } from '../../src/render/arena';
 import type { MapRun } from '../../src/sim/combat';
@@ -23,20 +23,31 @@ const OUT = '../../art/raw/fx-vitrine';
 const errors: string[] = [];
 let arena: Arena;
 let host: HTMLDivElement;
+const originalError = console.error.bind(console);
+const onError = (e: ErrorEvent) => errors.push(e.message);
+const onRejection = (e: PromiseRejectionEvent) => errors.push(String(e.reason));
 
 beforeAll(async () => {
   await page.viewport(960, 560);
   host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:0;top:0;width:960px;height:540px;background:#000';
   document.body.append(host);
-  const original = console.error.bind(console);
-  console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); original(...a); };
-  addEventListener('error', (e) => errors.push(e.message));
-  addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+  console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); originalError(...a); };
+  addEventListener('error', onError);
+  addEventListener('unhandledrejection', onRejection);
   arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
 });
 
-afterAll(() => arena.destroy());
+// Cada cena começa sem erros anotados: uma falha aponta a cena que quebrou, sem derrubar as seguintes.
+beforeEach(() => { errors.length = 0; });
+
+afterAll(() => {
+  arena.destroy();
+  console.error = originalError;
+  removeEventListener('error', onError);
+  removeEventListener('unhandledrejection', onRejection);
+  host.remove();
+});
 
 describe('vitrine de efeitos da heroína', () => {
   it.each([

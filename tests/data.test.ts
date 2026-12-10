@@ -72,4 +72,30 @@ describe('dados de balanceamento', () => {
       expect(c.skills.length).toBe(8);
     }
   });
+
+  it('todo talento, ramo, afixo de raro e stat de talento tem texto na interface', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const nodes = DATA.classes.classes.flatMap((c) => c.nodes);
+
+    // Act
+    const keys = [
+      ...nodes.map((n) => `node.${n.id}`),
+      ...new Set(nodes.map((n) => `tree.branch.${n.branch}`)),
+      ...new Set(nodes.map((n) => `tree.theme.${n.branch}`)),
+      ...nodes.flatMap((n) => Object.keys(n.mods).map((st) => `stat.${st}`)),
+      ...DATA.monsters.rareMods.map((r) => `rmod.${r.id}`),
+    ];
+
+    // Assert
+    expect(keys.filter((k) => !pt[k])).toEqual([]);
+  });
+
+  it('afixos de raro na ordem que a arena lê nos bits da bandeira (veloz 1, em chamas 2, blindado 4, frenético 8)', () => {
+    // Act
+    const ids = DATA.monsters.rareMods.map((r) => r.id);
+
+    // Assert: reordenar ou acrescentar afixo exige atualizar src/render/arena.ts (sinais do raro) e caber em 8 bits
+    expect(ids).toEqual(['swift', 'burning', 'armored', 'frenzied']);
+  });
 });

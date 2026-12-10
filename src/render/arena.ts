@@ -541,7 +541,8 @@ export class Arena {
       // Doenças: congelado (gelo forte e parado), lento (azulado), queimando e chocado (piscam), com partículas.
       v.iced = (flags & 128) !== 0;
       const blink = (this.frameStamp & 1) === 0;
-      // Afixos de raro (bits 9+): blindado puxa para o aço, frenético pulsa em vermelho.
+      // Afixos de raro (bits 9+, na ordem de monsters.json → rareMods, travada em tests/data.test.ts): veloz 1,
+      // em chamas 2, blindado 4, frenético 8. Blindado puxa para o aço, frenético pulsa em vermelho.
       const mods = flags >> 9;
       const modTint = mods & 4 ? 0xc8d0e0 : mods & 8 && blink ? 0xffb0a0 : 0xffffff;
       const frozen = v.iced ? 0x8fd0ff : flags & 8 ? 0xb8dcff : flags & 32 && blink ? 0xffc49a : flags & 64 && blink ? 0xfff2b0 : modTint;

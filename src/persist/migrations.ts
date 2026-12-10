@@ -2,7 +2,7 @@ import { DATA } from '../sim/data';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveFile {
   version: number;
@@ -45,6 +45,8 @@ export const MIGRATIONS: Record<number, Migration> = {
     ...state,
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), branches: {} })),
   }),
+  // 4 → 5: espera dos checks depois da 1ª vitória (`awaitChecks`, opcional). Save antigo não estava esperando nada.
+  4: (state) => state,
 };
 
 export class SaveError extends Error {}

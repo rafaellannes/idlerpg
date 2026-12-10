@@ -205,7 +205,10 @@ export class MonsterPool {
     this.alive[i] = 1;
     this.kind[i] = kindIndex(kindId);
     this.tier[i] = TIER_CODES.indexOf(tier);
-    this.modBits[i] = mods.reduce((b, id) => b | (1 << Math.max(0, DATA.monsters.rareMods.findIndex((r) => r.id === id))), 0) & (mods.length ? 0xff : 0);
+    this.modBits[i] = mods.reduce((b, id) => {
+      const k = DATA.monsters.rareMods.findIndex((r) => r.id === id);
+      return k >= 0 && k < 8 ? b | (1 << k) : b; // afixo desconhecido não vira "veloz" por engano
+    }, 0);
     this.aggro[i] = 0;
     this.pack[i] = pack;
     this.event[i] = event;

@@ -27,5 +27,5 @@
   "telemetryMapWindow": 20,
   "bonusZoneMinutes": 30,
   "aiReactTime": 0.5,
-  "autoProgress": { "advanceAfter": 8, "fallbackAfter": 2, "maxFailedChecks": 0, "levelSlack": 1, "dpsFloor": 0.7 }
+  "autoProgress": { "advanceAfter": 8, "fallbackAfter": 2, "maxFailedChecks": 0, "levelSlack": 1, "dpsFloor": 0.8 }
 }
