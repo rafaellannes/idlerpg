@@ -12,6 +12,8 @@ import { buildState } from '../../../src/sim/snapshot';
 import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 import { makeItem } from '../../sim/helpers';
+import { generateUnique } from '../../../src/sim/items';
+import { rarityLabel } from '../../../src/ui/format';
 
 afterEach(() => {
   cleanup();
@@ -286,6 +288,27 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
 
     // Assert
     expect(screen.queryAllByText('espaço livre').length).toBe(state.bench!.maxAffixes - state.bench!.item.affixes.length);
+  });
+
+  it('Abrasado na bigorna: a etiqueta da peça, a mecânica dela e as ferramentas que ele recusa apagadas', () => {
+    // Arrange
+    const uid = DATA.uniques.uniques.find((u) => u.slot === 'weapon')!.id;
+    const { state } = forge(true, (g) => {
+      const u = generateUnique({ id: 'abrasado-teste', uniqueId: uid, seed: 7, level: 20, src: 'teste', tick: 0, era: 1 });
+      g.char!.equipment.weapon = u;
+      g.apply({ type: 'benchSelect', itemId: u.id });
+    });
+
+    // Act
+    renderBench(state, fakeClient().client);
+
+    // Assert
+    expect(state.bench!.item.rarity).toBe(3);
+    expect(document.querySelector('.bc-carta .carta-base')!.textContent).toContain(rarityLabel(state.bench!.item));
+    expect(document.querySelector('.bc-carta .item-unique')).toBeTruthy();
+    for (const tool of ['Ascensão', 'Reforja', 'Afinar']) expect(screen.getByRole('radio', { name: new RegExp(`^${tool}`) }).classList.contains('falta')).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Avivar por / })).toBeNull();
+    expect(screen.getByText('esta peça não tem Calor')).toBeTruthy();
   });
 
   it('o Calor oferece Avivar com o preço quando a peça não está cheia, e pede a receita ao worker', () => {

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { SlotId } from '../../data/schemas';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, ItemCard, ItemCarta, ItemSlot, MaterialList, Numero } from '../kit';
-import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, roman } from '../format';
+import { Button, Choice, ItemCard, ItemCarta, ItemSlot, MaterialList, Numero, UniqueBlock } from '../kit';
+import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, roman } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
@@ -268,7 +268,7 @@ function PieceCard({ b, tool, fresh, onUse, onAim }: {
     <section class={`bc-carta r${it.rarity}`} aria-labelledby="bc-carta-nome">
       <div class="faixa">
         <h3 class="carta-nome" id="bc-carta-nome"><span aria-hidden="true">{RARITY_SHAPE[it.rarity]}</span> {itemTitle(it)}</h3>
-        <div class="carta-base">{t(`rarity.${it.rarity}`)} · {itemSubtitle(it) ?? t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
+        <div class="carta-base">{rarityLabel(it)} · {itemSubtitle(it) ?? t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
           {it.temper > 0 ? <> · {t('item.temper', { n: it.temper })}</> : null}{b.equipped ? <> · <b>{t('item.equipped')}</b></> : null}</div>
       </div>
       {base.dmg || base.armor || base.block || base.life ? (
@@ -322,6 +322,7 @@ function PieceCard({ b, tool, fresh, onUse, onAim }: {
         })}
         {Array.from({ length: free }, (_, i) => <li key={`livre${i}`} class="bc-afixo livre"><span /><span>{t('bench.free')}</span><span /></li>)}
       </ul>
+      {it.unique ? <div class="bc-unico"><UniqueBlock u={it.unique} /></div> : null}
     </section>
   );
 }
@@ -421,7 +422,7 @@ function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
     const sub = itemSubtitle(it);
     return (
       <button key={it.id} type="button" class={`item r${it.rarity} ${on ? 'na' : ''}`} data-item={it.id} aria-pressed={on}
-        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: t(`rarity.${it.rarity}`) })}
+        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: rarityLabel(it) })}
         aria-describedby={hover?.kind === 'item' && hover.item.id === it.id ? 'carta-item' : undefined}
         onClick={(e) => onPick(it.id, e.currentTarget)}
         onMouseEnter={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}

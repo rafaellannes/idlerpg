@@ -1357,7 +1357,7 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, 100%); }
 .bc-peca { position: relative; z-index: 1; width: 132px; height: 132px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 0; border-radius: 50%;
   color: var(--osso); background: radial-gradient(closest-side, #f07a2444, transparent); touch-action: manipulation; }
 .bc-peca img { width: 88px; height: auto; image-rendering: pixelated; pointer-events: none; }
-.bc-peca.r1 img { filter: drop-shadow(0 0 10px #5a8cff); } .bc-peca.r2 img { filter: drop-shadow(0 0 10px #ffd84a); } .bc-peca.r0 img { filter: drop-shadow(0 0 8px #e8e8e855); }
+.bc-peca.r1 img { filter: drop-shadow(0 0 10px #5a8cff); } .bc-peca.r2 img { filter: drop-shadow(0 0 10px #ffd84a); } .bc-peca.r3 img { filter: drop-shadow(0 0 12px #f07a24); } .bc-peca.r0 img { filter: drop-shadow(0 0 8px #e8e8e855); }
 .bc-peca.alvo { outline: 3px dashed #ffc04a; outline-offset: 6px; animation: bc-chama 0.8s ease-in-out infinite alternate; }
 .bc-peca:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
 @keyframes bc-chama { from { box-shadow: 0 0 6px #ffc04a55; } to { box-shadow: 0 0 26px #ffc04aaa; } }
@@ -1391,7 +1391,8 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, 100%); }
 /* a carta da peça (afixos clicáveis quando a ferramenta pede) e a prévia embaixo */
 .bc-direita { min-height: 0; max-height: 100cqh; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 2px; }
 .bc-carta { --rar: #e8e8e8; background: #0e0c12ee; border: 2px solid var(--rar); box-shadow: 0 0 18px color-mix(in srgb, var(--rar) 30%, transparent); }
-.bc-carta.r1 { --rar: #5a8cff; } .bc-carta.r2 { --rar: #ffd84a; }
+.bc-carta.r1 { --rar: #5a8cff; } .bc-carta.r2 { --rar: #ffd84a; } .bc-carta.r3 { --rar: #f07a24; border-style: double; border-width: 4px; }
+.bc-unico { padding: 0 16px 10px; font: var(--fs-m)/1.35 var(--t-texto); }
 .bc-carta .faixa { padding: 10px 16px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 28%, #0e0c12), #0e0c12); }
 .bc-carta .carta-nome { margin: 0; font: 700 var(--fs-t)/1.15 var(--t-titulo); color: var(--rar); }
 .bc-carta.r1 .carta-nome { color: #8ab8ff; }

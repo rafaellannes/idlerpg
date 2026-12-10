@@ -343,4 +343,6 @@ Formato: data — decisão — por quê.
   nos três números (`temper.delta`, só com a peça na heroína; a Têmpera é a única ferramenta sem sorteio), o resultado de
   cada forja nos três números (`last.delta`) com um contador (`last.n`) e quantos afixos cabem na raridade
   (`maxAffixes`). Até o Mercador ganhar a tela própria no trilho, o Mercador antigo abre por um botão na faixa das peças
-  ("Mercador") e volta por "Voltar à forja"; sair da Bancada fecha ele.
+  ("Mercador") e volta por "Voltar à forja"; sair da Bancada fecha ele. Abrasado na bigorna (F5): a etiqueta concorda
+  com a peça (`rarityLabel`), a carta mostra a mecânica (`UniqueBlock`, exportado do kit) e as ferramentas que ele recusa
+  ficam apagadas pelo motivo do worker; sem Calor, a carta diz "esta peça não tem Calor".

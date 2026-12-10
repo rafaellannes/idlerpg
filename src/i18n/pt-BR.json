@@ -827,7 +827,7 @@
   "bench.anvil.refineHint": "Clique no afixo que pulsa, na carta ao lado.",
   "bench.anvil.refineHint.touch": "Toque no afixo que pulsa, na carta.",
   "bench.heat.of": "{h} de {m}",
-  "bench.heat.none": "peça Comum não tem Calor",
+  "bench.heat.none": "esta peça não tem Calor",
   "bench.heat.aria": "Calor da peça: {h} de {m}",
   "bench.heat.next": "o próximo uso gasta até {n}",
   "bench.heat.hint": "Afinar e o Grampo gastam Calor. Peça fria não aceita mais; o Avivar devolve o Calor cheio por ouro, e o preço dobra a cada vez na mesma peça.",

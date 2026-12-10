@@ -257,7 +257,7 @@ function mechParams(p: Record<string, number | string>): Record<string, string> 
 }
 
 /** Abrasado na carta: a mecânica (números dos dados, prontos do worker), a desvantagem em vermelho e a barra do despertar. */
-function UniqueBlock({ u }: { u: NonNullable<ItemView['unique']> }) {
+export function UniqueBlock({ u }: { u: NonNullable<ItemView['unique']> }) {
   const span = u.next === null ? 1 : Math.max(1, u.next - u.prev);
   const frac = u.next === null ? 1 : Math.min(1, Math.max(0, (u.kills - u.prev) / span));
   return (
