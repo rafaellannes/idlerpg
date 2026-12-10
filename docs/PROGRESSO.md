@@ -65,6 +65,19 @@ visual, registros e commit.
    - regeneração, roubo de vida e vida por abate fora da vida efetiva;
    - Muralha lenta para limpar (comum 1,6–1,9 s);
    - dreno de ouro (F1).
+3g. [x] **Gatilhos, horda e Embalo** (2026-12-10, frente F4 parte B; detalhes em `docs/DECISOES.md`):
+   - sistema de gatilhos da especificação (C1–C7, menos o desenho de `trig` e `chain`, que é da F3);
+   - 3 Insígnias de cadeia, a onda do Turbilhão no marco 5 do Redemoinho e Fúria ao bloquear na Guarda Erguida;
+   - grupos maiores e mais fracos e a Ruptura com mais vivos;
+   - Embalo por abate dentro do mapa;
+   - ritmo reajustado com a Muralha: nível 30 em 4,07–5,05 h nas sementes 1 e 3.
+
+   Pendente:
+   - cadeias e abates em massa antes de 3 h (fonte de cadeia mais cedo, grupos maiores no começo ou Insígnia de presente encaixada sozinha);
+   - desenho dos efeitos de gatilho e do contador de cadeia na arena (F3);
+   - previsão de dano com a mecânica (1.9 da especificação; vai junto com os Abrasados, F5);
+   - propriedade de término com invocações;
+   - FPS do pico com CPU 4× (1% pior 39 fps, antes 69; tetos da arena na F3).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
