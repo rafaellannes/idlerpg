@@ -1244,12 +1244,30 @@ export class Game {
     return { ok: true };
   }
 
-  /** Insígnia de presente (1ª vitória no Salão): uma que caiba na skill principal e aumente o DPS dela, para ensinar o encaixe. */
+  /**
+   * Insígnia de presente (1ª vitória no Salão). Com `onboarding.json → insigniaGift`: a Insígnia de cadeia, encaixada
+   * sozinha na vaga vazia da skill principal (a primeira fonte de cadeia de quem não mexe; o jogador tira e troca depois).
+   * Sem vaga vazia, ou sem o campo, fica guardada como antes, com o aviso de encaixar.
+   */
   private grantInsignia(source: string, zone: string): void {
     const c = this.needChar();
-    const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
-    const id = giftInsignia(c, computeStats(c), rng.next());
+    const gift = DATA.onboarding.insigniaGift;
+    let id: string;
+    if (gift) id = gift.insignia;
+    else {
+      const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
+      id = giftInsignia(c, computeStats(c), rng.next());
+    }
     this.eco.grant(`ins:${id}`, 1, source);
+    const main = c.loadout[0];
+    const ins = DATA.insigniaById.get(id);
+    if (gift && main && ins && insigniaFits(ins, skillDef(main))) {
+      const idx = (c.insignias[main] ?? [null, null]).indexOf(null);
+      if (idx >= 0 && this.setInsignia(c, main, idx, id).ok) {
+        this.toast('toast.gotChainGift', 'good', { id, zone, skill: main });
+        return;
+      }
+    }
     this.toast('toast.gotInsigniaGift', 'good', { id, zone });
   }
 

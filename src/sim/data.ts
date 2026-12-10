@@ -119,6 +119,7 @@ function loadData() {
       for (const o of r.options ?? []) sources.push({ where: `${sk.id} rank ${r.at} ${o.id}`, list: o.triggers ?? [] });
     }
   }
+  if (onboarding.insigniaGift && !insigniaById.has(onboarding.insigniaGift.insignia)) throw new Error(`Presente: Insígnia desconhecida ${onboarding.insigniaGift.insignia}`);
   const triggerById = indexTriggers(sources, new Set(triggers.summons.map((x) => x.id)), new Set(skillById.keys()));
 
   return {

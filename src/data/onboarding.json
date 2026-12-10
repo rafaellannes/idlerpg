@@ -1,6 +1,7 @@
 {
   "bagFill": 0.75,
   "idleAuto": { "maps": 2 },
+  "insigniaGift": { "insignia": "fuse" },
   "taskAuto": { "maps": 5 },
   "automation": {
     "autoEquip": [{ "counter": "equip", "min": 3 }],

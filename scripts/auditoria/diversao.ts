@@ -134,7 +134,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       if (ts.id <= lastToast) continue;
       lastToast = ts.id;
       if (ts.key === 'toast.unlock') push(t, 'desbloqueio', String(ts.params?.tab ?? ''));
-      else if (ts.key === 'toast.gotInsignia' || ts.key === 'toast.gotInsigniaGift') push(t, 'insignia', ts.key);
+      else if (ts.key === 'toast.gotInsignia' || ts.key === 'toast.gotInsigniaGift' || ts.key === 'toast.gotChainGift') push(t, 'insignia', ts.key);
       else push(t, `aviso:${ts.key}`);
     }
     if (c.level !== level) { level = c.level; push(t, 'nivel', String(level)); }

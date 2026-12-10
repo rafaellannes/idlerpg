@@ -192,10 +192,11 @@ describe('primeira hora: ritmo e recompensas', () => {
     g.startMap();
     (g as unknown as { onComplete(run: unknown): void }).onComplete(g.run);
 
-    // Assert
-    const got = DATA.insignias.insignias.filter((i) => g.eco.balance(`ins:${i.id}`) > 0);
+    // Assert: guardada ou já encaixada na principal (o presente de cadeia vem encaixado), uma só e que cabe nela
+    const socketed = (g.char!.insignias[main.id] ?? []).filter((x): x is string => !!x);
+    const got = [...DATA.insignias.insignias.filter((i) => g.eco.balance(`ins:${i.id}`) > 0).map((i) => i.id), ...socketed];
     expect(got.length).toBe(1);
-    expect(insigniaFits(got[0]!, main)).toBe(true);
+    expect(insigniaFits(DATA.insigniaById.get(got[0]!)!, main)).toBe(true);
   });
 });
 

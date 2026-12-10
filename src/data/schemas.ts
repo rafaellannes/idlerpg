@@ -690,6 +690,9 @@ export const onboardingSchema = z.object({
   /** A automação libera depois de N ações à mão ("o que o jogador repete vira automação"). */
   /** Mapas seguidos sem comando do jogador até ligar as automações que faltam (com aviso). */
   idleAuto: z.object({ maps: z.number().int().min(1) }),
+  /** Presente da 1ª vitória nas zonas com `firstClearInsignia`: esta Insígnia (de cadeia), encaixada sozinha na vaga vazia
+   *  da skill principal. Sem o campo, o presente é a Insígnia que mais aumenta o DPS da principal, guardada. */
+  insigniaGift: z.object({ insignia: z.string() }).optional(),
   /**
    * Mapas seguidos com a tarefa de uma automação pendente (Lascas para um Coração...) sem o jogador fazer, mesmo mexendo
    * em outras coisas: liga a automação dela, com aviso (o jogador ativo não ficava com Lascas aos milhares).
