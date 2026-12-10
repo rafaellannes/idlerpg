@@ -20,17 +20,17 @@ ajustar e delega pra outras num fluxo organizado".
 | --- | --- | --- | --- | --- | --- | --- |
 | F0a | Telas e identidade (atmosfera, ícones) | itens 4, 7 e 10 do PROGRESSO | `src/ui`, `src/render/atmosphere.ts`, `room.ts`, `src/assets` | — | Idle ARPG browser game; ícones de talento em `claude/f0a-icones` | **feita** até `40bc227`; faltam os ícones de talento |
 | F0b | Skills novas do Guerreiro | S2, D7 | `combat.ts`, `skills.ts`, `slots.ts`, `arena.ts`, `classes.json`, `presets.json`, save | — | Mais variedade de skills do Guerreiro, na pasta principal (fluxo antigo) | **feita**: `87ee534` e `bdefd73` no `master` (488 testes) |
-| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** em `28ad4bf` (partes 1–8, save 10); parte 9 aberta: Primoroso nos Círculos sobre o Pátio |
+| F1 | Economia, objetivo e lojinha | D3, D4, D5, lojinha (adendo, seção 2) | `economy.ts`, `economy.json`, `events.json`, `src/sim/events/`, `snapshot.ts` (objetivo), Mercador da Bancada | — | F1: Economia, objetivo e lojinha (`local_8bb2f0bd-4b54-4d98-b4a8-987743b03752`), `claude/f1-economia-2b8bf0` | **integrada** até a parte 9 (`4ee6e7c`, save 10); parte 10 aberta: backup do save (R4 da reauditoria) |
 | F2 | Especificação de únicos e gatilhos (só documento; entregue em `cc19baf`, trocando o nome para Abrasado) | S3, D9, únicos (adendo, seção 1) | `docs/` | — | F2: Especificação de únicos e gatilhos (`local_f8da6b2a-f4d9-4ba3-8bad-48a496c7531d`), `claude/f2-spec-unicos-da7a14` | em andamento |
-| F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | em andamento |
-| F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `claude/admiring-taussig-9b603d` | parte A em andamento |
+| F3 | Legibilidade e peso dos golpes | P3.1 da 1ª auditoria; crítico, elite e raro | `src/render`, `src/audio` | — | F3: Efeitos e legibilidade da arena (`local_38583a47-32dd-45e6-9434-e5cd1e62196c`), `claude/f3-efeitos-eb7c22` | em andamento; recebeu a queda de FPS com CPU 4× (R7 da reauditoria: 1% pior 132 → 15,5 fps) |
+| F4 | Combate: A poções e balanceamento → B gatilhos e horda → C variedade (regra por Círculo, golpes de chefe, doenças na heroína e Antídoto) | P1, P2 (poções), S1, S3, S4, D1 | `combat.ts`, `stats.ts`, `zones.json`, `monsters.json`, `config.json` | parte A (poções e balanceamento pós-skills) livre; parte B (gatilhos e horda) espera a spec F2 aprovada | F4: Combate, parte A (`local_f6434767-e9dc-4713-ad54-607be43f3a28`), `claude/admiring-taussig-9b603d` | parte A **integrada** (`42cf058`, save 11); parte B em andamento (gatilhos, horda, acúmulo); ritmo reajustado no fim da parte B |
 | F5 | Únicos (implementação) | D9, S3, D2 | `items.ts`, `loot.ts`, `uniques.json`, `stats.ts`, ícones | gatilhos da F4 (nome Abrasado e Fase 1 decididos) | — | aguardando |
 | F6 | Fervor do mapa (Fase 1; a bênção de 1 entre 3 ficou para a Fase 2) | D2, D8 | `zones.json`, `game.ts`, janela Mapas | F4 parte B (densidade) e F1 integradas | — | aguardando |
-| F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | partes 4 e lâmina em andamento |
-| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 em andamento (porta 5178); cada tela depois do Equipamento começa por um esqueleto em HTML aprovado pelo usuário |
+| F8 | Arte e identidade: abertura (parte 4), lâmina das Lâminas Espectrais, marca em brasa no chão (parte 3) | identidade visual, P2.x da 1ª auditoria, pendência da F0b | tela de abertura em `src/ui`, `src/assets`, `art/prompts`; parte 3 em `room.ts` e `arena.ts` | parte 3 liberada (F0a no master); combina `arena.ts` com a F3 | F8: Arte e identidade (`local_819ed5cd-6ace-4f08-8fd2-ca47db8d938a`), `claude/f8-arte-identidade-d1d016` | lâmina e marca no chão **integradas** (`6a2253a`); abertura (`d30cd8a`) espera a base da F10; emblemas de atributo em andamento (até 12 gerações) |
+| F10 | Interface nova (UI/UX) pela estrutura aprovada: base (fontes, avisos, acessibilidade da F9), Tela do Herói, Equipamento como o esqueleto; depois as outras telas, uma por vez, com aprovação do usuário | `UI.md` e `prototipo-equipamento/` em `docs/auditoria/2026-12-10-ui/` | `src/ui`, `styles.css`, `App.tsx` | — | F10: Interface nova (`local_0886d554-b761-4e69-899b-80e6457230c3`), `claude/f10-interface-a49259` | partes 1–3 em andamento (porta 5178), com o R1 da reauditoria (toque na bolsa) na parte 1; depois do Equipamento, Atributos (esqueleto aprovado) |
 | F9 | Acessibilidade (entra na F10): contraste, alvo dos "+", atalhos de uma tecla, movimento reduzido, regiões, foco do Fechar | A1–A6 de `docs/auditoria/2026-12-10-acessibilidade/ACESSIBILIDADE.md` | `src/ui`, `styles.css`, `App.tsx`, `skills.tsx` | F0a integrada (`styles.css`, `frame.tsx`) | — | aguardando |
 | F7 | Fechar a Fase 1 | download < 3 MB, P8.4, revisão | vários | todas | — | fim |
-| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | Reauditoria completa do master (`local_034d6680-504f-4b00-9566-59ed66f89fd6`), `claude/determined-morse-0df8db` | em andamento, medindo o `master` em `1503936` (antes da F1) |
+| R | Reauditoria e nova medição de diversão | comparação com 2026-12-10 | `docs/auditoria/2026-12-10-reauditoria/` | F0a e F0b integradas (ok) | Reauditoria completa do master (`local_034d6680-504f-4b00-9566-59ed66f89fd6`), `claude/determined-morse-0df8db` | **feita** e integrada (`b5f23e4`, `docs/auditoria/2026-12-10-reauditoria/`); a F1 ficou para a próxima rodada |
 
 ## Decisões que esperam o usuário
 
@@ -41,6 +41,8 @@ Da F1 (nada trava; o jogo segue com o provisório):
 
 
 Decididas em 2026-12-10:
+- esqueleto da tela de **Atributos aprovado** ("Gostei da tela de Atributos"): `docs/auditoria/2026-12-10-ui/prototipo-atributos/`;
+  a F10 faz depois do Equipamento; a F8 desenha os 4 emblemas;
 - cada tela nova da interface começa por um esqueleto clicável em HTML, como o do Equipamento, que o usuário aprova
   antes de a F10 escrever o código (pergunta do usuário: "vai gerar em html antes igual essa?"); a coordenação monta os
   esqueletos em `docs/auditoria/2026-12-10-ui/` enquanto a F10 faz a base;
@@ -80,6 +82,11 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - O Martelo da semente 3 fica preso nos checks de resistência do Círculo VII: F4, parte A.
 
 ## Registro
+
+- 2026-12-10: integrados F4 parte A (`42cf058`: poções e balanceamento, save 11), F1 parte 9 (`4ee6e7c`), F8 lâmina e
+  marca (`6a2253a`, a abertura ficou no branch) e a reauditoria (`b5f23e4`); 662 testes e 59 de navegador. Achados da
+  reauditoria distribuídos: R1 (toque na bolsa, crítico) na F10, R7 (FPS com CPU 4×) na F3, R4 (backup do save) na F1.
+  Ritmo até o nível 30 (Redemoinho 3,5 h, Muralha 3,6–3,9 h) reajustado no fim da parte B da F4, numa medição só.
 
 - 2026-12-10: F1 integrada no `master` (`28ad4bf`, 13 commits: objetivo, bolsa, Covil, trocas, lista de compras, estoque,
   Mercador Errante, Avivar o Calor e aposta; save 10; 590 testes, 55 de navegador, build e orçamento ok). Dreno de ouro
