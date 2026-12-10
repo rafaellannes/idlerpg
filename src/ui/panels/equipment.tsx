@@ -40,9 +40,9 @@ const BOX_H = 560;
 
 type View = 'bag' | 'chest' | 'trash' | 'materials';
 const VIEWS: View[] = ['bag', 'chest', 'trash', 'materials'];
-type Rarity = 'all' | '0' | '1' | '2';
-const RARITIES: Rarity[] = ['all', '0', '1', '2'];
-const SHAPE: Record<Rarity, string> = { all: '✦', '0': '■', '1': '◆', '2': '★' };
+type Rarity = 'all' | '0' | '1' | '2' | '3';
+const RARITIES: Rarity[] = ['all', '0', '1', '2', '3'];
+const SHAPE: Record<Rarity, string> = { all: '✦', '0': '■', '1': '◆', '2': '★', '3': '⬟' };
 
 /** Em que espaços do boneco cabe cada tipo de peça (anel nos dois). */
 function fits(slot: ItemView['slot'], target: EquipSlot): boolean {

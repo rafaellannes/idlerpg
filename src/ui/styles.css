@@ -1157,6 +1157,7 @@ button.bc-afixo { cursor: pointer; }
 .espaco.r0 { border-color: #8d8d8d; }
 .espaco.r1 { border-color: #5a8cff; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 10px #5a8cff66; }
 .espaco.r2 { border-color: #ffd84a; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #000, 0 0 14px #ffd84a88; }
+.espaco.r3 { border-color: #f07a24; border-style: double; box-shadow: inset 0 0 0 2px #07060a, inset 0 0 18px #3a1408, 0 0 16px #f07a24aa; }
 .espaco:hover:not(.vazio) { background: #1e1828; }
 .espaco:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .espaco.mira { outline: 3px solid #ffc04a; outline-offset: 4px; }
@@ -1200,6 +1201,7 @@ button.bc-afixo { cursor: pointer; }
 .item img { width: auto; height: auto; image-rendering: pixelated; pointer-events: none; }
 .item.r1 { border-color: #5a8cff; box-shadow: inset 0 0 12px #000, 0 0 8px #5a8cff55; }
 .item.r2 { border-color: #ffd84a; box-shadow: inset 0 0 12px #000, 0 0 12px #ffd84a77; }
+.item.r3 { border-color: #f07a24; box-shadow: inset 0 0 12px #3a1408, 0 0 14px #f07a24aa; }
 .item:hover { background: #1e1828; }
 .item:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .item.levado { opacity: 0.35; }
@@ -1236,6 +1238,8 @@ button.bc-afixo { cursor: pointer; }
 .carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); margin-top: 2px; }
 .carta.r1 { border-color: #5a8cff; } .carta.r1 .faixa { background: linear-gradient(90deg, #1a2050, #0e0c12); } .carta.r1 .carta-nome { color: #8ab8ff; }
 .carta.r2 { border-color: #ffd84a; } .carta.r2 .faixa { background: linear-gradient(90deg, #4a3810, #0e0c12); } .carta.r2 .carta-nome { color: #ffd84a; }
+.carta.r3 { border-color: #f07a24; } .carta.r3 .faixa { background: linear-gradient(90deg, #4a1c0a, #0e0c12); } .carta.r3 .carta-nome { color: #f07a24; text-shadow: 0 0 8px #f07a2466; }
+.carta .item-unique { margin: 0 12px 6px; }
 .carta-fechar { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; font-size: var(--fs-xl); line-height: 24px; }
 .carta-afixos { list-style: none; margin: 0; padding: 8px 14px; display: grid; gap: 3px; }
 .carta-afixos .range { font-size: var(--fs-s); }

@@ -379,7 +379,7 @@ export function ItemCarta(p: {
       <div class="faixa">
         <div class="carta-nome"><span aria-hidden="true">{RARITY_SHAPE[it.rarity]}</span> {itemTitle(it)}
           {it.temper > 0 ? <span class="item-temper"> {t('item.temper', { n: it.temper })}</span> : null}</div>
-        <div class="carta-base">{t(`rarity.${it.rarity}`)} · {t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
+        <div class="carta-base">{rarityLabel(it)}{itemSubtitle(it) && it.unique ? <> · {itemSubtitle(it)}</> : null} · {t(`slot.${it.slot}`)} · {t('item.ilvl', { ilvl: it.ilvl })}
           {p.equipped ? <> · <b>{t('item.equipped')}</b></> : null}{it.locked ? <> · {t('item.locked')}</> : null}</div>
         {p.pinned && p.onClose ? <button type="button" class="fechar carta-fechar" aria-label={t('inv.closeHint')} onClick={p.onClose}>×</button> : null}
       </div>
@@ -390,10 +390,11 @@ export function ItemCarta(p: {
         {b.life ? <li>{t('item.lifeBase', { v: dec1(b.life) })}</li> : null}
         {[...it.implicits, ...it.affixes].map((a) => (
           <li key={`${a.id}-${a.tier}-${a.value}`} class="carta-afixo">
-            {a.fixed ? <span class="tier tier-fx">★</span> : <TierBadge tier={a.tier} />} {affixText(a)} <span class="range">{affixRange(a)}</span>
+            {a.fixed || it.unique ? <span class="tier tier-fx">★</span> : <TierBadge tier={a.tier} />} {affixText(a)} <span class="range">{affixRange(a)}</span>
           </li>
         ))}
       </ul>
+      {it.unique ? <UniqueBlock u={it.unique} /> : null}
       {d ? (
         <div class={`comparar ${it.cmp?.better ? 'melhor' : ''}`}>
           {it.cmp?.better ? <b>▲ {t('item.better')}</b> : null}
