@@ -392,6 +392,11 @@ Formato: data — decisão — por quê.
     - Por 10 min: 1–2 h 1,5 / 1,7 e 2–3 h 1,2 / 1,0 (master 1,0 / 0,7 e 0,7 / 0,6). A meta do D1 (pelo menos 1 até 3 h) é batida.
     - Depois de 3 h: 0,4–0,5 (master 0,3–0,4).
   - **Golden de 10 min**: igual ao do master (411 abates). Com a corrente a cada 9 s, o Pátio dava 409; com a recarga final, voltou.
+  - **Depois do rebase sobre o master `4ea1de4`** (com os Abrasados da F5 e a margem do Fervor da F6; sementes 1 e 3):
+    - nível 30 em 3,75–4,83 h (mediana ~4,5). O master sozinho dá 3,85–4,49 h (mediana ~4,1) e já tem 2 corridas abaixo de 4 h; os valores abaixo de 4 h não vêm desta parte;
+    - chefe em 35–57 s (master 29–50 s);
+    - mortes até 1,8/h, no tier certo até 0,8/h;
+    - 1ª hora: parado no nível 13,1, ativo no 13,5, Pátio aos 8 min, campanha aos 24–25 min.
   - **FPS** (banco com CPU 4×, mediana de 3; a máquina oscilou, com uma rodada ruim em cada lote):
     - pico com a parte C: 1% pior 52–58 fps. O master, medido hoje na mesma máquina, deu 47, e nenhuma medida passa de 60 nesta máquina hoje.
     - cena nova "regra" do banco (o pico com a regra Inferno, poças ao morrer): 33–50.
