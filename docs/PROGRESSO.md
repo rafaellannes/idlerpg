@@ -47,12 +47,15 @@ visual, registros e commit.
    - elite, raro e chefe devolvem cargas, e o chefe também a cada degrau de vida (75/50/25%);
    - o cartão de morte diz "Sem poção" e o que fazer;
    - tipos de poção nas vagas do cinto (Regeneração, Fúria, Guarda), com gatilho por condição, em dados
-     (`potions.json`), na aba IA do herói; save versão 10;
+     (`potions.json`), na aba IA do herói; save versão 11 (a 10 é da F1);
    - checks de resistência dos Círculos refeitos pela sonda de perigo e XP mais lenta: nível 30 em 4,05–5,86 h no modo
      versão (sementes 1 e 3).
 
    Medido (`diversao.ts` 10 h, sementes 11–14): mortes com o frasco vazio de 76% para 14% (parado) e de 60% para 20%
    (ativo), com 0,2–0,25 morte/h. A 1ª hora (personas) segue sem morte, com o Pátio aos 9 min e a campanha aos 27 min.
+   Depois do rebase sobre a F1: frasco vazio em 37% (2 de 6 mortes) e 13% (1 de 9), 0,16–0,23 morte/h, campanha aos
+   25–26 min; o nível 30 voltou a chegar um pouco antes (mediana 4,5 h; Redemoinho da semente 1 em 3,5 h), reajuste no
+   fim da parte B (horda).
    Pendente:
    - Antídoto e doenças na heroína (parte C, decisão da coordenação);
    - desenho do gole por tipo na arena (F3);
