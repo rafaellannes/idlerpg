@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto do Mercador</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --comum: #e8e8e8; --encantado: #5a8cff; --primoroso: #ffd84a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 190px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho balcao balcao";
+  background: radial-gradient(ellipse 40% 40% at 40% 50%, #3a2a10 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.bolso { display: flex; gap: 16px; margin-left: 12px; }
+.bolso span { display: flex; align-items: center; gap: 4px; font: 700 18px 'Alegreya SC'; font-variant-numeric: tabular-nums; }
+.bolso img { height: 24px; width: auto; }
+.bolso span.mexeu { animation: mexeu .6s ease-out; }
+@keyframes mexeu { 0% { color: var(--ouro); transform: translateY(-3px); } 100% { color: inherit; transform: none; } }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1010px; height: 590px; }
+h2 { margin: 0; font: 400 30px 'Jacquard 12'; color: var(--bronze); }
+.sub { font: 15px 'Alegreya'; color: var(--pedra); }
+
+/* o Mercador Errante, só quando passa no mapa */
+.errante { position: absolute; left: 0; top: 0; width: 590px; height: 128px; padding: 10px 14px; background: linear-gradient(90deg, #2a1a08, #15111b); border: 2px solid #6a4a2a; }
+.errante .topo { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.errante h2 { font-size: 24px; color: var(--ouro); }
+.ofertas { display: flex; gap: 14px; }
+.oferta { display: grid; grid-template-columns: 56px auto; gap: 8px; align-items: center; padding: 4px 10px 4px 4px; background: #0e0c12; border: 2px solid #3b3248; cursor: pointer; }
+.oferta:hover, .oferta:focus-visible { border-color: var(--ouro); outline: none; }
+.oferta.vendida { opacity: .35; cursor: default; }
+.preco { display: flex; align-items: center; gap: 4px; font: 700 17px 'Alegreya SC'; font-variant-numeric: tabular-nums; }
+.preco img { height: 20px; width: auto; }
+.preco.caro { color: var(--ruim); }
+
+/* estoque da área: prateleira com etiquetas de preço */
+.estoque { position: absolute; left: 0; top: 140px; width: 590px; }
+.estoque .topo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
+.areas { display: flex; gap: 6px; flex-basis: 100%; }
+.areas button { white-space: nowrap; height: 34px; padding: 0 12px; background: #15111b; border: 2px solid #2e2440; font: 15px 'Alegreya SC'; cursor: pointer; }
+.areas button.on { border-color: var(--brasa); color: var(--ouro); }
+.prateleira { display: grid; grid-template-columns: repeat(6, 88px); gap: 10px 10px; padding: 14px; background: linear-gradient(180deg, #2a1d12, #1a120c); border: 3px solid #4a3020; box-shadow: inset 0 -10px 0 #3a2616; }
+.peca { display: grid; justify-items: center; gap: 4px; cursor: pointer; background: none; border: 0; padding: 0; }
+.peca .cela { width: 84px; height: 84px; display: grid; place-items: center; background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 14px #000; }
+.peca .cela img { height: 44px; width: auto; }
+.peca.r1 .cela { border-color: var(--encantado); } .peca.r2 .cela { border-color: var(--primoroso); box-shadow: inset 0 0 14px #000, 0 0 10px #ffd84a66; }
+.peca.on .cela { outline: 3px solid var(--ouro); outline-offset: 2px; }
+.peca.vendida { opacity: .3; cursor: default; }
+.peca .melhor { position: absolute; }
+.peca:focus-visible .cela { outline: 2px solid #6fe3ff; }
+.renova { white-space: nowrap; display: flex; align-items: center; gap: 6px; font: 15px 'Alegreya SC'; color: var(--pedra); }
+.renova img { height: 20px; width: auto; }
+.comprar { margin-top: 12px; display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.acao { height: 46px; padding: 0 18px; background: #2a1408; border: 2px solid var(--brasa); color: var(--ouro); font: 700 17px 'Alegreya SC'; cursor: pointer; box-shadow: 0 0 12px #f07a2455; display: flex; align-items: center; gap: 8px; }
+.acao img { height: 22px; width: auto; }
+.acao[disabled] { opacity: .4; cursor: default; box-shadow: none; }
+.acao:focus-visible { outline: 2px solid #6fe3ff; }
+
+/* aposta: escolher o espaço, ver as chances, apostar; a peça se revela */
+.aposta { position: absolute; left: 620px; top: 0; width: 390px; height: 590px; padding: 12px 16px; background: #120e18; border: 2px solid #3b3248; }
+.espacos { display: grid; grid-template-columns: repeat(5, 58px); gap: 8px; margin: 10px 0; }
+.espaco { width: 58px; height: 58px; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; cursor: pointer; padding: 0; }
+.espaco img { height: 36px; width: auto; opacity: .5; filter: grayscale(.6); }
+.espaco.on { border-color: var(--ouro); } .espaco.on img { opacity: 1; filter: none; }
+.espaco:focus-visible { outline: 2px solid #6fe3ff; }
+.chances { display: grid; gap: 6px; margin: 8px 0; }
+.chance { display: grid; grid-template-columns: 112px 1fr 50px; gap: 8px; align-items: center; font: 16px 'Alegreya SC'; }
+.chance .barra { height: 12px; background: #2e2440; } .chance .barra i { display: block; height: 100%; }
+.chance b { text-align: right; font-variant-numeric: tabular-nums; }
+.garantia { display: flex; align-items: center; gap: 8px; margin: 6px 0; font: 16px 'Alegreya SC'; color: var(--primoroso); }
+.garantia .gomos { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; flex: 1; height: 10px; }
+.garantia .gomos i { background: #2e2440; } .garantia .gomos i.cheio { background: var(--primoroso); }
+.resultado { margin-top: 12px; height: 150px; display: grid; place-items: center; border: 2px dashed #3b3248; position: relative; }
+.resultado .cela { width: 96px; height: 96px; display: grid; place-items: center; background: #0e0c12; border: 3px solid #3b3248; }
+.resultado .cela img { height: 56px; width: auto; }
+.resultado.r1 .cela { border-color: var(--encantado); box-shadow: 0 0 18px #5a8cff88; }
+.resultado.r2 .cela { border-color: var(--primoroso); box-shadow: 0 0 26px #ffd84aaa; }
+.resultado .nome { position: absolute; bottom: 8px; font: 700 17px 'Alegreya SC'; }
+.resultado.gira .cela { animation: gira .9s steps(9); }
+@keyframes gira { 0% { border-color: var(--comum); } 33% { border-color: var(--encantado); } 66% { border-color: var(--primoroso); } 100% { border-color: #3b3248; } }
+.resultado .vazio { color: var(--pedra); }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); } .delta.nada { color: var(--pedra); }
+
+/* balcão: comprar materiais, trocar com taxa fixa, desmanchar em lote */
+.balcao { grid-area: balcao; display: grid; grid-template-columns: 1fr 1.25fr .8fr; gap: 26px; padding: 12px 28px 16px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.balcao h2 { font-size: 24px; margin-bottom: 8px; }
+.linhas { display: grid; gap: 6px; }
+.linha { display: flex; align-items: center; gap: 8px; height: 30px; font: 16px 'Alegreya SC'; }
+.linha img { height: 24px; width: auto; }
+.linha .seta { color: var(--pedra); }
+.linha .tem { color: var(--pedra); font-size: 14px; }
+.mini { margin-left: auto; height: 28px; padding: 0 10px; background: #15111b; border: 2px solid #3b3248; font: 700 14px 'Alegreya SC'; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.mini + .mini { margin-left: 0; }
+.mini img { height: 16px; }
+.mini:hover:not([disabled]) { border-color: var(--bronze); }
+.mini[disabled] { opacity: .35; cursor: default; }
+.mini:focus-visible { outline: 2px solid #6fe3ff; }
+
+.carta { position: fixed; width: 310px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 20px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta ul { list-style: none; margin: 0; padding: 8px 14px; display: grid; gap: 3px; font-size: 16px; }
+.carta li::before { content: '◆ '; color: #6e5f80; font-size: 11px; }
+.carta .comp { display: flex; gap: 14px; padding: 0 14px 10px; font: 16px 'Alegreya SC'; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <a href="../prototipo-bancada/bancada.html" aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></a>
+    <button class="ativo" aria-label="Mercador" aria-current="page"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas (ainda sem esqueleto)</span></button>
+    <button aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro (ainda sem esqueleto)</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Mercador</h1><div class="bolso" id="bolso" aria-label="Carteira"></div></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <section class="errante" id="errante" aria-label="Mercador Errante"></section>
+      <section class="estoque" aria-label="Estoque da área">
+        <div class="topo"><h2>Estoque</h2><span class="renova" id="renova"></span><div class="areas" id="areas" role="group" aria-label="Área do estoque"></div></div>
+        <div class="prateleira" id="prateleira"></div>
+        <div class="comprar" id="comprar"></div>
+      </section>
+      <section class="aposta" aria-label="Aposta">
+        <h2>Aposta</h2>
+        <div class="sub">Escolha o espaço; a raridade sai no sorteio.</div>
+        <div class="espacos" id="espacos" role="radiogroup" aria-label="Espaço da aposta"></div>
+        <div class="chances" id="chances"></div>
+        <div class="garantia" id="garantia"></div>
+        <div class="sub" id="restam"></div>
+        <button class="acao" id="apostar" style="margin-top:10px"></button>
+        <div class="resultado" id="resultado"><span class="vazio">A peça aparece aqui</span></div>
+      </section>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="balcao" aria-label="Balcão">
+    <div><h2>Comprar</h2><div class="linhas" id="vender"></div></div>
+    <div><h2>Trocar</h2><div class="linhas" id="trocas"></div></div>
+    <div><h2>Desmanchar</h2><div class="linhas" id="desmanche"></div></div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<script>
+const IC = { gold: '{{material:gold}}', shard: '{{material:shard}}', ash: '{{material:ash}}', ascension: '{{material:ascension}}', reforge: '{{material:reforge}}',
+  polish: '{{material:polish}}', heart: '{{material:heart}}', time: '{{glyph:time}}', ins: '{{glyph:power}}' };
+const ITENS = {
+  weapon: '{{item:broadsword}}', shield: '{{item:tower_shield}}', helm: '{{item:horned_helm}}', chest: '{{item:cuirass}}', gloves: '{{item:spiked_gauntlets}}',
+  boots: '{{item:plate_greaves}}', belt: '{{item:leather_belt}}', amulet: '{{item:crimson_amulet}}', ring: '{{item:gold_ring}}',
+  hand_axe: '{{item:hand_axe}}', exile_helm: '{{item:exile_helm}}', chainmail: '{{item:chainmail}}', leather_boots: '{{item:leather_boots}}', rupture_ring: '{{item:rupture_ring}}',
+  onyx_amulet: '{{item:onyx_amulet}}', buckler: '{{item:buckler}}', ashen_blade: '{{item:ashen_blade}}', gauntlets: '{{item:gauntlets}}', crest_shield: '{{item:crest_shield}}',
+};
+const NOME_ESPACO = { weapon: 'Arma', shield: 'Escudo', helm: 'Elmo', chest: 'Peito', gloves: 'Luvas', boots: 'Botas', belt: 'Cinto', amulet: 'Amuleto', ring: 'Anel' };
+const ARTIGO = { weapon: 'numa Arma', shield: 'num Escudo', helm: 'num Elmo', chest: 'num Peito', gloves: 'em Luvas', boots: 'em Botas', belt: 'num Cinto', amulet: 'num Amuleto', ring: 'num Anel' };
+const RAR = ['Comum', 'Encantado', 'Primoroso'], COR = ['#e8e8e8', '#5a8cff', '#ffd84a'], FORMA = ['■', '◆', '★'];
+const MAT = { gold: 'Ouro', shard: 'Lascas de Ruptura', ash: 'Cinza Arcana', ascension: 'Pedra de Ascensão', reforge: 'Martelo de Reforja', polish: 'Óleo de Polimento', heart: 'Coração da Ruptura' };
+// Números do jogo: economy.json (vendor, trades, gamble, shop) e events.json (merchant). Itens e sorteios são de mentira.
+const VENDA = [['polish', 600], ['reforge', 2200], ['ascension', 3000], ['ins', 2500]];
+const TROCAS = [['shard', 10, 'ash', 1], ['ascension', 1, 'ash', 8], ['reforge', 1, 'ash', 6], ['polish', 1, 'ash', 2]];
+const PESOS = [55, 35, 10], GARANTIA = 20;
+let bolso = { gold: 24350, shard: 186, ash: 340, ascension: 4, reforge: 3, polish: 12, heart: 1, ins: 0 };
+let semente = 11; const sorte = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+const br = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const $ = (q) => document.querySelector(q);
+const AREAS = [{ id: 'z1', nome: 'Pátio em Cinzas', renova: 4 }, { id: 'z2', nome: 'Salão da Geada', renova: 7 }, { id: 'c3', nome: 'Círculo III', renova: 2 }];
+let area = 'c3', espaco = 'helm', semPrimoroso = 3;
+const apostas = { z1: 5, z2: 5, c3: 5 };
+const peca = (icone, nome, r, preco, afixos, ganho) => ({ icone, nome, r, preco, afixos, ganho, vendida: false });
+const ESTOQUE = {
+  z1: [peca('hand_axe', 'Machadinha Gasta', 1, 420, ['+8% de dano físico aumentado'], { dano: -12 }), peca('leather_boots', 'Botas de Couro', 1, 380, ['+12 de vida máxima'], { vida: -40 }),
+    peca('buckler', 'Broquel', 1, 400, ['+3% de bloqueio'], { def: -60 }), peca('chainmail', 'Cota de Malha', 2, 1500, ['+30 de vida máxima', '+12 de armadura'], { vida: -10 })],
+  z2: [peca('ashen_blade', 'Lâmina de Cinza', 1, 760, ['+14% de dano físico aumentado', '+4% de velocidade de ataque'], { dano: -6 }), peca('exile_helm', 'Elmo do Exílio', 2, 2100, ['+28 de vida máxima', '+9% de chance de crítico'], { vida: 6, dano: 3 }),
+    peca('gauntlets', 'Manoplas', 1, 690, ['+6% de velocidade de ataque'], { dano: 4 }), peca('rupture_ring', 'Anel da Fenda', 1, 820, ['+3 de dano físico adicionado'], { dano: 9 }), peca('crest_shield', 'Escudo de Brasão', 1, 740, ['+14% de resistência a raio'], { def: 38 })],
+  c3: [peca('ashen_blade', 'Lâmina Abrasiva', 2, 3150, ['+24% de dano físico aumentado', '+6 de dano físico adicionado', '+11% de chance de crítico'], { dano: 41 }),
+    peca('exile_helm', 'Elmo do Arauto', 1, 1290, ['+38 de vida máxima', '+18% de resistência a raio'], { vida: 38, def: 92 }), peca('onyx_amulet', 'Amuleto de Ônix', 1, 1240, ['+8% de dano aumentado'], { dano: 14 }),
+    peca('gauntlets', 'Manoplas do Círculo', 1, 1180, ['+9% de velocidade de ataque', '+20 de vida máxima'], { dano: 11, vida: 20 }), peca('crest_shield', 'Escudo da Fenda', 2, 3400, ['+26% de bloqueio', '+22% de resistência a fogo', '+40 de vida máxima'], { def: 210, vida: 40 }),
+    peca('rupture_ring', 'Anel de Brasa', 1, 1100, ['+4 de dano de fogo adicionado'], { dano: -3 })],
+};
+let escolhida = null;
+const ERRANTE = [{ tipo: 'item', p: peca('crest_shield', 'Escudo Andarilho', 2, 2550, ['+30% de bloqueio', '+18% de resistência a frio'], { def: 140 }) },
+  { tipo: 'cinza', n: 32, preco: 256, vendida: false }, { tipo: 'item', p: peca('leather_boots', 'Botas do Caminho', 1, 640, ['+14% de velocidade de movimento'], { vida: 0 }) }];
+const BASE = { dano: 408, vida: 1050, def: 1708 };
+
+function anima(el, de, para) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 320); el.textContent = br(Math.round(de + (para - de) * k)); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+let ultimo = { ...BASE };
+function numeros(previa) {
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (BASE[k] !== ultimo[k]) anima(el, ultimo[k], BASE[k]); else el.textContent = br(BASE[k]);
+    const d = $('#d-' + k);
+    if (previa) { const v = previa[k] ?? 0; d.textContent = v === 0 ? '—' : (v > 0 ? '▲' : '▼') + br(Math.abs(v)); d.className = 'delta ' + (v > 0 ? 'sobe' : v < 0 ? 'desce' : 'nada'); }
+    else d.textContent = '';
+  }
+  ultimo = { ...BASE };
+}
+function desenhaBolso(mexeu = []) {
+  $('#bolso').innerHTML = ['gold', 'shard', 'ash', 'ascension', 'reforge', 'polish', 'heart'].map((k) =>
+    `<span class="${mexeu.includes(k) ? 'mexeu' : ''}" title="${MAT[k]}" aria-label="${MAT[k]}: ${bolso[k]}"><img src="${IC[k]}" alt="">${k === 'gold' ? br(bolso.gold / 1000, 1) + 'k' : br(bolso[k])}</span>`).join('');
+}
+const precoHtml = (v) => `<span class="preco ${bolso.gold < v ? 'caro' : ''}"><img src="${IC.gold}" alt="">${br(v)}</span>`;
+function cartaPeca(p, e) {
+  carta(COR[p.r], `${FORMA[p.r]} ${p.nome}`, `${RAR[p.r]} · nível da área`, `<ul>${p.afixos.map((a) => `<li>${a}</li>`).join('')}</ul>` +
+    `<div class="comp">${['dano', 'vida', 'def'].map((k) => p.ganho[k] ? `<span style="color:${p.ganho[k] > 0 ? 'var(--bom)' : 'var(--ruim)'}">${{ dano: 'Dano', vida: 'Vida', def: 'Defesa' }[k]} ${p.ganho[k] > 0 ? '+' : ''}${p.ganho[k]}</span>` : '').join('')}</div>`, e);
+  numeros(p.ganho);
+}
+function desenhaErrante() {
+  const e = $('#errante');
+  e.innerHTML = `<div class="topo"><h2>Mercador Errante</h2><span class="sub">passou neste mapa; as ofertas somem quando o mapa acaba</span></div><div class="ofertas">${ERRANTE.map((o, i) =>
+    `<button class="oferta ${o.tipo === 'item' ? (o.p.vendida ? 'vendida' : '') : (o.vendida ? 'vendida' : '')}" data-i="${i}">${o.tipo === 'item'
+      ? `<span class="peca r${o.p.r}" style="pointer-events:none"><span class="cela" style="width:52px;height:52px"><img src="${ITENS[o.p.icone]}" alt="" style="height:32px"></span></span>${precoHtml(o.p.preco)}`
+      : `<img src="${IC.ash}" alt="" style="height:32px;justify-self:center"><span><b style="font:700 15px 'Alegreya SC'">${o.n} Cinza</b><br>${precoHtml(o.preco)}</span>`}</button>`).join('')}</div>`;
+  e.querySelectorAll('.oferta').forEach((b) => {
+    const o = ERRANTE[Number(b.dataset.i)];
+    b.addEventListener('click', () => {
+      const preco = o.tipo === 'item' ? o.p.preco : o.preco;
+      if ((o.tipo === 'item' ? o.p.vendida : o.vendida) || bolso.gold < preco) return som(90, .18, 'square', .1);
+      bolso.gold -= preco; if (o.tipo === 'item') o.p.vendida = true; else { o.vendida = true; bolso.ash += o.n; }
+      desenhaBolso(['gold', 'ash']); desenhaErrante(); moedas();
+    });
+    if (o.tipo === 'item') { b.addEventListener('mouseenter', (ev) => cartaPeca(o.p, ev)); b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', () => { esconde(); numeros(null); }); }
+  });
+}
+function desenhaEstoque() {
+  const a = AREAS.find((x) => x.id === area);
+  $('#renova').innerHTML = `<img src="${IC.time}" alt="">renova em ${a.renova} mapas`;
+  $('#areas').innerHTML = AREAS.map((x) => `<button class="${x.id === area ? 'on' : ''}" data-a="${x.id}">${x.nome}</button>`).join('');
+  $('#areas').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { area = b.dataset.a; escolhida = null; desenhaEstoque(); desenhaAposta(); }));
+  const lista = ESTOQUE[area];
+  $('#prateleira').innerHTML = lista.map((p, i) => `<button class="peca r${p.r} ${escolhida === i ? 'on' : ''} ${p.vendida ? 'vendida' : ''}" data-i="${i}" aria-label="${p.nome}, ${br(p.preco)} de ouro"><span class="cela"><img src="${ITENS[p.icone]}" alt=""></span>${p.vendida ? '<span class="sub">vendida</span>' : precoHtml(p.preco)}</button>`).join('');
+  $('#prateleira').querySelectorAll('.peca').forEach((b) => {
+    const i = Number(b.dataset.i), p = lista[i];
+    b.addEventListener('click', () => { if (p.vendida) return; escolhida = i; desenhaEstoque(); });
+    b.addEventListener('dblclick', () => compra(i));
+    b.addEventListener('mouseenter', (e) => cartaPeca(p, e)); b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', () => { esconde(); numeros(null); });
+  });
+  const p = escolhida !== null ? lista[escolhida] : null;
+  $('#comprar').innerHTML = p ? `<button class="acao" id="comprar-b" ${bolso.gold < p.preco ? 'disabled' : ''}><img src="${IC.gold}" alt="">Comprar ${p.nome} por ${br(p.preco)}</button>` : '<span class="sub">Clique numa peça para ver; dois cliques compram.</span>';
+  $('#comprar-b')?.addEventListener('click', () => compra(escolhida));
+}
+function compra(i) {
+  const p = ESTOQUE[area][i];
+  if (p.vendida || bolso.gold < p.preco) return som(90, .18, 'square', .1);
+  bolso.gold -= p.preco; p.vendida = true; escolhida = null;
+  desenhaBolso(['gold']); desenhaEstoque(); moedas(); esconde(); numeros(null);
+}
+function desenhaAposta() {
+  $('#espacos').innerHTML = Object.keys(NOME_ESPACO).map((k) => `<button class="espaco ${k === espaco ? 'on' : ''}" role="radio" aria-checked="${k === espaco}" aria-label="${NOME_ESPACO[k]}" data-k="${k}"><img src="${ITENS[k]}" alt=""></button>`).join('');
+  $('#espacos').querySelectorAll('.espaco').forEach((b) => b.addEventListener('click', () => { espaco = b.dataset.k; desenhaAposta(); }));
+  const pesos = area === 'z1' ? [61, 39, 0] : PESOS, tot = pesos.reduce((a, b) => a + b, 0);
+  $('#chances').innerHTML = pesos.map((w, r) => `<div class="chance"><span style="color:${COR[r]}">${FORMA[r]} ${RAR[r]}</span><span class="barra"><i style="width:${100 * w / tot}%;background:${COR[r]}"></i></span><b>${br(100 * w / tot)}%</b></div>`).join('');
+  const faltam = GARANTIA - semPrimoroso;
+  $('#garantia').innerHTML = area === 'z1' ? '<span style="color:var(--pedra)">No Pátio da campanha não sai Primoroso.</span>'
+    : `<span>★ garantido em ${faltam}</span><span class="gomos">${Array.from({ length: GARANTIA }, (_, i) => `<i class="${i < semPrimoroso ? 'cheio' : ''}"></i>`).join('')}</span>`;
+  $('#restam').textContent = `Restam ${apostas[area]} de 5 apostas nesta área; voltam quando o estoque renovar.`;
+  const b = $('#apostar');
+  b.innerHTML = `<img src="${IC.gold}" alt="">Apostar 300 ${ARTIGO[espaco]}`;
+  b.disabled = apostas[area] <= 0 || bolso.gold < 300;
+}
+$('#apostar').addEventListener('click', () => {
+  if (apostas[area] <= 0 || bolso.gold < 300) return;
+  bolso.gold -= 300; apostas[area]--; desenhaBolso(['gold']);
+  const pesos = area === 'z1' ? [61, 39, 0] : PESOS;
+  let r; if (area !== 'z1' && semPrimoroso + 1 >= GARANTIA) r = 2; else { const x = sorte() * pesos.reduce((a, b) => a + b, 0); r = x < pesos[0] ? 0 : x < pesos[0] + pesos[1] ? 1 : 2; }
+  semPrimoroso = r === 2 ? 0 : semPrimoroso + 1;
+  const res = $('#resultado');
+  res.className = 'resultado gira'; res.innerHTML = `<span class="cela"><img src="${ITENS[espaco]}" alt=""></span>`;
+  som(300, .1, 'triangle'); setTimeout(() => som(360, .1, 'triangle'), 200); setTimeout(() => som(420, .1, 'triangle'), 400);
+  setTimeout(() => {
+    res.className = 'resultado r' + r;
+    res.innerHTML = `<span class="cela"><img src="${ITENS[espaco]}" alt=""></span><span class="nome" style="color:${COR[r]}">${FORMA[r]} ${NOME_ESPACO[espaco]} ${RAR[r]}${r === 2 ? '!' : ''}</span>`;
+    som(r === 2 ? 880 : r === 1 ? 660 : 440, r === 2 ? .5 : .25, 'triangle');
+    desenhaAposta();
+  }, 900);
+});
+function desenhaBalcao() {
+  $('#vender').innerHTML = VENDA.map(([k, v]) => `<div class="linha"><img src="${IC[k]}" alt="">${k === 'ins' ? 'Insígnia aleatória' : MAT[k]}<button class="mini" data-k="${k}" ${bolso.gold < v ? 'disabled' : ''}><img src="${IC.gold}" alt="">${br(v)}</button></div>`).join('');
+  $('#vender').querySelectorAll('.mini').forEach((b) => b.addEventListener('click', () => { const [k, v] = VENDA.find((x) => x[0] === b.dataset.k); if (bolso.gold < v) return; bolso.gold -= v; bolso[k]++; desenhaBolso(['gold', k]); desenhaBalcao(); moedas(); }));
+  $('#trocas').innerHTML = TROCAS.map(([de, n, para, m], i) => { const max = Math.floor(bolso[de] / n);
+    return `<div class="linha">${n}<img src="${IC[de]}" alt="" title="${MAT[de]}"><span class="seta">→</span>${m}<img src="${IC[para]}" alt="" title="${MAT[para]}"><span class="tem">(tem ${br(bolso[de])})</span><button class="mini" data-i="${i}" data-x="1" ${max < 1 ? 'disabled' : ''}>Trocar</button>${max > 1 ? `<button class="mini" data-i="${i}" data-x="${max}">Tudo ×${br(max)}</button>` : ''}</div>`; }).join('');
+  $('#trocas').querySelectorAll('.mini').forEach((b) => b.addEventListener('click', () => { const [de, n, para, m] = TROCAS[Number(b.dataset.i)], x = Number(b.dataset.x); bolso[de] -= n * x; bolso[para] += m * x; desenhaBolso([de, para]); desenhaBalcao(); som(520, .12, 'triangle'); }));
+  $('#desmanche').innerHTML = [['Comuns da bolsa', 9, 18], ['Encantados também', 14, 52]].map(([t, n, c], i) =>
+    `<div class="linha">${t}<span class="tem">(${n})</span><button class="mini" data-i="${i}">+${c}<img src="${IC.ash}" alt=""></button></div>`).join('');
+  $('#desmanche').querySelectorAll('.mini').forEach((b) => b.addEventListener('click', () => { const c = Number(b.textContent.replace(/\D/g, '')); bolso.ash += c; b.disabled = true; desenhaBolso(['ash']); som(110, .35, 'sawtooth', .08); }));
+}
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function moedas() { som(980, .06, 'square', .08); setTimeout(() => som(1300, .08, 'square', .06), 60); }
+function carta(cor, nome, base, html, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>${html}`;
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+desenhaBolso(); desenhaErrante(); desenhaEstoque(); desenhaAposta(); desenhaBalcao(); numeros(null); encaixaTela();
+</script>
+</body>
+</html>
