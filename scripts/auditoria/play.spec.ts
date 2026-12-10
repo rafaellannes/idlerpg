@@ -75,7 +75,7 @@ async function openTab(page: Page, label: string): Promise<boolean> {
   return true;
 }
 async function closeTab(page: Page): Promise<void> {
-  const b = page.locator('.janela .fechar').first();
+  const b = page.locator('.tela-heroi .fechar').first();
   if (await b.count()) await b.click();
   await sleep(100);
 }

@@ -12,8 +12,7 @@ import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
 import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from './icons';
 import { MapReportCard, Objective, toastParams } from './hud';
-import { WindowBoundary } from './kit';
-import { KEY_OF, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
+import { KEY_OF, openWindow, toggleWindow, type TabId } from './nav';
 import { portraitStyle } from './portrait';
 import { prefs } from './prefs';
 import { shortcutLabel } from './hotkeys';
@@ -443,22 +442,5 @@ function Slot(p: { left: number; keyLabel: string; title: string; active?: boole
       <kbd>{p.keyLabel}</kbd>
       {p.children}
     </div>
-  );
-}
-
-// ─────────────────────────────── janela ───────────────────────────────
-
-/** Janela presa à direita, sobre o mundo (o combate continua visível à esquerda). */
-export function WindowHost({ children }: { children: (id: TabId) => ComponentChildren }) {
-  const id = openWindow.value;
-  if (!id) return null;
-  return (
-    <section class={`janela moldura janela-${id}`} role="dialog" aria-label={t(`tab.${id}`)}>
-      <header class="janela-topo">
-        <h2>{t(`tab.${id}`)}</h2>
-        <button type="button" class="fechar" aria-label={t('act.close')} onClick={closeWindow}>×</button>
-      </header>
-      <div class="janela-corpo"><WindowBoundary resetKey={id}>{children(id)}</WindowBoundary></div>
-    </section>
   );
 }

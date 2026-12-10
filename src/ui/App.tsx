@@ -4,11 +4,12 @@ import { t } from '../i18n';
 import { Arena } from '../render/arena';
 import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
-import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, WindowHost, ZoneBoss } from './frame';
+import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from './frame';
+import { HeroScreen } from './heroScreen';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { primeSeen } from './seen';
-import { TAB_ORDER, closeWindow, toggleWindow, type TabId } from './nav';
+import { TAB_ORDER, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
 import { keyAction } from './hotkeys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
@@ -159,13 +160,15 @@ function GameScreen({ state }: { state: StateSnapshot }) {
   useEffect(() => { primeSeen(state.inventory.map((i) => i.id)); }, []);
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
+  const menuOpen = openWindow.value !== null;
   return (
     <main class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
       <h1 class="so-leitor">{t('game.title')}</h1>
-      <section class="mundo" aria-label={t('hud.arena')}>
+      {/* Com a Tela do Herói aberta, o jogo segue rodando atrás, escurecido e inerte (fora do Tab e do leitor). */}
+      <section class="mundo" aria-label={t('hud.arena')} inert={menuOpen}>
         <ArenaView />
       </section>
-      <div class="hud-raiz">
+      <div class="hud-raiz" inert={menuOpen}>
         <MenuDock state={state} tabs={visibleTabs} dots={dots} />
         <GuideBubble state={state} tabs={visibleTabs} />
         <HeroCard state={state} />
@@ -173,11 +176,11 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <RightColumn state={state} />
         <Chronicle />
         <BottomBlock state={state} />
-        <WindowHost>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</WindowHost>
         <DeathCard state={state} />
         <SaveWarning />
         <SaveNoticeCard />
       </div>
+      <HeroScreen tabs={visibleTabs} dots={dots}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
       <Toasts />
       <ConfirmHost />
     </main>

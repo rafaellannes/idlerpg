@@ -49,7 +49,7 @@ async function openWindow(page: Page, label: string): Promise<boolean> {
   const btn = page.locator(`nav.menu button[aria-label="${label}"]`);
   if (!(await btn.count())) return false;
   if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
-  await page.locator('.janela').waitFor({ timeout: 3000 });
+  await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
   await sleep(200);
   return true;
 }
@@ -119,7 +119,7 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
     if (!(await openWindow(page, label))) { locked.push(label); continue; }
     screens.push(await runAxe(page, label));
     // Abas internas da janela (Bancada: Forjar/Mercador/Receitas; Inventário: Lixeira/Materiais/Baú; Skills: árvore).
-    const tabs = page.locator('.janela [role="tab"]');
+    const tabs = page.locator('.tela-corpo [role="tab"]');
     const n = await tabs.count();
     for (let i = 1; i < n; i++) {
       const name = ((await tabs.nth(i).textContent()) ?? `aba ${i}`).trim().slice(0, 24);
@@ -132,9 +132,9 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
     // Esc fecha a janela?
     await page.keyboard.press('Escape');
     await sleep(200);
-    if (await page.locator('.janela').count()) {
+    if (await page.locator('.tela-heroi').count()) {
       escNaoFecha.push(label);
-      await page.locator('.janela .fechar').first().click().catch(() => undefined);
+      await page.locator('.tela-heroi .fechar').first().click().catch(() => undefined);
       await sleep(150);
     }
   }

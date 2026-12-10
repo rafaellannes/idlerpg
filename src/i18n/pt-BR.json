@@ -1173,6 +1173,7 @@
   "hud.attention.inventory.good": "Há item melhor que o equipado na bolsa",
   "hud.attention.inventory.warn": "Bolsa cheia: drops novos vendem o pior item",
   "hud.arena": "Arena",
+  "hero.screens": "Telas do herói",
   "hud.route": "Rota do mapa e objetivo",
   "hud.chronicle": "Crônica",
   "hud.chronicle.empty": "Drops raros, chefes e níveis aparecem aqui.",

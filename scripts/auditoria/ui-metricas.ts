@@ -26,7 +26,7 @@ const slug = (s: string) => s.normalize('NFD').replace(/[^\w]/g, '').toLowerCase
 
 interface Metrics {
   screen: string;
-  fonts: Record<string, number>; fontSizes: number; textColors: number; backgrounds: number; borders: number;
+  fonts: Record<string, number>; fontSizes: number; sizeList: string[]; textColors: number; backgrounds: number; borders: number;
   radii: string[]; shadows: number; words: number; textBlocks: number; controls: number; smallText: number;
   uiCoverPct: number; allCapsLabels: number; centeredBlocks: number; nativeControls: number; emoji: number;
   /** Avisos visíveis ao mesmo tempo (meta da F10: no máximo 1) e blocos de texto em fonte de sistema (meta: 0). */
@@ -89,7 +89,7 @@ async function measure(page: Page, screen: string): Promise<Metrics> {
       }
     }
     return {
-      screen: name, fonts: Object.fromEntries(fonts), fontSizes: sizes.size, textColors: colors.size, backgrounds: bgs.size,
+      screen: name, fonts: Object.fromEntries(fonts), fontSizes: sizes.size, sizeList: [...sizes].toSorted((a, b) => parseFloat(a) - parseFloat(b)), textColors: colors.size, backgrounds: bgs.size,
       borders: borders.size, radii: [...radii], shadows: shadows.size, words, textBlocks: blocks, controls, smallText: small,
       uiCoverPct: Math.round((covered / total) * 100), allCapsLabels: caps, centeredBlocks: centered, nativeControls: native, emoji,
       toasts: document.querySelectorAll('.toast').length,
@@ -102,7 +102,7 @@ async function openWindow(page: Page, label: string): Promise<boolean> {
   const btn = page.locator(`nav.menu button[aria-label="${label}"]`);
   if (!(await btn.count())) return false;
   if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
-  await page.locator('.janela').waitFor({ timeout: 3000 });
+  await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
   await sleep(250);
   return true;
 }

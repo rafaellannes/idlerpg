@@ -10,7 +10,8 @@ import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
-import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, RoomTrail, WindowHost, ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
+import { HeroScreen } from '../../src/ui/heroScreen';
 import { Toasts } from '../../src/ui/hud';
 import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
 import { pushToasts } from '../../src/ui/toasts';
@@ -447,11 +448,11 @@ describe('tipografia: só as fontes do jogo, numa escala curta (UI.md, metas da 
     // Act
     render(
       <RuntimeProvider value={{ client: client(), sfx: null }}>
-        <div class="jogo"><div class="hud-raiz"><WindowHost>{(id) => <PanelOf id={id} state={state} />}</WindowHost></div></div>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
       </RuntimeProvider>,
       host(),
     );
-    await waitFor(() => document.querySelector('.janela-corpo *'));
+    await waitFor(() => document.querySelector('.tela-corpo *'));
     const t = typography(host());
 
     // Assert
@@ -491,20 +492,20 @@ describe('acessibilidade no navegador (achados A2 e A6)', () => {
     expect(small).toEqual([]);
   });
 
-  it('o Fechar da janela mostra o contorno de foco ao chegar pelo teclado', async () => {
+  it('o Fechar da Tela do Herói mostra o contorno de foco ao chegar pelo teclado', async () => {
     // Arrange
     await page.viewport(1440, 900);
     openWindow.value = 'settings';
     render(
       <RuntimeProvider value={{ client: client(), sfx: null }}>
-        <div class="jogo"><div class="hud-raiz"><WindowHost>{() => <p>…</p>}</WindowHost></div></div>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{() => <p>…</p>}</HeroScreen></div>
       </RuntimeProvider>,
       host(),
     );
     const close = (await waitFor(() => document.querySelector<HTMLElement>('.fechar')))!;
 
     // Act
-    (document.activeElement as HTMLElement | null)?.blur();
+    document.querySelector<HTMLElement>('.trilho [aria-selected="true"]')!.focus();
     await userEvent.tab();
 
     // Assert
@@ -512,6 +513,55 @@ describe('acessibilidade no navegador (achados A2 e A6)', () => {
     const st = getComputedStyle(close);
     expect(st.outlineStyle).not.toBe('none');
     expect(parseFloat(st.outlineWidth)).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Tela do Herói no navegador (menu de tela cheia)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador baixo', w: 1280, h: 720 },
+    { tela: 'tablet em pé', w: 768, h: 1024 },
+    { tela: 'celular em pé', w: 360, h: 780 },
+  ])('cobre a tela toda, o trilho e o Fechar recebem o clique e nada passa da largura ($tela)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    const state = forgeState();
+    openWindow.value = 'character';
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const screenEl = (await waitFor(() => document.querySelector<HTMLElement>('.tela-heroi')))!;
+    const rail = screenEl.querySelector<HTMLElement>('.trilho')!.getBoundingClientRect();
+    const tabs = [...screenEl.querySelectorAll<HTMLElement>('.trilho [role=tab]')];
+    const close = screenEl.querySelector<HTMLElement>('.fechar')!;
+    const body = screenEl.querySelector<HTMLElement>('.tela-corpo')!.getBoundingClientRect();
+    const wide = [...screenEl.querySelectorAll<HTMLElement>('*')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.className);
+
+    // Assert
+    const r = screenEl.getBoundingClientRect();
+    expect([r.left, r.top, r.width, r.height]).toEqual([0, 0, innerWidth, innerHeight]);
+    expect(tabs.length).toBe(TAB_ORDER.length);
+    expect(outside([...tabs, close])).toEqual([]);
+    expect(covered([...tabs, close])).toEqual([]);
+    expect(wide).toEqual([]);
+    if (portrait) {
+      // em pé: trilho embaixo, conteúdo em coluna acima dele
+      expect(Math.round(rail.bottom)).toBe(innerHeight);
+      expect(body.bottom).toBeLessThanOrEqual(rail.top + 1);
+    } else {
+      // deitado: trilho à esquerda, conteúdo à direita dele
+      expect(rail.left).toBe(0);
+      expect(body.left).toBeGreaterThanOrEqual(rail.right);
+    }
   });
 });
 

@@ -71,7 +71,7 @@ async function forceSave(page: Page): Promise<void> {
   await page.locator('nav.menu button[aria-label="Opções"]').click();
   await page.getByRole('button', { name: 'Salvar' }).first().click();
   await sleep(1500);
-  await page.locator('.janela .fechar').click();
+  await page.locator('.tela-heroi .fechar').click();
 }
 
 async function main(): Promise<void> {

@@ -55,7 +55,7 @@ h3 { font-size: var(--fs-l); color: var(--muted); margin: 8px 0 4px; }
 /* <small> sem classe: o navegador usaria "smaller" (13,33 ou 10 px), fora da escala */
 small { font-size: var(--fs-s); }
 /* só para o leitor de tela (título da página do jogo) */
-.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.so-leitor { position: absolute; width: 1px; height: 1px; font-size: var(--fs-s); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--muted); }
 .small { font-size: var(--fs-m); }
 .pos { color: var(--good); }
@@ -466,18 +466,14 @@ small { font-size: var(--fs-s); }
 .melhorias:hover, .melhorias:focus-visible { border-color: #7cf08a; outline: none; }
 .melhorias b { margin-left: 8px; color: #7cf08a; }
 
-/* janela presa à direita, sobre o mundo */
+/* miolo das telas antigas dentro da Tela do Herói (ver "Tela do Herói" mais abaixo) */
 /* altura do conteúdo, com teto no espaço entre o topo e a barra de skills (antes ocupava sempre a altura toda e
    sobrava um vazio enorme embaixo nas Skills e nos Talentos); a Bancada continua com a altura toda */
-.janela { position: absolute; right: 14px; top: 34px; max-height: calc(100% - 34px - 224px * var(--k)); width: min(640px, calc(100vw - 28px)); display: flex; flex-direction: column; background: #0e0c12; z-index: 5; }
-.janela.janela-bench { bottom: calc(224px * var(--k)); }
-.janela-topo { position: relative; height: 30px; margin-top: -26px; text-align: center; flex: none; }
-.janela .janela-topo h2 { margin: 0; font: 400 var(--fs-t)/26px var(--t-display); color: var(--primoroso); text-shadow: 2px 2px 0 #000; }
+.janela { position: relative; display: flex; flex-direction: column; background: #0e0c12; }
 .fechar { position: absolute; right: 0; top: 2px; width: 28px; height: 28px; background: #1d1820; border: 1px solid #3b3440; color: var(--po); font-size: var(--fs-xl); line-height: 24px; cursor: pointer; }
 .fechar:hover, .fechar:focus-visible { color: #fff3e0; border-color: var(--bronze); }
 .fechar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .janela-corpo { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 2px 0; font: var(--fs-l) / 1.35 var(--t-texto); }
-.janela ~ .direita, .hud-raiz:has(.janela) .direita { visibility: hidden; }
 .janela-falhou { display: grid; gap: 6px; justify-items: start; margin: 12px; padding: 10px 12px; background: #1c1012; border: 1px solid #8a2a2a; font: var(--fs-l) var(--t-texto); color: var(--osso); }
 .janela-falhou p { margin: 0; } .janela-falhou small { color: var(--po); }
 
@@ -519,15 +515,11 @@ small { font-size: var(--fs-s); }
 .retrato .menu button { width: 44px; height: 44px; border-width: 7px; }
 .retrato .menu button img { max-width: 28px; max-height: 28px; }
 .retrato .menu kbd { display: none; }
-.retrato .janela { left: 0; right: 0; top: auto; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); width: 100%; height: 76vh; }
 /* balão no alto (abaixo do cartão); os avisos ficam embaixo, acima da barra: um não cobre o outro */
 .retrato .guia-balao { left: 8px; right: 8px; width: auto; top: 96px; bottom: auto; transform: none; }
 .retrato .guia-balao::after { display: none; }
-/* com uma janela aberta (folha de baixo), o balão sobe para o topo para não cobrir a bolsa */
-.retrato .hud-raiz:has(.janela) .guia-balao { top: 8px; bottom: auto; }
 /* em pé, embaixo da arena (acima da rota): sobre o altar ele cobria o objetivo */
 .retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: none; top: auto; bottom: calc(100vh - var(--arena-h) + 8px); }
-.retrato:has(.janela) .toasts { bottom: calc(var(--nav-h) + 8px); }
 .retrato .toasts .toast:nth-last-child(n+3) { display: none; }
 .retrato .hud-raiz .report-card { top: auto; bottom: calc(var(--nav-h) + 16px + 192px * var(--k)); left: 8px; right: 8px; transform: none; max-width: none; }
 .heroi-vida { display: none; position: relative; height: 8px; margin-top: 4px; background: #140c0e; box-shadow: 0 0 0 1px #000; }
@@ -797,8 +789,6 @@ small { font-size: var(--fs-s); }
 
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
 @media (max-height: 520px) and (orientation: landscape) {
-  html:not(.retrato) .janela { top: 6px; max-height: calc(100% - 12px); }
-  html:not(.retrato) .janela.janela-bench { bottom: 6px; }
   /* Celular deitado (tela baixa): o menu de janelas ficava atrás do globo de Fúria. Vai para o canto de baixo à
      esquerda, no lugar da Crônica (que nessa altura invadia o globo de Vida). */
   html:not(.retrato) .cronica { display: none; }
@@ -808,7 +798,6 @@ small { font-size: var(--fs-s); }
   .toasts { max-width: 300px; font-size: var(--fs-s); left: 50%; right: auto; top: 24px; bottom: auto; transform: translateX(-50%); align-items: center; }
   .hud-raiz:has(.death-card) ~ .toasts, body:has(.death-card) .toasts { display: none; }
   .toast:nth-child(n+3) { display: none; }
-  html:not(.retrato) .hud-raiz:has(.janela) .guia-balao { display: none; }
 }
 /* aviso enquanto a arena carrega as imagens */
 .arena-carregando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 400 var(--fs-t) var(--t-display); color: var(--bronze); text-shadow: 2px 2px 0 #000; }
@@ -925,7 +914,7 @@ small { font-size: var(--fs-s); }
   .sk-trilha::before { display: none; }
 }
 /* A janela de Skills precisa de largura para a trilha de marcos (6 colunas com nome e efeito). */
-html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px)); }
+html:not(.retrato) .janela.janela-skills { width: min(980px, 100%); }
 .sk-marco { align-content: start; }
 .sk-fixo small, .sk-opcao small { font-size: var(--fs-s); }
 .sk-fixo b, .sk-opcao b { font-size: var(--fs-m); }
@@ -1015,7 +1004,7 @@ html:not(.retrato) .janela.janela-skills { width: min(980px, calc(100vw - 28px))
 .sk-medalhao img, .tal-no img { filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }
 
 /* ─────────────── Bancada (docs/analise-bancada.md): itens | bigorna | ferramentas ─────────────── */
-.janela.janela-bench { width: min(1060px, calc(100vw - 24px)); }
+.janela.janela-bench { width: min(1060px, 100%); }
 .bancada .sk-abas { margin-bottom: 10px; }
 .bc-forja { display: grid; grid-template-columns: 216px minmax(0, 1fr) 264px; gap: 12px; align-items: start; }
 .bc-itens h3, .bc-ferramentas h3, .bc-antes-depois h3, .bc-mercador h3 { margin: 0 0 6px; font: 600 var(--fs-m) var(--t-titulo); color: var(--bronze); }
@@ -1152,7 +1141,7 @@ button.bc-afixo { cursor: pointer; }
 .bc-aposta-chances li.rarity-0 span { color: #d8d0c4; }
 .bc-aposta-chances li.rarity-1 span { color: var(--encantado); }
 .bc-aposta-chances li.rarity-2 span { color: var(--primoroso); }
-.bc-aposta-chances li.zero { opacity: 0.45; }
+.bc-aposta-chances li.zero, .bc-aposta-chances li.zero span, .bc-aposta-chances li.zero b, .bc-aposta-chances li.zero i { color: var(--pedra); font-style: italic; } /* chance zero: itálico e cor de pedra, não opacidade (contraste 2,9:1 com 0,45) */
 /* linha da troca em grade (colunas fixas para os botões ficarem alinhados entre as linhas): ícone | taxa | quanto tem |
    Trocar | Trocar tudo; no celular a taxa ocupa a linha de cima e o resto desce alinhado */
 .bc-trocas .vendor li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 72px 72px 136px; gap: 4px 8px; align-items: center; }
@@ -1165,3 +1154,58 @@ button.bc-afixo { cursor: pointer; }
 }
 /* regras da lista de compras: chaves recuadas logo abaixo da automação */
 .regras-lista { display: grid; gap: 2px; margin: 4px 0 0 18px; padding-left: 10px; border-left: 1px solid #3a3038; }
+
+/* ══════════════════ Tela do Herói: menu de tela cheia no lugar das janelas soltas ══════════════════
+   Decisão de 2026-12-10 ("estrutura de jogo, não de site"; esqueleto em docs/auditoria/2026-12-10-ui/prototipo-equipamento).
+   O jogo segue rodando atrás, escurecido; trilho de ícones grandes à esquerda (embaixo no celular em pé), o nome da tela
+   no alto e a tela no resto. Sem vidro nem desfoque: só o véu escuro com a brasa no meio. */
+.tela-heroi { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: 78px minmax(0, 1fr);
+  grid-template-areas: "trilho topo" "trilho corpo";
+  background: radial-gradient(ellipse 46% 52% at 52% 54%, #3a1a10b8 0%, #1b1012cc 48%, #07050ae6 85%); color: var(--osso); }
+.tela-heroi .trilho { grid-area: trilho; display: flex; flex-direction: column; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12e6);
+  border-right: 2px solid #2e2440; overflow-y: auto; overflow-x: visible; }
+.tela-heroi .trilho [role=tablist] { display: flex; flex-direction: column; gap: 10px; }
+.trilho button { position: relative; width: 68px; height: 68px; padding: 0; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440;
+  cursor: pointer; color: var(--osso); }
+.trilho button img { width: 44px; height: 44px; image-rendering: pixelated; filter: grayscale(0.5) brightness(0.8); }
+.trilho button.ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+.trilho button.ativo img, .trilho button:hover img, .trilho button:focus-visible img { filter: none; }
+.trilho button:hover { border-color: var(--bronze); }
+.trilho button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; z-index: 5; pointer-events: none;
+  padding: 4px 10px; background: #0e0c12; border: 1px solid var(--bronze); font: var(--fs-l) var(--t-titulo); color: var(--osso); opacity: 0; }
+.trilho button:hover .rotulo, .trilho button:focus-visible .rotulo { opacity: 1; }
+.trilho .ponto { right: 4px; top: 4px; }
+.tela-topo { grid-area: topo; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 28px; min-width: 0; }
+.tela-topo h2 { margin: 0; font: 400 var(--fs-d)/1 var(--t-display); color: #ffc04a; letter-spacing: 0; text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tela-topo .fechar { position: static; margin-left: auto; flex: none; width: 44px; height: 44px; font-size: var(--fs-t); line-height: 40px; }
+/* o miolo: as telas que ainda não foram refeitas aparecem numa coluna de ferro centrada; as refeitas usam a área toda */
+.tela-corpo { grid-area: corpo; justify-self: center; align-self: start; width: min(640px, 100%); max-height: calc(100% - 16px); margin: 0 16px 16px; }
+.tela-corpo.moldura, .tela-corpo:not(.tela-cheia) { border-style: solid; border-width: 28px; border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch;
+  image-rendering: pixelated; }
+.tela-corpo > .janela-corpo { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* com a Tela do Herói aberta: o HUD sai (só a arena segue rodando atrás, escurecida) e os avisos sobem para o alto */
+.jogo:has(.tela-heroi) .hud-raiz { visibility: hidden; }
+.jogo:has(.tela-heroi) .toasts { top: 12px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); }
+/* em pé: logo acima do trilho, na largura toda (no alto cobriam o nome da tela) */
+.retrato .jogo:has(.tela-heroi) .toasts { top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); left: 8px; right: 8px; transform: none; }
+/* em pé (celular e tablet): nome no alto, a tela em coluna, o trilho embaixo como barra de polegar, sem rolagem lateral */
+.retrato .tela-heroi { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr) auto; grid-template-areas: "topo" "corpo" "trilho"; }
+.retrato .tela-heroi .trilho { flex-direction: row; justify-content: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-right: 0;
+  border-top: 2px solid #2e2440; overflow: visible; background: linear-gradient(0deg, #07060a, #0e0c12e6); }
+.retrato .tela-heroi .trilho [role=tablist] { flex-direction: row; gap: 4px; flex-wrap: nowrap; }
+.retrato .trilho button { width: min(52px, calc((100vw - 40px) / 8)); height: 52px; }
+.retrato .trilho button img { width: 32px; height: 32px; }
+.retrato .trilho .rotulo { display: none; }
+.retrato .tela-topo { padding: 0 8px 0 12px; }
+.retrato .tela-topo h2 { font-size: var(--fs-t); }
+.retrato .tela-corpo { width: auto; justify-self: stretch; margin: 0 4px 6px; max-height: 100%; }
+.retrato .tela-corpo:not(.tela-cheia) { border-width: 14px; border-image-width: 14px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .tela-heroi { grid-template-rows: 52px minmax(0, 1fr); }
+  .tela-topo h2 { font-size: var(--fs-t); }
+  .tela-heroi .trilho { padding: 8px 10px; }
+  .trilho button { width: 56px; height: 56px; }
+  .tela-heroi { grid-template-columns: 80px minmax(0, 1fr); }
+}
