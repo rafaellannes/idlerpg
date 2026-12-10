@@ -92,7 +92,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       x: h.x, y: h.y, face: h.face, hp: Math.max(0, h.hp), maxHp: st.life, mana: h.mana, maxMana: st.mana,
       fury: h.fury, furyMax: st.furyMax, cast: h.castSkill ?? (h.channel ? (run.skills[h.channel.slot]?.def.id ?? null) : null),
       castFrac: h.castMax > 0 ? 1 - h.castT / h.castMax : 0, moving: h.moving, hurt: h.hurtT > 0,
-      potions: h.potions, potionsMax: DATA.config.potion.maxCharges,
+      potions: h.potions, potionsMax: st.potionCharges,
       buffs: h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
       aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
       air: h.leap ? Math.sin(Math.PI * Math.min(1, h.leap.t / h.leap.max)) : 0,

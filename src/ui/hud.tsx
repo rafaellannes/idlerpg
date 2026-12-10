@@ -35,6 +35,10 @@ export function DeathCard({ state }: { state: StateSnapshot }) {
     <div class="death-card" role="alertdialog" aria-label={t('death.title')}>
       <h3>{t('death.title')}</h3>
       <p>{t('death.by', { killer: names.mon(d.killer), amount: fmt(d.amount), dmg: t(`dmg.${d.dmgType}`) })}</p>
+      {d.potions === 0
+        ? <p class="death-potion"><b>{t('death.potion.empty', { max: d.potionsMax })}</b></p>
+        : <p class="death-potion">{t('death.potion.left', { n: d.potions, max: d.potionsMax })}</p>}
+      {d.tips.map((k) => <p key={k} class="small">{t(k)}</p>)}
       {d.failed.length ? (
         <>
           <p>{t('death.failed')}</p>

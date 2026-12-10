@@ -45,6 +45,16 @@ export interface DeathSummary {
   amount: number;
   content: string;
   failed: CheckResult[];
+  /** Cargas de poção na hora da morte e o máximo do herói (0 = morreu com o frasco vazio). */
+  potions: number;
+  potionsMax: number;
+  /** O que fazer, em chaves de texto, decidido aqui (a tela só mostra). */
+  tips: string[];
+}
+
+/** Conselho da morte pela poção: frasco vazio pede cinto de poção; morrer com carga sobrando foi um golpe grande. */
+export function deathTips(potions: number): string[] {
+  return potions === 0 ? ['death.tip.belt'] : ['death.tip.burst'];
 }
 
 export interface MapReport {
@@ -512,6 +522,7 @@ export class Game {
     this.death = {
       killer: info.killer, tier: info.tier, dmgType: info.dmgType, amount: info.amount, content: run.plan.content.key,
       failed: this.evaluateChecks(run.plan.content).filter((x) => !x.ok),
+      potions: run.hero.potions, potionsMax: run.stats.potionCharges, tips: deathTips(run.hero.potions),
     };
     this.pushSample(c, run, true);
     noteIdleMap(this.onbHost()); // morrer também conta como mapa sem comando

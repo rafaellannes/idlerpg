@@ -53,6 +53,8 @@ export const configSchema = z.object({
     maxCharges: z.number().int(), healPct: z.number(), cooldown: z.number(), killsPerCharge: z.number().int(),
     /** Parte da cura total das cargas que a vida efetiva conta (a poção não é toda usada em cada luta). */
     useFactor: z.number().min(0).max(1),
+    /** Cargas devolvidas ao matar, por tier (além da carga a cada `killsPerCharge` abates). */
+    chargesOnKill: z.object({ normal: z.number().int().min(0), elite: z.number().int().min(0), rare: z.number().int().min(0), boss: z.number().int().min(0) }),
   }),
   combatLogSize: z.number().int(),
   frameEventCap: z.number().int(),

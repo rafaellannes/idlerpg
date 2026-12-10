@@ -868,10 +868,13 @@ export class MapRun {
     const h = this.hero;
     if (this.stats.lifeOnKill > 0 && h.hp > 0) h.hp = Math.min(this.stats.life, h.hp + this.stats.lifeOnKill);
     h.killCounter++;
-    if (h.killCounter >= DATA.config.potion.killsPerCharge) {
+    const P = DATA.config.potion;
+    let charges = P.chargesOnKill[tier];
+    if (h.killCounter >= P.killsPerCharge) {
       h.killCounter = 0;
-      h.potions = Math.min(this.stats.potionCharges, h.potions + 1);
+      charges++;
     }
+    if (charges > 0) h.potions = Math.min(this.stats.potionCharges, h.potions + charges);
     this.feverOnKill(i);
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });

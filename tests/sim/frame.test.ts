@@ -160,3 +160,20 @@ describe('roomView atmosfera', () => {
     expect(view.atmosphere.ash).toBeGreaterThan(0);
   });
 });
+
+describe('buildFrame poção', () => {
+  it('deve mandar o máximo de cargas do herói (com o cinto), não o da configuração', () => {
+    // Arrange: herói com +1 carga de poção vinda de item
+    const g = new Game(newGameState(5));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const run = g.run!;
+    run.setStats({ ...run.stats, potionCharges: run.stats.potionCharges + 1 }, run.skills, g.char!.ai);
+
+    // Act
+    const f = buildFrame(g)!;
+
+    // Assert
+    expect(f.hero.potionsMax).toBe(run.stats.potionCharges);
+  });
+});
