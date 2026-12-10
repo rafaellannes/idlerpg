@@ -99,6 +99,20 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - [ ] **Prévia antes de confirmar** (nó da árvore, rank de skill, Insígnia): o jogador vê o ganho de DPS/vida antes
       de gastar; a decisão fica informada, não impulsiva.
 
+### Endgame com juice (pesquisa de 2026-12-09; detalhes em `docs/endgame-juice.md`)
+
+- [ ] **Juice como escolha:** o jogador deixa o mapa mais carregado em troca de mais loot e XP, e a recompensa
+      aparece antes de entrar. É o "juicing" do PoE e os degraus do Torchlight. Aqui: Fervor do mapa 0–10.
+- [ ] **Número que só sobe:** recorde de Fervor por Círculo mede a build, como a Corrupção do Last Epoch e as
+      subdificuldades das Zonas Satânicas do Hero Siege. O modo automático empurra até a borda sem passar dela.
+- [ ] **Alternância domínio e tensão** (Vampire Survivors): o degrau novo aperta e a build cresce até a sala
+      morrer junta. A sensação de competência é o que segura o jogador, não a pressa.
+- [ ] **O momento "a sala morreu junta":** sequência grande, estouro em cadeia, loot voando para a heroína e pausa
+      curta. Exagerar só esse momento ("Juice it or lose it"), tudo desligável.
+- [ ] **Força da build visível:** tempo para limpar a sala, abates por minuto e recorde. O jogador vê o upgrade
+      mudar o número.
+- Contrato ético: juice nunca obrigatório, sem cronômetro de FOMO, o automático só sobe até onde a build aguenta.
+
 ### Fase 2
 
 - [ ] Relatório de retorno (progresso offline) como "abrir o saque": itens revelados do melhor para o pior.
@@ -112,6 +126,8 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - [ ] Vínculo: grupo, mercado, ranking da Espiral — com as mesmas regras éticas.
 
 ## Fontes
+
+- Endgame com juice (2026-12-09): [The Conversation, Vampire Survivors](https://theconversation.com/vampire-survivors-how-developers-used-gambling-psychology-to-create-a-bafta-winning-game-203613), [Maxroll, escaravelhos do PoE](https://maxroll.gg/poe/resources/scarabs), [Icy Veins, Empowered Monoliths](https://www.icy-veins.com/last-epoch/empowered-monolith-of-fate-overview-for-last-epoch), [planilha do Hero Siege, Zonas Satânicas](https://docs.google.com/spreadsheets/d/1xqcx3A83f7S37XAHMGFNF8TzZFHaE-dTVBav8LZRn-w/edit), [Maxroll, Netherrealm](https://maxroll.gg/torchlight-infinite/resources/progressing-the-netherrealm).
 
 - Schultz, sinal de erro de previsão de recompensa: https://pmc.ncbi.nlm.nih.gov/articles/PMC4826767 e
   https://www.pdn.cam.ac.uk/system/files/documents/2015-schultz-physiolrev.pdf
