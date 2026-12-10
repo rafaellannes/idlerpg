@@ -90,7 +90,18 @@ export const MAX_NUMBERS = 12;
 /** "BLQ" e "ESQ" contam no limite e somem quando já há tantos números vivos (auditoria P3.1: empilhavam na heroína). */
 export const INFO_MAX = 6;
 /** Teto duro: nem crítico passa disso (200 monstros com o Redemoinho no rank 10 viravam sopa de números). */
-export const HARD_MAX = 20;
+export const HARD_MAX = 16;
+
+/** Alfa de um número de golpe enquanto passa por cima do corpo da heroína (ela continua achável no pico). */
+export const NUMBER_OVER_HERO_ALPHA = 0.4;
+
+/**
+ * O número (pivô embaixo, no meio do texto) está por cima do corpo da heroína? `dx`, `dy` = posição do número menos a
+ * dos pés dela, em pixels lógicos; o corpo ocupa ~24 px de altura e ~12 de largura acima dos pés.
+ */
+export function numberOverHero(dx: number, dy: number): boolean {
+  return Math.abs(dx) < 12 && dy > -28 && dy < 8;
+}
 
 /**
  * Pode aparecer mais um número com `live` números vivos? Dano recebido e cura sempre aparecem (somam no mesmo lugar,

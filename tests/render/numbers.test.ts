@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { HARD_MAX, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, chainColor, contrastRatio, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
+import { HARD_MAX, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, chainColor, contrastRatio, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
 
 describe('glyphScale', () => {
   it('deve pôr cada pixel da fonte num número inteiro de pixels da tela (nítido em qualquer resolução)', async () => {
@@ -135,5 +135,12 @@ describe('glyphScale em janela pequena', () => {
   it('deve usar pelo menos 2 px de tela por pixel da fonte a partir da resolução 2 (com 1 px o número sumia no chão)', () => {
     // Act + Assert
     expect([glyphScale(2, false) * 2, glyphScale(3, false) * 3]).toEqual([2, 2]);
+  });
+});
+
+describe('numberOverHero', () => {
+  it('deve achar o número no peito da heroína e não o que está ao lado ou acima da cabeça', () => {
+    // Act + Assert
+    expect([numberOverHero(0, -14), numberOverHero(20, -14), numberOverHero(0, -40)]).toEqual([true, false, false]);
   });
 });

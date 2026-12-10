@@ -30,7 +30,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, MERGE_WINDOW, findMerge, glyphScale, numberAllowed, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, MERGE_WINDOW, NUMBER_OVER_HERO_ALPHA, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { FEEL, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
@@ -954,7 +954,11 @@ export class Arena {
   }
 
   /** Número que sobe e some. Escala em pixel inteiro de tela (render/numbers.ts glyphScale). */
-  private number(text: string, x: number, y: number, color: string, big: boolean): Container {
+  /**
+   * `dim`: número de golpe nos monstros, que fica translúcido enquanto passa por cima do corpo da heroína (no pico, a pilha
+   * de críticos escondia ela de novo, agora atrás dos números).
+   */
+  private number(text: string, x: number, y: number, color: string, big: boolean, dim = false): Container {
     const c = this.numberPool.take();
     this.setNumberText(c, text, color);
     const base = glyphScale(this.res, big);
@@ -964,7 +968,7 @@ export class Arena {
     this.liveNumbers++;
     this.addEffect(c, big ? 0.9 : 0.7, (k) => {
       c.y = Math.round(y - 10 * Math.sqrt(k));
-      c.alpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
+      c.alpha = (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) * (dim && numberOverHero(c.x - this.heroPx, c.y - this.heroPy) ? NUMBER_OVER_HERO_ALPHA : 1);
       if (big) c.scale.set(k < 0.12 ? base * (1.8 - (0.8 * k) / 0.12) : base);
     }, () => {
       for (const ch of c.removeChildren()) ch.destroy();
@@ -988,7 +992,7 @@ export class Arena {
       return;
     }
     if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
-    const c = this.number(shortNumber(v) + st.suffix, x, y, st.color, st.big);
+    const c = this.number(shortNumber(v) + st.suffix, x, y, st.color, st.big, st.kind !== 'taken');
     this.recentNumbers.push({ x, y, t: this.time, kind: st.kind, c, v });
   }
 
