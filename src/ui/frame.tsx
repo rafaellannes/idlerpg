@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, pct, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
@@ -126,6 +127,35 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   );
 }
 
+/**
+ * Nome da área no alto, em destaque (antes pequeno e sem peso), com o nível. Ao entrar numa área nova, o nome aparece
+ * grande no centro por alguns segundos, como nos ARPGs de referência.
+ */
+export function ZoneName({ zone, circle, level }: { zone: string; circle: number; level: number }) {
+  const key = `${zone}:${circle}`;
+  const prev = useRef(key);
+  const [announce, setAnnounce] = useState<string | null>(null);
+  useEffect(() => {
+    if (prev.current === key) return;
+    prev.current = key;
+    setAnnounce(key);
+    const id = setTimeout(() => setAnnounce(null), 3600);
+    return () => clearTimeout(id);
+  }, [key]);
+  const name = `${names.zone(zone)}${circle > 0 ? `, ${t('maps.circle', { n: circle })}` : ''}`;
+  return (
+    <>
+      <div class="nome-zona"><span>{name}</span><small>{t('hud.zoneLevel', { n: level })}</small></div>
+      {announce ? (
+        <div key={announce} class="zona-anuncio" role="status">
+          <b>{name}</b>
+          <small>{t('hud.zoneLevel', { n: level })}</small>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 /** Topo central: zona e, quando há chefe, a barra com o nome dentro. */
 export function ZoneBoss() {
   const { client } = useRuntime();
@@ -134,7 +164,7 @@ export function ZoneBoss() {
   const m = f.map;
   return (
     <section class="zona">
-      <div class="nome-zona">{names.zone(m.zone)}{m.circle > 0 ? `, ${t('maps.circle', { n: m.circle })}` : ''}</div>
+      <ZoneName zone={m.zone} circle={m.circle} level={m.level} />
       {m.boss ? (
         <div class="chefe" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.boss.frac * 100)} aria-label={names.mon(m.boss.kind)}>
           <i style={{ width: `${(m.boss.frac * 100).toFixed(1)}%` }} />
@@ -157,7 +187,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const m = client.hud.value?.map;
   return (
     <aside class="direita">
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} /> : null}
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
     </aside>
@@ -170,8 +200,8 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
  * no meio). Vencida leva ✓, a atual tem a marca da heroína, a última diz se é chefe ou saída, e embaixo vai quantos
  * inimigos faltam na sala atual.
  */
-export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes }: {
-  room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number };
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave }: {
+  room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number }; wave?: { n: number; of: number };
 }) {
   const n = Math.max(1, rooms);
   const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
@@ -195,7 +225,7 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes }
       </ol>
       {foes && foes.total > 0 ? (
         <div class="trilha-inimigos" role="meter" aria-valuemin={0} aria-valuemax={foes.total} aria-valuenow={foes.left} aria-label={t('hud.trail.foes', { left: foes.left, total: foes.total })}>
-          <span>{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>
+          <span>{wave && wave.of > 1 ? `${t('hud.trail.wave', { n: wave.n, of: wave.of })} · ` : ''}{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>
           <i style={{ width: `${((1 - foes.left / foes.total) * 100).toFixed(1)}%` }} />
         </div>
       ) : null}
@@ -302,12 +332,19 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
       <img class="ferro" src={barraUrl} alt="" />
       {loadout.map((sid, i) => {
         const cd = f?.cds[i] ?? 0;
+        const sec = f?.cdSec[i] ?? 0;
+        const block = f?.block[i] ?? null;
         const icon = sid ? skillIcon(sid) : undefined;
+        // Recarga: relógio que gira (fração do worker) e os segundos em cima; sem mana ou sem Fúria, o ícone apaga
+        // com a cor do que falta; pronta, a borda acende (e pisca uma vez quando volta).
+        const slotState = !sid ? '' : block === 'mana' ? 'sem-mana' : block === 'fury' ? 'sem-furia' : block === 'cd' ? 'recarregando' : 'pronta';
         return (
           <Slot key={i} left={SLOT_LEFT[i] ?? 0} keyLabel={String(i + 1)} title={sid ? names.skill(sid) : t(`skills.slot.${state.tree?.slotKinds[i] ?? 'main'}`)}
-            active={!!sid && h?.cast === sid}>
+            active={!!sid && h?.cast === sid} state={slotState}>
             {icon ? <img src={icon} alt="" /> : sid ? <span class="hab-sigla">{names.skill(sid).slice(0, 2)}</span> : null}
-            {cd > 0 ? <span class="recarga" style={{ height: `${(cd * 100).toFixed(0)}%` }} /> : null}
+            {cd > 0 ? <span class="recarga" style={`--cd:${(cd * 360).toFixed(0)}deg`} /> : null}
+            {sec > 0 ? <span class="recarga-seg num" aria-label={t('hud.cooldown', { s: sec })}>{sec >= 10 ? Math.ceil(sec) : sec.toFixed(1).replace('.', ',')}</span> : null}
+            {block === 'mana' || block === 'fury' ? <span class="falta">{t(block === 'mana' ? 'hud.noMana' : 'hud.noFury')}</span> : null}
           </Slot>
         );
       })}
@@ -327,9 +364,9 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
   );
 }
 
-function Slot(p: { left: number; keyLabel: string; title: string; active?: boolean; children?: ComponentChildren }) {
+function Slot(p: { left: number; keyLabel: string; title: string; active?: boolean; state?: string; children?: ComponentChildren }) {
   return (
-    <div class={`hab ${p.active ? 'hab-ativo' : ''}`} style={{ left: `${p.left}px` }} title={p.title}>
+    <div class={`hab ${p.active ? 'hab-ativo' : ''} ${p.state ?? ''}`} style={{ left: `${p.left}px` }} title={p.title}>
       <kbd>{p.keyLabel}</kbd>
       {p.children}
     </div>

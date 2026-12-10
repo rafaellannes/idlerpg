@@ -1,0 +1,19 @@
+{
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    { "id": "vfx_fireball_a", "style": "vfx", "w": 512, "h": 512, "seed": 8101, "prompt": "a small round fireball projectile flying to the right with a short flickering flame trail behind it on the left, orange and yellow core" },
+    { "id": "vfx_fireball_b", "style": "vfx", "w": 512, "h": 512, "seed": 8102, "prompt": "a small round fireball projectile flying to the right with a short flickering flame trail behind it on the left, orange and yellow core" },
+    { "id": "vfx_iceshard_a", "style": "vfx", "w": 512, "h": 512, "seed": 8201, "prompt": "a sharp pointed ice shard projectile flying to the right, pale cyan crystal with a short frosty mist trail on the left" },
+    { "id": "vfx_iceshard_b", "style": "vfx", "w": 512, "h": 512, "seed": 8202, "prompt": "a sharp pointed ice shard projectile flying to the right, pale cyan crystal with a short frosty mist trail on the left" },
+    { "id": "vfx_claw_a", "style": "vfx", "w": 512, "h": 512, "seed": 8301, "prompt": "three parallel curved claw slash marks, diagonal, glowing white edges fading to pale blue, motion streaks" },
+    { "id": "vfx_claw_b", "style": "vfx", "w": 512, "h": 512, "seed": 8302, "prompt": "three parallel curved claw slash marks, diagonal, glowing white edges fading to pale blue, motion streaks" },
+    { "id": "vfx_warn_a", "style": "vfx", "w": 512, "h": 512, "seed": 8401, "prompt": "a flat circular warning glyph seen from above, a ring of glowing runes with a thin inner circle, bright white lines, symmetric magic circle" },
+    { "id": "vfx_warn_b", "style": "vfx", "w": 512, "h": 512, "seed": 8402, "prompt": "a flat circular warning glyph seen from above, a ring of glowing runes with a thin inner circle, bright white lines, symmetric magic circle" },
+    { "id": "vfx_icespikes_a", "style": "vfx", "w": 512, "h": 512, "seed": 8501, "prompt": "a burst of sharp ice spikes erupting outward in a circle, pale cyan and white crystals, seen slightly from above" },
+    { "id": "vfx_icespikes_b", "style": "vfx", "w": 512, "h": 512, "seed": 8502, "prompt": "a burst of sharp ice spikes erupting outward in a circle, pale cyan and white crystals, seen slightly from above" },
+    { "id": "vfx_coins_a", "style": "vfx", "w": 512, "h": 512, "seed": 8601, "prompt": "a burst of shiny gold coins and sparkles scattering upward and outward from the center, bright golden glints" },
+    { "id": "vfx_coins_b", "style": "vfx", "w": 512, "h": 512, "seed": 8602, "prompt": "a burst of shiny gold coins and sparkles scattering upward and outward from the center, bright golden glints" }
+  ]
+}

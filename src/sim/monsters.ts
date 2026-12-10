@@ -1,10 +1,21 @@
 import { DATA } from './data';
-import { DMG_TYPES, type DmgType, type MonsterKindDef } from '../data/schemas';
+import { DMG_TYPES, type DmgType, type MonsterKindDef, type MoveDef } from '../data/schemas';
 import type { MonsterTier } from './map';
 
 /** Tabela de tipos de monstro (índice estável usado nos arrays). */
 export const KIND_IDS: string[] = [...DATA.monsters.kinds, ...DATA.monsters.bosses].map((k) => k.id);
 const KIND_INDEX = new Map(KIND_IDS.map((id, i) => [id, i]));
+const TIER_RANK: Record<string, number> = { normal: 0, elite: 1, rare: 2, boss: 3 };
+
+/**
+ * Golpes especiais que o monstro tem (docs/analise-sistemas.md): elite e raro ganham os da espécie; o comum só a
+ * partir de `minLevel` da área. Chefes usam `abilities`, não golpes.
+ */
+export function movesFor(def: MonsterKindDef, tier: MonsterTier | 'boss', level: number): MoveDef[] {
+  if (tier === 'boss') return [];
+  return (def.moves ?? []).filter((mv) => (TIER_RANK[tier] ?? 0) >= (TIER_RANK[mv.minTier] ?? 0) || (mv.minLevel !== undefined && level >= mv.minLevel));
+}
+
 export function kindIndex(id: string): number {
   const i = KIND_INDEX.get(id);
   if (i === undefined) throw new Error(`Monstro desconhecido: ${id}`);
@@ -232,8 +243,8 @@ export class MonsterPool {
     this.flash[i] = 0;
     this.xp[i] = monsterXp(level) * def.xp * T.xp;
     this.level[i] = level;
-    const ab = def.abilities ?? [];
-    this.ab0[i] = (ab[0]?.cooldown ?? 0) * 0.5;
+    const ab = tier === 'boss' ? def.abilities ?? [] : movesFor(def, tier, level);
+    this.ab0[i] = (ab[0]?.cooldown ?? 0) * (0.4 + (i % 3) * 0.2);
     this.ab1[i] = (ab[1]?.cooldown ?? 0) * 0.7;
     return i;
   }

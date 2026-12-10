@@ -5,7 +5,7 @@ import { setLang } from '../../src/i18n';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, chronText, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RoomTrail, UpgradeButton, ZoneName, chronText, rateText } from '../../src/ui/frame';
 import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
@@ -97,6 +97,17 @@ describe('RoomTrail', () => {
 
     // Assert
     expect(screen.getByText('Faltam 5 de 12 inimigos nesta sala')).toBeTruthy();
+  });
+
+  it('com ondas de reforço deve dizer em que onda está', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={1} rooms={4} seconds={20} kills={7} foes={{ left: 5, total: 12 }} wave={{ n: 2, of: 3 }} />);
+
+    // Assert
+    expect(screen.getByText(/Onda 2 de 3/)).toBeTruthy();
   });
 });
 
@@ -214,5 +225,31 @@ describe('UpgradeButton', () => {
 
     // Assert
     expect(screen.queryByRole('button', { name: /Equipar melhorias/ })).toBeNull();
+  });
+});
+
+describe('ZoneName', () => {
+  it('deve mostrar o nome da área com o nível dela', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<ZoneName zone="z2" circle={0} level={4} />);
+
+    // Assert
+    expect(screen.getByText('Salão da Geada')).toBeTruthy();
+    expect(screen.getByText('Nível 4')).toBeTruthy();
+  });
+
+  it('ao entrar numa área nova deve anunciar o nome em destaque', () => {
+    // Arrange
+    setLang('pt-BR');
+    const { rerender } = render(<ZoneName zone="z1" circle={0} level={1} />);
+
+    // Act
+    rerender(<ZoneName zone="z2" circle={0} level={4} />);
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toMatch(/Salão da Geada/);
   });
 });

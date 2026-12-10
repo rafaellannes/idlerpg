@@ -5,6 +5,10 @@ import fxSlashUrl from '../assets/fx/slash.png';
 import fxHitUrl from '../assets/fx/hit.png';
 import fxBeamUrl from '../assets/fx/beam.png';
 import fxDustUrl from '../assets/fx/dust.png';
+import evChestUrl from '../assets/events/bau-fechado.png';
+import evChestOpenUrl from '../assets/events/bau-aberto.png';
+import evShrineUrl from '../assets/events/santuario.png';
+import evRiftUrl from '../assets/events/fenda.png';
 import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
@@ -26,6 +30,8 @@ import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } f
  */
 /** Sprites de efeito desenhados (fundo preto, para somar luz). */
 interface FxArt { slash: Texture; hit: Texture; beam: Texture; dust: Texture }
+/** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
+interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
 
 export const ARENA_W = 320;
 export const ARENA_H = 192;
@@ -239,6 +245,8 @@ export class Arena {
   private roomLights: Light[] = [];
   private ambient = 1;
   private shake = 0;
+  /** Objetos dos eventos em HD (carregados no create; sem eles, os desenhados em código). */
+  eventArt: Readonly<EventArt> | null = null;
   /** Congela a arena por um instante (peso do golpe): morte de chefe, drop Primoroso. */
   private hitStop = 0;
   /** Abates em sequência (janela curta) para o contador "x12" sobre o herói. */
@@ -323,6 +331,12 @@ export class Arena {
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
     const arena = new Arena(app, host, opts, heroSheet, fxArt);
+    const ev: EventArt = {
+      chestClosed: await Assets.load<Texture>(evChestUrl), chestOpen: await Assets.load<Texture>(evChestOpenUrl),
+      shrine: await Assets.load<Texture>(evShrineUrl), rift: await Assets.load<Texture>(evRiftUrl),
+    };
+    for (const t of Object.values(ev)) t.source.scaleMode = 'nearest';
+    arena.eventArt = ev;
     // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
     await arena.loadZone('z1');
     return arena;
@@ -837,6 +851,19 @@ export class Arena {
           s.alpha = 1 - k;
         });
         this.burst(e.x * TILE, e.y * TILE, col, 16, 55);
+        if (e.id === 'coffer' && e.state === 'open') {
+          // Baú aberto: coluna de luz dourada (a arte do drop), estouro grande e um tremor curto.
+          const bx = e.x * TILE;
+          const by = e.y * TILE;
+          const lh = 90 / this.fxArt.beam.height;
+          this.addSprite(this.fxArt.beam, bx, by, 0xffd84a, 1.1, (s, k) => {
+            s.anchor.set(0.5, 1);
+            s.scale.set(lh * 0.9, lh * (0.4 + k * 0.8));
+            s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+          });
+          this.burst(bx, by - 8, 0xffe08a, 26, 75);
+          if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.2);
+        }
         break;
       }
       case 'level': {
@@ -1090,14 +1117,26 @@ export class Arena {
           this.groundInUse.push(disc, ring);
         }
         if (ev.state !== 'ignored') {
+          // Fenda em HD (antes: a mão roxa desenhada em código).
           const hand = this.groundPool.take();
-          hand.texture = this.fx.hand;
-          hand.anchor.set(0.5, 1);
-          hand.tint = 0xc07af0;
+          const art = this.eventArt;
+          hand.texture = art ? art.rift : this.fx.hand;
+          hand.anchor.set(0.5, art ? 0.6 : 1);
+          hand.tint = art ? 0xffffff : 0xc07af0;
+          if (art) hand.scale.set(1.3 / HD);
           hand.position.set(x, y + 4);
           hand.alpha = ev.state === 'open' ? 1 : 0.85;
           this.groundInUse.push(hand);
         }
+      } else if (ev.id === 'shrine' && this.eventArt) {
+        // Santuário em HD; o cristal pega a cor do tipo (vermelho Fúria, amarelo Pressa, azul Baluarte; cinza usado).
+        const sh = this.groundPool.take();
+        sh.texture = this.eventArt.shrine;
+        sh.anchor.set(0.5, 1);
+        sh.scale.set(1 / HD);
+        sh.tint = ev.state === 'used' ? 0x8a8690 : ev.state === 'fury' ? 0xffb8a8 : ev.state === 'haste' ? 0xfff0a8 : 0xb8e4ff;
+        sh.position.set(x, y + 6);
+        this.groundInUse.push(sh);
       } else if (ev.id === 'shrine') {
         const pillar = this.groundPool.take();
         pillar.texture = this.fx.pillar;
@@ -1110,6 +1149,15 @@ export class Arena {
         crystal.tint = ev.state === 'used' ? 0x5e5a70 : ev.state === 'fury' ? 0xff5a4a : ev.state === 'haste' ? 0xffe866 : 0x7ad8ff;
         crystal.position.set(x, y - 14);
         this.groundInUse.push(pillar, crystal);
+      } else if (ev.id === 'coffer' && this.eventArt) {
+        // Baú em HD: fechado com o cadeado dourado; aberto (vazio) depois de vencer os guardas.
+        const chest = this.groundPool.take();
+        chest.texture = ev.state === 'open' ? this.eventArt.chestOpen : this.eventArt.chestClosed;
+        chest.anchor.set(0.5, 1);
+        chest.scale.set(1.15 / HD);
+        chest.tint = 0xffffff;
+        chest.position.set(x, y + 4);
+        this.groundInUse.push(chest);
       } else if (ev.id === 'coffer' && ev.state !== 'open') {
         const chest = this.groundPool.take();
         chest.texture = this.atlas.chest;

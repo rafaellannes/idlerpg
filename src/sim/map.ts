@@ -20,6 +20,8 @@ export interface ContentInfo {
   rooms: [number, number];
   packs: [number, number];
   packSize: [number, number];
+  /** Ondas de reforço por sala comum (mín., máx.). */
+  waves: [number, number];
 }
 
 export function bonusZoneAt(tick: number, seed: number): string {
@@ -33,7 +35,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     const z = DATA.zones.ruptureBoss;
     return {
       key: z.id, zone: z, circle: 0, level: z.level, resPenalty: z.resPenalty ?? 0, quant: 0.3, rarity: 0.5,
-      packBonus: 0, checks: z.checks, bonus: false, lair: true, rooms: z.rooms, packs: z.packs, packSize: z.packSize,
+      packBonus: 0, checks: z.checks, bonus: false, lair: true, rooms: z.rooms, packs: z.packs, packSize: z.packSize, waves: [0, 0],
     };
   }
   const zone = DATA.zoneById.get(zoneId);
@@ -42,6 +44,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     return {
       key: zone.id, zone, circle: 0, level: zone.level, resPenalty: 0, quant: 0, rarity: 0, packBonus: 0,
       checks: zone.checks, bonus: false, lair: false, rooms: zone.rooms, packs: zone.packs, packSize: zone.packSize,
+      waves: zone.waves ?? [0, 0],
     };
   }
   const c = DATA.zones.circles.find((x) => x.n === circle);
@@ -52,6 +55,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     key: `${zone.id}@${circle}`, zone, circle, level: c.level, resPenalty: c.resPenalty,
     quant: c.quant + (bonus ? bz.quant : 0), rarity: c.rarity + (bonus ? bz.rarity : 0), packBonus: c.packBonus,
     checks: c.checks, bonus, lair: false, rooms: c.rooms, packs: c.packs, packSize: c.packSize,
+    waves: [(zone.waves?.[0] ?? 0) + (c.waveBonus ?? 0), (zone.waves?.[1] ?? 0) + (c.waveBonus ?? 0)],
   };
 }
 
@@ -69,6 +73,8 @@ export interface RoomPlan {
   tiles: string[];
   boss: boolean;
   packs: PackPlan[];
+  /** Ondas de reforço (cada uma, uma lista de pacotes que entram pelas portas). */
+  waves: PackPlan[][];
   obstacles: { x: number; y: number }[];
 }
 
@@ -121,9 +127,28 @@ export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true
     const raw = DATA.rooms.prefabs[prefab];
     if (!raw) throw new Error(`Sala desconhecida ${prefab}`);
     const tiles = mirrorPrefab(raw, rng.chance(0.5), rng.chance(0.5));
-    rooms.push({ prefab, tiles, boss, packs: planPacks(rng, content, tiles, boss), obstacles: findObstacles(tiles) });
+    rooms.push({ prefab, tiles, boss, packs: planPacks(rng, content, tiles, boss), waves: boss ? [] : planWaves(rng, content), obstacles: findObstacles(tiles) });
   }
   return { content, seed, biome: zone.biome, rooms };
+}
+
+/** Ondas de reforço: 1 ou 2 pacotes por onda, entrando pelas portas (esquerda ou direita, no meio da altura). */
+function planWaves(rng: Rng, c: ContentInfo): PackPlan[][] {
+  const zone = c.zone;
+  const n = rng.int(c.waves[0], c.waves[1]);
+  const waves: PackPlan[][] = [];
+  for (let w = 0; w < n; w++) {
+    const packs: PackPlan[] = [];
+    const nPacks = rng.int(1, 2);
+    for (let k = 0; k < nPacks; k++) {
+      const left = rng.chance(0.5);
+      const roll = rng.next();
+      const tier: MonsterTier = roll < zone.eliteChance ? 'elite' : 'normal';
+      packs.push({ kind: rng.pick(zone.families), tier, count: rng.int(c.packSize[0], c.packSize[1]), x: left ? 1.6 : 18.4, y: 5.5 + rng.next(), mods: [] });
+    }
+    waves.push(packs);
+  }
+  return waves;
 }
 
 function findObstacles(tiles: readonly string[]): { x: number; y: number }[] {

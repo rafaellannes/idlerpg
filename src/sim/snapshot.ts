@@ -70,11 +70,14 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     events: run.events.map((e) => e.view(run)).filter((v): v is NonNullable<typeof v> => v !== null),
     fx,
     cds: run.cooldownFractions(),
+    cdSec: run.cooldownSeconds(),
+    block: run.blockReasons(),
     map: {
       content: content.key, zone: content.zone.id, circle: content.circle, level: content.level,
       room: run.roomIndex, rooms: run.plan.rooms.length, kills: run.kills, seconds: Math.round(run.ticks / DATA.config.tickRate), boss,
       bossRoom: run.plan.rooms.some((r) => r.boss),
       foes: { left: run.mon.aliveCount(), total: Math.max(run.roomSpawned, run.mon.aliveCount()) },
+      wave: run.wave,
     },
   };
 }

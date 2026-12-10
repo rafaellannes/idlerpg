@@ -324,7 +324,19 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 
 /* zona e chefe, topo central */
 .zona { position: absolute; left: 50%; top: 12px; width: 520px; text-align: center; transform: translateX(-50%) scale(var(--k)); transform-origin: top center; }
-.nome-zona { font: 600 15px var(--t-titulo); color: var(--bronze); margin-bottom: 6px; }
+.nome-zona { display: inline-flex; align-items: baseline; gap: 10px; margin-bottom: 6px; padding: 0 70px; background: linear-gradient(90deg, transparent, #0b080ccc 18%, #0b080ccc 82%, transparent); }
+.nome-zona span { font: 400 26px/1.1 var(--t-display); color: #f3d9a4; letter-spacing: 0.03em; text-shadow: 0 2px 0 #000, 0 0 12px #f0862a66; }
+.nome-zona small { font: 600 12px var(--t-titulo); color: var(--bronze); }
+.nome-zona::before, .nome-zona::after { content: ''; align-self: center; width: 46px; height: 2px; background: linear-gradient(90deg, transparent, var(--bronze)); }
+.nome-zona::after { transform: scaleX(-1); }
+/* Ao entrar numa área nova: o nome grande no centro, some sozinho. */
+.zona-anuncio { position: fixed; left: 50%; top: 26vh; display: grid; justify-items: center; gap: 4px; transform: translateX(-50%); pointer-events: none; z-index: 4;
+  animation: zona-anuncio 3.5s ease-out forwards; }
+.zona-anuncio b { font: 400 54px/1 var(--t-display); color: #f7e2b8; text-shadow: 0 3px 0 #000, 0 0 24px #f0862a88; white-space: nowrap; }
+.zona-anuncio small { font: 600 16px var(--t-titulo); color: var(--bronze); text-shadow: 0 1px 0 #000; }
+@keyframes zona-anuncio { 0% { opacity: 0; transform: translateX(-50%) translateY(8px); } 12% { opacity: 1; transform: translateX(-50%); } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zona-anuncio { animation-duration: 0.01s; animation-delay: 3s; } }
+.retrato .zona-anuncio b { font-size: 34px; }
 .chefe { position: relative; height: 26px; background: #120b0c; border: 2px solid #4a3a2a; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
 .chefe i { position: absolute; left: 2px; top: 2px; bottom: 2px; background: linear-gradient(180deg, #d4503a, #8e1e1a 60%, #4a0c0c); transition: width 0.25s; }
 .chefe span { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 10px; font: 700 17px/1 var(--t-titulo); letter-spacing: 0.04em; color: #fff0dc; text-shadow: 1px 1px 0 #000, 0 0 4px #000; }
@@ -407,7 +419,17 @@ h3 { font-size: 0.95em; color: var(--muted); margin: 8px 0 4px; }
 .hab { position: absolute; top: 71px; width: 49px; height: 49px; overflow: visible; }
 .hab img { width: 48px; height: 48px; display: block; image-rendering: auto; }
 .hab kbd { position: absolute; left: -11px; top: 1px; font: 11px var(--t-num); color: #b9ab98; }
-.hab .recarga { position: absolute; left: 0; right: 0; bottom: 0; background: #000b; }
+.hab .recarga { position: absolute; inset: 0; background: conic-gradient(#000000c8 var(--cd), #00000030 0); }
+.hab .recarga-seg { position: absolute; inset: 0; display: grid; place-items: center; font: 700 17px var(--t-num); color: #fff3e0; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 2px #000; }
+.hab .falta { position: absolute; left: -4px; right: -4px; bottom: -14px; font: 600 10px var(--t-titulo); text-align: center; text-shadow: 0 1px 0 #000; }
+.hab.sem-mana img, .hab.sem-furia img { filter: grayscale(0.8) brightness(0.55); }
+.hab.sem-mana .falta { color: #8ab8ff; }
+.hab.sem-furia .falta { color: #ffb070; }
+.hab.sem-mana { box-shadow: inset 0 0 0 2px #2f56b8; }
+.hab.sem-furia { box-shadow: inset 0 0 0 2px #8a3a10; }
+.hab.pronta { animation: hab-pronta 0.6s ease-out 1; }
+@keyframes hab-pronta { 0% { box-shadow: 0 0 0 2px #fff3e0, 0 0 18px #ffd08a; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .hab.pronta { animation: none; } }
 .hab-ativo { box-shadow: 0 0 0 2px var(--brasa), 0 0 14px #f0862aaa; }
 .hab .qtd { position: absolute; right: -2px; bottom: -4px; font-size: 14px; font-weight: 700; color: #fff3e0; }
 .hab-sigla { display: grid; place-items: center; width: 48px; height: 48px; font: 600 16px var(--t-titulo); color: var(--osso); background: #1a1620; }

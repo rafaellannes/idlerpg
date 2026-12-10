@@ -30,9 +30,14 @@ export interface FrameSnapshot {
   events: EventView[];
   fx: FrameFx[];
   cds: number[];
+  /** Segundos de recarga que faltam e por que cada vaga não pode ser usada agora (null = pronta). */
+  cdSec: number[];
+  block: ('cd' | 'mana' | 'fury' | null)[];
   map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null;
     /** Inimigos vivos e o total que entrou na sala atual. */
     foes: { left: number; total: number };
+    /** Onda de reforço atual da sala e quantas há (1 de 1 = sem ondas). */
+    wave: { n: number; of: number };
     /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
     bossRoom: boolean };
 }

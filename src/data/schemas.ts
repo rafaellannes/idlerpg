@@ -248,6 +248,25 @@ const ability = z.object({
   kind: z.string().optional(),
   count: z.number().int().optional(),
 });
+/**
+ * Golpe especial de monstro comum, elite ou raro (os chefes usam `abilities`). Liberado pelo tipo do monstro
+ * (`minTier`) e, para os comuns, pelo nível da área (`minLevel`): quanto mais difícil, mais golpes.
+ * charge: avança até onde a heroína estava; leap: salta com impacto em área; volley: vários projéteis; nova: explosão
+ * em volta de si. Todos com aviso no chão antes (menos a rajada).
+ */
+const move = z.object({
+  type: z.enum(['charge', 'leap', 'volley', 'nova']),
+  cooldown: z.number(),
+  minTier: z.enum(['normal', 'elite', 'rare']),
+  minLevel: z.number().int().optional(),
+  mult: z.number(),
+  radius: z.number().optional(),
+  delay: z.number().optional(),
+  count: z.number().int().optional(),
+  spread: z.number().optional(),
+  dmgType: dmgType.optional(),
+});
+export type MoveDef = z.infer<typeof move>;
 const monsterKind = z.object({
   id: z.string(),
   hp: z.number(),
@@ -265,6 +284,7 @@ const monsterKind = z.object({
   /** Resistência por elemento (fração). */
   res: z.object({ fire: z.number().optional(), cold: z.number().optional(), light: z.number().optional() }).optional(),
   abilities: z.array(ability).optional(),
+  moves: z.array(move).optional(),
 });
 export type MonsterKindDef = z.infer<typeof monsterKind>;
 const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), scale: z.number(), loot: z.number() });
@@ -296,6 +316,8 @@ const zoneDef = z.object({
   rooms: range,
   packs: range,
   packSize: range,
+  /** Ondas de reforço por sala comum (mín., máx.): entram pelas portas quando a sala está quase limpa. */
+  waves: range.optional(),
   families: z.array(z.string()).min(1),
   boss: z.string(),
   eliteChance: z.number(),
@@ -319,6 +341,8 @@ export const zonesSchema = z.object({
   circles: z.array(z.object({
     n: z.number().int(), level: z.number().int(), resPenalty: z.number(), quant: z.number(), rarity: z.number(),
     packBonus: z.number().int(), rooms: range, packs: range, packSize: range, checks,
+    /** Ondas a mais nas salas comuns do Círculo. */
+    waveBonus: z.number().int().optional(),
   })),
   bonusZone: z.object({ quant: z.number(), rarity: z.number() }),
   ruptureBoss: zoneDef,

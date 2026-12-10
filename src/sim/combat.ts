@@ -1,12 +1,13 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
 import type { DmgType, StatKey } from '../data/schemas';
-import type { MapPlan, MonsterTier, RoomPlan } from './map';
-import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef } from './monsters';
+import type { MapPlan, MonsterTier, PackPlan, RoomPlan } from './map';
+import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef, movesFor } from './monsters';
 import {
   ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type ResolvedSkill,
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
+import type { MoveDef } from '../data/schemas';
 import { applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
 import type { AiConfig } from './state';
 import type { MapEvent } from './events/types';
@@ -53,7 +54,11 @@ export interface RunHooks {
 interface Buff { id: string; mods: Partial<Record<StatKey, number>>; t: number; max: number }
 interface HeroProj { x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket }
 interface MonProj { x: number; y: number; vx: number; vy: number; ttl: number; dmg: number; type: DmgType; src: number; kind: string; tier: MonsterTier }
-interface Telegraph { x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean }
+interface Telegraph {
+  x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean;
+  /** Investida e salto: o monstro (índice) vai até o centro do aviso quando ele dispara. */
+  mover?: number;
+}
 interface Ground { x: number; y: number; x2: number; y2: number; w: number; dps: number; t: number }
 
 export type RunPhase = 'fight' | 'toExit' | 'transition' | 'done' | 'dead';
@@ -88,6 +93,9 @@ export class MapRun {
   roomIndex = 0;
   /** Inimigos que entraram na sala atual (os do plano e os que surgiram depois): a trilha mostra quantos faltam. */
   roomSpawned = 0;
+  /** Ondas já chamadas na sala atual e o tamanho da última (para saber quando chamar a próxima). */
+  waveIndex = 0;
+  waveSize = 1;
   roomVersion = 0;
   phaseT = 0;
   ticks = 0;
@@ -202,6 +210,8 @@ export class MapRun {
       }
     }
     this.roomSpawned = this.mon.aliveCount();
+    this.waveIndex = 0;
+    this.waveSize = Math.max(1, this.roomSpawned);
     for (const e of this.events) e.onRoomStart(this, i);
   }
 
@@ -253,7 +263,7 @@ export class MapRun {
       this.die();
       return;
     }
-    if (this.phase === 'fight') this.checkRoomClear();
+    if (this.phase === 'fight') { this.stepWaves(); this.checkRoomClear(); }
   }
 
   private tickHeroUpkeep(): void {
@@ -715,7 +725,7 @@ export class MapRun {
       }
       if (this.phase === 'dead') continue;
       const slow = slowMult(m, i);
-      if (m.tier[i] === 3) this.tickBossAbilities(i);
+      this.tickAbilities(i, dist);
       if (m.windup[i] >= 0) {
         m.windup[i] -= DT * slow;
         if (m.windup[i] <= 0) {
@@ -760,6 +770,57 @@ export class MapRun {
       this.pushOutOfObstacles(p, r * m.size[i] * 0.5);
       m.x[i] = clamp(p.x, 1.3, 18.7);
       m.y[i] = clamp(p.y, 2.4, 10.6);
+    }
+  }
+
+  /** Golpes especiais de comum, elite e raro (liberados pela dificuldade; docs/analise-sistemas.md). */
+  private tickAbilities(i: number, dist: number): void {
+    if (this.mon.tier[i] === 3) { this.tickBossAbilities(i); return; }
+    const m = this.mon;
+    const tier = TIER_CODES[m.tier[i]] ?? 'normal';
+    const moves = movesFor(kindDef(m.kind[i]), tier, m.level[i]);
+    for (let k = 0; k < moves.length && k < 2; k++) {
+      const mv = moves[k]!;
+      const arr = k === 0 ? m.ab0 : m.ab1;
+      arr[i] -= DT;
+      if (arr[i] > 0 || dist > 7) continue;
+      arr[i] = mv.cooldown * (tier === 'rare' ? 0.75 : 1);
+      this.useMove(i, mv);
+    }
+  }
+
+  /** Executa um golpe especial do monstro i (com aviso no chão antes, menos a rajada). */
+  useMove(i: number, mv: MoveDef): void {
+    const m = this.mon;
+    const def = kindDef(m.kind[i]);
+    const tier = TIER_CODES[m.tier[i]] ?? 'normal';
+    const type = mv.dmgType ?? def.dmgType;
+    const dmg = m.dmg[i] * mv.mult;
+    switch (mv.type) {
+      case 'charge':
+      case 'leap': {
+        const delay = mv.delay ?? 0.7;
+        this.telegraphs.push({ x: this.hero.x, y: this.hero.y, r: mv.radius ?? 0.9, t: delay, max: delay, dmg, type, kind: def.id, tier, fromHero: false, mover: i });
+        m.windup[i] = -1;
+        break;
+      }
+      case 'nova': {
+        const delay = mv.delay ?? 0.8;
+        this.telegraphs.push({ x: m.x[i], y: m.y[i], r: mv.radius ?? 1.8, t: delay, max: delay, dmg, type, kind: def.id, tier, fromHero: false });
+        break;
+      }
+      case 'volley': {
+        const n = mv.count ?? 3;
+        const spread = ((mv.spread ?? 30) * Math.PI) / 180;
+        const base = Math.atan2(this.hero.y - m.y[i], this.hero.x - m.x[i]);
+        const sp = m.projSpeed[i] > 0 ? m.projSpeed[i] : 6;
+        const d = Math.hypot(this.hero.x - m.x[i], this.hero.y - m.y[i]);
+        for (let k = 0; k < n; k++) {
+          const a = n === 1 ? base : base - spread / 2 + (spread * k) / (n - 1);
+          this.mproj.push({ x: m.x[i], y: m.y[i], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ttl: (d + 2.5) / sp, dmg, type, src: i, kind: def.id, tier });
+        }
+        break;
+      }
     }
   }
 
@@ -874,12 +935,16 @@ export class MapRun {
     this.mproj = mk;
   }
 
+  /** Para os testes: passa um passo dos avisos no chão. */
+  tickTelegraphsForTest(): void { this.tickTelegraphs(); }
+
   private tickTelegraphs(): void {
     const keep: Telegraph[] = [];
     for (const t of this.telegraphs) {
       t.t -= DT;
       if (t.t > 0) { keep.push(t); continue; }
       this.pushFx({ t: 'slam', x: t.x, y: t.y, r: t.r, dt: t.type });
+      if (t.mover !== undefined && this.mon.alive[t.mover]) { this.mon.x[t.mover] = clamp(t.x, 1.5, 18.5); this.mon.y[t.mover] = clamp(t.y, 2.6, 10.4); }
       if (t.fromHero) {
         this.slamAt(t.x, t.y, t.r, { phys: t.dmg, fire: 0, cold: 0, light: 0 }, null);
       } else if (Math.hypot(this.hero.x - t.x, this.hero.y - t.y) <= t.r) {
@@ -921,8 +986,42 @@ export class MapRun {
 
   // ──────────────────────────── fluxo da sala ────────────────────────────
 
+  /** Onda atual da sala (1 = os que já estavam) e quantas há. */
+  get wave(): { n: number; of: number } {
+    return { n: this.waveIndex + 1, of: 1 + this.room.waves.length };
+  }
+
+  /** Para os testes: troca as ondas da sala atual. */
+  loadWavesForTest(waves: PackPlan[][]): void {
+    this.room.waves = waves;
+    this.waveIndex = 0;
+    this.waveSize = Math.max(1, this.mon.aliveCount());
+  }
+
+  /**
+   * Ondas de reforço: quando a onda atual está quase toda morta (sobra até 25% dela), a próxima entra pelas portas,
+   * já em alerta. A sala só termina depois da última (checkRoomClear).
+   */
+  stepWaves(): void {
+    const waves = this.room.waves;
+    if (this.waveIndex >= waves.length) return;
+    if (this.mon.aliveCount() > Math.floor(this.waveSize * 0.25)) return;
+    const next = waves[this.waveIndex]!;
+    this.waveIndex++;
+    let size = 0;
+    for (const p of next) {
+      for (let k = 0; k < p.count; k++) {
+        const y = p.y + (k % 3) * 0.6 - 0.6;
+        const x = p.x + (p.x < 10 ? 1 : -1) * Math.floor(k / 3) * 0.7;
+        if (this.spawnMonster(p.kind, p.tier, x, y, EV_NONE) >= 0) size++;
+      }
+      this.pushFx({ t: 'event', id: 'wave', state: String(this.waveIndex + 1), x: p.x, y: p.y });
+    }
+    this.waveSize = Math.max(1, size);
+  }
+
   private checkRoomClear(): void {
-    if (this.mon.aliveCount() > 0) return;
+    if (this.mon.aliveCount() > 0 || this.waveIndex < this.room.waves.length) return;
     if (this.events.some((e) => e.room === this.roomIndex && e.blocking(this))) {
       const p = this.events.map((e) => (e.room === this.roomIndex ? e.attractPoint(this) : null)).find((x) => x !== null);
       if (p) this.moveHero(p.x, p.y);
@@ -963,6 +1062,23 @@ export class MapRun {
   }
 
   /** Tempo da skill principal para o HUD. */
+  /** Segundos de recarga que faltam em cada vaga. */
+  cooldownSeconds(): number[] {
+    return this.hero.cds.map((c, i) => (this.skills[i] ? Math.max(0, Math.round(c * 10) / 10) : 0));
+  }
+
+  /** Por que a skill da vaga não pode ser usada agora: recarga, mana, Fúria, ou null (pronta; aura e vaga vazia também). */
+  blockReasons(): ('cd' | 'mana' | 'fury' | null)[] {
+    const h = this.hero;
+    return this.skills.map((s, i) => {
+      if (!s || s.def.shape === 'aura') return null;
+      if ((h.cds[i] ?? 0) > 0) return 'cd';
+      if (h.mana < s.mana) return 'mana';
+      if (h.fury < s.furyMin) return 'fury';
+      return null;
+    });
+  }
+
   cooldownFractions(): number[] {
     return this.hero.cds.map((c, i) => {
       const s = this.skills[i];
