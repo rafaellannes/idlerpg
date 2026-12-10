@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto do Filtro</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --comum: #e8e8e8; --encantado: #5a8cff; --primoroso: #ffd84a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 110px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho base base";
+  background: radial-gradient(ellipse 40% 40% at 45% 50%, #2a1a2a 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img, nav.trilho button:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo, nav.trilho button:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.predef { display: flex; gap: 8px; margin-left: 14px; }
+.predef button { height: 44px; padding: 0 16px; background: #15111b; border: 2px solid #3b3248; font: 700 16px 'Alegreya SC'; cursor: pointer; }
+.predef button.on { border-color: var(--brasa); color: var(--ouro); box-shadow: 0 0 12px #f07a2455; }
+.predef button:focus-visible { outline: 2px solid #6fe3ff; }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1010px; height: 600px; }
+.mesa h2 { margin: 0 0 4px; font: 400 26px 'Jacquard 12'; color: var(--bronze); }
+.sub { font: 15px 'Alegreya'; color: var(--pedra); }
+
+/* as regras: portões de cima para baixo; a primeira que casa decide */
+.regras { position: absolute; left: 0; top: 0; width: 520px; height: 600px; }
+.portao { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; margin-top: 8px; background: #120e18; border: 2px solid #3b3248; position: relative; }
+.portao.casou { border-color: var(--ouro); box-shadow: 0 0 12px #ffc04a55; }
+.portao .num { width: 32px; height: 32px; display: grid; place-items: center; font: 700 17px 'Alegreya SC'; background: #2e2440; }
+.conds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 4px; background: #0e0c12; border: 2px solid #3b3248; font: 15px 'Alegreya SC'; cursor: pointer; }
+.chip.on { border-color: var(--bronze); }
+.chip:focus-visible { outline: 2px solid #6fe3ff; }
+.rar { width: 34px; justify-content: center; font-size: 17px; padding: 0; }
+.rar.r0.on { border-color: var(--comum); } .rar.r1.on { border-color: var(--encantado); color: var(--encantado); } .rar.r2.on { border-color: var(--primoroso); color: var(--primoroso); }
+.rar:not(.on) { opacity: .4; }
+.chip .t { color: var(--primoroso); font-weight: 700; }
+.chip.off { color: var(--pedra); opacity: .6; }
+.acoes { display: flex; gap: 4px; }
+.acao { width: 42px; height: 42px; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; cursor: pointer; padding: 0; }
+.acao img { height: 26px; width: auto; filter: grayscale(1) brightness(.6); }
+.acao.on { border-color: var(--brasa); background: #2a1408; } .acao.on img { filter: none; }
+.acao:focus-visible { outline: 2px solid #6fe3ff; }
+.portao .mexe { position: absolute; right: -32px; top: 50%; transform: translateY(-50%); display: grid; gap: 2px; }
+.portao .mexe button { width: 26px; height: 20px; background: #15111b; border: 1px solid #3b3248; font-size: 11px; cursor: pointer; padding: 0; color: var(--pedra); }
+.nova { margin-top: 8px; height: 40px; width: 100%; background: none; border: 2px dashed #3b3248; font: 16px 'Alegreya SC'; color: var(--pedra); cursor: pointer; }
+.nova:hover { border-color: var(--bronze); color: var(--osso); }
+.resto { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; margin-top: 8px; border: 2px solid #2e2440; background: #0e0c1299; }
+.resto .num { width: 32px; height: 32px; display: grid; place-items: center; font-size: 18px; color: var(--pedra); }
+
+/* a prévia: os últimos itens caindo nos três destinos */
+.previa { position: absolute; left: 560px; top: 0; width: 450px; height: 600px; }
+.destino { margin-top: 8px; padding: 8px 10px; background: #120e18; border: 2px solid #3b3248; min-height: 150px; }
+.destino .topo { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 700 17px 'Alegreya SC'; }
+.destino .topo img { height: 28px; width: auto; }
+.destino .topo b { margin-left: auto; font-size: 22px; font-variant-numeric: tabular-nums; }
+.itens { display: flex; flex-wrap: wrap; gap: 4px; }
+.it { width: 38px; height: 38px; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; cursor: help; position: relative; }
+.it img { height: 26px; width: auto; }
+.it.r1 { border-color: var(--encantado); } .it.r2 { border-color: var(--primoroso); }
+.it .melhor { position: absolute; right: 0; top: -3px; font-size: 11px; color: var(--bom); }
+.it.chegou { animation: chegou .45s ease-out; }
+@keyframes chegou { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 44px; height: auto; justify-self: center; }
+.numero b { display: block; font: 700 40px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+
+.base { grid-area: base; display: flex; align-items: center; gap: 22px; padding: 0 28px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; font-size: 16px; }
+.base .regra-fixa { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-left: 3px solid var(--bom); background: #15111b; }
+.base .regra-fixa b { color: var(--bom); }
+
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 19px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base2 { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 8px 14px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <a href="../prototipo-bancada/bancada.html" aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></a>
+    <a href="../prototipo-mercador/mercador.html" aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></a>
+    <a href="../prototipo-mapas/mapas.html" aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas</span></a>
+    <button class="ativo" aria-label="Filtro" aria-current="page"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro</span></button>
+    <button aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções (ainda sem esqueleto)</span></button>
+  </nav>
+  <div class="titulo"><h1>Filtro</h1><div class="predef" id="predef" role="radiogroup" aria-label="Filtro pronto"></div></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <section class="regras" aria-label="Regras">
+        <h2>Regras</h2><div class="sub">Cada item passa de cima para baixo; a primeira regra que casa decide.</div>
+        <div id="portoes"></div>
+      </section>
+      <section class="previa" aria-label="Prévia">
+        <h2>Os últimos 30 itens</h2><div class="sub">Onde cada um iria com estas regras. Passe o mouse para ver qual regra decidiu.</div>
+        <div id="destinos"></div>
+      </section>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{menu:inventory}}" alt=""><div><small>Itens guardados por hora</small><b id="n-guarda">0</b></div></div>
+    <div class="numero"><img src="{{material:gold}}" alt=""><div><small>Ouro por hora</small><b id="n-ouro">0</b></div></div>
+    <div class="numero"><img src="{{material:ash}}" alt=""><div><small>Cinza por hora</small><b id="n-cinza">0</b></div></div>
+  </aside>
+  <section class="base">
+    <span class="regra-fixa"><b>▲ Sempre:</b> um item melhor que o equipado vai para a bolsa, antes de qualquer regra.</span>
+    <span class="sub">Mudou um filtro pronto? Ele vira o seu Personalizado; os prontos continuam lá.</span>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<script>
+const IC = { keep: '{{menu:inventory}}', sell: '{{material:gold}}', disenchant: '{{material:ash}}' };
+const ITENS = ['{{item:broadsword}}', '{{item:iron_helm}}', '{{item:chainmail}}', '{{item:leather_gloves}}', '{{item:leather_boots}}', '{{item:gold_ring}}',
+  '{{item:crimson_amulet}}', '{{item:buckler}}', '{{item:leather_belt}}', '{{item:hand_axe}}', '{{item:horned_helm}}', '{{item:plate_greaves}}', '{{item:silver_ring}}', '{{item:tower_shield}}'];
+const RAR = ['Comum', 'Encantado', 'Primoroso'], COR = ['#e8e8e8', '#5a8cff', '#ffd84a'], FORMA = ['■', '◆', '★'];
+const ACAO = { keep: 'Guardar', sell: 'Vender', disenchant: 'Desmanchar' };
+// Filtros prontos do jogo (src/data/filters.json).
+const PRONTOS = {
+  beginner: { nome: 'Iniciante', rules: [{ minRarity: 1, action: 'keep' }], fallback: 'disenchant' },
+  balanced: { nome: 'Equilibrado', rules: [{ minRarity: 2, action: 'keep' }, { minRarity: 1, maxRarity: 1, tierAtMost: 2, tierCount: 1, action: 'keep' }, { minRarity: 1, action: 'disenchant' }], fallback: 'sell' },
+  strict: { nome: 'Estrito', rules: [{ minRarity: 2, tierAtMost: 2, tierCount: 2, action: 'keep' }, { minRarity: 1, action: 'disenchant' }], fallback: 'disenchant' },
+};
+let escolhido = 'balanced';
+let cfg = structuredClone(PRONTOS.balanced);
+let personal = null;
+// 30 itens de mentira: raridade, melhor tier (1 = T1) e quantos afixos chegam nele, e se é melhor que o equipado.
+let semente = 5; const sorte = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+const NOMES = ['Espada', 'Elmo', 'Cota', 'Luvas', 'Botas', 'Anel', 'Amuleto', 'Broquel', 'Cinto', 'Machadinha', 'Coroa', 'Grevas', 'Anel', 'Escudo'];
+const QUEDAS = Array.from({ length: 30 }, (_, i) => {
+  const x = sorte(), r = x < .55 ? 0 : x < .9 ? 1 : 2, ic = Math.floor(sorte() * ITENS.length);
+  const tier = r === 0 ? 5 : 1 + Math.floor(sorte() * 5), qtd = r === 0 ? 0 : 1 + Math.floor(sorte() * (r === 2 ? 4 : 2));
+  return { i, r, ic, nome: NOMES[ic], tier, qtd, melhor: i === 4 || i === 17, preco: [12, 40, 110][r], cinza: [2, 5, 9][r] };
+});
+const $ = (q) => document.querySelector(q);
+const br = (v) => v.toLocaleString('pt-BR');
+
+function casa(r, it) {
+  if (r.minRarity !== undefined && it.r < r.minRarity) return false;
+  if (r.maxRarity !== undefined && it.r > r.maxRarity) return false;
+  if (r.tierAtMost !== undefined && !(it.tier <= r.tierAtMost && it.qtd >= (r.tierCount ?? 1))) return false;
+  if (r.better && !it.melhor) return false;
+  return true;
+}
+function destino(it) {
+  if (it.melhor) return { acao: 'keep', regra: 'sempre' };
+  for (let k = 0; k < cfg.rules.length; k++) if (casa(cfg.rules[k], it)) return { acao: cfg.rules[k].action, regra: k };
+  return { acao: cfg.fallback, regra: 'resto' };
+}
+function descreve(r) {
+  const p = [];
+  if (r.minRarity !== undefined || r.maxRarity !== undefined) p.push(`raridade ${[0, 1, 2].filter((x) => (r.minRarity ?? 0) <= x && x <= (r.maxRarity ?? 2)).map((x) => RAR[x]).join(' ou ')}`);
+  if (r.tierAtMost !== undefined) p.push(`${r.tierCount ?? 1} afixo(s) T${r.tierAtMost} ou melhor`);
+  if (r.better) p.push('melhor que o equipado');
+  return p.length ? p.join(', ') : 'qualquer item';
+}
+function editou() { if (escolhido !== 'custom') { escolhido = 'custom'; } personal = structuredClone(cfg); tudo(true); }
+
+function desenhaPredef() {
+  const lista = Object.entries(PRONTOS).map(([k, v]) => [k, v.nome]).concat(personal ? [['custom', 'Personalizado']] : []);
+  $('#predef').innerHTML = lista.map(([k, n]) => `<button class="${escolhido === k ? 'on' : ''}" role="radio" aria-checked="${escolhido === k}" data-k="${k}">${n}</button>`).join('');
+  $('#predef').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { escolhido = b.dataset.k; cfg = structuredClone(escolhido === 'custom' ? personal : PRONTOS[escolhido]); tudo(true); som(400, .1, 'triangle'); }));
+}
+function desenhaPortoes(destacar) {
+  const acoes = (sel, onde) => `<div class="acoes" role="radiogroup">${Object.keys(ACAO).map((a) => `<button class="acao ${sel === a ? 'on' : ''}" data-a="${a}" data-onde="${onde}" aria-label="${ACAO[a]}"><img src="${IC[a]}" alt=""></button>`).join('')}</div>`;
+  let h = '';
+  cfg.rules.forEach((r, k) => {
+    const rar = [0, 1, 2].map((x) => { const on = (r.minRarity ?? 0) <= x && x <= (r.maxRarity ?? 2);
+      return `<button class="chip rar r${x} ${on ? 'on' : ''}" data-k="${k}" data-r="${x}" aria-label="${RAR[x]}" aria-pressed="${on}">${FORMA[x]}</button>`; }).join('');
+    const tier = r.tierAtMost !== undefined ? `<button class="chip on" data-k="${k}" data-campo="tier">afixo <span class="t">T${r.tierAtMost}+</span></button><button class="chip on" data-k="${k}" data-campo="qtd">×${r.tierCount ?? 1}</button>`
+      : `<button class="chip off" data-k="${k}" data-campo="tier">+ tier</button>`;
+    const melhor = `<button class="chip ${r.better ? 'on' : 'off'}" data-k="${k}" data-campo="melhor">▲ melhor</button>`;
+    h += `<div class="portao ${destacar === k ? 'casou' : ''}" data-k="${k}"><span class="num">${k + 1}</span><div class="conds">${rar}${tier}${melhor}</div>${acoes(r.action, k)}` +
+      `<div class="mexe"><button data-k="${k}" data-m="-1" aria-label="Subir a regra">▲</button><button data-k="${k}" data-m="x" aria-label="Tirar a regra">✕</button><button data-k="${k}" data-m="1" aria-label="Descer a regra">▼</button></div></div>`;
+  });
+  h += `<button class="nova" id="nova">+ regra</button>`;
+  h += `<div class="resto ${destacar === 'resto' ? 'portao casou' : ''}"><span class="num">…</span><span class="sub">Se nenhuma regra casar</span>${acoes(cfg.fallback, 'resto')}</div>`;
+  $('#portoes').innerHTML = h;
+  document.querySelectorAll('.rar').forEach((b) => b.addEventListener('click', () => {
+    const r = cfg.rules[Number(b.dataset.k)], x = Number(b.dataset.r);
+    let set = [0, 1, 2].filter((y) => (r.minRarity ?? 0) <= y && y <= (r.maxRarity ?? 2));
+    set = set.includes(x) ? set.filter((y) => y !== x) : [...set, x];
+    if (!set.length) set = [x];
+    const lo = Math.min(...set), hi = Math.max(...set);
+    if (lo === 0) delete r.minRarity; else r.minRarity = lo;
+    if (hi === 2) delete r.maxRarity; else r.maxRarity = hi;
+    editou();
+  }));
+  document.querySelectorAll('.chip[data-campo]').forEach((b) => b.addEventListener('click', () => {
+    const r = cfg.rules[Number(b.dataset.k)], c = b.dataset.campo;
+    if (c === 'tier') { if (r.tierAtMost === undefined) { r.tierAtMost = 3; r.tierCount = 1; } else if (r.tierAtMost > 1) r.tierAtMost--; else { delete r.tierAtMost; delete r.tierCount; } }
+    if (c === 'qtd') r.tierCount = (r.tierCount ?? 1) % 4 + 1;
+    if (c === 'melhor') { if (r.better) delete r.better; else r.better = true; }
+    editou();
+  }));
+  document.querySelectorAll('.acao').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.onde === 'resto') cfg.fallback = b.dataset.a; else cfg.rules[Number(b.dataset.onde)].action = b.dataset.a;
+    editou();
+  }));
+  document.querySelectorAll('.mexe button').forEach((b) => b.addEventListener('click', () => {
+    const k = Number(b.dataset.k), m = b.dataset.m;
+    if (m === 'x') cfg.rules.splice(k, 1);
+    else { const j = k + Number(m); if (j < 0 || j >= cfg.rules.length) return; [cfg.rules[k], cfg.rules[j]] = [cfg.rules[j], cfg.rules[k]]; }
+    editou();
+  }));
+  $('#nova').addEventListener('click', () => { cfg.rules.push({ minRarity: 1, action: 'keep' }); editou(); });
+  document.querySelectorAll('.portao[data-k]').forEach((p) => {
+    p.addEventListener('mouseenter', (e) => carta('#c4894a', `Regra ${Number(p.dataset.k) + 1}`, ACAO[cfg.rules[p.dataset.k].action], `Casa com: ${descreve(cfg.rules[p.dataset.k])}. Clique nos ícones para mudar.`, e));
+    p.addEventListener('mousemove', posiciona); p.addEventListener('mouseleave', esconde);
+  });
+}
+let antes = {};
+function desenhaDestinos(anima) {
+  const grupos = { keep: [], sell: [], disenchant: [] };
+  for (const it of QUEDAS) grupos[destino(it).acao].push(it);
+  $('#destinos').innerHTML = Object.entries(grupos).map(([a, l]) => `<div class="destino"><div class="topo"><img src="${IC[a]}" alt="">${ACAO[a]}<b>${l.length}</b></div><div class="itens">${l.map((it) =>
+    `<span class="it r${it.r} ${anima && antes[it.i] !== a ? 'chegou' : ''}" data-i="${it.i}"><img src="${ITENS[it.ic]}" alt="">${it.melhor ? '<span class="melhor">▲</span>' : ''}</span>`).join('')}</div></div>`).join('');
+  antes = Object.fromEntries(QUEDAS.map((it) => [it.i, destino(it).acao]));
+  document.querySelectorAll('.it').forEach((s) => {
+    const it = QUEDAS[Number(s.dataset.i)], d = destino(it);
+    s.addEventListener('mouseenter', (e) => { desenhaPortoes(d.regra); carta(COR[it.r], `${FORMA[it.r]} ${it.nome} ${RAR[it.r]}`, it.r ? `melhor afixo T${it.tier}, ${it.qtd} nesse tier` : 'sem afixos',
+      d.regra === 'sempre' ? 'Melhor que o equipado: vai para a bolsa, sempre.' : d.regra === 'resto' ? `Nenhuma regra casou: ${ACAO[d.acao]}.` : `Regra ${d.regra + 1} decidiu: ${ACAO[d.acao]}.`, e); });
+    s.addEventListener('mousemove', posiciona); s.addEventListener('mouseleave', () => { esconde(); desenhaPortoes(); });
+  });
+  // Escala de mentira: 30 itens ≈ 12 minutos de mapa, ×4,8 por hora (no jogo, a telemetria do worker manda os números).
+  $('#n-guarda').textContent = br(Math.round(grupos.keep.length * 4.8));
+  $('#n-ouro').textContent = br(Math.round(grupos.sell.reduce((s, it) => s + it.preco, 0) * 4.8));
+  $('#n-cinza').textContent = br(Math.round(grupos.disenchant.reduce((s, it) => s + it.cinza, 0) * 4.8));
+}
+function tudo(anima) { desenhaPredef(); desenhaPortoes(); desenhaDestinos(anima); }
+
+let audio;
+function som(f, dur, tipo, vol = .12) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function carta(cor, nome, base, texto, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base2">${base}</div>` : ''}</div>${texto ? `<p>${texto}</p>` : ''}`;
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+tudo(false); encaixaTela();
+</script>
+</body>
+</html>
