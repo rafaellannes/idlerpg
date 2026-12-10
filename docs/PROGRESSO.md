@@ -92,8 +92,8 @@ visual, registros e commit.
      Círculo I, despertar por abates, aposta do Mercador com o Abrasado antes da tabela;
    - Bancada, filtro, bolsa e automação nunca destroem nem trocam um Abrasado;
    - carta com nome, cor de brasa, mecânica com os números dos dados, desvantagem e barra do despertar; chance por chefe nos Círculos;
-   - medido (com o Fervor): 1,1–1,8 Abrasado/h, maior intervalo ≤ 2,1 h, Registro 5–8/8 em 10 h, nível 30 em 3,85–4,52 h
-     (master 4,00–5,31 h); 1ª hora igual.
+   - medido (com o Fervor): 1,2–1,6 Abrasado/h, maior intervalo ≤ 2,27 h, Registro 5–7/8 em 10 h, nível 30 em 3,85–4,49 h
+     (master 4,05–5,31 h); 1ª hora igual.
 
    Pendente:
    - previsão de dano da mecânica na dica e no "Equipar melhorias" (I7);
