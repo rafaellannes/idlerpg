@@ -357,3 +357,43 @@ Formato: data — decisão — por quê.
 - **Escala entra antes de fechar a Fase 1 (2026-12-10, usuário: "Sim, antes")**: depois do teste do usuário ("temos poucas maneiras de escalar"; análise em `docs/analise-teste-2026-12-10.md`, item 4), entram na Fase 1: **Votos** (3 a 5, trocas grandes com fraqueza visível, a fonte dos multiplicadores "mais" que o design prometia), **árvore de Talentos maior** (60 a 80 nós, notável a cada 5–8 pontos, Votos nas pontas, ~100 pontos no nível 100 para ~180 de árvore) e o **recombinador da forja** (2–3 itens da mesma peça, base escolhida, afixos marcados com chance à vista que cai quanto mais se marca, o resto sorteado de novo; nunca destrói tudo; nome do glossário a decidir). Ordem: proposta medida e esqueleto HTML aprovado antes do código (regra das telas); a tela de Talentos aprovada para 20 nós será refeita. A curva de poder por hora (DPS × abates/min por build) vira medida do simulador. "Acumular e liberar" fica como candidato a Voto ou à suprema.
 - **Crisol aprovado (2026-12-10, usuário: "Aprovado")**: o recombinador da forja segue o esqueleto `docs/auditoria/2026-12-10-ui/prototipo-crisol/` (sexta ferramenta da Bancada; 2–3 peças do mesmo tipo; base escolhida com coroa; afixos marcados com chance à vista 85/65/45/30/20% pelo número de marcados; o resto sorteado de novo no pool da peça; doadoras somem, com confirmação se Primorosa ou equipada; custo em Cinza pelo nível do item; sem Abrasado nem Comum). Nome "Crisol" provisório até o usuário confirmar. Regras na simulação: F5, depois dos implícitos por base; tela: F10b, depois do Mercador.
 - **Salas na Fase 1 (2026-12-10, respostas do usuário à `docs/proposta-salas.md`)**: entram as **peças que variam** (3.1), a **peça marcante por zona e Círculo** (3.3) e as **salas especiais** (3.2: cofre trancado, altar em nicho, emboscada, tesouro do chefe). A **emboscada** fica, com portas que fecham e o recuo normal por mortes. O **objetivo pequeno** (3.4, depois de 3+ mapas sem poder avançar) dá uma recompensa **sorteada entre** material, progresso na barra para uma Pedra de Ascensão (5 objetivos) e um baú; as três possibilidades ficam à vista (contrato ético). As **formas novas** (3.5) ficam para depois de medir as peças que variam. O **modificador de mapa** (3.6) vai para a Fase 2, junto com o Selo de Mapa.
+- **Parte C da F4: doenças na heroína, golpes próprios de chefe e regra por Círculo (2026-12-10; achado D1 do parecer de diversão e item 9 do PROGRESSO; decisão da coordenação de deixar o Antídoto e as doenças para esta parte)**:
+  - **Doenças na heroína** (`config.json → heroAilments`, regra em `sim/heroAilments.ts`): só a partir do nível 8 do conteúdo, ou seja, nos Círculos. A campanha (os Fundamentos) fica igual, e o golden de 10 min não muda por causa delas.
+    - Fogo queima (20% do golpe por segundo, 3 s).
+    - Golpe físico de elite, raro e chefe sangra (10% por segundo, 3 s; chance 15/25/35%).
+    - Gelo deixa lenta (25% menos velocidade de andar, atacar e conjurar, 2 s) e congela por 0,6 s quando o golpe passa de 12% da vida.
+    - Raio aumenta o dano recebido em 15% por 2 s.
+    - Cada doença é um buff `ail_<id>`, então o cartão da heroína já mostra o nome e o tempo. Congelada, ela não age. O dano das doenças sai num número por segundo.
+    - Medido no Martelo, por hora de Círculo: sangramento 88, gelo 174, choque 43, queimadura 84.
+    - O sangramento começou com 4 s, 12% e 20/30/40%. Assim o Martelo, cuja fraqueza já era o elite físico, morria 18 vezes em 10 h contra 13 no master. Ficou mais brando e voltou a 8 (semente 1) e 7 (semente 3).
+  - **Antídoto** (poção do cinto, `potions.json`, efeito `cure`): tira todas as doenças e protege delas por 4 s.
+    - Gatilhos novos: ao pegar fogo, ao ficar lenta ou congelada, ao sangrar, e qualquer doença (condições `burning`, `chilled`, `bleeding`, `ailing`).
+    - Morrer por doença (ou congelada) fica registrado na morte, e o cartão sugere o Antídoto primeiro.
+  - **Golpes próprios de chefe** (`monsters.json → abilities`, tipos novos `line`, `ring`, `rain`, `pools`, todos com aviso no chão):
+    - corrente em linha que avança: Carcereiro e Arauto da Ruptura;
+    - coroa de gelo em anel: Castelã;
+    - chuva de raios em volta da heroína: Gárgula Anciã;
+    - poças de fogo que ficam 4 s no chão: Mestre da Forja e Senhor das Brasas.
+    - A arena desenha os avisos e as poças com o que já existia (o círculo na cor do elemento e o chão em brasa), sem mexer no `arena.ts`. Por isso a poça é só de fogo (o schema recusa outro tipo).
+    - A heroína sai das poças. Quando sair em linha reta a leva para outro aviso, ela procura o ponto livre mais perto. O teste de propriedade com a corrente falha com a fuga antiga.
+    - No meio de um golpe ela continua sem desviar, como antes (o golpe dela dura até ~0,9 s).
+  - **Regra por Círculo** (`circleRules.json`, arquivo próprio para não cruzar com o bloco de Círculos do `zones.json`, que a F6 mexe; nomes provisórios):
+    - uma regra diferente em cada Círculo: I Vingança, II Brasas, III Toque gelado, IV Instáveis, V Guarda, VI Pressa, VII Tempestade, VIII Inferno, IX Caçada, X Ruína;
+    - cada regra é feita de efeitos em dados: vizinhos aceleram quando um monstro morre; explosão com aviso ou poça de fogo onde ele caiu; golpes com frio a mais; elite e raro protegendo os vizinhos; pressa;
+    - em 7 das regras o chefe ganha um golpe a mais;
+    - o aviso da regra sai ao mudar de Círculo (não fica no save: depois de carregar, o 1º mapa avisa de novo; ir ao Covil e voltar não repete);
+    - a janela de Mapas mostra a regra no cartão de cada Círculo, antes de entrar (uma linha, combinada por mensagem com a F10). Campanha e Covil ficam sem regra.
+  - **Ritmo**: com tudo isso, a heroína passava tempo demais desviando. O chefe do Redemoinho na semente 1 chegou a 66 s e a Muralha ao nível 30 em 6,07 h.
+    - Testei duas alavancas, cada uma sozinha. Menos explosões e poças ao morrer não mudou nada (6,03 h, 66,8 s).
+    - Os golpes próprios e extras de chefe 30% mais espaçados resolveram as duas coisas: chefe em 46–57 s e nível 30 em 4,28–5,27 h nas 3 builds (sementes 1 e 3; master: 4,00–5,31 h).
+    - Mortes até 1,6/h, no tier certo até 0,4/h.
+    - A 1ª hora (personas, 8 sementes) ficou parada no nível 13,1 e ativa no 13,5 (master 13,3 e 13,8), com 0–0,1 morte, o Pátio aos 8 min e a campanha aos 24–25 min.
+  - **Novidade** (`diversao.ts`, sementes 11–14, parado / ativo): a regra nova de um Círculo e a 1ª vez de cada doença contam como novidade.
+    - Por 10 min: 1–2 h 1,5 / 1,7 e 2–3 h 1,2 / 1,0 (master 1,0 / 0,7 e 0,7 / 0,6). A meta do D1 (pelo menos 1 até 3 h) é batida.
+    - Depois de 3 h: 0,4–0,5 (master 0,3–0,4).
+  - **Golden de 10 min**: igual ao do master (411 abates). Com a corrente a cada 9 s, o Pátio dava 409; com a recarga final, voltou.
+  - **FPS** (banco com CPU 4×, mediana de 3; a máquina oscilou, com uma rodada ruim em cada lote):
+    - pico com a parte C: 1% pior 52–58 fps. O master, medido hoje na mesma máquina, deu 47, e nenhuma medida passa de 60 nesta máquina hoje.
+    - cena nova "regra" do banco (o pico com a regra Inferno, poças ao morrer): 33–50.
+    - Nem um teto de 16 poças (`circleRules.json → maxPools`) nem tirar a fuga da heroína mudaram a cena da regra. A causa fica para a F3 (avisada por mensagem). O teto fica pela leitura da sala no pico.
+  - **Arena**: os avisos e as poças usam o desenho que já existia. Na vitrine (`chefe-golpes-*.png`, cena nova em `tests/browser/fx.test.ts`), a coroa de gelo aparece bem no impacto, mas o aviso de frio quase some no piso de gelo do Salão. Pedido à F3: contraste próprio para o aviso de frio e a heroína pintada com a doença.

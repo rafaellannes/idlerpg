@@ -72,6 +72,27 @@ describe('vitrine de efeitos da heroína', () => {
   });
 });
 
+describe('vitrine dos golpes de chefe e das poças (F4 parte C)', () => {
+  it('coroa de gelo em anel, corrente em linha e poças de fogo: avisos no chão e brasa', async () => {
+    // Arrange: a Castelã à direita e o Carcereiro à esquerda, presos no lugar com a heroína
+    const s = await stage('z2');
+    const lady = foe(s.run, 'frost_lady', 'boss', 3, 0);
+    const jailer = foe(s.run, 'jailer', 'boss', -3.5, -1.5);
+    const own = (id: string, type: string) => DATA.monsterById.get(id)!.abilities!.find((a) => a.type === type)!;
+
+    // Act
+    await play(s, 'chefe-golpes', 24, [2, 8, 12, 16, 22], (t) => {
+      pin(s, [lady, jailer]);
+      if (t === 0) s.run.useBossAbility(lady, own('frost_lady', 'ring'));
+      if (t === 6) s.run.useBossAbility(jailer, own('jailer', 'line'));
+      if (t === 11) s.run.useBossAbility(lady, { type: 'pools', cooldown: 99, count: 3, dist: 2, radius: 1.1, delay: 0.6, stagger: 0.2, duration: 4, mult: 0.1 });
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('vitrine das skills novas (revide, salto, febre, marca)', () => {
   it('Revide: escudada arma a guarda e o golpe recebido vira revide', async () => {
     // Arrange

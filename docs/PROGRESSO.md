@@ -86,7 +86,6 @@ visual, registros e commit.
 
    Pendente:
    - abates de 10+ em 1 s antes de 3 h: resolvido, era a medida (`diversao.ts` não contava as janelas de 10+); corrigida na parte C, já são ~3 por mapa de 30 a 60 min (ver `docs/DECISOES.md`).
-   - abates de 10+ em 1 s antes de 3 h (0,1–0,2 por mapa): grupos maiores ou mais juntos nas primeiras zonas, em `zones.json` (área da F6).
 3i. [x] **Abrasados, a raridade dos únicos** (2026-12-10, frente F5; detalhes em `docs/DECISOES.md`):
    - os 8 Abrasados do Guerreiro (`src/data/uniques.json`), save 13, drop por chefe com proteção contra azar, 1º garantido no
      Círculo I, despertar por abates, aposta do Mercador com o Abrasado antes da tabela;
@@ -100,6 +99,18 @@ visual, registros e commit.
    - tela do Registro de Abrasados (I8, com a F10);
    - arte: escudete, anel de brasas, 8 ícones e feixe próprio; som `drop3` (I9, com aprovação);
    - quem joga parado nunca equipa um Abrasado (a automação só sugere): decidir se o 1º garantido entra sozinho.
+3j. [x] **Variedade: doenças na heroína, golpes de chefe e regra por Círculo** (2026-12-10, frente F4 parte C; detalhes em
+   `docs/DECISOES.md`):
+   - doenças na heroína nos Círculos (fogo queima, golpe físico de elite sangra, gelo deixa lenta e congela, raio aumenta o
+     dano recebido) e o Antídoto no cinto, com gatilhos por doença;
+   - um golpe próprio por chefe, com aviso no chão (corrente, coroa de gelo, chuva de raios, poças de fogo);
+   - uma regra por Círculo (`circleRules.json`), avisada ao entrar e mostrada no cartão do Círculo na janela de Mapas;
+   - novidade por 10 min ≥ 1 até 3 h (antes 0,6–0,7 de 2 a 3 h); nível 30 em 4,28–5,27 h; chefe em 46–57 s; 1ª hora igual.
+
+   Pendente:
+   - a arena não pinta a heroína com a doença (F3) e o cartão do HUD não separa efeito ruim de bom (F10);
+   - poça de outro elemento pede cor própria na arena (F3); hoje o schema só aceita poça de fogo;
+   - a heroína não desvia no meio do próprio golpe (regra antiga; mudar mexe no ritmo).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador
@@ -126,7 +137,7 @@ visual, registros e commit.
    chefe) e o que vem na próxima.
 9. [ ] **Monstros e chefes:**
    - IA e movimentação dos monstros (cercar, recuar, flanquear);
-   - golpes próprios por chefe (mais que a pancada e a invocação);
+   - ~~golpes próprios por chefe~~ feito na parte C da F4 (3i);
    - efeito da Ruptura melhor.
 10. [ ] **Personagem** (tela).
 11. [ ] **Revisão da Fase 1 com o usuário.**
