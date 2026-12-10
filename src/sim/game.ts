@@ -4,6 +4,7 @@ import type { Checks, DmgType, SlotId, StatKey, TradeId } from '../data/schemas'
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import type { HeroAilment } from './heroAilments';
+import { circleRule } from './circleRules';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
@@ -133,6 +134,8 @@ export class Game {
   rev = 1;
   toasts: Toast[] = [];
   death: DeathSummary | null = null;
+  /** Círculo do último aviso de regra (só nesta sessão). */
+  private ruleCircle = 0;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
   /** Área cujo estoque o Mercador mostra (só da tela; null = a área atual). */
@@ -342,6 +345,7 @@ export class Game {
     this.fervorClamp(c);
     this.s.mapCounter++;
     const content = this.currentContent();
+    this.noticeRule(content);
     const seed = hash32(this.s.seed, this.s.mapCounter, 0x6d6170);
     const z = content.zone;
     const bossLater = content.circle === 0 && !content.lair && z.bossFromMap !== undefined && !c.progress.cleared.includes(z.id)
@@ -360,6 +364,17 @@ export class Game {
     this.run = new MapRun(plan, this.stats(), skills, c.ai, this.hooks, events);
     this.run.trig.setTriggers(resolveTriggers(c, skills));
     this.pointsAtMapStart = { skill: c.skillPoints, attr: c.attrPoints };
+  }
+
+  /**
+   * Aviso da regra do Círculo (achado D1) quando o herói vai para outro Círculo. Não está no save: depois de carregar,
+   * o 1º mapa avisa de novo. Ir ao Covil e voltar ao mesmo Círculo não repete o aviso.
+   */
+  private noticeRule(content: ContentInfo): void {
+    if (content.circle <= 0 || content.lair || content.circle === this.ruleCircle) return;
+    this.ruleCircle = content.circle;
+    const rule = circleRule(content);
+    if (rule) this.toast(`toast.rule.${rule.id}`, 'info');
   }
 
   /** Reaplica stats no mapa em andamento depois de equipar/alocar algo. */

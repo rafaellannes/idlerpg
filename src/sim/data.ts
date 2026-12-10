@@ -16,8 +16,9 @@ import potionsJson from '../data/potions.json';
 import triggersJson from '../data/triggers.json';
 import uniquesJson from '../data/uniques.json';
 import presetsJson from '../data/presets.json';
+import circleRulesJson from '../data/circleRules.json';
 import {
-  affixesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
+  affixesSchema, circleRulesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
   insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, triggersDataSchema, progressionSchema, roomsSchema, uniquesSchema, zonesSchema,
   type AffixDef, type BaseDef, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type UniqueDef, type ZoneDef,
 } from '../data/schemas';
@@ -104,6 +105,7 @@ function loadData() {
   const economy = parse('economy', economySchema, economyJson);
   const filters = parse('filters', filtersSchema, filtersJson);
   const events = parse('events', eventsSchema, eventsJson);
+  const circleRules = parse('circleRules', circleRulesSchema, circleRulesJson);
   const onboarding = parse('onboarding', onboardingSchema, onboardingJson);
   const potions = parse('potions', potionsSchema, potionsJson);
   const triggers = parse('triggers', triggersDataSchema, triggersJson);
@@ -173,11 +175,20 @@ function loadData() {
   }
   const triggerById = indexTriggers(sources, new Set(triggers.summons.map((x) => x.id)), new Set(skillById.keys()));
   const uniqueById = checkUniques(uniques.uniques, uniques, baseById, monsterById, skillById);
+  const circleRuleById = new Map(circleRules.rules.map((r) => [r.id, r]));
+  if (circleRuleById.size !== circleRules.rules.length) throw new Error('Regras dos Círculos: id repetido');
+  if (circleRules.byCircle.length !== zones.circles.length) throw new Error(`Regras dos Círculos: ${circleRules.byCircle.length} regras para ${zones.circles.length} Círculos`);
+  if (new Set(circleRules.byCircle).size !== circleRules.byCircle.length) throw new Error('Regras dos Círculos: dois Círculos com a mesma regra');
+  for (const id of circleRules.byCircle) if (!circleRuleById.has(id)) throw new Error(`Regras dos Círculos: regra desconhecida ${id}`);
+  for (const r of circleRules.rules) {
+    const k = r.bossAbility?.kind;
+    if (k && !monsterById.has(k)) throw new Error(`Regra ${r.id}: monstro desconhecido ${k}`);
+  }
 
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById, potionTypeById, potionTriggerById,
-    triggers, triggerById, uniques, uniqueById,
+    triggers, triggerById, uniques, uniqueById, circleRules, circleRuleById,
   };
 }
 

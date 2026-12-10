@@ -37,7 +37,8 @@ const TIERS = ['normal', 'elite', 'rare', 'boss'];
 const REWARD = new Set(['nivel', 'desbloqueio', 'zona-nova', 'zona-vencida', 'chefe-novo', 'circulo', 'drop-primoroso',
   'melhoria', 'salto-poder', 'insignia', 'rank-marco', 'evento-novo', 'monstro-novo']);
 /** Coisas vistas pela primeira vez. */
-const NOVELTY = new Set(['desbloqueio', 'zona-nova', 'chefe-novo', 'circulo', 'evento-novo', 'monstro-novo']);
+// regra-nova: a regra de um Círculo, avisada ao entrar (achado D1); doenca-nova: a 1ª vez que cada doença pega a heroína.
+const NOVELTY = new Set(['desbloqueio', 'zona-nova', 'chefe-novo', 'circulo', 'evento-novo', 'monstro-novo', 'regra-nova', 'doenca-nova']);
 const WINDOWS: [number, number][] = [[0, 15], [15, 30], [30, 60], [60, 120], [120, 180], [180, 360], [360, 600]];
 
 interface Ev { min: number; kind: string; detail: string }
@@ -73,7 +74,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   const c = g.char!;
   const events: Ev[] = [];
   const maps: MapRow[] = [];
-  const seen = { kinds: new Set<string>(), events: new Set<string>(), zones: new Set<string>(), bosses: new Set<string>() };
+  const seen = { kinds: new Set<string>(), events: new Set<string>(), zones: new Set<string>(), bosses: new Set<string>(), rules: new Set<string>(), ailments: new Set<string>() };
   const push = (t: number, kind: string, detail = ''): void => { events.push({ min: toMin(t), kind, detail }); };
   let level = c.level;
   let deaths = 0;
@@ -117,6 +118,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       let engaged = 0;
       for (let i = 0; i < m.n; i++) if (m.alive[i]) { alive++; if (m.aggro[i]) engaged++; }
       peakAlive = Math.max(peakAlive, alive);
+      for (const b of run.hero.buffs) if (b.id.startsWith('ail_') && !seen.ailments.has(b.id)) { seen.ailments.add(b.id); push(t, 'doenca-nova', b.id); }
       peakEngaged = Math.max(peakEngaged, engaged);
       for (const f of run.fx) {
         if (f.t === 'die') killTicks.push(t);
@@ -151,6 +153,7 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
       lastToast = ts.id;
       if (ts.key === 'toast.unlock') push(t, 'desbloqueio', String(ts.params?.tab ?? ''));
       else if (ts.key === 'toast.gotInsignia' || ts.key === 'toast.gotInsigniaGift' || ts.key === 'toast.gotChainGift') push(t, 'insignia', ts.key);
+      else if (ts.key.startsWith('toast.rule.')) { if (!seen.rules.has(ts.key)) { seen.rules.add(ts.key); push(t, 'regra-nova', ts.key); } }
       else push(t, `aviso:${ts.key}`);
     }
     if (c.level !== level) { level = c.level; push(t, 'nivel', String(level)); }

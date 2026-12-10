@@ -79,6 +79,24 @@ describe('MapsPanel: Fervor', () => {
   });
 });
 
+/** Regra de cada Círculo (achado D1): o jogador vê o que muda antes de entrar. */
+describe('MapsPanel: regra do Círculo', () => {
+  it('deve mostrar no cartão de cada Círculo o nome e a descrição da regra, com os números dos dados', () => {
+    // Arrange
+    const state = snapshot({ circles: true });
+    const first = DATA.circleRuleById.get(DATA.circleRules.byCircle[0]!)!;
+
+    // Act
+    renderMaps(state, fakeClient().client);
+
+    // Assert
+    const cards = screen.getAllByText(/Regra:/);
+    expect(cards).toHaveLength(DATA.zones.circles.length);
+    expect(cards[0]!.textContent).toContain(String(first.rally?.speed ?? ''));
+    expect(cards.some((el) => /\{\w+\}/.test(el.textContent ?? ''))).toBe(false);
+  });
+});
+
 // Helpers
 
 /** Snapshot de uma heroína no Círculo II; `fervor` escolhido à mão (o que desliga o automático). */

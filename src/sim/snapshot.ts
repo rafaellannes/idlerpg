@@ -1,6 +1,7 @@
 import { DATA } from './data';
+import { circleRule, ruleParams } from './circleRules';
 import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
-import type { ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
+import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -514,6 +515,7 @@ function mapsView(g: Game, c: Character): MapsView {
     circlesSoon: !g.circlesAvailable,
     circles: DATA.zones.circles.map((ci) => ({
       n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
+      ...ruleView(circleRule({ circle: ci.n, lair: false })),
       zones: g.circleZones().map((z) => zoneCard(g, c, z, ci.n)),
       checks: g.evaluateChecks(contentFor(g.circleZones()[0] ?? 'z1', ci.n, g.s.tick, g.s.seed)),
     })),
@@ -767,6 +769,11 @@ function tradesView(g: Game): StateSnapshot['trades'] {
       all: DATA.insignias.insignias.map((x) => x.id),
     },
   };
+}
+
+/** Regra do Círculo para a janela de Mapas: id e números do texto. */
+function ruleView(r: CircleRuleDef | null): { rule: string | null; ruleParams: Record<string, number> } {
+  return r ? { rule: r.id, ruleParams: ruleParams(r) } : { rule: null, ruleParams: {} };
 }
 
 export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnapshot {

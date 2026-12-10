@@ -503,6 +503,32 @@ export const monstersSchema = z.object({
   bosses: z.array(monsterKind),
 });
 
+/**
+ * Regra de cada Círculo (achado D1 do parecer de diversão; `circleRules.json`): o que muda nos monstros e o golpe a
+ * mais do chefe. rally: quando um monstro morre, os vizinhos até `radius` ficam `speed`% mais rápidos (andar e
+ * atacar) por `seconds`; deathBurst: `chance` de quem morre deixar um aviso que explode depois de `delay` s (`mult` × o
+ * dano dele, do tipo dele ou `type`); deathPool: `chance` de deixar uma poça de fogo por `seconds` (`mult` × o dano
+ * dele por segundo); hitAdds: os golpes somam `frac` do dano em `type`; ward: elite e raro tiram `reduce` do dano que
+ * os vizinhos até `radius` recebem; haste: todos `speed`% mais rápidos. Fica fora da campanha e do Covil.
+ */
+export const circleRuleSchema = z.object({
+  id: z.string().min(1),
+  rally: z.object({ radius: z.number().positive(), seconds: z.number().positive(), speed: z.number().positive() }).optional(),
+  deathBurst: z.object({
+    chance: z.number().min(0).max(1), radius: z.number().positive(), delay: z.number().positive(), mult: z.number().positive(), type: dmgType.optional(),
+  }).optional(),
+  deathPool: z.object({
+    chance: z.number().min(0).max(1), radius: z.number().positive(), delay: z.number().positive(), seconds: z.number().positive(), mult: z.number().positive(),
+  }).optional(),
+  hitAdds: z.object({ type: dmgType, frac: z.number().positive() }).optional(),
+  ward: z.object({ radius: z.number().positive(), reduce: z.number().min(0).max(0.9) }).optional(),
+  haste: z.object({ speed: z.number().positive() }).optional(),
+  bossAbility: ability.optional(),
+}).refine((r) => !!(r.rally ?? r.deathBurst ?? r.deathPool ?? r.hitAdds ?? r.ward ?? r.haste ?? r.bossAbility), { message: 'regra sem efeito' });
+export type CircleRuleDef = z.infer<typeof circleRuleSchema>;
+/** `byCircle[n - 1]`: a regra do Círculo n (todos diferentes; a referência cruzada está em `sim/data.ts`). */
+export const circleRulesSchema = z.object({ rules: z.array(circleRuleSchema).min(1), byCircle: z.array(z.string()).min(1) });
+
 const checks = z.object({
   life: z.number().optional(), dps: z.number().optional(),
   resFire: z.number().optional(), resCold: z.number().optional(), resLight: z.number().optional(),

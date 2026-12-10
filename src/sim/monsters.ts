@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import { DMG_TYPES, type DmgType, type MonsterKindDef, type MoveDef } from '../data/schemas';
+import { DMG_TYPES, type CircleRuleDef, type DmgType, type MonsterKindDef, type MoveDef } from '../data/schemas';
 import type { MonsterTier } from './map';
 
 /** Tabela de tipos de monstro (índice estável usado nos arrays). */
@@ -110,6 +110,10 @@ export class MonsterPool {
   /** Recarga do 3º golpe (o próprio do chefe) e do 4º (o golpe que a regra do Círculo dá ao chefe). */
   ab2: Float32Array;
   ab3: Float32Array;
+  /** Vingança (regra do Círculo): s que ainda faltam do bônus de velocidade. */
+  rallyT: Float32Array;
+  /** Regra do Círculo do mapa (pressa e golpe com elemento a mais valem no nascimento); `null` na campanha. */
+  rule: CircleRuleDef | null = null;
   /** Tick da sala em que tomou o primeiro dano (-1: intacto). Mede o tempo para matar (metas do design). */
   hitAt: Int32Array;
 
@@ -166,6 +170,7 @@ export class MonsterPool {
     this.ab1 = new Float32Array(cap);
     this.ab2 = new Float32Array(cap);
     this.ab3 = new Float32Array(cap);
+    this.rallyT = new Float32Array(cap);
   }
 
   clear(): void {
@@ -262,8 +267,13 @@ export class MonsterPool {
     const ab = tier === 'boss' ? def.abilities ?? [] : movesFor(def, tier, level);
     this.ab0[i] = (ab[0]?.cooldown ?? 0) * (0.4 + (i % 3) * 0.2);
     this.ab1[i] = (ab[1]?.cooldown ?? 0) * 0.7;
-    this.ab2[i] = (ab[2]?.cooldown ?? 0) * 0.5;
-    this.ab3[i] = 0;
+    // NaN: o golpe ainda não começou a recarregar (o combate começa a contar na 1ª vez que olha).
+    this.ab2[i] = ab[2] ? ab[2].cooldown * 0.5 : Number.NaN;
+    this.ab3[i] = Number.NaN;
+    this.rallyT[i] = 0;
+    const rule = this.rule;
+    if (rule?.haste) { this.speed[i] *= 1 + rule.haste.speed / 100; this.atkTime[i] /= 1 + rule.haste.speed / 100; }
+    if (rule?.hitAdds && this.extraType[i] < 0) { this.extraType[i] = DMG_CODE[rule.hitAdds.type]; this.extraDmg[i] = dmg * rule.hitAdds.frac; }
     return i;
   }
 }

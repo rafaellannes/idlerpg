@@ -115,6 +115,7 @@ export function MapsPanel({ state }: { state: StateSnapshot }) {
               <div key={c.n} class="circle">
                 <h3>{t('maps.circle', { n: roman(c.n) })}</h3>
                 <p class="muted small">{t('maps.circleDesc', { level: c.level, p: c.resPenalty, q: Math.round(c.quant * 100), r: Math.round(c.rarity * 100) })}</p>
+                {c.rule ? <p class="small">{t('maps.rule', { name: t(`rule.${c.rule}`), desc: t(`rule.${c.rule}.desc`, c.ruleParams) })}</p> : null}
                 <Checks list={c.checks} />
                 <div class="row wrap gap">
                   {c.zones.map((z) => (

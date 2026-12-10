@@ -7,7 +7,8 @@ import {
   ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type HitContext, type ResolvedSkill,
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
-import type { AbilityDef, MoveDef } from '../data/schemas';
+import type { AbilityDef, CircleRuleDef, MoveDef } from '../data/schemas';
+import { circleRule } from './circleRules';
 import { APPLIED, applyAilments, mitigate, slowMult, takenMult, tickAilments } from './ailments';
 import { AIL_BIT, TriggerRuntime, type TrigEvent, type TrigFire, type TrigHost } from './triggers';
 import type { AiConfig } from './state';
@@ -189,6 +190,8 @@ export class MapRun implements TrigHost {
   mproj: MonProj[] = [];
   telegraphs: Telegraph[] = [];
   hazards: Hazard[] = [];
+  /** Regra do Círculo (`circleRules.json`); `null` na campanha e no Covil. */
+  rule: CircleRuleDef | null = null;
   ground: Ground[] = [];
   embers: Embers[] = [];
   summons: Summon[] = [];
@@ -218,6 +221,8 @@ export class MapRun implements TrigHost {
     this.baseStats = stats;
     this.stats = stats;
     this.events = events;
+    this.rule = circleRule(plan.content);
+    this.mon.rule = this.rule;
     this.hero = {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
@@ -1061,7 +1066,7 @@ export class MapRun implements TrigHost {
     const dealt = mitigate(pk, m.dr[i], { fire: m.resFire[i] - st.pen.fire, cold: m.resCold[i] - st.pen.cold, light: m.resLight[i] - st.pen.light });
     const ailing = m.bleedT[i] > 0 || m.burnT[i] > 0 || m.chillStacks[i] > 0 || m.shockStacks[i] > 0 || m.freezeT[i] > 0;
     const k = (crit ? st.critMulti / 100 : 1) * (low && s?.executeMore ? 1 + s.executeMore : 1) * takenMult(m, i) * (0.85 + this.rng.next() * 0.3)
-      * (m.tier[i] === 3 ? st.bossDamageMult * (1 + (s?.bossMore ?? 0)) : 1) * (ailing ? st.ailingDamageMult : 1);
+      * (m.tier[i] === 3 ? st.bossDamageMult * (1 + (s?.bossMore ?? 0)) : 1) * (ailing ? st.ailingDamageMult : 1) * this.wardMult(i);
     for (const t of ['phys', 'fire', 'cold', 'light'] as const) dealt[t] *= k;
     let dmg = packetTotal(dealt);
     if (dmg < 0.1) dmg = 0.1;
@@ -1333,6 +1338,7 @@ export class MapRun implements TrigHost {
     const kind = KIND_IDS[m.kind[i]] ?? 'skeleton';
     const tier = TIER_CODES[m.tier[i]] ?? 'normal';
     this.pushFx({ t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
+    if (this.rule && tier !== 'boss') this.ruleOnDeath(i, kind, tier);
     const h = this.hero;
     if (this.stats.lifeOnKill > 0 && h.hp > 0) h.hp = Math.min(this.stats.life, h.hp + this.stats.lifeOnKill);
     h.killCounter++;
@@ -1449,6 +1455,7 @@ export class MapRun implements TrigHost {
       if (!m.alive[i]) continue;
       if (m.hitAt[i] < 0 && m.hp[i] < m.maxHp[i]) m.hitAt[i] = this.ticks;
       m.flash[i] = Math.max(0, m.flash[i] - DT);
+      if (m.rallyT[i] > 0) m.rallyT[i] = Math.max(0, m.rallyT[i] - DT);
       if (m.stun[i] > 0) { m.stun[i] -= DT; m.windup[i] = -1; continue; }
       if (m.freezeT[i] > 0) { m.windup[i] = -1; continue; }
       const dist = this.heroDist(i);
@@ -1457,7 +1464,8 @@ export class MapRun implements TrigHost {
         else continue;
       }
       if (this.phase === 'dead') continue;
-      const slow = slowMult(m, i);
+      // Vingança (regra do Círculo): o bônus de velocidade vale para andar, preparar e recarregar o golpe.
+      const slow = slowMult(m, i) * (m.rallyT[i] > 0 ? 1 + (this.rule?.rally?.speed ?? 0) / 100 : 1);
       this.tickAbilities(i, dist);
       if (m.windup[i] >= 0) {
         m.windup[i] -= DT * slow;
@@ -1559,16 +1567,59 @@ export class MapRun implements TrigHost {
 
   private tickBossAbilities(i: number): void {
     const m = this.mon;
-    const abs = kindDef(m.kind[i]).abilities ?? [];
+    const abs = this.bossAbilities(i);
     const cds = [m.ab0, m.ab1, m.ab2, m.ab3];
     for (let k = 0; k < abs.length && k < cds.length; k++) {
       const ab = abs[k];
       const arr = cds[k];
       if (!ab || !arr) continue;
+      if (Number.isNaN(arr[i])) arr[i] = ab.cooldown * 0.6; // golpe que ainda não tinha começado a recarregar
       arr[i] -= DT;
       if (arr[i] > 0) continue;
       arr[i] = ab.cooldown;
       this.useBossAbility(i, ab);
+    }
+  }
+
+  /** Golpes do chefe: os dele (`monsters.json`) e, num Círculo, o golpe a mais que a regra dá (`circleRules.json`). */
+  bossAbilities(i: number): AbilityDef[] {
+    const own = kindDef(this.mon.kind[i]).abilities ?? [];
+    const extra = this.rule?.bossAbility;
+    return extra ? [...own, extra] : own;
+  }
+
+  /** Guarda (regra do Círculo): um elite ou raro vivo perto tira parte do dano dos vizinhos (não dele mesmo). */
+  private wardMult(i: number): number {
+    const w = this.rule?.ward;
+    if (!w) return 1;
+    const m = this.mon;
+    for (let k = 0; k < m.n; k++) {
+      if (k === i || !m.alive[k] || (m.tier[k] !== 1 && m.tier[k] !== 2)) continue;
+      if (Math.hypot(m.x[k] - m.x[i], m.y[k] - m.y[i]) <= w.radius) return 1 - w.reduce;
+    }
+    return 1;
+  }
+
+  /** Regra do Círculo quando um monstro morre: vingança nos vizinhos, explosão ou poça de fogo onde ele caiu. */
+  private ruleOnDeath(i: number, kind: string, tier: MonsterTier): void {
+    const r = this.rule;
+    const m = this.mon;
+    if (!r) return;
+    const x = m.x[i];
+    const y = m.y[i];
+    if (r.rally) {
+      for (let k = 0; k < m.n; k++) {
+        if (!m.alive[k] || Math.hypot(m.x[k] - x, m.y[k] - y) > r.rally.radius) continue;
+        m.rallyT[k] = r.rally.seconds;
+      }
+    }
+    if (r.deathBurst && this.rng.next() < r.deathBurst.chance) {
+      const b = r.deathBurst;
+      this.telegraphs.push({ x, y, r: b.radius, t: b.delay, max: b.delay, dmg: m.dmg[i] * b.mult, type: b.type ?? dmgTypeOf(m.dmgType[i]), kind, tier, fromHero: false });
+    }
+    if (r.deathPool && this.rng.next() < r.deathPool.chance) {
+      const p = r.deathPool;
+      this.telegraphs.push({ x, y, r: p.radius, t: p.delay, max: p.delay, dmg: 0, type: 'fire', kind, tier, fromHero: false, pool: { r: p.radius, t: p.seconds, dps: m.dmg[i] * p.mult } });
     }
   }
 
@@ -1747,7 +1798,7 @@ export class MapRun implements TrigHost {
       if (t.mover !== undefined && this.mon.alive[t.mover]) { this.mon.x[t.mover] = clamp(t.x, 1.5, 18.5); this.mon.y[t.mover] = clamp(t.y, 2.6, 10.4); }
       if (t.fromHero) {
         this.slamAt(t.x, t.y, t.r, { phys: t.dmg, fire: 0, cold: 0, light: 0 }, null);
-      } else if (Math.hypot(this.hero.x - t.x, this.hero.y - t.y) <= t.r) {
+      } else if (t.dmg > 0 && Math.hypot(this.hero.x - t.x, this.hero.y - t.y) <= t.r) {
         this.heroHit(t.dmg, t.type, t.kind, t.tier, true, -1);
       }
       if (t.pool) this.hazards.push({ x: t.x, y: t.y, r: t.pool.r, t: t.pool.t, dps: t.pool.dps, type: t.type, kind: t.kind, tier: t.tier, next: 0 });
@@ -1773,6 +1824,9 @@ export class MapRun implements TrigHost {
   }
 
   tickHazardsForTest(): void { this.tickHazards(); }
+
+  /** Para os testes: troca a regra do mapa (vale para os monstros que nascerem depois). */
+  setRuleForTest(r: CircleRuleDef | null): void { this.rule = r; this.mon.rule = r; }
 
   private tickGround(): void {
     if (this.ground.length === 0) return;

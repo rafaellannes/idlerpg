@@ -255,7 +255,8 @@ export interface MapsView {
   circlesUnlocked: boolean;
   /** Os Círculos ficam fora desta versão (limite de zonas). */
   circlesSoon: boolean;
-  circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[] }[];
+  /** `rule`: regra do Círculo (`rule.<id>` e `rule.<id>.desc` com `ruleParams`), mostrada antes de entrar (achado D1). */
+  circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[]; rule: string | null; ruleParams: Record<string, number> }[];
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';
   /** `auto`: o modo avançar entra sozinho no Covil (quando passa nos checks); `wait`: mapas até ele poder voltar. */
