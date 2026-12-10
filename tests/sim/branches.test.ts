@@ -35,6 +35,26 @@ describe('marcos das skills (subárvore por skill)', () => {
   });
 });
 
+describe('texto dos marcos', () => {
+  it('todo número do texto de um marco existe nos dados dele (nada de "{chave}" cru na tela)', () => {
+    // Arrange
+    const texts = pt as Record<string, unknown>;
+    const steps = skills.flatMap((s) => s.ranks.flatMap((r) => [r, ...(r.options ?? [])]))
+      .filter((st): st is typeof st & { id: string } => typeof st.id === 'string');
+
+    // Act
+    const bad = steps.flatMap((st) => {
+      const keys = new Set(Object.keys({ ...st.set, ...st.add }));
+      const desc = texts[`branch.${st.id}.desc`];
+      const holes = [...(typeof desc === 'string' ? desc : '').matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
+      return holes.filter((h) => !keys.has(h)).map((h) => `${st.id}: {${h}}`);
+    });
+
+    // Assert
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('resolveSkill com escolhas', () => {
   it('sem escolha vale a primeira opção (o idle nunca fica sem o marco)', () => {
     // Act

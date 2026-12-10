@@ -10,12 +10,12 @@
         "unarmed": { "dmg": [2, 4], "aps": 1.2, "crit": 5 }
       },
       "startAttrs": { "str": 3, "dex": 2, "int": 1, "vit": 2 },
-      "startSkills": { "cleave": 1 },
       "startLoadout": ["cleave", null, null, null],
+      "slotUnlock": { "area": { "level": 2 }, "buff": { "cleared": "z1" }, "ultimate": { "reached": "z2" } },
       "skillRankCap": { "base": 1, "perLevels": 4, "max": 10, "itemBonusMax": 3 },
       "slotKinds": ["main", "area", "buff", "ultimate"],
       "skills": [
-        { "id": "cleave", "kind": "main", "shape": "melee", "role": "single", "tier": 0,
+        { "id": "cleave", "kind": "main", "shape": "melee", "role": "single",
           "tags": ["attack", "melee", "physical"],
           "cooldown": 0, "mana": 0, "eff": 1.0, "effPerRank": 0.07, "range": 1.4, "targets": 1, "furyGain": 4,
           "ranks": [
@@ -26,7 +26,7 @@
             { "at": 8, "options": [{ "id": "cleave_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "cleave_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
             { "at": 10, "id": "cleave_flying", "set": { "projectileEvery": 3 } }
           ] },
-        { "id": "heavy", "kind": "main", "shape": "melee", "role": "single", "tier": 0,
+        { "id": "heavy", "kind": "main", "shape": "melee", "role": "single",
           "tags": ["attack", "melee", "physical"],
           "cooldown": 0, "mana": 0, "eff": 1.7, "effPerRank": 0.1, "attackTimeMult": 1.45, "range": 1.4, "targets": 1,
           "furyGain": 7, "stunChance": 0.25, "stunDuration": 1,
@@ -38,7 +38,19 @@
             { "at": 8, "options": [{ "id": "heavy_thunder", "set": { "convertLight": 0.6 }, "add": { "shock": 0.5 } },{ "id": "heavy_quake", "set": { "fissure": 0.3, "convertFire": 0.3 }, "add": { "ignite": 0.2 } }] },
             { "at": 10, "id": "heavy_execute", "set": { "executeBelow": 0.12 } }
           ] },
-        { "id": "whirlwind", "kind": "area", "shape": "nova", "role": "clear", "tier": 0,
+        { "id": "riposte", "kind": "main", "shape": "melee", "role": "single",
+          "tags": ["attack", "melee", "physical"],
+          "cooldown": 0, "mana": 0, "eff": 1.1, "effPerRank": 0.07, "attackTimeMult": 1.1, "range": 1.4, "targets": 1, "furyGain": 5,
+          "stunChance": 0.1, "stunDuration": 0.6, "riposteWindow": 2, "riposteCd": 3, "riposteGuardPct": 25, "riposteEff": 1.0, "blockDmgPer": 2,
+          "ranks": [
+            { "at": 2, "id": "rip_guard", "add": { "riposteGuardPct": 10 } },
+            { "at": 4, "options": [{ "id": "rip_stun", "set": { "ripStun": 1 } },{ "id": "rip_bleed", "add": { "bleed": 0.5 } }] },
+            { "at": 5, "id": "rip_wide", "set": { "ripAoe": 1.8 } },
+            { "at": 6, "id": "rip_power", "add": { "riposteMorePct": 40 } },
+            { "at": 8, "options": [{ "id": "rip_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "rip_storm", "set": { "convertLight": 0.5 }, "add": { "shock": 0.3 } }] },
+            { "at": 10, "id": "rip_always", "set": { "blockRiposte": true } }
+          ] },
+        { "id": "whirlwind", "kind": "area", "shape": "nova", "role": "clear",
           "tags": ["attack", "melee", "area", "physical"],
           "cooldown": 4.5, "mana": 8, "eff": 0.55, "effPerRank": 0.05, "radius": 1.8, "pulses": 3, "pulseInterval": 0.35,
           "furyGain": 6, "minEnemies": 3,
@@ -50,7 +62,7 @@
             { "at": 8, "options": [{ "id": "ww_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.2 } },{ "id": "ww_blizzard", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } }] },
             { "at": 10, "id": "ww_vortex", "set": { "pull": true } }
           ] },
-        { "id": "seismic", "kind": "area", "shape": "wave", "role": "clear", "tier": 1,
+        { "id": "seismic", "kind": "area", "shape": "wave", "role": "clear",
           "tags": ["attack", "melee", "area", "physical"],
           "cooldown": 5, "mana": 10, "eff": 1.6, "effPerRank": 0.1, "length": 5, "width": 0.9,
           "furyCost": 30, "furyMorePer": 1, "minEnemies": 2,
@@ -62,7 +74,19 @@
             { "at": 8, "options": [{ "id": "seis_lava", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.3 } },{ "id": "seis_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.15 } }] },
             { "at": 10, "id": "seis_three", "set": { "waves": 3 } }
           ] },
-        { "id": "warcry", "kind": "buff", "shape": "buff", "role": "survive", "tier": 1,
+        { "id": "leap", "kind": "area", "shape": "leap", "role": "clear",
+          "tags": ["attack", "melee", "area", "physical"],
+          "cooldown": 7, "mana": 8, "eff": 1.2, "effPerRank": 0.09, "radius": 1.6, "range": 6.5, "leapMin": 2.6, "leapTime": 0.45,
+          "furyGain": 8, "stunChance": 1, "stunDuration": 0.5, "minEnemies": 2,
+          "ranks": [
+            { "at": 2, "id": "leap_far", "add": { "range": 1 } },
+            { "at": 4, "options": [{ "id": "leap_wide", "add": { "radius": 0.5 } },{ "id": "leap_fury", "set": { "furyPerHit": 4 } }] },
+            { "at": 5, "id": "leap_crack", "set": { "fissure": 0.3 } },
+            { "at": 6, "id": "leap_power", "add": { "effMore": 0.2 } },
+            { "at": 8, "options": [{ "id": "leap_ember", "set": { "convertFire": 0.5 }, "add": { "ignite": 0.3 } },{ "id": "leap_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.15 } }] },
+            { "at": 10, "id": "leap_chain", "set": { "leapChain": 1 } }
+          ] },
+        { "id": "warcry", "kind": "buff", "shape": "buff", "role": "survive",
           "tags": ["buff", "duration"],
           "cooldown": 14, "mana": 12, "duration": 6,
           "mods": { "damageInc": [25, 3], "attackSpeedInc": [8, 1] },
@@ -74,7 +98,7 @@
             { "at": 8, "options": [{ "id": "cry_blood", "set": { "cryBleed": true } },{ "id": "cry_thunder", "set": { "cryShock": true } }] },
             { "at": 10, "id": "cry_echo", "set": { "durationMult": 2 } }
           ] },
-        { "id": "ironskin", "kind": "buff", "shape": "aura", "role": "survive", "tier": 1,
+        { "id": "ironskin", "kind": "buff", "shape": "aura", "role": "survive",
           "tags": ["aura", "defense"],
           "cooldown": 0, "mana": 0,
           "mods": { "armorInc": [25, 5], "resAll": [3, 1] },
@@ -86,7 +110,20 @@
             { "at": 8, "options": [{ "id": "skin_burst", "set": { "pulseEvery": 5, "pulseEff": 0.8 } },{ "id": "skin_frost", "set": { "chillAttackers": true } }] },
             { "at": 10, "id": "skin_mirror", "set": { "reflect": 0.15 } }
           ] },
-        { "id": "unleash", "kind": "ultimate", "shape": "slam", "role": "single", "tier": 2,
+        { "id": "bloodfever", "kind": "buff", "shape": "buff", "role": "single",
+          "tags": ["buff", "duration"],
+          "cooldown": 14, "mana": 6, "duration": 6, "killExtend": 0.4, "extendCap": 1.25,
+          "stackMax": 5, "stackMods": { "attackSpeedInc": 2, "damageInc": 2 },
+          "mods": { "attackSpeedInc": [18, 2], "damageInc": [15, 3], "lifeLeech": [1.5, 0.15] },
+          "ranks": [
+            { "at": 2, "id": "fev_long", "add": { "durationMore": 0.2 } },
+            { "at": 4, "options": [{ "id": "fev_leech", "add": { "mod_lifeLeech": 1 } },{ "id": "fev_pact", "set": { "lifeCost": 0.1, "minLifeFrac": 0.6 }, "add": { "mod_damageInc": 30 } }] },
+            { "at": 5, "id": "fev_burst", "set": { "killBurst": true } },
+            { "at": 6, "id": "fev_stack", "add": { "stackMax": 3 } },
+            { "at": 8, "options": [{ "id": "fev_fury", "set": { "furyOnKill": 6 } },{ "id": "fev_hunt", "add": { "mod_ailingDamageInc": 25 } }] },
+            { "at": 10, "id": "fev_heart", "set": { "healPerStack": 0.02 } }
+          ] },
+        { "id": "unleash", "kind": "ultimate", "shape": "slam", "role": "single",
           "tags": ["attack", "melee", "area", "physical"],
           "cooldown": 28, "mana": 15, "eff": 3.0, "effPerRank": 0.2, "radius": 2.6, "range": 1.6,
           "furyMin": 40, "furyCost": 100, "furyMorePer": 2,
@@ -98,7 +135,7 @@
             { "at": 8, "options": [{ "id": "unl_inferno", "set": { "convertFire": 0.6 }, "add": { "ignite": 1 } },{ "id": "unl_storm", "set": { "convertLight": 0.6 }, "add": { "shock": 1 } }] },
             { "at": 10, "id": "unl_quakes", "set": { "aftershocks": 2 } }
           ] },
-        { "id": "blades", "kind": "ultimate", "shape": "projectile", "role": "clear", "tier": 2,
+        { "id": "blades", "kind": "ultimate", "shape": "projectile", "role": "clear",
           "tags": ["attack", "projectile", "physical"],
           "cooldown": 22, "mana": 18, "eff": 1.2, "effPerRank": 0.08, "projectiles": 5, "spread": 50, "speed": 11,
           "range": 9, "pierce": 99,
@@ -109,6 +146,19 @@
             { "at": 6, "id": "bl_power", "add": { "effMore": 0.2 } },
             { "at": 8, "options": [{ "id": "bl_frost", "set": { "convertCold": 0.5 }, "add": { "chill": 0.1 } },{ "id": "bl_storm", "set": { "convertLight": 0.5 }, "add": { "shock": 0.5 } }] },
             { "at": 10, "id": "bl_return", "set": { "returning": true } }
+          ] },
+        { "id": "awaken", "kind": "ultimate", "shape": "buff", "role": "single",
+          "tags": ["buff", "duration"],
+          "cooldown": 34, "mana": 15, "duration": 6, "modeConvert": { "to": "fire", "pct": 0.4 }, "modeIgnite": 0.2,
+          "endEff": 1.5, "endRadius": 2.4,
+          "mods": { "attackSpeedInc": [15, 2], "damageInc": [10, 2] },
+          "ranks": [
+            { "at": 2, "id": "awk_long", "add": { "durationMore": 0.2 } },
+            { "at": 4, "options": [{ "id": "awk_fury", "set": { "furyFull": true } },{ "id": "awk_haste", "add": { "mod_attackSpeedInc": 10 } }] },
+            { "at": 5, "id": "awk_hide", "add": { "mod_damageTakenRed": 15 } },
+            { "at": 6, "id": "awk_blast", "add": { "endMorePct": 50 } },
+            { "at": 8, "options": [{ "id": "awk_ember", "add": { "ignite": 0.25 } },{ "id": "awk_storm", "set": { "convertLight": 0.4 }, "add": { "shock": 0.3 } }] },
+            { "at": 10, "id": "awk_roar", "set": { "awakenStun": 1.5 } }
           ] }
       ],
       "nodes": [

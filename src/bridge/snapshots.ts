@@ -18,10 +18,12 @@ export interface FrameSnapshot {
     potions: number; potionsMax: number; buffs: { id: string; frac: number }[];
     /** Aura equipada (sempre ligada): a arena desenha um aro nos pés da heroína. */
     aura: string | null;
+    /** Altura do Salto (0 no chão, 1 no alto do arco): a arena levanta a heroína e deixa a sombra no chão. */
+    air: number;
   };
   /** id, kind, tier, x, y, hpFrac, flags (1 stun, 2 windup, 4 flash, 8 chill, 16 aggro), size, event */
   mons: number[];
-  /** x, y, vx, vy */
+  /** x, y, vx, vy, arte (0 lâmina espectral, 1 redemoinho, 2 corte voador), elemento (0-3) */
   proj: number[];
   /** x, y, dmgType(0-3) */
   mproj: number[];
@@ -140,7 +142,6 @@ export interface MilestoneView {
 export interface SkillView {
   id: string;
   kind: 'main' | 'area' | 'buff' | 'ultimate';
-  tier: number;
   /** Rank pelos pontos e rank que vale (com "+rank" dos itens). */
   rank: number;
   rankWithItems: number;
@@ -148,7 +149,11 @@ export interface SkillView {
   /** Vaga em que está equipada (0–3) ou null. */
   slot: number | null;
   canRankUp: boolean;
+  /** Dá para devolver 1 rank agora (respec grátis, até o rank grátis da vaga). */
+  canRefund: boolean;
   err: string | null;
+  /** Números do texto de `err` (vaga fechada: quando abre). */
+  errParams: Record<string, string | number> | null;
   /** DPS da skill agora (0 para buff e aura). */
   dps: number;
   milestones: MilestoneView[];

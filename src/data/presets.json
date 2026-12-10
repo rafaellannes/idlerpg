@@ -3,26 +3,26 @@
     {
       "id": "blood_whirl",
       "classId": "warrior",
-      "attrs": { "str": 0.45, "vit": 0.4, "dex": 0.15, "int": 0 },
-      "loadout": ["cleave", "whirlwind", "warcry", "unleash"],
-      "priority": ["whirlwind", "cleave", "brute", "thick", "warcry", "bloodlust", "wild_heart", "rage", "open_wounds", "blood_feast", "battle_trance", "plating", "unleash", "rhythm", "precision", "iron_will", "savage", "recovery", "contained", "veteran", "heavy", "seismic", "ironskin", "blades", "raised_guard", "spiked_skin", "firm_stance", "living_plate"],
-      "insignias": { "whirlwind": ["wide", "bleed"], "cleave": ["brutality", "vamp"], "unleash": ["brutality", "execute"] }
+      "attrs": {"str": 0.45, "vit": 0.4, "dex": 0.15, "int": 0},
+      "loadout": ["cleave", "whirlwind", "bloodfever", "unleash"],
+      "priority": ["whirlwind", "cleave", "brute", "thick", "bloodfever", "bloodlust", "wild_heart", "rage", "open_wounds", "blood_feast", "battle_trance", "plating", "unleash", "rhythm", "precision", "iron_will", "savage", "recovery", "contained", "veteran", "heavy", "seismic", "ironskin", "blades", "raised_guard", "spiked_skin", "firm_stance", "living_plate", "warcry", "riposte", "leap", "awaken"],
+      "insignias": {"whirlwind": ["wide", "bleed"], "cleave": ["brutality", "vamp"], "unleash": ["brutality", "execute"]}
     },
     {
       "id": "living_wall",
       "classId": "warrior",
-      "attrs": { "str": 0.3, "vit": 0.6, "dex": 0.1, "int": 0 },
-      "loadout": ["heavy", "seismic", "ironskin", "blades"],
-      "priority": ["heavy", "ironskin", "thick", "plating", "seismic", "iron_will", "raised_guard", "firm_stance", "living_plate", "brute", "spiked_skin", "bloodlust", "wild_heart", "recovery", "blades", "rage", "battle_trance", "precision", "rhythm", "savage", "contained", "veteran", "cleave", "whirlwind", "warcry", "unleash", "open_wounds", "blood_feast"],
-      "insignias": { "heavy": ["stun", "brutality"], "seismic": ["wide", "quick_cd"], "blades": ["chain", "brutality"] }
+      "attrs": {"str": 0.3, "vit": 0.6, "dex": 0.1, "int": 0},
+      "loadout": ["riposte", "leap", "ironskin", "blades"],
+      "priority": ["riposte", "ironskin", "thick", "plating", "leap", "iron_will", "raised_guard", "firm_stance", "living_plate", "brute", "spiked_skin", "bloodlust", "wild_heart", "recovery", "blades", "rage", "battle_trance", "precision", "rhythm", "savage", "contained", "veteran", "cleave", "whirlwind", "warcry", "unleash", "open_wounds", "blood_feast", "heavy", "seismic", "bloodfever", "awaken"],
+      "insignias": {"riposte": ["stun", "brutality"], "leap": ["wide", "quick_cd"], "blades": ["chain", "brutality"]}
     },
     {
       "id": "thunder_hammer",
       "classId": "warrior",
-      "attrs": { "str": 0.4, "vit": 0.35, "dex": 0.25, "int": 0 },
-      "loadout": ["heavy", "seismic", "warcry", "unleash"],
-      "priority": ["heavy", "seismic", "brute", "rhythm", "warcry", "precision", "rage", "battle_trance", "thick", "unleash", "savage", "contained", "veteran", "plating", "iron_will", "raised_guard", "bloodlust", "wild_heart", "recovery", "cleave", "whirlwind", "ironskin", "blades", "open_wounds", "blood_feast", "spiked_skin", "firm_stance", "living_plate"],
-      "insignias": { "heavy": ["conv_light", "haste"], "seismic": ["conv_light", "wide"], "unleash": ["conv_light", "execute"] }
+      "attrs": {"str": 0.4, "vit": 0.35, "dex": 0.25, "int": 0},
+      "loadout": ["heavy", "seismic", "warcry", "awaken"],
+      "priority": ["heavy", "seismic", "brute", "rhythm", "warcry", "precision", "rage", "battle_trance", "thick", "awaken", "savage", "contained", "veteran", "plating", "iron_will", "raised_guard", "bloodlust", "wild_heart", "recovery", "cleave", "whirlwind", "ironskin", "blades", "open_wounds", "blood_feast", "spiked_skin", "firm_stance", "living_plate", "unleash", "riposte", "leap", "bloodfever"],
+      "insignias": {"heavy": ["conv_light", "haste"], "seismic": ["conv_light", "wide"], "awaken": ["duration", "quick_cd"]}
     }
   ]
 }

@@ -212,6 +212,8 @@ export class Arena {
   private readonly numbers = new Container();
   /** Posição desenhada da heroína (interpolada): os efeitos presos nela seguem o que se vê, não o destino. */
   private heroPx = 0; private heroPy = 0;
+  /** Relógio das brasas e gotas da Marca e da Febre em volta da heroína. */
+  private modeSparkT = 0;
   private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number }[] = [];
   private liveNumbers = 0;
   private recentInfo: { x: number; y: number; t: number }[] = [];
@@ -1036,7 +1038,8 @@ export class Arena {
             s.position.set(this.heroPx, this.heroPy - 6);
             s.rotation = phase + k * Math.PI * 2 * turns;
             s.scale.set(d, d * 0.62);
-            s.alpha = (k < 0.1 ? k / 0.1 : k > 0.8 ? (1 - k) / 0.2 : 1) * 0.62;
+            // Teto de ~0,5 por cima da heroína: ela continua achável no meio do giro (skill game-feel).
+            s.alpha = (k < 0.1 ? k / 0.1 : k > 0.8 ? (1 - k) / 0.2 : 1) * 0.5;
           });
         }
         const dust = (e.r * TILE * 2.2) / this.fxArt.dust.width;
@@ -1092,6 +1095,124 @@ export class Arena {
       case 'blades':
         this.burst(x, y, cyan, 8, 40);
         break;
+      case 'riposte': {
+        // Escudada: crescente curto e frio (aço), com um clarão de escudo à frente; a guarda fica armada.
+        const reach = ((e.r + 0.3) * TILE * 1.6 * (1 + (e.rk ?? 0) * 0.12)) / this.fxArt.slash.width;
+        const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : 0xc8d8f0;
+        const fx = x + Math.cos(e.a) * TILE * 0.55;
+        const fy = y + Math.sin(e.a) * TILE * 0.45;
+        this.addSprite(this.fxArt.slash, fx, fy, tint, 0.16, (s, k) => {
+          s.rotation = e.a - 0.5 + k * 0.8;
+          s.scale.set(reach * (0.8 + k * 0.2), reach * 0.6);
+          s.alpha = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75;
+        });
+        this.addSprite(this.fxArt.hit, fx, fy, 0xe8f0ff, 0.14, (s, k) => {
+          s.scale.set((10 / this.fxArt.hit.width) * (0.6 + k * 0.6));
+          s.alpha = 0.8 * (1 - k);
+        });
+        break;
+      }
+      case 'riposte_counter': {
+        // Revide: corte de volta rápido e largo, com faíscas de aço; no rank 5 (em roda), um anel em volta.
+        const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : 0xf0f6ff;
+        const reach = ((Math.max(1.2, e.r) + 0.3) * TILE * 2) / this.fxArt.slash.width;
+        this.addSprite(this.fxArt.slash, x + Math.cos(e.a) * TILE * 0.4, y + Math.sin(e.a) * TILE * 0.3, tint, 0.2, (s, k) => {
+          s.rotation = e.a + 1.1 - k * 2.2;
+          s.scale.set(reach * (0.9 + k * 0.25), reach * 0.7);
+          s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+        });
+        this.burst(x + Math.cos(e.a) * TILE * 0.6, y + Math.sin(e.a) * TILE * 0.5, 0xffe8b0, 7, 55);
+        if (e.w > 0) {
+          this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, 0xc8d8f0, 0.3, (s, k) => {
+            s.scale.set(((e.w * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.w * TILE * 2) / 64) * (0.4 + k * 0.6) * 0.6);
+            s.alpha = 0.8 * (1 - k);
+          });
+        }
+        break;
+      }
+      case 'leap':
+        // Impulso: poeira nos pés de onde a heroína sai do chão.
+        this.dustPuff(x, y + 8, TILE * 1.4, 0.4);
+        break;
+      case 'leap_land': {
+        // Queda: onda de choque achatada, poeira larga, pedras, tremida e, com o marco do rank 5, o chão rachado.
+        const ly = y + 8;
+        const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : 0xffd8a0;
+        const d = (e.r * TILE * 2) / 64;
+        this.addSprite(this.fx.ring, x, ly, tint, 0.4, (s, k) => {
+          s.scale.set(d * (0.3 + k * 0.8), d * 0.55 * (0.3 + k * 0.8));
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.addSprite(this.fx.disc, x, ly, tint, 0.22, (s, k) => {
+          s.scale.set(d * 0.7 * (0.6 + k * 0.4), d * 0.35 * (0.6 + k * 0.4));
+          s.alpha = 0.5 * (1 - k);
+        });
+        this.dustPuff(x, ly, e.r * TILE * 2.4, 0.6);
+        this.debris(x, ly, 12, 60);
+        if (e.w > 0) this.dustPuff(x, ly + 2, e.w * TILE * 1.6, 1.2);
+        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.22);
+        break;
+      }
+      case 'bloodfever': {
+        // Febre: duas ondas rubras saindo da heroína e gotas subindo.
+        const wx = this.heroPx;
+        const wy = this.heroPy - 4;
+        for (const [delay, a0] of [[0, 0.9], [0.2, 0.55]] as const) {
+          this.addSprite(this.fx.ring, wx, wy, 0xd0283a, 0.5, (s, k) => {
+            const kk = Math.max(0, (k - delay) / (1 - delay));
+            s.scale.set(((TILE * 3.4) / 64) * (0.4 + kk * 0.6), ((TILE * 3.4) / 64) * (0.4 + kk * 0.6) * 0.75);
+            s.alpha = k < delay ? 0 : a0 * (1 - kk);
+          });
+        }
+        for (let i = 0; i < 10; i++) this.spark(wx + (this.rng.next() - 0.5) * 16, wy + 4, 0xc01830, (this.rng.next() - 0.5) * 20, -35 - this.rng.next() * 35, 0.7, -6);
+        break;
+      }
+      case 'fever_burst':
+        // Estouro de Sangue: quem morre na Febre espirra sangue nos vizinhos.
+        this.burst(x, y + 4, 0xb01428, 10, 55);
+        this.addSprite(this.fx.disc, x, y + 8, 0x8a1020, 0.35, (s, k) => {
+          s.scale.set(((e.r * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.r * TILE * 2) / 64) * 0.5 * (0.4 + k * 0.6));
+          s.alpha = 0.5 * (1 - k);
+        });
+        break;
+      case 'awaken': {
+        // A marca desperta: coluna de brasa na heroína, anel de fogo e brasas subindo (a forma fica no corpo enquanto dura).
+        const col = e.el === 'light' ? 0xfff29a : 0xff7a2a;
+        const lh = 60 / this.fxArt.beam.height;
+        this.addSprite(this.fxArt.beam, this.heroPx, this.heroPy + 3, col, 0.8, (sp, k) => {
+          sp.position.set(this.heroPx, this.heroPy + 3);
+          sp.anchor.set(0.5, 1);
+          sp.scale.set(lh * 0.9, lh * (0.3 + Math.min(1, k * 5) * 0.7));
+          sp.alpha = k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9;
+        });
+        this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, col, 0.5, (s, k) => {
+          s.scale.set(((TILE * 4) / 64) * (0.2 + k * 0.8), ((TILE * 4) / 64) * 0.6 * (0.2 + k * 0.8));
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.burst(this.heroPx, this.heroPy - 6, col, 18, 70);
+        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.2);
+        break;
+      }
+      case 'awaken_end': {
+        // Fim da Marca: a brasa explode em volta (disco, dois anéis e pedras).
+        const col = e.el === 'light' ? 0xfff29a : 0xff8a3a;
+        const d = (e.r * TILE * 2) / 64;
+        this.addSprite(this.fx.disc, x, y + 8, col, 0.3, (s, k) => {
+          s.scale.set(d * (0.5 + k * 0.5), d * 0.55 * (0.5 + k * 0.5));
+          s.alpha = 0.7 * (1 - k);
+        });
+        for (const [delay, a0] of [[0, 1], [0.15, 0.6]] as const) {
+          this.addSprite(this.fx.ring, x, y + 8, col, 0.5, (s, k) => {
+            const kk = Math.max(0, (k - delay) / (1 - delay));
+            s.scale.set(d * (0.3 + kk * 0.8), d * 0.55 * (0.3 + kk * 0.8));
+            s.alpha = k < delay ? 0 : a0 * (1 - kk);
+          });
+        }
+        this.burst(x, y, col, 22, 85);
+        this.debris(x, y + 8, 10, 55);
+        if (!this.opts.reduceFx()) this.shake = Math.max(this.shake, 0.32);
+        break;
+      }
       case 'warcry': {
         // Grito: duas ondas douradas saindo da heroína, poeira no chão e brasas subindo.
         const wx = this.heroPx;
@@ -1169,12 +1290,35 @@ export class Arena {
   private syncShots(f: FrameSnapshot): void {
     for (const s of this.shotsInUse) this.shotPool.give(s);
     this.shotsInUse = [];
-    for (let i = 0; i + 3 < f.proj.length + 1; i += 4) {
+    // Projéteis da heroína (x, y, vx, vy, arte, elemento): lâmina espectral, redemoinho do Tornado ou corte voador.
+    for (let i = 0; i + 5 < f.proj.length + 1; i += 6) {
       const s = this.shotPool.take();
-      s.texture = this.fx.bladeProj;
+      const look = f.proj[i + 4]!;
+      const el = ELEMENTS[f.proj[i + 5]!] ?? 'phys';
+      const ang = Math.atan2(f.proj[i + 3]!, f.proj[i + 2]!);
       s.anchor.set(0.5);
-      s.tint = 0x9ff3ff;
-      s.rotation = Math.atan2(f.proj[i + 3]!, f.proj[i + 2]!);
+      s.alpha = 1;
+      if (look === 1) {
+        // Redemoinho que anda: um crescente girando rápido, achatado pela câmera, na cor da skill.
+        const d = (TILE * 1.6) / this.fxArt.slash.width;
+        s.texture = this.fxArt.slash;
+        s.rotation = this.time * 16 + i;
+        s.scale.set(d, d * 0.62);
+        s.tint = el !== 'phys' ? EL_TINT[el] ?? 0xffffff : 0xffd8a0;
+        s.alpha = 0.8;
+      } else if (look === 2) {
+        // Corte voador do Golpe Cortante: o crescente do golpe seguindo reto.
+        const d = (TILE * 1.4) / this.fxArt.slash.width;
+        s.texture = this.fxArt.slash;
+        s.rotation = ang;
+        s.scale.set(d, d * 0.7);
+        s.tint = el !== 'phys' ? EL_TINT[el] ?? 0xffffff : 0xffffff;
+      } else {
+        s.texture = this.fx.bladeProj;
+        s.rotation = ang;
+        s.scale.set(1);
+        s.tint = el === 'cold' ? 0x9fdcff : el === 'light' ? 0xfff29a : el === 'fire' ? 0xffa060 : 0x9ff3ff;
+      }
       s.position.set(f.proj[i]! * TILE, f.proj[i + 1]! * TILE - 8);
       s.label = `p:${f.proj[i + 2]}:${f.proj[i + 3]}`;
       this.shotsInUse.push(s);
@@ -1430,20 +1574,27 @@ export class Arena {
     const clip = this.heroClips[pose.clip][pose.dir];
     this.heroBody.texture = clip[pose.frame] ?? clip[0] ?? Texture.EMPTY;
     this.heroBody.scale.set(pose.mirror ? -1 / HD : 1 / HD, 1 / HD);
-    this.hero.position.set(Math.round(hx), Math.round(hy + 3));
-    this.heroPx = hx; this.heroPy = hy;
+    // Salto: a heroína sobe em arco e a sombra fica no chão, menor no alto.
+    const lift = h.air * TILE * 1.9;
+    this.hero.position.set(Math.round(hx), Math.round(hy + 3 - lift));
+    this.heroPx = hx; this.heroPy = hy - lift;
     this.hero.zIndex = hy;
     this.heroShadow.position.set(Math.round(hx), Math.round(hy + 3));
-    this.heroAura.visible = this.heroAuraShade.visible = this.auraOn !== null;
-    if (this.auraOn) {
+    this.heroShadow.alpha = 1 - h.air * 0.45;
+    this.heroShadow.scale.set(1 - h.air * 0.35);
+    // A Marca acende um aro de brasa nos pés enquanto dura (no lugar do aro de aço da aura, se houver).
+    const awakeNow = h.buffs.some((b) => b.id === 'awaken');
+    this.heroAura.visible = this.heroAuraShade.visible = this.auraOn !== null || awakeNow;
+    this.heroAura.tint = awakeNow ? 0xff7a2a : 0xd8e8ff;
+    if (this.auraOn || awakeNow) {
       const sc = (TILE * 1.6) / 64;
       const pulse = Math.sin(this.time * 2.4);
       this.heroAuraShade.position.set(Math.round(hx), Math.round(hy + 4));
       this.heroAuraShade.scale.set(sc * 1.06, sc * 0.6);
       this.heroAuraShade.alpha = 0.45;
       this.heroAura.position.set(Math.round(hx), Math.round(hy + 3));
-      this.heroAura.scale.set(sc, sc * 0.55);
-      this.heroAura.alpha = 0.6 + 0.2 * pulse;
+      this.heroAura.scale.set(sc * (awakeNow ? 1.25 : 1), sc * 0.55 * (awakeNow ? 1.25 : 1));
+      this.heroAura.alpha = awakeNow ? 0.75 + 0.25 * Math.sin(this.time * 9) : 0.6 + 0.2 * pulse;
     }
     if (this.pan) {
       // Câmera suave atrás da heroína; o fundo de rocha acompanha para não descolar da sala.
@@ -1454,7 +1605,21 @@ export class Arena {
     this.heroShadow.visible = !dead;
     this.heroLight.position.set(Math.round(hx), Math.round(hy - 8));
     // A heroína carrega luz própria (heroLight): piso alto para continuar sendo a primeira coisa que se vê.
-    this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : 0xffffff, this.shadeAt(hx, hy, 0.8));
+    // Marca Desperta: brasa no corpo, luz forte e brasas subindo; Febre: rubor pulsando e gotas.
+    const awake = h.buffs.some((b) => b.id === 'awaken');
+    const fever = h.buffs.some((b) => b.id === 'bloodfever');
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 7);
+    const gb = Math.round(0xff - pulse * 0x48);
+    const mode = awake ? 0xffc890 : fever ? (0xff << 16) | (gb << 8) | gb : 0xffffff;
+    this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : mode, this.shadeAt(hx, hy, awake ? 1 : 0.8));
+    this.heroLight.tint = awake ? 0xff7a2a : fever ? 0xd03040 : 0xffb46a;
+    this.heroLight.alpha = awake ? 0.34 + 0.08 * pulse : fever ? 0.2 : 0.14;
+    this.modeSparkT -= dt;
+    if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {
+      this.modeSparkT = awake ? 0.08 : 0.22;
+      const c = awake ? (this.rng.next() < 0.5 ? 0xffb040 : 0xff5a1a) : 0xb01428;
+      this.spark(hx + (this.rng.next() - 0.5) * 12, hy - 2 - lift - this.rng.next() * 14, c, (this.rng.next() - 0.5) * 10, awake ? -30 : 10, 0.6, awake ? -10 : 40);
+    }
 
     // Contador de abates em sequência: só a partir de 10 e no tamanho dos números (o "×164" gigante virava ruído).
     this.streakT -= dt;

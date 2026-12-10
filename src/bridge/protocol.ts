@@ -25,6 +25,8 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('resetAttrs') }),
   z.object({ type: z.literal('allocNode'), nodeId: z.string() }),
   z.object({ type: z.literal('resetTree') }),
+  /** Respec de uma skill: devolve 1 rank (até o rank grátis da vaga), sem custo. */
+  z.object({ type: z.literal('refundSkill'), skillId: z.string() }),
   z.object({ type: z.literal('setLoadout'), slot: z.number().int().min(0).max(3), skillId: z.string().nullable() }),
   z.object({ type: z.literal('chooseBranch'), skillId: z.string(), at: z.number().int(), optionId: z.string() }),
   z.object({ type: z.literal('setInsignia'), skillId: z.string(), index: z.number().int().min(0).max(1), insigniaId: z.string().nullable() }),

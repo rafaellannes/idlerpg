@@ -101,6 +101,18 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - [ ] **Medir onde o jogador sai**: funil por passo da primeira hora (devtodev, Unity) quando houver telemetria de
       playtest; hoje as personas do simulador fazem esse papel.
 
+### Variedade de skills (etapa das skills novas, 2026-12-10)
+
+- **Uma habilidade nova por marco, não tudo de uma vez**: gating é a ordem em que mecânicas aparecem, e mostrar tudo
+  junto afasta o jogador; o Infamous distribui poderes "em doses medidas" e reajusta a ordem conforme a mecânica muda.
+  Aqui: área no nível 2, buff ao vencer o Pátio, suprema ao chegar ao Salão (cada vaga é um "presente" do marco, como
+  as gemas por chefe do PoE).
+- **Escolha sem medo de errar**: as 3 skills da vaga chegam no rank 1 e o rank comprado volta de graça. Experimentar
+  não custa nada, então a escolha é exploração, não armadilha (contrato ético: nada de punir a curiosidade).
+- **Novidade que se vê**: cada skill nova muda o que acontece na tela (salto em arco, revide, rubor da Febre, brasa da
+  Marca), não só um número.
+- A fazer: medir se o jogador troca de skill quando a vaga abre (telemetria local) e se volta para testar as outras.
+
 ### Telas de informação (etapa da revisão das telas, 2026-12-09)
 
 - [ ] **Selo de "algo a fazer" com o tipo**: ponto livre, Insígnia sem uso, item melhor na bolsa. Um ponto vermelho
@@ -169,5 +181,8 @@ Etapa das salas (pesquisa de 2026-12-09: variedade de cenário e marcos):
 - Ajuste de idle (limiares do começo): https://www.gameanalytics.com/blog/how-to-make-an-idle-game-adjust
 - Tutorial e abandono: https://www.devtodev.com/resources/articles/how-to-optimize-your-game-tutorial
 - Primeiro ganho rápido num idle (comentário de jogador): https://itch.io/post/15616223
+- Gating e ordem das mecânicas: https://www.gamedeveloper.com/design/examining-gating-in-game-design ,
+  https://www.gamedeveloper.com/design/the-use-of-gameplay-progression-in-game-design
+- Poderes em doses medidas (Infamous): https://gamedeveloper.com/game-platforms/interview-the-meticulous-pacing-of-i-infamous-i-
 - Padrões enganosos e autodeterminação: https://eprints.bournemouth.ac.uk/42451/1/PACMHCIv10i7-4290.pdf ,
   https://policyreview.info/articles/news/unmasking-dark-patterns-video-games/1739

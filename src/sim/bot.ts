@@ -57,9 +57,13 @@ export function spendSkills(game: Game, p: BuildPreset): void {
     if (!id) break;
     game.apply({ type: 'allocNode', nodeId: id });
   }
+  // Só preenche vaga vazia (ou com skill sem rank): a troca que o jogador fez para experimentar não é desfeita a cada
+  // mapa. A barra inteira do preset entra quando ele é escolhido (comando setPreset).
   const kinds = classOf(c).slotKinds;
   p.loadout.forEach((sid, slot) => {
-    if ((c.tree[sid] ?? 0) > 0 && c.loadout[slot] !== sid && kinds[slot]) game.apply({ type: 'setLoadout', slot, skillId: sid });
+    const cur = c.loadout[slot];
+    const empty = !cur || (c.tree[cur] ?? 0) <= 0;
+    if (empty && (c.tree[sid] ?? 0) > 0 && kinds[slot]) game.apply({ type: 'setLoadout', slot, skillId: sid });
   });
 }
 

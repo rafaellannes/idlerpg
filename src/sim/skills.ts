@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import type { DmgType, InsigniaDef, SkillDef } from '../data/schemas';
+import { STAT_KEYS, type DmgType, type InsigniaDef, type SkillDef, type StatKey } from '../data/schemas';
 import { classOf, rankAdds, rankSets, skillDef, type BranchChoices, type HeroStats } from './stats';
 import type { Character } from './state';
 import type { AilmentChances } from './ailments';
@@ -88,6 +88,44 @@ export interface ResolvedSkill {
   executeMore: number;
   executeMoreBelow: number;
   leech: number;
+  // ── Revide ──
+  /** s depois de acertar em que o próximo golpe recebido é revidado; quanto esse golpe sai mais fraco (fração). */
+  riposteWindow: number;
+  riposteCd: number;
+  riposteGuard: number;
+  /** Força do revide (fração do golpe); atordoa por `ripStun` s; acerta todos a até `ripAoe` casas; bloqueio revida. */
+  riposteEff: number;
+  ripStun: number;
+  ripAoe: number;
+  blockRiposte: boolean;
+  /** % aumentado de dano por 1% de chance de bloqueio. */
+  blockDmgPer: number;
+  // ── Salto ──
+  leapMin: number;
+  leapTime: number;
+  leapChain: number;
+  furyPerHit: number;
+  // ── Febre ──
+  lifeCost: number;
+  minLifeFrac: number;
+  killExtend: number;
+  extendCap: number;
+  /** Acúmulos por abate: até `stackMax`, cada um soma `stackMods` ao buff; ao acabar, cura `healPerStack` por acúmulo. */
+  stackMax: number;
+  stackMods: Partial<Record<StatKey, number>>;
+  healPerStack: number;
+  killBurst: boolean;
+  furyOnKill: number;
+  /** Somas dos marcos nos números do buff (chaves "mod_<stat>"). */
+  modAdds: Partial<Record<StatKey, number>>;
+  // ── Marca ──
+  modeConvert: { to: DmgType; pct: number } | null;
+  modeIgnite: number;
+  modeShock: number;
+  endEff: number;
+  endRadius: number;
+  furyFull: boolean;
+  awakenStun: number;
   insignias: string[];
 }
 
@@ -172,7 +210,39 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     pulseEvery: num(sets.pulseEvery, 0),
     pulseEff: num(sets.pulseEff, 0),
     chillAttackers: sets.chillAttackers === true,
+    riposteWindow: def.riposteWindow ?? 0,
+    riposteCd: def.riposteCd ?? 0,
+    riposteGuard: Math.min(0.9, ((def.riposteGuardPct ?? 0) + add('riposteGuardPct')) / 100),
+    riposteEff: (def.riposteEff ?? 0) * (1 + add('riposteMorePct') / 100),
+    ripStun: num(sets.ripStun, 0),
+    ripAoe: num(sets.ripAoe, 0),
+    blockRiposte: sets.blockRiposte === true,
+    blockDmgPer: def.blockDmgPer ?? 0,
+    leapMin: def.leapMin ?? 0,
+    leapTime: def.leapTime ?? 0.4,
+    leapChain: num(sets.leapChain, 0),
+    furyPerHit: num(sets.furyPerHit, 0),
+    lifeCost: num(sets.lifeCost, def.lifeCost ?? 0),
+    minLifeFrac: num(sets.minLifeFrac, def.minLifeFrac ?? 0),
+    killExtend: (def.killExtend ?? 0) + add('killExtend'),
+    extendCap: def.extendCap ?? 1,
+    stackMax: (def.stackMax ?? 0) + add('stackMax'),
+    stackMods: { ...def.stackMods },
+    healPerStack: num(sets.healPerStack, 0),
+    killBurst: sets.killBurst === true,
+    furyOnKill: num(sets.furyOnKill, 0),
+    modAdds: modAddsOf(adds),
+    modeConvert: def.modeConvert ? { ...def.modeConvert } : null,
+    modeIgnite: def.modeIgnite ?? 0,
+    modeShock: 0,
+    endEff: (def.endEff ?? 0) * (1 + add('endMorePct') / 100),
+    endRadius: def.endRadius ?? 0,
+    furyFull: sets.furyFull === true,
+    awakenStun: num(sets.awakenStun, 0),
   };
+  // Marca: a conversão escolhida no marco (raio) troca a do modo (fogo); a chance de queimar do marco soma.
+  if (r.modeConvert && r.convert) { r.modeConvert = { ...r.convert }; r.convert = null; }
+  if (r.modeConvert) { r.modeIgnite += r.ignite; r.modeShock += r.shock; }
   let cdMore = 0;
   let durMore = 0;
   for (const id of insigniaIds) {
@@ -184,7 +254,7 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     r.areaMore += ins.areaMore ?? 0;
     r.bleed += ins.bleed ?? 0;
     // Conversão do marco e da Insígnia: para o mesmo elemento somam; para elementos diferentes, vale a maior.
-    if (ins.convert) r.convert = !r.convert ? { ...ins.convert } : r.convert.to === ins.convert.to ? { to: r.convert.to, pct: Math.min(1, r.convert.pct + ins.convert.pct) } : ins.convert.pct > r.convert.pct ? { ...ins.convert } : r.convert;
+    if (ins.convert) r.convert = mergeConvert(r.convert, ins.convert);
     r.chill += ins.chill ?? 0;
     r.ignite += ins.ignite ?? 0;
     r.shock += ins.shock ?? 0;
@@ -211,6 +281,25 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
 export function skillRankCap(c: Character): number {
   const cap = classOf(c).skillRankCap;
   return Math.min(cap.max, cap.base + Math.floor(c.level / cap.perLevels));
+}
+
+/** Somas dos marcos nos números de um buff: "mod_attackSpeedInc": 10 → attackSpeedInc + 10. */
+function modAddsOf(adds: Record<string, number>): Partial<Record<StatKey, number>> {
+  const out: Partial<Record<StatKey, number>> = {};
+  for (const [k, v] of Object.entries(adds)) {
+    if (!k.startsWith('mod_')) continue;
+    const stat = k.slice(4);
+    if ((STAT_KEYS as readonly string[]).includes(stat)) out[stat as StatKey] = v;
+  }
+  return out;
+}
+
+/** Duas conversões: para o mesmo elemento somam (até 100%); para elementos diferentes, vale a maior. */
+export function mergeConvert(a: { to: DmgType; pct: number } | null, b: { to: DmgType; pct: number } | null): { to: DmgType; pct: number } | null {
+  if (!a) return b ? { ...b } : null;
+  if (!b) return { ...a };
+  if (a.to === b.to) return { to: a.to, pct: Math.min(1, a.pct + b.pct) };
+  return b.pct > a.pct ? { ...b } : { ...a };
 }
 
 /** Conversão escolhida num marco (convertFire / convertCold / convertLight). */
@@ -258,6 +347,8 @@ export interface HitContext {
   targetLowLife?: boolean;
   /** "Mais" de momento: golpe fortalecido pelo Grito de Batalha, 3º golpe do Ritmo. */
   extraMore?: number;
+  /** Conversão de momento (Marca Desperta ativa): soma com a da skill pela regra de `mergeConvert`. */
+  convert?: { to: DmgType; pct: number } | null;
 }
 
 /** Dano médio por acerto (antes do crítico), por tipo. Fórmula: Base × (1+Σaumentado) × Π(1+mais). */
@@ -270,7 +361,8 @@ export function hitDamage(stats: HeroStats, s: ResolvedSkill, ctx: HitContext = 
   const m = stats.mods;
   const w = stats.weapon;
   const furyInc = ctx.furyHigh ? m.furyDamageInc : 0;
-  const generic = m.damageInc + furyInc;
+  // Revide: o bloqueio vira dano (aumentado, como os outros %).
+  const generic = m.damageInc + furyInc + s.blockDmgPer * stats.block;
   const incOf: DmgPacket = {
     phys: m.physInc,
     fire: m.eleInc + m.fireInc,
@@ -284,10 +376,11 @@ export function hitDamage(stats: HeroStats, s: ResolvedSkill, ctx: HitContext = 
   const added: DmgPacket = { phys: 0, fire: m.fireAdd * s.eff, cold: m.coldAdd * s.eff, light: m.lightAdd * s.eff };
   const scale = (t: DmgType, v: number) => v * (1 + (incOf[t] + generic) / 100) * (1 + s.more[t]) * more;
   const pk: DmgPacket = { phys: 0, fire: scale('fire', added.fire), cold: scale('cold', added.cold), light: scale('light', added.light) };
-  if (s.convert && s.convert.to !== 'phys') {
-    const moved = phys * s.convert.pct;
+  const convert = ctx.convert ? mergeConvert(s.convert, ctx.convert) : s.convert;
+  if (convert && convert.to !== 'phys') {
+    const moved = phys * convert.pct;
     phys -= moved;
-    const to = s.convert.to;
+    const to = convert.to;
     pk[to] += moved * (1 + (incOf.phys + incOf[to] + generic) / 100) * (1 + s.more.phys) * (1 + s.more[to]) * more;
   }
   pk.phys = scale('phys', phys);

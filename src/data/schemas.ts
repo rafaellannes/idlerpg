@@ -151,12 +151,13 @@ const rankStep = z.object({
   add: stepAdd.optional(),
   options: z.array(z.object({ id: z.string(), set: stepSet.optional(), add: stepAdd.optional() })).length(2).optional(),
 });
+export const skillKind = z.enum(['main', 'area', 'buff', 'ultimate']);
+export type SkillKind = z.infer<typeof skillKind>;
 export const skillDef = z.object({
   id: z.string(),
-  kind: z.enum(['main', 'area', 'buff', 'ultimate']),
-  shape: z.enum(['melee', 'nova', 'wave', 'buff', 'aura', 'slam', 'projectile']),
+  kind: skillKind,
+  shape: z.enum(['melee', 'nova', 'wave', 'buff', 'aura', 'slam', 'projectile', 'leap']),
   role: z.enum(['single', 'clear', 'survive']),
-  tier: z.number().int(),
   tags: z.array(z.string()),
   cooldown: z.number(),
   mana: z.number(),
@@ -183,9 +184,47 @@ export const skillDef = z.object({
   minEnemies: z.number().optional(),
   duration: z.number().optional(),
   mods: z.partialRecord(statKey, range).optional(),
+  // ── Revide: depois de acertar, por `riposteWindow` s o próximo golpe recebido sai `riposteGuardPct`% mais fraco e a
+  // heroína revida com `riposteEff` do golpe; +`blockDmgPer`% de dano por 1% de chance de bloqueio (aumentado).
+  riposteWindow: z.number().positive().optional(),
+  /** s depois de um revide até a guarda poder armar de novo (sem isso, golpe a golpe a guarda ficava sempre armada). */
+  riposteCd: z.number().min(0).optional(),
+  riposteGuardPct: z.number().min(0).max(90).optional(),
+  riposteEff: z.number().positive().optional(),
+  blockDmgPer: z.number().min(0).optional(),
+  // ── Salto: pula num grupo entre `leapMin` e `range` casas; fica `leapTime` s no ar (não leva golpe) e cai em área.
+  leapMin: z.number().positive().optional(),
+  leapTime: z.number().positive().optional(),
+  // ── Febre: cada abate estica `killExtend` s (até `extendCap` × a duração) e soma um acúmulo de `stackMods`, até
+  // `stackMax`. Pagar `lifeCost` da vida atual (só acima de `minLifeFrac`) é escolha de marco, não a base: pagar vida
+  // sempre matava o herói idle no Salão (docs/DECISOES.md).
+  lifeCost: z.number().min(0).max(0.9).optional(),
+  minLifeFrac: z.number().min(0).max(1).optional(),
+  killExtend: z.number().min(0).optional(),
+  extendCap: z.number().min(1).optional(),
+  stackMax: z.number().int().min(0).optional(),
+  stackMods: z.partialRecord(statKey, z.number()).optional(),
+  // ── Marca: enquanto dura, `modeConvert` do dano dos ataques vira outro elemento (+`modeIgnite` de chance de queimar);
+  // ao acabar, explode em `endRadius` casas com `endEff` do golpe principal.
+  modeConvert: z.object({ to: dmgType, pct: z.number().min(0).max(1) }).optional(),
+  modeIgnite: z.number().min(0).max(1).optional(),
+  endEff: z.number().min(0).optional(),
+  endRadius: z.number().positive().optional(),
   ranks: z.array(rankStep),
 });
 export type SkillDef = z.infer<typeof skillDef>;
+
+/**
+ * Quando cada vaga abre (sem regra = aberta desde o começo). Ao abrir, as skills da vaga chegam no rank 1 de graça e a
+ * do preset entra na barra (docs/DECISOES.md, 2026-12-10, "Variedade de skills").
+ */
+const slotUnlockRule = z.object({
+  level: z.number().int().min(1).optional(),
+  cleared: z.string().optional(),
+  /** Chegou à zona (está nela ou já a venceu). */
+  reached: z.string().optional(),
+  zoneMaps: z.object({ zone: z.string(), maps: z.number().int().min(1) }).optional(),
+});
 
 /**
  * Talento da árvore da classe (docs/design.md: árvore de talentos própria, como no Hero Siege). Três ramos temáticos
@@ -212,11 +251,11 @@ const classDef = z.object({
     unarmed: z.object({ dmg: range, aps: z.number(), crit: z.number() }),
   }),
   startAttrs: z.object({ str: z.number(), dex: z.number(), int: z.number(), vit: z.number() }),
-  startSkills: z.record(z.string(), z.number().int()),
   startLoadout: z.array(z.string().nullable()).length(4),
+  slotUnlock: z.partialRecord(skillKind, slotUnlockRule),
   /** Teto de rank por pontos (base + nível/perLevels, até max); "+rank" de item passa do teto até max + itemBonusMax. */
   skillRankCap: z.object({ base: z.number(), perLevels: z.number(), max: z.number(), itemBonusMax: z.number().int().min(0) }),
-  slotKinds: z.array(z.enum(['main', 'area', 'buff', 'ultimate'])).length(4),
+  slotKinds: z.array(skillKind).length(4),
   skills: z.array(skillDef),
   nodes: z.array(nodeDef),
 });

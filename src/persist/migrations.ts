@@ -1,9 +1,11 @@
 import { DATA } from '../sim/data';
 import { heatFor } from '../sim/items';
+import { pointsSpent, slotOpenNow, type SlotView } from '../sim/slots';
+import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface SaveFile {
   version: number;
@@ -73,7 +75,40 @@ export const MIGRATIONS: Record<number, Migration> = {
   6: (state) => ({ ...state, settings: { ...(state.settings as Json), autoForge: false } }),
   // v7 → v8: contagem de mapas sem comando (automação para quem não mexe).
   7: (state) => ({ ...state, onboarding: { ...(state.onboarding as Json), idleMaps: 0 } }),
+  // v8 → v9: vagas de skill por marco, com o rank 1 grátis (docs/DECISOES.md, "Variedade de skills"). Abre o que o
+  // progresso já abriria (e toda vaga em que o herói já tinha skill), dá o rank 1 às skills dessas vagas e devolve os
+  // pontos que tinham pago esse rank. Antes, só o Golpe Cortante vinha de graça.
+  8: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => migrateSlots(ch as Json)),
+  }),
 };
+
+/** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */
+const V8_START: Record<string, number> = { cleave: 1 };
+
+function migrateSlots(c: Json): Json {
+  const cls = DATA.classes.classes.find((k) => k.id === c.classId) ?? DATA.classes.classes[0]!;
+  const tree: Record<string, number> = {};
+  for (const [k, v] of Object.entries((c.tree ?? {}) as Json)) if (typeof v === 'number') tree[k] = v;
+  const p = (c.progress ?? {}) as Json;
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const zoneMaps: Record<string, number> = {};
+  for (const [k, v] of Object.entries((p.zoneMaps ?? {}) as Json)) if (typeof v === 'number') zoneMaps[k] = v;
+  const view: SlotView = {
+    classId: cls.id,
+    level: typeof c.level === 'number' ? c.level : 1,
+    progress: { cleared: list(p.cleared), bosses: list(p.bosses), circles: p.circles === true, zoneMaps },
+    mapChoice: { zone: typeof (c.mapChoice as Json | undefined)?.zone === 'string' ? String((c.mapChoice as Json).zone) : 'z1', circle: 0 },
+  };
+  const oldSpent = Object.entries(tree).reduce((n, [id, r]) => n + r - (V8_START[id] ?? 0), 0);
+  const slotsOpen: SkillKind[] = cls.slotKinds.filter((kind) => slotOpenNow(view, kind) || cls.skills.some((s) => s.kind === kind && (tree[s.id] ?? 0) > 0));
+  for (const s of cls.skills) if (slotsOpen.includes(s.kind)) tree[s.id] = Math.max(1, tree[s.id] ?? 0);
+  const after = { classId: cls.id, slotsOpen, tree };
+  const refund = Math.max(0, oldSpent - pointsSpent(after));
+  const points = typeof c.skillPoints === 'number' ? c.skillPoints : 0;
+  return { ...c, tree, slotsOpen, skillPoints: points + refund };
+}
 
 export class SaveError extends Error {}
 

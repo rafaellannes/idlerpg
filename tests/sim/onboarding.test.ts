@@ -184,6 +184,8 @@ describe('primeira hora: ritmo e recompensas', () => {
     const g = makeGame();
     g.char!.progress.cleared.push('z1');
     g.char!.mapChoice = { zone: 'z2', circle: 0 };
+    // O chefe do Salão só vem no mapa `bossFromMap` (os de antes terminam na última sala).
+    g.char!.progress.zoneMaps.z2 = (DATA.zoneById.get('z2')!.bossFromMap ?? 1) - 1;
     const main = skillDef(g.char!.loadout[0]!);
 
     // Act

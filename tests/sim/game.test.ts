@@ -125,18 +125,20 @@ describe('Game: comandos', () => {
     expect(g.char!.inventory.map((i) => i.id)).toEqual([a.id]);
   });
 
-  it('árvore: pontos, tiers, rank máximo pelo nível e reset grátis 1 vez por Era', () => {
+  it('árvore: pontos, faixas dos talentos, vagas de skill, rank máximo pelo nível e reset grátis 1 vez por Era', () => {
     const g = makeGame();
     g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
     const c = g.char!;
     expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.noPoints');
     c.skillPoints = 30;
     c.level = 40;
-    expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).err).toBe('err.tierLocked');
+    expect(g.apply({ type: 'allocNode', nodeId: 'rhythm' }).err).toBe('err.tierLocked');
+    expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).err).toBe('err.slotLocked');
+    g.syncSlots(c);
     for (let i = 0; i < 5; i++) expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).ok).toBe(true);
     expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.maxRank');
     expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).ok).toBe(true);
-    expect(c.loadout[1]).toBe('seismic');
+    expect(c.tree.seismic).toBe(2);
     expect(g.apply({ type: 'resetTree' }).ok).toBe(true);
     expect(c.skillPoints).toBe(30);
     expect(g.s.freeResetUsed).toBe(true);

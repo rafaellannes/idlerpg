@@ -35,6 +35,12 @@ visual, registros e commit.
    (tempo para matar por tipo, primeira hora separada), `npm run personas`, vida/dano/XP/materiais/densidade
    rebalanceados, 2 mapas de aprendizado no Pátio, recuo que não prende o herói, automações ligadas com aviso depois de
    2 mapas parados (save versão 8). Pendente: dreno de ouro que escale (43–100%, meta 80–90%).
+3e. [x] **Variedade de skills** (2026-12-10, `docs/skills-variedade.md`): 4 skills novas (Revide, Salto Brutal, Febre de
+   Sangue, Marca Desperta), 3 por vaga; vagas abrem por marco com o rank 1 grátis (área no nível 2, buff no Pátio,
+   suprema ao chegar ao Salão); respec grátis por skill e troca livre; save versão 9; 4 skills na 1ª hora em 8/8
+   sementes; chefe do Salão no 3º mapa e vida dos monstros +12% para manter o ritmo. Pendente: arte da lâmina das
+   Lâminas Espectrais (ainda por código); Redemoinho de Sangue rápido no modo versão; tela de Skills para 3 por vaga
+   (com a sessão das telas).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador

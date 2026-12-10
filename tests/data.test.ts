@@ -90,10 +90,10 @@ describe('dados de balanceamento', () => {
     }
   });
 
-  it('cada classe tem 2 skills por tipo de slot (principal, área, buff, suprema)', () => {
+  it('cada classe tem 3 skills por tipo de vaga (principal, área, buff, suprema), cada uma com forma ou mecânica própria', () => {
     for (const c of DATA.classes.classes) {
-      for (const kind of c.slotKinds) expect(c.skills.filter((s) => s.kind === kind).length).toBe(2);
-      expect(c.skills.length).toBe(8);
+      for (const kind of c.slotKinds) expect(c.skills.filter((s) => s.kind === kind).length).toBe(3);
+      expect(c.skills.length).toBe(12);
     }
   });
 

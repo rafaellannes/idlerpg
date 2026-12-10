@@ -397,7 +397,8 @@ Quatro classes, uma por estilo de jogo, cada uma com uma mecânica-assinatura e 
 
 ### Skills
 
-- Cada classe tem 8 skills na árvore da classe; o jogador equipa 4.
+- Cada classe tem 12 skills na árvore da classe, 3 por vaga; o jogador equipa 4 (era 8; virou 12 em 2026-12-10, pedido do usuário por variedade, `docs/skills-variedade.md`).
+- Cada vaga abre num marco da campanha (principal no começo, área no nível 2, buff ao vencer o Pátio, suprema ao chegar ao Salão) e já traz as 3 skills dela no rank 1; trocar a skill da vaga é grátis e o rank comprado volta de graça (respec).
 - 4 tipos por classe: **principal** (sem recarga), **área**, **buff/aura** e **suprema** (recarga longa, impacto visual grande).
 - Toda skill tem **tags** (ataque ou feitiço; projétil, área, corpo a corpo ou invocação; elemento). Runas de suporte e afixos de item funcionam por tag, o que conecta item e build sem regras especiais.
 - Ranks 1–10 na árvore. Nos ranks 5 e 10 a skill **muda de comportamento** (ex.: bola de fogo passa a explodir em 3). O Hero Siege faz parecido: o guia de Marksman maximiza uma sub-skill sempre que um novo rank libera nos níveis 40, 70 e 100 ([Mobalytics](https://mobalytics.gg/gamebase/guides/hero-siege-s10-endgame-marksman-build)).
@@ -406,7 +407,7 @@ Quatro classes, uma por estilo de jogo, cada uma com uma mecânica-assinatura e 
 
 - Cada classe precisa de pelo menos 3 builds viáveis até o fim do Atlas (2 especializações × 2 elementos ou estilos).
 - Toda skill tem uma função clara na IA: limpar grupo, matar alvo único, sobreviver.
-- Nada de skill de mobilidade: o herói se posiciona sozinho.
+- Nada de skill de mobilidade controlada pelo jogador: o herói se posiciona sozinho. Ataque que fecha distância (Salto Brutal) é da IA, que salta num grupo longe.
 - Nova classe ou especialização é conteúdo de temporada, nunca mais de 1 por temporada.
 
 ## Ideias de build

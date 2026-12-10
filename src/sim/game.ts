@@ -13,6 +13,7 @@ import { rollEvents } from './events';
 import { AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, onboardingTabs, refreshOnboarding, skipOnboarding, type Automation, type OnboardingHost } from './onboarding';
 import { PRESETS, spendAttrs, spendSkills } from './bot';
 import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
 import {
   EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
@@ -213,6 +214,7 @@ export class Game {
   startMap(): void {
     const c = this.needChar();
     this.followBonusZone(c);
+    this.syncSlots(c); // a suprema abre ao chegar ao Salão: antes de montar o mapa, para já entrar na barra
     this.s.mapCounter++;
     const content = this.currentContent();
     const seed = hash32(this.s.seed, this.s.mapCounter, 0x6d6170);
@@ -251,7 +253,11 @@ export class Game {
     dropFromEvent: (run, req) => this.dropFromEvent(run, req),
     ruptureChoice: () => this.s.settings.ruptureChoice,
     statsWith: (extra) => computeStats(this.needChar(), { extraMods: extra }),
+    onCast: (skillId) => { this.skillUse[skillId] = (this.skillUse[skillId] ?? 0) + 1; },
   };
+
+  /** Usos de cada skill nesta sessão (só medição: personas e testes; não vai para o save). */
+  readonly skillUse: Record<string, number> = {};
 
   private lootCtx(run: MapRun): LootCtx {
     if (!this.lootRng) this.lootRng = new Rng(hash32(run.plan.seed, 0x6c6f6f74));
@@ -384,6 +390,7 @@ export class Game {
       this.saveHint = true;
       this.toast('toast.levelUp', 'good', { level: c.level });
       this.run?.pushFx({ t: 'level', level: c.level });
+      this.syncSlots(c);
       // A distribuição automática espera o jogador: o ponto novo fica até o fim do próximo mapa (decisão do usuário).
       if (this.autoOn('autoAllocate') && !hadPoints) this.toast('toast.pointsWait', 'info');
       refreshOnboarding(this.onbHost(), c);
@@ -578,6 +585,8 @@ export class Game {
         if (!this.s.seenTips.includes(tab)) this.toast(`tip.${tab}`, 'tip');
       }
     }
+    // Vaga de skill que abre por zona vencida ou por mapa concluído (o buff no Pátio, a suprema no Salão).
+    this.syncSlots(c);
     // Jogador parado há N mapas: liga as automações que faltam antes de usá-las logo abaixo.
     noteIdleMap(this.onbHost());
     // Equipa e distribui antes de decidir o avanço: o item e os pontos podem ser o que faltava para os checks.
@@ -974,6 +983,7 @@ export class Game {
       case 'resetAttrs': return this.resetAttrs(c);
       case 'allocNode': return this.counted(this.allocNode(c, cmd.nodeId), 'skill');
       case 'resetTree': return this.resetTree(c);
+      case 'refundSkill': return this.refundSkill(c, cmd.skillId);
       case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
       case 'chooseBranch': {
         // Escolha de marco: grátis e a qualquer hora (pode até planejar antes de chegar ao rank).
@@ -1008,8 +1018,12 @@ export class Game {
         return { ok: true };
       }
       case 'setPreset': {
-        if (!PRESETS.some((p) => p.id === cmd.presetId && p.classId === c.classId)) return { ok: false, err: 'err.unknown' };
+        const preset = PRESETS.find((p) => p.id === cmd.presetId && p.classId === c.classId);
+        if (!preset) return { ok: false, err: 'err.unknown' };
         c.preset = cmd.presetId;
+        // A barra do preset entra agora, nas vagas abertas (depois a distribuição automática só preenche vaga vazia).
+        preset.loadout.forEach((sid, slot) => { if ((c.tree[sid] ?? 0) > 0) c.loadout[slot] = sid; });
+        this.refreshRun();
         return { ok: true };
       }
       case 'suggest': {
@@ -1039,8 +1053,9 @@ export class Game {
       attrs: { ...cls.startAttrs },
       attrPoints: 0,
       skillPoints: 0,
-      tree: { ...cls.startSkills },
+      tree: {},
       loadout: [...cls.startLoadout],
+      slotsOpen: [],
       insignias: {},
       branches: {},
       ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive' },
@@ -1059,6 +1074,8 @@ export class Game {
       id: this.nextId(), seed: hash32(this.s.seed, this.s.idCounter, 0x73776f72), ilvl: 1, rarity: 0, baseId: 'short_sword',
       src: 'start', tick: this.s.tick, era: this.s.era.id,
     });
+    // A vaga principal (e todas, para quem pula a campanha) já abre aqui, sem aviso.
+    openSlots(ch, PRESETS.find((p) => p.id === ch.preset)?.loadout ?? null);
     this.s.characters.push(ch);
     this.s.active = id;
     this.run = null;
@@ -1171,22 +1188,61 @@ export class Game {
   }
 
   treeSpent(c: Character): number {
+    return pointsSpent(c);
+  }
+
+  /**
+   * Abre as vagas de skill cuja condição já vale (classes.json → slotUnlock), com o rank 1 grátis das skills dela e a
+   * do preset na barra, e avisa. Chamado ao subir de nível e no fim do mapa.
+   */
+  syncSlots(c: Character): void {
+    const preset = PRESETS.find((p) => p.id === c.preset)?.loadout ?? null;
+    const opened = openSlots(c, preset);
+    if (opened.length === 0) return;
+    for (const kind of opened) this.toast(`toast.slotOpen.${kind}`, 'good');
+    this.refreshRun();
+  }
+
+  /** Dá para devolver 1 rank desta skill agora? (a janela de Skills mostra o botão "−"). */
+  canRefundSkill(c: Character, id: string): boolean {
+    return this.refundCheck(c, id) === null;
+  }
+
+  /** Por que não dá para devolver 1 rank (null = dá). */
+  private refundCheck(c: Character, id: string): string | null {
     const cls = classOf(c);
-    let n = 0;
-    for (const [id, r] of Object.entries(c.tree)) n += r - (cls.startSkills[id] ?? 0);
-    return n;
+    if (!cls.skills.some((s) => s.id === id)) return 'err.unknown';
+    if ((c.tree[id] ?? 0) <= freeRank(c, id)) return 'err.nothingToRefund';
+    // Como na compra (nodeAvailability), um talento de faixa alta precisa de pontos fora dele que cheguem à faixa.
+    const after = this.treeSpent(c) - 1;
+    const tiers = DATA.classes.treeTiers;
+    for (const n of cls.nodes) {
+      const r = c.tree[n.id] ?? 0;
+      if (r > 0 && after - r < (tiers[n.tier] ?? 0)) return 'err.refundBreaksTier';
+    }
+    return null;
+  }
+
+  /** Respec de uma skill: devolve 1 rank e 1 ponto, sem custo, até o rank grátis da vaga (pedido do usuário). */
+  private refundSkill(c: Character, id: string): CommandResult {
+    const err = this.refundCheck(c, id);
+    if (err) return { ok: false, err };
+    c.tree[id] = (c.tree[id] ?? 0) - 1;
+    c.skillPoints++;
+    this.refreshRun();
+    return { ok: true };
   }
 
   private resetTree(c: Character): CommandResult {
     const spent = this.treeSpent(c);
     if (spent <= 0) return { ok: false, err: 'err.nothingToReset' };
     if (!this.payReset(c)) return { ok: false, err: 'err.cost' };
-    const cls = classOf(c);
     // Insígnias voltam para a bolsa.
     for (const [, pair] of Object.entries(c.insignias)) for (const id of pair) if (id) this.eco.grant(`ins:${id}`, 1, 'resetTree');
     c.insignias = {};
-    c.tree = { ...cls.startSkills };
-    c.loadout = [...cls.startLoadout];
+    // As skills das vagas abertas ficam no rank 1 (é grátis) e a barra continua como estava.
+    c.tree = {};
+    grantFreeRanks(c);
     c.skillPoints += spent;
     this.refreshRun();
     return { ok: true };
@@ -1199,10 +1255,10 @@ export class Game {
     const skill = cls.skills.find((s) => s.id === id);
     const node = cls.nodes.find((n) => n.id === id);
     if (!skill && !node) return { ok: false, err: 'err.unknown' };
-    const tier = skill?.tier ?? node?.tier ?? 0;
     const max = skill ? skillRankCap(c) : node?.max ?? 0;
     const rank = c.tree[id] ?? 0;
-    if (spent < (tiers[tier] ?? 0)) return { ok: false, err: 'err.tierLocked' };
+    if (skill && !c.slotsOpen.includes(skill.kind)) return { ok: false, err: 'err.slotLocked' };
+    if (node && spent < (tiers[node.tier] ?? 0)) return { ok: false, err: 'err.tierLocked' };
     if (rank >= max) return { ok: false, err: skill ? 'err.rankCap' : 'err.maxRank' };
     for (const [rid, need] of Object.entries(node?.req ?? {})) if ((c.tree[rid] ?? 0) < need) return { ok: false, err: 'err.needReq' };
     return { ok: true };

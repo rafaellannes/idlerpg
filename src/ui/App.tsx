@@ -36,7 +36,7 @@ export function App() {
     if (!state || state.rev === lastRev.current) return;
     lastRev.current = state.rev;
     pushToasts(state.toasts);
-    for (const x of state.toasts) if (x.key === 'toast.unlock' || x.key === 'toast.renown') sfx?.play('unlock');
+    for (const x of state.toasts) if (x.key === 'toast.unlock' || x.key === 'toast.renown' || x.key.startsWith('toast.slotOpen.')) sfx?.play('unlock');
   }, [state?.rev]);
 
   // Sons vindos dos eventos de combate de cada frame.

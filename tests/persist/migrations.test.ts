@@ -127,4 +127,28 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     // Assert
     expect(out.state.onboarding.idleMaps).toBe(0);
   });
+
+  it('deve abrir um save da versão 8 com as vagas abertas pelo progresso e o rank 1 pago devolvido', () => {
+    // Arrange: herói que venceu o Pátio, pagou o rank 1 do Redemoinho e do Grito, e tem 2 pontos em talento
+    const save = structuredClone(playedSave());
+    const ch = save.state.characters[0] as unknown as Record<string, unknown>;
+    delete ch.slotsOpen;
+    ch.level = 10;
+    ch.skillPoints = 0;
+    ch.tree = { cleave: 3, whirlwind: 2, warcry: 1, brute: 2 };
+    ch.loadout = ['cleave', 'whirlwind', 'warcry', null];
+    ch.progress = { cleared: ['z1'], bosses: ['jailer'], circles: false, zoneMaps: { z1: 5 } };
+    const raw = { ...save, version: 8 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    const c = out.state.characters[0]!;
+    expect(c.slotsOpen).toEqual(['main', 'area', 'buff']);
+    expect(c.skillPoints).toBe(2);
+    expect([c.tree.cleave, c.tree.whirlwind, c.tree.warcry, c.tree.brute]).toEqual([3, 2, 1, 2]);
+    expect([c.tree.heavy, c.tree.riposte, c.tree.leap, c.tree.bloodfever, c.tree.unleash ?? 0]).toEqual([1, 1, 1, 1, 0]);
+    expect(c.loadout).toEqual(['cleave', 'whirlwind', 'warcry', null]);
+  });
 });

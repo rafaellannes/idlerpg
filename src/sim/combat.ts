@@ -4,7 +4,7 @@ import type { DmgType, StatKey } from '../data/schemas';
 import type { MapPlan, MonsterTier, PackPlan, RoomPlan } from './map';
 import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef, movesFor } from './monsters';
 import {
-  ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type ResolvedSkill,
+  ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type HitContext, type ResolvedSkill,
 } from './skills';
 import { armorReduction, effectiveRes, type HeroStats } from './stats';
 import type { MoveDef } from '../data/schemas';
@@ -56,10 +56,17 @@ export interface RunHooks {
   dropFromEvent(run: MapRun, req: { x: number; y: number; items: number; rarityBonus: number; baseId?: string; gold?: number }): void;
   ruptureChoice(): 'enter' | 'ignore';
   statsWith(extra: Partial<Record<StatKey, number>>): HeroStats;
+  /** A heroína usou uma skill (medição: quantas skills diferentes aparecem na primeira hora). */
+  onCast(skillId: string): void;
 }
 
-interface Buff { id: string; mods: Partial<Record<StatKey, number>>; t: number; max: number }
-interface HeroProj { x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket }
+interface Buff {
+  id: string; mods: Partial<Record<StatKey, number>>; t: number; max: number;
+  /** Febre: números sem acúmulo e acúmulos atuais (cada abate soma um). */
+  base?: Partial<Record<StatKey, number>>; stacks?: number;
+}
+/** Projétil da heroína; `look` diz a arte (0 lâmina espectral, 1 redemoinho do Tornado, 2 corte voador) e `el` o elemento. */
+interface HeroProj { x: number; y: number; vx: number; vy: number; dist: number; max: number; slot: number; hits: Set<number>; pierce: number; returning: boolean; back: boolean; pk: DmgPacket; look: number; el: DmgType }
 interface MonProj { x: number; y: number; vx: number; vy: number; ttl: number; dmg: number; type: DmgType; src: number; kind: string; tier: MonsterTier }
 interface Telegraph {
   x: number; y: number; r: number; t: number; max: number; dmg: number; type: DmgType; kind: string; tier: MonsterTier; fromHero: boolean;
@@ -85,6 +92,11 @@ export interface HeroRt {
   pulseT: number;
   target: number;
   channel: { slot: number; pulses: number; t: number } | null;
+  /** Revide armado: s que faltam (o próximo golpe recebido é revidado) e s até poder armar de novo. */
+  riposteT: number;
+  riposteCdT: number;
+  /** Salto em andamento: de onde, para onde, tempo no ar e saltos que ainda faltam (marco do rank 10). */
+  leap: { fx: number; fy: number; tx: number; ty: number; t: number; max: number; slot: number; chain: number } | null;
   hurtT: number;
   moving: boolean;
   lastHit: DeathInfo | null;
@@ -138,7 +150,7 @@ export class MapRun {
       x: 1.5, y: 6, face: 0, hp: stats.life, mana: stats.mana, fury: 0,
       potions: stats.potionCharges, potionCd: 0, killCounter: 0,
       castT: 0, castMax: 0, castSkill: null, cds: [0, 0, 0, 0], buffs: [], attackCount: 0, undyingT: 0, empowerHits: 0, empowerMore: 0, pulseT: 0, target: -1,
-      channel: null, hurtT: 0, moving: false, lastHit: null,
+      channel: null, riposteT: 0, riposteCdT: 0, leap: null, hurtT: 0, moving: false, lastHit: null,
     };
     for (const e of this.events) e.onMapStart(this);
     this.enterRoom(0);
@@ -206,6 +218,8 @@ export class MapRun {
     this.hero.y = 6;
     this.hero.target = -1;
     this.hero.channel = null;
+    this.hero.leap = null;
+    this.hero.riposteT = 0;
     this.phase = 'fight';
     for (const p of this.room.packs) {
       const pack = this.packCounter++;
@@ -281,11 +295,19 @@ export class MapRun {
     for (let i = 0; i < 4; i++) h.cds[i] = Math.max(0, (h.cds[i] ?? 0) - DT);
     h.potionCd = Math.max(0, h.potionCd - DT);
     h.undyingT = Math.max(0, h.undyingT - DT);
+    h.riposteT = Math.max(0, h.riposteT - DT);
+    h.riposteCdT = Math.max(0, h.riposteCdT - DT);
     this.tickAuraPulse();
     h.hurtT = Math.max(0, h.hurtT - DT);
     let changed = false;
     for (const b of h.buffs) b.t -= DT;
-    if (h.buffs.some((b) => b.t <= 0)) { h.buffs = h.buffs.filter((b) => b.t > 0); changed = true; }
+    if (h.buffs.some((b) => b.t <= 0)) {
+      const gone = h.buffs.filter((b) => b.t <= 0);
+      // O fim do buff acontece com os stats dele ainda valendo (a explosão da Marca sai com a força do modo).
+      for (const b of gone) this.onBuffEnd(b.id);
+      h.buffs = h.buffs.filter((b) => b.t > 0);
+      changed = true;
+    }
     if (changed) this.recomputeStats();
     h.hp = Math.min(s.life, h.hp + s.lifeRegen * DT);
     h.mana = Math.min(s.mana, h.mana + s.manaRegen * DT);
@@ -337,6 +359,7 @@ export class MapRun {
   private tickHeroAi(): void {
     const h = this.hero;
     h.moving = false;
+    if (h.leap) { this.tickLeap(); return; }
     if (h.channel) { this.tickChannel(); return; }
     if (h.castT > 0) { h.castT -= DT; return; }
     h.castSkill = null;
@@ -387,12 +410,15 @@ export class MapRun {
   private skillWanted(s: ResolvedSkill, dist: number, tr: number): boolean {
     switch (s.def.kind) {
       case 'main': return true;
-      case 'buff': return this.inCombat(6) && !this.hasBuff(s.def.id);
+      // A Febre custa vida: só com a vida acima do piso dela.
+      case 'buff': return this.inCombat(6) && !this.hasBuff(s.def.id) && this.hero.hp / this.stats.life >= s.minLifeFrac;
       case 'area': {
+        if (s.def.shape === 'leap') return this.leapPoint(s) !== null;
         const r = s.def.shape === 'wave' ? s.length * 0.6 : s.radius * this.stats.areaMult;
         return this.countNear(this.hero.x, this.hero.y, Math.max(r, 1.5)) >= s.minEnemies || this.bossNear(Math.max(r, 1.6) + tr);
       }
       case 'ultimate':
+        if (s.def.shape === 'buff' && this.hasBuff(s.def.id)) return false;
         return this.bossNear(4) || this.countNear(this.hero.x, this.hero.y, 4) >= 5 || (dist < 3 && this.mon.tier[this.hero.target] >= 1);
     }
   }
@@ -404,6 +430,7 @@ export class MapRun {
       case 'nova': return dist <= s.radius * this.stats.areaMult + tr;
       case 'wave': return dist <= s.length * 0.8 + tr;
       case 'projectile': return dist <= s.range * 0.8;
+      case 'leap': return true;
       case 'buff': return true;
       case 'aura': return false;
     }
@@ -422,6 +449,7 @@ export class MapRun {
     h.castT = at;
     h.castMax = at;
     h.castSkill = s.def.id;
+    this.hooks.onCast(s.def.id);
     let furyConsumed = 0;
     if (s.furyCost > 0) {
       furyConsumed = Math.min(h.fury, s.furyCost);
@@ -441,8 +469,10 @@ export class MapRun {
         h.attackCount++;
         const combo = s.comboEvery > 0 && h.attackCount % s.comboEvery === 0;
         const hitList = this.nearestTargets(target, s.range + 0.6, s.targets);
-        const pk = hitDamage(st, s, { furyConsumed, furyHigh, extraMore: extraMore + (combo ? s.comboMore : 0) });
+        const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore: extraMore + (combo ? s.comboMore : 0) });
         for (const i of hitList) this.hitMonster(i, pk, s, true);
+        // Revide: acertar arma a defesa; o próximo golpe recebido em `riposteWindow` s é revidado.
+        if (s.riposteWindow > 0 && h.riposteCdT <= 0) h.riposteT = s.riposteWindow;
         if (s.splash > 0) {
           const r = s.splash * area;
           for (let i = 0; i < this.mon.n; i++) {
@@ -462,11 +492,11 @@ export class MapRun {
         h.castT = 0;
         this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0, el });
         if (s.pull) this.pullMonsters(s.radius * area * 1.6);
-        if (s.tornado > 0) this.releaseTornadoes(slot, s, hitDamage(st, s, { furyHigh, extraMore }));
+        if (s.tornado > 0) this.releaseTornadoes(slot, s, this.hitPk(s, { furyHigh, extraMore }));
         break;
       }
       case 'wave': {
-        const pk = hitDamage(st, s, { furyConsumed, furyHigh, extraMore });
+        const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore });
         const spreadA = [0, -0.45, 0.45].slice(0, s.waves);
         for (const da of spreadA) {
           const a = h.face + da;
@@ -484,7 +514,7 @@ export class MapRun {
         break;
       }
       case 'slam': {
-        const pk = hitDamage(st, s, { furyConsumed, furyHigh, extraMore });
+        const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore });
         const r = s.radius * area;
         this.slamAt(tx, ty, r, pk, s);
         for (let k = 0; k < s.aftershocks; k++) {
@@ -494,17 +524,38 @@ export class MapRun {
         break;
       }
       case 'projectile': {
-        const pk = hitDamage(st, s, { furyConsumed, furyHigh, extraMore });
+        const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore });
         this.fireProjectiles(slot, s, h.face, s.projectiles, pk);
         this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread, el });
+        break;
+      }
+      case 'leap': {
+        const p = this.leapPoint(s) ?? { x: tx, y: ty };
+        h.castT = 0;
+        h.castSkill = null;
+        this.startLeap(slot, s, p.x, p.y, s.leapChain);
         break;
       }
       case 'buff': {
         const mods: Partial<Record<StatKey, number>> = {};
         for (const [k, v] of Object.entries(s.def.mods ?? {})) if (v) mods[k as StatKey] = v[0] + v[1] * (s.rank - 1);
+        for (const [k, v] of Object.entries(s.modAdds)) mods[k as StatKey] = (mods[k as StatKey] ?? 0) + (v ?? 0);
+        // Febre com o Pacto (marco do rank 4): paga parte da vida atual.
+        if (s.lifeCost > 0) h.hp = Math.max(1, h.hp - h.hp * s.lifeCost);
         this.addBuff(s.def.id, mods, s.duration);
+        if (s.stackMax > 0) {
+          const b = h.buffs.find((x) => x.id === s.def.id);
+          if (b) { b.base = { ...mods }; b.stacks = 0; b.mods = { ...mods }; this.recomputeStats(); }
+        }
         if (s.furyGrant > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyGrant);
+        if (s.furyFull) h.fury = this.stats.furyMax;
         if (s.empowerHits > 0) { h.empowerHits = s.empowerHits; h.empowerMore = s.empowerMore; }
+        if (s.awakenStun > 0) {
+          for (let i = 0; i < this.mon.n; i++) {
+            if (!this.mon.alive[i] || this.heroDist(i) > 3 * this.stats.areaMult) continue;
+            this.mon.stun[i] = Math.max(this.mon.stun[i], this.mon.tier[i] === 3 ? s.awakenStun * 0.3 : s.awakenStun);
+          }
+        }
         this.cryEffects(s);
         this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
         break;
@@ -524,13 +575,149 @@ export class MapRun {
     ch.t -= DT;
     if (ch.t <= 0) {
       const r = s.radius * this.stats.areaMult;
-      const pk = hitDamage(this.stats, s, { furyHigh: h.fury >= 50 });
+      const pk = this.hitPk(s, { furyHigh: h.fury >= 50 });
       for (let i = 0; i < this.mon.n; i++) {
         if (this.mon.alive[i] && this.heroDist(i) <= r + this.mon.size[i] * 0.3) this.hitMonster(i, pk, s, true);
       }
       ch.pulses--;
       ch.t = s.pulseInterval;
       if (ch.pulses <= 0) { h.channel = null; h.castSkill = null; }
+    }
+  }
+
+  /** Dano de um acerto da skill com o momento atual (Marca Desperta ativa converte parte em fogo ou raio). */
+  private hitPk(s: ResolvedSkill, ctx: HitContext = {}): DmgPacket {
+    return hitDamage(this.stats, s, { ...ctx, convert: this.modeSkill()?.modeConvert ?? null });
+  }
+
+  /** A skill de transformação ativa agora (Marca Desperta), se houver. */
+  private modeSkill(): ResolvedSkill | null {
+    for (const s of this.skills) if (s && s.modeConvert && this.hasBuff(s.def.id)) return s;
+    return null;
+  }
+
+  /** Para os testes: o golpe principal agora (com o modo, se ativo). */
+  mainHitForTest(): DmgPacket {
+    const main = this.skills[0];
+    return main ? this.hitPk(main, {}) : { phys: 0, fire: 0, cold: 0, light: 0 };
+  }
+
+  /**
+   * Para onde o Salto iria agora: só quando nada está perto (o salto fecha distância, não foge da luta) e há um grupo,
+   * ou um elite/raro/chefe, entre `leapMin` e o alcance. Vale o ponto com mais inimigos em volta (empate: o mais perto).
+   */
+  private leapPoint(s: ResolvedSkill): { x: number; y: number } | null {
+    const m = this.mon;
+    const r = s.radius * this.stats.areaMult;
+    let nearest = Infinity;
+    for (let i = 0; i < m.n; i++) if (m.alive[i]) nearest = Math.min(nearest, this.heroDist(i));
+    if (nearest < s.leapMin) return null;
+    let best = -1;
+    let bestN = 0;
+    let bestD = Infinity;
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i]) continue;
+      const d = this.heroDist(i);
+      if (d < s.leapMin || d > s.range) continue;
+      const n = this.countNear(m.x[i], m.y[i], r);
+      if (n < s.minEnemies && m.tier[i] < 1) continue;
+      if (n > bestN || (n === bestN && d < bestD)) { best = i; bestN = n; bestD = d; }
+    }
+    if (best < 0) return null;
+    // Cai um pouco antes do alvo (não dentro dele), dentro da sala e fora dos pilares.
+    const dx = m.x[best] - this.hero.x;
+    const dy = m.y[best] - this.hero.y;
+    const d = Math.max(0.01, Math.hypot(dx, dy));
+    const p = { x: clamp(m.x[best] - (dx / d) * 0.6, 1.3, 18.7), y: clamp(m.y[best] - (dy / d) * 0.6, 2.4, 10.6) };
+    this.pushOutOfObstacles(p, DATA.config.heroRadius);
+    return p;
+  }
+
+  private startLeap(slot: number, s: ResolvedSkill, x: number, y: number, chain: number): void {
+    const h = this.hero;
+    h.face = Math.atan2(y - h.y, x - h.x);
+    h.leap = { fx: h.x, fy: h.y, tx: x, ty: y, t: 0, max: s.leapTime, slot, chain };
+    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'leap', x: h.x, y: h.y, a: h.face, r: s.radius * this.stats.areaMult, len: Math.hypot(x - h.x, y - h.y), w: 0, el: s.convert?.to });
+  }
+
+  /** Salto no ar: a heroína anda em linha até o ponto e, ao cair, acerta todos em volta. */
+  private tickLeap(): void {
+    const h = this.hero;
+    const L = h.leap;
+    if (!L) return;
+    const s = this.skills[L.slot];
+    L.t += DT;
+    const k = Math.min(1, L.t / L.max);
+    h.x = L.fx + (L.tx - L.fx) * k;
+    h.y = L.fy + (L.ty - L.fy) * k;
+    h.moving = false;
+    if (k < 1) return;
+    h.leap = null;
+    if (!s) return;
+    const r = s.radius * this.stats.areaMult;
+    const pk = this.hitPk(s, { furyHigh: h.fury >= 50 });
+    let hits = 0;
+    for (let i = 0; i < this.mon.n; i++) {
+      if (!this.mon.alive[i] || Math.hypot(this.mon.x[i] - h.x, this.mon.y[i] - h.y) > r + this.mon.size[i] * 0.3) continue;
+      this.hitMonster(i, pk, s, true);
+      hits++;
+    }
+    if (s.furyPerHit > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyPerHit * hits);
+    if (s.fissure > 0) this.ground.push({ x: h.x - r * 0.7, y: h.y, x2: h.x + r * 0.7, y2: h.y, w: r * 0.5, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
+    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'leap_land', x: h.x, y: h.y, a: h.face, r, len: 0, w: s.fissure > 0 ? r : 0, el: s.convert?.to });
+    if (L.chain > 0) {
+      const next = this.leapPoint(s);
+      if (next) this.startLeap(L.slot, s, next.x, next.y, L.chain - 1);
+    }
+  }
+
+  /** Revide: fere quem bateu (ou o mais perto), ou todos em volta com o marco do rank 5. */
+  private riposte(src: number): void {
+    const h = this.hero;
+    const s = this.skills.find((x) => x && x.riposteWindow > 0) ?? null;
+    h.riposteT = 0;
+    if (!s) return;
+    h.riposteCdT = s.riposteCd;
+    const m = this.mon;
+    const reach = 2.5;
+    let target = src >= 0 && m.alive[src] && this.heroDist(src) < reach ? src : -1;
+    if (target < 0) {
+      let bd = reach;
+      for (let i = 0; i < m.n; i++) if (m.alive[i] && this.heroDist(i) < bd) { bd = this.heroDist(i); target = i; }
+    }
+    const aoe = s.ripAoe * this.stats.areaMult;
+    const list: number[] = [];
+    if (aoe > 0) { for (let i = 0; i < m.n; i++) if (m.alive[i] && this.heroDist(i) <= aoe + m.size[i] * 0.3) list.push(i); }
+    else if (target >= 0) list.push(target);
+    if (list.length === 0) return;
+    const pk = scalePk(this.hitPk(s, { furyHigh: h.fury >= 50 }), s.riposteEff);
+    const a = target >= 0 ? Math.atan2(m.y[target] - h.y, m.x[target] - h.x) : h.face;
+    for (const i of list) {
+      this.hitMonster(i, pk, s, true);
+      if (s.ripStun > 0 && m.alive[i] && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.ripStun);
+    }
+    this.hooks.onCast('riposte_counter');
+    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'riposte_counter', x: h.x, y: h.y, a, r: aoe > 0 ? aoe : s.range, len: 0, w: aoe, el: s.convert?.to });
+  }
+
+  /** Fim de um buff de skill: a Febre do rank 10 cura por acúmulo; a Marca explode em volta. */
+  private onBuffEnd(id: string): void {
+    const s = this.skills.find((x) => x?.def.id === id);
+    if (!s) return;
+    const h = this.hero;
+    const b = h.buffs.find((x) => x.id === id);
+    if (s.healPerStack > 0 && b?.stacks && h.hp > 0) {
+      const heal = this.stats.life * s.healPerStack * b.stacks;
+      h.hp = Math.min(this.stats.life, h.hp + heal);
+      this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(heal) });
+    }
+    if (s.endEff > 0 && this.phase === 'fight') {
+      const main = this.skills[0];
+      if (!main) return;
+      const pk = scalePk(hitDamage(this.stats, main, { convert: s.modeConvert }), s.endEff);
+      const r = s.endRadius * this.stats.areaMult;
+      this.slamAt(h.x, h.y, r, pk, null);
+      this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'awaken_end', x: h.x, y: h.y, a: h.face, r, len: 0, w: 0, el: s.modeConvert?.to });
     }
   }
 
@@ -577,7 +764,7 @@ export class MapRun {
       const a = base + (k * Math.PI * 2) / s.tornado;
       this.proj.push({
         x: this.hero.x, y: this.hero.y, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, dist: 0, max: 6,
-        slot, hits: new Set(), pierce: 99, returning: false, back: false, pk: scalePk(pk, 0.7),
+        slot, hits: new Set(), pierce: 99, returning: false, back: false, pk: scalePk(pk, 0.7), look: 1, el: s.convert?.to ?? 'phys',
       });
     }
   }
@@ -619,6 +806,7 @@ export class MapRun {
       this.proj.push({
         x: this.hero.x, y: this.hero.y, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed, dist: 0, max: s.range,
         slot, hits: new Set(), pierce: Math.max(1, s.pierce || 1), returning: s.returning, back: false, pk,
+        look: s.def.shape === 'projectile' ? 0 : 2, el: s.convert?.to ?? 'phys',
       });
     }
   }
@@ -646,7 +834,10 @@ export class MapRun {
     const leech = (st.leech + (s?.leech ?? 0)) / 100;
     if (leech > 0) this.hero.hp = Math.min(st.life, this.hero.hp + dmg * leech);
     this.hero.fury = Math.min(st.furyMax, this.hero.fury + st.furyOnHit);
-    applyAilments(m, i, dealt, ailmentChances(st, s), () => this.rng.next());
+    const chances = ailmentChances(st, s);
+    const mode = s ? this.modeSkill() : null;
+    if (mode) { chances.ignite += mode.modeIgnite; chances.shock += mode.modeShock; }
+    applyAilments(m, i, dealt, chances, () => this.rng.next());
     if (s && s.vuln > 0 && m.alive[i]) { m.vulnT[i] = s.vulnDur; m.vulnAmt[i] = Math.max(m.vulnAmt[i], s.vuln); }
     if (s) {
       if (s.stunChance > 0 && this.rng.chance(s.stunChance) && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.stunDuration);
@@ -681,8 +872,45 @@ export class MapRun {
       h.killCounter = 0;
       h.potions = Math.min(this.stats.potionCharges, h.potions + 1);
     }
+    this.feverOnKill(i);
     for (const e of this.events) e.onKill(this, i);
     this.hooks.onKill(this, { kind, tier, level: m.level[i], x: m.x[i], y: m.y[i], xp: m.xp[i], event: m.event[i], boss: tier === 'boss' });
+  }
+
+  /**
+   * Febre de Sangue ativa: o abate estica a duração (até o teto), dá Fúria (marco) e, no rank 5, estoura em sangue nos
+   * vizinhos. O estouro só faz sangrar (não mata na hora), então a cadeia acaba sozinha: cada monstro morre uma vez.
+   */
+  private feverOnKill(i: number): void {
+    const s = this.skills.find((x) => x && x.killExtend > 0 && this.hasBuff(x.def.id));
+    if (!s) return;
+    const h = this.hero;
+    const b = h.buffs.find((x) => x.id === s.def.id);
+    if (b) {
+      b.t = Math.min(b.t + s.killExtend, s.duration * s.extendCap);
+      b.max = Math.max(b.max, b.t);
+      // Cada abate soma um acúmulo (velocidade e dano), até o teto.
+      if (b.base && (b.stacks ?? 0) < s.stackMax) {
+        b.stacks = (b.stacks ?? 0) + 1;
+        const mods: Partial<Record<StatKey, number>> = { ...b.base };
+        for (const [k, v] of Object.entries(s.stackMods)) mods[k as StatKey] = (mods[k as StatKey] ?? 0) + (v ?? 0) * b.stacks;
+        b.mods = mods;
+        this.recomputeStats();
+      }
+    }
+    if (s.furyOnKill > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyOnKill);
+    if (!s.killBurst) return;
+    const main = this.skills[0];
+    const pk = main ? this.hitPk(main, {}) : { phys: 1, fire: 0, cold: 0, light: 0 };
+    const none = { bleed: 1, ignite: 0, shock: 0, freeze: 0 };
+    const m = this.mon;
+    let hit = 0;
+    for (let j = 0; j < m.n; j++) {
+      if (!m.alive[j] || j === i || Math.hypot(m.x[j] - m.x[i], m.y[j] - m.y[i]) > 1.6) continue;
+      applyAilments(m, j, { phys: packetTotal(pk), fire: 0, cold: 0, light: 0 }, none, () => 0);
+      hit++;
+    }
+    if (hit > 0) this.pushFx({ t: 'cast', skill: 'fever_burst', x: m.x[i], y: m.y[i], a: 0, r: 1.6, len: 0, w: 0 });
   }
 
   /** Remove um monstro sem recompensa (ex.: Ruptura fechando). */
@@ -891,9 +1119,15 @@ export class MapRun {
     const h = this.hero;
     const st = this.stats;
     if (h.hp <= 0) return;
+    if (h.leap) return; // no ar do Salto, nada acerta
     if (!marked && this.rng.chance(st.evade / 100)) { this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'evade' }); return; }
-    if (!marked && this.rng.chance(st.block / 100)) { this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'block' }); return; }
-    let dmg = raw * (src >= 0 && this.mon.weakT[src] > 0 ? 1 - this.mon.weakAmt[src] : 1);
+    if (!marked && this.rng.chance(st.block / 100)) {
+      this.pushFx({ t: 'miss', x: h.x, y: h.y, kind: 'block' });
+      if (h.riposteT > 0 || this.skills.some((sk) => sk?.blockRiposte)) this.riposte(src);
+      return;
+    }
+    const rip = h.riposteT > 0 ? this.skills.find((sk) => sk && sk.riposteWindow > 0) : undefined;
+    let dmg = raw * (src >= 0 && this.mon.weakT[src] > 0 ? 1 - this.mon.weakAmt[src] : 1) * (rip ? 1 - rip.riposteGuard : 1);
     if (type === 'phys') dmg *= 1 - armorReduction(st.armor, this.level);
     else dmg *= 1 - effectiveRes(st, type, this.plan.content.resPenalty) / 100;
     dmg = Math.max(0, dmg * (1 - st.damageTakenRed));
@@ -907,6 +1141,7 @@ export class MapRun {
     if (st.reflect > 0 && type === 'phys' && src >= 0 && this.mon.alive[src]) {
       this.hitMonster(src, { phys: raw * st.reflect, fire: 0, cold: 0, light: 0 }, null, false);
     }
+    if (rip && h.hp > 0) this.riposte(src);
   }
 
   private tickProjectiles(): void {
@@ -1038,6 +1273,7 @@ export class MapRun {
 
   private checkRoomClear(): void {
     if (this.mon.aliveCount() > 0 || this.waveIndex < this.room.waves.length) return;
+    if (this.hero.leap) return; // a sala só acaba com a heroína no chão
     if (this.events.some((e) => e.room === this.roomIndex && e.blocking(this))) {
       const p = this.events.map((e) => (e.room === this.roomIndex ? e.attractPoint(this) : null)).find((x) => x !== null);
       if (p) this.moveHero(p.x, p.y);
@@ -1053,6 +1289,8 @@ export class MapRun {
   }
 
   private tickToExit(): void {
+    // A sala acabou com a heroína no ar: ela termina o salto antes de andar até a porta (senão andaria flutuando).
+    if (this.hero.leap) { this.tickLeap(); return; }
     this.hero.castSkill = null;
     if (this.mon.aliveCount() > 0) { this.phase = 'fight'; return; }
     this.moveHero(18.6, 6);
@@ -1068,6 +1306,7 @@ export class MapRun {
     this.phaseT = DATA.config.deathRestartTicks;
     this.hero.hp = 0;
     this.hero.channel = null;
+    this.hero.leap = null;
     this.hooks.onDeath(this, this.hero.lastHit ?? { killer: 'unknown', tier: 'normal', dmgType: 'phys', amount: 0 });
   }
 

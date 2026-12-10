@@ -70,6 +70,13 @@ function loadData() {
   for (const m of monsters.bosses) for (const a of m.abilities ?? []) {
     if (a.type === 'summon' && (!a.kind || !monsterById.has(a.kind))) throw new Error(`Boss ${m.id}: invocação inválida`);
   }
+  for (const cls of classes.classes) {
+    for (const [kind, rule] of Object.entries(cls.slotUnlock)) {
+      for (const z of [rule?.cleared, rule?.reached, rule?.zoneMaps?.zone]) if (z && !zoneById.has(z)) throw new Error(`Classe ${cls.id}: vaga ${kind} abre por zona desconhecida ${z}`);
+    }
+    for (const kind of cls.slotKinds) if (!cls.skills.some((s) => s.kind === kind)) throw new Error(`Classe ${cls.id}: vaga ${kind} sem skill`);
+    for (const sid of cls.startLoadout) if (sid && !cls.skills.some((s) => s.id === sid)) throw new Error(`Classe ${cls.id}: skill inicial desconhecida ${sid}`);
+  }
 
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding,

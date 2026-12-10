@@ -1,0 +1,43 @@
+{
+  "styles": {
+    "skill": "square RPG skill icon, detailed 16-bit pixel art, filling the whole square edge to edge, dark charcoal background inside the icon, dramatic ember orange and steel highlights, dark outline, no border frame, no text, no letters, no symbols"
+  },
+  "items": [
+    {
+      "id": "skill-riposte",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 2101,
+      "count": 3,
+      "prompt": "a battered round iron shield raised to block a blow, a sword thrusting back past its rim in a counterattack, bright sparks bursting where steel meets steel"
+    },
+    {
+      "id": "skill-leap",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 2111,
+      "count": 3,
+      "prompt": "an armored warrior leaping high in the air with a greatsword raised overhead, about to crash down, a cracked ground and dust cloud below"
+    },
+    {
+      "id": "skill-bloodfever",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 2121,
+      "count": 3,
+      "prompt": "a burning crimson heart wrapped in thorny dark veins, red mist and blood droplets swirling around it, feverish red glow"
+    },
+    {
+      "id": "skill-awaken",
+      "style": "skill",
+      "w": 384,
+      "h": 384,
+      "seed": 2131,
+      "count": 2,
+      "prompt": "a dark steel breastplate with a glowing molten ember brand scar burned into its center, fire and embers erupting from the brand"
+    }
+  ]
+}

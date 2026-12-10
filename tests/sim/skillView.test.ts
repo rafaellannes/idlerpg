@@ -36,6 +36,7 @@ describe('tree.skills (o que a janela de Skills mostra)', () => {
     // Arrange
     const g = makeGame();
     g.char!.skillPoints = 1;
+    g.char!.level = 4; // teto de rank 2: as principais (rank 1 grátis) podem subir
 
     // Act
     const skills = buildState(g, []).tree!.skills;
@@ -44,5 +45,18 @@ describe('tree.skills (o que a janela de Skills mostra)', () => {
     expect(skills.find((s) => s.id === 'cleave')!.slot).toBe(0);
     expect(skills.find((s) => s.id === 'heavy')!.slot).toBeNull();
     expect(skills.find((s) => s.id === 'heavy')!.canRankUp).toBe(true);
+  });
+
+  it('skill de vaga fechada diz quando a vaga abre, com o número dos dados', () => {
+    // Arrange
+    const g = makeGame();
+
+    // Act
+    const ww = buildState(g, []).tree!.skills.find((s) => s.id === 'whirlwind')!;
+
+    // Assert
+    expect(ww.canRankUp).toBe(false);
+    expect(ww.err).toBe('skills.opens.level');
+    expect(ww.errParams).toEqual({ n: 2 });
   });
 });

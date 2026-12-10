@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { filterConfigSchema } from '../data/schemas';
+import { filterConfigSchema, skillKind } from '../data/schemas';
 
 /** Esquema do estado persistente (fonte única dos tipos do save). O mapa em andamento não é salvo. */
 
@@ -67,6 +67,8 @@ export const characterSchema = z.object({
   skillPoints: z.number().int().min(0),
   tree: z.record(z.string(), z.number().int().min(0)),
   loadout: z.array(z.string().nullable()).length(4),
+  /** Vagas de skill já abertas (classes.json → slotUnlock); as skills de cada uma têm o rank 1 de graça. */
+  slotsOpen: z.array(skillKind),
   insignias: z.record(z.string(), z.tuple([z.string().nullable(), z.string().nullable()])),
   /** Escolha em cada marco de skill: skill → rank do marco → opção. */
   branches: z.record(z.string(), z.record(z.string(), z.string())),

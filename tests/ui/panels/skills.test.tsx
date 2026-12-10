@@ -67,9 +67,9 @@ describe('SkillsPanel', () => {
     expect(sent).toContainEqual({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' });
   });
 
-  it('o "+" de rank deve pedir allocNode da skill (o Golpe Cortante já está no teto do nível 1)', () => {
+  it('o "+" de rank deve pedir allocNode da skill', () => {
     // Arrange
-    const { state } = hero((g) => { g.char!.skillPoints = 1; });
+    const { state } = hero((g) => { g.char!.skillPoints = 1; g.char!.level = 4; });
     const { client, sent } = fakeClient();
     renderPanel(state, client);
 
@@ -78,6 +78,20 @@ describe('SkillsPanel', () => {
 
     // Assert
     expect(sent).toContainEqual({ type: 'allocNode', nodeId: 'heavy' });
+  });
+
+  it('o "−" devolve 1 rank comprado (respec grátis) e só aparece onde há rank comprado', () => {
+    // Arrange
+    const { state } = hero((g) => { g.char!.level = 4; g.char!.tree.cleave = 2; });
+    const { client, sent } = fakeClient();
+    renderPanel(state, client);
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: /Devolver 1 rank de Golpe Cortante/ }));
+
+    // Assert
+    expect(sent).toContainEqual({ type: 'refundSkill', skillId: 'cleave' });
+    expect(screen.queryByRole('button', { name: /Devolver 1 rank de Golpe Pesado/ })).toBeNull();
   });
 });
 

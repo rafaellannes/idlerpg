@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import type { BenchView, FrameSnapshot, ItemView, MapsView, RoomPlanView, StateSnapshot, SkillView, StatsView, TreeView, ZoneCard } from '../bridge/snapshots';
-import type { StatKey } from '../data/schemas';
+import type { ClassDef, SkillKind, StatKey } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -69,7 +69,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     if (m.tier[i] === 3) boss = { kind: KIND_IDS[m.kind[i]] ?? '', frac };
   }
   const proj: number[] = [];
-  for (const p of run.proj) proj.push(p.x, p.y, p.vx, p.vy);
+  for (const p of run.proj) proj.push(p.x, p.y, p.vx, p.vy, p.look, DMG_CODE[p.el]);
   const mproj: number[] = [];
   // Projétil de monstro: posição, tipo de dano, espécie (para a arte) e direção (para girar a arte).
   for (const p of run.mproj) mproj.push(p.x, p.y, DMG_CODE[p.type], KIND_IDS.indexOf(p.kind), Math.round(p.vx * 100) / 100, Math.round(p.vy * 100) / 100);
@@ -94,6 +94,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       potions: h.potions, potionsMax: DATA.config.potion.maxCharges,
       buffs: h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
       aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
+      air: h.leap ? Math.sin(Math.PI * Math.min(1, h.leap.t / h.leap.max)) : 0,
     },
     mons,
     proj,
@@ -279,6 +280,7 @@ function skillViews(g: Game, c: Character): SkillView[] {
     const live = slot >= 0 ? resolved[slot] : null;
     const rankWithItems = live?.rank ?? rank;
     const av = g.nodeAvailability(c, def.id);
+    const locked = av.err === 'err.slotLocked' ? slotLockText(cls.slotUnlock[def.kind]) : null;
     const dpsOf = (ins: readonly (string | null)[]) => (rankWithItems > 0 && def.tags.includes('attack') ? mainDps(stats, resolveSkill(def, rankWithItems, ins, choices)) : 0);
     const dps = dpsOf(pair);
     const free = pair[0] === null ? 0 : pair[1] === null ? 1 : 0;
@@ -290,8 +292,9 @@ function skillViews(g: Game, c: Character): SkillView[] {
         return { id: ins.id, count: g.eco.balance(`ins:${ins.id}`), gain: dps > 0 ? dpsOf(next) / dps - 1 : 0, params: insigniaParams(ins.id) };
       });
     return {
-      id: def.id, kind: def.kind, tier: def.tier, rank, rankWithItems, cap, slot: slot >= 0 ? slot : null,
-      canRankUp: av.ok && c.skillPoints > 0, err: av.ok ? null : av.err ?? null, dps: Math.round(dps),
+      id: def.id, kind: def.kind, rank, rankWithItems, cap, slot: slot >= 0 ? slot : null,
+      canRankUp: av.ok && c.skillPoints > 0, canRefund: g.canRefundSkill(c, def.id),
+      err: locked ? locked.key : av.ok ? null : av.err ?? null, errParams: locked ? locked.params : null, dps: Math.round(dps),
       milestones: def.ranks.map((r) => ({
         at: r.at, reached: rankWithItems >= r.at, id: r.id ?? null, params: stepParams(r),
         options: r.options ? r.options.map((o, k) => ({ id: o.id, chosen: choices[String(r.at)] ? choices[String(r.at)] === o.id : k === 0, params: stepParams(o) })) : null,
@@ -307,13 +310,23 @@ function skillViews(g: Game, c: Character): SkillView[] {
   });
 }
 
+/** Quando a vaga fechada abre, para a dica da skill (o texto vem do i18n com os números dos dados). */
+function slotLockText(rule: ClassDef['slotUnlock'][SkillKind]): { key: string; params: Record<string, string | number> } | null {
+  if (!rule) return null;
+  if (rule.level !== undefined) return { key: 'skills.opens.level', params: { n: rule.level } };
+  if (rule.cleared !== undefined) return { key: 'skills.opens.cleared', params: { zone: rule.cleared } };
+  if (rule.reached !== undefined) return { key: 'skills.opens.reached', params: { zone: rule.reached } };
+  if (rule.zoneMaps) return { key: 'skills.opens.zoneMaps', params: { zone: rule.zoneMaps.zone, n: rule.zoneMaps.maps } };
+  return null;
+}
+
 function treeView(g: Game, c: Character): TreeView {
   const cls = classOf(c);
   const entries: TreeView['entries'] = [];
   for (const s of cls.skills) {
     const av = g.nodeAvailability(c, s.id);
     entries.push({
-      id: s.id, isSkill: true, kind: s.kind, tier: s.tier, rank: c.tree[s.id] ?? 0, max: 10, available: av.ok && c.skillPoints > 0,
+      id: s.id, isSkill: true, kind: s.kind, tier: 0, rank: c.tree[s.id] ?? 0, max: 10, available: av.ok && c.skillPoints > 0,
       err: av.ok ? null : av.err ?? null, tags: s.tags, preview: c.skillPoints > 0 ? g.previewNode(s.id) : null, req: null,
       branch: null, notable: false, mods: [],
     });

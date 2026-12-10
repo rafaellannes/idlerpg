@@ -20,6 +20,7 @@ const PCT_KEYS = new Set([
   'critMore', 'bleed', 'ignite', 'shock', 'chill', 'vuln', 'bossMore', 'comboMore', 'empowerMore', 'effMore', 'projSpeedMore',
   'convertFire', 'convertCold', 'convertLight', 'cryWeak', 'durationMore', 'reflect', 'pulseEff', 'stunChance', 'executeBelow', 'fissure',
   'areaMore', 'speedMore', 'cdMore', 'executeMore', 'convert_pct', 'more_phys', 'more_fire', 'more_cold', 'more_light',
+  'lifeCost', 'minLifeFrac', 'healPerStack',
 ]);
 
 /** Números do texto: frações viram %, o resto vai com até 2 casas. */
@@ -106,15 +107,25 @@ function SkillTile({ s, on, pick }: { s: SkillView; on: boolean; pick: () => voi
   const act = useAct();
   return (
     <div class={`sk-tile ${on ? 'on' : ''} ${s.rank > 0 ? 'aprendida' : ''}`}>
-      <button type="button" class="sk-tile-ic" onClick={pick} aria-label={names.skill(s.id)} title={s.err ? t(s.err) : undefined}>
+      <button type="button" class="sk-tile-ic" onClick={pick} aria-label={names.skill(s.id)} title={s.err ? t(s.err, lockParams(s.errParams)) : undefined}>
         {skillIcon(s.id) ? <img src={skillIcon(s.id)} alt="" /> : null}
         <b class="num">{s.rank}/{s.cap}</b>
       </button>
       {s.canRankUp ? (
         <button type="button" class="sk-mais" aria-label={t('skills.rankUp', { skill: names.skill(s.id) })} onClick={() => void act({ type: 'allocNode', nodeId: s.id })}>+</button>
       ) : null}
+      {s.canRefund ? (
+        <button type="button" class="sk-menos" aria-label={t('skills.refund', { skill: names.skill(s.id) })} title={t('skills.refund', { skill: names.skill(s.id) })}
+          onClick={() => void act({ type: 'refundSkill', skillId: s.id })}>−</button>
+      ) : null}
     </div>
   );
+}
+
+/** Números da dica de vaga fechada: a zona vira o nome dela. */
+function lockParams(p: Record<string, string | number> | null): Record<string, string | number> | undefined {
+  if (!p) return undefined;
+  return typeof p.zone === 'string' ? { ...p, zone: names.zone(p.zone) } : p;
 }
 
 function SkillDetail({ s, slotKinds }: { s: SkillView; slotKinds: string[] }) {

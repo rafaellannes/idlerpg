@@ -71,6 +71,81 @@ describe('vitrine de efeitos da heroína', () => {
   });
 });
 
+describe('vitrine das skills novas (revide, salto, febre, marca)', () => {
+  it('Revide: escudada arma a guarda e o golpe recebido vira revide', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const target = foe(s.run, 'skeleton', 'normal', 1.1, 0);
+    foe(s.run, 'skeleton', 'normal', -0.9, 0.8);
+    const rip = resolveSkill(skillDef('riposte'), 10, [], {});
+    s.run.skills[0] = rip;
+
+    // Act
+    await play(s, 'heroi-riposte-r10', 10, [0, 1, 3, 4, 6], (t) => {
+      if (t === 0) s.run.cast(0, rip, target);
+      if (t === 3) s.run.heroHit(5, 'phys', 'skeleton', 'normal', true, target);
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('Salto Brutal: sobe em arco, a sombra fica no chão e a queda abre a onda', async () => {
+    // Arrange
+    const s = await stage('z2');
+    s.run.hero.x = 4;
+    const target = foe(s.run, 'skeleton', 'normal', 5, 0);
+    foe(s.run, 'skeleton', 'normal', 5.6, 0.8);
+    foe(s.run, 'skeleton', 'normal', 5.4, -0.9);
+    const leap = resolveSkill(skillDef('leap'), 10, [], {});
+    s.run.skills[1] = leap;
+
+    // Act
+    await play(s, 'heroi-leap-r10', 12, [0, 1, 2, 3, 4, 5, 7, 9], (t) => { if (t === 0) s.run.cast(1, leap, target); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('Febre de Sangue: ondas rubras, rubor na heroína e estouro de sangue no abate', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const target = foe(s.run, 'skeleton', 'normal', 1.3, 0);
+    const weak = [0, 1, 2].map((k) => s.run.mon.spawn('skeleton', 'normal', s.run.level, s.run.hero.x + 2.5, s.run.hero.y - 1 + k, 90 + k, []));
+    foe(s.run, 'skeleton', 'normal', 3.1, 0.5);
+    const fev = resolveSkill(skillDef('bloodfever'), 10, [], {});
+    s.run.skills[2] = fev;
+
+    // Act
+    await play(s, 'heroi-bloodfever-r10', 14, [0, 1, 3, 5, 6, 9, 13], (t) => {
+      if (t === 0) s.run.cast(2, fev, target);
+      if (t === 5) for (const i of weak) s.run.kill(i);
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('Marca Desperta: coluna de brasa, heroína acesa e explosão no fim', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const target = foe(s.run, 'skeleton', 'normal', 1.3, 0);
+    foe(s.run, 'skeleton', 'normal', -1.4, 1);
+    const awk = resolveSkill(skillDef('awaken'), 10, [], {});
+    s.run.skills[3] = awk;
+
+    // Act
+    await play(s, 'heroi-awaken-r10', 22, [0, 1, 3, 6, 10, 15, 16, 18], (t) => {
+      if (t === 0) s.run.cast(3, awk, target);
+      const b = s.run.hero.buffs.find((x) => x.id === 'awaken');
+      if (t === 14 && b) b.t = 0.15; // encurta: a explosão do fim cai na captura
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('vitrine de efeitos dos monstros', () => {
   it.each([
     { kind: 'skeleton', zone: 'z1' }, { kind: 'imp', zone: 'z3' }, { kind: 'knight', zone: 'z2' },

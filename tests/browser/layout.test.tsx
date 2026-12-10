@@ -6,6 +6,7 @@ import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang } from '../../src/i18n';
+import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
@@ -47,7 +48,7 @@ describe('janela de Skills no navegador', () => {
     expect(covered(talents)).toEqual([]);
   });
 
-  it('no celular, a árvore de medalhões de cada uma das 8 skills cabe na janela e cada medalhão recebe o clique', async () => {
+  it('no celular, a árvore de medalhões de cada skill da classe cabe na janela e cada medalhão recebe o clique', async () => {
     // Arrange
     await page.viewport(390, 844);
     mountSkills(hero((g) => { g.char!.tree.cleave = 4; }));
@@ -64,7 +65,7 @@ describe('janela de Skills no navegador', () => {
     }
 
     // Assert
-    expect(tiles.length).toBe(8);
+    expect(tiles.length).toBe(DATA.classes.classes[0]!.skills.length);
     expect(problems).toEqual([]);
   });
 });
