@@ -52,6 +52,8 @@ async function boot(): Promise<void> {
   const lab = testMode || import.meta.env.DEV;
   const client = new SimClient(testMode, seed, lab);
   const sfx = new Sfx(() => prefs.value.volumes);
+  // Sons em camada de cada frame (elite, raro, melhor que o equipado, Estouro): o som base de cada evento sai da interface.
+  client.onFrame((f) => sfx.playLayers(f.fx));
 
   document.addEventListener('visibilitychange', () => client.setHidden(document.hidden));
   addEventListener('pagehide', () => client.save());

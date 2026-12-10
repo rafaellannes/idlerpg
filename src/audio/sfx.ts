@@ -2,19 +2,38 @@
  * Efeitos sonoros sintetizados com WebAudio (zero arquivos de áudio, cabe no orçamento de 2 MB).
  * Som por raridade de drop (o Comum é discreto, o Primoroso tem arpejo próprio), acerto, crítico, abate,
  * subida de nível e desbloqueio. Volume por categoria; o navegador só libera áudio após um gesto do jogador.
+ * Skill `game-feel`: teto de 12 vozes com prioridade (chefe > drop > abate > golpe, `voices.ts`), tom variado nos sons
+ * que se repetem, abates seguidos subindo de tom, som próprio para elite, raro, "melhor que o equipado" e o Estouro.
  */
+import type { FrameFx } from '../sim/combat';
+import { layerSounds } from './layers';
+import { RisingPitch, VoicePool, semitones } from './voices';
+
 export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
-  | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click';
+  | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
+  | 'elite' | 'rare' | 'better' | 'burst';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
 type Wave = OscillatorType;
 interface Note { f: number; t: number; d: number; wave?: Wave; to?: number; g?: number }
 
-const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'material', 'level', 'unlock']);
+const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'material', 'level', 'unlock', 'better']);
 /** Intervalo mínimo entre repetições do mesmo som (evita metralhadora de bipes em hordas). */
-const MIN_GAP_MS: Partial<Record<SfxName, number>> = { hit: 45, crit: 60, kill: 55, material: 80, heal: 200 };
+const MIN_GAP_MS: Partial<Record<SfxName, number>> = { hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300 };
+
+/** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
+export const PRIORITY: Readonly<Record<SfxName, number>> = {
+  boss: 5, death: 5,
+  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4,
+  elite: 3, kill: 3, burst: 3, material: 3,
+  crit: 2, heal: 2,
+  hit: 1, click: 1,
+};
+
+/** Variação de tom (± semitons sorteados) nos sons que se repetem muito. */
+const JITTER: Partial<Record<SfxName, number>> = { kill: 3, crit: 2, material: 2, click: 1, burst: 2, elite: 1, rare: 1, hit: 1 };
 
 function sound(name: SfxName, rnd: number): Note[] {
   switch (name) {
@@ -40,12 +59,37 @@ function sound(name: SfxName, rnd: number): Note[] {
     ];
     case 'unlock': return [{ f: 523, t: 0, d: 0.1, wave: 'triangle' }, { f: 784, t: 0.09, d: 0.25, wave: 'triangle' }];
     case 'click': return [{ f: 900, t: 0, d: 0.02, wave: 'square', g: 0.15 }];
+    // Elite: baque grave e um toque de aço por cima (o abate comum é só o "zip" que desce).
+    case 'elite': return [
+      { f: 170, to: 70, t: 0, d: 0.16, wave: 'sawtooth', g: 0.45 }, { f: 1245, t: 0.02, d: 0.12, wave: 'triangle', g: 0.25 },
+    ];
+    // Raro: baque e dois sinos dourados subindo.
+    case 'rare': return [
+      { f: 150, to: 60, t: 0, d: 0.2, wave: 'sawtooth', g: 0.45 }, { f: 988, t: 0.04, d: 0.16, wave: 'triangle', g: 0.35 },
+      { f: 1319, t: 0.12, d: 0.28, wave: 'sine', g: 0.35 },
+    ];
+    // Melhor que o equipado: três notas claras subindo (diferente do arpejo do Primoroso e do sino do Encantado).
+    case 'better': return [
+      { f: 784, t: 0, d: 0.07, wave: 'sine', g: 0.4 }, { f: 1175, t: 0.06, d: 0.07, wave: 'sine', g: 0.4 },
+      { f: 1568, t: 0.12, d: 0.22, wave: 'triangle', g: 0.35 },
+    ];
+    // Estouro de Sangue: "pop" molhado que cai rápido.
+    case 'burst': return [
+      { f: 260, to: 80, t: 0, d: 0.12, wave: 'square', g: 0.35 }, { f: 520, to: 160, t: 0, d: 0.08, wave: 'sawtooth', g: 0.2 },
+    ];
   }
 }
+
+interface Playing { osc: OscillatorNode[]; gain: GainNode[] }
 
 export class Sfx {
   private ctx: AudioContext | null = null;
   private readonly last = new Map<SfxName, number>();
+  private readonly voices = new VoicePool();
+  private readonly playing = new Map<number, Playing>();
+  /** Abates seguidos sobem um semitom (até uma oitava); estouros em cadeia sobem dois. */
+  private readonly killRise = new RisingPitch(1.6, 1, 12);
+  private readonly burstRise = new RisingPitch(0.6, 2, 12);
 
   constructor(private readonly volumes: () => Volumes) {}
 
@@ -59,7 +103,12 @@ export class Sfx {
     }
   }
 
-  play(name: SfxName): void {
+  /** Sons em camada de um frame de combate (elite, raro, melhor que o equipado, Estouro): `layers.ts`. */
+  playLayers(fx: readonly FrameFx[]): void {
+    for (const l of layerSounds(fx)) this.play(l.name, l.delay);
+  }
+
+  play(name: SfxName, delay = 0): void {
     const v = this.volumes();
     const ctx = this.ctx;
     if (!ctx || v.muted || ctx.state !== 'running') return;
@@ -68,14 +117,23 @@ export class Sfx {
     const now = performance.now();
     const gap = MIN_GAP_MS[name] ?? 0;
     if (gap && now - (this.last.get(name) ?? 0) < gap) return;
+    const notes = sound(name, Math.random());
+    const t0 = ctx.currentTime + 0.005 + Math.max(0, delay);
+    const end = t0 + Math.max(...notes.map((n) => n.t + n.d)) + 0.02;
+    const slot = this.voices.admit(PRIORITY[name], ctx.currentTime, end);
+    if (!slot.ok) return;
     this.last.set(name, now);
-    const t0 = ctx.currentTime + 0.005;
-    for (const n of sound(name, Math.random())) {
+    if (slot.evict !== null) this.silence(slot.evict, ctx.currentTime);
+    const jitter = JITTER[name] ?? 0;
+    const rise = name === 'kill' ? this.killRise.next(now / 1000) : name === 'burst' ? this.burstRise.next(now / 1000) : 0;
+    const pitch = semitones(rise + (Math.random() * 2 - 1) * jitter);
+    const voice: Playing = { osc: [], gain: [] };
+    for (const n of notes) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = n.wave ?? 'square';
-      osc.frequency.setValueAtTime(n.f, t0 + n.t);
-      if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t0 + n.t + n.d);
+      osc.frequency.setValueAtTime(n.f * pitch, t0 + n.t);
+      if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to * pitch, t0 + n.t + n.d);
       const peak = 0.12 * vol * (n.g ?? 1);
       gain.gain.setValueAtTime(0.0001, t0 + n.t);
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + n.t + 0.008);
@@ -83,6 +141,29 @@ export class Sfx {
       osc.connect(gain).connect(ctx.destination);
       osc.start(t0 + n.t);
       osc.stop(t0 + n.t + n.d + 0.02);
+      voice.osc.push(osc);
+      voice.gain.push(gain);
+    }
+    this.playing.set(slot.id, voice);
+    // A voz sai do mapa quando a nota que acaba por último termina.
+    let longest = 0;
+    notes.forEach((n, i) => { if (n.t + n.d > notes[longest]!.t + notes[longest]!.d) longest = i; });
+    const tail = voice.osc[longest];
+    tail?.addEventListener('ended', () => this.playing.delete(slot.id), { once: true });
+  }
+
+  /** Corta uma voz que perdeu a vaga (rampa curta, sem estalo). */
+  private silence(id: number, at: number): void {
+    const p = this.playing.get(id);
+    if (!p) return;
+    this.playing.delete(id);
+    for (const g of p.gain) {
+      g.gain.cancelScheduledValues(at);
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), at);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.015);
+    }
+    for (const o of p.osc) {
+      try { o.stop(at + 0.02); } catch { /* já parado */ }
     }
   }
 }
