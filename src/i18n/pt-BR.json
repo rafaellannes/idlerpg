@@ -589,8 +589,6 @@
   "branch.leap_chain.desc": "Depois de cair, salta de novo no grupo mais perto (+{leapChain} salto)",
   "branch.fev_long": "Febre Longa",
   "branch.fev_long.desc": "+{durationMore}% de duração",
-  "branch.fev_speed": "Febre Veloz",
-  "branch.fev_speed.desc": "+{mod_attackSpeedInc}% de velocidade de ataque na Febre",
   "branch.fev_leech": "Febre Voraz",
   "branch.fev_leech.desc": "+{mod_lifeLeech}% do dano vira vida na Febre",
   "branch.fev_burst": "Estouro de Sangue",
