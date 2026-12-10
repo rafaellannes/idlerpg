@@ -52,6 +52,7 @@ export class HeroOverlay {
   private flashStart = 0;
   private auraColor: number | null = null;
   private auraA = 0;
+  private auraStrength = 1;
 
   constructor(heroSource: TextureSource) {
     this.silSource = silhouetteSource(heroSource);
@@ -90,8 +91,11 @@ export class HeroOverlay {
   /** Mesmo filtro do atlas da heroína (pixel inteiro só em resolução múltipla de 4; fora disso, suaviza). */
   setScaleMode(mode: 'nearest' | 'linear'): void { this.silSource.scaleMode = mode; }
 
-  /** Aura atrás do corpo (cor, ou null para desligar). */
-  setAura(color: number | null): void { this.auraColor = color; }
+  /** Aura atrás do corpo (cor, ou null para desligar) e força 0–1. */
+  setAura(color: number | null, strength = 1): void {
+    this.auraColor = color;
+    this.auraStrength = Math.max(0, Math.min(1, strength));
+  }
 
   /**
    * Acompanha o quadro desenhado do corpo. `res` = pixels de tela por pixel lógico (o contorno tem 1 px de tela).
@@ -123,7 +127,7 @@ export class HeroOverlay {
       this.aura.scale.set(body.scale.x * grow, body.scale.y * grow);
       this.aura.position.set(0, 1);
       this.aura.tint = this.auraColor ?? 0xff7a2a;
-      this.aura.alpha = this.auraA * (0.35 + 0.25 * flick);
+      this.aura.alpha = this.auraA * this.auraStrength * (0.35 + 0.25 * flick);
     }
     if (!show) return;
     const parent = body.parent;

@@ -222,6 +222,8 @@ export class Arena {
   private readonly decor = new Container();
   private readonly ground = new Container();
   private readonly shadows = new Container();
+  /** Poeira, névoa e manchas no chão com mistura normal (a poeira somada como luz sumia no chão claro do gelo). */
+  private readonly dust = new Container();
   private readonly entities = new Container();
   private readonly shots = new Container();
   private readonly dark = new Sprite();
@@ -262,6 +264,17 @@ export class Arena {
   private readonly groundPool: Pool<Sprite>;
   private readonly numberPool: Pool<Container>;
   private readonly shotPool: Pool<Sprite>;
+  private readonly dustPool: Pool<Sprite>;
+  /** Rastro da heroína no Salto (cópias que somem), na camada dos projéteis. */
+  private readonly trailPool: Pool<Sprite>;
+  private trailT = 0;
+  /** Névoa da Febre de Sangue em volta dos pés enquanto o buff dura. */
+  private readonly feverMist = new Sprite();
+  /** Marca do ponto de queda do Salto (a mira no chão encolhe até a heroína cair). */
+  private readonly leapMark = new Sprite();
+  private leapTarget: { x: number; y: number; at: number } | null = null;
+  /** Cor da Marca Desperta em curso (fogo ou, no marco do raio, amarelo). */
+  private awakenColor = 0xff7a2a;
   private shotsInUse: Sprite[] = [];
   private groundInUse: Sprite[] = [];
   private readonly hero = new Container();
@@ -332,7 +345,7 @@ export class Arena {
     this.overlay = new HeroOverlay(heroSheet.textureSource);
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
-    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dark, this.lightAdd, this.entities, this.shots,
+    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.entities, this.shots,
       this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
@@ -354,6 +367,13 @@ export class Arena {
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
     this.groundPool = new Pool(this.ground, () => new Sprite());
     this.shotPool = new Pool(this.shots, () => new Sprite());
+    this.dustPool = new Pool(this.dust, () => new Sprite());
+    this.trailPool = new Pool(this.shots, () => new Sprite());
+    this.feverMist.anchor.set(0.5);
+    this.feverMist.visible = false;
+    this.leapMark.anchor.set(0.5);
+    this.leapMark.visible = false;
+    this.dust.addChild(this.feverMist, this.leapMark);
     this.numberPool = new Pool(this.numbers, () => new Container());
 
     this.heroShadow = new Sprite(this.atlas.shadow);
@@ -815,6 +835,7 @@ export class Arena {
     const fire = built.lights.filter((l) => l.kind === 'ember' || l.kind === 'lava' || l.kind === 'torch').map((l) => ({ x: l.x, y: l.y }));
     this.air.setRoom(atm, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, { x: -this.ox, y: -this.oy, w: this.lw, h: this.lh }, fire, this.opts.reduceFx());
     this.marks?.setRoom(view);
+    this.leapTarget = null;
     this.fade.alpha = 1;
     this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
     this.cur = null;
@@ -859,14 +880,26 @@ export class Arena {
   }
 
   /** Nuvem de poeira no chão (arte do FLUX), achatada pela câmera, que cresce e some. */
-  private dustPuff(x: number, y: number, size: number, life: number): void {
+  private dustPuff(x: number, y: number, size: number, life: number, tint = 0xb8a890, alpha = 0.6): void {
     const sc = size / this.fxArt.dust.width;
     const spin = this.rng.next() * Math.PI;
-    this.addSprite(this.fxArt.dust, x, y, 0xc8b8a0, life, (s, k) => {
+    // Mistura normal, no chão: poeira cobre (antes somava luz e sumia no gelo claro do Salão).
+    this.groundSprite(this.fxArt.dust, x, y, tint, life, (s, k) => {
       s.rotation = spin + k * 0.8;
       s.scale.set(sc * (0.5 + k * 0.5), sc * 0.55 * (0.5 + k * 0.5));
-      s.alpha = 0.55 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
+      s.alpha = alpha * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
     });
+  }
+
+  /** Sprite de chão com mistura normal (poeira, névoa, mancha), embaixo dos personagens. */
+  private groundSprite(tex: Texture, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
+    const s = this.dustPool.take();
+    s.texture = tex;
+    s.anchor.set(0.5);
+    s.tint = tint;
+    s.position.set(x, y);
+    step(s, 0);
+    this.addEffect(s, life, (k) => step(s, k), () => this.dustPool.give(s));
   }
 
   /** Pedrinhas que saltam do chão e caem (golpes no chão: pancada, salto, fenda). */
@@ -1221,6 +1254,8 @@ export class Arena {
           s.scale.set((10 / this.fxArt.hit.width) * (0.6 + k * 0.6));
           s.alpha = 0.8 * (1 - k);
         });
+        // A guarda arma: a heroína brilha em aço por um instante.
+        this.overlay.flash(0xb8d4ff, 0.45, 0.3);
         break;
       }
       case 'riposte_counter': {
@@ -1233,6 +1268,17 @@ export class Arena {
           s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
         });
         this.burst(x + Math.cos(e.a) * TILE * 0.6, y + Math.sin(e.a) * TILE * 0.5, 0xffe8b0, 7, 55);
+        // Revide: clarão branco no corpo dela e uma estrela de aço grande no ponto do contragolpe.
+        this.overlay.flash(0xf4f8ff, 0.85, 0.22);
+        const gx = x + Math.cos(e.a) * TILE * 0.6;
+        const gy = y + Math.sin(e.a) * TILE * 0.5;
+        const glint = 20 / this.fxArt.hit.width;
+        this.addSprite(this.fxArt.hit, gx, gy, 0xdce8ff, 0.2, (s, k) => {
+          s.rotation = Math.PI / 4 + k * 0.6;
+          s.scale.set(glint * (0.5 + k * 0.7));
+          s.alpha = 1 - k;
+        });
+        this.kick(0.2);
         if (e.w > 0) {
           this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, 0xc8d8f0, 0.3, (s, k) => {
             s.scale.set(((e.w * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.w * TILE * 2) / 64) * (0.4 + k * 0.6) * 0.6);
@@ -1242,8 +1288,9 @@ export class Arena {
         break;
       }
       case 'leap':
-        // Impulso: poeira nos pés de onde a heroína sai do chão.
-        this.dustPuff(x, y + 8, TILE * 1.4, 0.4);
+        // Impulso: poeira nos pés de onde a heroína sai do chão e a mira no ponto de queda (o arco fica no rastro).
+        this.dustPuff(x, y + 8, TILE * 1.8, 0.5);
+        this.leapTarget = { x: x + Math.cos(e.a) * e.len * TILE, y: y + 8 + Math.sin(e.a) * e.len * TILE, at: this.time };
         break;
       case 'leap_land': {
         // Queda: onda de choque achatada, poeira larga, pedras, tremida e, com o marco do rank 5, o chão rachado.
@@ -1258,18 +1305,34 @@ export class Arena {
           s.scale.set(d * 0.7 * (0.6 + k * 0.4), d * 0.35 * (0.6 + k * 0.4));
           s.alpha = 0.5 * (1 - k);
         });
-        this.dustPuff(x, ly, e.r * TILE * 2.4, 0.6);
-        this.debris(x, ly, 12, 60);
+        // Poeira que cobre o chão (duas nuvens, uma larga e lenta) e um anel de poeira que corre para fora.
+        this.dustPuff(x, ly, e.r * TILE * 2.6, 0.8, 0xb0a088, 0.85);
+        this.dustPuff(x, ly + 1, e.r * TILE * 1.4, 0.5, 0xd8ccb8, 0.7);
+        const dr = (e.r * TILE * 2.4) / this.fxArt.dust.width;
+        this.groundSprite(this.fxArt.dust, x, ly, 0xa89878, 0.6, (s, k) => {
+          s.rotation = k * 1.2;
+          s.scale.set(dr * (0.4 + k * 0.8), dr * 0.5 * (0.4 + k * 0.8));
+          s.alpha = 0.5 * (1 - k);
+        });
+        this.debris(x, ly, 14, 65);
+        this.leapTarget = null;
         if (e.w > 0) this.dustPuff(x, ly + 2, e.w * TILE * 1.6, 1.2);
         this.kick(FEEL.leapLand.trauma);
         break;
       }
       case 'bloodfever': {
-        // Febre: duas ondas rubras saindo da heroína e gotas subindo.
+        // Febre: névoa de sangue que se espalha no chão, duas ondas rubras, a heroína pulsando em vermelho e gotas.
         const wx = this.heroPx;
         const wy = this.heroPy - 4;
-        for (const [delay, a0] of [[0, 0.9], [0.2, 0.55]] as const) {
-          this.addSprite(this.fx.ring, wx, wy, 0xd0283a, 0.5, (s, k) => {
+        const mist = (TILE * 4.2) / this.fxArt.dust.width;
+        this.groundSprite(this.fxArt.dust, wx, wy + 8, 0x9a1428, 0.9, (s, k) => {
+          s.rotation = -k * 1.4;
+          s.scale.set(mist * (0.3 + k * 0.7), mist * 0.55 * (0.3 + k * 0.7));
+          s.alpha = 0.7 * (k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85);
+        });
+        this.overlay.flash(0xff3048, 0.6, 0.4);
+        for (const [delay, a0] of [[0, 1], [0.2, 0.7]] as const) {
+          this.addSprite(this.fx.ring, wx, wy, 0xff3048, 0.5, (s, k) => {
             const kk = Math.max(0, (k - delay) / (1 - delay));
             s.scale.set(((TILE * 3.4) / 64) * (0.4 + kk * 0.6), ((TILE * 3.4) / 64) * (0.4 + kk * 0.6) * 0.75);
             s.alpha = k < delay ? 0 : a0 * (1 - kk);
@@ -1278,17 +1341,49 @@ export class Arena {
         for (let i = 0; i < 10; i++) this.spark(wx + (this.rng.next() - 0.5) * 16, wy + 4, 0xc01830, (this.rng.next() - 0.5) * 20, -35 - this.rng.next() * 35, 0.7, -6);
         break;
       }
-      case 'fever_burst':
-        // Estouro de Sangue: quem morre na Febre espirra sangue nos vizinhos.
-        this.burst(x, y + 4, 0xb01428, 10, 55);
-        this.addSprite(this.fx.disc, x, y + 8, 0x8a1020, 0.35, (s, k) => {
-          s.scale.set(((e.r * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.r * TILE * 2) / 64) * 0.5 * (0.4 + k * 0.6));
-          s.alpha = 0.5 * (1 - k);
+      case 'fever_burst': {
+        // Estouro de Sangue (a 1ª reação em cadeia do jogo): quem morre na Febre explode e espirra sangue nos vizinhos.
+        // Clarão no miolo, onda rubra até o alcance, gotas em arco que caem e mancha no chão que fica um pouco.
+        const d = (e.r * TILE * 2) / 64;
+        const core = 18 / this.fxArt.hit.width;
+        this.addSprite(this.fxArt.hit, x, y + 2, 0xffd0d0, 0.12, (s, k) => {
+          s.scale.set(core * (0.6 + k * 0.9));
+          s.alpha = 1 - k;
         });
+        this.addSprite(this.fx.ring, x, y + 8, 0xff3040, 0.3, (s, k) => {
+          s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
+          s.alpha = 0.95 * (1 - k * k);
+        });
+        this.addSprite(this.fx.disc, x, y + 6, 0xe02038, 0.2, (s, k) => {
+          s.scale.set(d * 0.6 * (0.5 + k * 0.5), d * 0.35 * (0.5 + k * 0.5));
+          s.alpha = 0.6 * (1 - k);
+        });
+        const n = this.opts.reduceFx() ? 6 : 12;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + this.rng.next() * 0.4;
+          const sp = 40 + this.rng.next() * 35;
+          this.spark(x, y + 2, i % 3 ? 0xc01830 : 0xff5060, Math.cos(a) * sp, Math.sin(a) * sp * 0.6 - 45, 0.5, 170);
+        }
+        // Mancha no chão: uma poça e três respingos em volta, que ficam um pouco e somem.
+        for (let i = 0; i < 4; i++) {
+          const a = this.rng.next() * Math.PI * 2;
+          const off = i === 0 ? 0 : e.r * TILE * (0.35 + this.rng.next() * 0.3);
+          const sz = ((i === 0 ? 1.3 : 0.45) * e.r * TILE) / 64;
+          const sx = x + Math.cos(a) * off;
+          const sy = y + 9 + Math.sin(a) * off * 0.55;
+          this.groundSprite(this.fx.disc, sx, sy, 0x5a0810, 1.8, (s, k) => {
+            const grow = k < 0.08 ? k / 0.08 : 1;
+            s.scale.set(sz * grow, sz * 0.55 * grow);
+            s.alpha = 0.65 * (k < 0.6 ? 1 : (1 - k) / 0.4);
+          });
+        }
+        this.kick(0.15);
         break;
+      }
       case 'awaken': {
         // A marca desperta: coluna de brasa na heroína, anel de fogo e brasas subindo (a forma fica no corpo enquanto dura).
         const col = e.el === 'light' ? 0xfff29a : 0xff7a2a;
+        this.awakenColor = col;
         const lh = 60 / this.fxArt.beam.height;
         this.addSprite(this.fxArt.beam, this.heroPx, this.heroPy + 3, col, 0.8, (sp, k) => {
           sp.position.set(this.heroPx, this.heroPy + 3);
@@ -1301,6 +1396,7 @@ export class Arena {
           s.alpha = 0.9 * (1 - k);
         });
         this.burst(this.heroPx, this.heroPy - 6, col, 18, 70);
+        this.overlay.flash(col, 0.9, 0.45);
         this.kick(FEEL.awaken.trauma);
         break;
       }
@@ -1669,6 +1765,46 @@ export class Arena {
 
   // ─────────────────────────────── por frame ───────────────────────────────
 
+  /** Estados das skills novas presos na heroína: névoa da Febre, mira e rastro do Salto. */
+  private syncSkillStates(hx: number, hy: number, air: number, fever: boolean, pulse: number, dt: number): void {
+    // Névoa de sangue nos pés enquanto a Febre dura (chão, mistura normal: aparece no gelo e na pedra).
+    this.feverMist.visible = fever;
+    if (fever) {
+      const sc = (TILE * 3.2) / this.fxArt.dust.width;
+      this.feverMist.texture = this.fxArt.dust;
+      this.feverMist.tint = 0x8a1424;
+      this.feverMist.rotation = this.time * 0.35;
+      this.feverMist.scale.set(sc * (1 + 0.06 * pulse), sc * 0.5 * (1 + 0.06 * pulse));
+      this.feverMist.position.set(Math.round(hx), Math.round(hy + 4));
+      this.feverMist.alpha = 0.42 + 0.12 * pulse;
+    }
+    // Salto: mira que encolhe no ponto de queda enquanto ela está no ar.
+    const lt = this.leapTarget;
+    const flying = air > 0.02;
+    this.leapMark.visible = lt !== null && (flying || this.time - lt.at < 0.25);
+    if (lt && this.leapMark.visible) {
+      const k = Math.min(1, (this.time - lt.at) / 0.6);
+      const d = ((TILE * 2.6) / 64) * (1.4 - k * 0.6);
+      this.leapMark.texture = this.fx.ring;
+      this.leapMark.tint = 0xffc890;
+      this.leapMark.scale.set(d, d * 0.55);
+      this.leapMark.position.set(Math.round(lt.x), Math.round(lt.y));
+      this.leapMark.alpha = 0.55 + 0.2 * Math.sin(this.time * 18);
+    }
+    // Rastro do arco: cópias da heroína que somem (o arco fica desenhado no ar).
+    this.trailT -= dt;
+    if (flying && this.trailT <= 0) {
+      this.trailT = 0.035;
+      const ghost = this.trailPool.take();
+      ghost.texture = this.heroBody.texture;
+      ghost.anchor.copyFrom(this.heroBody.anchor);
+      ghost.scale.copyFrom(this.heroBody.scale);
+      ghost.position.copyFrom(this.hero.position);
+      ghost.tint = 0xffc8a0;
+      this.addEffect(ghost, 0.3, (k) => { ghost.alpha = 0.55 * (1 - k); }, () => this.trailPool.give(ghost));
+    }
+  }
+
   /** Efeitos de luz (fxAdd) grandes e vivos sobre o corpo da heroína: decidem a cópia por cima e o contorno. */
   private fxNearHero(): number {
     const cx = this.heroPx;
@@ -1838,7 +1974,10 @@ export class Arena {
     // Luz de base do bioma (rooms.json → atmosphere.heroLight): com a sala mais escura, a heroína abre uma poça quente.
     this.heroLight.alpha = (awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6) + this.lightBoost * 0.35;
     this.lightBoost = Math.max(0, this.lightBoost - dt * 1.2);
+    // Marca: silhueta em brasa atrás do corpo, tremeluzindo; Febre: a mesma silhueta em vermelho, mais fraca, no pulso.
+    this.overlay.setAura(awake ? this.awakenColor : fever ? 0xff2040 : null, awake ? 1 : 0.45 + 0.35 * pulse);
     this.overlay.sync(this.heroBody, this.fxNearHero(), this.monstersNearHero(hx, hy), dt, this.res, this.time, dead, this.opts.reduceFx());
+    this.syncSkillStates(hx, hy, h.air, fever && !dead, pulse, dt);
     this.modeSparkT -= dt;
     if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {
       this.modeSparkT = awake ? 0.08 : 0.22;

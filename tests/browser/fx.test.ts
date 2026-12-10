@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { Arena } from '../../src/render/arena';
-import type { MapRun } from '../../src/sim/combat';
+import type { FrameFx, MapRun } from '../../src/sim/combat';
 import { DATA } from '../../src/sim/data';
 import { CofferEvent } from '../../src/sim/events/coffer';
 import { Game, newGameState } from '../../src/sim/game';
@@ -300,6 +300,26 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
       s.run.pushFx({ t: 'miss', x: h.x, y: h.y, kind: t % 2 ? 'block' : 'evade' });
       s.run.pushFx({ t: 'miss', x: h.x + 0.1, y: h.y, kind: 'block' });
     });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('vitrine dos números sobre o chão', () => {
+  it.each([{ zone: 'z1' }, { zone: 'z2' }, { zone: 'z4' }])('números de cada tipo, crítico, dano recebido e cadeia legíveis no chão de $zone', async ({ zone }) => {
+    // Arrange: uma fileira de números de cada tipo, na luz e no escuro da sala.
+    const s = await stage(zone);
+    const kinds = ['phys', 'fire', 'cold', 'light'] as const;
+    const row = (y: number, t: number) => {
+      kinds.forEach((dt, k) => s.run.pushFx({ t: 'hit', x: 2 + k * 2.2, y, v: 123 + t, crit: false, dt, who: 'm' }));
+      s.run.pushFx({ t: 'hit', x: 11, y, v: 456, crit: true, dt: 'phys', who: 'm' });
+      s.run.pushFx({ t: 'hit', x: 13.5, y, v: 78, crit: false, dt: 'phys', who: 'h' });
+      for (const depth of [1, 2, 3]) s.run.pushFx({ t: 'hit', x: 13.5 + depth * 1.6, y, v: 90 + depth, crit: false, dt: 'phys', who: 'm', depth } as FrameFx);
+    };
+
+    // Act
+    await play(s, `numeros-${zone}`, 4, [1], (t) => { if (t === 0) { row(3, t); row(6.5, t); row(10, t); } });
 
     // Assert
     expect(errors).toEqual([]);
