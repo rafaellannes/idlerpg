@@ -7,7 +7,7 @@ import { PNG } from 'pngjs';
  * atlas pelo `personagem.mjs` (campo "contorno"); este teste pega um atlas refeito sem ele, ou um ajuste de tom que
  * volte a clarear a borda (o gama do Cavaleiro deixava só 2% da borda escura).
  */
-const HORDE = ['esqueleto', 'diabrete', 'cria', 'cavaleiro', 'espectro'];
+const HORDE = ['esqueleto', 'diabrete', 'cria', 'cavaleiro', 'espectro', 'carcereiro', 'guarda'];
 const DARK = 40;
 
 interface Frame { frame: { x: number; y: number; w: number; h: number } }
@@ -29,7 +29,7 @@ function darkEdgeShare(name: string): number {
   return dark / edge;
 }
 
-describe('contorno dos comuns da horda (src/assets/sprites)', () => {
+describe('contorno dos comuns da horda e dos chefes do Pátio e do baú (src/assets/sprites)', () => {
   it.each(HORDE)('%s deve ter a silhueta inteira com borda escura', (name) => {
     // Act
     const share = darkEdgeShare(name);

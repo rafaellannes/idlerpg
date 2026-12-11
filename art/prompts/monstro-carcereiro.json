@@ -6,6 +6,14 @@
     160,
     292
   ],
+  "contorno": {
+    "cor": [
+      22,
+      17,
+      25
+    ],
+    "limite": 40
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/carcereiro/andar/south",

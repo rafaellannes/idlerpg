@@ -909,3 +909,6 @@ Formato: data — decisão — por quê.
   fora (não apaga detalhe fino claro). Matiz por família, tirado da borda escura que já existia: Esqueleto 24,21,19,
   Diabrete 7,6,9, Cria 20,8,27, Cavaleiro 21,20,26, Espectro 17,24,41. Depois: 100% nos cinco. Nunca filtro em tempo
   real. Sem o campo, o atlas sai idêntico byte a byte. Teste `tests/render/spriteOutline.test.ts` (≥ 99% da borda escura).
+- **2026-12-11 — Contorno também no Carcereiro e no Guarda do Cofre** (opcional pedido pela coordenação): borda escura
+  76% → 100% e 84% → 100% (capa cinza, chave e ouro na borda). Matizes 22,17,25 e 17,11,19, da borda que já existia.
+  O Arauto fica fora de propósito: a luz de borda lavanda é o que o separa do chão roxo do Covil.
