@@ -165,3 +165,18 @@ describe('layerSounds nos Votos (frente F3b)', () => {
     expect(layerSounds([{ t: 'miss', x: 1, y: 1, kind: 'evade' }])).toEqual([]);
   });
 });
+
+describe('layerSounds na sala de enxame (F6, frente F3b)', () => {
+  it('deve zumbir ao entrar na sala, soar a conjuração e tocar a morte do Conjurador como raro', () => {
+    // Arrange: 'conjure' ainda não está no tipo do quadro do master (vem da F6)
+    const active: FrameFx[] = [{ t: 'event', id: 'swarm', state: 'active', x: 5, y: 5 }];
+    const conjure = [{ t: 'conjure', x: 5, y: 5, wind: 0.8 }] as unknown as FrameFx[];
+    const death: FrameFx[] = [{ t: 'die', x: 5, y: 5, kind: 'conjurer', tier: 1 }];
+
+    // Act
+    const names = [active, conjure, death].map((fx) => layerSounds(fx).map((l) => l.name));
+
+    // Assert
+    expect(names).toEqual([['swarm'], ['conjure'], ['rare']]);
+  });
+});

@@ -36,7 +36,8 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
   let block = false;
   for (const e of fx) {
     if (e.t === 'die' && e.tier >= 0) deaths++;
-    if (e.t === 'die' && (e.tier === 1 || e.tier === 2)) out.push({ name: e.tier === 2 ? 'rare' : 'elite', delay: 0, semis: 0 });
+    // O Elite Conjurador encerra a sala de enxame: soa como raro (maior que a morte de um elite comum).
+    if (e.t === 'die' && (e.tier === 1 || e.tier === 2)) out.push({ name: e.tier === 2 || e.kind === 'conjurer' ? 'rare' : 'elite', delay: 0, semis: 0 });
     // Abrasado: o som próprio entra na revelação, depois dos 0,9 s de luz juntando (a interface toca o do Primoroso na queda).
     else if (e.t === 'drop' && e.r === 3) out.push({ name: 'drop3', delay: 0.9, semis: 0 });
     // Um "melhor que o equipado" por quadro, logo depois do som do drop.
@@ -44,6 +45,10 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
     // Mercador Errante chegou à sala: som próprio (moedas e sino), para quem não estava olhando.
     else if (e.t === 'event' && e.id === 'merchant' && e.state === 'appear') out.push({ name: 'merchant', delay: 0, semis: 0 });
+    // Sala de enxame (F6): zumbido ao entrar (a sala cheia antes da luta) e o som da conjuração ('conjure' ainda não está
+    // no tipo do quadro do master: comparado como texto).
+    else if (e.t === 'event' && e.id === 'swarm' && e.state === 'active') out.push({ name: 'swarm', delay: 0, semis: 0 });
+    else if ((e.t as string) === 'conjure') out.push({ name: 'conjure', delay: 0, semis: 0 });
     else if (e.t === 'miss' && e.kind === 'block') block = true;
     else if (e.t === 'trig' && e.e === 'pyre') pyre = true;
     else if (e.t === 'trig') {

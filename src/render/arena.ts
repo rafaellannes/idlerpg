@@ -41,6 +41,7 @@ import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
 import { VOW, VowMarks } from './vows';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
+import { chainEndDiameter, corpseBurstDiameter, quietCommonDeaths, runePoints, swarmCall } from './swarm';
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
@@ -95,6 +96,14 @@ const KIND_PARTICLE: Record<string, number> = {
 };
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
 const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
+/** Elite Conjurador (sala de enxame, F6): violeta no corpo, na aura e nas runas que giram nos pés dele. */
+const CONJURER_TINT = 0xe2bcff;
+const CONJURER_AURA = 0xa050ff;
+const CONJURER_RUNE = 0xc890ff;
+/** Arte de que cada tipo novo deriva, enquanto a arte dele não está carregada. */
+const ART_OF: Readonly<Record<string, string>> = { conjurer: 'wraith', brood: 'rupture_spawn' };
+/** Eventos da sala de enxame que a F6 manda e o tipo do quadro do master ainda não tem. */
+type SwarmFx = { t: 'conjure'; x: number; y: number; wind: number } | { t: 'brood'; x: number; y: number; n: number };
 /** Tinta do golpe por elemento (a arte do crescente é brasa; o tinto puxa para gelo ou raio). */
 const EL_TINT: Record<string, number> = { fire: 0xffa060, cold: 0x9fdcff, light: 0xfff29a };
 
@@ -144,6 +153,10 @@ interface MonsterView {
   hpFill: Sprite;
   shadow: Sprite;
   aura: Sprite | null;
+  /** Runas girando nos pés (só o Elite Conjurador). */
+  rune: Container | null;
+  /** Tinta do corpo (elite azulado, raro dourado, Conjurador violeta). */
+  baseTint: number;
   stun: Sprite;
   skin: MonsterSkin;
   /** Arte HD do tipo (null = sprite desenhado por código). */
@@ -175,6 +188,10 @@ export const TRIG_PER_FRAME = 24;
  * de cadeia soltava centenas num tick; acima disso a faísca a mais não se vê, só custa.
  */
 export const SPARKS_PER_FRAME = 160;
+/** Surgimentos de cria desenhados por quadro (a primeira leva da sala são 20 de uma vez). */
+const BROOD_POPS_PER_FRAME = 12;
+/** Raio do aviso de conjuração (tiles) enquanto o evento não traz o seu: as crias da F6 surgem de 0,5 a 2,7 tiles dele. */
+const SWARM_WARN_TILES = 2.7;
 /** Rótulos de fim de cadeia por frame (o maior primeiro). */
 const CHAIN_LABELS_PER_FRAME = 2;
 
@@ -372,6 +389,12 @@ export class Arena {
   private readonly framePyre: number[] = [];
   /** Gatilhos do quadro, desenhados juntos no fim (agrupados) e quantos chegaram desde o início (vitrine e banco). */
   private readonly frameTrigs: Extract<FrameFx, { t: 'trig' }>[] = [];
+  /** O estouro em massa deste quadro cala os estouros pequenos das mortes comuns. */
+  private quietDeaths = false;
+  /** Sala de enxame: conjuração com crias neste quadro, crias mortas desde o início da sala e se ela está ativa. */
+  private broodNow = false;
+  private swarmKills = 0;
+  private swarmOn = false;
   private trigMerged = 0;
   private pyreCount = 0;
   private pyreSparkT = 0;
@@ -754,7 +777,9 @@ export class Arena {
     if (f.room) { this.hpx = f.hero.x; this.hpy = f.hero.y; }
     this.hx = f.hero.x;
     this.hy = f.hero.y;
-    // Monstros
+    // Monstros. Crias do enxame que surgem neste quadro (a F6 manda um `brood` junto) ganham um surgimento curto.
+    this.broodNow = f.fx.some((e) => (e as FrameFx | SwarmFx).t === 'brood');
+    let broodPops = 0;
     const m = f.mons;
     for (let i = 0; i + 8 < m.length + 1; i += 9) {
       const id = m[i]!;
@@ -768,6 +793,7 @@ export class Arena {
         v.root.position.set(Math.round(v.px * TILE), Math.round(v.py * TILE + 3));
         v.shadow.position.set(v.root.x, v.root.y);
         this.monsters.set(id, v);
+        if (kind === 'brood' && this.broodNow && broodPops < BROOD_POPS_PER_FRAME) { broodPops++; this.broodPop(v.px * TILE, v.py * TILE); }
       } else {
         v.px = v.x; v.py = v.y;
       }
@@ -805,7 +831,7 @@ export class Arena {
         if (windup && !v.windup) v.attackAt = this.time;
         v.windup = windup;
         v.flash.alpha = flags & 4 ? 0.55 : 0;
-        v.body.tint = mulTint(mixTint(TIER_TINT[v.tier] ?? 0xffffff, frozen), shade);
+        v.body.tint = mulTint(mixTint(v.baseTint, frozen), shade);
       } else {
         v.flash.alpha = flags & 4 ? 0.85 : 0;
         v.body.tint = mulTint(frozen, shade);
@@ -828,6 +854,7 @@ export class Arena {
         this.monsters.delete(id);
         v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; v.flash.alpha = 0;
         v.aura?.destroy(); v.aura = null;
+        v.rune?.destroy({ children: true }); v.rune = null;
         this.corpses.push({ v, at: this.time });
         if (this.corpses.length > MAX_CORPSES) {
           const old = this.corpses.shift()!;
@@ -844,17 +871,24 @@ export class Arena {
     this.sparkFx.reset();
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
+    let broodDeaths = 0;
     let bx = 0; let by = 0; let bn = 0; let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
     for (const e of f.fx) {
       if (e.t === 'hit' && e.who === 'm') this.frameHeroHits++;
       else if (e.t === 'die') {
         this.frameDeaths++;
+        if (e.kind === 'brood') broodDeaths++;
         if (e.tier >= 0) {
           bn++; bx += e.x; by += e.y;
           minX = Math.min(minX, e.x); maxX = Math.max(maxX, e.x); minY = Math.min(minY, e.y); maxY = Math.max(maxY, e.y);
         }
       } else if (e.t === 'cast' && e.skill !== 'fever_burst') this.lastSkill = e.skill;
     }
+    // O estouro em massa é decidido antes de desenhar as mortes: com ele à vista, as comuns não soltam o estouro pequeno
+    // (um grande, não trinta). As crias do enxame morrendo juntas garantem um estouro médio ou completo.
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    const call = !hidden && bn > 0 ? swarmCall(this.bursts.call(bn, this.time), broodDeaths) : null;
+    this.quietDeaths = call !== null && quietCommonDeaths(call.tier);
     this.framePyre.length = 0;
     this.frameTrigs.length = 0;
     for (const e of f.fx) this.spawnFx(e, f);
@@ -869,7 +903,6 @@ export class Arena {
     // Estouro em massa: muitas mortes no mesmo frame viram um evento só, no centro delas, medido contra a própria build.
     // Com a aba escondida, cada frame traz ~10 ticks de mortes: elas somam num estouro da volta, que toca uma vez,
     // completo, quando a aba volta, e fica fora do histórico (senão os "recordes" da aba escondida apagavam os ao vivo).
-    const hidden = typeof document !== 'undefined' && document.hidden;
     if (hidden) {
       if (bn > 0) { this.hiddenDeaths += bn; this.hiddenAt = { x: (bx / bn) * TILE, y: (by / bn) * TILE }; }
     } else {
@@ -879,19 +912,19 @@ export class Arena {
       }
       this.hiddenDeaths = 0;
       this.hiddenAt = null;
-      if (bn > 0) {
-        const call = this.bursts.call(bn, this.time);
-        // A Pira detonando já é o estouro do quadro (com o "×N" das brasas): as mortes dela entram no histórico só.
-        if (call.tier !== 'none' && !pyreNow) this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
-      }
+      // A Pira detonando já é o estouro do quadro (com o "×N" das brasas): as mortes dela entram no histórico só.
+      if (call && call.tier !== 'none' && !pyreNow) this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
     }
     this.cur = f;
     this.frameAt = performance.now();
   }
 
   private makeMonster(kind: string, tier: number, size: number): MonsterView {
-    const skin = this.atlas.monsters[kind] ?? this.atlas.monsters.skeleton!;
-    const art = this.monsterArt[kind] ?? null;
+    // Tipo sem arte própria carregada usa a do tipo de que deriva (as crias e o Conjurador da F6 são Cria da Ruptura e
+    // Aparição repintadas); sem isso, viravam esqueletos.
+    const alias = ART_OF[kind];
+    const skin = this.atlas.monsters[kind] ?? (alias ? this.atlas.monsters[alias] : undefined) ?? this.atlas.monsters.skeleton!;
+    const art = this.monsterArt[kind] ?? (alias ? this.monsterArt[alias] : undefined) ?? null;
     const root = new Container();
     const body = new Sprite(art ? art.clips.andar.south![0]! : tier === 1 ? skin.elite : tier === 2 ? skin.rare : skin.normal);
     // HD: o clarão é o mesmo quadro somado (aditivo); por código, a silhueta branca pronta.
@@ -900,8 +933,8 @@ export class Arena {
       body.anchor.set(art.foot.x, art.foot.y);
       flash.anchor.set(art.foot.x, art.foot.y);
       flash.blendMode = 'add';
-      // Elite e raro: um toque de cor no corpo (a aura no chão já marca o tipo).
-      body.tint = TIER_TINT[tier] ?? 0xffffff;
+      // Elite e raro: um toque de cor no corpo (a aura no chão já marca o tipo); o Conjurador, violeta.
+      body.tint = kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff;
     } else {
       body.anchor.set(0.5, 1);
       flash.anchor.set(0.5, 1);
@@ -926,7 +959,8 @@ export class Arena {
     stun.visible = false;
     root.addChild(body, flash, hpBg, hpFill, stun);
     const v: MonsterView = {
-      root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, stun, skin, art,
+      root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, rune: null,
+      baseTint: kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff, stun, skin, art,
       face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0, iced: false,
     };
     this.setMonsterScale(v, false);
@@ -943,6 +977,25 @@ export class Arena {
       aura.scale.set(w / 40, w / 80);
       this.ground.addChild(aura);
       v.aura = aura;
+    }
+    if (kind === 'conjurer') {
+      // Conjurador: aura violeta maior e um círculo de seis runas girando nos pés (reconhecível no meio das crias).
+      if (v.aura) { v.aura.tint = CONJURER_AURA; v.aura.scale.set(w / 26, w / 52); }
+      const rune = new Container();
+      const ring = new Sprite(this.fx.ring);
+      ring.anchor.set(0.5);
+      ring.tint = CONJURER_RUNE;
+      ring.blendMode = 'add';
+      rune.addChild(ring);
+      for (let k = 0; k < 6; k++) {
+        const g = new Sprite(this.fx.star);
+        g.anchor.set(0.5);
+        g.tint = CONJURER_RUNE;
+        g.blendMode = 'add';
+        rune.addChild(g);
+      }
+      this.ground.addChild(rune);
+      v.rune = rune;
     }
     return v;
   }
@@ -963,6 +1016,7 @@ export class Arena {
     v.root.destroy({ children: true });
     v.shadow.destroy();
     v.aura?.destroy();
+    v.rune?.destroy({ children: true });
     this.monsters.delete(id);
   }
 
@@ -1234,6 +1288,9 @@ export class Arena {
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
     const reduce = this.opts.reduceFx();
+    const sw = e as FrameFx | SwarmFx;
+    if (sw.t === 'conjure') { this.conjureWarn(sw.x * TILE, sw.y * TILE, sw.wind, (sw as { r?: number }).r); return; }
+    if (sw.t === 'brood') return; // o surgimento sai por cria, quando ela aparece no quadro (broodPop)
     switch (e.t) {
       case 'hit': {
         const px = e.x * TILE;
@@ -1290,6 +1347,8 @@ export class Arena {
       case 'die': {
         const color = e.tier < 0 ? 0xc07af0 : KIND_PARTICLE[e.kind] ?? 0xffffff;
         this.deathFx(e.x * TILE, e.y * TILE, e.tier, color);
+        if (e.kind === 'conjurer') this.conjurerDeath(e.x * TILE, e.y * TILE);
+        if (e.kind === 'brood' && this.swarmOn) this.swarmKills++;
         if (e.tier >= 0) {
           this.streak++;
           this.streakT = 1.6;
@@ -1344,6 +1403,7 @@ export class Arena {
         this.dustPuff(e.x * TILE, e.y * TILE, 40, 0.5);
         break;
       case 'event': {
+        if (e.id === 'swarm') { this.swarmEvent(e.state, e.x * TILE, e.y * TILE); break; }
         const chestLike = e.id === 'coffer' || e.id === 'treasure' || e.id === 'ambush';
         const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'ambush' && e.state === 'sealed' ? 0xff3a2a : chestLike ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : e.id === 'merchant' ? 0xffc04a : 0x9ff3ff;
         if (e.id === 'merchant' && e.state === 'appear') {
@@ -1567,10 +1627,12 @@ export class Arena {
         return true;
       }
       case 'node_corpse_burst':
-        // Corpos que Estouram: a explosão genérica com ossos e carne voando (o corpo é que estoura).
+        // Corpos que Estouram (o gatilho cedo da árvore, 20% ao matar): estouro menor que o menor fim de cadeia, para a
+        // escala ler certo (comum < cadeia < Voto), com ossos e carne voando (o corpo é que estoura) e sem clarão.
+        this.explosion(x, y - 6, corpseBurstDiameter(e.r, grow) * TILE, col, 0.8, 0.35);
         this.burst(x, y - 6, 0xeadfc4, 4, 75);
         this.burst(x, y - 6, 0x8a2a20, 3, 50);
-        return false;
+        return true;
       case 'node_bone_shards':
         this.shardsFx(x, y, grow, 0xf2e6c8, 0xe0d2b0);
         return true;
@@ -1784,6 +1846,122 @@ export class Arena {
     });
   }
 
+  /**
+   * Sala de enxame (F6). `active`: a leitura antes da luta (o chão acende violeta em volta do Conjurador, uma onda corre
+   * para fora e faíscas sobem; o zumbido sai de layers.ts); `done` (o Conjurador morreu): o "×N" das crias que caíram na
+   * sala, grande e violeta, onde ele morreu.
+   */
+  private swarmEvent(state: string, x: number, y: number): void {
+    if (state === 'active') {
+      this.swarmOn = true;
+      this.swarmKills = 0;
+      const d = (TILE * 9) / this.fx.disc.width;
+      this.groundSprite(this.fx.disc, x, y, CONJURER_AURA, 1.6, (s, k) => {
+        s.scale.set(d * (0.6 + k * 0.4), d * 0.5 * (0.6 + k * 0.4));
+        s.alpha = 0.5 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
+      });
+      const r = (TILE * 10) / 64;
+      this.addSprite(this.fx.ring, x, y, CONJURER_RUNE, 0.9, (s, k) => {
+        s.scale.set(r * (0.15 + k * 0.85), r * 0.5 * (0.15 + k * 0.85));
+        s.alpha = 0.7 * (1 - k);
+      });
+      for (let i = 0; i < 10; i++) this.spark(x + (this.rng.next() - 0.5) * TILE * 5, y, CONJURER_RUNE, 0, -25 - this.rng.next() * 25, 0.9, -8);
+      return;
+    }
+    if (state !== 'done') return;
+    this.swarmOn = false;
+    if (this.swarmKills > 0) this.number(`x${this.swarmKills}`, x, y - 34, '#d8a8ff', true);
+  }
+
+  /**
+   * Aviso de conjuração (o Conjurador prepara uma onda por `wind` s): o chão onde as crias vão surgir escurece em
+   * violeta e oito runas acendem uma a uma no círculo, girando devagar; luz subindo no Conjurador.
+   */
+  private conjureWarn(x: number, y: number, wind: number, radius = SWARM_WARN_TILES): void {
+    const life = Math.max(0.3, wind) + 0.2;
+    const until = Math.max(0.3, wind) / life;
+    const R = radius * TILE;
+    const d = (R * 2) / this.fxArt.warn.width;
+    this.groundSprite(this.fxArt.warn, x, y, CONJURER_AURA, life, (s, k) => {
+      s.scale.set(d * (0.85 + Math.min(1, k / until) * 0.15), d * 0.5 * (0.85 + Math.min(1, k / until) * 0.15));
+      s.alpha = k < until ? 0.15 + 0.4 * (k / until) : 0.55 * (1 - (k - until) / (1 - until));
+    });
+    const calm = this.opts.reduceFx() || this.opts.testMode;
+    const sz = 9 / this.fx.star.width;
+    for (let i = 0; i < 8; i++) {
+      const on = (i / 8) * until;
+      this.addSprite(this.fx.star, x, y, CONJURER_RUNE, life, (s, k) => {
+        const p = runePoints(8, R, calm ? 0 : k * life * 0.6)[i]!;
+        s.position.set(Math.round(x + p.x), Math.round(y + p.y * 0.5));
+        s.scale.set(sz * (k < on ? 0 : 1));
+        s.alpha = k < on ? 0 : k < until ? 0.95 : 0.95 * (1 - (k - until) / (1 - until));
+      });
+    }
+    const lh = 34 / this.fxArt.beam.height;
+    this.addSprite(this.fxArt.beam, x, y + 2, CONJURER_RUNE, life, (s, k) => {
+      s.anchor.set(0.5, 1);
+      s.scale.set(lh * 0.6, lh * (0.4 + Math.min(1, k / until) * 0.6));
+      s.alpha = 0.6 * (k < until ? k / until : 1 - (k - until) / (1 - until));
+    });
+  }
+
+  /** Cria surgindo: fumaça violeta subindo do chão, um anel curto e duas faíscas. */
+  private broodPop(x: number, y: number): void {
+    this.dustPuff(x, y, TILE * 1.4, 0.4, 0x7a3ab0, 0.7);
+    const d = (TILE * 1.3) / 64;
+    this.addSprite(this.fx.ring, x, y, CONJURER_RUNE, 0.25, (s, k) => {
+      s.scale.set(d * (0.3 + k * 0.7), d * 0.5 * (0.3 + k * 0.7));
+      s.alpha = 0.8 * (1 - k);
+    });
+    this.spark(x - 2, y - 4, CONJURER_RUNE, -6, -30, 0.4, -5);
+    this.spark(x + 2, y - 4, CONJURER_RUNE, 6, -30, 0.4, -5);
+  }
+
+  /**
+   * Morte do Elite Conjurador (encerra a sala de enxame): por cima da morte de elite, as runas implodem e estouram em
+   * violeta, duas ondas largas, coluna de luz e a pausa e a tremida de um raro (maior que a de um elite comum).
+   */
+  private conjurerDeath(x: number, y: number): void {
+    const d = (TILE * 5) / 64;
+    for (const [delay, a0] of [[0, 1], [0.15, 0.6]] as const) {
+      this.addSprite(this.fx.ring, x, y, CONJURER_AURA, 0.7, (s, k) => {
+        const kk = Math.max(0, (k - delay) / (1 - delay));
+        s.scale.set(d * (0.2 + kk * 0.8), d * 0.55 * (0.2 + kk * 0.8));
+        s.alpha = k < delay ? 0 : a0 * (1 - kk);
+      });
+    }
+    this.explosion(x, y - 6, TILE * 3.4, CONJURER_RUNE, 0.8, 0.6);
+    const lh = 60 / this.fxArt.beam.height;
+    this.addSprite(this.fxArt.beam, x, y + 3, CONJURER_RUNE, 0.9, (s, k) => {
+      s.anchor.set(0.5, 1);
+      s.scale.set(lh * 1.2, lh * (0.4 + Math.min(1, k * 5) * 0.6));
+      s.alpha = 0.9 * (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9);
+    });
+    this.burst(x, y - 10, CONJURER_RUNE, 18, 85);
+    this.stop.request(FEEL.rare.stop, this.time, 'rare', FEEL.rare.cooldown);
+    this.kick(FEEL.rare.trauma, FEEL.rare.cap, 'rare', FEEL.rare.cooldown);
+  }
+
+  /** Runas do Conjurador: anel e seis runas girando nos pés dele (parado com "Reduzir tremidas e flashes"). */
+  private stepRune(rune: Container, x: number, y: number, bodyW: number): void {
+    rune.position.set(Math.round(x), Math.round(y));
+    const ring = rune.children[0] as Sprite;
+    const R = Math.max(14, bodyW * 0.9);
+    const d = (R * 2) / 64;
+    ring.scale.set(d, d * 0.5);
+    const pulse = this.opts.reduceFx() ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 3);
+    ring.alpha = 0.35 + 0.2 * pulse;
+    const phase = this.opts.reduceFx() || this.opts.testMode ? 0 : this.time * 0.7;
+    const pts = runePoints(6, R, phase);
+    const sz = 6 / this.fx.star.width;
+    for (let k = 0; k < 6; k++) {
+      const g = rune.children[k + 1] as Sprite;
+      g.position.set(Math.round(pts[k]!.x), Math.round(pts[k]!.y * 0.5));
+      g.scale.set(sz);
+      g.alpha = 0.6 + 0.3 * pulse;
+    }
+  }
+
   /** Pira quase cheia: faíscas subindo das brasas (o "está quase"), mais frequentes quanto mais cheia. */
   private stepPyre(dt: number): void {
     const calm = this.opts.reduceFx();
@@ -1855,7 +2033,7 @@ export class Arena {
     const color = chainColor(e.n) ?? '#ffc04a';
     this.number(`x${e.n}`, x, y - 22, color, true);
     // Explosão de brasa maior no fim da cadeia, na cor do contador (mais elos, mais quente e maior).
-    this.explosion(x, y - 4, TILE * (2.6 + Math.min(5, e.n - 3) * 0.5), hexNum(color), 0.75, 0.55);
+    this.explosion(x, y - 4, TILE * chainEndDiameter(e.n), hexNum(color), 0.75, 0.55);
     if (e.n >= 6) {
       // Cadeia longa (só com a Ruína em Cadeia): um anel na cor do elo corre para fora, marcando o fim.
       const d = (TILE * (4 + (e.n - 6))) / 64;
@@ -2189,7 +2367,7 @@ export class Arena {
   private deathFx(x: number, y: number, tier: number, color: number): void {
     // Todos: estouro na cor da espécie e um "pop" de luz branca no peito. Morte comum entra no teto de efeitos pequenos
     // do frame (numa horda, dezenas morrem no mesmo tick); elite, raro e chefe sempre têm os seus.
-    if (tier >= 1 || this.minorFx.take(3)) {
+    if (tier >= 1 || (!this.quietDeaths && this.minorFx.take(3))) {
       this.burst(x, y - 6, color, tier === 3 ? 28 : tier >= 1 ? 12 : 8, tier === 3 ? 70 : 45);
       const pop = 12 / this.fxArt.hit.width;
       this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.12, (s, k) => {
@@ -2845,8 +3023,9 @@ export class Arena {
       v.shadow.position.set(Math.round(x), Math.round(y + 3));
       if (v.aura) {
         v.aura.position.set(Math.round(x), Math.round(y + 2));
-        v.aura.alpha = 0.28 + Math.sin(this.time * 4 + v.x) * 0.08;
+        v.aura.alpha = (v.rune ? 0.42 : 0.28) + Math.sin(this.time * 4 + v.x) * 0.08;
       }
+      if (v.rune) this.stepRune(v.rune, x, y + 2, v.body.width);
       if (v.stun.visible) v.stun.rotation = this.time * 6;
       if (v.art) {
         const pose = monsterFrame({

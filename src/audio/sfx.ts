@@ -14,7 +14,7 @@ export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
   | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
   | 'elite' | 'rare' | 'better' | 'burst'
-  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block';
+  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block' | 'swarm' | 'conjure';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
@@ -26,14 +26,14 @@ const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'material
 const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
   zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000, mass: 500, drop3: 1000, merchant: 2000,
-  pyre: 1500, block: 110,
+  pyre: 1500, block: 110, swarm: 3000, conjure: 600,
 };
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
 export const PRIORITY: Readonly<Record<SfxName, number>> = {
   boss: 5, death: 5, drop3: 5, pyre: 5, mass: 4,
-  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4,
-  elite: 3, kill: 3, burst: 3, material: 3, chain: 3,
+  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4, swarm: 4,
+  elite: 3, kill: 3, burst: 3, material: 3, chain: 3, conjure: 3,
   crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2, block: 2,
   hit: 1, click: 1,
 };
@@ -112,6 +112,16 @@ function sound(name: SfxName, rnd: number): Note[] {
     case 'block': return [
       { f: 1250, to: 900, t: 0, d: 0.05, wave: 'square', g: 0.16 }, { f: 2500, t: 0, d: 0.08, wave: 'triangle', g: 0.1 },
       { f: 180, to: 90, t: 0, d: 0.06, wave: 'square', g: 0.2 },
+    ];
+    // Sala de enxame: zumbido grave de muitas asas e estalos de quitina (a sala está cheia antes da luta).
+    case 'swarm': return [
+      { f: 92, to: 110, t: 0, d: 0.9, wave: 'sawtooth', g: 0.12 }, { f: 97, to: 104, t: 0.05, d: 0.85, wave: 'sawtooth', g: 0.1 },
+      { f: 1900, t: 0.1, d: 0.02, wave: 'square', g: 0.08 }, { f: 2300, t: 0.27, d: 0.02, wave: 'square', g: 0.07 },
+      { f: 2100, t: 0.44, d: 0.02, wave: 'square', g: 0.07 }, { f: 2500, t: 0.6, d: 0.02, wave: 'square', g: 0.06 },
+    ];
+    // Conjuração do Elite Conjurador: zumbido violeta subindo durante a preparação (o aviso também é de ouvido).
+    case 'conjure': return [
+      { f: 220, to: 660, t: 0, d: 0.75, wave: 'triangle', g: 0.14 }, { f: 330, to: 990, t: 0.04, d: 0.7, wave: 'sine', g: 0.1 },
     ];
     // Abrasado: sino grave e um arpejo de brasa subindo (acima do arpejo do Primoroso).
     case 'drop3': return [

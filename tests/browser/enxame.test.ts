@@ -1,0 +1,192 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
+import { Arena } from '../../src/render/arena';
+import type { FrameSnapshot } from '../../src/bridge/snapshots';
+import type { FrameFx, MapRun } from '../../src/sim/combat';
+import { Game, newGameState } from '../../src/sim/game';
+import { buildFrame, roomView } from '../../src/sim/snapshot';
+import { RoomSender } from '../../src/worker/roomSender';
+
+/**
+ * Vitrine da sala de enxame (F6) e da escala dos estouros (frente F3b). A F6 ainda não está no master: o Elite Conjurador
+ * é uma Aparição elite e as crias são Crias da Ruptura, relidas no quadro como `conjurer` e `brood` (os tipos que a F6
+ * manda), e os eventos `conjure`, `brood` e `event` swarm entram no quadro como ela vai mandar. Capturas em
+ * art/raw/fx-vitrine (fora do git).
+ *   npm run test:browser -- enxame
+ */
+
+const OUT = '../../art/raw/fx-vitrine';
+const errors: string[] = [];
+let arena: Arena;
+let host: HTMLDivElement;
+const originalError = console.error.bind(console);
+const onError = (e: ErrorEvent) => errors.push(e.message);
+const onRejection = (e: PromiseRejectionEvent) => errors.push(String(e.reason));
+
+beforeAll(async () => {
+  await page.viewport(960, 560);
+  host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;top:0;width:960px;height:540px;background:#000';
+  document.body.append(host);
+  console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); originalError(...a); };
+  addEventListener('error', onError);
+  addEventListener('unhandledrejection', onRejection);
+  arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
+});
+
+beforeEach(() => { errors.length = 0; });
+
+afterAll(() => {
+  arena.destroy();
+  console.error = originalError;
+  removeEventListener('error', onError);
+  removeEventListener('unhandledrejection', onRejection);
+  host.remove();
+});
+
+/** Os tipos da F6 na lista de tipos da arena (o quadro manda o índice); devolve os índices de `conjurer` e `brood`. */
+function f6Kinds(): { conjurer: number; brood: number } {
+  const kinds = (arena as unknown as { kinds: string[] }).kinds;
+  for (const k of ['conjurer', 'brood']) if (!kinds.includes(k)) kinds.push(k);
+  return { conjurer: kinds.indexOf('conjurer'), brood: kinds.indexOf('brood') };
+}
+
+describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o estouro agrupado', () => {
+  it('lê a sala antes da luta, avisa a conjuração, mostra as crias surgindo, um estouro só e a morte maior do Conjurador', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const conj = foe(s.run, 'wraith', 'elite', 4, -0.5);
+    const cx = s.run.mon.x[conj]!;
+    const cy = s.run.mon.y[conj]!;
+    const conjId = s.run.mon.id[conj]!;
+    const brood = new Set<number>();
+    const spawnBrood = (n: number, seed: number) => {
+      for (let k = 0; k < n; k++) {
+        const a = ((k * 137.5 + seed * 40) * Math.PI) / 180;
+        const d = 0.6 + ((k * 0.61803 + seed * 0.3) % 1) * 2.2;
+        const i = foe(s.run, 'rupture_spawn', 'normal', cx - s.run.hero.x + Math.cos(a) * d, cy - s.run.hero.y + Math.sin(a) * d * 0.8);
+        if (i >= 0) { s.run.mon.maxHp[i] = 1e9; s.run.mon.hp[i] = 1e9; brood.add(s.run.mon.id[i]!); }
+      }
+    };
+    const idx = f6Kinds();
+    let killedBrood = 0;
+    const patch = (f: FrameSnapshot) => {
+      for (let i = 0; i + 8 < f.mons.length + 1; i += 9) {
+        if (f.mons[i] === conjId) f.mons[i + 1] = idx.conjurer;
+        else if (brood.has(f.mons[i]!)) f.mons[i + 1] = idx.brood;
+      }
+      for (const e of f.fx) if (e.t === 'die') e.kind = e.kind === 'wraith' ? 'conjurer' : e.kind === 'rupture_spawn' ? 'brood' : e.kind;
+    };
+    const fx = (e: unknown) => e as FrameFx;
+
+    // Act
+    await play(s, 'enxame', 36, [1, 4, 9, 12, 16, 17, 22, 23, 25, 30, 31, 33], (t, out) => {
+      if (t === 0) { spawnBrood(20, 0); out.push({ t: 'event', id: 'swarm', state: 'active', x: cx, y: cy }, fx({ t: 'brood', x: cx, y: cy, n: 20 })); }
+      if (t === 8) out.push(fx({ t: 'conjure', x: cx, y: cy, wind: 0.8 }));
+      if (t === 16) { spawnBrood(8, 3); out.push(fx({ t: 'brood', x: cx, y: cy, n: 8 })); }
+      if (t === 22) {
+        for (let i = 0; i < s.run.mon.n; i++) {
+          if (s.run.mon.alive[i] && brood.has(s.run.mon.id[i]!)) { s.run.kill(i); killedBrood++; }
+        }
+      }
+      if (t === 30) {
+        for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i] && s.run.mon.id[i] === conjId) s.run.kill(i);
+        out.push({ t: 'event', id: 'swarm', state: 'done', x: cx, y: cy });
+      }
+    }, patch, [conj]);
+
+    // Assert
+    expect(killedBrood).toBe(28);
+    const info = arena.debugInfo();
+    expect(info.burstFull + info.burstMedium).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('vitrine da escala dos estouros: comum < cadeia < Voto', () => {
+  it('estouro de cadáver (gatilho cedo) ao lado do fim de cadeia de 3 e de 8 elos', async () => {
+    // Arrange
+    const s = await stage('z1');
+    const hx = s.run.hero.x;
+    const hy = s.run.hero.y;
+
+    // Act
+    await play(s, 'escala', 6, [1, 2, 3], (t, out) => {
+      if (t !== 0) return;
+      out.push({ t: 'trig', e: 'explode', x: hx - 5, y: hy - 1, r: 1.4, d: 0, el: 'phys', src: 'node_corpse_burst' } as FrameFx);
+      out.push({ t: 'trig', e: 'explode', x: hx, y: hy - 1, r: 1.4, d: 2, el: 'phys' }, { t: 'chain', x: hx, y: hy - 1, n: 3 });
+      out.push({ t: 'trig', e: 'explode', x: hx + 5, y: hy - 1, r: 1.4, d: 7, el: 'phys' }, { t: 'chain', x: hx + 5, y: hy - 1, n: 8 });
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
+// Helpers (os mesmos da vitrine dos Votos)
+
+const rooms = new RoomSender();
+
+interface Stage { g: Game; run: MapRun }
+
+async function stage(zone: string): Promise<Stage> {
+  const g = new Game(newGameState(5));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const c = g.char!;
+  c.level = 30;
+  c.progress.cleared = ['z1', 'z2', 'z3', 'z4'];
+  c.mapChoice = { zone, circle: 0 };
+  g.tick();
+  const run = g.run!;
+  run.mon.clear();
+  run.hero.x = 9.5; run.hero.y = 6.2;
+  run.skills.length = 0;
+  feed(g);
+  await wait(1800);
+  return { g, run };
+}
+
+function foe(run: MapRun, kind: string, tier: 'normal' | 'elite', dx: number, dy: number): number {
+  const i = run.mon.spawn(kind, tier, run.level, run.hero.x + dx, run.hero.y + dy, 50 + run.mon.n, []);
+  if (i >= 0) { run.mon.maxHp[i] = 1e9; run.mon.hp[i] = 1e9; }
+  return i;
+}
+
+async function play(s: Stage, name: string, ticks: number, shots: number[], each?: (t: number, fx: FrameFx[]) => void,
+  patch?: (f: FrameSnapshot) => void, pinned: number[] = []): Promise<void> {
+  const at = pinned.map((i) => [s.run.mon.x[i]!, s.run.mon.y[i]!] as const);
+  for (let t = 0; t < ticks; t++) {
+    s.run.hero.x = 9.5; s.run.hero.y = 6.2;
+    pinned.forEach((i, k) => { if (s.run.mon.alive[i]) { s.run.mon.x[i] = at[k]![0]; s.run.mon.y[i] = at[k]![1]; } });
+    const extra: FrameFx[] = [];
+    each?.(t, extra);
+    s.run.hero.hp = s.run.stats.life;
+    s.g.tick();
+    feed(s.g, extra, patch);
+    if (!shots.includes(t)) { await wait(100); continue; }
+    await wait(70);
+    const ticker = (arena as unknown as { app: { ticker: { stop(): void; start(): void } } }).app.ticker;
+    ticker.stop();
+    try {
+      await page.screenshot({ path: `${OUT}/${name}-${String(t).padStart(2, '0')}.png`, element: host });
+    } finally {
+      ticker.start();
+    }
+    await wait(30);
+  }
+}
+
+function feed(g: Game, extra: FrameFx[] = [], patch?: (f: FrameSnapshot) => void): void {
+  const f = buildFrame(g);
+  if (!f) return;
+  f.roomKey = `${f.roomKey}:${f.map.zone}`;
+  f.fx = [...f.fx, ...extra];
+  rooms.attach(f, () => roomView(g));
+  patch?.(f);
+  arena.onFrame(f);
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
