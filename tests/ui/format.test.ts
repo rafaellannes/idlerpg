@@ -1,3 +1,4 @@
+import { toastText } from '../../src/ui/hud';
 import { describe, expect, it } from 'vitest';
 import { setLang, t, tList, tn } from '../../src/i18n';
 import { attrHintText, itemTitle, roman } from '../../src/ui/format';
@@ -89,5 +90,21 @@ describe('tn: plural de verdade pelo i18n (nada de "(s)")', () => {
     // Assert
     expect(forms).toEqual(['nenhum afixo novo', '1 afixo novo sorteado', '3 afixos novos sorteados']);
     expect(noZero).toBe(t('bench.cr.prev.all.many', { n: 0 }));
+  });
+});
+
+describe('toastText das ordens de forja', () => {
+  it('lista só o que a forja fez, com plural de verdade', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    const one = toastText('toast.forgeOrders', { tempers: 1, refines: 2, kindles: 0, reforges: 1, gold: 120 });
+    const many = toastText('toast.forgeOrders', { tempers: 0, refines: 0, kindles: 0, reforges: 2, gold: 120 });
+
+    // Assert
+    expect(one).toBe('Ordens de forja: 1 Têmpera, 2 Afinar e 1 Reforja na bolsa (120 de ouro)');
+    expect(many).toBe('Ordens de forja: 2 Reforjas na bolsa (120 de ouro)');
+    expect(`${one}${many}`).not.toContain('(s)');
   });
 });

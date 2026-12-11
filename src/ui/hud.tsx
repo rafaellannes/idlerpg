@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
-import { fmt, names, t } from '../i18n';
+import { fmt, lang, names, t, tn } from '../i18n';
 import { Bar, Button } from './kit';
 import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
@@ -135,8 +135,19 @@ export function toastParams(params: Toast['params']): Record<string, string | nu
   return p;
 }
 
+/** Ordens de forja: só o que foi feito, cada um com plural de verdade ("1 Têmpera, 2 Afinar e 1 Reforja na bolsa"). */
+function forgeOrdersText(params: Toast['params']): string {
+  const parts = (['tempers', 'refines', 'kindles', 'reforges'] as const)
+    .map((k) => ({ k, n: Number(params?.[k] ?? 0) }))
+    .filter((x) => x.n > 0)
+    .map((x) => tn(`toast.forgeOrders.${x.k}`, x.n));
+  const list = new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(parts);
+  return t('toast.forgeOrders', { list, gold: fmt(Number(params?.gold ?? 0)) });
+}
+
 /** Texto de um aviso (e da linha dele na Crônica): no toque, a variante `<chave>.touch` quando existe (sem tecla). */
 export function toastText(key: string, params: Toast['params']): string {
+  if (key === 'toast.forgeOrders') return forgeOrdersText(params);
   const touch = `${key}.touch`;
   return t(isTouch() && t(touch) !== touch ? touch : key, toastParams(params));
 }
