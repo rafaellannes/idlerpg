@@ -1678,3 +1678,30 @@ nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora 
     deles lê o que mudou aqui:
     - `manchas.test.ts`, pico em 360: o selo do combo junto com o contador;
     - `layout.test.tsx`, HUD em escala inteira, morte em 768×1024: 9 peças carregadas, menos que as 15 esperadas.
+
+## Criação em pé sem a carta cortada, F8 (2026-12-11)
+
+- **Achado da coordenação em `abertura-primeira-360`:** na criação em pé, a carta do Guerreiro ficava cortada pelo
+  "Criar herói", com a descrição sumindo no meio da linha e as 4 skills fora de vista. O esqueleto aprovado tinha o mesmo
+  defeito.
+- **Correção:**
+  - em pé, a carta compacta: descrição curta e as skills só com o ícone, sem moldura e sem o título repetido;
+  - "em breve" embaixo dos cadeados;
+  - o letreiro cai para 1× só quando a coluna não basta (`CREATE_COLUMN`; em 360×760, só com "Pular a campanha");
+  - numa tela mais baixa, "Mais abaixo" enquanto houver o que rolar.
+
+  As decisões estão em `docs/DECISOES.md`.
+- **Medido no Chromium**, com a altura de coluna que a criação pede:
+  - sem a chave, 345 px;
+  - com a chave, 409 px;
+  - 360×760 tem 382 px, ou 418 com o letreiro a 1×;
+  - 390×844 tem 466 px, com o letreiro a 2×.
+- **Testes:**
+  - `tests/browser/opening.test.tsx`, "criação em pé", em 360×760 e 390×844, sem e com a chave: nenhum texto da carta
+    cortado (fora da tela, cortado por caixa que rola ou esconde, sob o esmaecido, ou com reticências), as 4 skills à
+    vista e nada a rolar;
+  - 360×640: rola com "Mais abaixo", que some no fim, e "Criar herói" não se mexe;
+  - `openingLayout.test.ts`, com fast-check: a coluna alcança o que a criação pede, ou o letreiro já está a 1×; o
+    respiro até a cabeça continua; o letreiro só encolhe quando precisa;
+  - `opening.test.tsx`: em pé, descrição curta e nomes das skills no `alt`; deitado, descrição inteira.
+- **Capturas:** `art/raw/fx-vitrine/abertura-criar-pe-{360x760,360x760-pular,390x844,390x844-pular,360x640}.png`.

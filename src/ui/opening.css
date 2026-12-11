@@ -106,23 +106,34 @@
 .ab-retrato .ab-mais { width: 48px; font-size: 36px; }
 .ab-retrato .ab-rodape { margin-top: 10px; }
 .abertura.ab-retrato .ab-jogar { min-height: 56px; font-size: 22px; }
-.ab-retrato .ab-carta { margin-top: 8px; }
-.ab-retrato .ab-desc { font-size: 15px; margin-bottom: 6px; }
-.abertura.ab-retrato .ab-classe { min-height: 56px; font-size: 13px; }
-/* coluna estreita (em pé, ou paisagem pequena): as classes trancadas só com o cadeado, e uma linha diz quais chegam */
 /* título da coluna a 24 (múltiplo de 12 da Jacquard) quando a 36 quebraria em duas linhas */
 @container (max-width: 319px) { .ab-cab h2 { font-size: 24px; } }
+/* paisagem com a coluna estreita: as classes trancadas só com o cadeado (uma linha diz quais chegam) e as skills em duas
+   colunas, o nome ao lado do ícone ("Redemoinho" não cabe embaixo de um ícone de 48) */
 @container (max-width: 359px) {
-  .ab-classe:disabled :is(.ab-classe-nome, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ab-breve { display: block; }
-  /* as quatro skills em duas colunas, o nome ao lado do ícone ("Redemoinho" não cabe embaixo de um ícone de 48) */
-  .ab-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ab-skills li { display: flex; align-items: center; gap: 6px; text-align: left; }
-  .ab-skills img { margin: 0; flex: none; }
+  .ab-paisagem .ab-classe:disabled :is(.ab-classe-nome, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ab-paisagem .ab-breve { display: block; }
+  .ab-paisagem .ab-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-paisagem .ab-skills li { display: flex; align-items: center; gap: 6px; text-align: left; }
+  .ab-paisagem .ab-skills img { margin: 0; flex: none; }
 }
-.ab-retrato .ab-classe:disabled :is(.ab-classe-nome, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ab-retrato .ab-breve { display: block; }
-.ab-retrato .ab-corpo { mask-image: linear-gradient(180deg, #000 85%, transparent); padding-bottom: 14px; }
+/* em pé, a criação compacta (a carta inteira à vista sem rolar): o rótulo "Classe" só para o leitor de tela; cada classe
+   trancada com o cadeado e "em breve" (o nome no title e no leitor); a carta sem moldura nem o título (o botão aceso já
+   diz a classe), a descrição curta e as 4 skills numa linha, só o ícone */
+.ab-retrato .ab-rotulo, .ab-retrato .ab-classe:disabled .ab-classe-nome {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ab-retrato .ab-classes { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+.abertura.ab-retrato .ab-classe { min-height: 56px; padding: 6px 6px 8px; gap: 1px; font-size: 13px; line-height: 1.1; }
+.ab-retrato .ab-classe small { font-size: 12px; line-height: 1; }
+.ab-retrato .ab-carta { margin-top: 10px; padding: 0; border: 0; background: none; }
+.ab-retrato .ab-carta :is(h3, .ab-assin) { display: none; }
+.ab-retrato .ab-desc { margin: 0 0 8px; font-size: 15px; }
+.ab-retrato .ab-skills { display: flex; justify-content: space-between; }
+.ab-retrato .ab-skill-nome { display: none; }
+/* tela muito baixa: a criação rola, esmaece embaixo e diz que há mais (some no fim) */
+.ab-corpo.ab-ha-mais { mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent); }
+.ab-mais-sinal { position: relative; z-index: 1; margin: -18px 0 0; text-align: center; pointer-events: none;
+  font: 13px/18px var(--t-titulo); color: #ffc04a; text-shadow: 0 1px 0 #000, 0 0 8px #000; }
 .ab-retrato .ab-placa .campo input { width: 200px; font-size: 21px; }
 .ab-retrato .ab-placa b { font-size: 21px; }
 .ab-retrato .ab-placa-linha { display: none; }

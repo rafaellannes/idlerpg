@@ -253,6 +253,31 @@ describe('abertura com heróis', () => {
   });
 });
 
+describe('criação em pé: a carta compacta (pedido da coordenação)', () => {
+  const viewport = (width: number, height: number) =>
+    (window as unknown as { happyDOM: { setViewport(v: { width: number; height: number }): void } }).happyDOM.setViewport({ width, height });
+  afterEach(() => viewport(1024, 768));
+
+  it('em pé, a descrição curta e as 4 skills só com o ícone, com o nome no alt e no title; deitado, a descrição inteira', () => {
+    // Arrange
+    viewport(360, 760);
+    mount(stateWith([]));
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('.ab-skills img')];
+    const portrait = { desc: document.querySelector('.ab-desc')?.textContent, alts: imgs.map((i) => i.alt), titles: imgs.map((i) => i.title) };
+    cleanup();
+
+    // Act
+    viewport(1280, 720);
+    mount(stateWith([]));
+
+    // Assert
+    const names = (CLASS_SHOWCASE.warrior ?? []).map((id) => t(`skill.${id}`));
+    expect(portrait).toEqual({ desc: t('opening.descShort.warrior'), alts: names, titles: names });
+    expect(document.querySelector('.ab-desc')?.textContent).toBe(t('opening.desc.warrior'));
+    expect([...document.querySelectorAll<HTMLImageElement>('.ab-skills img')].map((i) => i.alt)).toEqual(['', '', '', '']);
+  });
+});
+
 describe('textos e dados da abertura', () => {
   it('cada zona dos dados tem a frase de volta, com o nome da zona dentro (renomear a zona não deixa a frase velha)', () => {
     // Arrange

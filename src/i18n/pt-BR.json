@@ -2163,5 +2163,7 @@
   "opening.back.z4": "{name} volta à Forja Profana{circle}.",
   "opening.back.z5": "{name} volta ao Altar das Brasas{circle}.",
   "settings.heroesText": "{n} de {max} heróis nesta Era. Escolher, criar e excluir ficam na abertura.",
-  "settings.toTitle": "Ir para a abertura"
+  "settings.toTitle": "Ir para a abertura",
+  "opening.descShort.warrior": "Acumula Fúria ao acertar e a gasta em golpes fortes.",
+  "opening.more": "Mais abaixo"
 }

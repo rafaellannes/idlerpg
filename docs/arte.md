@@ -645,6 +645,7 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
   a aba do Mercador aberta, em 1440 e 360). Capturas em `art/raw/molduras/hud-icones-*.png`, o antes em
   `art/raw/hud-icones-antes/`.
 - **Para depois:** o ouro dentro das janelas (Bancada, bolsa, Filtro, Atributos) ainda usa a arte do material, a 2×.
+
 ## Abertura e escolha do herói (2026-12-11, F8)
 
 A arte é a de `072bf29`, que nunca tinha entrado no jogo: 33 gerações do PixelLab mais retoques à mão. Os mapas e

@@ -135,6 +135,70 @@ describe.each(TELAS)('abertura em $w×$h', ({ w, h }) => {
   });
 });
 
+/**
+ * Pedido da coordenação (achado em abertura-primeira-360): em pé, a carta do Guerreiro inteira à vista, sem rolar. A
+ * descrição não some no meio da linha e as 4 skills aparecem, também com "Pular a campanha" e Voltar na coluna.
+ */
+const CRIACAO_EM_PE = [{ w: 360, h: 760 }, { w: 390, h: 844 }] as const;
+
+describe.each(CRIACAO_EM_PE)('criação em pé em $w×$h', ({ w, h }) => {
+  it('primeira vez: nenhum texto da carta cortado, as 4 skills à vista e nada a rolar', async () => {
+    // Arrange
+    await page.viewport(w, h);
+    await mount(stateWith([]));
+
+    // Act
+    await page.screenshot({ path: `${OUT}/abertura-criar-pe-${w}x${h}.png` });
+
+    // Assert
+    expect(cut('.ab-carta')).toEqual([]);
+    expect(visibleSkills()).toBe(4);
+    expect(scrolls('.ab-corpo')).toBe(false);
+    expect(problems(controls())).toEqual([]);
+  });
+
+  it('"Novo herói" com a campanha concluída: a carta inteira também com a chave de pular e o Voltar', async () => {
+    // Arrange
+    await page.viewport(w, h);
+    await mount({ ...threeHeroes(), canSkipCampaign: true });
+
+    // Act
+    await userEvent.click(document.querySelector<HTMLElement>('.ab-novo')!);
+    await settle();
+    await page.screenshot({ path: `${OUT}/abertura-criar-pe-${w}x${h}-pular.png` });
+
+    // Assert
+    expect(cut('.ab-carta')).toEqual([]);
+    expect(cut('.ab-corpo .chave')).toEqual([]);
+    expect(visibleSkills()).toBe(4);
+    expect(scrolls('.ab-corpo')).toBe(false);
+    expect(problems(controls())).toEqual([]);
+  });
+});
+
+describe('criação em pé numa tela muito baixa (360×640)', () => {
+  it('a criação rola com "Mais abaixo" à vista, que some no fim; "Criar herói" fica fixo embaixo', async () => {
+    // Arrange
+    await page.viewport(360, 640);
+    await mount({ ...threeHeroes(), canSkipCampaign: true });
+    await userEvent.click(document.querySelector<HTMLElement>('.ab-novo')!);
+    await settle();
+    const corpo = document.querySelector<HTMLElement>('.ab-corpo')!;
+    const signBefore = document.querySelector('.ab-mais-sinal')?.getClientRects().length ?? 0;
+    const create = rect('.ab-rodape .ab-jogar');
+    await page.screenshot({ path: `${OUT}/abertura-criar-pe-360x640.png` });
+
+    // Act
+    corpo.scrollTop = corpo.scrollHeight;
+    await settle();
+
+    // Assert
+    expect({ rola: scrolls('.ab-corpo'), signBefore, signAfter: document.querySelector('.ab-mais-sinal') }).toEqual({ rola: true, signBefore: 1, signAfter: null });
+    expect(create.bottom).toBeLessThanOrEqual(innerHeight);
+    expect(rect('.ab-rodape .ab-jogar').top).toBe(create.top);
+  });
+});
+
 type HeroSpec = [name: string, level: number, zone: string, circle: number];
 
 function stateWith(heroes: HeroSpec[]): StateSnapshot {
@@ -230,6 +294,47 @@ function problems(els: HTMLElement[]): string[] {
     }
     return out;
   });
+}
+
+/**
+ * Textos e ícones dentro de `sel` que não aparecem inteiros: fora da tela, cortados por uma caixa que rola, esconde ou
+ * esmaece a borda (mask), ou com reticências. O que está escondido de propósito (display: none, ou só para o leitor de
+ * tela, com clip-path) não conta.
+ */
+function cut(sel: string): string[] {
+  const root = document.querySelector<HTMLElement>(sel);
+  if (!root) return [`sem ${sel}`];
+  const items = [root, ...root.querySelectorAll<HTMLElement>('*')].filter((el) =>
+    el instanceof HTMLImageElement || [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()));
+  return items.flatMap((el) => {
+    if (el.getClientRects().length === 0) return [];
+    for (let a: HTMLElement | null = el; a; a = a.parentElement) if (getComputedStyle(a).clipPath !== 'none') return [];
+    const r = el.getBoundingClientRect();
+    const name = el instanceof HTMLImageElement ? `ícone ${el.alt || el.src.split('/').pop()}` : `"${el.textContent?.trim().slice(0, 32)}"`;
+    const out: string[] = [];
+    if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) out.push(`${name}: fora da tela`);
+    for (let a = el.parentElement; a && !a.classList.contains('abertura'); a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.maskImage === 'none') continue;
+      const b = a.getBoundingClientRect();
+      const left = b.left + a.clientLeft, top = b.top + a.clientTop;
+      if (r.left < left - 0.5 || r.right > left + a.clientWidth + 0.5 || r.top < top - 0.5 || r.bottom > top + a.clientHeight + 0.5) {
+        out.push(`${name}: cortado por .${a.className}`);
+      } else if (cs.maskImage !== 'none') out.push(`${name}: sob o esmaecido de .${a.className}`);
+    }
+    if (!(el instanceof HTMLImageElement) && getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${name}: reticências`);
+    return out;
+  });
+}
+
+function visibleSkills(): number {
+  return [...document.querySelectorAll<HTMLImageElement>('.ab-skills img')].filter((img) => img.getClientRects().length > 0 && img.complete && img.naturalWidth > 0).length;
+}
+
+/** A caixa tem mais conteúdo do que mostra (precisaria rolar). */
+function scrolls(sel: string): boolean {
+  const el = document.querySelector<HTMLElement>(sel);
+  return !!el && el.scrollHeight > el.clientHeight + 1;
 }
 
 function rect(sel: string): DOMRect {

@@ -100,13 +100,17 @@ export function Opening({ state }: { state: StateSnapshot }) {
   const [skip, setSkip] = useState(false);
   const [busy, setBusy] = useState(false);
   const focusRow = useRef(false);
+  const corpo = useRef<HTMLDivElement | null>(null);
+  // Em tela muito baixa a criação rola: um sinal embaixo diz que há mais, e some no fim.
+  const [more, setMore] = useState(false);
   const timer = useRef(0);
 
   // Sem herói, só a criação; o escolhido cai no ativo quando o escolhido some (excluído).
   const view = heroes.length ? mode : 'criar';
   const chosen = heroes.find((h) => h.id === sel) ?? heroes.find((h) => h.active) ?? heroes[0] ?? null;
   const creating = view === 'criar' && !entering;
-  const layout = useMemo(() => openingLayout(vp.w, vp.h, vp.dpr, creating), [vp, creating]);
+  const skipShown = creating && state.canSkipCampaign;
+  const layout = useMemo(() => openingLayout(vp.w, vp.h, vp.dpr, creating, skipShown), [vp, creating, skipShown]);
   const layoutNow = useRef(layout);
   layoutNow.current = layout;
   const portrait = layout.mode === 'retrato';
@@ -127,6 +131,18 @@ export function Opening({ state }: { state: StateSnapshot }) {
     return () => { alive = false; scene.current?.destroy(); scene.current = null; clearTimeout(timer.current); };
   }, []);
   useEffect(() => { scene.current?.setLayout(layout); }, [layout]);
+
+  useEffect(() => {
+    const el = corpo.current;
+    if (!el) { setMore(false); return; }
+    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 2);
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    // o conteúdo muda de altura sem a caixa mudar (fontes e ícones chegando): observa os filhos também
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
+    if (ro) { ro.observe(el); for (const c of Array.from(el.children)) ro.observe(c); }
+    return () => { el.removeEventListener('scroll', check); ro?.disconnect(); };
+  }, [view, layout]);
 
   // Voltar à lista devolve o foco ao herói escolhido.
   useEffect(() => {
@@ -277,7 +293,7 @@ export function Opening({ state }: { state: StateSnapshot }) {
               <h2 id="ab-criar-titulo">{heroes.length ? t('char.new') : t('opening.firstTitle')}</h2>
               {opcoes}
             </header>
-            <div class="ab-corpo">
+            <div class={`ab-corpo${more ? ' ab-ha-mais' : ''}`} ref={corpo}>
               <p class="ab-rotulo" id="ab-classe-rotulo">{t('opening.class')}</p>
               <div class="ab-classes" role="group" aria-labelledby="ab-classe-rotulo">
                 <Button cls="ab-classe" pressed>
@@ -295,15 +311,20 @@ export function Opening({ state }: { state: StateSnapshot }) {
               <div class="ab-carta">
                 <h3>{t('char.class.warrior')}</h3>
                 <p class="ab-assin"><img src={GLYPH_ICON.fury} alt="" width={22} height={28} />{t('opening.sig.warrior')}</p>
-                <p class="ab-desc">{t('opening.desc.warrior')}</p>
+                {/* em pé, a carta compacta: descrição curta (2 linhas) e as skills só com o ícone (o nome no alt e no title) */}
+                <p class="ab-desc">{t(portrait ? 'opening.descShort.warrior' : 'opening.desc.warrior')}</p>
                 <ul class="ab-skills">
                   {(CLASS_SHOWCASE.warrior ?? []).map((id) => (
-                    <li key={id}><img src={skillIcon(id)} alt="" width={48} height={48} />{t(`skill.${id}`)}</li>
+                    <li key={id}>
+                      <img src={skillIcon(id)} alt={portrait ? t(`skill.${id}`) : ''} title={t(`skill.${id}`)} width={48} height={48} />
+                      <span class="ab-skill-nome">{t(`skill.${id}`)}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
               {state.canSkipCampaign ? <Toggle label={t('opening.skip')} hint={t('opening.skipHint')} checked={skip} onChange={setSkip} /> : null}
             </div>
+            {more ? <p class="ab-mais-sinal" aria-hidden="true">{t('opening.more')}</p> : null}
             <div class="ab-rodape">
               {heroes.length ? <Button onClick={toList}>{t('opening.back')}</Button> : null}
               <Button primary cls="ab-jogar" disabled={!name.trim() || busy} onClick={() => void create()}>{t('opening.create')}</Button>

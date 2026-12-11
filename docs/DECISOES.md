@@ -1266,3 +1266,17 @@ Formato: data — decisão — por quê.
     O botão de bronze próprio saiu: os botões são os do kit (lote C). O nome é o `Campo` do kit, dentro da placa gravada.
   - **Plano B:** se o pedaço da abertura não chega ou quebra, uma barreira de erro mostra a criação simples de antes,
     agora com Jogar.
+- **2026-12-11 — Criação em pé compacta, e o letreiro encolhe quando a coluna não basta (F8, achado da coordenação em
+  `abertura-primeira-360`: a carta cortada pelo "Criar herói").**
+  - **Em pé, a carta inteira à vista sem rolar, em 360×760 e 390×844:**
+    - a descrição curta (`opening.descShort`, 2 linhas);
+    - as 4 skills numa linha, só o ícone, com o nome no `alt` e no `title`;
+    - a carta sem moldura e sem o título: o botão aceso já diz a classe;
+    - "em breve" embaixo de cada cadeado, com o nome da classe no `title` e no leitor de tela.
+
+    Só compactar não bastava: com "Pular a campanha", a criação pede 409 px de coluna, e 360×760 tem 382.
+  - **O letreiro encolhe até 1× quando a coluna não basta para criar** (`CREATE_COLUMN` em `openingLayout.ts`: 352 px,
+    e 64 a mais com a chave), como a paisagem baixa já fazia. Cobrir as pernas da heroína com a placa foi descartado: a
+    metade de baixo dela sumiria. Sem a chave, 360×760 mantém o letreiro a 2×.
+  - **Tela mais baixa que isso (360×640):** a criação rola com "Criar herói" fixo embaixo. O esmaecido e "Mais abaixo"
+    só aparecem quando há o que rolar, e somem no fim. Antes o esmaecido ficava sempre, mesmo sem nada embaixo.

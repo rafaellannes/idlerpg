@@ -36,6 +36,12 @@ export const PLATE_W = { paisagem: 320, retrato: 260 } as const;
 export const SUB_H = 32;
 /** Respiro mínimo entre o letreiro e a cabeça da heroína, em px do CSS. */
 export const HEAD_GAP = 16;
+/**
+ * Em pé, criando: a altura de coluna (px do CSS, com a moldura) que mostra a criação inteira sem rolar (título, classes,
+ * descrição, as 4 skills e o botão), e quanto a chave "Pular a campanha" acrescenta. Abaixo disso o letreiro encolhe
+ * (até 1×) e a cena sobe junto; medido no Chromium em tests/browser/opening.test.tsx ("criação em pé").
+ */
+export const CREATE_COLUMN = { base: 352, skip: 64 } as const;
 
 export type OpeningMode = 'paisagem' | 'retrato';
 
@@ -69,19 +75,31 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
  * @param vh altura da janela em px do CSS
  * @param dpr devicePixelRatio
  * @param creating a placa é o campo do nome (em pé ela fica mais alta)
+ * @param skip a criação mostra a chave "Pular a campanha" (em pé, a coluna precisa de mais altura)
  */
-export function openingLayout(vw: number, vh: number, dpr: number, creating = false): OpeningLayout {
+export function openingLayout(vw: number, vh: number, dpr: number, creating = false, skip = false): OpeningLayout {
   const d = dpr > 0 && Number.isFinite(dpr) ? dpr : 1;
   const canvasW = Math.round(vw * d);
   const canvasH = Math.round(vh * d);
-  return isPortrait(vw, vh) ? portrait(vw, vh, d, canvasW, canvasH, creating) : landscape(vw, vh, d, canvasW, canvasH);
+  return isPortrait(vw, vh) ? portrait(vw, vh, d, canvasW, canvasH, creating, skip) : landscape(vw, vh, d, canvasW, canvasH);
 }
 
-/** Em pé: letreiro centrado em cima, a cena logo abaixo dele (respiro até a cabeça), a placa e a coluna embaixo. */
-function portrait(vw: number, vh: number, d: number, canvasW: number, canvasH: number, creating: boolean): OpeningLayout {
+/**
+ * Em pé: letreiro centrado em cima, a cena logo abaixo dele (respiro até a cabeça), a placa e a coluna embaixo. Criando,
+ * se a coluna não chega a `CREATE_COLUMN`, o letreiro encolhe até 1× (como na paisagem baixa) e a cena sobe com ele.
+ */
+function portrait(vw: number, vh: number, d: number, canvasW: number, canvasH: number, creating: boolean, skip: boolean): OpeningLayout {
   const k = Math.max(1, Math.round((vw < 600 ? 2 : 3) * d));
   let lk = k;
   while (lk > 1 && (LOGO_W * lk) / d > vw - 24) lk--;
+  let l = portraitWith(vw, vh, d, canvasW, canvasH, creating, k, lk);
+  const need = CREATE_COLUMN.base + (skip ? CREATE_COLUMN.skip : 0);
+  const minLk = Math.max(1, Math.round(d));
+  if (creating) while (lk > minLk && vh - 6 - (l.ui.top ?? 0) < need) l = portraitWith(vw, vh, d, canvasW, canvasH, creating, k, --lk);
+  return l;
+}
+
+function portraitWith(vw: number, vh: number, d: number, canvasW: number, canvasH: number, creating: boolean, k: number, lk: number): OpeningLayout {
   const logoW = (LOGO_W * lk) / d;
   const logoH = (LOGO_H * lk) / d;
   const logoTop = 10;

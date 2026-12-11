@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { HEAD_GAP, logoRect, openingLayout, uiRect, type OpeningLayout } from '../../src/ui/openingLayout';
+import { CREATE_COLUMN, HEAD_GAP, PLATE_H, logoRect, openingLayout, uiRect, type OpeningLayout } from '../../src/ui/openingLayout';
 
 /** Enquadramento da abertura (esqueleto aprovado), puro: escala inteira, nada fora da tela, respiro entre letreiro e cabeça. */
 
@@ -85,6 +85,44 @@ describe('abertura em pé', () => {
 
       // Assert
       return b.k === a.k * 2;
+    }));
+  });
+});
+
+describe('criação em pé (pedido da coordenação: a carta inteira à vista)', () => {
+  it('em 360×760, sem a chave de pular, o letreiro fica a 2×; com a chave, cai para 1× e a coluna ganha a altura dela', () => {
+    // Act
+    const plain = openingLayout(360, 760, 1, true, false);
+    const skip = openingLayout(360, 760, 1, true, true);
+
+    // Assert
+    expect({ plain: plain.logo.k, skip: skip.logo.k }).toEqual({ plain: 2, skip: 1 });
+    expect(760 - 6 - (skip.ui.top ?? 0)).toBeGreaterThanOrEqual(CREATE_COLUMN.base + CREATE_COLUMN.skip);
+    expect(skip.heroine.top - logoRect(skip).bottom).toBeGreaterThanOrEqual(HEAD_GAP);
+  });
+
+  it('em 390×844 cabe tudo com o letreiro a 2×', () => {
+    // Act
+    const l = openingLayout(390, 844, 1, true, true);
+
+    // Assert
+    expect(l.logo.k).toBe(2);
+  });
+
+  it('criando: a coluna chega à altura da criação, ou o letreiro já está a 1×; o respiro até a cabeça continua; a lista não muda', () => {
+    fc.assert(fc.property(portrait, fc.boolean(), ({ w, h, d }, skip) => {
+      // Act
+      const l = openingLayout(w, h, d, true, skip);
+      const list = openingLayout(w, h, d);
+      const free = openingLayout(w, h, d, true, false);
+      const need = CREATE_COLUMN.base + (skip ? CREATE_COLUMN.skip : 0);
+
+      // Assert
+      return integerScale(l)
+        && (h - 6 - (l.ui.top ?? 0) >= need || l.logo.k === Math.max(1, Math.round(d)))
+        && l.heroine.top >= logoRect(l).bottom + HEAD_GAP - 1
+        && l.logo.k <= list.logo.k && l.logo.k <= free.logo.k
+        && (l.logo.k === list.logo.k || h - 6 - (list.ui.top ?? 0) - (PLATE_H.retratoCriando - PLATE_H.retrato) < need);
     }));
   });
 });
