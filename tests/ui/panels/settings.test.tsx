@@ -130,6 +130,24 @@ describe('SettingsPanel: apagar a Era', () => {
   });
 });
 
+describe('SettingsPanel: heróis da Era', () => {
+  it('o nome do herói novo usa o Campo do kit, e Enter cria o herói', () => {
+    // Arrange
+    const { client, sent } = fakeClient(false);
+    const { container } = renderSettings(client);
+    const field = screen.getByRole('textbox', { name: 'Nome do herói' });
+
+    // Act
+    fireEvent.input(field, { target: { value: 'Brann' } });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Nome do herói' }), { key: 'Enter' });
+
+    // Assert
+    expect(field.closest('.campo')).toBeTruthy();
+    expect(container.querySelectorAll('input.input').length).toBe(0);
+    expect(sent).toEqual([{ type: 'createChar', name: 'Brann', skipCampaign: false }]);
+  });
+});
+
 describe('SettingsPanel: intensidade dos efeitos (pedido da F3)', () => {
   afterEach(() => setPrefs({ fxIntensity: 1 }));
 

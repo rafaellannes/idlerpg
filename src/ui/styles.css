@@ -2124,6 +2124,8 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .campo { display: grid; gap: 6px; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
 .campo input { min-height: 44px; padding: 0 12px; color: var(--osso); background: #0e0c12; border: 2px solid #4a3d5c; font: var(--fs-l) var(--t-titulo); letter-spacing: 1px; }
 .campo input:focus { outline: none; border-color: var(--bronze); box-shadow: 0 0 0 2px #6fe3ff; }
+.heroes-novo { align-items: flex-end; }
+.heroes-novo .campo { flex: 1 1 180px; }
 /* em pé: uma coluna, rola na vertical */
 .retrato .opcoes { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 12px 12px 24px; }
 .retrato .op-volume { grid-template-columns: 72px minmax(0, 1fr) 44px; }

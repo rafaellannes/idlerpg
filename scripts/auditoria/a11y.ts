@@ -120,7 +120,7 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
   screens.push(await runAxe(page, 'criar'));
   if (!mobile) extra.tabCriar = await tabWalk(page, 20);
 
-  await page.getByRole('textbox', { name: 'Nome' }).fill('Isolde');
+  await page.getByRole('textbox', { name: 'Nome do herói' }).fill('Isolde');
   await page.getByRole('button', { name: 'Novo herói' }).click();
   await page.waitForFunction(() => !!window.__TEST__!.state()?.char);
   await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
@@ -191,7 +191,7 @@ async function zoom200(browser: Browser, base: string): Promise<Record<string, u
   const page = await ctx.newPage();
   await page.goto(`${base}/?test=1&seed=12345`);
   await page.waitForFunction(() => window.__TEST__?.ready(), null, { timeout: 30000 });
-  await page.getByRole('textbox', { name: 'Nome' }).fill('Isolde');
+  await page.getByRole('textbox', { name: 'Nome do herói' }).fill('Isolde');
   await page.getByRole('button', { name: 'Novo herói' }).click();
   await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
   await send(page, { type: 'skipOnboarding' });

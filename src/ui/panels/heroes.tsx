@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { StateSnapshot } from '../../bridge/snapshots';
 import { t } from '../../i18n';
-import { Button, Panel, Toggle } from '../kit';
+import { Button, Campo, Panel, Toggle } from '../kit';
 import { askConfirm, useAct } from '../runtime';
 
 /**
@@ -12,6 +12,11 @@ export function Heroes({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const [name, setName] = useState('');
   const [skip, setSkip] = useState(false);
+  const create = () => {
+    if (!name.trim()) return;
+    void act({ type: 'createChar', name: name.trim(), skipCampaign: skip });
+    setName('');
+  };
   return (
     <Panel title={t('char.list')}>
       <ul class="heroes">
@@ -28,13 +33,8 @@ export function Heroes({ state }: { state: StateSnapshot }) {
         ))}
       </ul>
       {state.characters.length < state.maxCharacters ? (
-        <form class="row wrap gap" onSubmit={(e) => {
-          e.preventDefault();
-          if (!name.trim()) return;
-          void act({ type: 'createChar', name: name.trim(), skipCampaign: skip });
-          setName('');
-        }}>
-          <input class="input" maxLength={24} placeholder={t('char.create.placeholder')} value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} aria-label={t('char.name')} />
+        <form class="row wrap gap heroes-novo" onSubmit={(e) => { e.preventDefault(); create(); }}>
+          <Campo label={t('char.create.placeholder')} value={name} maxLength={24} onInput={setName} onEnter={create} />
           {state.canSkipCampaign ? (
             <Toggle label={t('char.skip')} checked={skip} onChange={setSkip} />
           ) : null}
