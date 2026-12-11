@@ -78,41 +78,59 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
           <h3 id="fl-regras-titulo">{t('filter.rules')}</h3>
           <p class="fl-sub">{t('filter.rules.sub')}</p>
           <ol class="fl-portoes">
-            {cfg.rules.map((r, i) => (
-              <li key={i} class={`fl-portao ${lit === i ? 'casou' : ''}`}
-                onMouseEnter={(e) => { if (canHover()) setHover({ key: `regra-${i}`, at: e.currentTarget.getBoundingClientRect(), color: '#c4894a', title: t('filter.rule', { n: i + 1 }), base: t(`filter.action.${r.action}`), rows: [t('filter.rule.card', { c: ruleText(r) })] }); }}
-                onMouseLeave={() => setHover(null)}>
-                <span class="fl-num" aria-hidden="true">{i + 1}</span>
-                <div class="fl-conds" role="group" aria-label={t('filter.rule', { n: i + 1 })}>
-                  {RARITIES.map((x) => {
-                    const on = inRange(r, x);
-                    return (
-                      <button key={x} type="button" class={`fl-chip fl-rar r${x} ${on ? 'on' : ''}`} aria-pressed={on} aria-label={t('filter.chip.rarity.aria', { r: t(`rarity.${x}`), n: i + 1 })}
-                        onClick={() => editRule(i, (rr) => toggleRarity(rr, x))}>{RARITY_SHAPE[x]}</button>
-                    );
-                  })}
-                  {r.tierAtMost !== undefined ? (
-                    <>
-                      <button type="button" class="fl-chip on" aria-label={t('filter.chip.tier.aria', { n: i + 1, t: r.tierAtMost })} onClick={() => editRule(i, cycleTier)}>
-                        {t('filter.chip.tier', { t: r.tierAtMost })}
-                      </button>
-                      <button type="button" class="fl-chip on" aria-label={t('filter.chip.count.aria', { n: i + 1, c: r.tierCount ?? 1 })}
-                        onClick={() => editRule(i, (rr) => ({ ...rr, tierCount: ((rr.tierCount ?? 1) % 4) + 1 }))}>{t('filter.chip.count', { n: r.tierCount ?? 1 })}</button>
-                    </>
-                  ) : (
-                    <button type="button" class="fl-chip off" aria-label={t('filter.chip.addTier.aria', { n: i + 1 })} onClick={() => editRule(i, cycleTier)}>{t('filter.chip.addTier')}</button>
-                  )}
-                  <button type="button" class={`fl-chip ${r.better ? 'on' : 'off'}`} aria-pressed={!!r.better} aria-label={t('filter.chip.better.aria', { n: i + 1 })}
-                    onClick={() => editRule(i, (rr) => ({ ...rr, better: rr.better ? undefined : true }))}>{t('filter.chip.better')}</button>
-                </div>
-                <ActionPick label={t('filter.actions.aria', { n: i + 1 })} value={r.action} onChange={(a) => editRule(i, (rr) => ({ ...rr, action: a }))} />
-                <div class="fl-mexe">
-                  <button type="button" aria-label={t('filter.move.up', { n: i + 1 })} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
-                  <button type="button" aria-label={t('filter.move.remove', { n: i + 1 })} onClick={() => save({ ...cfg, rules: cfg.rules.filter((_, j) => j !== i) })}>✕</button>
-                  <button type="button" aria-label={t('filter.move.down', { n: i + 1 })} disabled={i === cfg.rules.length - 1} onClick={() => move(i, 1)}>▼</button>
-                </div>
-              </li>
-            ))}
+            {cfg.rules.map((r, i) => {
+              const d = f.dead[i] ?? { rarity: [], better: false, all: false };
+              const deadWhy = (x: number) => d.rarity.find((q) => q.r === x)?.why;
+              // a regra toda morta diz só o motivo principal; senão, uma linha por condição morta
+              const notes = d.all ? [t(d.better ? 'filter.dead.allBetter' : 'filter.dead.allAbove')]
+                : [...d.rarity.map((q) => t('filter.dead.rarity', { s: RARITY_SHAPE[q.r] ?? '', why: whyText(q.why) })), ...(d.better ? [t('filter.dead.better')] : [])];
+              const sentence = ruleSentence(r);
+              return (
+                <li key={i} class={`fl-portao ${lit === i ? 'casou' : ''} ${d.all ? 'morta' : ''}`}
+                  onMouseEnter={(e) => { if (canHover()) setHover({ key: `regra-${i}`, at: e.currentTarget.getBoundingClientRect(), color: '#c4894a', title: t('filter.rule', { n: i + 1 }), base: sentence, rows: notes }); }}
+                  onMouseLeave={() => setHover(null)}>
+                  <span class="fl-num" aria-hidden="true">{i + 1}</span>
+                  <div class="fl-conds" role="group" aria-label={`${t('filter.rule', { n: i + 1 })}: ${sentence}`}>
+                    {RARITIES.map((x) => {
+                      const on = inRange(r, x);
+                      const why = on ? deadWhy(x) : undefined;
+                      const name = t(`rarity.${x}`);
+                      return (
+                        <button key={x} type="button" class={`fl-chip fl-rar r${x} ${on ? 'on' : 'off'} ${why !== undefined ? 'morta' : ''}`} aria-pressed={on}
+                          aria-label={t('filter.chip.rarity.aria', { r: name, n: i + 1 })} title={why !== undefined ? `${name}: ${whyText(why)}` : name}
+                          aria-description={why !== undefined ? whyText(why) : undefined}
+                          onClick={() => editRule(i, (rr) => toggleRarity(rr, x))}>{RARITY_SHAPE[x]}</button>
+                      );
+                    })}
+                    {r.tierAtMost !== undefined ? (
+                      <>
+                        <button type="button" class="fl-chip on" aria-pressed={true} aria-label={t('filter.chip.tier.aria', { n: i + 1, t: r.tierAtMost })} onClick={() => editRule(i, cycleTier)}>
+                          {t('filter.chip.tier', { t: r.tierAtMost })}
+                        </button>
+                        <button type="button" class="fl-chip on" aria-label={t('filter.chip.count.aria', { n: i + 1, c: r.tierCount ?? 1 })}
+                          onClick={() => editRule(i, (rr) => ({ ...rr, tierCount: ((rr.tierCount ?? 1) % 4) + 1 }))}>{countText(r.tierCount ?? 1)}</button>
+                      </>
+                    ) : (
+                      <button type="button" class="fl-chip off" aria-pressed={false} aria-label={t('filter.chip.addTier.aria', { n: i + 1 })} onClick={() => editRule(i, cycleTier)}>{t('filter.chip.addTier')}</button>
+                    )}
+                    {r.better ? (
+                      <button type="button" class="fl-chip on morta" aria-pressed={true} aria-label={t('filter.chip.better.aria', { n: i + 1 })} title={t('filter.dead.better')}
+                        aria-description={t('filter.dead.better')} onClick={() => editRule(i, (rr) => ({ ...rr, better: undefined }))}>{t('filter.chip.better')}</button>
+                    ) : null}
+                    <p class="fl-frase">
+                      <span>{sentence}</span>
+                      {notes.map((n) => <span key={n} class="fl-morta">{n}</span>)}
+                    </p>
+                  </div>
+                  <ActionPick label={t('filter.actions.aria', { n: i + 1 })} value={r.action} onChange={(a) => editRule(i, (rr) => ({ ...rr, action: a }))} />
+                  <div class="fl-mexe">
+                    <button type="button" aria-label={t('filter.move.up', { n: i + 1 })} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
+                    <button type="button" aria-label={t('filter.move.remove', { n: i + 1 })} onClick={() => save({ ...cfg, rules: cfg.rules.filter((_, j) => j !== i) })}>✕</button>
+                    <button type="button" aria-label={t('filter.move.down', { n: i + 1 })} disabled={i === cfg.rules.length - 1} onClick={() => move(i, 1)}>▼</button>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
           <button type="button" class="fl-nova" onClick={() => save({ ...cfg, rules: [...cfg.rules, { minRarity: 1, action: 'keep' }] })}>{t('filter.newRule')}</button>
           <div class={`fl-portao fl-resto ${lit === -1 ? 'casou' : ''}`}>
@@ -261,14 +279,24 @@ function cycleTier(r: FilterRule): FilterRule {
   return { ...r, tierAtMost: undefined, tierCount: undefined };
 }
 
-function ruleText(r: FilterRule): string {
-  const parts: string[] = [];
-  if (r.better) parts.push(t('filter.cond.better'));
-  if (r.minRarity !== undefined) parts.push(t('filter.cond.minRarity', { r: t(`rarity.${r.minRarity}`) }));
-  if (r.maxRarity !== undefined) parts.push(t('filter.cond.maxRarity', { r: t(`rarity.${r.maxRarity}`) }));
-  if (r.tierAtMost !== undefined) parts.push(t('filter.cond.tier', { n: r.tierCount ?? 1, t: r.tierAtMost }));
-  if (r.slots?.length) parts.push(t('filter.cond.slots', { s: r.slots.map((s) => t(`slot.${s}`)).join(', ') }));
-  return parts.length ? parts.join(' · ') : t('filter.cond.any');
+/** A regra em palavras, para quem não lê fichas: "Encantado com pelo menos 1 afixo T2 ou melhor → Guardar". */
+function ruleSentence(r: FilterRule): string {
+  const on = RARITIES.filter((x) => inRange(r, x)).map((x) => t(`rarity.${x}`));
+  const who = on.length === RARITIES.length ? t('filter.say.any') : on.join(t('filter.say.or'));
+  const parts = [who, r.tierAtMost !== undefined ? t((r.tierCount ?? 1) === 1 ? 'filter.say.tier1' : 'filter.say.tierN', { n: r.tierCount ?? 1, t: r.tierAtMost }) : t('filter.say.anyTier')];
+  if (r.slots?.length) parts.push(t('filter.say.slots', { s: r.slots.map((x) => t(`slot.${x}`)).join(', ') }));
+  if (r.stats?.length) parts.push(t('filter.say.stats'));
+  if (r.better) parts.push(t('filter.say.better'));
+  return `${parts.join(' ')} → ${t(`filter.action.${r.action}`)}`;
+}
+
+function countText(n: number): string {
+  return t(n === 1 ? 'filter.chip.count1' : 'filter.chip.countN', { n });
+}
+
+/** O motivo de uma condição morta (o worker diz qual; aqui só vira texto). */
+function whyText(why: number | 'noAffix'): string {
+  return why === 'noAffix' ? t('filter.dead.noAffix') : t('filter.dead.by', { n: why + 1 });
 }
 
 /** Remove chaves undefined (o schema zod do worker não aceita undefined explícito em todos os campos). */

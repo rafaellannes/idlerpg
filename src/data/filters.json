@@ -10,7 +10,7 @@
       "rules": [
         { "minRarity": 2, "action": "keep" },
         { "minRarity": 1, "maxRarity": 1, "tierAtMost": 2, "tierCount": 1, "action": "keep" },
-        { "minRarity": 1, "action": "disenchant" }
+        { "minRarity": 1, "maxRarity": 1, "action": "disenchant" }
       ],
       "fallback": "sell"
     },

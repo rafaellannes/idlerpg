@@ -295,6 +295,8 @@ export interface FilterView {
   active: FilterConfig;
   recent: { item: ItemView; better: boolean; action: 'keep' | 'sell' | 'disenchant'; by: number | 'better' | 'unique'; tier: number | null; tierCount: number; value: number }[];
   perHour: { keep: number; gold: number; ash: number; minutes: number };
+  /** Condições sem efeito de cada regra (raridade que uma regra de cima já pega, "melhor", a regra toda). */
+  dead: { rarity: { r: number; why: number | 'noAffix' }[]; better: boolean; all: boolean }[];
 }
 
 export interface MapsView {

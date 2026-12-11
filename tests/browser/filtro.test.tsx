@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { StateSnapshot } from '../../src/bridge/snapshots';
+import type { FilterConfig } from '../../src/data/schemas';
 import { setLang } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
@@ -52,6 +53,11 @@ describe('Filtro no navegador (portões, prévia, números)', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
     const title = document.querySelector<HTMLElement>('#tela-titulo')!;
     expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+    // o conteúdo começa logo abaixo do título (sem faixa vazia por centralizar na vertical)
+    if (!isPortrait(w, h)) {
+      const gap = document.querySelector('#fl-regras-titulo')!.getBoundingClientRect().top - document.querySelector('.tela-topo')!.getBoundingClientRect().bottom;
+      expect(gap).toBeLessThanOrEqual(40);
+    }
   });
 
   it('o mouse num item abre a carta dentro da tela e acende a regra que decidiu', async () => {
@@ -88,13 +94,33 @@ describe('Filtro no navegador (portões, prévia, números)', () => {
   });
 });
 
+  it('a condição morta aparece apagada e com o motivo, e a regra cabe sem cobrir nada (1366)', async () => {
+    // Arrange: o Equilibrado antigo (a regra 3 com ★ morto) e uma regra só de "melhor"
+    await page.viewport(1366, 768);
+    const state = filterState({ rules: [{ minRarity: 2, action: 'keep' }, { minRarity: 1, maxRarity: 1, tierAtMost: 2, tierCount: 1, action: 'keep' }, { minRarity: 1, action: 'disenchant' }, { better: true, action: 'keep' }], fallback: 'sell' });
+    mount(state);
+    await waitFor(() => document.querySelector('.fl-chip.morta'));
+    await document.fonts.ready;
+
+    // Act
+    const dead = [...document.querySelectorAll<HTMLElement>('.fl-chip.morta')];
+    const controls = [...document.querySelectorAll<HTMLElement>('.fl-chip, .fl-acoes button, .fl-mexe button')];
+    await page.screenshot({ path: '../../art/raw/telas2/filtro-condicao-morta.png' });
+
+    // Assert
+    expect(dead.map((d) => d.getAttribute('aria-label'))).toEqual(['Primoroso (regra 3)', 'Encantado (regra 4)', 'Primoroso (regra 4)', 'Regra 4: só itens melhores que o equipado']);
+    expect(dead.every((d) => Number(getComputedStyle(d).opacity) < 1)).toBe(true);
+    expect(covered(controls)).toEqual([]);
+  });
+
+
 /** Equilibrado, com 30 itens de raridades variadas caindo nos três destinos. */
-function filterState(): StateSnapshot {
+function filterState(custom?: FilterConfig): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.apply({ type: 'skipOnboarding' });
-  g.apply({ type: 'setFilter', preset: 'balanced' });
+  g.apply(custom ? { type: 'setFilter', preset: 'custom', custom } : { type: 'setFilter', preset: 'balanced' });
   let n = 0;
   vi.spyOn(g as unknown as { isBetter: () => boolean }, 'isBetter').mockImplementation(() => ++n === 9); // um só melhor que o equipado
   const bases = ['short_sword', 'iron_helm', 'chainmail', 'leather_gloves', 'leather_boots', 'gold_ring', 'buckler', 'leather_belt'];

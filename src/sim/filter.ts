@@ -48,3 +48,53 @@ export function decideDrop(cfg: FilterConfig, item: Item, isBetter: boolean): { 
   const r = evaluateFilter(cfg, item, isBetter);
   return { action: r.action, by: r.rule };
 }
+
+/** Por que uma condição de uma regra não muda nada: uma regra de cima já pega esses itens, ou o Comum não tem afixo. */
+export type DeadWhy = number | 'noAffix';
+
+/** O que não tem efeito numa regra: raridades que nunca chegam a ela, o "melhor" (a regra fixa já guarda) e a regra toda. */
+export interface RuleDead {
+  rarity: { r: number; why: DeadWhy }[];
+  better: boolean;
+  all: boolean;
+}
+
+/** Raridades que passam pelas regras (o Abrasado é guardado antes delas). */
+const RULE_RARITIES = [0, 1, 2] as const;
+
+function inRuleRange(r: FilterRule, x: number): boolean {
+  return (r.minRarity ?? 0) <= x && x <= (r.maxRarity ?? 3);
+}
+
+/** A regra `j` pega todo item de raridade `x` que a regra `i` pegaria (condições de `j` iguais ou mais largas). */
+function covers(j: FilterRule, i: FilterRule, x: number): boolean {
+  if (j.better || !inRuleRange(j, x)) return false;
+  if (j.tierAtMost !== undefined) {
+    if (i.tierAtMost === undefined || j.tierAtMost < i.tierAtMost || (j.tierCount ?? 1) > (i.tierCount ?? 1)) return false;
+  }
+  if (j.slots?.length && !(i.slots?.length && i.slots.every((s) => j.slots?.includes(s)))) return false;
+  if (j.stats?.length && !(i.stats?.length && i.stats.every((s) => j.stats?.includes(s)))) return false;
+  return true;
+}
+
+/**
+ * Condições mortas de cada regra, para a tela do Filtro marcar: uma raridade está morta quando uma regra de cima já pega
+ * todo item dela que esta pegaria, ou quando a regra pede tier e a raridade é Comum (sem afixo). Uma regra com "melhor
+ * que o equipado" nunca decide: a regra fixa guarda esses itens antes (`decideDrop`). A regra toda está morta quando
+ * nenhuma raridade dela chega viva.
+ */
+export function deadConditions(cfg: FilterConfig): RuleDead[] {
+  return cfg.rules.map((rule, i) => {
+    const rarity: RuleDead['rarity'] = [];
+    const live: number[] = [];
+    for (const x of RULE_RARITIES) {
+      if (!inRuleRange(rule, x)) continue;
+      const by = cfg.rules.slice(0, i).findIndex((j) => covers(j, rule, x));
+      if (by >= 0) rarity.push({ r: x, why: by });
+      else if (x === 0 && rule.tierAtMost !== undefined) rarity.push({ r: x, why: 'noAffix' });
+      else live.push(x);
+    }
+    const better = rule.better === true;
+    return { rarity, better, all: better || live.length === 0 };
+  });
+}

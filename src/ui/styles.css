@@ -1958,7 +1958,7 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .filtro h3 { margin: 0 0 2px; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
 .fl-sub { margin: 0; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
 .fl-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 450px); column-gap: 40px; justify-content: center;
-  align-content: center; padding: 8px 8px 12px 28px; }
+  align-content: start; padding: 16px 8px 12px 28px; }
 .fl-regras, .fl-previa { min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
 /* os portões: número, condições em fichas, a ação em três ícones e ▲ ✕ ▼ */
 .fl-portoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; margin-top: 8px; }
@@ -1970,6 +1970,12 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   font: var(--fs-m) var(--t-titulo); }
 .fl-chip.on { border-color: var(--bronze); }
 .fl-chip.off { color: var(--pedra); border-style: dashed; }
+/* condição morta (o worker diz qual): apagada, riscada e com o motivo na frase embaixo */
+.fl-chip.morta { opacity: 0.45; text-decoration: line-through; border-style: dotted; }
+.fl-portao.morta { background: #0e0c1299; }
+.fl-portao.morta .fl-num { background: #1a1522; color: var(--pedra); }
+.fl-frase { flex: 1 0 100%; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 2px 10px; font: var(--fs-m)/1.3 var(--t-texto); color: var(--osso); }
+.fl-morta { color: #d9a066; }
 .fl-chip:hover { border-color: #ffc04a; }
 .fl-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .fl-rar { width: 34px; justify-content: center; padding: 0; font-size: var(--fs-l); color: var(--pedra); }

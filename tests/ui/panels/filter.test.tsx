@@ -98,6 +98,44 @@ describe('FilterPanel: regras como portões', () => {
   });
 });
 
+describe('FilterPanel: regra em palavras e condições mortas', () => {
+  it('cada regra tem a frase curta; "1 afixo" e "qualquer tier" dizem o estado em texto e em aria', () => {
+    // Arrange
+    const state = hero((g) => g.apply({ type: 'setFilter', preset: 'balanced' }));
+
+    // Act
+    const { container } = renderPanel(state, fakeClient().client);
+
+    // Assert
+    expect([...container.querySelectorAll('.fl-frase > span:first-child')].map((e) => e.textContent)).toEqual([
+      'Primoroso de qualquer tier → Guardar',
+      'Encantado com pelo menos 1 afixo T2 ou melhor → Guardar',
+      'Encantado de qualquer tier → Desmanchar',
+    ]);
+    expect(screen.getByRole('button', { name: /Regra 2: 1 afixo\(s\) nesse tier/ }).textContent).toBe('1 afixo');
+    expect(screen.getByRole('button', { name: /Regra 1: qualquer tier/ }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('a condição que o worker marca morta fica apagada e diz o motivo; a regra toda morta também', () => {
+    // Arrange: a regra 2 tem o Primoroso morto (a 1 já pega) e a 3 só tem "melhor" (a regra fixa guarda antes)
+    const rules = [{ minRarity: 2, action: 'keep' as const }, { minRarity: 1, action: 'disenchant' as const }, { better: true, action: 'keep' as const }];
+    const state = hero((g) => g.apply({ type: 'setFilter', preset: 'custom', custom: { rules, fallback: 'sell' } }));
+
+    // Act
+    const { container } = renderPanel(state, fakeClient().client);
+
+    // Assert
+    const star = screen.getByRole('button', { name: 'Primoroso (regra 2)' });
+    expect(star.classList.contains('morta')).toBe(true);
+    expect(star.getAttribute('aria-description')).toBe('a regra 1 já pega estes');
+    expect(screen.getByRole('button', { name: 'Encantado (regra 2)' }).classList.contains('morta')).toBe(false);
+    const gates = container.querySelectorAll('.fl-portoes > li');
+    expect(gates[1]!.textContent).toContain('★ não muda nada: a regra 1 já pega estes');
+    expect([...gates].map((g) => g.classList.contains('morta'))).toEqual([false, false, true]);
+    expect(gates[2]!.textContent).toContain('Esta regra nunca decide');
+  });
+});
+
 describe('FilterPanel: prévia dos últimos itens', () => {
   it('cada item cai no destino que o worker decidiu e diz qual regra decidiu', () => {
     // Arrange

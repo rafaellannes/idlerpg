@@ -11,7 +11,7 @@ import { attrSourceMods, modSources, originParts, type OriginPart } from './orig
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, countTierAtMost, isFixedMod, maxAffixes, resolveAffix, sellPrice,
 } from './items';
-import { activeFilter, decideDrop } from './filter';
+import { activeFilter, deadConditions, decideDrop } from './filter';
 import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, resolveSkill, skillRankCap, socketPlan } from './skills';
 import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigniaPreview';
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
@@ -679,7 +679,7 @@ function filterView(g: Game): FilterView {
   const k = minutes >= 1 ? 60 / minutes : 0;
   const sum = (a: FilterView['recent'][number]['action']) => recent.filter((r) => r.action === a).reduce((acc, r) => acc + r.value, 0);
   return {
-    preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets), active: cfg, recent,
+    preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets), active: cfg, recent, dead: deadConditions(cfg),
     perHour: { keep: Math.round(recent.filter((r) => r.action === 'keep').length * k), gold: Math.round(sum('sell') * k), ash: Math.round(sum('disenchant') * k), minutes: Math.round(minutes) },
   };
 }
