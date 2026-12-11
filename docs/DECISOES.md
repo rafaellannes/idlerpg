@@ -421,3 +421,4 @@ Formato: data — decisão — por quê.
     - chefe em 33–61 s;
     - sustos (parado / ativo): 1–2 h 0,00 / 0,08; 2–3 h 0,11 / 0,17; 3–6 h 0,21 / 0,24; 6–10 h 0,18 / 0,20. A faixa de 1 a 2 h (Círculos I–III) segue abaixo da meta; nenhuma das quatro alavancas testadas a moveu além do ruído;
     - 1ª hora igual (nível 13,0 / 13,3, Pátio aos 8 min, campanha aos 24–25 min).
+- **Skills aprovada (2026-12-10, usuário: "Aprovada")**: a tela de Skills da F10 com o ponto sem destino resolvido (aviso + "Ir para Talentos", guia apontando para Talentos) e a bolsa de 60 vagas sem rolagem no computador; integra depois de dois acertos pedidos na revisão (botão de ação do kit; balões do guia sem atalho de tecla no toque). **Sustos de 1–2 h** (F4 parte C não alcançou com 4 alavancas): primeiro medir com a emboscada da F6, já aprovada; se continuar abaixo, um golpe grande de raro com aviso curto, nunca sem aviso (legibilidade), antes de mexer na regra da poção.
