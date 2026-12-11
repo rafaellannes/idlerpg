@@ -25,9 +25,17 @@ export function isPortrait(w: number, h: number): boolean {
  * monitor (`k × devicePixelRatio` inteiro), como a sala da arena. O que sobra ou falta de espaço se acomoda no arranjo,
  * nunca encolhendo a arte.
  */
-/** Menor caixa (px CSS) em que o HUD cabe em 1×, com a crônica e o menu acima dos globos (arranjo estreito). */
+/**
+ * Menor caixa (px do desenho) em que o HUD cabe em 1×: 1280 de largura e, no arranjo baixo (menu sob o cartão da
+ * heroína, crônica com as 2 últimas linhas), 620 de altura. O notebook 1366×768 a 100% tem uns 1366×641 de janela útil.
+ */
 export const HUD_MIN_W = 1280;
-export const HUD_MIN_H = 720;
+export const HUD_MIN_H = 620;
+/**
+ * Na caixa estreita, abaixo desta altura do desenho o menu não cabe acima do globo de Fúria sem encostar na coluna da
+ * direita (rota 308 px + objetivo do mapa 40 + menu 142 + globos 208): vai para baixo do cartão da heroína (arranjo baixo).
+ */
+export const HUD_LOW_H = 740;
 /** Largura do desenho (px) a partir da qual a crônica e o menu cabem ao lado da barra com os globos (1012 px). */
 export const HUD_WIDE_W = 1832;
 /** Menor escala que ainda dá para ler e tocar. Sem escala de pixel inteiro desse tamanho para cima, fica a que cabe. */
@@ -44,14 +52,16 @@ export function crispScale(fit: number, dpr: number): number {
 }
 
 /**
- * Escala que cabe na paisagem: 1 de 1280×720 até a caixa de 1920×1080; acima, cresce com ela (2 em 4K); abaixo de
- * 1280×720 (tablet deitado, celular deitado), encolhe até HUD_MIN_SCALE.
+ * Escala que cabe na paisagem: cresce com a caixa a partir de 1920×1080 (2 em 4K); 1 de HUD_MIN_W×HUD_MIN_H até lá (a
+ * caixa alarga além de 16:9 se precisar, ver `hudLayout`); abaixo (tablet deitado, celular deitado), encolhe até
+ * HUD_MIN_SCALE.
  */
 export function hudFit(w: number, h: number): number {
   const b = hudBox(w, h);
-  const small = Math.min(b.width / HUD_MIN_W, b.height / HUD_MIN_H);
-  if (small < 1) return Math.max(HUD_MIN_SCALE, small);
-  return Math.max(1, Math.min(b.width / HUD_W, b.height / HUD_H));
+  const big = Math.min(b.width / HUD_W, b.height / HUD_H);
+  if (big >= 1) return big;
+  const small = Math.min(w / HUD_MIN_W, h / HUD_MIN_H);
+  return small >= 1 ? 1 : Math.max(HUD_MIN_SCALE, small);
 }
 
 /** Escala dos grupos do HUD na paisagem: a maior com pixel inteiro na tela que cabe. */
@@ -75,10 +85,22 @@ export function portraitScale(w: number, dpr = 1): number {
 }
 
 /** Arranjo do HUD para a janela: em pé ou não, a caixa, a escala e se a crônica e o menu cabem ao lado da barra. */
-export interface HudLayout { portrait: boolean; box: { width: number; height: number }; k: number; wide: boolean }
+export interface HudLayout {
+  portrait: boolean; box: { width: number; height: number }; k: number;
+  /** A crônica e o menu ao lado dos globos (senão, acima deles: arranjo estreito). */
+  wide: boolean;
+  /** Arranjo baixo: caixa estreita com menos de HUD_LOW_H px de desenho na altura (menu sob o cartão da heroína). */
+  low: boolean;
+}
 export function hudLayout(w: number, h: number, dpr: number): HudLayout {
   const portrait = isPortrait(w, h);
-  const box = portrait ? { width: w, height: h } : hudBox(w, h);
-  const k = portrait ? portraitScale(w, dpr) : hudScale(w, h, dpr);
-  return { portrait, box, k, wide: portrait || hudWide(box.width, k) };
+  if (portrait) return { portrait, box: { width: w, height: h }, k: portraitScale(w, dpr), wide: true, low: false };
+  const k = hudScale(w, h, dpr);
+  // Numa janela baixa a caixa 16:9 fica estreita demais para o HUD em 1× (1366×641 → 1140): alarga até HUD_MIN_W do
+  // desenho, sem passar da janela.
+  const b = hudBox(w, h);
+  const width = Math.min(w, Math.max(b.width, HUD_MIN_W * k));
+  const box = { width, height: Math.min(h, (width * 3) / 4) };
+  const wide = hudWide(box.width, k);
+  return { portrait, box, k, wide, low: !wide && box.height / k < HUD_LOW_H };
 }

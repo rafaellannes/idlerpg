@@ -6,7 +6,7 @@ import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import type { Toast } from '../sim/game';
 import { shortcutLabel } from './hotkeys';
-import { TAB_ORDER, selectTab, type TabId } from './nav';
+import { TAB_ORDER, openWindow, selectTab, type TabId } from './nav';
 import { pickTool } from './panels/bench';
 import { merchantFocus } from './panels/merchant';
 import { prefs } from './prefs';
@@ -135,8 +135,12 @@ export function MapReportCard({ state }: { state: StateSnapshot }) {
 import { toastList } from './toasts';
 export { pushToasts, toastList } from './toasts';
 
-export function Toasts() {
-  const act = useAct();
+/**
+ * O aviso da vez. Com a Tela do Herói aberta, ele vai para a faixa dela embaixo da tela (`inWindow`, ver HeroScreen) e
+ * o de cima do altar some: no alto ele cobria o título, o subtítulo e o começo da tela (o aviso nunca fica sobre uma
+ * janela aberta). Lá dentro ele também fica na região viva do diálogo, que o leitor de tela anuncia.
+ */
+export function Toasts({ inWindow = false }: { inWindow?: boolean }) {
   const [, force] = useState(0);
   useEffect(() => {
     const id = setInterval(() => {
@@ -147,20 +151,27 @@ export function Toasts() {
     return () => clearInterval(id);
   }, []);
   const list = toastList.value;
+  if (!inWindow && openWindow.value) return null;
   return (
-    <div class="toasts" aria-live="polite">
+    <div class={inWindow ? 'toasts toasts-tela' : 'toasts'} aria-live="polite">
       {list.map((x) => (
         <div key={x.id} class={`toast toast-${x.kind}`}>
           <span>{toastText(x.key, x.params)}</span>
-          {x.kind === 'tip' ? (
-            <Button small onClick={() => {
-              toastList.value = toastList.value.filter((y) => y.id !== x.id);
-              void act({ type: 'markTip', id: x.key.replace('tip.', '') });
-            }}>{t('ui.tip.ok')}</Button>
-          ) : null}
+          {x.kind === 'tip' ? <TipOk id={x.id} tip={x.key} /> : null}
         </div>
       ))}
     </div>
+  );
+}
+
+/** "Entendi" de uma dica: só ela manda comando (a Tela do Herói monta os avisos sem precisar do cliente). */
+function TipOk({ id, tip }: { id: number; tip: string }) {
+  const act = useAct();
+  return (
+    <Button small onClick={() => {
+      toastList.value = toastList.value.filter((y) => y.id !== id);
+      void act({ type: 'markTip', id: tip.replace('tip.', '') });
+    }}>{t('ui.tip.ok')}</Button>
   );
 }
 

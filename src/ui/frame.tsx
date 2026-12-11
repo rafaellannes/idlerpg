@@ -55,7 +55,7 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
   const g = state.guide;
   if (!g) return null;
   // A seta aponta o ícone da janela alvo na grade do menu (célula de 56 px + 4 de vão): 4 colunas na caixa larga e 5
-  // na estreita (html.hud-estreito, o CSS escolhe a variável).
+  // na estreita (o CSS escolhe a variável). No arranjo baixo e em pé o balão fica sem seta (o botão alvo pulsa).
   const i = Math.max(0, tabs.indexOf(g.target));
   const seta = (cols: number) => `${(cols - 1 - (i % cols)) * 60 + 21}px`;
   return (
@@ -75,7 +75,7 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
  * Altura da caixa numa variável CSS do <html>, acompanhando o tamanho dela. Só medida da caixa, nenhuma regra de jogo: o
  * arranjo em pé desconta essas alturas (a faixa das salas e a barra de navegação).
  */
-function useHeightVar(box: { current: HTMLElement | null }, name: string): void {
+function useHeightVar(box: { current: HTMLElement | null }, name: string, on = true): void {
   useLayoutEffect(() => {
     const el = box.current;
     const root = document.documentElement.style;
@@ -85,7 +85,7 @@ function useHeightVar(box: { current: HTMLElement | null }, name: string): void 
     ro.observe(el);
     set();
     return () => { ro.disconnect(); root.removeProperty(name); };
-  }, []);
+  }, [on]); // `on`: o grupo pode começar sem elemento (sem quadro ou sem heroína) e aparecer depois
 }
 
 export function MenuDock({ state, tabs, dots, counts = {} }: {
@@ -134,9 +134,12 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   const c = state.char;
   const buffs = client.hud.value?.hero.buffs ?? [];
   const ins = state.tree?.insignias ?? {};
+  const box = useRef<HTMLElement | null>(null);
+  // no arranjo baixo o menu fica logo abaixo do cartão (--heroi-h)
+  useHeightVar(box, '--heroi-h', !!c);
   if (!c) return null;
   return (
-    <section class="heroi" aria-label={c.name}>
+    <section class="heroi" aria-label={c.name} ref={box}>
       <div class="heroi-retrato"><span class="retrato-img" style={portraitStyle(2)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
       <div>
         <div class="nome">{c.name}</div>
@@ -257,10 +260,13 @@ export function SwarmBanner({ room, swarm }: { room: number; swarm: { n: number;
 export function ZoneBoss() {
   const { client } = useRuntime();
   const f = client.hud.value;
+  const box = useRef<HTMLElement | null>(null);
+  // os avisos ficam logo abaixo do nome da zona e da barra do chefe (--zona-h), longe da faixa da heroína
+  useHeightVar(box, '--zona-h', !!f);
   if (!f) return null;
   const m = f.map;
   return (
-    <section class="zona">
+    <section class="zona" ref={box}>
       <ZoneName zone={m.zone} circle={m.circle} level={m.level} />
       <WaveBanner room={m.room} wave={m.wave} />
       <SwarmBanner room={m.room} swarm={swarmCount(f.events)} />
@@ -318,6 +324,9 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
   // O que vem na próxima sala (como os raros e as mecânicas sempre visíveis no minimapa do PoE 2).
   const ahead = plan[room + 1];
   const aheadText = ahead ? contentsText(ahead) : '';
+  // Na penúltima sala os dois rótulos não cabem lado a lado ("Você está aquiSaída"): fica o da última, o único que diz o
+  // que vem no fim; a sala atual continua acesa, no título e no nome dela.
+  const hereLabel = room !== n - 2;
   return (
     <section class="moldura trilha-caixa" aria-label={t('hud.trail', { room: room + 1, rooms: n })}>
       <span class="trilha-titulo">{t('hud.trail', { room: room + 1, rooms: n })}</span>
@@ -334,7 +343,7 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
                 {last && bossRoom && bossIcon ? <img src={bossIcon} alt="" /> : <b>{i + 1}</b>}
               </span>
               <RoomContents info={plan[i]} done={state === 'feita'} />
-              {state === 'aqui' ? <small class="sala-rotulo aqui-rotulo">{t('hud.trail.here')}</small> : last ? <small class="sala-rotulo">{t(endKey)}</small> : null}
+              {state === 'aqui' ? (hereLabel ? <small class="sala-rotulo aqui-rotulo">{t('hud.trail.here')}</small> : null) : last ? <small class="sala-rotulo">{t(endKey)}</small> : null}
             </li>
           );
         })}

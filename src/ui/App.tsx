@@ -7,6 +7,7 @@ import { Button, Modal, Panel } from './kit';
 import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from './frame';
 import { HeroScreen } from './heroScreen';
+import { subtitleOf } from './heroSubtitle';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudLayout } from './layout';
 import { primeSeen } from './seen';
@@ -16,16 +17,16 @@ import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { closeTitle, titleOpen } from './title';
 import { releaseHeldToasts } from './toasts';
-import { BenchPanel, BenchPocket } from './panels/bench';
-import { MerchantPanel, MerchantPocket } from './panels/merchant';
+import { BenchPanel } from './panels/bench';
+import { MerchantPanel } from './panels/merchant';
 import { AttributesPanel } from './panels/attributes';
 import { Heroes } from './panels/heroes';
-import { FilterPanel, FilterPresets } from './panels/filter';
+import { FilterPanel } from './panels/filter';
 import { EquipmentPanel } from './panels/equipment';
-import { MapsPanel, mapsSubtitle } from './panels/maps';
+import { MapsPanel } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
 import { TalentsScreen } from './panels/talents';
-import { SkillsScreen, SkillsSubtitle } from './panels/skillScreen';
+import { SkillsScreen } from './panels/skillScreen';
 
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
 const TAB_UNLOCK: Record<TabId, string> = {
@@ -191,9 +192,10 @@ function useHudBox(): void {
     const apply = () => {
       // Celular em pé: HUD na tela inteira, em outro arranjo (classe .retrato; regras no fim de styles.css).
       // Pixel art em escala inteira na tela (k × densidade inteiro); o que não cabe ao lado da barra sobe (arranjo estreito).
-      const { portrait, box, k, wide } = hudLayout(innerWidth, innerHeight, devicePixelRatio || 1);
+      const { portrait, box, k, wide, low } = hudLayout(innerWidth, innerHeight, devicePixelRatio || 1);
       document.documentElement.classList.toggle('retrato', portrait);
       document.documentElement.classList.toggle('hud-estreito', !wide);
+      document.documentElement.classList.toggle('hud-baixo', low);
       const st = document.documentElement.style;
       st.setProperty('--box-w', `${box.width}px`);
       st.setProperty('--box-h', `${box.height}px`);
@@ -250,19 +252,6 @@ function GameScreen({ state }: { state: StateSnapshot }) {
       <ConfirmHost />
     </main>
   );
-}
-
-/** O que vai ao lado do nome da tela, no alto (o nível nas telas da heroína; cada tela acrescenta o seu caso). */
-function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
-  switch (id) {
-    case 'character': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
-    case 'skills': return <SkillsSubtitle state={state} />;
-    case 'bench': return <BenchPocket state={state} />;
-    case 'merchant': return <MerchantPocket state={state} />;
-    case 'maps': return mapsSubtitle(state);
-    case 'filter': return <FilterPresets state={state} />;
-    default: return null;
-  }
 }
 
 function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {

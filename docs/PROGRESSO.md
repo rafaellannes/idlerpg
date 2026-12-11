@@ -1705,3 +1705,67 @@ nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora 
     respiro até a cabeça continua; o letreiro só encolhe quando precisa;
   - `opening.test.tsx`: em pé, descrição curta e nomes das skills no `alt`; deitado, descrição inteira.
 - **Capturas:** `art/raw/fx-vitrine/abertura-criar-pe-{360x760,360x760-pular,390x844,390x844-pular,360x640}.png`.
+
+## Arranjo baixo do HUD e avisos fora da arena e das janelas, frente F10 (2026-12-11)
+
+- **Pedido.** A coordenação aprovou o HUD inteiro e pediu:
+  - o arranjo mais baixo em 1× para o notebook 1366×768;
+  - o aviso longe dos pés da heroína, com uma checagem de que nenhum aviso cruza o centro da arena.
+  Depois, com as capturas de 1440 do master, mais três defeitos:
+  - "Você está aquiSaída" no cartão das salas;
+  - o aviso por cima do título e do subtítulo das janelas;
+  - o aviso nos pés da heroína durante o combate.
+- **Arranjo baixo (`html.hud-baixo`, `hudLayout().low`).** Na caixa estreita com menos de 740 px de desenho na
+  altura:
+  - o menu desce para baixo do cartão da heroína (`--heroi-h` medida);
+  - o cartão de morte e o balão do guia vão para o canto de cima à direita, por cima da rota;
+  - a Crônica fica com 2 linhas;
+  - com a barra do chefe, o nome da zona some.
+  A menor janela em 1× é 1280×620, e a caixa alarga até 1280·k em janelas mais largas que 16:9.
+- **Avisos:**
+  - **no HUD:** no alto, no centro, logo abaixo do nome da zona ou da barra do chefe (`--zona-h` medida), entre o
+    cartão e a rota;
+  - **em pé:** letra 12 px com linhas juntas, para a dica de 4 linhas com o Entendi não chegar ao meio da arena;
+  - **no celular deitado:** uma faixa da largura da caixa do HUD;
+  - **com a Tela do Herói aberta:** numa faixa própria embaixo dela (`Toasts inWindow`), e o aviso de cima some.
+    Saíram as regras antigas que levavam o aviso para o alto da janela.
+- **Cartão das salas.** Na penúltima sala fica só o rótulo da última ("Saída"/"Chefe"). A sala atual segue acesa, no
+  título e no nome dela.
+- **Celular deitado.** As regras da caixa estreita e do arranjo baixo ficam dentro de `@media (min-height: 521px)`.
+  O seletor delas era mais forte e derrubava o arranjo do celular deitado (menu em 5 colunas por cima dos globos,
+  regressão do bec5e2f). O cartão de morte e o balão do guia (sem a seta, que não apontava para nada) também vão
+  para o canto de cima à direita.
+- **Outros:**
+  - o resumo do mapa cobre a caixa da rota em vez de alongar a coluna;
+  - o balão do guia fica acima do menu medido (em 1920 com 9 telas, ele cobria as moedas);
+  - o subtítulo de cada tela saiu do App para `ui/heroSubtitle.tsx`, para o teste montar a Tela do Herói como o jogo;
+  - o "Entendi" da dica virou `TipOk`, e só ele usa o cliente, então a Tela do Herói monta sem `RuntimeProvider`;
+  - a dica inicial diz "siga o balão do guia", sem o canto, porque o balão fica em cima em pé e no arranjo baixo.
+- **Testes:**
+  - `tests/ui/layout.test.ts`: `hudLayout` (arranjo baixo, exemplos e propriedade);
+  - `tests/ui/frame.test.tsx`: o rótulo da penúltima sala;
+  - `tests/ui/touch.test.ts`: a dica inicial sem o canto do balão;
+  - `tests/browser/layout.test.tsx`:
+    - "HUD em escala inteira": 4 cenas × 13 telas (com 1366×641, 1280×620, o celular deitado e o fim de mapa).
+      Nenhum aviso cruza o retângulo central da arena; no Pátio, a dica "Seu herói luta sozinho…";
+    - "nenhum texto do cartão das salas encosta em outro": rotas de 2 a 6 salas, cada sala, chefe ou saída, em 1440,
+      1280 e 360;
+    - "avisos com a Tela do Herói aberta": Mapas, Talentos, Equipamento e Bancada, × 1440, 1280, 844×390 e 360, × o
+      presente e a dica. O aviso fica fora do título, do subtítulo, do fechar, do corpo e do trilho;
+    - o balão do guia em 1280×720 e 1366×641 com todas as telas, em 1920 com 9 telas e no celular deitado.
+- **Resultados:**
+  - suíte de navegador 442 de 442 depois do último rebase (sobre 0b69d636). Na primeira rodada, o "toque lento" da bolsa (browser-toque) falhou
+    uma vez com a máquina carregada; sozinho, passou 3 de 3, e a suíte inteira de novo passou toda;
+  - unitários 1770 de 1770;
+  - typecheck e lint limpos;
+  - axe-core sem violações no jogo de verdade, em 7 casos (4 com uma janela aberta);
+  - nenhum aviso no retângulo central da arena em 13 capturas do jogo de verdade.
+- **Capturas:** `docs/auditoria/2026-12-11-f10/hud-baixo/`.
+- **Para depois:**
+  - celular em pé com densidade ≥ 2,5 (decisão da coordenação);
+  - nos Talentos do celular deitado, os números ficam por baixo da faixa dos pontos (já era assim antes, sem aviso);
+  - a tela de Skills não tem arranjo para o celular deitado: as peças se sobrepõem e o botão que leva aos Talentos
+    fica fora da tela (já era assim; o teste do guia no celular deitado só confere o balão);
+  - texto maior nas Opções (1,3×) deixa a dica mais longa chegar ao meio da arena no celular em pé;
+  - em retrato, ao abrir o jogo, o Vite registra "ResizeObserver loop completed with undelivered notifications" (já
+    acontecia antes; o jogador não vê).

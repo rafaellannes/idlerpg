@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { HUD_MIN_SCALE, HUD_WIDE_W, crispScale, hudBox, hudFit, hudScale, hudWide, isPortrait, portraitScale } from '../../src/ui/layout';
+import { HUD_LOW_H, HUD_MIN_H, HUD_MIN_SCALE, HUD_MIN_W, HUD_WIDE_W, crispScale, hudBox, hudFit, hudLayout, hudScale, hudWide, isPortrait, portraitScale } from '../../src/ui/layout';
 
 describe('hudBox', () => {
   it('deve ocupar a tela inteira num monitor 16:9', () => {
@@ -126,6 +126,43 @@ describe('hudWide (crônica e menu ao lado dos globos ou acima deles)', () => {
   it('deve pôr a crônica e o menu acima dos globos quando não cabem ao lado da barra', () => {
     // Act + Assert: em 1× a barra com os globos tem 1012 px; a crônica e o menu de cada lado pedem 1832 px
     expect([hudWide(1920, 1), hudWide(1440, 1), hudWide(1831, 1), hudWide(HUD_WIDE_W, 1), hudWide(3840, 2)]).toEqual([true, false, false, true, true]);
+  });
+});
+
+describe('hudLayout (arranjo baixo em 1× no notebook; decisão da coordenação, 2026-12-11)', () => {
+  it('deve ficar em 1× no notebook 1366×768 a 100% (janela útil ~1366×641), com a caixa larga o bastante e o arranjo baixo', () => {
+    // Act
+    const l = hudLayout(1366, 641, 1);
+
+    // Assert: a caixa 16:9 teria 1140 px e não cabe o HUD em 1×; ela alarga até 1280
+    expect(l).toMatchObject({ portrait: false, k: 1, wide: false, low: true });
+    expect(l.box.width).toBeGreaterThanOrEqual(HUD_MIN_W);
+    expect(l.box.height).toBe(641);
+  });
+
+  it('deve usar o arranjo baixo só na caixa estreita com menos de HUD_LOW_H px de desenho na altura', () => {
+    // Act
+    const sizes = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [1366, 641], [1536, 739], [3840, 2160]];
+    const lows = sizes.map(([w, h]) => hudLayout(w!, h!, w === 1536 ? 1.25 : 1).low);
+
+    // Assert: 1536×739 com densidade 1,25 é o 1920×1080 a 125% (k = 0,8, 924 px de desenho na altura)
+    expect(lows).toEqual([true, false, false, false, true, false, false]);
+  });
+
+  it('deve dar 1× e caixa com o desenho mínimo em qualquer janela deitada de 1280×HUD_MIN_H para cima, no monitor comum', async () => {
+    await fc.assert(fc.property(fc.integer({ min: HUD_MIN_W, max: 8000 }), fc.integer({ min: HUD_MIN_H, max: 5000 }), (w, h) => {
+      // Act
+      const l = hudLayout(w, h, 1);
+
+      // Assert
+      expect(Number.isInteger(l.k)).toBe(true);
+      expect(l.k).toBeGreaterThanOrEqual(1);
+      expect(l.box.width / l.k).toBeGreaterThanOrEqual(HUD_MIN_W - 1e-9);
+      expect(l.box.height / l.k).toBeGreaterThanOrEqual(HUD_MIN_H - 1e-9);
+      expect(l.box.width).toBeLessThanOrEqual(w);
+      expect(l.box.height).toBeLessThanOrEqual(h);
+      expect(l.low).toBe(!l.wide && l.box.height / l.k < HUD_LOW_H);
+    }));
   });
 });
 

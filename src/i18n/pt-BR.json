@@ -1220,7 +1220,7 @@
   "toast.gotInsigniaMap": "Insígnia achada em {zone}: {id}. Encaixe numa skill em Skills (T).",
   "toast.gotInsigniaGift": "Presente pela 1ª vitória em {zone}: {id}. Encaixe na skill principal em Skills (T) para ela bater mais forte.",
   "toast.saved": "Jogo salvo",
-  "tip.start": "Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão no canto de baixo.",
+  "tip.start": "Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão do guia.",
   "tip.skills": "Aba Skills liberada: escolha 4 skills, a ordem da IA e engaste Insígnias.",
   "tip.filter": "Filtro liberado: decida o que guardar, vender ou desmanchar enquanto você está fora.",
   "tip.league": "A Ruptura apareceu! Mais risco, Lascas e Anéis exclusivos. Você pode ignorá-la na aba Ruptura.",

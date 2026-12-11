@@ -476,10 +476,13 @@ small { font-size: var(--fs-s); }
 .hud-raiz .direita .report-card { position: static; left: auto; top: auto; transform: none; max-width: none; background: #292e32 padding-box; padding: 0 4px 2px;
   border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; image-rendering: pixelated; border-radius: 0; font-size: var(--fs-s); }
 .retrato .direita .report-card { display: none; }
-/* avisos presos ao canto da caixa do HUD (não ao da tela), acima da Crônica */
-/* um aviso por vez, numa faixa centrada logo acima do altar (globos e barra de skills); o histórico fica na Crônica */
-.toasts { right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 24px)); align-items: center;
-  bottom: calc((100vh - var(--box-h, 100vh)) / 2 + 222px * var(--k)); }
+/* Um aviso por vez, no alto e no centro, logo abaixo do nome da zona e da barra do chefe (--zona-h, medida no
+   ZoneBoss), entre o cartão da heroína e a coluna da rota (até 350 px cada um: o cartão alarga com os efeitos). Acima
+   do altar ele encostava nos pés da heroína: nenhum aviso cruza o retângulo central da arena (pedido da coordenação).
+   O histórico fica na Crônica. */
+.toasts { right: auto; left: 50%; transform: translateX(-50%); width: max-content; align-items: center; bottom: auto;
+  max-width: min(640px, calc(var(--box-w, 100vw) - 60px - 700px * var(--k)));
+  top: calc((100vh - var(--box-h, 100vh)) / 2 + 12px + (var(--zona-h, 32px) + 10px) * var(--k)); }
 .toasts .toast { text-align: center; }
 .hud-raiz .save-warning { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); }
 
@@ -569,6 +572,9 @@ small { font-size: var(--fs-s); }
 /* em pé, embaixo da arena (acima da rota): sobre o altar ele cobria o objetivo */
 .retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: none; top: auto; bottom: calc(100vh - var(--arena-h) + 8px); }
 .retrato .toasts .toast:nth-last-child(n+3) { display: none; }
+/* em pé: letra menor e linhas juntas, para o aviso (até a dica de 4 linhas com o Entendi) caber no quarto de baixo da
+   arena sem chegar ao meio dela (html: passa a regra da moldura, que vem depois) */
+html.retrato .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
 .retrato .hud-raiz .report-card { top: auto; bottom: calc(var(--nav-h) + 16px + 192px * var(--k)); left: 8px; right: 8px; transform: none; max-width: none; }
 .heroi-vida { display: none; position: relative; height: 8px; margin-top: 4px; background: #140c0e; box-shadow: 0 0 0 1px #000; }
 .heroi-vida i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ff6a5a, #a8222e); }
@@ -671,7 +677,7 @@ small { font-size: var(--fs-s); }
 
 /* ══════════════════ passo guiado da primeira hora (docs/jornada-progressiva.md) ══════════════════ */
 /* Balão acima do menu de janelas, com a seta para baixo; o ícone da janela alvo pulsa. */
-.guia-balao { position: absolute; right: 18px; bottom: calc(190px * var(--k)); width: 300px; padding: 10px 14px 12px; z-index: 6;
+.guia-balao { position: absolute; right: 18px; bottom: calc(18px + (var(--nav-h, 172px) + 12px) * var(--k)); width: 300px; padding: 10px 14px 12px; z-index: 6;
   background: #1a1210f2; border: 2px solid var(--brasa); box-shadow: 0 0 16px #f0862a55, 0 2px 0 #000; color: var(--osso);
   transform: scale(var(--k)); transform-origin: bottom right; }
 .guia-balao::after { content: ''; position: absolute; right: var(--seta, 120px); bottom: -9px; width: 14px; height: 14px; background: #1a1210; border-right: 2px solid var(--brasa); border-bottom: 2px solid var(--brasa); transform: rotate(45deg); }
@@ -698,12 +704,33 @@ small { font-size: var(--fs-s); }
    largura em 1×). A barra com os globos tem 1012 px; a crônica (ou o cartão de morte, que fica no lugar dela) e o menu
    não cabem ao lado e sobem para cima dos globos, em vez de encolher a pixel art. O menu vai para 5 colunas (2 fileiras)
    para não chegar à coluna das salas em 720 px de altura. */
+/* Só acima de 520 px de altura: no celular deitado vale o arranjo dele (bloco max-height: 520px mais abaixo, menu em 2
+   colunas no canto de baixo à esquerda); estas regras têm seletor mais forte e o derrubavam. */
+@media (min-height: 521px) {
 html.hud-estreito:not(.retrato) .cronica, html.hud-estreito:not(.retrato) .hud-raiz .death-card, html.hud-estreito:not(.retrato) .dock { bottom: calc(14px + 194px * var(--k)); }
 html.hud-estreito:not(.retrato) .menu { grid-template-columns: repeat(5, 56px); }
-html.hud-estreito:not(.retrato) .guia-balao { bottom: calc(14px + 346px * var(--k)); }
+html.hud-estreito:not(.retrato) .guia-balao { bottom: calc(14px + (206px + var(--nav-h, 142px)) * var(--k)); }
 html.hud-estreito:not(.retrato) .guia-balao::after { right: var(--seta-estreito, 120px); }
-/* a faixa dos avisos fica entre a crônica (ou o cartão de morte, 400 px com a moldura) e o menu, que agora estão na altura dela */
-html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w, 100vw) - 2 * (18px + 400px * var(--k)) - 24px)); }
+/* o resumo do mapa (5 s) cobre a caixa da rota, na mesma célula da grade e na altura dela, em vez de alongar a coluna
+   até o menu */
+html.hud-estreito:not(.retrato) .hud-raiz .direita > .trilha-caixa, html.hud-estreito:not(.retrato) .hud-raiz .direita .report-card { grid-area: 1 / 1; }
+html.hud-estreito:not(.retrato) .hud-raiz .direita .report-card { position: relative; inset: auto; z-index: 10; align-self: stretch; }
+/* Arranjo baixo (html.hud-baixo: caixa estreita com menos de 740 px de desenho na altura, como o notebook 1366×768 a
+   100%, com uns 641 px úteis). Acima do globo de Fúria o menu encostava na coluna da rota: ele desce para baixo do cartão
+   da heroína (--heroi-h, medida no HeroCard). O cartão de morte vai para o canto de cima à direita, por cima da rota (o
+   mapa recomeça), na largura dela. A crônica fica com as 2 últimas linhas, sem título. Embaixo do menu não cabe o balão
+   do guia: ele também vai para cima da rota, sem a seta (o botão alvo já pulsa, como em pé). Com a barra do chefe ou do
+   raro, o nome da zona some (o nome do chefe está na barra) para o aviso caber acima do meio da arena. */
+html.hud-baixo:not(.retrato) .dock { left: 18px; right: auto; bottom: auto; top: calc(14px + (var(--heroi-h, 151px) + 8px) * var(--k));
+  transform-origin: top left; justify-items: start; }
+html.hud-baixo:not(.retrato) .hud-raiz .death-card { left: auto; right: 18px; bottom: auto; top: 34px; width: 316px; transform-origin: top right; }
+html.hud-baixo:not(.retrato) .zona:has(.chefe, .raro-barra) .nome-zona { display: none; }
+/* letra menor no aviso: em 2 linhas ele cabe entre a barra do chefe e o retângulo central da arena */
+html.hud-baixo:not(.retrato) .toasts .toast { font-size: var(--fs-s); }
+html.hud-baixo:not(.retrato) .cronica h2, html.hud-baixo:not(.retrato) .cronica li:nth-child(n+3) { display: none; }
+html.hud-baixo:not(.retrato) .guia-balao { bottom: auto; top: 34px; transform-origin: top right; }
+html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .hud-raiz:has(.death-card) .guia-balao { display: none; }
+}
 
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -712,8 +739,19 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
   html:not(.retrato) .cronica { display: none; }
   html:not(.retrato) .dock { left: 8px; right: auto; bottom: calc(196px * var(--k) + 6px); transform-origin: bottom left; justify-items: start; }
   html:not(.retrato) .menu { grid-template-columns: repeat(2, 56px); }
-  /* Avisos menores e no máximo 2; o balão do guia some com uma janela aberta (o destaque dentro dela já guia). */
-  .toasts { max-width: 300px; font-size: var(--fs-s); left: 50%; right: auto; top: 24px; bottom: auto; transform: translateX(-50%); align-items: center; }
+  /* Aviso com letra menor, no centro logo abaixo do nome da zona ou da barra do chefe, na largura da caixa do HUD (por
+     cima do cartão da heroína e da rota, por uns segundos): entre os dois o mais longo dava 4 linhas e descia até o
+     retângulo central da arena; assim dá 2. Com a barra do chefe ou do raro, o nome da zona some (o do chefe está na
+     barra). O cartão de morte vai para o canto de cima à direita, por cima da rota (o mapa recomeça), como no arranjo
+     baixo: embaixo ele cobria o globo de Vida e o menu. */
+  .toasts { max-width: calc(var(--box-w, 100vw) - 36px); top: calc((100vh - var(--box-h, 100vh)) / 2 + 15px + var(--zona-h, 32px) * var(--k)); }
+  .hud-raiz ~ .toasts .toast, .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
+  html:not(.retrato) .zona:has(.chefe, .raro-barra) .nome-zona { display: none; }
+  html:not(.retrato) .hud-raiz .death-card { left: auto; right: 18px; bottom: auto; top: 34px; width: 316px; transform-origin: top right; }
+  /* o balão do guia também vai para cima da rota, sem a seta (o menu está no canto de baixo à esquerda e a seta não
+     apontava para nada; o botão alvo já pulsa), como no arranjo baixo */
+  html:not(.retrato) .guia-balao { bottom: auto; top: 34px; transform-origin: top right; }
+  html:not(.retrato) .guia-balao::after, html:not(.retrato) .hud-raiz:has(.death-card) .guia-balao { display: none; }
   .hud-raiz:has(.death-card) ~ .toasts, body:has(.death-card) .toasts { display: none; }
   .toast:nth-child(n+3) { display: none; }
 }
@@ -908,8 +946,8 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
    Decisão de 2026-12-10 ("estrutura de jogo, não de site"; esqueleto em docs/auditoria/2026-12-10-ui/prototipo-equipamento).
    O jogo segue rodando atrás, escurecido; trilho de ícones grandes à esquerda (embaixo no celular em pé), o nome da tela
    no alto e a tela no resto. Sem vidro nem desfoque: só o véu escuro com a brasa no meio. */
-.tela-heroi { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: 78px minmax(0, 1fr);
-  grid-template-areas: "trilho topo" "trilho corpo";
+.tela-heroi { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: 78px minmax(0, 1fr) auto;
+  grid-template-areas: "trilho topo" "trilho corpo" "trilho aviso";
   background: radial-gradient(ellipse 46% 52% at 52% 54%, #3a1a10b8 0%, #1b1012cc 48%, #07050ae6 85%); color: var(--osso); }
 .tela-heroi .trilho { grid-area: trilho; display: flex; flex-direction: column; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12e6);
   border-right: 2px solid #2e2440; overflow-y: auto; overflow-x: visible; }
@@ -931,16 +969,21 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
 .tela-topo .fechar { position: static; margin-left: auto; flex: none; width: 44px; height: 44px; font-size: var(--fs-t); line-height: 40px; }
 /* o miolo: as telas que ainda não foram refeitas aparecem numa coluna de ferro centrada; as refeitas usam a área toda */
 .tela-corpo { grid-area: corpo; justify-self: center; align-self: start; width: min(640px, 100%); max-height: calc(100% - 16px); margin: 0 16px 16px; }
+/* O aviso com a Tela do Herói aberta (Toasts inWindow): numa faixa própria embaixo do corpo, no centro, fora do título
+   e do corpo; vazia, a faixa não tem altura. Embaixo, e não no alto: quando ele aparece nada da tela muda de lugar (o
+   corpo começa no alto e só perde a ponta de baixo, que rola). */
+.tela-heroi > .toasts.toasts-tela { position: static; grid-area: aviso; justify-self: center; align-self: end; transform: none; inset: auto;
+  width: auto; max-width: min(720px, calc(100% - 32px)); margin: 0 0 12px; }
+.tela-heroi > .toasts.toasts-tela:empty { display: none; }
+.retrato .tela-heroi > .toasts.toasts-tela { max-width: calc(100% - 16px); margin: 0 0 6px; }
 .tela-corpo.moldura, .tela-corpo:not(.tela-cheia) { border-style: solid; border-width: 28px; border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch;
   image-rendering: pixelated; }
 .tela-corpo > .janela-corpo { flex: 1 1 auto; min-height: 0; overflow: auto; }
-/* com a Tela do Herói aberta: o HUD sai (só a arena segue rodando atrás, escurecida) e os avisos sobem para o alto */
+/* com a Tela do Herói aberta: o HUD sai (só a arena segue rodando atrás, escurecida); o aviso vai para a faixa dela
+   (.toasts-tela, acima). Antes ele subia para o alto, por cima do título e do subtítulo. */
 .jogo:has(.tela-heroi) .hud-raiz { visibility: hidden; }
-.jogo:has(.tela-heroi) .toasts { top: 12px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); }
-/* em pé: logo acima do trilho, na largura toda (no alto cobriam o nome da tela) */
-.retrato .jogo:has(.tela-heroi) .toasts { top: auto; bottom: calc(var(--trilho-h, 64px) + 8px + env(safe-area-inset-bottom)); left: 8px; right: 8px; transform: none; }
 /* em pé (celular e tablet): nome no alto, a tela em coluna, o trilho embaixo como barra de polegar, sem rolagem lateral */
-.retrato .tela-heroi { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr) auto; grid-template-areas: "topo" "corpo" "trilho"; }
+.retrato .tela-heroi { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr) auto auto; grid-template-areas: "topo" "corpo" "aviso" "trilho"; }
 .retrato .tela-heroi .trilho { flex-direction: row; justify-content: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-right: 0;
   border-top: 2px solid #2e2440; overflow: visible; background: linear-gradient(0deg, #07060a, #0e0c12e6); }
 .retrato .tela-heroi .trilho [role=tablist] { flex-direction: row; gap: 0; flex-wrap: nowrap; justify-content: center; }
@@ -971,7 +1014,7 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
   .trilho .rotulo { left: 70px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .tela-heroi { grid-template-rows: 52px minmax(0, 1fr); }
+  .tela-heroi { grid-template-rows: 52px minmax(0, 1fr) auto; }
   .tela-topo h2 { font-size: var(--fs-t); }
   .tela-heroi .trilho { padding: 8px 10px; }
   .trilho button { width: 56px; height: 56px; }
@@ -2406,7 +2449,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 }
 /* em pé: os prontos numa grade 2 × 2 embaixo do título (a barra do título cresce), números numa fileira, regras e
    prévia em coluna; rola só na vertical */
-.retrato .tela-heroi.tela-filter { grid-template-rows: auto minmax(0, 1fr) auto; }
+.retrato .tela-heroi.tela-filter { grid-template-rows: auto minmax(0, 1fr) auto auto; }
 .retrato .tela-filter .tela-topo { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 .retrato .tela-filter .fl-prontos { order: 3; flex: 1 0 100%; }
 .retrato .tela-filter .tela-topo .fechar { order: 2; }

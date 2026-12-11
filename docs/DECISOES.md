@@ -1280,3 +1280,39 @@ Formato: data — decisão — por quê.
     metade de baixo dela sumiria. Sem a chave, 360×760 mantém o letreiro a 2×.
   - **Tela mais baixa que isso (360×640):** a criação rola com "Criar herói" fixo embaixo. O esmaecido e "Mais abaixo"
     só aparecem quando há o que rolar, e somem no fim. Antes o esmaecido ficava sempre, mesmo sem nada embaixo.
+
+- **2026-12-11 — Arranjo baixo do HUD e avisos fora da arena e das janelas (F10, pedido da coordenação).**
+  - **Arranjo baixo (`html.hud-baixo`).** Vale na caixa estreita com menos de 740 px de desenho na altura (`HUD_LOW_H`);
+    o notebook 1366×768 a 100% deixa uns 641 px úteis. A menor janela em 1× é 1280×620 (`HUD_MIN_W`, `HUD_MIN_H`), e a
+    caixa alarga além de 16:9 até 1280·k se precisar.
+    - O menu desce para baixo do cartão da heroína, pela altura medida (`--heroi-h`).
+    - O cartão de morte e o balão do guia vão para o canto de cima à direita, por cima da rota. O balão fica sem a
+      seta, porque o botão alvo já pulsa.
+    - A Crônica fica com as 2 últimas linhas. Com a barra do chefe ou do raro, o nome da zona some, porque o nome do
+      chefe já está na barra.
+  - **Aviso no alto, no centro.** Fica logo abaixo do nome da zona (`--zona-h` medida), entre o cartão da heroína e a
+    rota. Acima do altar, ele encostava nos pés da heroína.
+    - Regra: nenhum aviso cruza o retângulo central da arena (a metade do meio na largura e na altura). O teste "HUD
+      em escala inteira" confere isso em todas as telas.
+  - **Com uma janela aberta, o aviso vai para uma faixa própria embaixo da Tela do Herói** (`Toasts inWindow`). Fica
+    fora do título, do subtítulo, do corpo e do trilho, e o aviso de cima some.
+    - Embaixo, e não no alto, para nada mudar de lugar quando ele aparece: o corpo só perde a ponta de baixo, que rola,
+      e o clique não erra o alvo.
+    - Dentro do diálogo ele fica na região viva que o leitor de tela anuncia, e o "Entendi" entra no Tab.
+  - **Celular deitado (até 520 px de altura).** As regras da caixa estreita e do arranjo baixo ficam dentro de
+    `@media (min-height: 521px)`. O seletor delas era mais forte e punha o menu em 5 colunas por cima dos globos
+    (regressão do bec5e2f).
+    - O aviso vira uma faixa da largura da caixa do HUD e cobre o cartão da heroína e a rota por uns segundos. No meio,
+      entre os dois, o mais longo dava 4 linhas e chegava ao meio da arena.
+    - O cartão de morte vai para o canto de cima à direita, como no arranjo baixo. Embaixo, ele cobria o globo de Vida
+      e o menu.
+    - O balão do guia também vai para cima da rota, sem a seta. O menu fica no canto de baixo à esquerda, e a seta
+      não apontava para nada.
+  - **Cartão das salas.** Na penúltima sala aparece só o rótulo da última ("Saída" ou "Chefe"), porque "Você está
+    aqui" encostava nele. A sala atual segue acesa, no título e no nome lido pelo leitor de tela.
+  - **Resumo do mapa (5 s) por cima da caixa da rota**, na mesma célula da grade e na mesma altura. Antes ele alongava
+    a coluna até o menu.
+  - **Balão do guia acima do menu medido (`--nav-h`).** Em 1920 com 9 telas, ele cobria a fileira das moedas (defeito
+    anterior).
+  - **A dica inicial não diz onde fica o balão** ("siga o balão do guia"). Ele fica embaixo no computador, mas em cima
+    em pé e no arranjo baixo, e "no canto de baixo" ficava errado nesses dois.

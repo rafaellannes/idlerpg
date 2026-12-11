@@ -5,7 +5,8 @@ import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
-import type { StateSnapshot } from '../../src/bridge/snapshots';
+import type { GoalView, StateSnapshot } from '../../src/bridge/snapshots';
+import type { MapReport } from '../../src/sim/game';
 import { setLang } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import { generateItem } from '../../src/sim/items';
@@ -19,6 +20,7 @@ import { RoomSender } from '../../src/worker/roomSender';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
+import { subtitleOf } from '../../src/ui/heroSubtitle';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
 import { pushToasts, toastList } from '../../src/ui/toasts';
@@ -28,7 +30,7 @@ import { BenchPanel, BenchPocket, REVEAL_MS, pickTool, resetBenchTool } from '..
 import { MerchantPanel, MerchantPocket, resetMerchant } from '../../src/ui/panels/merchant';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
-import { hudLayout, isPortrait, portraitScale } from '../../src/ui/layout';
+import { HUD_MIN_H, hudLayout, isPortrait, portraitScale } from '../../src/ui/layout';
 import { TalentsScreen } from '../../src/ui/panels/talents';
 import { SkillsScreen } from '../../src/ui/panels/skillScreen';
 import { SettingsPanel } from '../../src/ui/panels/settings';
@@ -46,7 +48,7 @@ afterEach(() => {
   render(null, host());
   // o que hudBoxFor põe no <html> não pode vazar para o teste seguinte (o --box-w de 1440 px de um teste de computador
   // deixava a caixa do HUD de um teste de celular com 1440 px, e o hud-estreito subia a barra do menu)
-  document.documentElement.classList.remove('hud-estreito');
+  document.documentElement.classList.remove('hud-estreito', 'hud-baixo');
   for (const v of ['--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
 });
 
@@ -440,6 +442,43 @@ describe('rota do mapa no navegador', () => {
     const r = box.getBoundingClientRect();
     expect(marks.length).toBe(5);
     expect(marks.filter((m) => { const q = m.getBoundingClientRect(); return q.left < r.left || q.right > r.right; })).toEqual([]);
+  });
+
+  // Coordenação (capturas de 1440 do master): com a sala atual vizinha da última, "Você está aqui" encostava em "Saída" e
+  // virava "Você está aquiSaída"
+  it.each([
+    { tela: '1440×900', w: 1440, h: 900, dpr: 1 },
+    { tela: '1280×720', w: 1280, h: 720, dpr: 1 },
+    { tela: '360×780 em pé', w: 360, h: 780, dpr: 2 },
+  ])('nenhum texto do cartão das salas encosta em outro, em qualquer sala de rotas de 2 a 6 salas ($tela)', async ({ w, h, dpr }) => {
+    // Arrange
+    await page.viewport(w, h);
+    hudBoxFor(w, h, dpr);
+    setLang('pt-BR');
+    const casos = [2, 3, 4, 5, 6].flatMap((rooms) => Array.from({ length: rooms }, (_, room) => room)
+      .flatMap((room) => [true, false].map((bossRoom) => ({ rooms, room, bossRoom }))));
+    const juntos: string[] = [];
+
+    // Act
+    for (const { rooms, room, bossRoom } of casos) {
+      const plan = Array.from({ length: rooms }, (_, i) => ({ boss: bossRoom && i === rooms - 1, rares: i % 2, events: i === 1 ? ['coffer'] : [] }));
+      render(<div class="hud-raiz"><div class="direita"><RoomTrail room={room} rooms={rooms} bossRoom={bossRoom} seconds={95} kills={31} foes={{ left: 23, total: 29 }} wave={{ n: 2, of: 3 }} plan={plan} /></div></div>, host());
+      await allFonts();
+      const box = document.querySelector<HTMLElement>('.trilha-caixa')!;
+      const textos = [...box.querySelectorAll<HTMLElement>('*')]
+        .filter((e) => visivel(e) && [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== ''))
+        .map((e) => { const q = document.createRange(); q.selectNodeContents(e); return { e, t: e.textContent!.trim(), r: q.getBoundingClientRect() }; });
+      for (const [i, a] of textos.entries()) for (const b of textos.slice(i + 1)) {
+        if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+        // menos de 4 px entre as letras na mesma altura também junta as palavras
+        const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (ox > -4 && oy > 0.5) juntos.push(`${rooms} salas, na ${room + 1}${bossRoom ? ' (chefe)' : ''}: "${a.t}" × "${b.t}"`);
+      }
+    }
+
+    // Assert
+    expect(juntos).toEqual([]);
   });
 
   it.each([
@@ -1088,10 +1127,11 @@ function TelaDoJogo({ st, morte = false }: { st: Signal<StateSnapshot>; morte?: 
 
 /** Classe e variáveis como o useHudBox do App, com a densidade da tela (`dpr`) do caso. Devolve a escala do HUD. */
 function hudBoxFor(w: number, h: number, dpr = 1): number {
-  const { portrait, box, k, wide } = hudLayout(w, h, dpr);
+  const { portrait, box, k, wide, low } = hudLayout(w, h, dpr);
   const st = document.documentElement.style;
   document.documentElement.classList.toggle('retrato', portrait);
   document.documentElement.classList.toggle('hud-estreito', !wide);
+  document.documentElement.classList.toggle('hud-baixo', low);
   st.setProperty('--box-w', `${box.width}px`);
   st.setProperty('--box-h', `${box.height}px`);
   st.setProperty('--k', String(k));
@@ -1374,13 +1414,15 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
   afterEach(() => {
     chronicle.value = [];
     toastList.value = [];
-    document.documentElement.classList.remove('retrato', 'hud-estreito');
+    document.documentElement.classList.remove('retrato', 'hud-estreito', 'hud-baixo');
     for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
   });
 
   // dpr: a densidade da tela (o teste roda em 1; a conta da escala usa a do caso)
   const TELAS_HUD = [
     { tela: '1280×720', w: 1280, h: 720, dpr: 1 },
+    { tela: '1366×641 (notebook 1366×768 a 100%, com as barras do navegador)', w: 1366, h: 641, dpr: 1 },
+    { tela: `1280×${HUD_MIN_H} (a menor janela em 1×)`, w: 1280, h: HUD_MIN_H, dpr: 1 },
     { tela: '1366×768', w: 1366, h: 768, dpr: 1 },
     { tela: '1440×900', w: 1440, h: 900, dpr: 1 },
     { tela: '1440×900 com densidade 2', w: 1440, h: 900, dpr: 2 },
@@ -1390,34 +1432,54 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
     { tela: '3840×2160', w: 3840, h: 2160, dpr: 1 },
     { tela: '768×1024 em pé com densidade 2', w: 768, h: 1024, dpr: 2 },
     { tela: '360×780 em pé com densidade 2', w: 360, h: 780, dpr: 2 },
+    { tela: '844×390 celular deitado com densidade 2', w: 844, h: 390, dpr: 2 },
   ];
-  const CENAS_HUD = ['patio', 'covil-chefe', 'morte'] as const;
+  // fim-de-mapa: o resumo do mapa (5 s) e o objetivo pequeno do mapa deixam a coluna da direita no maior tamanho
+  const CENAS_HUD = ['patio', 'covil-chefe', 'morte', 'fim-de-mapa'] as const;
+  const OBJETIVO: GoalView = {
+    kind: 'marked', room: 1, done: false,
+    rewards: [{ kind: 'material', chance: 0.4 }, { kind: 'bar', chance: 0.35 }, { kind: 'chest', chance: 0.25 }],
+    materials: [{ kind: 'polish', amount: 1, chance: 1 }], bar: { have: 2, need: 5, kind: 'ascension', amount: 1 }, chestItems: 2,
+  };
+  const RESUMO: MapReport = { content: 'z1', ticks: 1240, kills: 41, xp: 5120, gold: 312, items: 4, rewards: [],
+    best: { id: 'melhor', baseId: 'broadsword', rarity: 1, name: null, better: true, unique: null } };
   it.each(CENAS_HUD.flatMap((cena) => TELAS_HUD.map((t) => ({ cena, ...t }))))('$cena em $tela: toda pixel art do HUD em escala inteira na tela, sem grupo sobre outro', async ({ cena, tela, w, h, dpr }) => {
     // Arrange
     await page.viewport(w, h);
     const k = hudBoxFor(w, h, dpr);
+    const low = document.documentElement.classList.contains('hud-baixo');
     setLang('pt-BR');
-    const g = cenaGame(cena === 'morte' ? 'patio' : cena);
+    const jogo = cena === 'morte' || cena === 'fim-de-mapa' ? 'patio' : cena;
+    const g = cenaGame(jogo);
     const c = client();
     c.hud.value = buildFrame(g);
-    await playCena(cena === 'morte' ? 'patio' : cena, g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    await playCena(jogo, g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    if (cena === 'fim-de-mapa' && c.hud.value?.map) c.hud.value = { ...c.hud.value, map: { ...c.hud.value.map, goal: OBJETIVO } };
     const base = buildState(g, []);
     const st = signal<StateSnapshot>(cena === 'morte'
       ? { ...base, death: { killer: 'skeleton', tier: 'normal', dmgType: 'phys', amount: 42, content: 'z1', failed: [], potions: 0, potionsMax: 3, tips: [] } }
-      : base);
+      : cena === 'fim-de-mapa' ? { ...base, report: RESUMO } : base);
     chronicle.value = [
       { id: 0, at: 4, key: 'chron.event.coffer', params: {}, tone: 'event' },
       { id: 1, at: 12, key: 'chron.level', params: { level: 6 }, tone: 'plain' },
       { id: 2, at: 31, key: 'chron.drop', params: { base: 'broadsword', rarity: 1 }, tone: 'encantado' },
     ];
-    // um dos avisos mais longos (largura máxima da faixa): na caixa estreita ele não pode cobrir a crônica nem o cartão
-    pushToasts([{ id: 7, key: 'toast.gotChainGift', kind: 'good', params: { zone: 'z1', id: 'brutality' } }], 40);
+    // os avisos mais longos (largura máxima da faixa): na caixa estreita eles não podem cobrir a crônica nem o cartão; no
+    // Pátio, a dica "Seu herói luta sozinho…" com o botão Entendi, que a coordenação viu nos pés da heroína (com prazo
+    // longo: em 4K a cena passa dos 4,5 s de um aviso comum antes da medida)
+    toastList.value = [cena === 'patio'
+      ? { id: 7, key: 'tip.idleAuto', kind: 'tip', params: { n: 3 }, until: Date.now() + 120_000 }
+      : { id: 7, key: 'toast.gotChainGift', kind: 'good', params: { zone: 'z1', id: 'brutality' }, until: Date.now() + 120_000 }];
 
     // Act
     render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} morte={cena === 'morte'} /></RuntimeProvider>, host());
     await allFonts();
     await new Promise((r) => requestAnimationFrame(r));
+    if (cena === 'fim-de-mapa') await waitFor(() => document.querySelector('.direita .report-card') && document.querySelector('.objetivo-mapa'));
     const pecas = await pecasPixelArt(document.querySelector('.hud-raiz')!);
+    // as entradas (aviso, resumo do mapa: opacidade 0 → 1) terminam antes da captura e da medida; sem a captura (4K)
+    // nenhum quadro passa até aqui e o aviso ainda estaria invisível
+    for (const a of document.getAnimations()) if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     if (w < 3000) await page.screenshot({ path: `../../art/raw/telas2/hud-inteiro/${cena}-${w}x${h}@${dpr}.png` });
 
     // Assert: cada pixel da arte vira um número inteiro de pixels da tela (k × densidade inteiro); antes, 0,84 em 1440×900
@@ -1426,8 +1488,22 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
     const fracionarias = pecas.filter((p) => !(inteiro(p.sx * dpr) && inteiro(p.sy * dpr)))
       .map((p) => `${p.nome} ${(p.sx * dpr).toFixed(3)}×${(p.sy * dpr).toFixed(3)}`);
     expect(fracionarias).toEqual([]);
-    expect(pecas.length).toBeGreaterThan(cena === 'covil-chefe' ? 20 : 15);
+    expect(pecas.length).toBeGreaterThan(cena === 'covil-chefe' ? 20 : 12);
     expect(pecas.filter((p) => p.el.matches('.moeda-icone')).length).toBe(3); // as moedas entram na conta (esperavam arte 1×)
+    // nenhum aviso cruza o retângulo central da arena (a metade do meio na largura e na altura), onde a heroína luta
+    const arena = document.querySelector<HTMLElement>('.mundo .arena-host')!.getBoundingClientRect();
+    const centro = { left: arena.left + arena.width / 4, right: arena.right - arena.width / 4, top: arena.top + arena.height / 4, bottom: arena.bottom - arena.height / 4 };
+    const avisos = [...document.querySelectorAll<HTMLElement>('.toast')].filter(visivel).map((e) => e.getBoundingClientRect());
+    // (em pé e no celular deitado, com o cartão de morte, o aviso some: os dois não cabem fora da arena)
+    expect(avisos.length).toBe((tela.includes('em pé') || h <= 520) && cena === 'morte' ? 0 : 1);
+    expect(avisos.filter((r) => r.right > centro.left && r.left < centro.right && r.bottom > centro.top && r.top < centro.bottom)
+      .map((r) => `${r.left.toFixed(0)},${r.top.toFixed(0)}-${r.right.toFixed(0)},${r.bottom.toFixed(0)}`)).toEqual([]);
+    // celular deitado (até 520 px de altura): vale o arranjo dele (menu em 2 colunas no canto de baixo à esquerda, sem a
+    // Crônica), não o da caixa estreita, que punha o menu em 5 colunas por cima dos globos
+    if (h <= 520) {
+      expect(getComputedStyle(document.querySelector('.menu')!).gridTemplateColumns.split(' ').length).toBe(2);
+      expect(visivel(document.querySelector('.cronica')!)).toBe(false);
+    }
     if (tela.includes('em pé')) return;
     // na paisagem: os grupos não se cobrem e ficam na tela (a crônica e o menu sobem para cima dos globos quando não cabem
     // ao lado; o cartão de morte fica no lugar da crônica, por cima dela)
@@ -1442,6 +1518,11 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       for (const b of caixas) {
         if (a.sel >= b.sel || a.el.contains(b.el) || b.el.contains(a.el)) continue;
         if ([a.sel, b.sel].includes('.cronica') && [a.sel, b.sel].includes('.hud-raiz .death-card')) continue;
+        // no arranjo baixo o cartão de morte vai para o canto de cima à direita, por cima da rota (o mapa recomeça)
+        if ((low || h <= 520) && [a.sel, b.sel].includes('.direita') && [a.sel, b.sel].includes('.hud-raiz .death-card')) continue;
+        // no celular deitado o aviso cobre o cartão da heroína e a rota por uns segundos: entre os dois o mais longo dava 4
+        // linhas e chegava ao meio da arena
+        if (h <= 520 && [a.sel, b.sel].includes('.toast') && ([a.sel, b.sel].includes('.heroi') || [a.sel, b.sel].includes('.direita'))) continue;
         const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
         const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
         if (ox > 0.5 && oy > 0.5) sobre.push(`${a.sel} × ${b.sel}: ${ox.toFixed(0)}×${oy.toFixed(0)}`);
@@ -1449,6 +1530,61 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
     }
     expect(sobre).toEqual([]);
   });
+});
+
+// Coordenação (capturas de 1440 do master): com uma janela aberta, o aviso ficava no alto, por cima do título e do
+// subtítulo ("A heroína está em Pátio em Cinzas, Cír…" nos Mapas) e da faixa dos pontos nos Talentos. A regra da game-ui:
+// o aviso nunca fica sobre uma janela aberta.
+describe('avisos com a Tela do Herói aberta', () => {
+  afterEach(() => { openWindow.value = null; toastList.value = []; document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  const TELAS = [
+    { tela: '1440×900', w: 1440, h: 900, dpr: 1 },
+    { tela: '1280×720', w: 1280, h: 720, dpr: 1 },
+    { tela: '844×390 deitado', w: 844, h: 390, dpr: 2 },
+    { tela: '360×780 em pé', w: 360, h: 780, dpr: 2 },
+  ];
+  // os dois mais longos: o presente da 1ª vitória e a dica "Seu herói luta sozinho…" (com o botão Entendi)
+  const AVISOS: { aviso: string; key: string; kind: 'good' | 'tip'; params: Record<string, string | number> }[] = [
+    { aviso: 'presente', key: 'toast.gotChainGift', kind: 'good', params: { zone: 'z1', id: 'brutality' } },
+    { aviso: 'dica', key: 'tip.idleAuto', kind: 'tip', params: { n: 3 } },
+  ];
+  it.each((['maps', 'talents', 'inventory', 'bench'] as const).flatMap((tab) => TELAS.flatMap((t) => AVISOS.map((a) => ({ tab, ...t, ...a })))))(
+    '$tab em $tela com o aviso $aviso: o aviso fica fora da janela (título, subtítulo, fechar, corpo e trilho)', async ({ tab, w, h, dpr, key, kind, params }) => {
+      // Arrange
+      await page.viewport(w, h);
+      hudBoxFor(w, h, dpr);
+      const { c, state } = hudGame();
+      openWindow.value = tab;
+      toastList.value = [{ id: 9, key, kind, params, until: Date.now() + 120_000 }];
+
+      // Act
+      render(
+        <RuntimeProvider value={{ client: c, sfx: null }}>
+          <main class="jogo">
+            <HeroScreen tabs={TAB_ORDER} dots={{}} subtitle={(id) => subtitleOf(id, state)}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen>
+            <Toasts />
+          </main>
+        </RuntimeProvider>,
+        host(),
+      );
+      await allFonts();
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const a of document.getAnimations()) if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+      await page.screenshot({ path: `../../art/raw/telas2/aviso-na-janela/${tab}-${w}x${h}-${key.replace(/\./g, '-')}.png` });
+
+      // Assert: um aviso só, inteiro na tela, sem cruzar nenhuma peça da janela
+      const avisos = [...document.querySelectorAll<HTMLElement>('.toast')].filter(visivel);
+      expect(avisos.length).toBe(1);
+      const r = avisos[0]!.getBoundingClientRect();
+      expect([r.left >= 0, r.top >= 0, r.right <= w, r.bottom <= h]).toEqual([true, true, true, true]);
+      const pecas = [...document.querySelectorAll<HTMLElement>('.tela-topo > *, .tela-corpo, .tela-heroi .trilho')].filter(visivel);
+      expect(pecas.length).toBeGreaterThanOrEqual(3);
+      expect(pecas.filter((p) => {
+        const q = p.getBoundingClientRect();
+        return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 0.5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 0.5;
+      }).map((p) => p.className || p.tagName)).toEqual([]);
+    });
 });
 
 function uniqueBagState(): StateSnapshot {
@@ -2213,13 +2349,17 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
 
   it.each([
-    { tela: 'computador', w: 1440, h: 900 },
-    { tela: 'computador-largo', w: 1920, h: 1080 },
-    { tela: 'celular-em-pe', w: 360, h: 780 },
-  ])('no nível 3 com 1 ponto: o guia aponta para Talentos e a tela de Skills diz o motivo e leva até lá ($tela)', async ({ tela, w, h }) => {
+    { tela: 'computador', w: 1440, h: 900, todas: false },
+    { tela: 'computador-largo', w: 1920, h: 1080, todas: false },
+    { tela: 'computador-largo-9-telas', w: 1920, h: 1080, todas: true },
+    { tela: 'computador-baixo', w: 1280, h: 720, todas: true },
+    { tela: 'notebook', w: 1366, h: 641, todas: true },
+    { tela: 'celular-deitado', w: 844, h: 390, todas: true, dpr: 2, soBalao: true },
+    { tela: 'celular-em-pe', w: 360, h: 780, todas: false },
+  ])('no nível 3 com 1 ponto: o guia aponta para Talentos e a tela de Skills diz o motivo e leva até lá ($tela)', async ({ tela, w, h, todas, dpr, soBalao }) => {
     // Arrange: heroína nova (guia ligado), nível 3, 1 ponto de skill e nenhum de atributo
     await page.viewport(w, h);
-    hudBoxFor(w, h);
+    hudBoxFor(w, h, dpr ?? 1);
     setLang('pt-BR');
     const g = new Game(newGameState(3));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -2229,7 +2369,8 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     g.char!.attrPoints = 0;
     g.apply({ type: 'setAi', ai: g.char!.ai }); // um comando qualquer atualiza o guia e libera Skills e Talentos, como subir de nível
     const state = buildState(g, []);
-    const tabs = TAB_ORDER.filter((id) => state.tabs.includes(id === 'talents' ? 'skills' : id) || id === 'settings');
+    // todas: o menu com as 9 telas (3 fileiras em 4 colunas): o balão não pode cobrir a fileira de cima nem as moedas
+    const tabs = todas ? TAB_ORDER : TAB_ORDER.filter((id) => state.tabs.includes(id === 'talents' ? 'skills' : id) || id === 'settings');
 
     // Act: o HUD com o balão do guia
     render(
@@ -2252,6 +2393,20 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     const pontaX = ponta.display === 'none' ? null
       : bubble.getBoundingClientRect().left + (bubble.offsetWidth - bubble.clientLeft - parseFloat(ponta.right) - parseFloat(ponta.width) / 2 - 1) * kb;
     const alvo = target?.getBoundingClientRect();
+    // no arranjo baixo e no celular deitado o balão fica em cima da rota, sem seta
+    const baixo = document.documentElement.classList.contains('hud-baixo') || (!isPortrait(w, h) && h <= 520);
+    const b = bubble.getBoundingClientRect();
+    const cobre = ['.dock', '.heroi', '.direita', '.bloco'].filter((sel) => {
+      const r = document.querySelector<HTMLElement>(sel)!.getBoundingClientRect();
+      return Math.min(b.right, r.right) - Math.max(b.left, r.left) > 0.5 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 0.5;
+    });
+    // celular deitado: só o balão (a tela de Skills ainda não tem arranjo deitado, anotado para depois)
+    if (soBalao) {
+      expect(pontaX).toBeNull();
+      expect(cobre.filter((sel) => sel !== '.direita')).toEqual([]);
+      expect(bubbleText).toContain('Talentos');
+      return;
+    }
     render(null, host());
     // e a tela de Skills
     mountSkillScreen(state);
@@ -2267,6 +2422,9 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
       expect(pontaX).toBeGreaterThanOrEqual(alvo!.left);
       expect(pontaX).toBeLessThanOrEqual(alvo!.right);
     }
+    // o balão não cobre o menu, o cartão nem o altar; no arranjo baixo ele fica sobre a rota, sem seta (o alvo pulsa)
+    if (!isPortrait(w, h)) expect(cobre.filter((sel) => !(baixo && sel === '.direita'))).toEqual([]);
+    if (baixo) expect(pontaX).toBeNull();
     expect(bubbleText).toContain('Talentos');
     expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. O ponto de Talento entra na árvore: gaste em Talentos.');
     expect(outside([go])).toEqual([]);

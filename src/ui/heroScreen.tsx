@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { t, tn } from '../i18n';
 import { dims, menuIcon } from './icons';
 import { WindowBoundary } from './kit';
+import { Toasts } from './hud';
 import { closeWindow, openWindow, selectTab, type TabId } from './nav';
 import { prefs } from './prefs';
 import { shortcutLabel } from './hotkeys';
@@ -87,6 +88,8 @@ function Open({ id, tabs, dots, counts, sub, children }: {
       <div class={`tela-corpo janela janela-${id} ${FULL.has(id) ? 'tela-cheia' : ''}`} role="tabpanel" id="tela-painel" aria-labelledby="tela-titulo">
         <div class="janela-corpo"><WindowBoundary resetKey={id}>{children}</WindowBoundary></div>
       </div>
+      {/* o aviso numa faixa só dele embaixo da tela, fora do título e do corpo (vazia, ela não ocupa altura) */}
+      <Toasts inWindow />
     </section>
   );
 }

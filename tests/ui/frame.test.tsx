@@ -77,6 +77,19 @@ describe('RoomTrail', () => {
     expect(here?.textContent).toContain('2');
   });
 
+  it('na penúltima sala deve mostrar só o rótulo da última ("Você está aqui" encostava em "Saída"), sem perder os dois nos nomes', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={3} rooms={5} seconds={20} kills={12} bossRoom={false} />);
+
+    // Assert
+    expect(screen.queryByText('Você está aqui')).toBeNull();
+    expect(screen.getByText('Saída')).toBeTruthy();
+    expect(screen.getAllByRole('listitem').slice(3).map((li) => li.getAttribute('aria-label'))).toEqual(['Sala 4: você está aqui', 'Sala 5: saída']);
+  });
+
   it('cada sala deve dizer se foi vencida, se é a atual ou o que vem, e a última se é chefe ou saída', () => {
     // Arrange
     setLang('pt-BR');

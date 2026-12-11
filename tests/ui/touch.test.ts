@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setLang, t } from '../../src/i18n';
 import { touchKey } from '../../src/ui/touch';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -18,5 +19,19 @@ describe('touchKey', () => {
 
     // Act + Assert
     expect([touchKey('onb.equip', true), touchKey('onb.attrs', false)]).toEqual(['onb.equip', 'onb.attrs']);
+  });
+});
+
+describe('dica inicial', () => {
+  it('não deve dizer em que canto fica o balão do guia (embaixo no computador; em cima em pé e no notebook baixo)', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    const text = t('tip.start');
+
+    // Assert
+    expect(text).toContain('balão');
+    expect(text).not.toMatch(/baixo|cima|canto/);
   });
 });
