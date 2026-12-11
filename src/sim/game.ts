@@ -7,6 +7,7 @@ import type { HeroAilment } from './heroAilments';
 import { circleRule } from './circleRules';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
+import { EMPTY_SEL, checkCrucible, crucibleRng, rollCrucible, type CruciblePiece, type CrucibleResult, type CrucibleSel } from './crucible';
 import { activeFilter, evaluateFilter, type FilterAction } from './filter';
 import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, sellPrice, slotOf } from './items';
 import { awakenLevel, recordUnique, rollBossUnique, rollGlobalUnique, globalUniqueChance, GAMBLE_PITY, gambleCandidates } from './uniques';
@@ -34,7 +35,7 @@ const COMMAND_LOG_SIZE = 100;
 /** Marca em `seenTips` de que o aviso de bolsa cheia já apareceu (aparece uma vez por conta). */
 const BAG_FULL_TIP = 'invFull';
 /** Comandos que só mudam estado de tela (não precisam disparar save). */
-const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'dismissDeath', 'shopView']);
+const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'crucibleSet', 'dismissDeath', 'shopView']);
 
 export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
 
@@ -138,6 +139,9 @@ export class Game {
   private ruleCircle = 0;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** Crisol: seleção da tela (só na sessão, como a peça da Bancada) e o resultado da última fusão. */
+  crucibleSel: CrucibleSel = EMPTY_SEL;
+  crucibleLast: { itemId: string; before: Item; fate: CrucibleResult['fate']; delta: AbsDelta | null; n: number } | null = null;
   /** Área cujo estoque o Mercador mostra (só da tela; null = a área atual). */
   shopArea: string | null = null;
   /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
@@ -1358,6 +1362,11 @@ export class Game {
         this.shopArea = cmd.area;
         return { ok: true };
       }
+      case 'crucibleSet': {
+        this.crucibleSel = { baseId: cmd.baseId, donorIds: [...new Set(cmd.donorIds)].slice(0, 2), keep: cmd.keep.slice(0, 5) };
+        return { ok: true };
+      }
+      case 'recombine': return this.counted(this.recombine(c, { baseId: cmd.baseId, donorIds: cmd.donorIds, keep: cmd.keep }, cmd.confirm ?? false), 'craft');
       case 'benchSelect': {
         if (this.benchItem !== cmd.itemId) this.benchLast = null;
         this.benchItem = cmd.itemId;
@@ -1769,6 +1778,57 @@ export class Game {
         src: 'lab', tick: this.s.tick, era: this.s.era.id,
       }));
     }
+    this.touch();
+    return { ok: true };
+  }
+
+  /** Peças que podem entrar no Crisol: a bolsa e o equipado (o baú fica de fora, como na Bancada). */
+  cruciblePieces(c: Character): Map<string, CruciblePiece> {
+    const out = new Map<string, CruciblePiece>();
+    for (const it of c.inventory) out.set(it.id, { item: it, equipped: false });
+    for (const sl of EQUIP_SLOTS) {
+      const it = c.equipment[sl];
+      if (it) out.set(it.id, { item: it, equipped: true });
+    }
+    return out;
+  }
+
+  /**
+   * Crisol: funde a base com as doadoras. Os marcados vêm com a chance da tabela; o resto é sorteado de novo; as doadoras
+   * somem (a equipada deixa o espaço vazio); cobra a Cinza de cada peça. Pede confirmação se uma doadora é Primorosa ou
+   * está equipada.
+   */
+  private recombine(c: Character, sel: CrucibleSel, confirm: boolean): CommandResult {
+    const pieces = this.cruciblePieces(c);
+    const chk = checkCrucible(sel, pieces);
+    if (!chk.ok || !chk.base) return { ok: false, err: chk.reason ?? 'err.unknown' };
+    if (!this.eco.canAfford(chk.costs)) return { ok: false, err: 'craft.err.cost' };
+    if (chk.needsConfirm && !confirm) return { ok: false, err: 'confirm.crucible', needsConfirm: true };
+    const base = chk.base;
+    const baseEquipped = pieces.get(base.id)?.equipped === true;
+    const anyEquipped = baseEquipped || chk.donors.some((d) => pieces.get(d.id)?.equipped === true);
+    const statsBefore = baseEquipped ? computeStats(c) : null;
+    const scoreBefore = statsBefore ? this.score(statsBefore) : null;
+    if (!this.eco.spend(chk.costs, 'craft:crucible')) return { ok: false, err: 'craft.err.cost' };
+    const before = structuredClone(base);
+    const r = rollCrucible(base, chk.donors, chk.kept, crucibleRng(base, chk.donors));
+    base.affixes = r.affixes;
+    base.actions += 1;
+    if (base.clamp && !base.affixes.some((a) => a.id === base.clamp)) base.clamp = null;
+    for (const d of chk.donors) {
+      this.removeFromInventory(c, d.id);
+      for (const sl of EQUIP_SLOTS) if (c.equipment[sl]?.id === d.id) delete c.equipment[sl];
+      if (this.benchItem === d.id) this.benchItem = null;
+    }
+    if (anyEquipped) this.refreshRun();
+    const statsAfter = baseEquipped ? computeStats(c) : null;
+    const scoreAfter = statsAfter ? this.score(statsAfter) : null;
+    this.crucibleLast = {
+      itemId: base.id, before, fate: r.fate,
+      delta: statsBefore && scoreBefore && statsAfter && scoreAfter ? absDelta(statsBefore, scoreBefore, statsAfter, scoreAfter) : null,
+      n: (this.crucibleLast?.n ?? 0) + 1,
+    };
+    this.crucibleSel = { baseId: base.id, donorIds: [], keep: [] };
     this.touch();
     return { ok: true };
   }

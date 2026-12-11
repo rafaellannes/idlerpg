@@ -1,5 +1,15 @@
 {
   "tierIlvl": [1, 8, 18, 30, 44],
+  "families": {
+    "phys": ["physAdd", "physInc", "attackSpeedInc", "critChanceInc", "critMulti", "bleedChance", "lifeLeech", "rankMain"],
+    "fire": ["fireAdd", "fireInc", "firePen", "igniteChance", "eleInc"],
+    "cold": ["coldAdd", "coldInc", "coldPen", "freezeChance", "eleInc"],
+    "light": ["lightAdd", "lightInc", "lightPen", "shockChance", "eleInc"],
+    "defense": ["life", "lifeInc", "lifeRegen", "armor", "armorInc", "evade", "block", "thorns", "damageTakenRed"],
+    "res": ["resFire", "resCold", "resLight", "resAll"],
+    "utility": ["mana", "manaRegen", "str", "dex", "int", "vit", "moveSpeedInc", "itemFind", "goldFind", "xpGainInc", "cdr", "areaInc",
+      "rankAll", "rankArea", "furyOnHit", "lifeOnKill", "ailingDamageInc", "bossDamageInc", "potionHealInc", "potionCharges"]
+  },
   "affixes": [
     { "id": "life", "stat": "life", "int": true, "weight": 120, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield", "amulet", "ring"],
       "tiers": [[5, 12], [13, 24], [25, 40], [41, 60], [61, 85]] },

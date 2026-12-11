@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BenchView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, CrucibleView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -16,6 +16,7 @@ import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, sto
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
+import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
 import { legendXpToNext, xpToNext, type Game } from './game';
@@ -577,6 +578,46 @@ function fervorView(g: Game, c: Character, running: number | null): FervorView {
   };
 }
 
+/** Crisol: a seleção guardada (`crucibleSet`), validada pela mesma função do comando, e a última fusão. */
+function crucibleView(g: Game): CrucibleView {
+  const c = g.char;
+  const sel = g.crucibleSel;
+  const empty: CrucibleView = { sel, eligible: [], affixes: [], preview: null, last: null };
+  if (!c) return empty;
+  const pieces = g.cruciblePieces(c);
+  const base = sel.baseId ? pieces.get(sel.baseId)?.item ?? null : null;
+  const inSel = [base, ...sel.donorIds.map((id) => pieces.get(id)?.item ?? null)].filter((x): x is Item => x !== null);
+  const keptIds = new Set(sel.keep.map((k) => `${k.itemId}:${k.affixId}`));
+  const keptStats = new Set(sel.keep.map((k) => {
+    const a = inSel.find((i) => i.id === k.itemId)?.affixes.find((x) => x.id === k.affixId);
+    return a ? DATA.affixById.get(a.id)?.stat : undefined;
+  }));
+  const keepMax = base ? maxAffixes(base.rarity) : 0;
+  const chk = base ? checkCrucible(sel, pieces) : null;
+  const last = g.crucibleLast;
+  const lastItem = last ? pieces.get(last.itemId)?.item : undefined;
+  return {
+    sel,
+    eligible: [...pieces.values()].map(({ item, equipped }) => {
+      const reason = pieceReason(item, base, base !== null && item.id !== base.id);
+      return { itemId: item.id, equipped, ok: reason === null, reason };
+    }),
+    affixes: inSel.flatMap((it) => it.affixes.map((a) => {
+      const { stat, range } = resolveAffix(a, it);
+      const kept = keptIds.has(`${it.id}:${a.id}`);
+      const blocked = kept ? null : keptStats.has(stat) ? 'crucible.blocked.stat' : sel.keep.length >= keepMax ? 'crucible.blocked.max' : null;
+      return { itemId: it.id, affixId: a.id, stat, tier: a.tier, value: affixValue(a, it), min: range[0], max: range[1], kept, blocked };
+    })),
+    preview: chk && base ? {
+      ok: chk.ok, reason: chk.reason, needsConfirm: chk.needsConfirm, perAffix: chk.perAffix, all: chk.all,
+      rolledMin: chk.rolledMin, rolledMax: chk.rolledMax, keepMax: chk.keepMax,
+      costs: chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) })),
+      families: rerollFamilies(baseOf(base).slot, chk.kept, inSel),
+    } : null,
+    last: last && lastItem ? { item: itemView(g, lastItem, false), fate: last.fate, delta: last.delta, n: last.n } : null,
+  };
+}
+
 function benchView(g: Game): BenchView | null {
   const id = g.benchItem;
   const c = g.char;
@@ -843,6 +884,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     settings: { ...g.s.settings },
     trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),
     bench: benchView(g),
+    crucible: crucibleView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     trades: tradesView(g),
     merchant: merchantView(g),

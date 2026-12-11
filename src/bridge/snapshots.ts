@@ -304,6 +304,27 @@ export interface FervorView {
   points: { effect: FervorEffect; checks: CheckResult[]; ok: boolean }[];
 }
 
+/** Crisol: tudo pronto do worker (a tela não calcula chance, custo nem sorteados). */
+export interface CrucibleView {
+  sel: { baseId: string | null; donorIds: string[]; keep: { itemId: string; affixId: string }[] };
+  /** Peças da bolsa e do equipado: entram ou não, com o motivo (i18n) pela seleção atual (tipo da base; doadora travada). */
+  eligible: { itemId: string; equipped: boolean; ok: boolean; reason: string | null }[];
+  /** Afixos das peças no Crisol, por peça: `kept` marcado; `blocked` (i18n) quando marcar agora seria recusado. */
+  affixes: { itemId: string; affixId: string; stat: StatKey; tier: number; value: number; min: number; max: number; kept: boolean; blocked: string | null }[];
+  preview: {
+    ok: boolean; reason: string | null; needsConfirm: boolean;
+    /** Chance de cada marcado vir e de todos virem. */
+    perAffix: number; all: number;
+    /** Afixos sorteados se todos os marcados vierem (min) e se nenhum vier (max); o teto de marcados da raridade da base. */
+    rolledMin: number; rolledMax: number; keepMax: number;
+    costs: { kind: string; amount: number; have: number }[];
+    /** De onde vem o resto, por família de afixo (soma 1; i18n `family.<id>`), pela mesma conta do sorteio. */
+    families: { family: string; chance: number }[];
+  } | null;
+  /** Última fusão: o item novo, o destino de cada afixo (veio, novo, caiu) e a diferença absoluta quando a base está equipada. */
+  last: { item: ItemView; fate: { affixId: string; outcome: 'kept' | 'new' | 'lost' }[]; delta: { dps: number; life: number; ehp: number } | null; n: number } | null;
+}
+
 export interface BenchView {
   item: ItemView;
   /** O item está equipado (o ganho do antes → depois vale para o personagem). */
@@ -377,6 +398,8 @@ export interface StateSnapshot {
   settings: GameSettings;
   trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
   bench: BenchView | null;
+  /** Crisol (recombinador): seleção, peças que entram, afixos para manter, prévia e o resultado da última fusão. */
+  crucible: CrucibleView;
   vendor: { id: string; price: number }[];
   /**
    * Trocas com taxa fixa no Mercador: `give` de `from` vira `get` de `to`; `max` = quantas dá para fazer agora.

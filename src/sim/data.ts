@@ -121,6 +121,8 @@ function loadData() {
 
   const affixById = new Map<string, AffixDef>();
   for (const a of affixes.affixes) affixById.set(a.id, a);
+  const familyStats = new Set(Object.values(affixes.families).flat());
+  for (const a of affixes.affixes) if (!familyStats.has(a.stat)) throw new Error(`Afixo ${a.id}: stat ${a.stat} sem família (affixes.json → families)`);
   // Lista da peça: os stats que os afixos de cada espaço podem dar. O implícito da base precisa estar nela (a arma nunca
   // tem resistência); as bases especiais (o anel da Ruptura) e os Abrasados têm identidade própria e ficam de fora.
   const slotStats = new Map<SlotId, ReadonlySet<StatKey>>(SLOT_IDS.map((sl) => [sl, new Set(affixes.affixes.filter((a) => a.slots.includes(sl)).map((a) => a.stat))]));

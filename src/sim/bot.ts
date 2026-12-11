@@ -2,7 +2,8 @@ import presetsJson from '../data/presets.json';
 import { z } from 'zod';
 import { DATA } from './data';
 import { checkCraft } from './crafting';
-import { bestTierForIlvl, equipSlotsFor } from './items';
+import { bestTierForIlvl, equipSlotsFor, slotOf } from './items';
+import { checkCrucible, crucibleCosts } from './crucible';
 import type { Game } from './game';
 import { classOf } from './stats';
 import { EQUIP_SLOTS, type AttrKey } from './state';
@@ -162,6 +163,56 @@ export function equipUniques(game: Game, p: BuildPreset): void {
   }
 }
 
+/** Opções do jogador automático (só simulador e sondas): o Crisol fica desligado até a medida dele virar regra do bot. */
+export const botOptions = { crucible: false };
+/** Medida do Crisol no simulador: fusões, doadoras gastas e Cinza paga. */
+export const botCrucibleStats = { fusions: 0, donors: 0, ash: 0 };
+
+/**
+ * Crisol como um jogador faria (simulador): nunca mexe no equipado. Para cada espaço, junta as 2 peças da bolsa daquele
+ * tipo com os afixos que mais valem para a build (cada afixo medido numa peça só com ele, pelo critério do "Equipar
+ * melhorias"), marca os 2 melhores e funde; o "Equipar melhorias" do mapa seguinte veste o resultado se ele for melhor.
+ * Uma fusão por mapa, só com Cinza de sobra (o dobro do custo) e só se a melhor marca vale mais que o pior afixo do equipado.
+ */
+export function useCrucible(game: Game): void {
+  const c = game.char;
+  if (!c) return;
+  for (const slot of EQUIP_SLOTS) {
+    const worn = c.equipment[slot];
+    if (!worn || worn.rarity === 3) continue;
+    const bag = c.inventory.filter((i) => i.rarity > 0 && i.rarity < 3 && !i.locked && slotOf(i) === slotOf(worn));
+    if (bag.length < 2) continue;
+    const value = (it: typeof worn, affixId: string): number => {
+      const a = it.affixes.find((x) => x.id === affixId)!;
+      return game.compare({ ...it, id: '__crisol', affixes: [a] }).gain;
+    };
+    const scored = bag.map((it) => ({ it, vals: it.affixes.map((a) => ({ itemId: it.id, affixId: a.id, v: value(it, a.id) })).toSorted((a, b) => b.v - a.v) }));
+    scored.sort((a, b) => (b.vals[0]?.v ?? 0) - (a.vals[0]?.v ?? 0) || b.it.rarity - a.it.rarity);
+    const [first, second] = scored;
+    if (!first || !second) continue;
+    const wornFloor = worn.affixes.length ? Math.min(...worn.affixes.map((a) => value(worn, a.id))) : 0;
+    if ((first.vals[0]?.v ?? 0) <= wornFloor) continue;
+    // A base é a de raridade mais alta (mais afixos e o teto de marcados); a outra entra como doadora.
+    const [base, donor] = first.it.rarity >= second.it.rarity ? [first.it, second.it] : [second.it, first.it];
+    const ranked = [...first.vals, ...second.vals].toSorted((a, b) => b.v - a.v);
+    const keep: { itemId: string; affixId: string }[] = [];
+    for (const k of ranked) {
+      if (keep.length >= 2 || k.v <= 0) break;
+      const sel = { baseId: base.id, donorIds: [donor.id], keep: [...keep, { itemId: k.itemId, affixId: k.affixId }] };
+      if (checkCrucible(sel, game.cruciblePieces(c)).ok) keep.push({ itemId: k.itemId, affixId: k.affixId });
+    }
+    const cost = crucibleCosts([base, donor]).find((x) => x.kind === 'ash')?.amount ?? 0;
+    if (game.eco.balance('ash') < cost * 2) return;
+    const r = game.apply({ type: 'recombine', baseId: base.id, donorIds: [donor.id], keep, confirm: true });
+    if (r.ok) {
+      botCrucibleStats.fusions++;
+      botCrucibleStats.donors++;
+      botCrucibleStats.ash += cost;
+    }
+    return;
+  }
+}
+
 /** Rotina do jogador automático entre mapas. */
 export function botStep(game: Game, p: BuildPreset): void {
   const c = game.char;
@@ -173,6 +224,7 @@ export function botStep(game: Game, p: BuildPreset): void {
   equipUniques(game, p);
   useVendor(game);
   craftEquipped(game);
+  if (botOptions.crucible) { useCrucible(game); game.equipUpgrades(); }
   // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.
   const junk = c.inventory.filter((it) => !it.locked && !game.isBetter(it)).map((it) => it.id);
   for (const itemId of junk) game.apply({ type: 'disenchant', itemId, confirm: true });

@@ -117,6 +117,10 @@ visual, registros e commit.
    base tem o implícito da sua identidade, as armaduras uma resistência fixa por espaço; save 14; propriedade de que
    nenhum item tem stat fora da lista da peça. Ritmo e 1ª hora iguais. Pendente: afinidade de elemento e recombinador por
    família (proposta no documento).
+3l. [x] **Crisol na simulação** (2026-12-10, frente F5; detalhes em `docs/DECISOES.md`): o recombinador da forja com a chance
+   à vista por número de marcados, o resto sorteado com peso nas famílias das peças de entrada, o custo em Cinza pelo nível
+   e a prévia, a validação e o resultado no snapshot (`crucible`). Medido: 3,5–9,6 fusões e 1,1–3,2 mil de Cinza por hora,
+   sem mudar o ritmo. Pendente: a tela (F10b).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador

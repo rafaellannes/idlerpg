@@ -21,6 +21,12 @@ export const commandSchema = z.discriminatedUnion('type', [
   /** Grampo: prende (ou solta, com null) 1 afixo do item para a próxima Reforja. Prender é grátis; a Reforja cobra. */
   z.object({ type: z.literal('setClamp'), itemId: z.string(), affixId: z.string().nullable() }),
   z.object({ type: z.literal('benchSelect'), itemId: z.string().nullable() }),
+  /** Crisol: guarda a seleção (base, até 2 doadoras e os afixos marcados) para a prévia do worker; não muda o jogo. */
+  z.object({ type: z.literal('crucibleSet'), baseId: z.string().nullable(), donorIds: z.array(z.string()).max(2),
+    keep: z.array(z.object({ itemId: z.string(), affixId: z.string() })).max(5) }),
+  /** Crisol: funde a base com 1 ou 2 doadoras, com os afixos marcados (validado no worker; pede confirmação se preciso). */
+  z.object({ type: z.literal('recombine'), baseId: z.string(), donorIds: z.array(z.string()).min(1).max(2),
+    keep: z.array(z.object({ itemId: z.string(), affixId: z.string() })).max(5), confirm: z.boolean().optional() }),
   z.object({ type: z.literal('allocAttr'), attr: z.enum(['str', 'dex', 'int', 'vit']), n: z.number().int().min(1).max(500) }),
   z.object({ type: z.literal('resetAttrs') }),
   z.object({ type: z.literal('allocNode'), nodeId: z.string() }),

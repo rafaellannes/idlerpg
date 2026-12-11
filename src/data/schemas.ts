@@ -235,6 +235,12 @@ export type AffixDef = z.infer<typeof affixDef>;
 
 export const affixesSchema = z.object({
   tierIlvl: z.array(z.number().int()).length(5),
+  /**
+   * Famílias de afixo (o que a build procura): ataque físico, cada elemento, defesa, resistência e utilidade. O Crisol
+   * sorteia de novo dando peso a mais às famílias das peças que entraram. Um stat pode estar em mais de uma família (o
+   * dano elemental serve aos três elementos); todo stat de afixo precisa estar em pelo menos uma (src/sim/data.ts).
+   */
+  families: z.record(z.string(), z.array(statKey).min(1)),
   affixes: z.array(affixDef),
 });
 
@@ -721,6 +727,17 @@ export const economySchema = z.object({
       /** Desta faixa para cima, o Abrasado só sai na aposta depois de achado (3 = só os do Arauto). */
       foundOnlyBand: z.number().int().min(1).max(4),
     }),
+  }),
+  /**
+   * Crisol (recombinador da forja, esqueleto aprovado em docs/auditoria/2026-12-10-ui/prototipo-crisol): chance de cada
+   * afixo marcado vir, pelo número de marcados (1 a 5, decrescente); Cinza por peça que entra (× o nível do item, como a
+   * Têmpera); e o peso a mais, no sorteio do resto, dos afixos das famílias que as peças de entrada já tinham.
+   */
+  crucible: z.object({
+    keepChance: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number()])
+      .refine((k) => k.every((v, i) => v > 0 && v <= 1 && (i === 0 || v <= k[i - 1]!)), 'chance de manter entre 0 e 1 e sem subir com mais marcados'),
+    ashPerItem: z.number().positive(),
+    familyBias: z.number().min(1),
   }),
   shop: z.object({
     size: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),
