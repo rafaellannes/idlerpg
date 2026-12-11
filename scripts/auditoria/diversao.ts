@@ -20,9 +20,10 @@ import { buildState } from '../../src/sim/snapshot';
 import { loadoutSkills, mainDps } from '../../src/sim/skills';
 import { computeEhp } from '../../src/sim/stats';
 import { bursts } from './bursts';
+import { botCrucibleStats, playerForge, presetById } from '../../src/sim/bot';
 import { outDir } from './out';
 
-type Persona = 'parado' | 'ativo' | 'decide' | 'semfervor';
+type Persona = 'parado' | 'ativo' | 'decide' | 'semfervor' | 'semcrisol';
 const personas = (process.argv[2] ?? 'parado,ativo').split(',') as Persona[];
 const minutes = Number(process.argv[3] ?? 180);
 const seeds = (process.argv[4] ?? '11,12,13,14').split(',').map(Number);
@@ -67,7 +68,7 @@ function equipSig(g: Game): string {
   return Object.values(g.char!.equipment).map((i) => i?.id ?? '').join('|');
 }
 
-function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; end: Record<string, unknown> } {
+function play(persona: Persona, seed: number) {
   const g = new Game(newGameState(seed), { zoneLimit });
   g.apply({ type: 'createChar', name: 'Diversao', skipCampaign: false });
   if (persona === 'semfervor') g.apply({ type: 'setFervorAuto', on: false });
@@ -107,9 +108,13 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
   let decideDeaths = 0;
   let decideFervor = 0;
   let decideCircle = 0;
+  const crisol = { fusions: 0, ash: 0 };
+  let at3h: { dps: number; ehp: number; ash: number; temper: number } | null = null;
+  const temperSum = (): number => Object.values(c.equipment).reduce((n, it) => n + (it?.temper ?? 0), 0);
 
   for (let t = 1; t <= ticks; t++) {
     g.tick();
+    if (t === 180 * 60 * RATE) at3h = { ...score(g), ash: Math.round(g.eco.balance('ash')), temper: temperSum() };
     const run = g.run;
     if (run) {
       minHp = Math.min(minHp, run.hero.hp / Math.max(1, run.stats.life));
@@ -169,9 +174,17 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
 
     if (c.stats.maps !== mapsDone) {
       mapsDone = c.stats.maps;
-      if (persona === 'ativo' || persona === 'decide') {
+      if (persona === 'ativo' || persona === 'decide' || persona === 'semcrisol') {
         g.apply({ type: 'equipUpgrades' });
         if (c.attrPoints > 0 || c.skillPoints > 0) g.apply({ type: 'suggest' });
+        // Quem joga forja à mão: Têmpera, Crisol (marcando o que o preset quer, antes da Têmpera e guardando o próximo passo
+        // dela) e Afinar. As ordens de forja ficam desligadas, senão o jogo gastaria a Cinza antes do Crisol.
+        // "semcrisol" é o controle: a mesma forja, sem o Crisol.
+        if (g.unlockedTabs(c).has('bench')) g.apply({ type: 'setSettings', settings: { autoForge: false } });
+        const before = { ...botCrucibleStats };
+        playerForge(g, presetById(c.preset).wants, persona === 'semcrisol' ? 'off' : 'first');
+        crisol.fusions += botCrucibleStats.fusions - before.fusions;
+        crisol.ash += botCrucibleStats.ash - before.ash;
       }
       if (persona === 'decide') decideFervorStep();
       const now = score(g);
@@ -224,6 +237,9 @@ function play(persona: Persona, seed: number): { events: Ev[]; maps: MapRow[]; e
     attrPoints: c.attrPoints, skillPoints: c.skillPoints, inventory: c.inventory.length, wallet,
     unlocked: [...g.s.onboarding.unlocked], skillsUsed: c.loadout.filter(Boolean),
     fervorBest: { ...c.fervor.best },
+    /** Poder e Cinza às 3 h e no fim, Têmpera somada dos equipados e o Crisol (personas ativas). */
+    at3h, atEnd: { ...score(g), ash: Math.round(g.eco.balance('ash')), temper: temperSum() },
+    crisol: { fusions: crisol.fusions, ash: crisol.ash },
   };
   return { events, maps, end };
 }
@@ -342,6 +358,8 @@ for (const persona of personas) {
   console.log('primeira vez (min, mediana):', JSON.stringify(firsts));
   console.log(`última novidade: ${lastNovelty.toFixed(0)} min | última recompensa: ${lastReward.toFixed(0)} min`);
   console.log('objetivo parado mais longo:', stalls.map((s) => `${s.minutes.toFixed(0)} min "${s.objective}" desde ${s.from.toFixed(0)}`).join(' | '));
+  const pw = (x: { dps: number; ehp: number; ash: number; temper: number } | null | undefined) => (x ? `DPS ${Math.round(x.dps)} vida ef. ${Math.round(x.ehp)} Cinza ${x.ash} Têmpera ${x.temper}` : '—');
+  console.log('poder:', runs.map((r) => `s${r.seed} 3 h: ${pw(r.end.at3h)} | fim: ${pw(r.end.atEnd)} | Crisol ${r.end.crisol.fusions} fusões, ${r.end.crisol.ash} de Cinza`).join('\n       '));
   console.log('fim:', runs.map((r) => `s${r.seed} nv${r.end.level} mapas ${r.end.maps} mortes ${r.end.deaths} círculo ${r.end.circle} fervor ${JSON.stringify(r.end.fervorBest)} pontos ${r.end.attrPoints}/${r.end.skillPoints} bolsa ${r.end.inventory} ${JSON.stringify(r.end.wallet)}`).join('\n     '));
 }
 writeFileSync(join(out, 'resumo.json'), JSON.stringify(summary, null, 1));

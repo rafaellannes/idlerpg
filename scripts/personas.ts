@@ -2,12 +2,13 @@
  * Primeira hora de quem joga de verdade (sem o bot do simulador), com o limite de zonas desta versão.
  * Uso: npm run personas -- [parado,ativo] [minutos=60]
  * - parado: nunca dá comando (as automações ligam sozinhas depois de 2 mapas parados).
- * - ativo: no fim de cada mapa equipa as melhorias e distribui os pontos sugeridos.
+ * - ativo: no fim de cada mapa equipa as melhorias, distribui os pontos sugeridos e forja à mão (Têmpera, Crisol, Afinar).
  * Mede nível, mapas, mortes (e quem matou), minuto em que vence o Pátio e a campanha da versão, em 8 sementes, e quantas
  * skills diferentes o herói usou (e o minuto da 4ª: a meta é 4 skills na primeira hora).
  */
 import { DATA } from '../src/sim/data';
 import { Game, newGameState } from '../src/sim/game';
+import { playerForge, presetById } from '../src/sim/bot';
 
 type Persona = 'parado' | 'ativo';
 const personas = (process.argv[2] ?? 'parado,ativo').split(',') as Persona[];
@@ -38,6 +39,9 @@ for (const persona of personas) {
         if (persona === 'ativo') {
           g.apply({ type: 'equipUpgrades' });
           if (c.attrPoints > 0 || c.skillPoints > 0) g.apply({ type: 'suggest' });
+          // Forja à mão de quem joga (Têmpera, Crisol com o que o preset quer, Afinar), sem as ordens de forja.
+          if (g.unlockedTabs(c).has('bench')) g.apply({ type: 'setSettings', settings: { autoForge: false } });
+          playerForge(g, presetById(c.preset).wants, 'first');
         }
       }
       if (campaign < 0 && c.progress.circles) campaign = toMin(t);

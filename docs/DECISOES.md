@@ -558,3 +558,19 @@ Formato: data — decisão — por quê.
   - **E. Ganhar com escolha**: drop sorteado; no Mercador, prateleira com 3 ofertas por mapa (escolhe 1) no lugar da "aleatória por 2.500", com a troca 3→1 junto; uma Insígnia de cada família garantida na 1ª hora (Estopim no Salão, Força no 1º chefe, Elemento no Pátio).
   - **F. Efeito na tela para cada Insígnia** (tabela na análise), abaixo das cadeias e dos Votos na escala, mais o brilho de runas no 1º golpe depois do encaixe.
   - **Quem faz**: F13 (simulação: famílias, motivos, dependências, prévia), F10 (tela, pelo esqueleto `prototipo-insignias/` aprovado antes), F1 (prateleira e garantias), F3b (efeitos), F8 (gemas por família, se preciso).
+- **O jogador que usa o Crisol, nas personas ativas, e o custo em Cinza (2026-12-11, frente F5, pedido da coordenação)**:
+  - **Bot** (`src/sim/bot.ts → playerForge`, `useCrucible`; `presets.json → wants`): forja à mão Têmpera, Crisol e Afinar. O Crisol junta 2 peças da bolsa do mesmo tipo que trazem 2 stats que o preset quer (as listas da medição da mira) e que o equipado ainda não tem, marca os 2 e nunca mexe no equipado; o "Equipar melhorias" veste o resultado se for melhor. Entra antes da Têmpera, guardando só o próximo passo mais barato dela. Ligado nas personas ativas de `diversao.ts` e `personas.ts` (com as ordens de forja desligadas, senão o jogo gasta a Cinza antes); controle `semcrisol` no `diversao.ts`.
+  - **Achado:** a persona ativa **nunca temperava** (Têmpera 0 nos equipados). A primeira comparação dava DPS ×3 com o Crisol, mas o ganho vinha das ordens de forja, liberadas pela 3ª forja (as fusões contam como forja). Agora a persona ativa forja à mão (os dois braços).
+  - **Custo:** `crucible.ashPerItem` 30 → **15**. A 30, saíam 3–5 fusões em 10 h; a 15, 9–18.
+  - **Medido** (`diversao.ts`, 10 h, sementes 11–14, `ativo` contra `semcrisol`):
+
+    | | Sem Crisol | Com Crisol |
+    | --- | --- | --- |
+    | 3 h: DPS / vida efetiva (média) | 162 / 4.300 | 165 / 4.400 |
+    | 10 h: DPS / vida efetiva (média) | 522 / 11.380 | 567 (+9%) / 11.459 (+1%) |
+    | 10 h: DPS por semente | 489, 515, 501, 583 | 601, 637, 559, 471 (+23%, +24%, +12%, −19%) |
+    | Têmpera somada no fim (de 50) | 41–46 | 37–46 |
+    | Fusões e Cinza do Crisol em 10 h | — | 9–18 fusões (uma doadora cada), 600–1.300 |
+
+    As personas da 1ª hora não mudam (nível 13,5, campanha aos 21 min).
+  - **A meta "o Crisol ser o principal escoadouro de Cinza no meio do jogo" não é atingida:** a Cinza entra a ~700–900 por hora e a Têmpera sozinha pede ~7 mil em 10 h (não chega ao teto). O Crisol fica com ~9% do gasto e o Afinar com 20–40%. Pelo custo não dá para virar o principal sem deixar o jogador sem Têmpera: a alavanca seria mais Cinza entrando ou Têmpera mais barata (frente F1). Ele passa a ser o destino depois que a Têmpera chega ao teto (a sobra de 24–46 mil no bot do balance).

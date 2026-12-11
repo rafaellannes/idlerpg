@@ -1,12 +1,13 @@
 import presetsJson from '../data/presets.json';
 import { z } from 'zod';
+import { statKey, type StatKey } from '../data/schemas';
 import { DATA } from './data';
-import { checkCraft } from './crafting';
-import { bestTierForIlvl, equipSlotsFor, slotOf } from './items';
+import { checkCraft, craftCosts } from './crafting';
+import { bestTierForIlvl, equipSlotsFor, resolveAffix, slotOf } from './items';
 import { checkCrucible, crucibleCosts } from './crucible';
 import type { Game } from './game';
 import { classOf } from './stats';
-import { EQUIP_SLOTS, type AttrKey } from './state';
+import { EQUIP_SLOTS, type AttrKey, type Item } from './state';
 
 /**
  * Presets de build + "jogador automático" usado pelo simulador e pelos testes.
@@ -19,6 +20,8 @@ const presetSchema = z.object({
   loadout: z.array(z.string()).length(4),
   priority: z.array(z.string()),
   insignias: z.record(z.string(), z.array(z.string())),
+  /** Stats que a build procura nos afixos (o Crisol do jogador marca só estes; medido em docs/analise-afixos-por-peca.md). */
+  wants: z.array(statKey).default([]),
 });
 export type BuildPreset = z.infer<typeof presetSchema>;
 export const PRESETS: BuildPreset[] = z.object({ presets: z.array(presetSchema) }).parse(presetsJson).presets;
@@ -169,47 +172,105 @@ export const botOptions = { crucible: false };
 export const botCrucibleStats = { fusions: 0, donors: 0, ash: 0 };
 
 /**
- * Crisol como um jogador faria (simulador): nunca mexe no equipado. Para cada espaço, junta as 2 peças da bolsa daquele
- * tipo com os afixos que mais valem para a build (cada afixo medido numa peça só com ele, pelo critério do "Equipar
- * melhorias"), marca os 2 melhores e funde; o "Equipar melhorias" do mapa seguinte veste o resultado se ele for melhor.
- * Uma fusão por mapa, só com Cinza de sobra (o dobro do custo) e só se a melhor marca vale mais que o pior afixo do equipado.
+ * Cinza que o Crisol do jogador guarda para a Têmpera: `all` = a próxima Têmpera de cada equipado; `cheapest` = só a
+ * mais barata delas (a Têmpera nunca fica sem o próximo passo); `none` = nada.
  */
-export function useCrucible(game: Game): void {
+export type TemperReserve = 'all' | 'cheapest' | 'none';
+export function temperReserve(game: Game, mode: TemperReserve = 'all'): number {
   const c = game.char;
-  if (!c) return;
+  if (!c || mode === 'none') return 0;
+  const costs: number[] = [];
+  for (const slot of EQUIP_SLOTS) {
+    const it = c.equipment[slot];
+    if (it && it.temper < DATA.items.temper.max) costs.push(craftCosts('temper', it).find((x) => x.kind === 'ash')?.amount ?? 0);
+  }
+  if (costs.length === 0) return 0;
+  return mode === 'cheapest' ? Math.min(...costs) : costs.reduce((a, b) => a + b, 0);
+}
+
+/**
+ * Crisol como um jogador faria: nunca mexe no equipado. Para cada espaço, procura o par de peças da bolsa daquele tipo
+ * com mais stats que a build quer (`wants` do preset; sem lista, os afixos que mais valem pelo critério do "Equipar
+ * melhorias"), marca os 2 melhores (stats diferentes) e funde; depois o "Equipar melhorias" veste o resultado se ele for
+ * melhor. Com `wants`, só funde se o par traz 2 stats queridos diferentes e mais do que o equipado já tem, e guarda a
+ * Cinza da próxima Têmpera dos equipados; sem `wants`, guarda o dobro do custo. Uma fusão por chamada. Devolve se fundiu.
+ */
+export function useCrucible(game: Game, wants: readonly StatKey[] | null = null, reserveMode: TemperReserve = 'all'): boolean {
+  const c = game.char;
+  if (!c) return false;
+  const want = wants ? new Set(wants) : null;
   for (const slot of EQUIP_SLOTS) {
     const worn = c.equipment[slot];
     if (!worn || worn.rarity === 3) continue;
     const bag = c.inventory.filter((i) => i.rarity > 0 && i.rarity < 3 && !i.locked && slotOf(i) === slotOf(worn));
     if (bag.length < 2) continue;
-    const value = (it: typeof worn, affixId: string): number => {
+    const statOf = (it: Item, affixId: string): StatKey => resolveAffix(it.affixes.find((x) => x.id === affixId)!, it).stat;
+    const value = (it: Item, affixId: string): number => {
+      const stat = statOf(it, affixId);
+      if (want && !want.has(stat)) return 0;
       const a = it.affixes.find((x) => x.id === affixId)!;
-      return game.compare({ ...it, id: '__crisol', affixes: [a] }).gain;
+      const g = game.compare({ ...it, id: '__crisol', affixes: [a] }).gain;
+      return want ? Math.max(g, 1e-6) : g;
     };
-    const scored = bag.map((it) => ({ it, vals: it.affixes.map((a) => ({ itemId: it.id, affixId: a.id, v: value(it, a.id) })).toSorted((a, b) => b.v - a.v) }));
-    scored.sort((a, b) => (b.vals[0]?.v ?? 0) - (a.vals[0]?.v ?? 0) || b.it.rarity - a.it.rarity);
-    const [first, second] = scored;
-    if (!first || !second) continue;
+    const vals = new Map(bag.map((it) => [it.id, it.affixes.map((a) => ({ itemId: it.id, affixId: a.id, stat: statOf(it, a.id), v: value(it, a.id) }))]));
+    const wornWanted = want ? new Set(worn.affixes.map((a) => statOf(worn, a.id)).filter((st) => want.has(st))).size : 0;
     const wornFloor = worn.affixes.length ? Math.min(...worn.affixes.map((a) => value(worn, a.id))) : 0;
-    if ((first.vals[0]?.v ?? 0) <= wornFloor) continue;
-    // A base é a de raridade mais alta (mais afixos e o teto de marcados); a outra entra como doadora.
-    const [base, donor] = first.it.rarity >= second.it.rarity ? [first.it, second.it] : [second.it, first.it];
-    const ranked = [...first.vals, ...second.vals].toSorted((a, b) => b.v - a.v);
-    const keep: { itemId: string; affixId: string }[] = [];
-    for (const k of ranked) {
-      if (keep.length >= 2 || k.v <= 0) break;
-      const sel = { baseId: base.id, donorIds: [donor.id], keep: [...keep, { itemId: k.itemId, affixId: k.affixId }] };
-      if (checkCrucible(sel, game.cruciblePieces(c)).ok) keep.push({ itemId: k.itemId, affixId: k.affixId });
+    let best: { base: Item; donor: Item; keep: { itemId: string; affixId: string }[]; score: number } | null = null;
+    for (let x = 0; x < bag.length; x++) for (let y = x + 1; y < bag.length; y++) {
+      const [base, donor] = bag[x]!.rarity >= bag[y]!.rarity ? [bag[x]!, bag[y]!] : [bag[y]!, bag[x]!];
+      const ranked = [...vals.get(base.id)!, ...vals.get(donor.id)!].filter((k) => k.v > 0).toSorted((a, b) => b.v - a.v);
+      const keep: { itemId: string; affixId: string }[] = [];
+      const stats = new Set<StatKey>();
+      let score = 0;
+      for (const k of ranked) {
+        if (keep.length >= 2) break;
+        if (stats.has(k.stat)) continue;
+        if (!checkCrucible({ baseId: base.id, donorIds: [donor.id], keep: [...keep, { itemId: k.itemId, affixId: k.affixId }] }, game.cruciblePieces(c)).ok) continue;
+        keep.push({ itemId: k.itemId, affixId: k.affixId });
+        stats.add(k.stat);
+        score += k.v;
+      }
+      if (want ? stats.size < 2 || stats.size <= wornWanted : (ranked[0]?.v ?? 0) <= wornFloor) continue;
+      if (!best || score > best.score) best = { base, donor, keep, score };
     }
-    const cost = crucibleCosts([base, donor]).find((x) => x.kind === 'ash')?.amount ?? 0;
-    if (game.eco.balance('ash') < cost * 2) return;
-    const r = game.apply({ type: 'recombine', baseId: base.id, donorIds: [donor.id], keep, confirm: true });
+    if (!best) continue;
+    const cost = crucibleCosts([best.base, best.donor]).find((x) => x.kind === 'ash')?.amount ?? 0;
+    const reserve = want ? temperReserve(game, reserveMode) : cost;
+    if (game.eco.balance('ash') < cost + reserve) return false;
+    const r = game.apply({ type: 'recombine', baseId: best.base.id, donorIds: [best.donor.id], keep: best.keep, confirm: true });
     if (r.ok) {
       botCrucibleStats.fusions++;
       botCrucibleStats.donors++;
       botCrucibleStats.ash += cost;
     }
-    return;
+    return r.ok;
+  }
+  return false;
+}
+
+/** Onde o Crisol entra na ordem da forja do jogador. */
+export type CrucibleOrder = 'off' | 'first' | 'afterTemper';
+
+/**
+ * Forja à mão de quem joga (personas ativas): a Têmpera de cada equipado (o próximo nível mais barato antes), o Crisol e
+ * o Afinar no pior afixo de cada equipado. `order`: `first` põe o Crisol antes (guardando só a Cinza da Têmpera mais
+ * barata, então a Têmpera nunca fica sem o próximo passo); `afterTemper` só usa o que a Têmpera deixou; `off` sem Crisol.
+ */
+export function playerForge(game: Game, wants: readonly StatKey[], order: CrucibleOrder): void {
+  const c = game.char;
+  if (!c || !game.unlockedTabs(c).has('bench')) return;
+  const items = (): Item[] => EQUIP_SLOTS.map((s) => c.equipment[s]).filter((x): x is Item => x !== undefined);
+  const crucible = (mode: TemperReserve): void => {
+    if (useCrucible(game, wants, mode)) game.apply({ type: 'equipUpgrades' });
+  };
+  if (order === 'first') crucible('cheapest');
+  const cheapest = items().filter((it) => checkCraft('temper', it, game.eco).ok)
+    .toSorted((a, b) => (craftCosts('temper', a)[0]?.amount ?? 0) - (craftCosts('temper', b)[0]?.amount ?? 0));
+  for (const it of cheapest) if (checkCraft('temper', it, game.eco).ok) game.apply({ type: 'craft', recipe: 'temper', itemId: it.id });
+  if (order === 'afterTemper') crucible('none');
+  for (const it of items()) {
+    const worst = it.affixes.filter((a) => checkCraft('refine', it, game.eco, a.id).ok).toSorted((a, b) => b.tier - a.tier)[0];
+    if (worst) game.apply({ type: 'craft', recipe: 'refine', itemId: it.id, affixId: worst.id });
   }
 }
 

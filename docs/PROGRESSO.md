@@ -124,6 +124,7 @@ visual, registros e commit.
    à vista por número de marcados, o resto sorteado com peso nas famílias das peças de entrada, o custo em Cinza pelo nível
    e a prévia, a validação e o resultado no snapshot (`crucible`). Medido: 3,5–9,6 fusões e 1,1–3,2 mil de Cinza por hora,
    sem mudar o ritmo. Pendente: a tela (F10b).
+3m. [x] **Quem usa o Crisol, nas personas** (2026-12-11, frente F5): as personas ativas forjam à mão (Têmpera, Crisol, Afinar); custo 30 → 15 por peça; +9% de DPS em 10 h e ~9% da Cinza (a Têmpera continua o principal escoadouro).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador

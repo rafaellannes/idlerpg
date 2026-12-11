@@ -1,7 +1,7 @@
 {
   "presets": [
     {
-      "id": "blood_whirl",
+      "id": "blood_whirl", "wants": ["physAdd", "physInc", "attackSpeedInc", "bleedChance", "lifeLeech", "critChanceInc", "critMulti", "areaInc", "rankMain", "rankAll", "life", "lifeInc"],
       "classId": "warrior",
       "attrs": {"str": 0.45, "vit": 0.4, "dex": 0.15, "int": 0},
       "loadout": ["cleave", "whirlwind", "bloodfever", "unleash"],
@@ -9,7 +9,7 @@
       "insignias": {"whirlwind": ["wide", "bleed"], "cleave": ["brutality", "vamp"], "unleash": ["brutality", "execute"]}
     },
     {
-      "id": "living_wall",
+      "id": "living_wall", "wants": ["armor", "armorInc", "block", "thorns", "damageTakenRed", "life", "lifeInc", "physAdd", "attackSpeedInc"],
       "classId": "warrior",
       "attrs": {"str": 0.3, "vit": 0.6, "dex": 0.1, "int": 0},
       "loadout": ["riposte", "leap", "ironskin", "blades"],
@@ -17,7 +17,7 @@
       "insignias": {"riposte": ["stun", "brutality"], "leap": ["wide", "quick_cd"], "blades": ["chain", "brutality"]}
     },
     {
-      "id": "thunder_hammer",
+      "id": "thunder_hammer", "wants": ["lightAdd", "lightInc", "eleInc", "shockChance", "lightPen", "areaInc", "rankArea", "rankAll", "critMulti", "life"],
       "classId": "warrior",
       "attrs": {"str": 0.4, "vit": 0.35, "dex": 0.25, "int": 0},
       "loadout": ["heavy", "seismic", "warcry", "awaken"],
