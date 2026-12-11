@@ -575,3 +575,14 @@ Formato: data — decisão — por quê.
     As personas da 1ª hora não mudam (nível 13,5, campanha aos 21 min).
   - **A meta "o Crisol ser o principal escoadouro de Cinza no meio do jogo" não é atingida:** a Cinza entra a ~700–900 por hora e a Têmpera sozinha pede ~7 mil em 10 h (não chega ao teto). O Crisol fica com ~9% do gasto e o Afinar com 20–40%. Pelo custo não dá para virar o principal sem deixar o jogador sem Têmpera: a alavanca seria mais Cinza entrando ou Têmpera mais barata (frente F1). Ele passa a ser o destino depois que a Têmpera chega ao teto (a sobra de 24–46 mil no bot do balance).
 - **Mapas pelo esqueleto (2026-12-10, F10c)**: a Ruptura deixa de ser aba (o esqueleto aprovado não a tem no trilho); a tecla R abre os Mapas. "Pior resistência" de cada destino é a de menor folga (tem − precisa), decidida no worker (`worstRes`). Os destinos de um Círculo mostram os checks com o Fervor escolhido naquele Círculo (é o que vale no próximo mapa e o que o aviso de "Ir para cá" usa); o anel do poço fica aceso ou apagado pelos checks sem Fervor ("a build aguenta o Círculo"). O jogo não guarda Círculo vencido, então o anel "vencido" do esqueleto virou "a build passa nos checks" (mesma cor). O ritmo da sessão saiu da tela (não está no esqueleto).
+- **Mercador Errante dura 3 mapas (2026-12-11, F10b, pela decisão da coordenação de 2026-12-10)**: as ofertas saem do mapa
+  e ficam guardadas no save (`wanderer: {offers, mapsLeft}`, save 16; a migração põe `null`). O prazo é
+  `events.json → merchant.offerMaps` (3), contado no começo de cada mapa: some no fim do 3º mapa depois do encontro, ou antes
+  se todas forem compradas; um Errante novo substitui o anterior. A lista de compras automática compra das ofertas guardadas.
+  O snapshot manda `merchant.mapsLeft` e `left` (ofertas não compradas): a tela diz "as ofertas somem em N mapas" ("no fim
+  deste mapa" no último), e o botão do Mercador no trilho e no menu do HUD ganha uma marca com o número, **acesa e parada**
+  (sem piscar, pelo contrato ético de `retencao.md`). O aviso diz onde ir: "tecla V" no computador e "botão da moeda no menu"
+  no toque (`toast.merchant.touch`), sem falar em Bancada. Na arena, ao entrar na sala do Errante: coluna dourada, moedas
+  subindo e um som próprio (moeda e sino, `sfx 'merchant'`); no chão fica um brilho de lanterna com uma pilha de moedas no
+  lugar reservado para a figura da F8. O Mercador voltou ao menu do HUD; com 9 ou 10 botões o menu do celular em pé fica em
+  duas linhas e a arena encolhe 46 px (`--nav-h`, `--arena-h`) para o objetivo continuar à vista.

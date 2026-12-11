@@ -267,7 +267,18 @@ e a associação entre gasto em caixa de sorteio e jogo problemático, que vale 
       animação de quase-acerto nem som de perda.
 - [x] **Rendimento à vista no desmanche**: o lote diz quantas peças e quanta Cinza rende antes de confirmar.
 - Contrato ético: a aposta é só com ouro do jogo, com limite por área e por renovação; a lista de compras nunca aposta; nada
-  no Mercador tem prazo de relógio (o estoque renova por mapas, o Errante some com o mapa).
+  no Mercador tem prazo de relógio (o estoque renova por mapas; o Errante, desde 2026-12-11, fica 3 mapas).
+
+### Mercador Errante por 3 mapas (2026-12-11)
+
+Referências: a crítica ao FOMO como tática abusiva ([Game Developer](https://www.gamedeveloper.com/design/how-video-games-abuse-the-fear-of-missing-out))
+e a distinção entre conteúdo que expira (problema de agenda) e conteúdo que expira e só se completa pagando (problema de
+monetização), com timers e diárias tirando do jogador o controle da agenda ([CoinGate](https://coingate.com/gift-cards/articles/article/fomo-in-games-how-live-service-design-keeps-you-spending)).
+
+- [x] **Prazo contado em mapas, não em relógio**: quem fecha o jogo não perde nada; o prazo só anda jogando, e o idle continua
+      contando (por isso 3 mapas e não 1: o problema era o Errante sumir antes de o jogador ver).
+- [x] **Marca parada**: o número de ofertas fica aceso no botão do Mercador, sem piscar nem pulsar; o aviso aparece uma vez.
+- [x] **Sem pressão de compra**: as ofertas são só ouro do jogo, a lista de compras automática pode comprar por quem não olha.
 
 ## Etapa do Fervor do mapa (2026-12-10, frente F6)
 

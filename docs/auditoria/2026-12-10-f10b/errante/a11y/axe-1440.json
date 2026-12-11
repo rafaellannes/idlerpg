@@ -1,0 +1,338 @@
+{
+ "width": 1440,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 29
+  },
+  {
+   "screen": "hud",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 36
+  },
+  {
+   "screen": "Equipamento",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 19
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Baú da Era",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 12
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Lixeira",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 12
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Materiais",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 23
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Atributos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 37
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Skills",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 31
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Talentos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 14
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Talentos › IA do herói",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 11
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Filtro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 2
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Mercador",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 59
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Mapas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 5
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "screen": "Opções",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 5
+    }
+   ],
+   "passes": 45
+  }
+ ],
+ "extra": {
+  "tabCriar": {
+   "visited": 2,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói",
+    "input:Nome",
+    "button:Novo herói"
+   ]
+  },
+  "tabHud": {
+   "visited": 5,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi"
+   ]
+  },
+  "tabBancada": {
+   "visited": 10,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterno · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendido · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterno · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendido · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterno · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendido · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterno · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendido · Broquel (Primoroso)"
+   ]
+  },
+  "trancadas": [
+   "Ruptura"
+  ],
+  "escNaoFecha": [],
+  "animacoesComMovimentoReduzido": 0,
+  "animacoesSemPreferencia": 0
+ }
+}

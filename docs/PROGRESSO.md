@@ -705,6 +705,17 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   360 × 780 (capturas em `docs/auditoria/2026-12-10-f10b/mercador/`).
 - **Falta:** ícone próprio do Mercador no trilho (hoje a moeda de ouro, como no esqueleto).
 
+## Mercador Errante por 3 mapas (frente F10b, 2026-12-11)
+
+- **Feito:** ofertas guardadas no save por `merchant.offerMaps` mapas (3; save 16), "as ofertas somem em N mapas" na tela,
+  marca com o número de ofertas no trilho e no menu do HUD (celular incluído), aviso que diz onde ir conforme o aparelho,
+  coluna de luz, moedas e som próprio quando o Errante aparece, brilho de lanterna no chão no lugar da figura.
+- **Testes:** as ofertas sobrevivem ao fim do mapa e somem no fim do 3º (`[3, 2, 1, null]`), compra depois do mapa, lista
+  de compras entre mapas, migração 15 → 16, marcas e textos (`tests/ui/wanderer.test.tsx`), som, HUD em pé com 9 ou mais
+  telas em 360 e 375 px, vitrine de efeitos "Mercador Errante".
+- **Medido:** axe sem violação em 15 telas em 1440 e 360 px; capturas em `docs/auditoria/2026-12-10-f10b/errante/`.
+- **Falta:** a figura do Errante na arena (F8); hoje brilho de lanterna e pilha de moedas.
+
 ## Fervor do mapa (2026-12-10, frente F6)
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por

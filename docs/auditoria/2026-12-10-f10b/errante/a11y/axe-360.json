@@ -1,0 +1,228 @@
+{
+ "width": 360,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 29
+  },
+  {
+   "screen": "hud",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 13
+    }
+   ],
+   "passes": 36
+  },
+  {
+   "screen": "Equipamento",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 19
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Baú da Era",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 12
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Lixeira",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 12
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Materiais",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 23
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Atributos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 19
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Skills",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 22
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Talentos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 11
+    }
+   ],
+   "passes": 38
+  },
+  {
+   "screen": "Talentos › IA do herói",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 11
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Filtro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 3
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 18
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Mercador",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 21
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Mapas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 11
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "screen": "Opções",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "aria-allowed-role",
+     "count": 1
+    },
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 45
+  }
+ ],
+ "extra": {
+  "trancadas": [
+   "Ruptura"
+  ],
+  "escNaoFecha": []
+ }
+}
