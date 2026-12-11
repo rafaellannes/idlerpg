@@ -783,7 +783,7 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
 
 ## Escala da build, frente F11, etapa 2 (2026-12-11): árvore nova e Votos na simulação, sem tela
 
-- Pontos de Talento separados (D1, save 16), anéis por ramo (0/3/8/14/22 pontos), `reqAny`, os 66 nós e os 5 Votos
+- Pontos de Talento separados (D1, save 18), anéis por ramo (0/3/8/14/22 pontos), `reqAny`, os 66 nós e os 5 Votos
   (Pacto de Sangue, Ruína em Cadeia, Bastião, Mão Firme, Pira Adormecida) em `classes.json`; tirar 1 ponto de talento
   (`refundTalent`, com `canRefund` e o motivo no snapshot). O snapshot da árvore traz pronto para a tela (F10): pontos
   livres, pontos por ramo e quanto falta para o próximo anel, estado de cada nó (aceso, compra, travado com o motivo), o
@@ -807,7 +807,7 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   (11–22 mil contra 37–45 mil da Muralha), não no chefe.
 - Para a F3b (visual dos Votos): o quadro traz `hero.vows`, `hero.bankMax` e `bank` (brasas guardadas); o abate
   guardado sai como `trig` `e: 'bank'`, a detonação como `e: 'pyre'`, e todo `trig` leva `src` (id do gatilho).
-- Falta: os 46 ícones dos nós (F8; os 2 testes de ícone ficam vermelhos até lá); a tela nova
+- Os 46 ícones novos dos nós (F8, 6d24f73, aprovados pela coordenação) estão em `src/assets/talents`. Falta: a tela nova
   (F10).
 - **F10, Skills (2026-12-10, esqueleto aprovado pelo usuário com os 9 da fila):** a aba Skills virou tela própria
   (`src/ui/panels/skillScreen.tsx`), no desenho de `docs/auditoria/2026-12-10-ui/prototipo-skills/`: a barra com as 4

@@ -155,7 +155,7 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(c.loadout).toEqual(['cleave', 'whirlwind', 'warcry', null]);
   });
 
-  it('deve abrir um save da versão 14 com a árvore antiga zerada e os pontos de Talento do nível e do Renome (F11)', () => {
+  it('deve abrir um save da versão 17 com a árvore antiga zerada e os pontos de Talento do nível e do Renome (F11)', () => {
     // Arrange: nível 20, 2 chefes vencidos, 5 pontos em talentos antigos, 1 ponto de skill livre
     const save = structuredClone(playedSave());
     const ch = save.state.characters[0] as unknown as Record<string, unknown>;
@@ -164,7 +164,7 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     ch.skillPoints = 1;
     ch.tree = { cleave: 4, whirlwind: 2, brute: 3, plating: 2 };
     ch.progress = { cleared: ['z1'], bosses: ['jailer', 'castellan'], circles: false, zoneMaps: { z1: 5 } };
-    const raw = { ...save, version: 15 };
+    const raw = { ...save, version: 17 };
 
     // Act
     const c = migrateSave(raw).state.characters[0]!;

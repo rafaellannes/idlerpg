@@ -678,7 +678,7 @@ Formato: data — decisão — por quê.
 - **Árvore nova e Votos na simulação (2026-12-10, F11 etapa 2; D1 e nomes decididos pelo usuário)**:
   - **Pontos separados (D1)**: `talentPoints` (1 por nível + 1 por Renome, `config.json → talentPointsPerLevel`) só
     compra nós; o ponto de skill só sobe rank. O ponto de skill que espera o teto de rank fica parado: não vai para os
-    Talentos, e `pointSink` leva a tela aos Talentos só quando há ponto de Talento e nó aberto. Save 16: a migração tira
+    Talentos, e `pointSink` leva a tela aos Talentos só quando há ponto de Talento e nó aberto. Save 18 (o 17 fica para as salas da F6): a migração tira
     os nós antigos, devolve os pontos de skill que estavam neles e dá os de Talento do nível e do Renome.
   - **Anel por ramo**: o nó abre com `treeTiers[tier]` (0/3/8/14/22) pontos gastos no próprio ramo, **fora dele** (a
     compra do 1º ponto já exige isso). `reqAny` = basta um dos nós.
