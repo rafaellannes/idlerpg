@@ -26,6 +26,11 @@ Quem não tem três horas seguidas para jogar ainda caça loot, monta build e se
 
 ## Como é jogar
 
+![Abertura: a heroína em pé diante das ruínas e do braseiro, com a carta "Desperte um herói", o Guerreiro e as classes que chegam em breve](docs/readme/00-abertura.webp)
+
+Tudo começa ao pé do braseiro: escolha a classe, dê um nome e crie o herói. O Guerreiro abre esta Era; as outras
+classes aparecem trancadas, com "em breve".
+
 ![HUD no Pátio em Cinzas: retrato da heroína, cartão das salas, Crônica, globos de Vida e Fúria e barra de skills](docs/readme/01-combate.webp)
 
 1. **A heroína limpa as salas sozinha.** Cada mapa tem de 4 a 6 salas, com levas, elites, raros, baús, santuários e
