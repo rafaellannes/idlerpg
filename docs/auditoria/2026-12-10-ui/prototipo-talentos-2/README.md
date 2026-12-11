@@ -30,7 +30,13 @@ Substitui o esqueleto de Talentos de 20 nós (`prototipo-talentos/`, aprovado an
   - Voto: losango dourado.
   - O nó que pode receber o ponto pulsa. Os travados ficam apagados e dizem o motivo na carta (anel, requisito, "um de"
     em `reqAny`, com linha tracejada).
-- **Pontos de Talento** no alto, ao lado do título: brasas, "N pontos de Talento · M gastos" e o Redistribuir. Os ranks
+- **Tirar 1 ponto de um talento** (pedido do usuário: "só tem como distribuir todos? sem escolher um para trocar?"):
+  - O "−" aparece ao lado do talento comprado ao passar o mouse; o clique direito no talento também tira.
+  - É **grátis**, como os ranks de skill.
+  - Só sai se nada depender dele. Fica apagado, com o motivo, quando outro talento comprado precisa dele ("Recuperação precisa de 1 aqui: tire de lá primeiro") ou quando um anel do ramo fecharia para quem já está comprado.
+  - Tirar o Voto tira a fraqueza junto.
+  - No toque: tocar no talento abre a carta com "+1" e "−1".
+- **Pontos de Talento** no alto, ao lado do título: brasas, "N pontos de Talento · M gastos" e o **Redistribuir**, botão com nome e preço que devolve tudo de uma vez (1 grátis por Era). Os ranks
   de skill não aparecem aqui: eles têm pontos próprios.
 - **Ao passar o mouse:** a carta do nó e, se dá para comprar, a prévia ▲/▼ nos três números da direita.
 - **Votos:**

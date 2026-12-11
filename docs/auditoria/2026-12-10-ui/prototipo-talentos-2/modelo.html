@@ -88,6 +88,13 @@ nav.trilho a:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
 @keyframes pulsa { from { box-shadow: inset 0 0 10px #000, 0 0 2px #ffc04a; } to { box-shadow: inset 0 0 10px #000, 0 0 14px #ffc04a; } }
 .no:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 3px; }
 .no.recebe { animation: recebe .4s ease-out; }
+.tira { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0; background: #1d1726; border: 2px solid var(--bronze);
+  font: 700 18px/1 'Alegreya SC'; color: var(--osso); cursor: pointer; opacity: 0; transition: opacity .1s; z-index: 3; }
+.tira.nao { border-color: #4a3d5c; color: #6e5f80; cursor: not-allowed; }
+.no:hover + .tira, .no:focus-visible + .tira, .tira:hover, .tira:focus-visible { opacity: 1; }
+.tira:focus-visible { outline: 2px solid #6fe3ff; }
+.no.sai { animation: sai .35s ease-out; }
+@keyframes sai { 0% { box-shadow: 0 0 18px #ff7a6a; } 100% { box-shadow: none; } }
 @keyframes recebe { 0% { background: var(--cor); } 100% { background: #120e18; } }
 
 .numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-right: 24px; }
@@ -288,16 +295,25 @@ function desenhaArvore() {
     const cls = ['no', n.notable ? 'notavel' : '', n.vow ? 'voto' : '', r > 0 ? 'aceso' : '', r >= n.max ? 'cheio' : '', e.pode && livres > 0 && !e.anula.length ? 'livre' : '',
       !e.aberto ? 'trancado' : (e.faltaReq.length || e.faltaAny) ? 'semreq' : '', e.anula.length || desligado ? 'anula' : ''].join(' ');
     h += `<button class="${cls}" data-id="${n.id}" style="left:${xDe(n)}px;top:${yDe(n.pos[1])}px;--cor:${COR[n.b]}" aria-label="${n.name}${n.notable ? ', notável' : ''}${n.vow ? '' : `, ${r} de ${n.max}`}"><img src="${icone(n)}" alt=""><b>${r}/${n.max}</b></button>`;
+    if (r > 0) { const raio = n.vow ? 38 : n.notable ? 30 : 23; const mot = motivoTirar(n);
+      h += `<button class="tira ${mot ? 'nao' : ''}" data-tira="${n.id}" style="left:${xDe(n) + raio}px;top:${yDe(n.pos[1]) - raio}px" aria-label="Tirar 1 ponto de ${n.name}${mot ? ': ' + mot : ''}">−</button>`; }
   }
   a.innerHTML = h;
   a.querySelectorAll('.no').forEach((el) => {
     const n = N[el.dataset.id];
     el.addEventListener('click', () => clica(n, el));
+    el.addEventListener('contextmenu', (ev) => { ev.preventDefault(); if (rank[n.id] > 0) tira(n); });
     el.addEventListener('mouseenter', (ev) => mostra(n, ev));
     el.addEventListener('mousemove', posiciona);
     el.addEventListener('mouseleave', () => { esconde(); numeros(null); });
     el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); mostra(n, { clientX: r.right, clientY: r.top }); });
     el.addEventListener('blur', () => { esconde(); numeros(null); });
+  });
+  a.querySelectorAll('.tira').forEach((t) => {
+    const n = N[t.dataset.tira];
+    t.addEventListener('click', () => tira(n));
+    t.addEventListener('mouseenter', (ev) => { const m = motivoTirar(n); carta(m ? '#ff7a6a' : '#c4894a', `Tirar 1 ponto de ${n.name.replace('Voto: ', '')}`, 'grátis, como os ranks de skill', [m ? `<span class="falta">${m}</span>` : 'O ponto volta para os pontos livres.' + (n.vow ? ' A fraqueza do Voto sai junto.' : '')], ev); if (!m) numeros(fichaSem(n.id)); });
+    t.addEventListener('mousemove', posiciona); t.addEventListener('mouseleave', () => { esconde(); numeros(null); });
   });
   a.querySelectorAll('.anel span').forEach((s) => {
     const b = s.dataset.b, i = Number(s.dataset.i), pts = noRamo(b);
@@ -323,6 +339,7 @@ function mostra(n, ev) {
   for (const [id, q] of e.faltaReq) linhas.push(`<span class="falta">Precisa de ${q} em ${N[id].name}.</span>`);
   if (e.faltaAny) linhas.push(`<span class="falta">Precisa de 1 em ${e.faltaAny.map((id) => N[id].name).join(' ou ')}.</span>`);
   if (r >= n.max) linhas.push('<span class="nota">Comprado.</span>');
+  if (r > 0) linhas.push('<span class="nota">Clique direito ou o − ao lado: tirar 1 ponto, grátis.</span>');
   else if (e.pode && livres === 0) linhas.push('<span class="nota">Sem pontos de Talento: cada nível dá 1.</span>');
   const tipo = n.vow ? 'Voto' : n.notable ? 'notável' : `${r} de ${n.max}`;
   carta(n.vow ? '#ffc04a' : COR[n.b], n.name, n.vow ? `${RAMOS[n.b].nome} · Voto · troca grande, sem volta até redistribuir` : `${RAMOS[n.b].nome} · ${RAMOS[n.b].subs[n.sub] ?? 'raiz'} · ${tipo}`, linhas, ev);
@@ -352,6 +369,29 @@ function pedeVoto(n) {
   $('#conf-fraq').textContent = `Fraqueza: ${V.fraq}.` + (e.anula.length ? ` Anula ${e.anula.map((id) => N[id].name.replace('Voto: ', '')).join(', ')}.` : '');
   $('#conf-sim').textContent = 'Fazer o Voto';
   $('#confirma').classList.add('aberta'); $('#conf-sim').focus();
+}
+// Tirar 1 ponto: só se nenhum nó comprado depender dele e nenhum anel do ramo fechar para quem já está comprado.
+function motivoTirar(n) {
+  if (rank[n.id] <= 0) return 'Nada para tirar.';
+  for (const m of NOS) {
+    if (m.id === n.id || rank[m.id] <= 0) continue;
+    const q = m.req?.[n.id];
+    if (q && rank[n.id] - 1 < q) return `${m.name.replace('Voto: ', '')} precisa de ${q} aqui: tire de lá primeiro.`;
+    if (m.reqAny?.includes(n.id) && rank[n.id] === 1 && !m.reqAny.some((o) => o !== n.id && rank[o] > 0)) return `${m.name.replace('Voto: ', '')} precisa dele: tire de lá primeiro.`;
+  }
+  const depois = noRamo(n.b) - 1;
+  for (const m of NOS) if (m.b === n.b && rank[m.id] > 0 && m.id !== n.id && depois - rank[m.id] < ANEIS[m.ring]) return `O anel ${m.ring} do ${RAMOS[n.b].nome} fecharia e ${m.name.replace('Voto: ', '')} ficaria sem os ${ANEIS[m.ring]} pontos que pede.`;
+  return null;
+}
+function fichaSem(id) { rank[id]--; const f = fichaCom(); rank[id]++; return f; }
+function tira(n) {
+  const m = motivoTirar(n);
+  if (m) { som(90, .18, 'square', .1); return; }
+  const antes = fichaCom();
+  rank[n.id]--; livres++;
+  esconde(); tudo(); ultimo = antes; numeros(null);
+  document.querySelector(`.no[data-id="${n.id}"]`)?.classList.add('sai');
+  som(260, .12, 'triangle'); setTimeout(() => som(180, .16, 'triangle'), 70);
 }
 function desenhaPoco() {
   const b = $('#brasas'); b.innerHTML = '';
@@ -390,7 +430,7 @@ $('#conf-sim').addEventListener('click', () => {
   tudo(); ultimo = antes; numeros(null); som(160, .4, 'sawtooth', .1);
 });
 $('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', gratis ? '1 grátis nesta Era' : 'custa 408 de ouro',
-  ['Devolve todos os pontos de Talento, Votos incluídos. Os ranks de skill não mudam: eles têm pontos próprios.'], e));
+  ['Devolve todos os pontos de Talento de uma vez, Votos incluídos. Para tirar só um, use o − ao lado do talento. Os ranks de skill não mudam.'], e));
 $('#redistribuir').addEventListener('mousemove', posiciona);
 $('#redistribuir').addEventListener('mouseleave', esconde);
 $('#redistribuir').addEventListener('click', () => {
