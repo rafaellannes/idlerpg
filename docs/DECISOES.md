@@ -640,3 +640,8 @@ Formato: data — decisão — por quê.
   forja), não o segundo clique do esqueleto. Depois de fundir, a carta do item novo marca "veio", "novo" e, riscado, "não
   veio" (o texto dos que não vieram vem dos marcados guardados pela tela, porque `last.fate` só traz o id) e os três números
   contam com ▲/▼ quando a base está equipada.
+- **Plural e concordância nos textos (2026-12-11, F10b, pedido da coordenação)**: nada de "(s)": `tn(chave, n)` em
+  `src/i18n` escolhe `<chave>.zero` (se existir), `.one` ou `.many` (Crisol, a marca de ofertas do Errante e o estoque do
+  Mercador já usam). O nome do Primoroso concorda com o gênero do primeiro nome: `exq1.gender` (m/f por nome) e `exq2.f`
+  (forma feminina de cada segundo nome; "do/da X" não muda), resolvido em `itemTitle` (`src/ui/format.ts`). O save guarda só
+  os dois índices, então nada muda nele.
