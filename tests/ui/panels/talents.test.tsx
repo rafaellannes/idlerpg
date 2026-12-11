@@ -10,6 +10,7 @@ import pt from '../../../src/i18n/pt-BR.json';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState, vowParams } from '../../../src/sim/snapshot';
 import { TalentsScreen } from '../../../src/ui/panels/talents';
+import { talentIcon } from '../../../src/ui/icons';
 import { onGameKey } from '../../../src/ui/keys';
 import { openWindow } from '../../../src/ui/nav';
 import { RuntimeProvider, confirmRequest, type GameClient } from '../../../src/ui/runtime';
@@ -34,6 +35,21 @@ describe('Talentos: a árvore', () => {
     expect(container.querySelectorAll('.tal-no.voto').length).toBe(nodes.filter((n) => n.vow).length);
     for (const b of ['Sangue', 'Ferro', 'Fúria']) expect(screen.getByRole('region', { name: new RegExp(`^${b}: \\d+ pontos? · `) })).toBeTruthy();
     expect(container.querySelectorAll('select, input').length).toBe(0);
+  });
+
+  it('cada nó, Votos incluídos, mostra o próprio ícone (os 66 da F8), sem repetir dentro do ramo', () => {
+    // Act
+    const { container } = mount(hero());
+
+    // Assert
+    for (const n of nodes) {
+      const img = container.querySelector<HTMLImageElement>(`.tal-no[data-no="${n.id}"] img`);
+      expect(img?.getAttribute('src'), n.id).toBe(talentIcon(n.id));
+    }
+    for (const b of ['blood', 'iron', 'fury']) {
+      const srcs = nodes.filter((n) => n.branch === b).map((n) => talentIcon(n.id));
+      expect(new Set(srcs).size).toBe(srcs.length);
+    }
   });
 
   it('o poço diz os pontos de Talento livres e os gastos; os ranks de skill não entram', () => {

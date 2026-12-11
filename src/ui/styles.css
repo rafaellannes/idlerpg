@@ -768,9 +768,9 @@ small { font-size: var(--fs-s); }
   cursor: pointer; pointer-events: auto; background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 10px #000; }
 .tal-no.notavel { width: 60px; height: 60px; border-width: 4px; border-color: #6e5f80; }
 .tal-no.voto { width: 58px; height: 58px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 4px solid #8a6a3a; background: #1b1410; }
-.tal-no img { width: auto; height: auto; max-width: 26px; max-height: 26px; image-rendering: pixelated; }
-.tal-no.notavel img { max-width: 34px; max-height: 34px; }
-.tal-no.voto img { max-width: 34px; max-height: 34px; transform: rotate(-45deg); }
+/* ícones da árvore em 1:1 (até 28 px nos pequenos, 36 nos notáveis e Votos): pixel inteiro, nunca reduzidos */
+.tal-no img { width: auto; height: auto; image-rendering: pixelated; }
+.tal-no.voto img { transform: rotate(-45deg); }
 .tal-no b { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); min-width: 26px; padding: 0 3px; text-align: center;
   font: 700 12px/15px var(--t-titulo); color: var(--pedra-clara); background: #0e0c12; border: 1px solid #3b3248; }
 .tal-no.aceso { border-color: var(--cor); box-shadow: inset 0 0 10px #000, 0 0 10px var(--cor); }

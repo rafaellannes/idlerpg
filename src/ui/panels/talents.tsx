@@ -27,13 +27,15 @@ interface Card { color: string; title: string; base?: string; lines: Line[]; pre
 
 const COLOR: Record<Branch, string> = { blood: '#e0483a', iron: '#8ab8ff', fury: '#f07a24' };
 const GOLD = '#ffc04a';
-/** Glifo do talento sem ícone próprio: pelo 1º efeito (raio e fogo) ou pelo sub-ramo; os Votos pelo tema. */
+/** Ícone próprio do talento (src/assets/talents); sem ele, um glifo pelo 1º efeito (raio e fogo) ou pelo sub-ramo, e os Votos pelo tema. */
 const SUB_GLYPH: Record<string, string> = { root: 'power', bleed: 'blood', sustain: 'blood', gore: 'area', wall: 'shield', thorns: 'power', quake: 'stun', crit: 'crit', rhythm: 'speed', rage: 'fury' };
 const MOD_GLYPH: Record<string, string> = { lightInc: 'light', fireInc: 'fire', shockChance: 'light', igniteChance: 'fire' };
 const VOW_GLYPH: Record<string, string> = { vow_blood_pact: 'blood', vow_fuse: 'area', vow_bastion: 'shield', vow_steady_hand: 'power', vow_banked_ember: 'fire' };
 function iconOf(e: Entry): string | undefined {
+  const own = talentIcon(e.id);
+  if (own) return own;
   if (e.nodeKind === 'vow') return glyphIcon(VOW_GLYPH[e.id] ?? 'boss');
-  return talentIcon(e.id) ?? glyphIcon(MOD_GLYPH[e.mods[0]?.stat ?? ''] ?? SUB_GLYPH[e.sub ?? 'root'] ?? 'power');
+  return glyphIcon(MOD_GLYPH[e.mods[0]?.stat ?? ''] ?? SUB_GLYPH[e.sub ?? 'root'] ?? 'power');
 }
 
 /** O texto de um motivo do worker (`{ key, params }`), com os ids de talento trocados pelos nomes. */

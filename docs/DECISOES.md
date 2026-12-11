@@ -797,5 +797,5 @@ Formato: data — decisão — por quê.
     Voto ao fechar (o Modal do kit não move o foco).
   - **Pontos de atenção por tipo**: o ponto em Skills só com ponto de skill e uma skill que sobe; em Talentos só com
     ponto de Talento e um nó aberto.
-  - **Ícones**: `talentIcon(id)` quando a F8 entregar; até lá o glifo do 1º efeito (raio, fogo) ou do sub-ramo, e os
-    Votos pelo tema. Nada de emoji.
+  - **Ícones**: o ícone próprio de cada nó, Votos incluídos (`talentIcon(id)`, os 66 da F8 em `src/assets/talents`); o
+    glifo do 1º efeito ou do sub-ramo fica só para um nó novo ainda sem ícone. Nada de emoji.
