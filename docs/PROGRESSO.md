@@ -611,6 +611,7 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
   18 min em vez de 25. Testes em `tests/sim/objective.test.ts`, `tests/ui/objective.test.tsx`,
   `tests/sim/emptySlotDrop.test.ts`, `tests/sim/zoneXp.test.ts` e no navegador (objetivo inteiro no celular e no
   computador, capturas `art/raw/telas2/objetivo-preso-*.png`).
+  Remedido sobre o master `3c86a1a`: entrada no Salão aos 14–15 min sem as alavancas e aos 9–10 min com elas (8 a 11).
 
 ## Efeitos e legibilidade da arena, frente F3 (2026-12-10)
 
