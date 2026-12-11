@@ -224,8 +224,8 @@ Combinado com a F10c: a preferência vai para `prefs.value.fxIntensity` e o `App
 e pausa de 100 ms (acima do Primoroso), e som próprio (`drop3`, sino grave e arpejo de brasa) no instante da revelação. O
 item já caiu quando a cena começa; não há sorteio escondido.
 
-**Pedidos da F4:** todo aviso no chão ganhou um contorno escuro por baixo, e o de frio passou para um azul mais saturado (o
-azul-claro sumia no gelo do Salão). As doenças na heroína (buffs `ail_*` da F4 parte C) tingem o corpo e soltam partículas,
+**Pedidos da F4:** o aviso no chão (o de frio sumia no gelo do Salão) ficou com a F4, que redesenha o laço do `f.tele` com
+texturas próprias; o contorno que eu tinha posto foi retirado para não haver dois desenhos do mesmo aviso. As doenças na heroína (buffs `ail_*` da F4 parte C) tingem o corpo e soltam partículas,
 como nos monstros.
 
 **Crédito da fonte:** hoje o ícone é da skill que a heroína lançou por último. O evento `die` não diz quem matou, então

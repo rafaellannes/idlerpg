@@ -2079,19 +2079,7 @@ export class Arena {
       const y = t[i + 1]! * TILE;
       const r = t[i + 2]! * TILE;
       const frac = t[i + 3]!;
-      const el = ELEMENTS[t[i + 4]!] ?? 'phys';
-      // O azul-claro do frio sumia no piso de gelo do Salão (pedido da F4): no aviso, um azul mais saturado.
-      const col = t[i + 5] ? 0xffb060 : el === 'cold' ? 0x3a9cff : ELEMENT_COLOR[el] ?? 0xff4a3a;
-      // Contorno escuro por baixo do aviso (um pouco maior): o círculo lê em qualquer chão, claro ou escuro.
-      const edge = this.groundPool.take();
-      edge.texture = this.fxArt.warn;
-      edge.anchor.set(0.5);
-      edge.tint = 0x0a0612;
-      edge.alpha = 0.7;
-      edge.rotation = 0;
-      edge.scale.set((r * 2.16) / this.fxArt.warn.width, ((r * 2.16) / this.fxArt.warn.width) * 0.75);
-      edge.position.set(x, y + 1);
-      this.groundInUse.push(edge);
+      const col = t[i + 5] ? 0xffb060 : ELEMENT_COLOR[ELEMENTS[t[i + 4]!] ?? 'phys'] ?? 0xff4a3a;
       // Aviso no chão: círculo de runas na cor do elemento (girando devagar) e o miolo enchendo até o golpe.
       const zone = this.groundPool.take();
       zone.texture = this.fxArt.warn;
