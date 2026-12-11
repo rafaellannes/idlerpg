@@ -981,3 +981,9 @@ Formato: data — decisão — por quê.
   frio. `fervorHeat`: a tinta anda para um âmbar claro (até 0,45 no Fervor máximo) e uma brasa somada cresce nas paredes e
   bordas (`edge`), com o centro quase na cor do bioma. A 1ª versão tingia 0,8 para um laranja médio e o Salão virava sépia
   escuro (multiplicar escurece). O worker manda o calor em `map.heat`; "Reduzir tremidas e flashes" não corta.
+- **Monstros no escuro, barra de vida e sala de enxame (2026-12-11, achados da F8)**: arte em alta definição tem piso de
+  brilho 0,76 (era 0,62); o elite leva um azul leve (aura e tamanho o distinguem) e o tom do Conjurador só vale quando o
+  tipo usa o desenho de outro. A barra de vida fica acima da altura que o corpo tem na tela (escala de elite e raro). Os
+  efeitos grandes da conjuração são degradê liso: o pontilhado de 64 px ampliado virava mosaico.
+- **Morte do chefe com clipe (2026-12-11)**: anéis, disco e coluna vão para trás do corpo, o clarão da tela é curto
+  (0,18 por 0,12 s) e a coluna de luz, o drop e o som dele esperam o clipe acabar (a pausa de impacto continua).

@@ -1188,3 +1188,11 @@ sala (`fervorHeat`: tinta clara mais brasa nas bordas), com transição suave. V
 (biomas, pico e Fervor 0 e máximo, em 1440 e 360; capturas em `art/raw/ambiente`).
 
 **Falta:** rodar o banco "pico" com a GPU livre (VRAM em 9,7 de 11 GB na entrega, ComfyUI na porta 8188).
+
+## Monstros no escuro e morte do chefe, frente F3 (2026-12-11)
+
+Elites, raros e o Conjurador se leem longe da luz, a barra de vida não entra na cabeça, e o chefe cai à vista antes da luz
+e do item. Vitrines: `tests/browser/monstros.test.ts` e `tests/browser/chefe.test.ts`. Banco "pico" CPU 4× do ambiente
+(mediana de 3 pares): 4,1 ms por quadro no master e no branch; 1% piores 16,9 ms contra 17,6 ms.
+
+**Falta:** uma faixa quadriculada na abertura da sala de enxame, ainda sem origem achada.

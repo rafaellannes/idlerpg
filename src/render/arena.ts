@@ -424,6 +424,8 @@ export class Arena {
   private quietDeaths = false;
   /** Corpos que entraram neste quadro (com estouro médio ou completo, somem logo: um estouro, não uma pilha). */
   private frameCorpses: Corpse[] = [];
+  /** Até quando (relógio da arena) o chefe está morrendo: a coluna de luz e o drop esperam o clipe acabar. */
+  private bossDyingUntil = 0;
   /** Sala de enxame: conjuração com crias neste quadro, crias mortas desde o início da sala e se ela está ativa. */
   private broodNow = false;
   private swarmKills = 0;
@@ -784,6 +786,8 @@ export class Arena {
 
   debugInfo(): Record<string, number> {
     return {
+      bossDying: Math.max(0, this.bossDyingUntil - this.time),
+      beams: this.effects.filter((e) => (e.obj as Sprite | null)?.texture === this.fxArt.beam).length,
       floorTint: Number(this.floor.tint), heroTint: Number(this.heroBody.tint), heat: this.heat ?? 0, emberEdge: this.emberEdge.visible ? this.emberEdge.alpha : 0,
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
@@ -969,6 +973,8 @@ export class Arena {
     const call = !hidden && bn > 0 ? swarmCall(this.bursts.call(bn, this.time), broodDeaths) : null;
     this.quietDeaths = call !== null && quietCommonDeaths(call.tier);
     if (this.quietDeaths) for (const c of this.frameCorpses) c.fast = c.v.tier < 1;
+    // Antes de desenhar os eventos: o drop do chefe pode vir no mesmo quadro, antes ou depois do "die".
+    for (const c of this.frameCorpses) if (c.v.tier === 3) this.bossDyingUntil = Math.max(this.bossDyingUntil, this.time + deathSeconds(c.v.art!.counts));
     this.frameCorpses.length = 0;
     this.framePyre.length = 0;
     this.frameTrigs.length = 0;
@@ -1162,6 +1168,7 @@ export class Arena {
     this.air.setRoom(atm, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, { x: -this.ox, y: -this.oy, w: this.lw, h: this.lh }, fire, this.opts.reduceFx());
     this.marks?.setRoom(view);
     this.leapTarget = null;
+    this.bossDyingUntil = 0;
     this.fade.alpha = 1;
     this.addEffect(this.fade, 0.35, (k) => { this.fade.alpha = 1 - k; });
     this.cur = null;
@@ -1446,7 +1453,7 @@ export class Arena {
         break;
       }
       case 'drop':
-        this.dropFx(e.x * TILE, e.y * TILE, e.r, e.label, e.better);
+        this.afterBossDeath(() => this.dropFx(e.x * TILE, e.y * TILE, e.r, e.label, e.better));
         break;
       case 'matk': {
         // Golpe de monstro: garra (Aparição, Cria da Ruptura) ou corte curto; perto do monstro, na direção da heroína.
@@ -2663,34 +2670,56 @@ export class Arena {
       return;
     }
     if (tier !== 3) return;
-    // Chefe: três ondas largas, disco de luz, coluna alta, pedras, clarão na tela e câmera lenta.
-    this.burst(x, y - 10, 0xffffff, 12, 100);
+    // Chefe: no golpe final, ondas e disco no chão (atrás do corpo), pedras, um clarão curto na tela, pausa e câmera
+    // lenta. A coluna de luz (e o drop) só entram quando o clipe de morte acaba: antes cobriam o chefe caindo.
     const d = (TILE * 7) / 64;
     for (const [delay, a0] of [[0, 1], [0.1, 0.75], [0.22, 0.5]] as const) {
-      this.addSprite(this.fx.ring, x, y, 0xffe8c0, 0.8, (s, k) => {
+      this.behindSprite(this.fx.ring, x, y, 0xffe8c0, 0.8, (s, k) => {
         const kk = Math.max(0, (k - delay) / (1 - delay));
         s.scale.set(d * (0.15 + kk * 0.85), d * 0.55 * (0.15 + kk * 0.85));
         s.alpha = k < delay ? 0 : a0 * (1 - kk);
       });
     }
-    this.addSprite(this.fx.disc, x, y - 4, color, 0.4, (s, k) => {
+    this.behindSprite(this.fx.disc, x, y - 4, color, 0.4, (s, k) => {
       s.scale.set(d * 0.7 * (0.5 + k * 0.5), d * 0.4 * (0.5 + k * 0.5));
       s.alpha = 0.7 * (1 - k);
     });
-    const lh = 110 / this.fxArt.beam.height;
-    this.addSprite(this.fxArt.beam, x, y + 3, 0xfff0d0, 1.4, (s, k) => {
-      s.anchor.set(0.5, 1);
-      s.scale.set(lh * 1.6, lh * (0.3 + Math.min(1, k * 4) * 0.7));
-      s.alpha = k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92;
+    this.afterBossDeath(() => {
+      this.burst(x, y - 10, 0xffffff, 12, 100);
+      const lh = 110 / this.fxArt.beam.height;
+      this.behindSprite(this.fxArt.beam, x, y + 3, 0xfff0d0, 1.2, (s, k) => {
+        s.anchor.set(0.5, 1);
+        s.scale.set(lh * 1.6, lh * (0.3 + Math.min(1, k * 4) * 0.7));
+        s.alpha = k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92;
+      });
     });
     this.debris(x, y, 16, 70);
     this.stop.request(FEEL.boss.stop, this.time);
     this.kick(FEEL.boss.trauma);
     if (!this.opts.reduceFx()) {
       this.slowmo = 0.35;
-      this.screenFlash.alpha = 0.32;
-      this.addEffect(this.screenFlash, 0.3, (k) => { this.screenFlash.alpha = 0.32 * (1 - k); });
+      this.screenFlash.alpha = 0.18;
+      this.addEffect(this.screenFlash, 0.12, (k) => { this.screenFlash.alpha = 0.18 * (1 - k); });
     }
+  }
+
+  /** Roda agora, ou quando o clipe de morte do chefe acabar (relógio da arena: a câmera lenta estica os dois juntos). */
+  private afterBossDeath(run: () => void): void {
+    const left = this.bossDyingUntil - this.time;
+    if (left <= 0) run();
+    else this.addEffect(null, left, () => undefined, run);
+  }
+
+  /** Luz somada acima da escuridão da sala e atrás dos personagens (não cobre quem está em cima dela). */
+  private behindSprite(tex: Texture, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
+    const s = this.groundAddPool.take();
+    s.texture = tex;
+    s.anchor.set(0.5);
+    s.rotation = 0;
+    s.tint = tint;
+    s.position.set(x, y);
+    step(s, 0);
+    this.addEffect(s, life, (k) => step(s, k), () => this.groundAddPool.give(s));
   }
 
   /** Intensidade dos efeitos das Opções (0,1 a 1; padrão 1). */

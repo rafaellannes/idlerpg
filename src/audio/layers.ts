@@ -66,6 +66,18 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
   return out;
 }
 
+/**
+ * Morte de chefe: o item só aparece quando o clipe de morte acaba (~0,73 s, mais a pausa e a câmera lenta), então os sons
+ * de drop esperam junto.
+ */
+export const BOSS_LOOT_HOLD = 0.9;
+const DROP_SOUNDS: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'better', 'material', 'click']);
+
+/** Segundos que um som ainda espera pela morte do chefe (`left` = quanto falta; só os de drop). */
+export function bossHold(name: SfxName, left: number): number {
+  return DROP_SOUNDS.has(name) ? Math.max(0, left) : 0;
+}
+
 /** "Sala limpa": a luta da sala acabou (o último inimigo caiu e a heroína vai para a porta, ou o mapa terminou). */
 export function phaseSound(prev: RunPhase | null, next: RunPhase): SfxName | null {
   return prev === 'fight' && (next === 'toExit' || next === 'done') ? 'clear' : null;

@@ -7,7 +7,7 @@
  */
 import type { FrameFx, RunPhase } from '../sim/combat';
 import { BurstTracker } from '../render/burst';
-import { layerSounds, phaseSound } from './layers';
+import { BOSS_LOOT_HOLD, bossHold, layerSounds, phaseSound } from './layers';
 import { RisingPitch, VoicePool, semitones } from './voices';
 
 export type SfxName =
@@ -165,6 +165,8 @@ export class Sfx {
   }
 
   private lastPhase: RunPhase | null = null;
+  /** Até quando (s, relógio da página) os sons de drop esperam a morte do chefe. */
+  private lootHeldUntil = 0;
   /** A mesma regra do estouro em massa da arena, com o histórico do som. */
   private readonly bursts = new BurstTracker();
 
@@ -173,6 +175,8 @@ export class Sfx {
    * gatilhos e fim de cadeia, `layers.ts`) e "sala limpa" na troca de fase.
    */
   playFrame(f: { fx: readonly FrameFx[]; phase: RunPhase }): void {
+    // Vale também para o som base do drop, que a interface toca depois deste (main.tsx assina o quadro primeiro).
+    if (f.fx.some((e) => e.t === 'die' && e.tier === 3)) this.lootHeldUntil = performance.now() / 1000 + BOSS_LOOT_HOLD;
     for (const l of layerSounds(f.fx, this.bursts, performance.now() / 1000)) this.play(l.name, l.delay, l.semis);
     const clear = phaseSound(this.lastPhase, f.phase);
     this.lastPhase = f.phase;
@@ -190,7 +194,7 @@ export class Sfx {
     const gap = MIN_GAP_MS[name] ?? 0;
     if (gap && now - (this.last.get(name) ?? 0) < gap) return;
     const notes = sound(name, Math.random());
-    const t0 = ctx.currentTime + 0.005 + Math.max(0, delay);
+    const t0 = ctx.currentTime + 0.005 + Math.max(0, delay) + bossHold(name, this.lootHeldUntil - performance.now() / 1000);
     const end = t0 + Math.max(...notes.map((n) => n.t + n.d)) + 0.02;
     const slot = this.voices.admit(PRIORITY[name], ctx.currentTime, end);
     if (!slot.ok) return;
