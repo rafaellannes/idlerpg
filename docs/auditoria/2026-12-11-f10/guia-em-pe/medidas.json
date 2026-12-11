@@ -1,0 +1,266 @@
+[
+ {
+  "caso": "360x780@2",
+  "fase": "guia-e-aviso",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 8,
+    "t": 636,
+    "r": 352,
+    "b": 692
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 491
+  },
+  "sala": {
+   "t": 54,
+   "b": 438
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 698,
+  "linhasAviso": 2,
+  "botao": "OK",
+  "textoBotao": "SPAN",
+  "aberto": null,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "so-balao",
+  "guia": "equip",
+  "vistos": [
+   ".guia-balao"
+  ],
+  "caixas": {
+   ".guia-balao": {
+    "l": 8,
+    "t": 618,
+    "r": 352,
+    "b": 692
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 491
+  },
+  "sala": {
+   "t": 54,
+   "b": 438
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 698,
+  "linhasAviso": null,
+  "botao": null,
+  "textoBotao": null,
+  "aberto": null,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "aviso-longo",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 8,
+    "t": 624,
+    "r": 352,
+    "b": 692
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 491
+  },
+  "sala": {
+   "t": 54,
+   "b": 438
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 698,
+  "linhasAviso": 2,
+  "botao": "OK",
+  "textoBotao": "BUTTON",
+  "aberto": "false",
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "aviso-aberto",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 8,
+    "t": 610,
+    "r": 352,
+    "b": 692
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 491
+  },
+  "sala": {
+   "t": 54,
+   "b": 438
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 698,
+  "linhasAviso": 4,
+  "botao": "OK",
+  "textoBotao": "BUTTON",
+  "aberto": "true",
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "erros": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "guia-e-aviso",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 144,
+    "t": 880,
+    "r": 624,
+    "b": 936
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 658
+  },
+  "sala": {
+   "t": 42,
+   "b": 618
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 942,
+  "linhasAviso": 2,
+  "botao": "OK",
+  "textoBotao": "SPAN",
+  "aberto": null,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "so-balao",
+  "guia": "equip",
+  "vistos": [
+   ".guia-balao"
+  ],
+  "caixas": {
+   ".guia-balao": {
+    "l": 144,
+    "t": 862,
+    "r": 624,
+    "b": 936
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 658
+  },
+  "sala": {
+   "t": 42,
+   "b": 618
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 942,
+  "linhasAviso": null,
+  "botao": null,
+  "textoBotao": null,
+  "aberto": null,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "aviso-longo",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 144,
+    "t": 868,
+    "r": 624,
+    "b": 936
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 658
+  },
+  "sala": {
+   "t": 42,
+   "b": 618
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 942,
+  "linhasAviso": 2,
+  "botao": "OK",
+  "textoBotao": "BUTTON",
+  "aberto": "false",
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "aviso-aberto",
+  "guia": "equip",
+  "vistos": [
+   ".toast"
+  ],
+  "caixas": {
+   ".toast": {
+    "l": 144,
+    "t": 868,
+    "r": 624,
+    "b": 936
+   }
+  },
+  "arena": {
+   "t": 0,
+   "b": 658
+  },
+  "sala": {
+   "t": 42,
+   "b": 618
+  },
+  "coberturaArena": 0,
+  "naSala": [],
+  "dockTop": 942,
+  "linhasAviso": 3,
+  "botao": "OK",
+  "textoBotao": "BUTTON",
+  "aberto": "true",
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "erros": []
+ }
+]

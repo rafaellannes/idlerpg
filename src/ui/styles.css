@@ -126,6 +126,10 @@ small { font-size: var(--fs-s); }
 .toasts { position: fixed; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; max-width: 360px; }
 .toast { background: #171022f0; border: 2px solid var(--line-hi); padding: 6px 10px; border-radius: var(--r); display: flex; gap: 8px; align-items: center; justify-content: space-between; animation: rise 0.25s ease-out; font-size: var(--fs-m); }
 .toasts, .toast { pointer-events: none; } /* a pilha e o aviso não engolem o clique do que está embaixo (cobria "Equipar melhorias" e controles no celular) */
+/* o texto do aviso: em pé, cortado em duas linhas, ele vira um botão (abre o resto num toque) com a cara do texto */
+.toast .toast-texto { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+button.toast-texto { cursor: pointer; }
+@media (pointer: coarse) { button.toast-texto { min-height: 44px; } }
 .toast button, .toast a { pointer-events: auto; }
 .toast-good { border-color: var(--gold); box-shadow: 0 0 10px #ffd84a55; }
 .toast-warn { border-color: var(--danger); }
@@ -566,15 +570,23 @@ small { font-size: var(--fs-s); }
 @media (max-width: 531px) { .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 56px); } }
 @media (max-width: 589px) { .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 56px); } }
 .retrato .menu kbd { display: none; }
-/* balão no alto (abaixo do cartão); os avisos ficam embaixo, acima da barra: um não cobre o outro */
-.retrato .guia-balao { left: 8px; right: 8px; width: auto; top: 96px; bottom: auto; transform: none; }
+/* Em pé, o balão do guia e o aviso dividem um lugar só, fora da arena: embaixo, logo acima do menu que o balão aponta,
+   por cima da barra de skills e da rota (coordenação, F10: os dois juntos sobre a arena deixavam uns 250 px de luta na
+   primeira hora). Um de cada vez: o aviso, que passa, esconde o balão, que espera; o cartão de morte esconde os dois.
+   Sem a seta: o botão alvo pulsa. */
+/* Compacto (texto menor, menos margem): cabe na altura da barra de skills sem cortar o objetivo da rota. */
+.retrato .guia-balao { left: 8px; right: 8px; width: auto; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom));
+  transform: none; padding: 6px 12px 8px; }
+.retrato .guia-balao p { margin-top: 2px; font-size: var(--fs-s); line-height: 1.3; }
+.retrato .guia-pular { margin-top: 4px; }
 .retrato .guia-balao::after { display: none; }
-/* em pé, embaixo da arena (acima da rota): sobre o altar ele cobria o objetivo */
-.retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: none; top: auto; bottom: calc(100vh - var(--arena-h) + 8px); }
+.retrato .jogo:has(.toasts .toast) .guia-balao, .retrato .hud-raiz:has(.death-card) .guia-balao { display: none; }
+.retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom)); }
 .retrato .toasts .toast:nth-last-child(n+3) { display: none; }
-/* em pé: letra menor e linhas juntas, para o aviso (até a dica de 4 linhas com o Entendi) caber no quarto de baixo da
-   arena sem chegar ao meio dela (html: passa a regra da moldura, que vem depois) */
+/* o aviso em uma ou duas linhas, letra menor e botão curto ("OK"); o texto cortado abre num toque (ToastItem em hud.tsx)
+   (html: passa a regra da moldura, que vem depois) */
 html.retrato .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
+.retrato .toast .toast-texto:not([aria-expanded='true']) .toast-linhas { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .retrato .hud-raiz .report-card { top: auto; bottom: calc(var(--nav-h) + 16px + 192px * var(--k)); left: 8px; right: 8px; transform: none; max-width: none; }
 .heroi-vida { display: none; position: relative; height: 8px; margin-top: 4px; background: #140c0e; box-shadow: 0 0 0 1px #000; }
 .heroi-vida i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ff6a5a, #a8222e); }

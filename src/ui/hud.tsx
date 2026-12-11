@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, lang, names, t, tn } from '../i18n';
 import { Bar, Button } from './kit';
@@ -132,7 +132,7 @@ export function MapReportCard({ state }: { state: StateSnapshot }) {
 
 // ─────────────────────────────── avisos no canto ───────────────────────────────
 
-import { toastList } from './toasts';
+import { TIP_MS, toastList, type ShownToast } from './toasts';
 export { pushToasts, toastList } from './toasts';
 
 /**
@@ -154,24 +154,62 @@ export function Toasts({ inWindow = false }: { inWindow?: boolean }) {
   if (!inWindow && openWindow.value) return null;
   return (
     <div class={inWindow ? 'toasts toasts-tela' : 'toasts'} aria-live="polite">
-      {list.map((x) => (
-        <div key={x.id} class={`toast toast-${x.kind}`}>
-          <span>{toastText(x.key, x.params)}</span>
-          {x.kind === 'tip' ? <TipOk id={x.id} tip={x.key} /> : null}
-        </div>
-      ))}
+      {list.map((x) => <ToastItem key={x.id} x={x} />)}
     </div>
   );
 }
 
-/** "Entendi" de uma dica: só ela manda comando (a Tela do Herói monta os avisos sem precisar do cliente). */
+/**
+ * Um aviso. Em pé ele fica em duas linhas (CSS, `.retrato`): o texto cortado vira um botão que abre o resto num toque e
+ * segura o aviso na tela pelo tempo de uma dica (a Crônica, onde todos ficam guardados, não aparece em pé). O corte é
+ * medido, não adivinhado: fora do arranjo em pé, ou com o texto curto, fica só o texto.
+ */
+function ToastItem({ x }: { x: ShownToast }) {
+  const linhas = useRef<HTMLSpanElement | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [cortado, setCortado] = useState(false);
+  const fechado = useRef(true);
+  fechado.current = !aberto;
+  // aberto, não mede: o botão fica (fechar não troca o elemento nem tira o foco dele). Meia linha de folga: as letras
+  // de Alegreya passam um pouco da linha de 1,2 e o texto inteiro já mede uns px a mais que a caixa.
+  const medir = () => {
+    const el = linhas.current;
+    if (el && fechado.current) setCortado(el.scrollHeight > el.clientHeight + (parseFloat(getComputedStyle(el).lineHeight) || 16) / 2);
+  };
+  useLayoutEffect(medir);
+  // a letra que chega depois e a tela que gira mudam as linhas sem mudar o aviso
+  useEffect(() => {
+    document.fonts?.addEventListener('loadingdone', medir);
+    addEventListener('resize', medir);
+    return () => { document.fonts?.removeEventListener('loadingdone', medir); removeEventListener('resize', medir); };
+  }, []);
+  const text = <span ref={linhas} class="toast-linhas">{toastText(x.key, x.params)}</span>;
+  const abrir = () => {
+    if (!aberto) toastList.value = toastList.value.map((y) => (y.id === x.id ? { ...y, until: Math.max(y.until, Date.now() + TIP_MS) } : y));
+    setAberto(!aberto);
+  };
+  return (
+    <div class={`toast toast-${x.kind}`}>
+      {cortado || aberto
+        ? <button type="button" class="toast-texto" aria-expanded={aberto} onClick={abrir}>{text}</button>
+        : <span class="toast-texto">{text}</span>}
+      {x.kind === 'tip' ? <TipOk id={x.id} tip={x.key} /> : null}
+    </div>
+  );
+}
+
+/**
+ * "Entendi" de uma dica: só ela manda comando (a Tela do Herói monta os avisos sem precisar do cliente). Em pé, "OK": o
+ * botão curto deixa o aviso em duas linhas. A classe do arranjo é lida a cada desenho (a lista redesenha a cada segundo).
+ */
 function TipOk({ id, tip }: { id: number; tip: string }) {
   const act = useAct();
+  const curto = document.documentElement.classList.contains('retrato');
   return (
     <Button small onClick={() => {
       toastList.value = toastList.value.filter((y) => y.id !== id);
       void act({ type: 'markTip', id: tip.replace('tip.', '') });
-    }}>{t('ui.tip.ok')}</Button>
+    }}>{t(curto ? 'ui.tip.okShort' : 'ui.tip.ok')}</Button>
   );
 }
 

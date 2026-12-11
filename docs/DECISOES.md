@@ -1316,3 +1316,14 @@ Formato: data — decisão — por quê.
     anterior).
   - **A dica inicial não diz onde fica o balão** ("siga o balão do guia"). Ele fica embaixo no computador, mas em cima
     em pé e no arranjo baixo, e "no canto de baixo" ficava errado nesses dois.
+- **2026-12-11 — Em pé, o balão do guia e o aviso dividem um lugar fora da arena, um de cada vez (F10, pedido da
+  coordenação).** Os dois ficavam juntos sobre a arena e deixavam uns 250 px de luta na primeira hora.
+  - **Lugar.** Logo acima do menu, por cima da barra de skills e da rota, onde a barra de skills começa. A heroína anda
+    na sala inteira e a câmera só corre na horizontal: qualquer lugar dentro da arena acaba sobre ela em algum momento.
+  - **Prioridade.** O aviso esconde o balão: ele passa em 4,5 a 15 s, e o balão espera a ação. O contrário perderia as
+    dicas da primeira hora. Com o cartão de morte, os dois somem.
+  - **Aviso compacto.** Duas linhas e "OK". O texto cortado vira um botão que abre o resto (a Crônica, onde o aviso fica
+    guardado, não aparece em pé). O corte é medido no navegador (`scrollHeight` contra a caixa, com meia linha de folga
+    para as letras de Alegreya), não estimado pelo número de letras.
+  - **"OK" escolhido no desenho** (a classe `.retrato` lida a cada segundo), e não por CSS com os dois rótulos: o nome
+    acessível fica igual ao texto visível, e os testes de componente sem CSS seguem lendo "Entendi".

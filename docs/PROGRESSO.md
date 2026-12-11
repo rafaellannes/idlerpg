@@ -1769,3 +1769,26 @@ nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora 
   - texto maior nas Opções (1,3×) deixa a dica mais longa chegar ao meio da arena no celular em pé;
   - em retrato, ao abrir o jogo, o Vite registra "ResizeObserver loop completed with undelivered notifications" (já
     acontecia antes; o jogador não vê).
+
+## Celular em pé: balão do guia e aviso fora da arena, frente F10 (2026-12-11)
+
+- **Pedido.** No celular em pé, o balão "Item novo" (uns 270 px) e a dica "Seu herói luta sozinho…" (uns 200 px)
+  ficavam juntos sobre a arena, na primeira hora. A coordenação pediu um de cada vez, o aviso compacto e o balão
+  embaixo, perto do menu, sem cobrir a heroína.
+- **Feito:**
+  - os dois num lugar só, logo acima do menu (por cima da barra de skills e da rota), nunca na arena;
+  - o aviso esconde o balão, e o cartão de morte esconde os dois;
+  - o aviso em duas linhas com "OK"; o texto cortado abre num toque e fica 15 s (44 px de altura no toque);
+  - o balão com texto menor e sem a seta (o botão alvo pulsa); em 768, os dois com até 480 px, no centro;
+  - a skill game-ui descreve o lugar em pé e não diz mais "balão no alto".
+- **Teste.** `tests/browser/layout.test.tsx`, "em pé: balão do guia e aviso fora da arena", em 360×780 e 768×1024:
+  - um de cada vez;
+  - menos de 25% da arena coberta e nada na faixa da sala, onde a heroína anda;
+  - o aviso em até 2 linhas com "OK", e a dica longa abre num toque;
+  - o balão de 0 a 16 px acima do menu;
+  - os dois somem com o cartão de morte.
+  Falhava antes nos três casos.
+- **Jogo de verdade** (`docs/auditoria/2026-12-11-f10/guia-em-pe/`): 0% da arena coberta em todas as fases, axe sem
+  violação e nenhum erro de página.
+- **Resultados:** RESULTADOS
+- **Resolvido junto:** o texto em 1,3× já não leva a dica até o meio da arena em pé.

@@ -61,7 +61,9 @@ and gets a 44 px target on coarse pointers.
   (re-audit R1, 2026-12-10). Test taps and clicks with a real pointer (`userEvent.click`, or the `tap` command of the
   `browser-toque` project), never `element.click()`.
 - Toasts: at most 2 visible, never over the arena's center or over an open window; one-time tips are shown once per
-  account. The death card goes to a corner, never on top of a window.
+  account. The death card goes to a corner, never on top of a window. On phones in portrait the toast and the guide
+  balloon share one slot above the menu, outside the arena, one at a time (the toast hides the balloon); the toast keeps
+  to 2 lines with a short button, and cut text opens on tap.
 - Every window should be wrapped in an error boundary, so a broken panel shows "this window failed" and the HUD keeps
   running. `WindowBoundary` (`kit.tsx`) wraps every window in `WindowHost`; use it for any new floating panel too.
 
@@ -72,7 +74,8 @@ and gets a 44 px target on coarse pointers.
 - Decimal comma in PT-BR everywhere (`format.ts` helpers), thousands as "20,1k"; the UI never converts ticks to seconds
   itself (the worker sends seconds).
 - Write for the player in plain words; buttons say what happens ("Equipar", "Usar Pedra de Ascensão"); errors say what
-  to do. Tip texts must match the device (touch vs keys, balloon at the top on phones).
+  to do. Tip texts must match the device (touch vs keys) and never name where the guide balloon is: it moves with the
+  layout (above the menu on desktop and on phones in portrait, above the route in the low and phone-landscape layouts).
 - Rarity is color plus shape (■ Comum, ◆ Encantado, ★ Primoroso) and border style.
 
 ## "Cara de IA" checklist (fail any → fix before showing)

@@ -15,6 +15,9 @@ const MAX_SHOWN = 1;
 /** O frame já põe a subida de nível na Crônica ("Chegou ao nível N"): o aviso não entra de novo. */
 const NOT_IN_CHRONICLE = new Set(['toast.levelUp']);
 
+/** Quanto uma dica fica na tela (os outros avisos, 4,5 s); também o prazo de leitura de um aviso aberto em pé. */
+export const TIP_MS = 15000;
+
 const TONE: Record<Toast['kind'], ChronTone> = { good: 'event', warn: 'boss', info: 'plain', tip: 'plain' };
 
 /** Dicas que chegaram com a abertura na tela, a mais nova de cada chave. */
@@ -51,7 +54,7 @@ function show(list: readonly Toast[]): void {
   for (const x of list) {
     const tipUp = shown.some((y) => y.kind === 'tip' && y.key !== x.key);
     if (tipUp && x.kind !== 'tip') continue;
-    shown = [...shown.filter((y) => y.key !== x.key), { ...x, until: now + (x.kind === 'tip' ? 15000 : 4500) }];
+    shown = [...shown.filter((y) => y.key !== x.key), { ...x, until: now + (x.kind === 'tip' ? TIP_MS : 4500) }];
   }
   toastList.value = shown.slice(-MAX_SHOWN);
 }

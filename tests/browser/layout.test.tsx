@@ -13,8 +13,8 @@ import { generateItem } from '../../src/sim/items';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
-import { Arena } from '../../src/render/arena';
-import { PAN_KEEP } from '../../src/render/viewport';
+import { Arena, ARENA_H, ARENA_W } from '../../src/render/arena';
+import { fitViewport, PAN_KEEP, roomRect } from '../../src/render/viewport';
 import arautoUrl from '../../src/assets/sprites/arauto.png';
 import { RoomSender } from '../../src/worker/roomSender';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
@@ -1110,13 +1110,14 @@ const CHANCES = { coffer: DATA.events.coffer.chance, shrine: DATA.events.shrine.
 type CenaId = 'patio' | 'enxame' | 'covil-chefe';
 
 /** O mesmo arranjo do GameScreen (App.tsx): arena embaixo de tudo e o HUD por cima, com todas as telas na barra. */
-function TelaDoJogo({ st, morte = false }: { st: Signal<StateSnapshot>; morte?: boolean }) {
+function TelaDoJogo({ st, morte = false, guia = false }: { st: Signal<StateSnapshot>; morte?: boolean; guia?: boolean }) {
   const state = st.value;
   return (
-    <main class="jogo">
+    <main class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
       <section class="mundo"><div class="arena-host" /></section>
       <div class="hud-raiz">
         <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} />
+        {guia ? <GuideBubble state={state} tabs={TAB_ORDER} /> : null}
         <HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
         {morte ? <DeathCard state={state} /> : null}
       </div>
@@ -1529,6 +1530,123 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       }
     }
     expect(sobre).toEqual([]);
+  });
+});
+
+// Coordenação (captura hud-360-combate do play.spec): no celular em pé, o balão "Item novo" (uns 270 px) e a dica "Seu herói
+// luta sozinho…" (uns 200 px) ficavam juntos sobre a arena e deixavam uma faixa de uns 250 px com a heroína, na primeira hora,
+// quando quem joga decide se gosta. Em pé: um de cada vez, o aviso em uma ou duas linhas com botão curto e o balão embaixo,
+// junto do menu que ele aponta, sem cobrir a heroína.
+describe('em pé: balão do guia e aviso fora da arena', () => {
+  afterEach(() => {
+    chronicle.value = [];
+    toastList.value = [];
+    document.documentElement.classList.remove('retrato', 'hud-estreito', 'hud-baixo');
+    for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
+  });
+
+  type Caixa = { left: number; top: number; right: number; bottom: number };
+  const sobra = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const MORTE: NonNullable<StateSnapshot['death']> = { killer: 'skeleton', tier: 'normal', dmgType: 'phys', amount: 42, content: 'z1', failed: [], potions: 0, potionsMax: 3, tips: [] };
+
+  it.each([
+    { tela: '360×780', w: 360, h: 780, aviso: 'tip.start' },
+    { tela: '360×780', w: 360, h: 780, aviso: 'tip.idleAuto' },
+    { tela: '768×1024', w: 768, h: 1024, aviso: 'tip.idleAuto' },
+  ])('$tela com o guia "Item novo" e o aviso $aviso: um de cada vez, menos de 25% da arena, nunca sobre a heroína', async ({ w, h, aviso }) => {
+    // Arrange: o Pátio da primeira hora, o guia de equipar ligado e a dica na tela
+    await page.viewport(w, h);
+    hudBoxFor(w, h, 2);
+    setLang('pt-BR');
+    const g = cenaGame('patio');
+    const c = client();
+    c.hud.value = buildFrame(g);
+    await playCena('patio', g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    const base: StateSnapshot = { ...buildState(g, []), guide: { id: 'equip', target: 'inventory', first: true } };
+    const st = signal<StateSnapshot>(base);
+    toastList.value = [{ id: 7, key: aviso, kind: 'tip', params: { n: 3 }, until: Date.now() + 120_000 }];
+    const pronto = async () => {
+      await allFonts();
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const a of document.getAnimations()) if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    };
+    // a heroína pode estar em qualquer ponto da sala (os pés vão de 2,4 a 10,6 ladrilhos e a câmera só corre na
+    // horizontal): a faixa da sala na altura, a arena inteira na largura
+    const medir = () => {
+      const arena = document.querySelector<HTMLElement>('.mundo .arena-host')!.getBoundingClientRect();
+      const sala = roomRect(fitViewport(arena.width, arena.height, ARENA_W, ARENA_H, 1, 'pan'), ARENA_W, ARENA_H);
+      const heroina = { left: arena.left, right: arena.right, top: arena.top + sala.y, bottom: arena.top + sala.y + sala.h };
+      const vistos = ['.guia-balao', '.toast'].filter((sel) => { const e = document.querySelector(sel); return !!e && visivel(e); });
+      const caixas = vistos.map((sel) => document.querySelector(sel)!.getBoundingClientRect());
+      return {
+        vistos,
+        arena: caixas.reduce((soma, r) => soma + sobra(r, arena), 0) / (arena.width * arena.height),
+        heroina: vistos.filter((_, i) => sobra(caixas[i]!, heroina) > 0.5),
+        fora: caixas.filter((r) => r.left < 0 || r.right > w || r.top < 0 || r.bottom > h).length,
+      };
+    };
+
+    // Act 1: o guia e o aviso ao mesmo tempo
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} guia /></RuntimeProvider>, host());
+    await pronto();
+    await page.screenshot({ path: `../../art/raw/telas2/em-pe-guia/${w}x${h}-${aviso}-aviso.png` });
+    const comAviso = medir();
+    const toast = document.querySelector<HTMLElement>('.toast')!;
+    const texto = toast.querySelector<HTMLElement>('.toast-texto')!;
+    // as linhas do texto, não a altura do botão (no toque ele tem 44 px)
+    const lh = parseFloat(getComputedStyle(texto).lineHeight);
+    const linhas = () => Math.round(texto.querySelector('.toast-linhas')!.getBoundingClientRect().height / lh);
+    const ok = toast.querySelector<HTMLElement>('.btn')!;
+
+    // Assert 1: só o aviso (ele passa; o balão espera), compacto, fora da arena e longe da heroína
+    expect(comAviso.vistos).toEqual(['.toast']);
+    expect(comAviso.arena).toBeLessThan(0.25);
+    expect(comAviso.heroina).toEqual([]);
+    expect(comAviso.fora).toBe(0);
+    expect(linhas()).toBeLessThanOrEqual(2);
+    expect(ok.textContent).toBe('OK');
+    expect(ok.getBoundingClientRect().width).toBeLessThanOrEqual(64);
+    // o texto cortado abre num toque e mostra tudo (a Crônica, onde ele fica guardado, não aparece em pé); o que cabe
+    // inteiro fica só texto
+    const linhasDe = (e: HTMLElement) => e.querySelector<HTMLElement>('.toast-linhas')!;
+    if (texto.tagName === 'BUTTON') {
+      expect(linhasDe(texto).scrollHeight).toBeGreaterThan(linhasDe(texto).clientHeight + lh / 2);
+      expect(texto.getAttribute('aria-expanded')).toBe('false');
+      await userEvent.click(texto);
+      await pronto();
+      const aberto = toast.querySelector<HTMLElement>('.toast-texto')!;
+      expect(aberto.getAttribute('aria-expanded')).toBe('true');
+      expect(Math.round(linhasDe(aberto).getBoundingClientRect().height / lh)).toBeGreaterThan(2);
+      expect(linhasDe(aberto).scrollHeight).toBeLessThanOrEqual(linhasDe(aberto).clientHeight + lh / 2);
+      await page.screenshot({ path: `../../art/raw/telas2/em-pe-guia/${w}x${h}-${aviso}-aberto.png` });
+    } else {
+      expect(linhasDe(texto).scrollHeight).toBeLessThanOrEqual(linhasDe(texto).clientHeight + lh / 2);
+    }
+
+    // Act 2: o aviso vence (ou "OK") e o balão volta
+    toastList.value = [];
+    await pronto();
+    await page.screenshot({ path: `../../art/raw/telas2/em-pe-guia/${w}x${h}-${aviso}-balao.png` });
+    const soBalao = medir();
+    const balao = document.querySelector<HTMLElement>('.guia-balao')!.getBoundingClientRect();
+    const dock = document.querySelector<HTMLElement>('.dock')!.getBoundingClientRect();
+
+    // Assert 2: o balão embaixo, logo acima do menu que ele aponta, sem cobrir o menu, a arena nem a heroína
+    expect(soBalao.vistos).toEqual(['.guia-balao']);
+    expect(soBalao.arena).toBeLessThan(0.25);
+    expect(soBalao.heroina).toEqual([]);
+    expect(soBalao.fora).toBe(0);
+    expect(dock.top - balao.bottom).toBeGreaterThanOrEqual(0);
+    expect(dock.top - balao.bottom).toBeLessThanOrEqual(16);
+
+    // Act 3: a heroína cai: o cartão de morte fica no lugar e o balão sai junto com o aviso
+    st.value = { ...base, death: MORTE };
+    toastList.value = [{ id: 8, key: aviso, kind: 'tip', params: { n: 3 }, until: Date.now() + 120_000 }];
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} guia morte /></RuntimeProvider>, host());
+    await pronto();
+
+    // Assert 3
+    expect(medir().vistos).toEqual([]);
   });
 });
 

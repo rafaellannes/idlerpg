@@ -1400,6 +1400,7 @@
   "hud.room.boss": "Sala do chefe",
   "hud.mapDone": "Mapa concluído em {secs}s",
   "ui.tip.ok": "Entendi",
+  "ui.tip.okShort": "OK",
   "ui.loading": "Carregando…",
   "ui.empty": "—",
   "ui.yes": "Sim",
