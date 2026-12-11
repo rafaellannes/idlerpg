@@ -537,3 +537,6 @@ Formato: data — decisão — por quê.
     - O `StateSnapshot` manda `burst: { record, first20 }`.
     - Save versão 15 (`MIGRATIONS[14]`, recorde zerado).
   - **Combinado com a F3**: o `by` é o do elo que matou (o Estopim que explodiu), não o da raiz da cadeia, e o `record` sai no centro das mortes da janela (somas correntes, custo constante por morte). A arena usa a fonte mais frequente do frame para o ícone; o `burst` do snapshot fica para a Crônica e a interface.
+- **Engolir o clique atrasado só até o próximo toque (2026-12-10, F10)**: se o navegador não manda o clique depois do
+  toque lento, o engolidor sai no próximo `pointerdown` (antes, ficava 600 ms e comia o toque seguinte em outra peça;
+  achado por um teste que falhava às vezes depois do teste do toque lento).

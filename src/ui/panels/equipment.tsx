@@ -374,11 +374,17 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   );
 }
 
-/** Engole o próximo clique da página (em qualquer elemento) por até `ms`: o clique atrasado de um toque lento. */
+/**
+ * Engole o próximo clique da página (em qualquer elemento) por até `ms`: o clique atrasado de um toque lento. Se o
+ * navegador não mandar esse clique, o próximo toque não pode ser engolido: o clique atrasado sempre chega antes de outro
+ * toque começar, então o engolidor sai no próximo pointerdown.
+ */
 function swallowNextClick(ms: number): void {
-  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); removeEventListener('click', eat, true); };
+  const done = () => { removeEventListener('click', eat, true); removeEventListener('pointerdown', done, true); };
+  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); done(); };
   addEventListener('click', eat, true);
-  setTimeout(() => removeEventListener('click', eat, true), ms);
+  addEventListener('pointerdown', done, true);
+  setTimeout(done, ms);
 }
 
 function boxOf(el: Element): Box {

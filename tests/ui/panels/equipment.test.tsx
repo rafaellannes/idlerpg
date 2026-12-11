@@ -343,6 +343,26 @@ describe('Equipamento: a bolsa', () => {
 });
 
 describe('Equipamento: a carta do item', () => {
+  it('depois de um toque lento sem o clique atrasado, o toque seguinte em outra peça ainda abre a carta dela', async () => {
+    // Arrange: duas peças; toque lento (segura 400 ms, solta sem andar) e o navegador não manda o clique depois
+    const { game } = hero();
+    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), makeItem({ rarity: 2, baseId: 'chainmail', ilvl: 20 }));
+    const state = buildState(game, []);
+    const [a, b] = state.inventory.slice(-2);
+    mount(state);
+    fireEvent.pointerDown(bagItem(a!.id), { pointerType: 'touch', button: 0, clientX: 10, clientY: 10 });
+    await new Promise((r) => setTimeout(r, 400));
+    fireEvent.pointerUp(window, { pointerType: 'touch', clientX: 10, clientY: 10 });
+
+    // Act: logo em seguida (bem antes de 600 ms), um toque rápido na outra peça
+    fireEvent.pointerDown(bagItem(b!.id), { pointerType: 'touch', button: 0, clientX: 80, clientY: 10 });
+    fireEvent.pointerUp(window, { pointerType: 'touch', clientX: 80, clientY: 10 });
+    fireEvent.click(bagItem(b!.id));
+
+    // Assert
+    expect(document.querySelector('.carta.presa')?.getAttribute('aria-label')).toBe(document.querySelector<HTMLElement>(`[data-item="${b!.id}"]`)!.getAttribute('aria-label')!.replace(/ \(.*$/, '').split(' · ')[0]);
+  });
+
   it('ao clicar, a carta fica presa com a faixa da raridade, a comparação e as ações da peça', () => {
     // Arrange
     const { game } = hero();
