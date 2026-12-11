@@ -21,14 +21,14 @@ import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, R
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
-import { pushToasts } from '../../src/ui/toasts';
+import { pushToasts, toastList } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
 import { userEvent } from 'vitest/browser';
 import { BenchPanel, BenchPocket, REVEAL_MS, pickTool, resetBenchTool } from '../../src/ui/panels/bench';
 import { MerchantPanel, MerchantPocket, resetMerchant } from '../../src/ui/panels/merchant';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
-import { isPortrait, portraitScale } from '../../src/ui/layout';
+import { hudLayout, isPortrait, portraitScale } from '../../src/ui/layout';
 import { TalentsScreen } from '../../src/ui/panels/talents';
 import { SkillsScreen } from '../../src/ui/panels/skillScreen';
 import { SettingsPanel } from '../../src/ui/panels/settings';
@@ -43,6 +43,10 @@ import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
 afterEach(() => {
   render(null, host());
+  // o que hudBoxFor põe no <html> não pode vazar para o teste seguinte (o --box-w de 1440 px de um teste de computador
+  // deixava a caixa do HUD de um teste de celular com 1440 px, e o hud-estreito subia a barra do menu)
+  document.documentElement.classList.remove('hud-estreito');
+  for (const v of ['--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
 });
 
 describe('Talentos no navegador (esqueleto aprovado: árvore, Votos, Redistribuir, tirar ponto)', () => {
@@ -928,7 +932,7 @@ const CHANCES = { coffer: DATA.events.coffer.chance, shrine: DATA.events.shrine.
 type CenaId = 'patio' | 'enxame' | 'covil-chefe';
 
 /** O mesmo arranjo do GameScreen (App.tsx): arena embaixo de tudo e o HUD por cima, com todas as telas na barra. */
-function TelaDoJogo({ st }: { st: Signal<StateSnapshot> }) {
+function TelaDoJogo({ st, morte = false }: { st: Signal<StateSnapshot>; morte?: boolean }) {
   const state = st.value;
   return (
     <main class="jogo">
@@ -936,18 +940,23 @@ function TelaDoJogo({ st }: { st: Signal<StateSnapshot> }) {
       <div class="hud-raiz">
         <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} />
         <HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+        {morte ? <DeathCard state={state} /> : null}
       </div>
+      <Toasts />
     </main>
   );
 }
 
-/** Classe e variáveis como o useHudBox do App (no celular em pé o HUD ocupa a tela toda). */
-function hudBoxFor(w: number, h: number): void {
+/** Classe e variáveis como o useHudBox do App, com a densidade da tela (`dpr`) do caso. Devolve a escala do HUD. */
+function hudBoxFor(w: number, h: number, dpr = 1): number {
+  const { portrait, box, k, wide } = hudLayout(w, h, dpr);
   const st = document.documentElement.style;
-  document.documentElement.classList.toggle('retrato', isPortrait(w, h));
-  st.setProperty('--box-w', `${w}px`);
-  st.setProperty('--box-h', `${h}px`);
-  st.setProperty('--k', String(portraitScale(w)));
+  document.documentElement.classList.toggle('retrato', portrait);
+  document.documentElement.classList.toggle('hud-estreito', !wide);
+  st.setProperty('--box-w', `${box.width}px`);
+  st.setProperty('--box-h', `${box.height}px`);
+  st.setProperty('--k', String(k));
+  return k;
 }
 
 function cenaGame(cena: CenaId): Game {
@@ -970,7 +979,7 @@ function cenaGame(cena: CenaId): Game {
  * Joga a cena até o momento da captura, com a heroína imortal: no Pátio até o primeiro bando chegar perto; no enxame até
  * as crias saírem (e ficarem vivas); no Covil até o Arauto aparecer na sala do chefe (os de antes caem com um golpe).
  */
-async function playCena(cena: CenaId, g: Game, feed: (g: Game) => FrameSnapshot | null): Promise<void> {
+async function playCena(cena: CenaId, g: Game, feed: (g: Game) => FrameSnapshot | null, pausa = 60): Promise<void> {
   let after = -1;
   for (let t = 0; t < 9000 && g.run && after !== 0; t++) {
     const run = g.run;
@@ -986,7 +995,7 @@ async function playCena(cena: CenaId, g: Game, feed: (g: Game) => FrameSnapshot 
     g.tick();
     const f = feed(g);
     if (!f) break;
-    if (after > 0) { after--; await new Promise((r) => setTimeout(r, 60)); continue; }
+    if (after > 0) { after--; await new Promise((r) => setTimeout(r, pausa)); continue; }
     const near = (k: number) => { for (let i = 0; i < m.n; i++) if (m.alive[i] && Math.hypot(m.x[i]! - run.hero.x, m.y[i]! - run.hero.y) < k) return true; return false; };
     if (cena === 'patio' && near(3)) after = 14;
     if (cena === 'enxame' && inSwarm && f.fx.some((e) => e.t === 'brood')) after = 24;
@@ -1033,7 +1042,7 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
     DATA.events.coffer.chance = CHANCES.coffer; DATA.events.shrine.chance = CHANCES.shrine;
     SP.ambush.chance = CHANCES.ambush; SP.treasure.chance = CHANCES.treasure; SP.swarm.chance = CHANCES.swarm;
     chronicle.value = [];
-    document.documentElement.classList.remove('retrato');
+    document.documentElement.classList.remove('retrato', 'hud-estreito');
     for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
   });
 
@@ -1142,6 +1151,168 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
       expect(morto.bossSx).toBeGreaterThanOrEqual(PAN_KEEP - 2);
       expect(morto.bossSx).toBeLessThanOrEqual(morto.viewW! - PAN_KEEP + 2);
     }
+  });
+});
+
+// ─────────────── HUD em escala inteira (pedido da coordenação, achado da F8: 0,84 em 1440×900 borrava a pixel art) ───────────────
+
+/** Uma peça de pixel art do HUD e quantos pixels CSS cada pixel da arte ocupa (com os transforms de todos os ancestrais). */
+interface PecaPx { el: Element; nome: string; sx: number; sy: number }
+
+/** Escala acumulada dos transforms do elemento e dos ancestrais, sem a rotação (módulo da 1ª coluna de cada matriz). */
+function escalaAcumulada(e: Element): number {
+  let k = 1;
+  for (let a: Element | null = e; a; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    if (s.transform && s.transform !== 'none') { const m = new DOMMatrixReadOnly(s.transform); k *= Math.hypot(m.a, m.b); }
+  }
+  return k;
+}
+
+function visivel(e: Element): boolean {
+  const r = e.getBoundingClientRect();
+  if (r.width < 1 || r.height < 1) return false;
+  for (let a: Element | null = e; a; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+  }
+  return true;
+}
+
+/** Toda pixel art visível em `raiz`: <img>, moldura (border-image) e fundo com `pixelated` (o retrato da heroína). */
+async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
+  const naturais = new Map<string, Promise<[number, number]>>();
+  const natural = (url: string) => {
+    if (!naturais.has(url)) {
+      naturais.set(url, new Promise((ok, falha) => {
+        const i = new Image();
+        i.addEventListener('load', () => ok([i.naturalWidth, i.naturalHeight]));
+        i.addEventListener('error', () => falha(new Error(`sem imagem: ${url}`)));
+        i.src = url;
+      }));
+    }
+    return naturais.get(url)!;
+  };
+  const urlDe = (v: string) => /url\("?([^")]+)"?\)/.exec(v)?.[1] ?? null;
+  const nomeDe = (e: Element, fonte: string) => `${e.parentElement?.className ?? ''} > ${e.tagName.toLowerCase()}.${e.className} [${fonte.split('/').pop()}]`;
+  const out: PecaPx[] = [];
+  for (const e of raiz.querySelectorAll('*')) {
+    if (!visivel(e)) continue;
+    const s = getComputedStyle(e);
+    const k = escalaAcumulada(e);
+    if (e instanceof HTMLImageElement && e.complete && e.naturalWidth > 0) {
+      const cw = e.offsetWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      const ch = e.offsetHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+      // object-fit contain/scale-down: a arte cabe inteira, na mesma escala nos dois eixos
+      const fit = s.objectFit === 'contain' || s.objectFit === 'scale-down' ? Math.min(cw / e.naturalWidth, ch / e.naturalHeight, s.objectFit === 'scale-down' ? 1 : Infinity) : null;
+      out.push({ el: e, nome: nomeDe(e, e.currentSrc), sx: (fit ?? cw / e.naturalWidth) * k, sy: (fit ?? ch / e.naturalHeight) * k });
+    }
+    if (s.borderImageSource && s.borderImageSource !== 'none') {
+      const slice = parseFloat(s.borderImageSlice);
+      const w = s.borderImageWidth.split(' ')[0]!;
+      const px = w.endsWith('px') ? parseFloat(w) : parseFloat(w) * parseFloat(s.borderTopWidth);
+      out.push({ el: e, nome: `${nomeDe(e, urlDe(s.borderImageSource) ?? '')} (moldura)`, sx: (px / slice) * k, sy: (px / slice) * k });
+    }
+    const fundo = urlDe(s.backgroundImage);
+    if (fundo && s.imageRendering === 'pixelated') {
+      const [nw, nh] = await natural(fundo);
+      const [bx, by] = s.backgroundSize.split(' ');
+      const sx = bx?.endsWith('px') ? parseFloat(bx) / nw : 1;
+      const sy = by?.endsWith('px') ? parseFloat(by) / nh : sx;
+      out.push({ el: e, nome: `${nomeDe(e, fundo)} (fundo)`, sx: sx * k, sy: sy * k });
+    }
+  }
+  return out;
+}
+
+/**
+ * Peças ainda sem arte na densidade do HUD (pedido à F8): ícones de material, evento e glifo mostrados menores que a
+ * arte. As moedas (20 px de lugar para 41 a 44 px de arte), o botão do Mercador (36 px para 44) e o conteúdo das salas no
+ * trilho (22 px para os baús, o santuário e a fenda de 64 a 96 px, o ouro de 44 e os glifos de 28). Em escala inteira
+ * ficariam grandes demais para o lugar; esperam ícones próprios.
+ */
+const AGUARDANDO_ARTE = (e: Element) => e.matches('.moeda-icone, .sala-conteudo img') || (e.matches('.menu button img') && (e as HTMLImageElement).src.includes('/gold'));
+
+/** Os grupos do HUD na paisagem; os globos saem da barra, então contam à parte. */
+const GRUPOS_HUD = ['.heroi', '.zona', '.direita', '.cronica', '.g-vida', '.bloco', '.g-furia', '.g-mana', '.dock', '.hud-raiz .death-card', '.toast'];
+
+describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×900; achado da F8)', () => {
+  afterEach(() => {
+    chronicle.value = [];
+    toastList.value = [];
+    document.documentElement.classList.remove('retrato', 'hud-estreito');
+    for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
+  });
+
+  // dpr: a densidade da tela (o teste roda em 1; a conta da escala usa a do caso)
+  const TELAS_HUD = [
+    { tela: '1280×720', w: 1280, h: 720, dpr: 1 },
+    { tela: '1366×768', w: 1366, h: 768, dpr: 1 },
+    { tela: '1440×900', w: 1440, h: 900, dpr: 1 },
+    { tela: '1440×900 com densidade 2', w: 1440, h: 900, dpr: 2 },
+    { tela: '1536×864 com densidade 1,25', w: 1536, h: 864, dpr: 1.25 },
+    { tela: '1840×1035 (o menor arranjo largo: crônica e cartão ao lado do globo)', w: 1840, h: 1035, dpr: 1 },
+    { tela: '1920×1080', w: 1920, h: 1080, dpr: 1 },
+    { tela: '3840×2160', w: 3840, h: 2160, dpr: 1 },
+    { tela: '768×1024 em pé com densidade 2', w: 768, h: 1024, dpr: 2 },
+    { tela: '360×780 em pé com densidade 2', w: 360, h: 780, dpr: 2 },
+  ];
+  const CENAS_HUD = ['patio', 'covil-chefe', 'morte'] as const;
+  it.each(CENAS_HUD.flatMap((cena) => TELAS_HUD.map((t) => ({ cena, ...t }))))('$cena em $tela: toda pixel art do HUD em escala inteira na tela, sem grupo sobre outro', async ({ cena, tela, w, h, dpr }) => {
+    // Arrange
+    await page.viewport(w, h);
+    const k = hudBoxFor(w, h, dpr);
+    setLang('pt-BR');
+    const g = cenaGame(cena === 'morte' ? 'patio' : cena);
+    const c = client();
+    c.hud.value = buildFrame(g);
+    await playCena(cena === 'morte' ? 'patio' : cena, g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    const base = buildState(g, []);
+    const st = signal<StateSnapshot>(cena === 'morte'
+      ? { ...base, death: { killer: 'skeleton', tier: 'normal', dmgType: 'phys', amount: 42, content: 'z1', failed: [], potions: 0, potionsMax: 3, tips: [] } }
+      : base);
+    chronicle.value = [
+      { id: 0, at: 4, key: 'chron.event.coffer', params: {}, tone: 'event' },
+      { id: 1, at: 12, key: 'chron.level', params: { level: 6 }, tone: 'plain' },
+      { id: 2, at: 31, key: 'chron.drop', params: { base: 'broadsword', rarity: 1 }, tone: 'encantado' },
+    ];
+    // um dos avisos mais longos (largura máxima da faixa): na caixa estreita ele não pode cobrir a crônica nem o cartão
+    pushToasts([{ id: 7, key: 'toast.gotChainGift', kind: 'good', params: { zone: 'z1', id: 'brutality' } }], 40);
+
+    // Act
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} morte={cena === 'morte'} /></RuntimeProvider>, host());
+    await allFonts();
+    await new Promise((r) => requestAnimationFrame(r));
+    const pecas = await pecasPixelArt(document.querySelector('.hud-raiz')!);
+    if (w < 3000) await page.screenshot({ path: `../../art/raw/telas2/hud-inteiro/${cena}-${w}x${h}@${dpr}.png` });
+
+    // Assert: cada pixel da arte vira um número inteiro de pixels da tela (k × densidade inteiro); antes, 0,84 em 1440×900
+    const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 0.02 && v > 0.98;
+    expect(inteiro(k * dpr)).toBe(true);
+    const fracionarias = pecas.filter((p) => !AGUARDANDO_ARTE(p.el) && !(inteiro(p.sx * dpr) && inteiro(p.sy * dpr)))
+      .map((p) => `${p.nome} ${(p.sx * dpr).toFixed(3)}×${(p.sy * dpr).toFixed(3)}`);
+    expect(fracionarias).toEqual([]);
+    expect(pecas.length).toBeGreaterThan(cena === 'covil-chefe' ? 20 : 15);
+    if (tela.includes('em pé')) return;
+    // na paisagem: os grupos não se cobrem e ficam na tela (a crônica e o menu sobem para cima dos globos quando não cabem
+    // ao lado; o cartão de morte fica no lugar da crônica, por cima dela)
+    const caixas = GRUPOS_HUD.map((sel) => ({ sel, el: document.querySelector(sel) })).filter((x) => x.el && visivel(x.el))
+      .map(({ sel, el }) => ({ sel, el: el!, r: el!.getBoundingClientRect() }));
+    const sobre: string[] = [];
+    for (const a of caixas) {
+      expect(a.r.left, a.sel).toBeGreaterThanOrEqual(0);
+      expect(a.r.top, a.sel).toBeGreaterThanOrEqual(0);
+      expect(a.r.right, a.sel).toBeLessThanOrEqual(w);
+      expect(a.r.bottom, a.sel).toBeLessThanOrEqual(h);
+      for (const b of caixas) {
+        if (a.sel >= b.sel || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if ([a.sel, b.sel].includes('.cronica') && [a.sel, b.sel].includes('.hud-raiz .death-card')) continue;
+        const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (ox > 0.5 && oy > 0.5) sobre.push(`${a.sel} × ${b.sel}: ${ox.toFixed(0)}×${oy.toFixed(0)}`);
+      }
+    }
+    expect(sobre).toEqual([]);
   });
 });
 
@@ -1744,9 +1915,8 @@ describe('cartão de morte e aviso fora do centro da arena (reauditoria, top 10 
   ])('o cartão de morte fica no canto, longe do centro da arena e do altar, e recebe o clique ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
+    hudBoxFor(w, h);
     const portrait = isPortrait(w, h);
-    document.documentElement.classList.toggle('retrato', portrait);
-    document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
     const { c, state } = hudGame();
     const dead: StateSnapshot = { ...state, death: { killer: 'skeleton', tier: 'normal', dmgType: 'phys', amount: 42, content: 'z1', failed: [], potions: 0, potionsMax: 3, tips: [] } };
     pushToasts([{ id: 9, key: 'toast.advance', kind: 'info' }], 30);
@@ -1909,13 +2079,12 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
 
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-largo', w: 1920, h: 1080 },
     { tela: 'celular-em-pe', w: 360, h: 780 },
   ])('no nível 3 com 1 ponto: o guia aponta para Talentos e a tela de Skills diz o motivo e leva até lá ($tela)', async ({ tela, w, h }) => {
     // Arrange: heroína nova (guia ligado), nível 3, 1 ponto de skill e nenhum de atributo
     await page.viewport(w, h);
-    const portrait = isPortrait(w, h);
-    document.documentElement.classList.toggle('retrato', portrait);
-    document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+    hudBoxFor(w, h);
     setLang('pt-BR');
     const g = new Game(newGameState(3));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -1942,6 +2111,12 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     await page.screenshot({ path: `../../art/raw/telas2/ponto-sem-destino-guia-${tela}.png` });
     const target = document.querySelector<HTMLElement>('.menu button.guia-alvo');
     const bubbleText = bubble.textContent ?? '';
+    // a ponta do balão (o ::after) fica sobre o ícone alvo, com o menu em 4 colunas (caixa larga) ou em 5 (estreita)
+    const ponta = getComputedStyle(bubble, '::after');
+    const kb = bubble.getBoundingClientRect().width / bubble.offsetWidth;
+    const pontaX = ponta.display === 'none' ? null
+      : bubble.getBoundingClientRect().left + (bubble.offsetWidth - bubble.clientLeft - parseFloat(ponta.right) - parseFloat(ponta.width) / 2 - 1) * kb;
+    const alvo = target?.getBoundingClientRect();
     render(null, host());
     // e a tela de Skills
     mountSkillScreen(state);
@@ -1953,6 +2128,10 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     // Assert
     expect(state.guide).toMatchObject({ id: 'skillsTalents', target: 'talents' });
     expect(target?.getAttribute('aria-label')).toBe('Talentos');
+    if (pontaX !== null) {
+      expect(pontaX).toBeGreaterThanOrEqual(alvo!.left);
+      expect(pontaX).toBeLessThanOrEqual(alvo!.right);
+    }
     expect(bubbleText).toContain('Talentos');
     expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. O ponto de Talento entra na árvore: gaste em Talentos.');
     expect(outside([go])).toEqual([]);
@@ -2208,11 +2387,9 @@ function vowReadyIn(g: Game, vowId: string): void {
   c.talentPoints = 1;
 }
 
-/** Arranjo em pé como o App faz (classe .retrato e escala --k). */
+/** Arranjo como o App faz (classes .retrato e .hud-estreito, caixa e escala --k). */
 function portraitFor(w: number, h: number): void {
-  const portrait = isPortrait(w, h);
-  document.documentElement.classList.toggle('retrato', portrait);
-  document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+  hudBoxFor(w, h);
 }
 
 /** Fontes carregadas e a mesa já medida pelo ResizeObserver (a escala muda depois do 1º quadro). */

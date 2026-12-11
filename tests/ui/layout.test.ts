@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { hudBox, hudScale, isPortrait, portraitScale } from '../../src/ui/layout';
+import { HUD_MIN_SCALE, HUD_WIDE_W, crispScale, hudBox, hudFit, hudScale, hudWide, isPortrait, portraitScale } from '../../src/ui/layout';
 
 describe('hudBox', () => {
   it('deve ocupar a tela inteira num monitor 16:9', () => {
@@ -42,6 +42,36 @@ describe('hudBox', () => {
   });
 });
 
+/** Densidades de tela comuns: monitor, Windows em 125%, 150% e 175%, Mac e celulares Android e iPhone. */
+const DPRS = [1, 1.25, 1.5, 1.75, 2, 2.625, 2.75, 3, 3.5];
+const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 1e-6;
+
+describe('crispScale (pixel art do HUD em escala inteira na tela)', () => {
+  it('deve escolher a maior escala que dá pixel inteiro na tela e cabe', async () => {
+    await fc.assert(fc.property(fc.double({ min: 0.3, max: 4, noNaN: true }), fc.constantFrom(...DPRS), (fit, dpr) => {
+      // Act
+      const k = crispScale(fit, dpr);
+
+      // Assert: nunca passa do que cabe
+      expect(k).toBeLessThanOrEqual(fit + 1e-9);
+      if (k !== fit || inteiro(k * dpr)) {
+        // escala de pixel inteiro: cada pixel da arte vira um número inteiro de pixels da tela, e a próxima não cabe
+        expect(inteiro(k * dpr)).toBe(true);
+        expect(k).toBeGreaterThanOrEqual(HUD_MIN_SCALE - 1e-9);
+        expect((Math.round(k * dpr) + 1) / dpr).toBeGreaterThan(fit);
+      } else {
+        // sem escala inteira que caiba e dê para usar, fica a que cabe
+        expect(Math.floor(fit * dpr + 1e-6) / dpr).toBeLessThan(HUD_MIN_SCALE);
+      }
+    }));
+  });
+
+  it('deve dar 1, 0,8 e 2/3 no monitor, no Windows em 125% e em 150%', () => {
+    // Act + Assert
+    expect([crispScale(1, 1), crispScale(1, 1.25), crispScale(1, 1.5), crispScale(1, 2)]).toEqual([1, 0.8, 2 / 3, 1]);
+  });
+});
+
 describe('hudScale', () => {
   it('deve usar o tamanho do desenho em 1920×1080', () => {
     // Act
@@ -51,15 +81,51 @@ describe('hudScale', () => {
     expect(k).toBe(1);
   });
 
-  it('nunca deve ficar ilegível nem passar do tamanho do desenho', async () => {
-    await fc.assert(fc.property(fc.integer({ min: 1, max: 10000 }), fc.integer({ min: 1, max: 10000 }), (w, h) => {
+  it('deve ficar em 1× de 1280×720 até abaixo de 4K, e 2× em 4K (pedido da coordenação: nada de 0,75 em 1440×900)', () => {
+    // Act
+    const ks = [[1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440], [3840, 2160]].map(([w, h]) => hudScale(w!, h!));
+
+    // Assert
+    expect(ks).toEqual([1, 1, 1, 1, 1, 1, 2]);
+  });
+
+  it('deve dar escala inteira em qualquer janela de 1280×720 para cima, no monitor comum', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 1280, max: 8000 }), fc.integer({ min: 720, max: 5000 }), (w, h) => {
       // Act
       const k = hudScale(w, h);
 
       // Assert
-      expect(k).toBeGreaterThanOrEqual(0.55);
-      expect(k).toBeLessThanOrEqual(1);
+      expect(Number.isInteger(k)).toBe(true);
+      expect(k).toBeGreaterThanOrEqual(1);
     }));
+  });
+
+  it('deve dar pixel inteiro na tela de 1280×720 para cima em qualquer densidade comum', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 1280, max: 8000 }), fc.integer({ min: 720, max: 5000 }), fc.constantFrom(...DPRS), (w, h, dpr) => {
+      // Act
+      const k = hudScale(w, h, dpr);
+
+      // Assert
+      expect(inteiro(k * dpr)).toBe(true);
+    }));
+  });
+
+  it('nunca deve ficar ilegível nem passar do que cabe', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 1, max: 10000 }), fc.integer({ min: 1, max: 10000 }), fc.constantFrom(...DPRS), (w, h, dpr) => {
+      // Act
+      const k = hudScale(w, h, dpr);
+
+      // Assert
+      expect(k).toBeGreaterThanOrEqual(HUD_MIN_SCALE - 1e-9);
+      expect(k).toBeLessThanOrEqual(Math.max(HUD_MIN_SCALE, hudFit(w, h)) + 1e-9);
+    }));
+  });
+});
+
+describe('hudWide (crônica e menu ao lado dos globos ou acima deles)', () => {
+  it('deve pôr a crônica e o menu acima dos globos quando não cabem ao lado da barra', () => {
+    // Act + Assert: em 1× a barra com os globos tem 1012 px; a crônica e o menu de cada lado pedem 1832 px
+    expect([hudWide(1920, 1), hudWide(1440, 1), hudWide(1831, 1), hudWide(HUD_WIDE_W, 1), hudWide(3840, 2)]).toEqual([true, false, false, true, true]);
   });
 });
 
@@ -72,13 +138,18 @@ describe('isPortrait', () => {
 
 describe('portraitScale', () => {
   it('deve deixar o HUD do celular legível (nem minúsculo nem maior que o desktop)', async () => {
-    await fc.assert(fc.property(fc.integer({ min: 240, max: 900 }), (w) => {
+    await fc.assert(fc.property(fc.integer({ min: 240, max: 900 }), fc.constantFrom(...DPRS), (w, dpr) => {
       // Act
-      const k = portraitScale(w);
+      const k = portraitScale(w, dpr);
 
       // Assert
-      expect(k).toBeGreaterThanOrEqual(0.5);
-      expect(k).toBeLessThanOrEqual(0.8);
+      expect(k).toBeGreaterThanOrEqual(HUD_MIN_SCALE - 1e-9);
+      expect(k).toBeLessThanOrEqual(1);
     }));
+  });
+
+  it('deve dar pixel inteiro no celular com densidade 2 e no tablet em pé', () => {
+    // Act + Assert
+    expect([portraitScale(360, 2), portraitScale(375, 2), portraitScale(768, 1), portraitScale(768, 2), portraitScale(820, 2)]).toEqual([0.5, 0.5, 1, 1, 1]);
   });
 });

@@ -1411,3 +1411,33 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - **Orçamento:** download inicial 4414,7 KB; total 5728,4 de 6144 KB.
 - **Para depois:** o teste "covil-chefe em 375" do `layout.test.tsx` às vezes falha com a suíte inteira rodando (passa
   sozinho, 3 de 3). É a espera da morte do Arauto (F10), fora da F8.
+
+## HUD em escala inteira, frente F10 (2026-12-11)
+
+- **Pedido.** A coordenação, a partir de um achado da F8: o HUD só em escalas inteiras de pixel art, a maior que cabe, e
+  a sobra resolvida no layout. Antes ele saía a k = 0,84 em 1440×900, por `transform`, e toda a arte borrava.
+- **`ui/layout.ts`:** `crispScale`, `hudFit`, `hudScale(w, h, dpr)`, `hudWide`, `portraitScale(w, dpr)` e
+  `hudLayout`. O App lê o `devicePixelRatio` e o acompanha: levar a janela a outro monitor ou dar zoom troca a escala.
+- **Arranjo estreito (`html.hud-estreito`).** Vale de 1280 a 1831 px de desenho: a Crônica, o cartão de morte e o menu
+  (5 colunas) sobem para cima dos globos. A seta do guia acerta a coluna, e os avisos ficam entre eles.
+- **Peças:**
+  - ornamento do chefe em 1×;
+  - ícones das skills `pixelated`;
+  - em pé: cartão da heroína a 0,5 com o retrato a 2×, e menu de 56 px com a altura medida (`--nav-h`).
+- **Testes:**
+  - `tests/ui/layout.test.ts`: propriedades de escala inteira para qualquer tela e densidade comum, mais os exemplos;
+  - `tests/browser/layout.test.tsx` → "HUD em escala inteira": 3 cenas × 10 telas, incluindo a densidade 1,25, o 4K e
+    o retrato com densidade 2. Toda peça de pixel art do HUD fica em escala × densidade inteira; em paisagem, nenhum
+    grupo (nem o aviso mais longo) cobre outro;
+  - seta do guia sobre o ícone alvo em 1440 (5 colunas) e em 1920 (4);
+  - o `afterEach` do arquivo limpa a classe e a caixa do HUD. O vazamento derrubava 7 testes de celular.
+- **Resultados:**
+  - suíte de navegador 332 de 332;
+  - unitários 1738 de 1738;
+  - typecheck e lint limpos;
+  - axe sem violações em 1440×900, 1280×720 e 360×780.
+- **Capturas antes e depois:** em `docs/auditoria/2026-12-11-f10/hud-inteiro/`, com zoom da barra, do cartão e do globo.
+- **Para depois:**
+  - arranjo baixo em 1× para janelas de densidade 1 com menos de 720 px de altura (notebook 1366×768 a 100%);
+  - barra mais estreita no retrato, para densidade ≥ 2,5;
+  - ícones em 1× da F8: moedas, aba do Mercador e conteúdo das salas.

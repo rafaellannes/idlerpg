@@ -54,10 +54,12 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
   const act = useAct();
   const g = state.guide;
   if (!g) return null;
-  // A seta aponta o ícone da janela alvo na grade 4×N do menu (célula de 56 px + 4 de vão).
-  const col = Math.max(0, tabs.indexOf(g.target)) % 4;
+  // A seta aponta o ícone da janela alvo na grade do menu (célula de 56 px + 4 de vão): 4 colunas na caixa larga e 5
+  // na estreita (html.hud-estreito, o CSS escolhe a variável).
+  const i = Math.max(0, tabs.indexOf(g.target));
+  const seta = (cols: number) => `${(cols - 1 - (i % cols)) * 60 + 21}px`;
   return (
-    <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': `${(3 - col) * 60 + 21}px` }}>
+    <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': seta(4), '--seta-estreito': seta(5) }}>
       <b>{t(`onb.${g.id}.title`)}</b>
       {/* no toque, sem tecla: o texto diz onde tocar (todo passo tem a variante `.touch`; skill game-ui) */}
       <p>{t(touchKey(`onb.${g.id}`, true), { key: shortcutLabel(g.target, prefs.value.singleKey) })}</p>
@@ -69,6 +71,23 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
 // ─────────────────────────────── menu de janelas (canto inferior direito) ───────────────────────────────
 
 /** Moedas (com o ouro por hora) sobre uma grade de botões de ícone com a tecla no canto, como no PoE e no Hero Siege. */
+/**
+ * Altura da caixa numa variável CSS do <html>, acompanhando o tamanho dela. Só medida da caixa, nenhuma regra de jogo: o
+ * arranjo em pé desconta essas alturas (a faixa das salas e a barra de navegação).
+ */
+function useHeightVar(box: { current: HTMLElement | null }, name: string): void {
+  useLayoutEffect(() => {
+    const el = box.current;
+    const root = document.documentElement.style;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const set = () => root.setProperty(name, `${Math.ceil(el.offsetHeight)}px`);
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    set();
+    return () => { ro.disconnect(); root.removeProperty(name); };
+  }, []);
+}
+
 export function MenuDock({ state, tabs, dots, counts = {} }: {
   state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; counts?: Partial<Record<TabId, number>>;
 }) {
@@ -76,8 +95,11 @@ export function MenuDock({ state, tabs, dots, counts = {} }: {
   const single = prefs.value.singleKey;
   const w = state.wallet;
   const goldRate = rateText(state.telemetry.samples, state.telemetry.goldPerHour, 'hud.rate.gold');
+  const box = useRef<HTMLElement | null>(null);
+  // Em pé a barra de navegação tem uma ou duas fileiras: a barra de skills, os cartões e a arena descontam a altura dela.
+  useHeightVar(box, '--nav-h');
   return (
-    <section class="dock">
+    <section class="dock" ref={box}>
       <div class="moedas num">
         <span class={`m-ouro ${matIcon('gold') ? 'com-icone' : ''}`} title={t('hud.gold')}><CoinIcon kind="gold" />{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
         <span class={`m-cinza ${matIcon('ash') ? 'com-icone' : ''}`} title={names.mat('ash')}><CoinIcon kind="ash" />{fmt(w.ash ?? 0)}</span>
@@ -115,7 +137,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   if (!c) return null;
   return (
     <section class="heroi" aria-label={c.name}>
-      <div class="heroi-retrato"><span class="retrato-img" style={portraitStyle(1.95)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
+      <div class="heroi-retrato"><span class="retrato-img" style={portraitStyle(2)} /><img class="retrato-moldura" src={retratoUrl} alt="" /><span class="nivel num">{c.level}</span></div>
       <div>
         <div class="nome">{c.name}</div>
         <div class="classe">{t(`char.class.${c.classId}`)} · <b class="nivel-txt">{t('hud.level', { level: c.level })}</b></div>
@@ -264,17 +286,8 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
   const m = client.hud.value?.map;
   const box = useRef<HTMLElement | null>(null);
-  // Celular em pé: a arena vai até a faixa das salas (--arena-h no styles.css desconta a altura dela). Só medida da caixa,
-  // nenhuma regra de jogo.
-  useLayoutEffect(() => {
-    const el = box.current;
-    const root = document.documentElement.style;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => root.setProperty('--direita-h', `${Math.ceil(el.offsetHeight)}px`));
-    ro.observe(el);
-    root.setProperty('--direita-h', `${Math.ceil(el.offsetHeight)}px`);
-    return () => { ro.disconnect(); root.removeProperty('--direita-h'); };
-  }, []);
+  // Celular em pé: a arena vai até a faixa das salas (--arena-h no styles.css desconta a altura dela).
+  useHeightVar(box, '--direita-h');
   return (
     <section class="direita" aria-label={t('hud.route')} ref={box}>
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan}

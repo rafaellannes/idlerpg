@@ -8,7 +8,7 @@ import { feedChronicle, feedDrops } from './chronicle';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from './frame';
 import { HeroScreen } from './heroScreen';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
-import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
+import { hudLayout } from './layout';
 import { primeSeen } from './seen';
 import { TAB_ORDER, openWindow, type TabId } from './nav';
 import { onGameKey } from './keys';
@@ -139,17 +139,29 @@ function useHudBox(): void {
   useEffect(() => {
     const apply = () => {
       // Celular em pé: HUD na tela inteira, em outro arranjo (classe .retrato; regras no fim de styles.css).
-      const portrait = isPortrait(innerWidth, innerHeight);
+      // Pixel art em escala inteira na tela (k × densidade inteiro); o que não cabe ao lado da barra sobe (arranjo estreito).
+      const { portrait, box, k, wide } = hudLayout(innerWidth, innerHeight, devicePixelRatio || 1);
       document.documentElement.classList.toggle('retrato', portrait);
-      const b = portrait ? { width: innerWidth, height: innerHeight } : hudBox(innerWidth, innerHeight);
+      document.documentElement.classList.toggle('hud-estreito', !wide);
       const st = document.documentElement.style;
-      st.setProperty('--box-w', `${b.width}px`);
-      st.setProperty('--box-h', `${b.height}px`);
-      st.setProperty('--k', String(portrait ? portraitScale(innerWidth) : hudScale(innerWidth, innerHeight)));
+      st.setProperty('--box-w', `${box.width}px`);
+      st.setProperty('--box-h', `${box.height}px`);
+      st.setProperty('--k', String(k));
+      watchDpr();
+    };
+    // Levar a janela para outro monitor muda a densidade sem sempre disparar "resize".
+    let dprQuery: MediaQueryList | null = null;
+    const watchDpr = () => {
+      dprQuery?.removeEventListener('change', apply);
+      dprQuery = matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`);
+      dprQuery.addEventListener('change', apply);
     };
     apply();
     addEventListener('resize', apply);
-    return () => removeEventListener('resize', apply);
+    return () => {
+      removeEventListener('resize', apply);
+      dprQuery?.removeEventListener('change', apply);
+    };
   }, []);
 }
 

@@ -413,7 +413,7 @@ small { font-size: var(--fs-s); }
 /* a barra fina embaixo das skills agora é a mana (azul) */
 .furia.mana-barra i { background: linear-gradient(90deg, #2f56b8, #8ab8ff); box-shadow: 0 0 6px #5a8cff99; }
 .hab { position: absolute; top: 71px; width: 49px; height: 49px; overflow: visible; }
-.hab img { width: 48px; height: 48px; display: block; image-rendering: auto; }
+.hab img { width: 48px; height: 48px; display: block; image-rendering: pixelated; } /* em escala inteira (antes, auto: o HUD encolhia) */
 .hab kbd { position: absolute; left: -11px; top: 1px; font: var(--fs-s) var(--t-num); color: #b9ab98; }
 .hab .recarga { position: absolute; inset: 0; background: conic-gradient(#000000c8 var(--cd), #00000030 0); }
 .hab .recarga-seg { position: absolute; inset: 0; display: grid; place-items: center; font: 700 var(--fs-l) var(--t-num); color: #fff3e0; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 2px #000; }
@@ -489,7 +489,7 @@ small { font-size: var(--fs-s); }
    A sala fica em escala inteira (2× a partir de 384 px de altura; ver fitViewport): com 313 px ela ficava em 1× e a
    heroína sumia no meio das crias. A arena desce até a faixa das salas (--direita-h, medida pela RightColumn; 22 px
    para o nome da área), sem a faixa preta que sobrava acima da barra de skills; nunca menos que os 46% de antes. */
-.retrato { --arena-base: 46vh; --nav-h: 64px;
+.retrato { --nav-h: 64px; --arena-base: calc(46vh - var(--nav-h) + 64px);
   --arena-h: max(var(--arena-base), calc(100vh - var(--nav-h) - 6px - 192px * var(--k) - var(--direita-h, 136px) - 22px)); }
 .retrato .mundo { bottom: auto; height: var(--arena-h); }
 /* o nome da área fica na borda de baixo da arena; a barra do chefe e a do raro sobem para cima dele, dentro da arena
@@ -536,10 +536,11 @@ small { font-size: var(--fs-s); }
 .retrato .heroi-vida { display: block; }
 /* o cartão da heroína menor (era 1,4 × --k, ~110 px de altura no celular): o retrato e a moldura pela metade, nome, vida
    e efeitos em tamanho de leitura (sem escala no cartão todo), sem a linha da classe (o nível fica no selo) */
-.retrato .heroi { left: 6px; top: 6px; transform: none; grid-template-columns: 52px auto; gap: 6px; padding: 0 4px 0 0; border-width: 9px; border-image-width: 9px; }
-.retrato .heroi-retrato { width: 52px; height: 52px; }
-.retrato .heroi-retrato .retrato-moldura, .retrato .heroi-retrato .retrato-img { transform: scale(0.4643); transform-origin: top left; }
-.retrato .heroi-retrato .retrato-img { left: 8px; top: 8px; }
+/* moldura e retrato em 0,5: pixel inteiro na tela de densidade 2 (eram 9/19 e 0,4643, que borravam) */
+.retrato .heroi { left: 6px; top: 6px; transform: none; grid-template-columns: 56px auto; gap: 6px; padding: 0 4px 0 0; border-width: 9.5px; border-image-width: 9.5px; }
+.retrato .heroi-retrato { width: 56px; height: 56.5px; }
+.retrato .heroi-retrato .retrato-moldura, .retrato .heroi-retrato .retrato-img { transform: scale(0.5); transform-origin: top left; }
+.retrato .heroi-retrato .retrato-img { left: 8.5px; top: 8.5px; }
 .retrato .heroi .nivel { left: -5px; bottom: -5px; width: 22px; height: 22px; border-width: 1px; font-size: var(--fs-s); }
 .retrato .heroi .nome { font-size: var(--fs-m); }
 .retrato .heroi .classe { display: none; }
@@ -553,20 +554,14 @@ small { font-size: var(--fs-s); }
 .retrato .dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 3px 6px calc(4px + env(safe-area-inset-bottom)); background: #0b090ef0; box-shadow: 0 -1px 0 #3a3038; }
 .retrato .moedas { font-size: var(--fs-s); gap: 12px; }
-.retrato .menu { grid-template-columns: repeat(var(--abas, 8), 44px); gap: 2px; }
-/* 9 ou 10 botões não cabem numa fileira a 44 px no celular estreito: duas fileiras de 5, todos à vista. A barra de
-   skills e os cartões sobem junto (--nav-h) e a arena cede a altura da fileira a mais (46 px), para a rota e o objetivo
-   não ficarem embaixo da barra de skills (medido em 360 e 375 px) */
-@media (max-width: 423px) {
-  .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 44px); }
-  .retrato:has(.menu[data-abas="9"]) { --nav-h: 110px; --arena-base: calc(46vh - 46px); }
-}
-@media (max-width: 469px) {
-  .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 44px); }
-  .retrato:has(.menu[data-abas="10"]) { --nav-h: 110px; --arena-base: calc(46vh - 46px); }
-}
-.retrato .menu button { width: 44px; height: 44px; border-width: 7px; }
-.retrato .menu button img { max-width: 28px; max-height: 28px; }
+.retrato .menu { grid-template-columns: repeat(var(--abas, 8), 56px); gap: 2px; }
+/* Os botões têm a célula do computador (56 px, moldura e ícone em 1×; em 44 px o ícone encolhia para 28 px e borrava).
+   Os que não cabem numa fileira vão para duas, todos à vista. A altura da barra é medida (--nav-h, no MenuDock): a
+   barra de skills e os cartões sobem junto, e a arena cede a fileira a mais. */
+@media (max-width: 415px) { .retrato .menu[data-abas="7"] { grid-template-columns: repeat(4, 56px); } }
+@media (max-width: 473px) { .retrato .menu[data-abas="8"] { grid-template-columns: repeat(4, 56px); } }
+@media (max-width: 531px) { .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 56px); } }
+@media (max-width: 589px) { .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 56px); } }
 .retrato .menu kbd { display: none; }
 /* balão no alto (abaixo do cartão); os avisos ficam embaixo, acima da barra: um não cobre o outro */
 .retrato .guia-balao { left: 8px; right: 8px; width: auto; top: 96px; bottom: auto; transform: none; }
@@ -600,7 +595,7 @@ small { font-size: var(--fs-s); }
 
 /* barra do chefe: crânio de cobre no centro e pontas com correntes */
 .chefe { overflow: visible; margin-top: 24px; } /* espaço para o crânio de cobre não cobrir o nome da área */
-.chefe-ornamento { position: absolute; left: 50%; top: -24px; width: 171px; height: 30px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.chefe-ornamento { position: absolute; left: 50%; top: -14px; width: 114px; height: 20px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; } /* 1×, a densidade das pontas (era 1,5×) */
 .chefe span { z-index: 1; } /* o nome passa por cima do enfeite: o til e o acento das maiúsculas ficavam cobertos */
 .chefe-ponta { position: absolute; top: -12px; width: 34px; height: 47px; image-rendering: pixelated; pointer-events: none; }
 .chefe-ponta-e { left: -28px; }
@@ -698,6 +693,17 @@ small { font-size: var(--fs-s); }
   .guia-bench .bc-previa .acao-btn, .guia-filter .preset, .guia-insignia .skl .gema::before, .guia-insignia .ins-medalhoes .ins-medalhao:not(.nao-cabe) {
     animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
+
+/* HUD em escala inteira numa caixa estreita (html.hud-estreito: menos de 1832 px do desenho, de 1280×720 a 1800 px de
+   largura em 1×). A barra com os globos tem 1012 px; a crônica (ou o cartão de morte, que fica no lugar dela) e o menu
+   não cabem ao lado e sobem para cima dos globos, em vez de encolher a pixel art. O menu vai para 5 colunas (2 fileiras)
+   para não chegar à coluna das salas em 720 px de altura. */
+html.hud-estreito:not(.retrato) .cronica, html.hud-estreito:not(.retrato) .hud-raiz .death-card, html.hud-estreito:not(.retrato) .dock { bottom: calc(14px + 194px * var(--k)); }
+html.hud-estreito:not(.retrato) .menu { grid-template-columns: repeat(5, 56px); }
+html.hud-estreito:not(.retrato) .guia-balao { bottom: calc(14px + 346px * var(--k)); }
+html.hud-estreito:not(.retrato) .guia-balao::after { right: var(--seta-estreito, 120px); }
+/* a faixa dos avisos fica entre a crônica (ou o cartão de morte, 400 px com a moldura) e o menu, que agora estão na altura dela */
+html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w, 100vw) - 2 * (18px + 400px * var(--k)) - 24px)); }
 
 /* celular deitado (tela baixa): a janela aberta usa a altura toda, por cima da barra de skills */
 @media (max-height: 520px) and (orientation: landscape) {

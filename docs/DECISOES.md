@@ -1130,3 +1130,26 @@ Formato: data — decisão — por quê.
   carregada: a espera era de parede (40 × 30 ms) e o Abrasado revela aos 0,9 s de arena, que anda no máximo 0,1 s por
   quadro. Agora a arte da zona entra antes (`loadZone`), as esperas são no relógio da arena e o ticker para durante as
   capturas. Caso novo a 4 quadros por segundo: sem a correção dá 3 feixes de 4.
+- **2026-12-11 — HUD só em escala inteira de pixel art (F10; achado da F8: em 1440×900 o HUD saía a 0,84 e borrava).**
+  - **Regra.** O `--k` do HUD é a maior escala com k × densidade inteiro que cabe (`crispScale` em `ui/layout.ts`):
+    - 1 de 1280×720 até quase 4K, 2 em 4K;
+    - no Windows a 125%, 0,8 (fica do tamanho do 1080p a 100%); a 150%, 2/3;
+    - em pé com densidade 2, 0,5.
+  - **Sobra resolvida no layout, não na escala.** Com menos de 1832 px de desenho na caixa, a classe
+    `html.hud-estreito` (fora do `.retrato`) põe acima dos globos a Crônica, o cartão de morte e o menu (5 colunas). A
+    seta do guia segue o menu em 4 ou 5 colunas, e a faixa dos avisos fica entre eles.
+  - **Peças ajustadas para escala inteira:**
+    - o ornamento do chefe passa a 1× (estava em 1,5×);
+    - os ícones das skills ficam `pixelated`;
+    - em pé, o cartão da heroína vai a 0,5 e o retrato a 2× (recorte de 39 px);
+    - em pé, o menu tem botões de 56 px, como no computador. Em 44 px o ícone ficava em 0,78.
+  - **Altura do menu em pé.** É medida (`--nav-h`, ResizeObserver no `MenuDock`) em vez de repetir no CSS quantas
+    fileiras cada número de abas dá.
+  - **Onde ainda sobra fração** (sem escala inteira possível, fica a que cabe):
+    - densidade 1 com a janela menor que 1280×720. O notebook 1366×768 a 100% tem uns 1366×650 úteis, k = 0,9. Pede um
+      arranjo baixo em 1×, que é decisão de layout;
+    - celular em pé com densidade ≥ 2,5;
+    - celular deitado;
+    - ícones grandes reduzidos no CSS (moedas, aba do Mercador, conteúdo das salas na rota), à espera de arte em 1× da
+      F8 (`AGUARDANDO_ARTE` no teste).
+  - Evidência: `docs/auditoria/2026-12-11-f10/hud-inteiro/`.

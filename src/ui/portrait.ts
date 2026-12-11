@@ -12,8 +12,11 @@ export function atlasCrop(f: AtlasFrame, crop: Rect): Rect {
   return { x: f.frame.x + crop.x - f.spriteSourceSize.x, y: f.frame.y + crop.y - f.spriteSourceSize.y, w: crop.w, h: crop.h };
 }
 
-/** Cabeça e ombros da heroína parada de frente, na tela de montagem do atlas (320 px, pé em 160/292). */
-export const PORTRAIT_CROP: Rect = { x: 128, y: 200, w: 40, h: 40 };
+/**
+ * Cabeça e ombros da heroína parada de frente, na tela de montagem do atlas (320 px, pé em 160/292). 39 px em 2× enchem
+ * os 78 px da janela da moldura em escala inteira (eram 40 px em 1,95×, que borrava).
+ */
+export const PORTRAIT_CROP: Rect = { x: 128, y: 200, w: 39, h: 39 };
 
 /** CSS do retrato: o PNG do atlas como fundo, deslocado e ampliado por inteiro (sem borrar o pixel). */
 export function portraitStyle(scale: number): Record<string, string> {
