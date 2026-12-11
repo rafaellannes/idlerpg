@@ -125,24 +125,30 @@ describe('Game: comandos', () => {
     expect(g.char!.inventory.map((i) => i.id)).toEqual([a.id]);
   });
 
-  it('árvore: pontos, faixas dos talentos, vagas de skill, rank máximo pelo nível e reset grátis 1 vez por Era', () => {
+  it('árvore: pontos de Talento e de skill separados, anéis por ramo, vagas de skill, rank máximo pelo nível e reset grátis 1 vez por Era', () => {
     const g = makeGame();
     g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
     const c = g.char!;
+    c.skillPoints = 0;
+    c.talentPoints = 0;
     expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.noPoints');
     c.skillPoints = 30;
+    expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.noPoints'); // nó gasta Talento, não skill
+    c.talentPoints = 30;
     c.level = 40;
-    expect(g.apply({ type: 'allocNode', nodeId: 'rhythm' }).err).toBe('err.tierLocked');
+    expect(g.apply({ type: 'allocNode', nodeId: 'precision' }).err).toBe('err.tierLocked'); // anel 1: 3 pontos na Fúria
     expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).err).toBe('err.slotLocked');
     g.syncSlots(c);
     for (let i = 0; i < 5; i++) expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).ok).toBe(true);
     expect(g.apply({ type: 'allocNode', nodeId: 'brute' }).err).toBe('err.maxRank');
+    expect(g.apply({ type: 'allocNode', nodeId: 'precision' }).ok).toBe(true);
     expect(g.apply({ type: 'allocNode', nodeId: 'seismic' }).ok).toBe(true);
     expect(c.tree.seismic).toBe(2);
+    expect([c.skillPoints, c.talentPoints]).toEqual([29, 24]);
     expect(g.apply({ type: 'resetTree' }).ok).toBe(true);
-    expect(c.skillPoints).toBe(30);
+    expect([c.skillPoints, c.talentPoints]).toEqual([30, 30]);
     expect(g.s.freeResetUsed).toBe(true);
-    c.skillPoints = 0;
+    c.talentPoints = 0;
     c.tree.brute = 1;
     expect(g.apply({ type: 'resetTree' }).err).toBe('err.cost');
   });
@@ -166,7 +172,7 @@ describe('Game: comandos', () => {
     expect(g.apply({ type: 'selectMap', zone: 'z3', circle: 0 }).ok).toBe(true);
   });
 
-  it('XP de dois níveis dá 2 pontos de atributo e 2 de skill (1 de cada por nível)', () => {
+  it('XP de dois níveis dá 2 pontos de atributo, 2 de skill e 2 de Talento (1 de cada por nível)', () => {
     const g = makeGame();
     g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
     const c = g.char!;
@@ -174,6 +180,7 @@ describe('Game: comandos', () => {
     expect(c.level).toBe(3);
     expect(c.attrPoints).toBe(2);
     expect(c.skillPoints).toBe(2);
+    expect(c.talentPoints).toBe(2);
   });
 
   it('alocação automática (depois de liberada) deixa os pontos para o jogador ao subir de nível; "Sugestão" gasta pelo preset', () => {
@@ -184,7 +191,9 @@ describe('Game: comandos', () => {
     expect(c.skillPoints).toBeGreaterThan(0); // espera o jogador até o fim do próximo mapa (tests/sim/autoAllocate.test.ts)
     g.apply({ type: 'suggest' });
     expect(c.attrPoints).toBe(0);
-    expect(c.skillPoints).toBe(0);
+    expect(c.talentPoints).toBe(0);
+    // No nível 3 nenhum rank de skill sobe (teto 1 até o nível 4): o ponto de skill espera o teto, sem destino errado.
+    expect(c.loadout.some((id) => id !== null && g.nodeAvailability(c, id).ok)).toBe(false);
     expect(g.apply({ type: 'setPreset', presetId: 'living_wall' }).ok).toBe(true);
     expect(c.preset).toBe('living_wall');
   });

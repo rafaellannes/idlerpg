@@ -5,7 +5,7 @@
       "classId": "warrior",
       "attrs": {"str": 0.45, "vit": 0.4, "dex": 0.15, "int": 0},
       "loadout": ["cleave", "whirlwind", "bloodfever", "unleash"],
-      "priority": ["whirlwind", "cleave", "brute", "thick", "bloodfever", "bloodlust", "wild_heart", "rage", "open_wounds", "blood_feast", "battle_trance", "plating", "unleash", "rhythm", "precision", "iron_will", "savage", "recovery", "contained", "veteran", "heavy", "seismic", "ironskin", "blades", "raised_guard", "spiked_skin", "firm_stance", "living_plate", "warcry", "riposte", "leap", "awaken"],
+      "priority": ["whirlwind", "cleave", "bloodfever", "unleash", "thick:2", "bloodlust:1", "wild_heart", "open_wounds:1", "gore:2", "corpse_burst", "open_wounds:2", "deep_cuts:1", "hemorrhage", "recovery:2", "thick_blood", "lacerate:1", "blood_feast", "vigor:2", "undying_thirst", "thick:5", "recovery:4", "vow_blood_pact", "bloodlust:4", "exsanguinate:1", "hemophilia", "lacerate:5", "vigor:5", "brute:2", "rhythm:2", "quick_hands:1", "battle_trance", "rage:1", "veteran", "gore", "short_fuse", "blast_wave", "cinder_bones", "chain_reaction", "precision", "killer_instinct", "savage", "keen_edge", "deadly", "executioner", "storm_edge", "ember_edge", "conduit", "momentum", "tempest", "contained", "wrath", "relentless", "cataclysm", "plating", "iron_will", "shield_wall", "raised_guard", "bulwark", "stone_skin", "firm_stance", "living_plate", "spiked_skin", "retaliate", "barbs", "vengeance", "punisher", "iron_maiden", "heavy_hand", "concussion", "resolve", "quake_step", "titan", "aftershock", "heavy", "riposte", "seismic", "leap", "warcry", "ironskin", "blades", "awaken"],
       "insignias": {"whirlwind": ["wide", "bleed"], "cleave": ["brutality", "vamp"], "unleash": ["brutality", "execute"]}
     },
     {
@@ -13,7 +13,7 @@
       "classId": "warrior",
       "attrs": {"str": 0.3, "vit": 0.6, "dex": 0.1, "int": 0},
       "loadout": ["riposte", "leap", "ironskin", "blades"],
-      "priority": ["riposte", "ironskin", "thick", "plating", "leap", "iron_will", "raised_guard", "firm_stance", "living_plate", "brute", "spiked_skin", "bloodlust", "wild_heart", "recovery", "blades", "rage", "battle_trance", "precision", "rhythm", "savage", "contained", "veteran", "cleave", "whirlwind", "warcry", "unleash", "open_wounds", "blood_feast", "heavy", "seismic", "bloodfever", "awaken"],
+      "priority": ["riposte", "ironskin", "leap", "blades", "plating:2", "shield_wall:1", "raised_guard", "iron_will:1", "heavy_hand:2", "concussion", "thick:2", "bulwark:2", "stone_skin", "firm_stance:1", "living_plate", "plating:5", "bulwark:5", "firm_stance:3", "shield_wall:4", "iron_will:2", "vow_bastion", "iron_will:5", "spiked_skin:1", "retaliate", "bloodlust:1", "wild_heart", "barbs", "vengeance", "punisher", "iron_maiden", "resolve", "quake_step", "titan", "aftershock", "open_wounds", "deep_cuts", "hemorrhage", "lacerate", "blood_feast", "exsanguinate", "hemophilia", "recovery", "thick_blood", "vigor", "undying_thirst", "gore", "corpse_burst", "short_fuse", "blast_wave", "cinder_bones", "chain_reaction", "brute", "rhythm", "precision", "killer_instinct", "savage", "keen_edge", "deadly", "executioner", "quick_hands", "battle_trance", "storm_edge", "ember_edge", "conduit", "momentum", "tempest", "rage", "veteran", "contained", "wrath", "relentless", "cataclysm", "cleave", "heavy", "whirlwind", "seismic", "warcry", "bloodfever", "unleash", "awaken"],
       "insignias": {"riposte": ["stun", "brutality"], "leap": ["wide", "quick_cd"], "blades": ["execute", "brutality"]}
     },
     {
@@ -21,7 +21,7 @@
       "classId": "warrior",
       "attrs": {"str": 0.4, "vit": 0.35, "dex": 0.25, "int": 0},
       "loadout": ["heavy", "seismic", "warcry", "awaken"],
-      "priority": ["heavy", "seismic", "brute", "rhythm", "warcry", "precision", "rage", "battle_trance", "thick", "awaken", "savage", "contained", "veteran", "plating", "iron_will", "raised_guard", "bloodlust", "wild_heart", "recovery", "cleave", "whirlwind", "ironskin", "blades", "open_wounds", "blood_feast", "spiked_skin", "firm_stance", "living_plate", "unleash", "riposte", "leap", "bloodfever"],
+      "priority": ["heavy", "seismic", "warcry", "awaken", "brute:2", "rhythm:2", "quick_hands:1", "battle_trance", "rage:1", "veteran", "storm_edge:2", "conduit", "ember_edge:1", "momentum:2", "tempest", "rhythm:5", "brute:5", "quick_hands:4", "storm_edge:5", "momentum:5", "vow_steady_hand", "thick:3", "plating:2", "wrath", "contained", "relentless", "cataclysm", "open_wounds", "deep_cuts", "hemorrhage", "lacerate", "blood_feast", "exsanguinate", "hemophilia", "bloodlust", "wild_heart", "recovery", "thick_blood", "vigor", "undying_thirst", "gore", "corpse_burst", "short_fuse", "blast_wave", "cinder_bones", "chain_reaction", "iron_will", "shield_wall", "raised_guard", "bulwark", "stone_skin", "firm_stance", "living_plate", "spiked_skin", "retaliate", "barbs", "vengeance", "punisher", "iron_maiden", "heavy_hand", "concussion", "resolve", "quake_step", "titan", "aftershock", "cleave", "riposte", "whirlwind", "leap", "ironskin", "bloodfever", "unleash", "blades"],
       "insignias": {"heavy": ["conv_light", "haste"], "seismic": ["conv_light", "wide"], "awaken": ["duration", "quick_cd"]}
     }
   ]

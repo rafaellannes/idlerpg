@@ -166,23 +166,23 @@ describe('respec e troca livre para experimentar', () => {
     expect(g.eco.balance('gold')).toBe(gold);
   });
 
-  it('devolver não deixa talento de faixa alta sem os pontos que a faixa pede', () => {
-    // Arrange
+  it('devolver rank de skill não fecha anel da árvore (os anéis contam só pontos de Talento no ramo)', () => {
+    // Arrange: Fúria com 3 pontos de Talento abre o anel 1; o Golpe Cortante tem 1 rank pago
     const g = makeGame();
     const c = g.char!;
     c.level = 20;
-    const need = DATA.classes.treeTiers[1]!;
-    c.skillPoints = need + 1;
-    for (let i = 0; i < need - 1; i++) g.apply({ type: 'allocNode', nodeId: 'brute' });
+    c.talentPoints = DATA.classes.treeTiers[1]! + 1;
+    c.skillPoints = 1;
+    for (let i = 0; i < DATA.classes.treeTiers[1]!; i++) g.apply({ type: 'allocNode', nodeId: 'brute' });
     g.apply({ type: 'allocNode', nodeId: 'cleave' });
-    expect(g.apply({ type: 'allocNode', nodeId: 'rhythm' }).ok).toBe(true);
+    expect(g.apply({ type: 'allocNode', nodeId: 'precision' }).ok).toBe(true);
 
     // Act
     const r = g.apply({ type: 'refundSkill', skillId: 'cleave' });
 
-    // Assert: com o rank devolvido, sobrariam menos pontos que a faixa do Ritmo pede
-    expect(r.err).toBe('err.refundBreaksTier');
-    expect(c.tree.cleave).toBe(2);
+    // Assert
+    expect(r.ok).toBe(true);
+    expect([c.tree.cleave, c.skillPoints, c.tree.precision]).toEqual([1, 1, 1]);
   });
 
   it('a janela mostra o que dá para devolver', () => {

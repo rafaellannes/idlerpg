@@ -93,6 +93,8 @@ export const characterSchema = z.object({
   attrs: attrsSchema,
   attrPoints: z.number().int().min(0),
   skillPoints: z.number().int().min(0),
+  /** Pontos de Talento livres (árvore da classe), separados dos ranks de skill (F11, decisão D1). */
+  talentPoints: z.number().int().min(0),
   tree: z.record(z.string(), z.number().int().min(0)),
   loadout: z.array(z.string().nullable()).length(4),
   /** Vagas de skill já abertas (classes.json → slotUnlock); as skills de cada uma têm o rank 1 de graça. */

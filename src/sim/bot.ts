@@ -63,14 +63,27 @@ export function spendAttrs(game: Game, p: BuildPreset): void {
   for (const k of planAttrSequence(c.attrs, classOf(c).startAttrs, c.attrPoints, p)) game.apply({ type: 'allocAttr', attr: k, n: 1 });
 }
 
+/**
+ * Item da prioridade do preset: `"id"` compra até o máximo; `"id:n"` só até o rank n (o preset passa adiante e volta
+ * depois, como um jogador que põe 2 pontos na raiz e segue o caminho até o notável).
+ */
+export function priorityEntry(e: string): { id: string; upTo: number } {
+  const [id, n] = e.split(':');
+  return { id: id ?? e, upTo: n === undefined ? Number.POSITIVE_INFINITY : Number(n) };
+}
+
+/** Gasta os pontos de skill e de Talento pela prioridade do preset (cada item usa o tipo de ponto dele). */
 export function spendSkills(game: Game, p: BuildPreset): void {
   const c = game.char;
   if (!c) return;
   let guard = 0;
-  while (c.skillPoints > 0 && guard++ < 200) {
-    const id = p.priority.find((n) => game.nodeAvailability(c, n).ok);
-    if (!id) break;
-    game.apply({ type: 'allocNode', nodeId: id });
+  while ((c.skillPoints > 0 || c.talentPoints > 0) && guard++ < 400) {
+    const entry = p.priority.find((e) => {
+      const { id, upTo } = priorityEntry(e);
+      return (c.tree[id] ?? 0) < upTo && game.pointsFor(c, id) > 0 && game.nodeAvailability(c, id).ok;
+    });
+    if (!entry) break;
+    game.apply({ type: 'allocNode', nodeId: priorityEntry(entry).id });
   }
   // Só preenche vaga vazia (ou com skill sem rank): a troca que o jogador fez para experimentar não é desfeita a cada
   // mapa. A barra inteira do preset entra quando ele é escolhido (comando setPreset).

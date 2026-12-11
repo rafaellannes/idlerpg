@@ -398,6 +398,8 @@ export function hitDamage(stats: HeroStats, s: ResolvedSkill, ctx: HitContext = 
   let more = 1 + (s.furyMorePer * (ctx.furyConsumed ?? 0)) / 100;
   if (ctx.targetLowLife && s.executeMore) more *= 1 + s.executeMore;
   more *= 1 + (ctx.extraMore ?? 0);
+  // Voto (Pacto de Sangue, Mão Firme): "mais" no dano de acerto, de qualquer tipo.
+  more *= 1 + stats.vow.hitMore;
   let phys = ((w.min + w.max) / 2 + m.physAdd) * s.eff;
   const added: DmgPacket = { phys: 0, fire: m.fireAdd * s.eff, cold: m.coldAdd * s.eff, light: m.lightAdd * s.eff };
   const scale = (t: DmgType, v: number) => v * (1 + (incOf[t] + generic) / 100) * (1 + s.more[t]) * more;
@@ -422,6 +424,7 @@ export function ailmentChances(stats: HeroStats, s: ResolvedSkill | null): Ailme
     ignite: A.ignite.baseChance + m.igniteChance / 100 + (s?.ignite ?? 0),
     shock: A.shock.baseChance + m.shockChance / 100 + (s?.shock ?? 0),
     freeze: A.chill.freezeChance + m.freezeChance / 100 + (s?.chill ?? 0),
+    bleedStacks: stats.bleedMaxStacks,
   };
 }
 

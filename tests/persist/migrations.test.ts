@@ -146,10 +146,33 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     // Assert
     const c = out.state.characters[0]!;
     expect(c.slotsOpen).toEqual(['main', 'area', 'buff']);
-    expect(c.skillPoints).toBe(2);
-    expect([c.tree.cleave, c.tree.whirlwind, c.tree.warcry, c.tree.brute]).toEqual([3, 2, 1, 2]);
+    // v9: 2 pontos de rank devolvidos. v14 (F11): os 2 pontos que estavam em talento voltam, e o Renome do Carcereiro
+    // vira ponto de Talento (sai da conta de skill).
+    expect(c.skillPoints).toBe(2 + 2 - 1);
+    expect(c.talentPoints).toBe(9 + 1);
+    expect([c.tree.cleave, c.tree.whirlwind, c.tree.warcry, c.tree.brute]).toEqual([3, 2, 1, undefined]);
     expect([c.tree.heavy, c.tree.riposte, c.tree.leap, c.tree.bloodfever, c.tree.unleash ?? 0]).toEqual([1, 1, 1, 1, 0]);
     expect(c.loadout).toEqual(['cleave', 'whirlwind', 'warcry', null]);
+  });
+
+  it('deve abrir um save da versão 14 com a árvore antiga zerada e os pontos de Talento do nível e do Renome (F11)', () => {
+    // Arrange: nível 20, 2 chefes vencidos, 5 pontos em talentos antigos, 1 ponto de skill livre
+    const save = structuredClone(playedSave());
+    const ch = save.state.characters[0] as unknown as Record<string, unknown>;
+    delete ch.talentPoints;
+    ch.level = 20;
+    ch.skillPoints = 1;
+    ch.tree = { cleave: 4, whirlwind: 2, brute: 3, plating: 2 };
+    ch.progress = { cleared: ['z1'], bosses: ['jailer', 'castellan'], circles: false, zoneMaps: { z1: 5 } };
+    const raw = { ...save, version: 15 };
+
+    // Act
+    const c = migrateSave(raw).state.characters[0]!;
+
+    // Assert
+    expect(c.tree).toEqual({ cleave: 4, whirlwind: 2 });
+    expect(c.skillPoints).toBe(1 + 5 - 2);
+    expect(c.talentPoints).toBe(19 + 2);
   });
 
   it('deve abrir um save da versão 9 com as contas novas zeradas e a forja do Coração como as outras automações', () => {

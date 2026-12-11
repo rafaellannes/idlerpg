@@ -8,7 +8,8 @@ import { DATA } from './data';
 import type { MonsterPool } from './monsters';
 import type { DmgPacket } from './skills';
 
-export interface AilmentChances { bleed: number; ignite: number; shock: number; freeze: number }
+/** Chances de doença de um acerto; `bleedStacks`: acúmulos máximos de sangramento (sem ele, a regra global). */
+export interface AilmentChances { bleed: number; ignite: number; shock: number; freeze: number; bleedStacks?: number }
 export interface EleRes { fire: number; cold: number; light: number }
 
 const BOSS_TIER = 3;
@@ -32,7 +33,8 @@ export function applyAilments(m: MonsterPool, i: number, dealt: DmgPacket, ch: A
   if (dealt.phys > 0 && ch.bleed > 0 && roll() < ch.bleed) {
     const dps = (A.bleed.dotFrac * dealt.phys) / A.bleed.duration;
     // Acima do limite, o novo entra no lugar de um acúmulo médio (a soma não cresce sem fim).
-    if (m.bleedStacks[i] < A.bleed.maxStacks) { m.bleedStacks[i]++; m.bleedDps[i] += dps; } else m.bleedDps[i] = (m.bleedDps[i] * (A.bleed.maxStacks - 1)) / A.bleed.maxStacks + dps;
+    const max = ch.bleedStacks ?? A.bleed.maxStacks;
+    if (m.bleedStacks[i] < max) { m.bleedStacks[i]++; m.bleedDps[i] += dps; } else m.bleedDps[i] = (m.bleedDps[i] * (max - 1)) / max + dps;
     m.bleedT[i] = A.bleed.duration;
   }
   if (dealt.fire > 0 && ch.ignite > 0 && roll() < ch.ignite) {

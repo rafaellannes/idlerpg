@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey, type TriggerDef } from '../data/schemas';
+import { STAT_KEYS, type ClassDef, type DmgType, type SkillDef, type StatKey, type TriggerDef, type VowDef } from '../data/schemas';
 import { affixValue, baseStats, resolveAffix } from './items';
 import { EQUIP_SLOTS, type Attrs, type Character, type EquipSlot, type Item } from './state';
 import { uniqueExtraMods, uniqueRules } from './uniques';
@@ -68,6 +68,57 @@ export interface HeroStats {
   /** Multiplicador de dano contra monstro com doença (sangrando, queimando, lento, congelado ou chocado). */
   ailingDamageMult: number;
   xpMult: number;
+  /** Acúmulos máximos de sangramento num monstro (regra global + `bleedMaxStacks`). */
+  bleedMaxStacks: number;
+  /** Votos comprados, já somados (docs/proposta-arvore.md, seção 6). */
+  vow: VowStats;
+}
+
+/** O que os Votos comprados mudam fora da ficha simples: dano, cadeias e a Pira Adormecida. */
+export interface VowStats {
+  /** Ids dos Votos comprados, na ordem da árvore. */
+  ids: string[];
+  /** "Mais" no dano de acerto (0,4 = 40% mais). */
+  hitMore: number;
+  /** Cada elo da cadeia causa esta fração a mais que o anterior. */
+  perLinkMore: number;
+  maxDepth: number;
+  keepRootCoef: boolean;
+  noCrit: boolean;
+  bank: NonNullable<VowDef['bank']> | null;
+}
+
+/** Soma dos Votos comprados. "Mais" e "menos" multiplicam entre si; os tetos ficam no maior. */
+export function vowsOf(c: Character): { stats: VowStats; armorMore: number; lifeOnKillMore: number; lifeLess: number; asLess: number; potionLess: number; regenLess: number; blockCap: number } {
+  const st: VowStats = { ids: [], hitMore: 0, perLinkMore: 0, maxDepth: DATA.triggers.rules.maxDepth, keepRootCoef: false, noCrit: false, bank: null };
+  let hit = 1;
+  let armor = 1;
+  let lok = 1;
+  let life = 1;
+  let as = 1;
+  let potion = 1;
+  let regen = 1;
+  let blockCap: number = DATA.progression.caps.block;
+  for (const n of classOf(c).nodes) {
+    const v = n.vow;
+    if (!v || (c.tree[n.id] ?? 0) <= 0) continue;
+    st.ids.push(n.id);
+    hit *= 1 + (v.more.hit ?? 0);
+    armor *= 1 + (v.more.armor ?? 0);
+    lok *= 1 + (v.more.lifeOnKill ?? 0);
+    st.perLinkMore += v.more.perChainLink ?? 0;
+    life *= 1 - (v.less.life ?? 0);
+    as *= 1 - (v.less.attackSpeed ?? 0);
+    potion *= 1 - (v.less.potionHeal ?? 0);
+    regen *= 1 - (v.less.lifeRegen ?? 0);
+    if (v.noCrit) st.noCrit = true;
+    if (v.blockCap !== undefined) blockCap = Math.max(blockCap, v.blockCap);
+    if (v.maxDepth !== undefined) st.maxDepth = Math.max(st.maxDepth, v.maxDepth);
+    if (v.keepRootCoef) st.keepRootCoef = true;
+    if (v.bank) st.bank = v.bank;
+  }
+  st.hitMore = hit - 1;
+  return { stats: st, armorMore: armor - 1, lifeOnKillMore: lok - 1, lifeLess: 1 - life, asLess: 1 - as, potionLess: 1 - potion, regenLess: 1 - regen, blockCap };
 }
 
 export function classOf(c: Character): ClassDef {
@@ -196,7 +247,9 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
   addMods(mods, P.attrEffects.vit, attrs.vit);
 
   const lvl = c.level;
-  const life = (cls.base.life + cls.base.lifePerLevel * (lvl - 1) + mods.life) * (1 + mods.lifeInc / 100);
+  const V = vowsOf(c);
+  const life = (cls.base.life + cls.base.lifePerLevel * (lvl - 1) + mods.life) * (1 + mods.lifeInc / 100) * (1 - V.lifeLess);
+  const armor = Math.round(mods.armor * (1 + mods.armorInc / 100) * (1 + V.armorMore));
   const mana = cls.base.mana + cls.base.manaPerLevel * (lvl - 1) + mods.mana;
   const mf = mods.itemFind;
   const mfEff = Math.min(P.itemFind.max, mf <= P.itemFind.softCap ? mf : P.itemFind.softCap + (mf - P.itemFind.softCap) * 0.5);
@@ -207,22 +260,22 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     mods,
     life: Math.round(life),
     mana: Math.round(mana),
-    lifeRegen: cls.base.lifeRegen + mods.lifeRegen + (life * mods.lifeRegenPct) / 100,
+    lifeRegen: (cls.base.lifeRegen + mods.lifeRegen + (life * mods.lifeRegenPct) / 100) * (1 - V.regenLess),
     manaRegen: cls.base.manaRegen + mods.manaRegen,
     leech: noLeech ? 0 : mods.lifeLeech,
     noLeech,
-    armor: Math.round(mods.armor * (1 + mods.armorInc / 100)),
+    armor,
     evade: Math.min(P.caps.evade, mods.evade),
-    block: Math.min(P.caps.block, mods.block),
+    block: Math.min(V.blockCap, mods.block),
     res: {
       fire: mods.resFire + mods.resAll,
       cold: mods.resCold + mods.resAll,
       light: mods.resLight + mods.resAll,
     },
     weapon,
-    critChance: Math.min(P.caps.crit, weapon.crit * (1 + mods.critChanceInc / 100)),
+    critChance: V.stats.noCrit ? 0 : Math.min(P.caps.crit, weapon.crit * (1 + mods.critChanceInc / 100)),
     critMulti: P.baseCritMulti + mods.critMulti,
-    attackSpeedMult: 1 + mods.attackSpeedInc / 100,
+    attackSpeedMult: (1 + mods.attackSpeedInc / 100) * (1 - V.asLess),
     moveSpeed: cls.base.moveSpeed * (1 + mods.moveSpeedInc / 100),
     itemFind: mfEff,
     goldFind: mods.goldFind,
@@ -235,14 +288,16 @@ export function computeStats(c: Character, opts: StatsOpts = {}): HeroStats {
     castSpeedMult: 1 + mods.castSpeedInc / 100,
     bossDamageMult: 1 + mods.bossDamageInc / 100,
     damageTakenRed: Math.min(P.caps.damageTakenRed, mods.damageTakenRed) / 100,
-    lifeOnKill: mods.lifeOnKill,
-    thorns: mods.thorns,
-    potionHeal: DATA.config.potion.healPct * (1 + mods.potionHealInc / 100),
+    lifeOnKill: mods.lifeOnKill * (1 + V.lifeOnKillMore),
+    thorns: mods.thorns + (armor * mods.thornsArmorPct) / 100,
+    potionHeal: DATA.config.potion.healPct * (1 + mods.potionHealInc / 100) * (1 - V.potionLess),
     potionCharges: DATA.config.potion.maxCharges + Math.round(mods.potionCharges),
     potionSlots: equipment.belt ? DATA.potions.beltSlots[equipment.belt.baseId] ?? 0 : 0,
     pen: { fire: mods.firePen / 100, cold: mods.coldPen / 100, light: mods.lightPen / 100 },
     ailingDamageMult: 1 + mods.ailingDamageInc / 100,
     xpMult: 1 + mods.xpGainInc / 100,
+    bleedMaxStacks: P.ailments.bleed.maxStacks + Math.round(mods.bleedMaxStacks),
+    vow: V.stats,
   };
 }
 
@@ -266,9 +321,25 @@ export function potionPool(stats: HeroStats): number {
   return stats.life * Math.max(0, stats.potionCharges) * stats.potionHeal * DATA.config.potion.useFactor;
 }
 
-/** Vida efetiva contra o conteúdo (nível do monstro e penalidade de resistência), com a cura esperada da poção. */
-export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: number): EhpInfo {
-  const life = stats.life + potionPool(stats);
+/**
+ * O que a heroína recupera numa luta (para o "e se" dos Votos, `config.json → whatIf`): regeneração e roubo de vida
+ * sobre o DPS por `fightSeconds`, e vida e cura por abate com `killsPerSecond` abates por segundo. `killHeal`: fração da
+ * vida curada por abate pelos gatilhos (ex.: Pacto de Sangue).
+ */
+export interface Sustain { dps: number; killHeal: number }
+
+export function sustainPool(stats: HeroStats, sus: Sustain): number {
+  const W = DATA.config.whatIf;
+  const perSec = stats.lifeRegen + (stats.leech / 100) * sus.dps + W.killsPerSecond * (stats.lifeOnKill + sus.killHeal * stats.life);
+  return perSec * W.fightSeconds;
+}
+
+/**
+ * Vida efetiva contra o conteúdo (nível do monstro e penalidade de resistência), com a cura esperada da poção. Com
+ * `sus`, soma o sustento de uma luta (`sustainPool`): é a medida do "e se" dos Votos, que trocam poção por sustento.
+ */
+export function computeEhp(stats: HeroStats, monsterLevel: number, resPenalty: number, sus?: Sustain): EhpInfo {
+  const life = stats.life + potionPool(stats) + (sus ? sustainPool(stats, sus) : 0);
   const avoid = (1 - stats.evade / 100) * (1 - stats.block / 100);
   const physTaken = (1 - armorReduction(stats.armor, monsterLevel)) * avoid;
   const taken = (t: Exclude<DmgType, 'phys'>) => (1 - effectiveRes(stats, t, resPenalty) / 100) * avoid;

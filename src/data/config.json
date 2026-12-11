@@ -16,6 +16,8 @@
   "lab": { "levels": 5, "materials": { "gold": 20000, "ash": 500, "polish": 30, "reforge": 30, "ascension": 30, "shard": 200 } },
   "attrPointsPerLevel": 1,
   "skillPointsPerLevel": 1,
+  "talentPointsPerLevel": 1,
+  "whatIf": { "fightSeconds": 10, "killsPerSecond": 0.5 },
   "deathRestartTicks": 30,
   "roomTransitionTicks": 10,
   "mapEndTicks": 15,

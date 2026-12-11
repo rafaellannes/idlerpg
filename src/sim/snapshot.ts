@@ -1,7 +1,7 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
 import type { BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
-import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
+import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef, VowDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
@@ -19,6 +19,7 @@ import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroS
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
+import { branchProgress, vowWarnings } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
 import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game } from './game';
@@ -134,7 +135,10 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
       air: h.leap ? Math.sin(Math.PI * Math.min(1, h.leap.t / h.leap.max)) : 0,
       guard: h.riposteT > 0,
+      vows: st.vow.ids,
+      bankMax: st.vow.bank?.max ?? 0,
     },
+    bank: run.bank.flatMap((b) => [b.x, b.y]),
     mons,
     proj,
     mproj,
@@ -390,6 +394,16 @@ export function triggerParams(def: TriggerDef | undefined): Record<string, numbe
   return out;
 }
 
+/** Números de um Voto para o texto `vow.<id>.desc`: frações em % inteiros, tetos e a Pira como estão. */
+export function vowParams(v: VowDef): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, x] of Object.entries({ ...v.more, ...v.less })) if (typeof x === 'number') out[k] = Math.round(x * 100);
+  if (v.blockCap !== undefined) out.blockCap = v.blockCap;
+  if (v.maxDepth !== undefined) out.maxDepth = v.maxDepth;
+  if (v.bank) Object.assign(out, { max: v.bank.max, eff: Math.round(v.bank.eff * 100), morePer: Math.round(v.bank.morePer * 100), radius: v.bank.radius });
+  return out;
+}
+
 /** Números de uma Insígnia para o texto (objetos achatados: more.phys → more_phys, convert.pct → convert_pct). */
 export function insigniaParams(id: string): Record<string, number> {
   const ins = DATA.insigniaById.get(id);
@@ -495,6 +509,28 @@ function attrSuggestView(g: Game, c: Character): Pick<TreeView, 'attrSuggest' | 
   return { attrSuggest: plan, attrSuggestPreview: c.attrPoints > 0 ? g.previewAttrs(plan) : { dps: 0, life: 0, ehp: 0 }, attrSpent: spent };
 }
 
+/** Por que o nó está travado, com os números para o texto (anel: quantos pontos faltam no ramo; requisito: quais nós). */
+function lockReason(err: string, n: ClassDef['nodes'][number], progress: ReturnType<typeof branchProgress>): { key: string; params: Record<string, string | number> } {
+  if (err === 'err.tierLocked') {
+    // Texto novo com os números (a tela antiga mostra `err`, sem números).
+    const spent = progress.find((b) => b.id === n.branch)?.spent ?? 0;
+    return { key: 'tree.lock.ring', params: { need: (DATA.classes.treeTiers[n.tier] ?? 0) - spent, ring: DATA.classes.treeTiers[n.tier] ?? 0, branch: n.branch } };
+  }
+  if (err === 'err.needReq') return { key: n.reqAny ? 'tree.lock.reqAny' : 'tree.lock.req', params: { ids: (n.reqAny ?? Object.keys(n.req ?? {})).join(',') } };
+  return { key: err, params: {} };
+}
+
+/** Soma dos efeitos por estatística dos talentos comprados (rank × valor por ponto), na ordem em que aparecem. */
+function talentTotals(c: Character): { stat: StatKey; v: number }[] {
+  const out = new Map<StatKey, number>();
+  for (const n of classOf(c).nodes) {
+    const r = c.tree[n.id] ?? 0;
+    if (r <= 0) continue;
+    for (const [k, v] of Object.entries(n.mods)) if (v) out.set(k as StatKey, (out.get(k as StatKey) ?? 0) + v * r);
+  }
+  return [...out].map(([stat, v]) => ({ stat, v: Math.round(v * 100) / 100 }));
+}
+
 function treeView(g: Game, c: Character): TreeView {
   const cls = classOf(c);
   const entries: TreeView['entries'] = [];
@@ -506,13 +542,27 @@ function treeView(g: Game, c: Character): TreeView {
       branch: null, notable: false, mods: [],
     });
   }
+  const whatIf = g.treeWhatIf();
+  const progress = branchProgress(c);
   for (const n of cls.nodes) {
     const av = g.nodeAvailability(c, n.id);
+    const rank = c.tree[n.id] ?? 0;
+    const canBuy = av.ok && c.talentPoints > 0;
+    const refundErr = g.talentRefundCheck(c, n.id);
     entries.push({
-      id: n.id, isSkill: false, kind: null, tier: n.tier, rank: c.tree[n.id] ?? 0, max: n.max, available: av.ok && c.skillPoints > 0,
-      err: av.ok ? null : av.err ?? null, tags: [], preview: c.skillPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
+      id: n.id, isSkill: false, kind: null, tier: n.tier, rank, max: n.max, available: canBuy,
+      err: av.ok ? null : av.err ?? null, tags: [], preview: c.talentPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
       branch: n.branch, notable: n.notable ?? false, mods: perPoint(n.mods),
       trig: n.triggers?.[0] ? { id: n.triggers[0].id, params: triggerParams(n.triggers[0]) } : null,
+      sub: n.sub, pos: n.pos, reqAny: n.reqAny ?? null,
+      nodeKind: n.vow ? 'vow' : n.notable ? 'notable' : 'small',
+      canRefund: refundErr === null, refundErr,
+      state: rank > 0 ? 'lit' : canBuy ? 'buyable' : 'locked',
+      lock: av.ok ? (c.talentPoints > 0 ? null : { key: 'err.noPoints', params: {} }) : lockReason(av.err ?? 'err.unknown', n, progress),
+      whatIf: whatIf[n.id] ?? null,
+      vow: n.vow ?? null,
+      vowParams: n.vow ? vowParams(n.vow) : null,
+      trigs: (n.triggers ?? []).map((t) => ({ id: t.id, params: triggerParams(t) })),
     });
   }
   const bag: TreeView['bag'] = [];
@@ -524,7 +574,17 @@ function treeView(g: Game, c: Character): TreeView {
   }
   return {
     skills: skillViews(g, c),
-    points: c.skillPoints,
+    points: c.skillPoints + c.talentPoints,
+    skillPoints: c.skillPoints,
+    talentPoints: c.talentPoints,
+    branches: progress,
+    vowWarnings: vowWarnings(c),
+    talentSpent: g.talentSpent(c),
+    statTotals: talentTotals(c),
+    taken: {
+      notables: cls.nodes.filter((n) => n.notable && (c.tree[n.id] ?? 0) > 0).map((n) => n.id),
+      vows: cls.nodes.filter((n) => n.vow && (c.tree[n.id] ?? 0) > 0).map((n) => n.id),
+    },
     attrPoints: c.attrPoints,
     spent: g.treeSpent(c),
     tiers: DATA.classes.treeTiers,
@@ -769,7 +829,7 @@ export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnap
     const def = skillDef(sid);
     return DATA.insignias.insignias.some((ins) => g.eco.balance(`ins:${ins.id}`) > 0 && insigniaFits(ins, def));
   });
-  if (c.skillPoints > 0 || freeSocket) a.skills = 'dot';
+  if (c.skillPoints > 0 || c.talentPoints > 0 || freeSocket) a.skills = 'dot';
   if (hasUpgrade) a.inventory = 'good';
   else if (c.inventory.length >= DATA.config.inventorySize) a.inventory = 'warn';
   return a;
@@ -785,12 +845,11 @@ function guideView(g: Game): StateSnapshot['guide'] {
   return { id: st.id, target: st.target, first };
 }
 
-/** Para onde o ponto de skill pode ir agora (TreeView.pointSink). */
+/** Para onde levar o jogador com pontos livres (TreeView.pointSink): cada ponto só entra no lugar do tipo dele. */
 function pointSink(g: Game, c: Character): TreeView['pointSink'] {
-  if (c.skillPoints <= 0) return null;
   const cls = classOf(c);
-  if (cls.skills.some((s) => g.nodeAvailability(c, s.id).ok)) return 'skills';
-  if (cls.nodes.some((n) => g.nodeAvailability(c, n.id).ok)) return 'talents';
+  if (c.skillPoints > 0 && cls.skills.some((s) => g.nodeAvailability(c, s.id).ok)) return 'skills';
+  if (c.talentPoints > 0 && cls.nodes.some((n) => g.nodeAvailability(c, n.id).ok)) return 'talents';
   return null;
 }
 

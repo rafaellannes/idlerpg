@@ -18,6 +18,10 @@ describe('balanceamento (simulador sem tela)', () => {
       expect(r.deathsPerHour).toBeLessThan(6);
       expect(r.avgMapSeconds).toBeGreaterThan(30);
       expect(r.avgMapSeconds).toBeLessThan(300);
+      // abates por minuto no mapa: só os mapas concluídos, então nunca passa do total de abates
+      const mapMinutes = (r.maps * r.avgMapSeconds) / 60;
+      expect(r.killsPerMapMinute).toBeGreaterThan(0);
+      expect(r.killsPerMapMinute * mapMinutes).toBeLessThanOrEqual(r.kills + 1e-6);
     });
   }
 });

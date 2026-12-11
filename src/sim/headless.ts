@@ -15,6 +15,8 @@ export interface SimResult {
   circle: number;
   cleared: string[];
   killsPerHour: number;
+  /** Abates por minuto dentro dos mapas concluídos (o ritmo que se sente; o tempo do comum satura quando um acerto mata). */
+  killsPerMapMinute: number;
   deathsPerHour: number;
   steadyDeathsPerHour: number;
   avgMapSeconds: number;
@@ -57,6 +59,8 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
   let lastDeaths = 0;
   let mapTicks = 0;
   let mapCount = 0;
+  let mapKills = 0;
+  let killsAtMapStart = c.stats.kills;
   let bossTicks = 0;
   let bossCount = 0;
   const hoursToLevel: Record<number, number> = {};
@@ -86,6 +90,8 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
       lastMaps = c.stats.maps;
       mapTicks += lastRunTicks;
       mapCount++;
+      mapKills += c.stats.kills - killsAtMapStart;
+      killsAtMapStart = c.stats.kills;
       bossTicks += lastBossTicks;
       bossCount++;
       const key = game.lastReport?.content ?? '';
@@ -96,6 +102,7 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
     }
     if (c.stats.deaths !== lastDeaths) {
       lastDeaths = c.stats.deaths;
+      killsAtMapStart = c.stats.kills;
       if ((clears.get(game.death?.content ?? '') ?? 0) >= DATA.config.autoProgress.advanceAfter) steadyDeaths++;
       botStep(game, preset);
     }
@@ -131,6 +138,7 @@ export function simulate(presetId: string, hours: number, seed = 1, onHour?: (h:
     circle: c.mapChoice.circle,
     cleared: [...c.progress.cleared],
     killsPerHour: c.stats.kills / hours,
+    killsPerMapMinute: mapTicks ? mapKills / (mapTicks / DATA.config.tickRate / 60) : 0,
     deathsPerHour: c.stats.deaths / hours,
     steadyDeathsPerHour: steadyDeaths / hours,
     avgMapSeconds: mapCount ? mapTicks / mapCount / DATA.config.tickRate : 0,

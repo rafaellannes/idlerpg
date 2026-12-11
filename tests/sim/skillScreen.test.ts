@@ -140,9 +140,10 @@ describe('use.minEnemies da Suprema: quantos inimigos perto a IA espera para sol
 
 describe('pointSink e o guia: para onde o ponto de skill pode ir agora (teste do usuário, P0 1a)', () => {
   /** Nível 3 com 1 ponto: nenhuma skill passa do rank 1 (rank 2 abre no nível 4), mas os talentos do 1º nível estão abertos. */
-  const lvl3 = (x: Game) => { x.char!.level = 3; x.char!.skillPoints = 1; x.char!.attrPoints = 0; };
+  // Nível 3 (F11): 1 ponto de skill parado (rank 2 só no nível 4) e 1 de Talento.
+  const lvl3 = (x: Game) => { x.char!.level = 3; x.char!.skillPoints = 1; x.char!.talentPoints = 1; x.char!.attrPoints = 0; };
 
-  it('no nível 3, com 1 ponto, o ponto só pode ir para os Talentos', () => {
+  it('no nível 3, o ponto de skill espera o teto e o jogador vai gastar o de Talento', () => {
     // Act
     const t = buildState(hero(lvl3), []).tree!;
 

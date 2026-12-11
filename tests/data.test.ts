@@ -173,6 +173,25 @@ describe('dados de balanceamento', () => {
     expect(bad).toEqual([]);
   });
 
+  it('todo gatilho de talento, Voto e sub-ramo tem texto, e todo {número} do texto existe nos dados (árvore da F11)', async () => {
+    // Arrange
+    const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
+    const { triggerParams, vowParams } = await import('../src/sim/snapshot');
+    const nodes = DATA.classes.classes.flatMap((c) => c.nodes);
+    const holes = (text: unknown, keys: Set<string>, who: string): string[] => typeof text !== 'string' ? [`${who}: sem texto`]
+      : [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).filter((h) => !keys.has(h)).map((h) => `${who}: {${h}}`);
+
+    // Act
+    const bad = [
+      ...nodes.flatMap((n) => (n.triggers ?? []).flatMap((t) => holes(pt[`trig.${t.id}`], new Set(Object.keys(triggerParams(t))), t.id))),
+      ...nodes.filter((n) => n.vow).flatMap((n) => holes(pt[`vow.${n.id}.desc`], new Set(Object.keys(vowParams(n.vow!))), n.id)),
+      ...[...new Set(nodes.map((n) => `tree.sub.${n.sub}`))].filter((k) => !pt[k]),
+    ];
+
+    // Assert
+    expect(bad).toEqual([]);
+  });
+
   it('todo tipo, gatilho e descrição de poção tem texto na janela de comportamento', async () => {
     // Arrange
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;

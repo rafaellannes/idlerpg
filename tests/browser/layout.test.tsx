@@ -52,7 +52,7 @@ describe('Talentos e IA do herói (tela provisória, no item Talentos do trilho)
     const talents = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.tal-no')]; return l.length ? l : null; });
 
     // Assert
-    expect(talents.length).toBe(20);
+    expect(talents.length).toBe(DATA.classes.classes[0]!.nodes.length);
     expect(outside(talents)).toEqual([]);
     expect(covered(talents)).toEqual([]);
   });
@@ -1239,6 +1239,7 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
     g.char!.level = 3;
     g.char!.skillPoints = 1;
+    g.char!.talentPoints = 1;
     g.char!.attrPoints = 0;
     g.apply({ type: 'setAi', ai: g.char!.ai }); // um comando qualquer atualiza o guia e libera Skills e Talentos, como subir de nível
     const state = buildState(g, []);

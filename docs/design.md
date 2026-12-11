@@ -90,6 +90,11 @@ Tema dos nomes: castelo medieval tomado por cinzas e inferno. Os termos vêm de 
 | Hero Level | Nível de Lenda | Legend Level | Depois do nível 100 |
 | Árvore de Encarnação | Árvore da Brasa | Ember Tree | Alimentada pelo Nível de Lenda |
 | Keystone | Voto | Vow | Regra forte com preço, tom de cavalaria (era "Juramento"; trocado por coincidir com o Ashensfall) |
+| (Voto do guerreiro) | Pacto de Sangue | Blood Pact | Mais dano de acerto e cura no abate; poção fraca, sem regeneração |
+| (Voto do guerreiro) | Ruína em Cadeia | Chain Ruin | Cadeias de gatilho até 8 elos sem perder chance; menos vida ("Estopim" é Insígnia) |
+| (Voto do guerreiro) | Bastião | Bastion | Teto de bloqueio 75% e mais armadura; ataque mais lento |
+| (Voto do guerreiro) | Mão Firme | Steady Hand | Mais dano de acerto; nunca critica |
+| (Voto do guerreiro) | Pira Adormecida | Dormant Pyre | Abates viram brasas que a suprema detona juntas (acumular e liberar) |
 | Fama (Torchlight) | Renome | Renown | Já era nosso |
 | Runa de suporte da skill | Insígnia | Sigil | Modifica a skill por tag |
 
@@ -884,7 +889,7 @@ Prompt pronto pra colar num agente de código. Já traz as decisões de meio-ter
 Você é game designer + engenheiro sênior de ARPGs e jogos idle. Vai implementar um PROTÓTIPO de IDLE ARPG DE ERAS (temporadas) no navegador. Estrutura e crafting inspirados no Hero Siege; profundidade de build e endgame inspirada no Path of Exile, cortada pela metade; qualidade de vida no nível do Torchlight. Simplicidade e QoL vêm antes de profundidade. Use SEMPRE os nomes do glossário abaixo, nunca os nomes dos jogos de referência.
 
 # GLOSSÁRIO (nomes do jogo)
-Era = temporada | Crônica = modo permanente | Círculo Infernal I–X = zona de dificuldade escolhível | Carta das Cinzas = mapa-múndi do endgame | Selo de Mapa T1–T10 = chave de mapa | Espiral = masmorra infinita | Nível de Lenda = nível após o 100 | Árvore da Brasa = árvore pós-100 | Voto = keystone | Renome = pontos por primeira vitória contra boss | Insígnia = modificador de skill.
+Era = temporada | Crônica = modo permanente | Círculo Infernal I–X = zona de dificuldade escolhível | Carta das Cinzas = mapa-múndi do endgame | Selo de Mapa T1–T10 = chave de mapa | Espiral = masmorra infinita | Nível de Lenda = nível após o 100 | Árvore da Brasa = árvore pós-100 | Voto = keystone (do guerreiro: Pacto de Sangue, Ruína em Cadeia, Bastião, Mão Firme, Pira Adormecida) | Renome = pontos por primeira vitória contra boss | Insígnia = modificador de skill.
 Eventos de mapa: Ruptura, Cicatriz (+ Cripta da Cicatriz), Bruma, Altar Rubro, Âmbar, Hoste Petrificada, Invocador Pálido, Cofre Selado, Santuário, Renegado.
 Itens: Comum (branco), Encantado (azul), Primoroso (amarelo). Pedra de Ascensão, Martelo de Reforja, Óleo de Polimento, Cinza Arcana, Têmpera 0–5, Glifos, Gemas, Engastes, Inscrição, Âmago, Joias da Cicatriz, Lágrimas de Bruma, Gravação, Lascas de Ruptura, Oferenda.
 

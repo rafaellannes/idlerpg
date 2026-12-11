@@ -14,6 +14,7 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
 
     // Assert
     expect(c.skillPoints).toBeGreaterThan(0);
+    expect(c.talentPoints).toBeGreaterThan(0);
     expect(c.attrPoints).toBeGreaterThan(0);
     expect(g.toasts.map((x) => x.key)).toContain('toast.pointsWait');
   });
@@ -23,13 +24,13 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
     const g = autoGame();
     const c = g.char!;
     g.addXp(c, xpToNext(c.level));
-    const points = c.skillPoints;
+    const points = { skill: c.skillPoints, talent: c.talentPoints };
 
     // Act
     finishMap(g);
 
     // Assert
-    expect(c.skillPoints).toBe(points);
+    expect({ skill: c.skillPoints, talent: c.talentPoints }).toEqual(points);
   });
 
   it('no fim do mapa seguinte, o herói distribui sozinho o que o jogador não usou', () => {
@@ -42,9 +43,10 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
     // Act
     finishMap(g);
 
-    // Assert
-    expect(c.skillPoints).toBe(0);
+    // Assert: o ponto de skill só fica se nenhum rank pode subir agora (teto de rank do nível)
+    expect(c.talentPoints).toBe(0);
     expect(c.attrPoints).toBe(0);
+    expect(idleSkillPoint(g)).toBe(false);
   });
 
   it('morrer no mapa também distribui os pontos que já esperavam (o herói não fica fraco morrendo de novo)', () => {
@@ -63,7 +65,8 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
 
     // Assert
     expect(c.stats.deaths).toBe(1);
-    expect(c.skillPoints).toBe(0);
+    expect(c.talentPoints).toBe(0);
+    expect(idleSkillPoint(g)).toBe(false);
   });
 
   it('ao avançar para uma área nova, o herói usa os pontos parados antes de entrar (não chega fraco ao conteúdo difícil)', () => {
@@ -75,6 +78,7 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
     finishMap(g); // o mapa seguinte é o do chefe do Pátio
     g.tick();
     c.skillPoints = 3; // pontos novos no meio do mapa do chefe (pela regra normal, esperariam o próximo mapa)
+    c.talentPoints = 3;
     const z2 = DATA.zoneById.get('z2')!;
     const saved = z2.checks;
     z2.checks = { life: 1, dps: 1 }; // o teste é sobre os pontos, não sobre os checks
@@ -88,7 +92,8 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
 
     // Assert
     expect(c.mapChoice.zone).toBe('z2');
-    expect(c.skillPoints).toBe(0);
+    expect(c.talentPoints).toBe(0);
+    expect(idleSkillPoint(g)).toBe(false);
   });
 
   it('com a distribuição automática desligada, os pontos nunca são gastos sozinhos', () => {
@@ -104,6 +109,7 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
 
     // Assert
     expect(c.skillPoints).toBeGreaterThan(0);
+    expect(c.talentPoints).toBeGreaterThan(0);
   });
 });
 
@@ -115,10 +121,17 @@ function autoGame(): Game {
   g.apply({ type: 'skipOnboarding' });
   g.apply({ type: 'setSettings', settings: { autoAllocate: true } });
   g.char!.skillPoints = 0;
+  g.char!.talentPoints = 0;
   g.char!.attrPoints = 0;
   g.tick();
   g.toasts.length = 0;
   return g;
+}
+
+/** Sobrou ponto de skill com algum rank que pode subir agora? (o ponto que espera o teto de rank é esperado) */
+function idleSkillPoint(g: Game): boolean {
+  const c = g.char!;
+  return c.skillPoints > 0 && c.loadout.some((id) => id !== null && g.nodeAvailability(c, id).ok);
 }
 
 /** Joga até o fim do mapa atual, com os monstros caindo num golpe. */

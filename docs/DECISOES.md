@@ -675,3 +675,67 @@ Formato: data — decisão — por quê.
   - **Ritmo:** `balance` (sementes 1–4) com nível igual às 10 h (36–39) e mortes no tier certo 0–0,7/h; nível 30 fora de 4–6 h só em casos de 3,73–3,99 h, com e sem o enxame. No `diversao.ts` o nível às 6 h fica ~0,75 acima (30,25 contra 29,5). 1ª hora das personas igual (campanha aos 20–21 min, 0 mortes).
   - **Aberto:** para quem está no ritmo o Conjurador não ameaça (0 mortes); se o usuário quiser mais desafio, subir o dano dele. As crias amontoadas encobrem parte da heroína (a F3b/F8 tratam no desenho). Conjurador e crias usam os atlas do Espectro e da Cria da Ruptura em outro tamanho, e o ícone da rota é o de área, até a arte da F8.
 - 2026-12-11 (coordenação): esqueleto das Insígnias refeito com os medalhões da F8 (revisão 1); textos das famílias e legenda do ▲ reescritos depois da crítica do usuário ("os textos não ficaram legais"); usuário: "Ficaram bons". A tela de verdade (F10, base em `claude/f10-insignias-base`) segue esse esqueleto quando os medalhões finais entrarem em `src/assets/insignias`.
+- **Árvore nova e Votos na simulação (2026-12-10, F11 etapa 2; D1 e nomes decididos pelo usuário)**:
+  - **Pontos separados (D1)**: `talentPoints` (1 por nível + 1 por Renome, `config.json → talentPointsPerLevel`) só
+    compra nós; o ponto de skill só sobe rank. O ponto de skill que espera o teto de rank fica parado: não vai para os
+    Talentos, e `pointSink` leva a tela aos Talentos só quando há ponto de Talento e nó aberto. Save 16: a migração tira
+    os nós antigos, devolve os pontos de skill que estavam neles e dá os de Talento do nível e do Renome.
+  - **Anel por ramo**: o nó abre com `treeTiers[tier]` (0/3/8/14/22) pontos gastos no próprio ramo, **fora dele** (a
+    compra do 1º ponto já exige isso). `reqAny` = basta um dos nós.
+  - **Tirar 1 ponto de talento** (`refundTalent`, pedido do usuário): grátis, como o das skills. Recusa se algum nó comprado
+    perde os pontos do anel fora dele (`err.refundBreaksTier`) ou um requisito (`err.refundBreaksReq`). Tirar o Voto tira
+    a fraqueza. Os ranks de skill não contam mais nos anéis, então devolver rank de skill nunca fecha anel.
+  - **Votos** (`nodeDef.vow`, "mais" e "menos" multiplicam): Pacto de Sangue (50% mais dano de acerto, vida por abate em
+    dobro, cura de 3% por abate; poções 20% menos, sem regeneração), Ruína em Cadeia (ex-Estopim, que é Insígnia: cadeias
+    até 8 elos sem perder chance, 15% mais por elo; 30% menos vida), Bastião (teto de bloqueio 75%, +15 de bloqueio, 30%
+    mais armadura; 10% menos velocidade de ataque), Mão Firme (40% mais dano de acerto; nunca critica) e Pira Adormecida
+    (todo abate guarda uma brasa, até 100, em vez de disparar o que dispara no abate; a suprema detona todas, cada uma com
+    50% do golpe principal e 2% mais por brasa).
+  - **Regra dos Votos** (medida com `scripts/escala.ts`, "e se" na mesma heroína, vida efetiva com o sustento de uma
+    luta, `config.json → whatIf`): na build para a qual foi feito, o poder com ÷ sem fica entre 1,15 e 1,35 (Pacto
+    1,16–1,17, Bastião 1,22–1,32, Mão Firme 1,16). Ruína e Pira mudam o estouro, não a ficha: medidas contra a mesma
+    build sem Voto, 4 sementes, 10 h (Ruína: maior estouro de 1 s 1,34–1,57×, cadeias até 8 elos; Pira, com
+    teto 100 e 50% por brasa: estouro 1,25–1,32× e abates por minuto quase iguais, porque as brasas não disparam o que
+    dispara no abate; com teto 60 e 40% saía 1,10–1,23×).
+  - **`triggerDamageInc` é um balde próprio** (multiplica o dano do gatilho, não soma no "aumentado" do golpe): o dano do
+    gatilho parte do golpe já pronto, e somar no aumentado dele pediria recalcular o golpe para cada efeito.
+  - **Nós pequenos ×0,6** (os notáveis e os Votos ficam): com os valores da proposta, a versão ficava rápida demais
+    (`npm run balance`, sementes 1 e 3, contra o master na mesma semente: chefe 19–29 s, comum 0,22–0,43 s, nível 30 em
+    3,55–3,8 h). Com ×0,6, a Muralha volta às metas (chefe 31–34 s, nível 30 em 4 h). O Redemoinho e o Martelo seguem
+    rápidos (chefe 18–28 s): o excesso vem dos notáveis, do "mais" dos Votos e dos pontos que o D1 dá. Com ×0,4 quase
+    nada muda. A compensação que falta ficou fora da árvore (ver o degrau tardio da vida, abaixo).
+  - **Degrau tardio da vida dos monstros** (decisão da coordenação, alavanca (a); `monsters.json → scaling.hpLateFrom`
+    15, `hpLateGrowth` 1,02): acima do nível 15 a vida ganha ×1,02 por nível sobre a curva de antes (×1,49 no nível 35),
+    o dano não muda. O (b), só os chefes do Círculo, deixaria os comuns em 0,23–0,44 s. Alvo: borda de baixo das metas,
+    para a escala se sentir. `npm run balance`, sementes 1, 3, 5 e 7, zonas da versão: Redemoinho chefe 24–32 s, comum
+    0,36–0,47 s, nível 30 em 3,6–4,0 h; Muralha chefe 37–52 s, comum 0,53–0,67 s, nível 30 em 4,4–5,2 h; Martelo chefe
+    27–30 s, comum 0,28–0,33 s, nível 30 em 3,7–3,8 h (semente 1: 6,8 h, gear fraco, DPS parado em 430–620 das 3 às 6 h).
+    Com ×1,03 a Muralha ficava lenta (chefe 48–49 s, nível 30 em 4,7 h) e o Martelo da semente 1 em 7,9 h. A distância
+    entre as builds (Muralha mais lenta, Martelo e Redemoinho mais rápidos nos comuns) é das builds, não da curva.
+    Primeira hora igual (personas: nível 14,0 parado / 13,6 ativo, Pátio 8 min, campanha 21–22 min, 0 morte) e a curva
+    de poder segue crescendo mais de 1 a 3 h (×1,59–2,30 por hora) do que de 3 a 10 h (×1,16–1,25).
+  - **Gatilho cedo em cada ramo** (pedido do usuário pela coordenação: a primeira cadeia já na 1ª hora): cada ramo tem um
+    notável "ao matar: explode" que sai no 4º ponto do ramo (perto do nível 9) e passa a cadeia adiante (`procCoef` 1):
+    Sangue, Corpos que Estouram (já existia; 20%, 50% da vida de quem morreu; `procCoef` 0,6 → 1); Ferro, Concussão
+    ganha o estalo do chão (20%, 30%, físico); Fúria, Veterano ganha o estouro em brasa (20%, 30%, fogo). A árvore não
+    muda (66 nós, mesmos ícones). O que faz crescer: Pavio Curto e Ossos em Brasa (dano de gatilho), Estilhaços de Osso,
+    Reação em Cadeia e a Ruína em Cadeia (cadeia até 8 sem perder chance). Os 3 presets compram o nó logo depois do 1º
+    notável. Medido (`scripts/auditoria/diversao.ts`, 60 min, sementes 11–14, parado/ativo): cadeias de 3+ elos por mapa
+    aos 30–60 min 0,44/0,60 → 1,70/1,97, aos 15–30 min 0,07/0,17 → 0,40/0,67; abates de 10+ em 1 s quase iguais
+    (3,5/3,1 → 3,5/3,7) e o segundo por abate igual (0,69/0,72). O ritmo não acelerou: `npm run balance`, 4 sementes,
+    nível 30 em 3,5–4,7 h (a maioria 4,0–4,5 h), chefes 27–47 s; personas 13,6/13,4 na 1ª hora, Pátio 8 min.
+  - **Meta do comum por tipo de build (2026-12-11, coordenação; provisória até o teste do usuário)**: no teto da versão
+    (Círculo 8–9), o golpe principal do Martelo e do Redemoinho mata o comum em ~1 acerto, e o tempo do comum satura.
+    Medido em 4 sementes: cortar a área (Onda Sísmica, fissura, raio do splash e do Redemoinho) levou o Martelo de
+    0,32–0,35 para 0,37–0,44 s com o chefe já em 30–40 s; a vida do comum ×1,25 deixou o Martelo em 0,32–0,38 s. Tudo
+    revertido. Decisão: o comum rápido é a identidade das builds de limpeza (o pilar "a build explodindo a tela"). Meta
+    do comum: 0,5–1 s para alvo único e defesa, 0,35–1 s para limpeza (`scripts/balance.ts → CLEAR_BUILDS`, hoje
+    Redemoinho e Martelo); chefe 30–60 s e nível 30 em 4–6 h seguem, com a borda baixa aceita. O balance passa a
+    imprimir **abates por minuto no mapa** ao lado do tempo do comum (Martelo 250–290, Redemoinho 220–267, Muralha
+    206–229). **A fraqueza visível dessas builds está na sobrevivência, não no chefe**: vida efetiva em 10 h de
+    11–15 mil (Martelo) e 15–22 mil (Redemoinho) contra 37–45 mil (Muralha), e o Martelo é quem mais morre (0,1–0,3
+    por hora, abaixo da meta de 1). No chefe elas também são mais rápidas (30–43 s contra 44–49 s da Muralha). O
+    Martelo fica em 0,32–0,35 s no comum, na borda de baixo ou um pouco abaixo da meta nova. O Redemoinho quase não
+    morre (0–0,1 por hora, o sustento do Pacto), então a fraqueza dele mal se sente: vale olhar no teste do usuário.
+  - **Golden de 10 min de propósito**: 423 → 413 abates e 400 → 386 de ouro (no nível 4, os 3 pontos de skill esperam o
+    teto de rank e os 3 de Talento vão para a árvore nova).

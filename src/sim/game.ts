@@ -32,6 +32,7 @@ import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, skillRankCap, so
 import { giftInsignia } from './insigniaPreview';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { resolveTriggers } from './triggers';
+import { treeWhatIf, type WhatIf } from './treeWhatIf';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
 import {
   EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
@@ -169,7 +170,7 @@ export class Game {
   /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
   lab = false;
   /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
-  private pointsAtMapStart = { skill: 0, attr: 0 };
+  private pointsAtMapStart = { skill: 0, talent: 0, attr: 0 };
   /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
   /**
    * Última forja na bancada: o item antes, o ganho em fração (DPS e vida efetiva) e, com o item equipado, as diferenças
@@ -239,6 +240,19 @@ export class Game {
   touch(): void {
     this.rev++;
     this.statsCache = null;
+  }
+
+  private whatIfCache: { key: string; val: Record<string, WhatIf | null> } | null = null;
+
+  /** "E se" de cada nó da árvore contra o conteúdo atual (guardado até o estado mudar: a tela pede a cada snapshot). */
+  treeWhatIf(): Record<string, WhatIf | null> {
+    const c = this.needChar();
+    const at = this.currentContent();
+    const key = `${this.rev}:${at.level}:${at.resPenalty}`;
+    if (this.whatIfCache?.key === key) return this.whatIfCache.val;
+    const val = treeWhatIf(c, { level: at.level, resPenalty: at.resPenalty });
+    this.whatIfCache = { key, val };
+    return val;
   }
 
   stats(): HeroStats {
@@ -405,8 +419,8 @@ export class Game {
     this.mapBest = null;
     const skills = loadoutSkills(c);
     this.run = new MapRun(plan, this.stats(), skills, c.ai, this.hooks, events);
-    this.run.trig.setTriggers(resolveTriggers(c, skills));
-    this.pointsAtMapStart = { skill: c.skillPoints, attr: c.attrPoints };
+    this.setRunTriggers(c, skills);
+    this.pointsAtMapStart = { skill: c.skillPoints, talent: c.talentPoints, attr: c.attrPoints };
     this.run.burstRecord = this.s.era.burst.record;
     this.run.first20 = this.s.era.burst.first20Tick !== null;
   }
@@ -429,7 +443,15 @@ export class Game {
     this.touch();
     const skills = loadoutSkills(c);
     this.run.setStats(this.stats(), skills, c.ai);
+    this.setRunTriggers(c, skills);
+  }
+
+  /** Gatilhos da build no mapa, com o teto de profundidade e a regra do coeficiente que os Votos mudam. */
+  private setRunTriggers(c: Character, skills: ReturnType<typeof loadoutSkills>): void {
+    if (!this.run) return;
     this.run.trig.setTriggers(resolveTriggers(c, skills));
+    const v = this.run.stats.vow;
+    this.run.trig.setRules(v.maxDepth, v.keepRootCoef);
   }
 
   /** Skills com encaixe novo: o próximo uso sai marcado no quadro (`fresh`). Só da sessão, não vai para o save. */
@@ -730,12 +752,13 @@ export class Game {
     }
     c.xp += amount;
     let leveled = false;
-    const hadPoints = c.skillPoints > 0 || c.attrPoints > 0;
+    const hadPoints = c.skillPoints > 0 || c.talentPoints > 0 || c.attrPoints > 0;
     while (c.level < max && c.xp >= xpToNext(c.level)) {
       c.xp -= xpToNext(c.level);
       c.level++;
       c.attrPoints += DATA.config.attrPointsPerLevel;
       c.skillPoints += DATA.config.skillPointsPerLevel;
+      c.talentPoints += DATA.config.talentPointsPerLevel;
       leveled = true;
     }
     if (c.level >= max) c.xp = 0;
@@ -755,7 +778,7 @@ export class Game {
   private onBossKilled(c: Character, kind: string): void {
     if (!c.progress.bosses.includes(kind)) {
       c.progress.bosses.push(kind);
-      c.skillPoints += 1; // Renome
+      c.talentPoints += 1; // Renome (ponto de Talento, F11)
       this.toast('toast.renown', 'good', { boss: kind });
     }
   }
@@ -814,15 +837,18 @@ export class Game {
    */
   private allocateWaitedPoints(c: Character): void {
     if (!this.autoOn('autoAllocate')) return;
-    const waited = { skill: Math.min(c.skillPoints, this.pointsAtMapStart.skill), attr: Math.min(c.attrPoints, this.pointsAtMapStart.attr) };
-    if (waited.skill + waited.attr === 0) return;
-    const fresh = { skill: c.skillPoints - waited.skill, attr: c.attrPoints - waited.attr };
+    const at = this.pointsAtMapStart;
+    const waited = { skill: Math.min(c.skillPoints, at.skill), talent: Math.min(c.talentPoints, at.talent), attr: Math.min(c.attrPoints, at.attr) };
+    if (waited.skill + waited.talent + waited.attr === 0) return;
+    const fresh = { skill: c.skillPoints - waited.skill, talent: c.talentPoints - waited.talent, attr: c.attrPoints - waited.attr };
     c.skillPoints = waited.skill;
+    c.talentPoints = waited.talent;
     c.attrPoints = waited.attr;
     this.suggestAllocation();
     c.skillPoints += fresh.skill;
+    c.talentPoints += fresh.talent;
     c.attrPoints += fresh.attr;
-    this.pointsAtMapStart = { skill: 0, attr: 0 };
+    this.pointsAtMapStart = { skill: 0, talent: 0, attr: 0 };
   }
 
   /** Preset de build do personagem (o escolhido, ou o primeiro da classe). */
@@ -980,7 +1006,7 @@ export class Game {
     // o herói fraco justo na área nova: 4 mortes em 8 sementes na 1ª hora, contra 2).
     if (this.autoOn('autoAllocate')) {
       this.suggestAllocation();
-      this.pointsAtMapStart = { skill: 0, attr: 0 };
+      this.pointsAtMapStart = { skill: 0, talent: 0, attr: 0 };
     }
     this.toast('toast.advance', 'good');
   }
@@ -1526,6 +1552,7 @@ export class Game {
       case 'allocNode': return this.counted(this.allocNode(c, cmd.nodeId), 'skill');
       case 'resetTree': return this.resetTree(c);
       case 'refundSkill': return this.refundSkill(c, cmd.skillId);
+      case 'refundTalent': return this.refundTalent(c, cmd.nodeId);
       case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
       case 'chooseBranch': {
         // Escolha de marco: grátis e a qualquer hora (pode até planejar antes de chegar ao rank).
@@ -1591,9 +1618,9 @@ export class Game {
           this.suggestAllocation('attrs');
           return { ok: true };
         }
-        if (c.attrPoints <= 0 && c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
+        if (c.attrPoints <= 0 && c.skillPoints <= 0 && c.talentPoints <= 0) return { ok: false, err: 'err.noPoints' };
         if (c.attrPoints > 0) bump(this.s, 'attr');
-        if (c.skillPoints > 0) bump(this.s, 'skill');
+        if (c.skillPoints > 0 || c.talentPoints > 0) bump(this.s, 'skill');
         this.suggestAllocation();
         return { ok: true };
       }
@@ -1617,6 +1644,7 @@ export class Game {
       attrs: { ...cls.startAttrs },
       attrPoints: 0,
       skillPoints: 0,
+      talentPoints: 0,
       tree: {},
       loadout: [...cls.startLoadout],
       slotsOpen: [],
@@ -2067,22 +2095,51 @@ export class Game {
     return this.refundCheck(c, id) === null;
   }
 
-  /** Por que não dá para devolver 1 rank (null = dá). */
+  /** Por que não dá para devolver 1 rank (null = dá). Os ranks de skill não abrem nós (os anéis contam só Talento). */
   private refundCheck(c: Character, id: string): string | null {
     const cls = classOf(c);
     if (!cls.skills.some((s) => s.id === id)) return 'err.unknown';
     if ((c.tree[id] ?? 0) <= freeRank(c, id)) return 'err.nothingToRefund';
-    // Como na compra (nodeAvailability), um talento de faixa alta precisa de pontos fora dele que cheguem à faixa.
-    const after = this.treeSpent(c) - 1;
-    const tiers = DATA.classes.treeTiers;
-    for (const n of cls.nodes) {
-      const r = c.tree[n.id] ?? 0;
-      if (r > 0 && after - r < (tiers[n.tier] ?? 0)) return 'err.refundBreaksTier';
-    }
     return null;
   }
 
   /** Respec de uma skill: devolve 1 rank e 1 ponto, sem custo, até o rank grátis da vaga (pedido do usuário). */
+  /**
+   * Por que não dá para devolver 1 ponto do talento (null = dá). Sem custo, como a skill (pedido do usuário: experimentar
+   * sem medo), desde que a árvore continue válida: todo nó comprado do ramo segue com os pontos do anel dele e nenhum
+   * requisito (`req` com o rank pedido, `reqAny` sem outra opção comprada) fica sem o que pede.
+   */
+  talentRefundCheck(c: Character, id: string): string | null {
+    const cls = classOf(c);
+    const node = cls.nodes.find((n) => n.id === id);
+    if (!node) return 'err.unknown';
+    const rank = c.tree[id] ?? 0;
+    if (rank <= 0) return 'err.nothingToRefund';
+    // Como na compra: o anel do nó conta os pontos do ramo fora dele (a compra do 1º ponto exigiu isso).
+    const after = this.branchSpent(c, node.branch) - 1;
+    for (const n of cls.nodes) {
+      const r = n.id === id ? rank - 1 : c.tree[n.id] ?? 0;
+      if (r <= 0 || n.branch !== node.branch) continue;
+      if (after - r < (DATA.classes.treeTiers[n.tier] ?? 0)) return 'err.refundBreaksTier';
+    }
+    for (const n of cls.nodes) {
+      if (n.id === id || (c.tree[n.id] ?? 0) <= 0) continue;
+      if ((n.req?.[id] ?? 0) > rank - 1) return 'err.refundBreaksReq';
+      if (n.reqAny?.includes(id) && rank - 1 <= 0 && !n.reqAny.some((o) => o !== id && (c.tree[o] ?? 0) > 0)) return 'err.refundBreaksReq';
+    }
+    return null;
+  }
+
+  private refundTalent(c: Character, id: string): CommandResult {
+    const err = this.talentRefundCheck(c, id);
+    if (err) return { ok: false, err };
+    c.tree[id] = (c.tree[id] ?? 0) - 1;
+    if (c.tree[id] === 0) delete c.tree[id];
+    c.talentPoints++;
+    this.refreshRun();
+    return { ok: true };
+  }
+
   private refundSkill(c: Character, id: string): CommandResult {
     const err = this.refundCheck(c, id);
     if (err) return { ok: false, err };
@@ -2093,8 +2150,9 @@ export class Game {
   }
 
   private resetTree(c: Character): CommandResult {
-    const spent = this.treeSpent(c);
-    if (spent <= 0) return { ok: false, err: 'err.nothingToReset' };
+    const talents = this.talentSpent(c);
+    const skills = this.treeSpent(c) - talents;
+    if (talents + skills <= 0) return { ok: false, err: 'err.nothingToReset' };
     if (!this.payReset(c)) return { ok: false, err: 'err.cost' };
     // Insígnias voltam para a bolsa.
     for (const [, pair] of Object.entries(c.insignias)) for (const id of pair) if (id) this.eco.grant(`ins:${id}`, 1, 'resetTree');
@@ -2102,33 +2160,54 @@ export class Game {
     // As skills das vagas abertas ficam no rank 1 (é grátis) e a barra continua como estava.
     c.tree = {};
     grantFreeRanks(c);
-    c.skillPoints += spent;
+    c.skillPoints += skills;
+    c.talentPoints += talents;
     this.refreshRun();
     return { ok: true };
   }
 
+  /** Pontos de Talento gastos (todos os nós da árvore; os ranks de skill ficam fora). */
+  talentSpent(c: Character): number {
+    return classOf(c).nodes.reduce((n, nd) => n + (c.tree[nd.id] ?? 0), 0);
+  }
+
+  /** Pontos gastos nos nós de um ramo (o anel do nó conta só estes). */
+  branchSpent(c: Character, branch: string): number {
+    return classOf(c).nodes.reduce((n, nd) => n + (nd.branch === branch ? c.tree[nd.id] ?? 0 : 0), 0);
+  }
+
+  /**
+   * Dá para comprar 1 ponto agora, sem contar se há ponto livre (a tela mostra o motivo; `allocNode` confere o ponto)?
+   * Skill: vaga aberta e teto de rank. Nó: anel pelos pontos no próprio ramo, `req` (todos) e `reqAny` (basta um).
+   */
   nodeAvailability(c: Character, id: string): { ok: boolean; err?: string } {
     const cls = classOf(c);
-    const tiers = DATA.classes.treeTiers;
-    const spent = this.treeSpent(c);
     const skill = cls.skills.find((s) => s.id === id);
     const node = cls.nodes.find((n) => n.id === id);
     if (!skill && !node) return { ok: false, err: 'err.unknown' };
     const max = skill ? skillRankCap(c) : node?.max ?? 0;
     const rank = c.tree[id] ?? 0;
     if (skill && !c.slotsOpen.includes(skill.kind)) return { ok: false, err: 'err.slotLocked' };
-    if (node && spent < (tiers[node.tier] ?? 0)) return { ok: false, err: 'err.tierLocked' };
+    if (node && this.branchSpent(c, node.branch) < (DATA.classes.treeTiers[node.tier] ?? 0)) return { ok: false, err: 'err.tierLocked' };
     if (rank >= max) return { ok: false, err: skill ? 'err.rankCap' : 'err.maxRank' };
     for (const [rid, need] of Object.entries(node?.req ?? {})) if ((c.tree[rid] ?? 0) < need) return { ok: false, err: 'err.needReq' };
+    if (node?.reqAny && !node.reqAny.some((rid) => (c.tree[rid] ?? 0) > 0)) return { ok: false, err: 'err.needReq' };
     return { ok: true };
   }
 
+  /** Pontos livres do tipo certo para o nó ou a skill (Talento para nó, skill para rank). */
+  pointsFor(c: Character, id: string): number {
+    return classOf(c).nodes.some((n) => n.id === id) ? c.talentPoints : c.skillPoints;
+  }
+
   private allocNode(c: Character, id: string): CommandResult {
-    if (c.skillPoints <= 0) return { ok: false, err: 'err.noPoints' };
+    if (this.pointsFor(c, id) <= 0) return { ok: false, err: 'err.noPoints' };
     const av = this.nodeAvailability(c, id);
     if (!av.ok) return { ok: false, err: av.err };
     c.tree[id] = (c.tree[id] ?? 0) + 1;
-    c.skillPoints--;
+    const node = classOf(c).nodes.some((n) => n.id === id);
+    if (node) c.talentPoints--;
+    else c.skillPoints--;
     // Primeira skill de um tipo: equipa automaticamente no slot vazio.
     const skill = classOf(c).skills.find((s) => s.id === id);
     if (skill) {

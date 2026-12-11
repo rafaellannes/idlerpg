@@ -11,6 +11,8 @@ export const STAT_KEYS = [
   'potionHealInc', 'potionCharges', 'firePen', 'coldPen', 'lightPen', 'ailingDamageInc', 'xpGainInc',
   'str', 'dex', 'int', 'vit',
   'moveSpeedInc', 'itemFind', 'goldFind', 'cdr', 'areaInc', 'furyOnHit', 'furyMax',
+  // Árvore nova (F11): dano dos gatilhos, acúmulos extras de sangramento, espinhos que somam parte da armadura.
+  'triggerDamageInc', 'bleedMaxStacks', 'thornsArmorPct',
 ] as const;
 export const statKey = z.enum(STAT_KEYS);
 export type StatKey = z.infer<typeof statKey>;
@@ -143,6 +145,13 @@ export const configSchema = z.object({
   maxLevel: z.number().int(),
   attrPointsPerLevel: z.number().int(),
   skillPointsPerLevel: z.number().int(),
+  /** Pontos de Talento (árvore da classe), separados dos ranks de skill (decisão D1 da F11). O Renome também dá Talento. */
+  talentPointsPerLevel: z.number().int().min(0),
+  /**
+   * "E se" com sustento (F11, regra dos Votos): a vida efetiva soma o que a heroína recupera numa luta de `fightSeconds`
+   * (regeneração, roubo de vida sobre o DPS, vida e cura por abate) com `killsPerSecond` abates por segundo.
+   */
+  whatIf: z.object({ fightSeconds: z.number().positive(), killsPerSecond: z.number().min(0) }),
   deathRestartTicks: z.number().int(),
   roomTransitionTicks: z.number().int(),
   mapEndTicks: z.number().int(),
@@ -376,18 +385,62 @@ const slotUnlockRule = z.object({
 });
 
 /**
- * Talento da árvore da classe (docs/design.md: árvore de talentos própria, como no Hero Siege). Três ramos temáticos
- * (Sangue, Ferro, Fúria), cada um com nós pequenos e notáveis; dependências só dentro do ramo. Tudo é "aumentado"
- * (os "mais" ficam com marcos de skill, Insígnias e, depois do 100, os Votos da Árvore da Brasa).
+ * Voto (F11, `docs/proposta-arvore.md` seção 6): uma regra com ganho "mais" e fraqueza que aparece na ficha. `more` e
+ * `less` multiplicam (0,4 = 40% mais / menos); as regras mudam o jogo. Os mods comuns do Voto (ex.: +15 de bloqueio do
+ * Bastião) ficam em `mods` do nó e os gatilhos (ex.: cura por abate do Pacto) em `triggers`.
+ */
+const vowDef = z.strictObject({
+  more: z.strictObject({
+    /** Dano de acerto (qualquer tipo; vale também para os gatilhos que partem do golpe). */
+    hit: z.number().min(0).optional(),
+    armor: z.number().min(0).optional(),
+    lifeOnKill: z.number().min(0).optional(),
+    /** Cada elo da cadeia de gatilhos causa esta fração a mais que o anterior. */
+    perChainLink: z.number().min(0).optional(),
+  }).default({}),
+  less: z.strictObject({
+    life: z.number().min(0).max(0.9).optional(),
+    attackSpeed: z.number().min(0).max(0.9).optional(),
+    potionHeal: z.number().min(0).max(1).optional(),
+    lifeRegen: z.number().min(0).max(1).optional(),
+  }).default({}),
+  /** Nunca causa crítico (o crítico da ficha vira 0). */
+  noCrit: z.boolean().optional(),
+  /** Novo teto de bloqueio (%). */
+  blockCap: z.number().min(0).max(90).optional(),
+  /** Novo teto de profundidade das cadeias de gatilho, e se a chance deixa de cair pelo caminho (coeficiente da raiz). */
+  maxDepth: z.number().int().min(1).max(8).optional(),
+  keepRootCoef: z.boolean().optional(),
+  /**
+   * Acumular e liberar (Pira Adormecida): o abate guarda uma brasa (até `max`) em vez de disparar os gatilhos de abate; a
+   * suprema detona todas, cada uma com `eff` do golpe principal, `morePer` mais por brasa guardada, num raio `radius`.
+   */
+  bank: z.strictObject({ max: z.number().int().min(1), eff: z.number().positive(), morePer: z.number().min(0), radius: z.number().positive() }).optional(),
+});
+export type VowDef = z.infer<typeof vowDef>;
+
+/**
+ * Talento da árvore da classe (docs/proposta-arvore.md): três ramos (Sangue, Ferro, Fúria), cada um com 3 sub-ramos,
+ * notáveis a 4, 9 e 15 pontos do ramo e Votos na ponta. Os nós comuns e notáveis são "aumentado"; o "mais" da árvore
+ * vem só dos Votos. Dependências só dentro do ramo.
  */
 const nodeDef = z.object({
   id: z.string(),
   branch: z.enum(['blood', 'iron', 'fury']),
+  /** Sub-ramo (arquétipo) para a tela: root, vow ou o do ramo (bleed, sustain, gore, wall, thorns, quake, crit, rhythm, rage). */
+  sub: z.string(),
   notable: z.boolean().optional(),
+  /** Anel: o nó abre com `treeTiers[tier]` pontos gastos no próprio ramo. */
   tier: z.number().int(),
+  /** Posição aproximada para a tela [coluna, linha] (docs/proposta-arvore.md, seção 7). */
+  pos: z.tuple([z.number(), z.number()]),
   max: z.number().int().positive(),
   mods: statMods,
+  /** Todos estes com pelo menos o rank pedido. */
   req: z.record(z.string(), z.number().int()).optional(),
+  /** Basta um destes comprado. */
+  reqAny: z.array(z.string()).min(1).optional(),
+  vow: vowDef.optional(),
   /** Gatilhos enquanto o nó estiver comprado. */
   triggers: triggerList,
 });
@@ -524,6 +577,8 @@ const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), sca
 export const monstersSchema = z.object({
   scaling: z.object({
     hpBase: z.number(), hpPow: z.number(), hpGrowth: z.number(),
+    /** Degrau tardio da vida: × hpLateGrowth^(nível − hpLateFrom) acima de hpLateFrom (a árvore nova escala mais). */
+    hpLateFrom: z.number().int().min(1), hpLateGrowth: z.number().min(1),
     dmgBase: z.number(), dmgPow: z.number(), dmgGrowth: z.number(),
     xpBase: z.number(), xpPow: z.number(), xpGrowth: z.number(),
     goldBase: z.number(), goldGrowth: z.number(),

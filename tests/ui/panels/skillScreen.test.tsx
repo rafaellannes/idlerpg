@@ -406,7 +406,7 @@ describe('Skills: Insígnias', () => {
 describe('Skills: ponto sem skill para subir (teste do usuário, P0 1a)', () => {
   it('no nível 3, com 1 ponto, a tela diz por que nenhuma skill sobe e leva aos Talentos: 2 cliques até gastar o ponto', async () => {
     // Arrange: rank 2 só abre no nível 4; os talentos do 1º nível estão abertos
-    const state = hero((g) => { g.char!.level = 3; g.char!.skillPoints = 1; });
+    const state = hero((g) => { g.char!.level = 3; g.char!.skillPoints = 1; g.char!.talentPoints = 1; });
     const { client, sent } = fakeClient();
     openWindow.value = 'skills';
     render(

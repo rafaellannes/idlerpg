@@ -9,6 +9,8 @@ import type { FervorEffect } from '../sim/map';
 import type { PotionsView } from '../sim/potionsView';
 import type { AiConfig, AttrKey, EquipSlot, GameSettings } from '../sim/state';
 import type { OriginPart } from '../sim/origin';
+import type { VowWarning, WhatIf } from '../sim/treeWhatIf';
+import type { VowDef } from '../data/schemas';
 
 /** Snapshot leve, todo tick (10/s; 1/s com a aba oculta). Arrays planos para não alocar objetos por monstro. */
 export interface FrameSnapshot {
@@ -27,7 +29,13 @@ export interface FrameSnapshot {
     air: number;
     /** Guarda do Revide armada (o próximo golpe recebido é revidado): a arena acende a silhueta de aço. */
     guard: boolean;
+    /** Votos feitos (ids dos nós), para a arena marcar a heroína; [] sem Voto. */
+    vows?: string[];
+    /** Teto de brasas da Pira Adormecida (0 sem ela). */
+    bankMax?: number;
   };
+  /** Brasas guardadas pela Pira: pares x, y (estado, não evento: a arena as desenha enquanto existirem). */
+  bank?: number[];
   /** id, kind, tier, x, y, hpFrac, flags (1 stun, 2 windup, 4 flash, 8 chill, 16 aggro), size, event */
   mons: number[];
   /** x, y, vx, vy, arte (0 lâmina espectral, 1 redemoinho, 2 corte voador), elemento (0-3) */
@@ -199,6 +207,27 @@ export interface TreeEntryView {
   mods: { stat: StatKey; v: number }[];
   /** Talento com gatilho: o id (texto em `trig.<id>`) e os números dele. */
   trig?: { id: string; params: Record<string, number> } | null;
+  /**
+   * Árvore nova (F11), só nos talentos. `sub`: sub-ramo; `pos`: [coluna, linha] para desenhar; `reqAny`: basta um.
+   * `state`: aceso (tem ponto), comprável (abre e há ponto de Talento) ou travado, com `lock` = motivo (`err.*`) e números.
+   * `whatIf`: a ficha com 1 ponto a mais (Voto comprado: o que ele faz hoje). `vow`: as regras do Voto para o texto.
+   * `trigs`: todos os gatilhos do nó (o `trig` acima é só o 1º, da tela antiga).
+   */
+  sub?: string;
+  /** Tipo do talento: comum, notável ou Voto. */
+  nodeKind?: 'small' | 'notable' | 'vow';
+  /** Dá para devolver 1 ponto agora (`refundTalent`, sem custo); senão o motivo (`err.*`). */
+  canRefund?: boolean;
+  refundErr?: string | null;
+  pos?: [number, number];
+  reqAny?: string[] | null;
+  state?: 'lit' | 'buyable' | 'locked';
+  lock?: { key: string; params: Record<string, string | number> } | null;
+  whatIf?: WhatIf | null;
+  vow?: VowDef | null;
+  /** Números do texto `vow.<id>.desc`. */
+  vowParams?: Record<string, number> | null;
+  trigs?: { id: string; params: Record<string, number> }[];
 }
 
 /** Marco de rank de uma skill: fixo (com nome) ou escolha entre 2. `params` são os números dos dados. */
@@ -255,7 +284,19 @@ export interface SkillView {
 
 export interface TreeView {
   skills: SkillView[];
+  /** Pontos livres somados (skill + Talento): a tela antiga de Talentos confere este número; a nova usa os dois abaixo. */
   points: number;
+  /** Pontos de skill (ranks) e de Talento (árvore) livres: separados desde a F11. */
+  skillPoints: number;
+  talentPoints: number;
+  /** Pontos de Talento gastos em cada ramo, o anel atual e quantos faltam para o próximo (null: todos abertos). */
+  branches: { id: 'blood' | 'iron' | 'fury'; spent: number; ring: number; nextRing: number | null; need: number }[];
+  /** Votos que se anulam com a build (antes e depois da compra): texto em `key`, fontes afetadas em `ids`. */
+  vowWarnings: VowWarning[];
+  /** Pontos de Talento gastos, a soma dos efeitos por estatística dos nós comprados e os notáveis e Votos feitos. */
+  talentSpent: number;
+  statTotals: { stat: StatKey; v: number }[];
+  taken: { notables: string[]; vows: string[] };
   attrPoints: number;
   spent: number;
   tiers: number[];
@@ -277,8 +318,9 @@ export interface TreeView {
   /** Nível em que o rank máximo das skills sobe (null no teto da classe), para a marca trancada dizer quando abre. */
   rankCapNext: number | null;
   /**
-   * Para onde o ponto de skill pode ir agora: alguma skill sobe ('skills'), senão algum talento ('talents'), senão nenhum
-   * (ou não há ponto). A tela de Skills e o guia usam para não mandar o jogador a um lugar onde o ponto não entra.
+   * Para onde levar o jogador com pontos livres: ponto de skill com alguma skill que sobe ('skills'); senão ponto de
+   * Talento com algum talento aberto ('talents'); senão nenhum. Desde a F11 os pontos são separados: o ponto de skill que
+   * espera o teto de rank fica parado (não vai para os Talentos), e a tela manda gastar os de Talento enquanto isso.
    */
   pointSink: 'skills' | 'talents' | null;
 }

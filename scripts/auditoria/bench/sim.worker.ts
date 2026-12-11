@@ -2,7 +2,9 @@
 /**
  * Auditoria: simulação de verdade num worker (como no jogo), com N monstros na sala, a 10 ticks/s.
  * Cenários: 'normal' (sala comum, sem mexer), 'horda' (200 monstros vivos, duros), 'pico' (200 monstros frágeis que
- * morrem e são repostos a cada tick, Redemoinho no rank 10: o máximo de mortes, números e partículas por segundo).
+ * morrem e são repostos a cada tick, Redemoinho no rank 10: o máximo de mortes, números e partículas por segundo),
+ * 'regra' (o pico com a regra Inferno) e 'ruina' (o pico com o sub-ramo de explosões da árvore, o Voto Ruína em Cadeia,
+ * até 8 elos sem perder chance, e as 4 Insígnias de cadeia nas duas skills: o pior caso de gatilhos da F11).
  */
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildFrame, roomView } from '../../../src/sim/snapshot';
@@ -16,9 +18,9 @@ let timer: ReturnType<typeof setInterval> | null = null;
 const tickMs: number[] = [];
 
 ctx.addEventListener('message', (e: MessageEvent) => {
-  const { scenario: raw, count } = e.data as { scenario: 'normal' | 'horda' | 'pico' | 'regra'; count: number };
+  const { scenario: raw, count } = e.data as { scenario: 'normal' | 'horda' | 'pico' | 'regra' | 'ruina'; count: number };
   // "regra": o pico com a regra de Círculo que mais deixa coisa no chão (Inferno: poças ao morrer), o pior caso da parte C da F4.
-  const scenario = raw === 'regra' ? 'pico' : raw;
+  const scenario = raw === 'regra' || raw === 'ruina' ? 'pico' : raw;
   if (timer) clearInterval(timer);
   tickMs.length = 0;
   const g = new Game(newGameState(5));
@@ -29,6 +31,11 @@ ctx.addEventListener('message', (e: MessageEvent) => {
   c.progress.cleared = ['z1', 'z2', 'z3', 'z4'];
   c.mapChoice = { zone: 'z2', circle: 0 };
   if (scenario === 'pico') { c.tree.whirlwind = 10; c.tree.cleave = 10; c.loadout = ['cleave', 'whirlwind', null, null]; }
+  if (raw === 'ruina') {
+    Object.assign(c.tree, { open_wounds: 5, gore: 4, corpse_burst: 1, short_fuse: 5, blast_wave: 1, cinder_bones: 5, chain_reaction: 1, vow_fuse: 1 });
+    for (const id of ['fuse', 'embers', 'shatter', 'spark']) g.eco.grant(`ins:${id}`, 1, 'bench');
+    c.insignias = { cleave: ['fuse', 'embers'], whirlwind: ['shatter', 'spark'] };
+  }
   g.tick();
   const kinds = ['skeleton', 'knight', 'wraith'];
   const fill = (run: MapRun, fragile: boolean) => {

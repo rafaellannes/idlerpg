@@ -1392,11 +1392,13 @@ export class Arena {
         break;
       }
       case 'shockwave':
+      case 'pyre':
       case 'explode': {
         // Explosão de brasa em pixel art (antes, um anel dourado chapado igual para tudo): cresce e esquenta com o elo;
         // a onda sai achatada pela câmera, com poeira; o estouro, redondo, com clarão no miolo e faíscas.
-        this.explosion(x, e.e === 'explode' ? y - 6 : y, Math.max(0.6, e.r) * TILE * 2 * grow, col, e.e === 'explode' ? 0.8 : 0.6, 0.4 + Math.min(3, e.d) * 0.05);
-        if (e.e === 'explode') {
+        const blast = e.e !== 'shockwave';
+        this.explosion(x, blast ? y - 6 : y, Math.max(0.6, e.r) * TILE * 2 * grow, col, blast ? 0.8 : 0.6, 0.4 + Math.min(3, e.d) * 0.05);
+        if (blast) {
           const core = 16 / this.fxArt.hit.width;
           this.addSprite(this.fxArt.hit, x, y - 6, 0xffffff, 0.12, (s, k) => {
             s.scale.set(core * grow * (0.6 + k * 0.8));
@@ -1417,6 +1419,7 @@ export class Arena {
         this.burst(x, y - 8, 0xbfe8ff, 5, 70);
         break;
       }
+      case 'bank':
       case 'embers': {
         // Brasas: chama curta onde caem (o círculo em brasa fica no chão enquanto dura; ver syncGround).
         this.addSprite(this.fx.disc, x, y, 0xff7a2a, 0.3, (s, k) => {

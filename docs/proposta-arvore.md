@@ -5,6 +5,24 @@ Frente F11 (escala da build), pedida depois do teste do usuário ("temos poucas 
 **só mede e propõe**. A árvore de hoje continua no jogo. A lista de nós em formato de dados está em
 `docs/proposta-arvore.json`. A tela vem depois, num esqueleto HTML para o usuário aprovar.
 
+## 0. Estado (etapa 2, 2026-12-10): implementado na simulação
+
+O usuário decidiu D1 (pontos separados) e os nomes: o Voto das cadeias é **Ruína em Cadeia** ("Estopim" já é uma
+Insígnia), e o de acumular e liberar é **Pira Adormecida** (ex-"Brasa Contida"). Os ids ficaram (`vow_fuse`,
+`vow_banked_ember`). Os 66 nós estão em `src/data/classes.json`. Os valores finais dos Votos, medidos com a regra da
+seção 8b:
+
+| Voto | Ganho | Fraqueza | Medida |
+| --- | --- | --- | --- |
+| Pacto de Sangue | 50% mais dano de acerto; vida por abate em dobro; todo abate cura 3% | poções 20% menos; sem regeneração | "e se" 1,16–1,17 (Redemoinho) |
+| Ruína em Cadeia | cadeias até 8 elos sem perder chance; 15% mais por elo | 30% menos vida | maior estouro em 1 s 1,34–1,57× o da mesma build sem Voto |
+| Bastião | teto de bloqueio 75%; +15 de bloqueio; 30% mais armadura | 10% menos velocidade de ataque | "e se" 1,22–1,32 (Muralha) |
+| Mão Firme | 40% mais dano de acerto | nunca critica | "e se" 1,16 (Martelo) |
+| Pira Adormecida | abate guarda brasa (até 100); a suprema detona todas, 50% do golpe principal cada, 2% mais por brasa | nada que dispara no abate funciona fora da suprema | remedida depois do ajuste (60 → 100 brasas, 40% → 50%) |
+
+Também entrou o pedido do usuário de **tirar 1 ponto de um talento** (grátis, `refundTalent`). As tabelas abaixo são
+a proposta da etapa 1, com os nomes e valores de antes.
+
 ## 1. Resumo
 
 - **Medida nova e permanente:** `npx tsx scripts/escala.ts [horas] [sementes] [presets] [versao|inf] [rotulo]` grava a

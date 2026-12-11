@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 export interface SaveFile {
   version: number;
@@ -176,7 +176,35 @@ export const MIGRATIONS: Record<number, Migration> = {
     ...state,
     characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => ({ ...(ch as Json), goals: { stuck: 0, bar: 0 } })),
   }),
+  // v17 → v18 (frente F11, árvore nova): pontos de Talento separados dos ranks de skill e 66 nós novos. Os nós antigos
+  // saem da árvore (os ids que ficaram mudaram de sentido ou de custo); os ranks de skill ficam. O herói recebe os pontos
+  // de Talento do nível e do Renome; os pontos de skill que tinham ido para nós voltam a ser de skill (o Renome deixa de
+  // ser ponto de skill, então sai da conta).
+  17: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => migrateTalents(ch as Json)),
+  }),
 };
+
+function migrateTalents(c: Json): Json {
+  const cls = DATA.classes.classes.find((k) => k.id === c.classId) ?? DATA.classes.classes[0]!;
+  const skillIds = new Set(cls.skills.map((s) => s.id));
+  const tree: Record<string, number> = {};
+  let nodeSpent = 0;
+  for (const [k, v] of Object.entries((c.tree ?? {}) as Json)) {
+    if (typeof v !== 'number') continue;
+    if (skillIds.has(k)) tree[k] = v;
+    else nodeSpent += v;
+  }
+  const level = typeof c.level === 'number' ? c.level : 1;
+  const bosses = Array.isArray((c.progress as Json | undefined)?.bosses) ? ((c.progress as Json).bosses as unknown[]).length : 0;
+  const points = typeof c.skillPoints === 'number' ? c.skillPoints : 0;
+  return {
+    ...c, tree,
+    skillPoints: Math.max(0, points + nodeSpent - bosses),
+    talentPoints: Math.max(0, level - 1) * DATA.config.talentPointsPerLevel + bosses,
+  };
+}
 
 /** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */
 const V8_START: Record<string, number> = { cleave: 1 };

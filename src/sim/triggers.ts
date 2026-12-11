@@ -120,6 +120,15 @@ export class TriggerRuntime {
     this.rng = new Rng(seed);
   }
 
+  /** Teto de profundidade da build (o Voto Ruína em Cadeia sobe) e se a chance deixa de cair pelo caminho. */
+  private maxDepth = DATA.triggers.rules.maxDepth;
+  private keepRootCoef = false;
+
+  setRules(maxDepth: number, keepRootCoef: boolean): void {
+    this.maxDepth = maxDepth;
+    this.keepRootCoef = keepRootCoef;
+  }
+
   setTriggers(list: ResolvedTrigger[]): void {
     this.triggers = list;
     this.ons = new Set(list.map((t) => t.def.on));
@@ -171,8 +180,7 @@ export class TriggerRuntime {
   }
 
   private handle(ev: TrigEvent): void {
-    const R = DATA.triggers.rules;
-    if (ev.depth + 1 > R.maxDepth) return;
+    if (ev.depth + 1 > this.maxDepth) return;
     for (const t of this.triggers) {
       const d = t.def;
       if (d.on !== ev.on || !this.matches(t, ev)) continue;
@@ -188,7 +196,7 @@ export class TriggerRuntime {
       if (c) c.depth = Math.max(c.depth, depth);
       const hit = c?.hit;
       this.host.fire({
-        trigger: t, ev, depth, coef: ev.coef * d.procCoef,
+        trigger: t, ev, depth, coef: this.keepRootCoef && d.procCoef > 0 ? ev.coef : ev.coef * d.procCoef,
         firstHit: (m) => {
           if (!hit) return true;
           const k = `${d.id}:${m}`;

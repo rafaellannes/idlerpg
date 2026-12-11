@@ -28,10 +28,11 @@ export function kindDef(i: number): MonsterKindDef {
   return d;
 }
 
-/** Curvas por nível de área: base × L^pot × cresc^L (dados em monsters.json → scaling). */
+/** Curvas por nível de área: base × L^pot × cresc^L (dados em monsters.json → scaling); a vida ganha o degrau tardio. */
 export function monsterHp(level: number): number {
   const S = DATA.monsters.scaling;
-  return S.hpBase * Math.pow(level, S.hpPow) * Math.pow(S.hpGrowth, level);
+  const late = Math.pow(S.hpLateGrowth, Math.max(0, level - S.hpLateFrom));
+  return S.hpBase * Math.pow(level, S.hpPow) * Math.pow(S.hpGrowth, level) * late;
 }
 export function monsterDmg(level: number): number {
   const S = DATA.monsters.scaling;

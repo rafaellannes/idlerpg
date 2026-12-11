@@ -48,13 +48,13 @@ describe('Talentos da classe (aba)', () => {
     fireEvent.mouseEnter(screen.getByRole('button', { name: /Sede de Sangue/ }));
 
     // Assert
-    expect(screen.getByText(/Por ponto: 0,4% do dano de ataque vira vida/)).toBeTruthy();
+    expect(screen.getByText(/Por ponto: 0,24% do dano de ataque vira vida/)).toBeTruthy();
     expect(screen.getByText(/Precisa de 2 em Couro Grosso/)).toBeTruthy();
   });
 
   it('clicar num talento liberado pede allocNode ao worker', () => {
     // Arrange
-    const { state } = hero((g) => { g.char!.skillPoints = 2; });
+    const { state } = hero((g) => { g.char!.talentPoints = 2; });
     const { client, sent } = fakeClient();
     renderPanel(state, client);
     fireEvent.click(screen.getByRole('tab', { name: 'Talentos' }));

@@ -780,6 +780,35 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   explosões leva o maior estouro a 126 mortes em 1 s. Três dos quatro Votos medidos saíram fracos; os valores foram
   ajustados na proposta.
 - Próximo: decisão D1, esqueleto HTML da tela de Talentos (sessão coordenadora) e só depois a etapa 2 (simulação e testes).
+
+## Escala da build, frente F11, etapa 2 (2026-12-11): árvore nova e Votos na simulação, sem tela
+
+- Pontos de Talento separados (D1, save 16), anéis por ramo (0/3/8/14/22 pontos), `reqAny`, os 66 nós e os 5 Votos
+  (Pacto de Sangue, Ruína em Cadeia, Bastião, Mão Firme, Pira Adormecida) em `classes.json`; tirar 1 ponto de talento
+  (`refundTalent`, com `canRefund` e o motivo no snapshot). O snapshot da árvore traz pronto para a tela (F10): pontos
+  livres, pontos por ramo e quanto falta para o próximo anel, estado de cada nó (aceso, compra, travado com o motivo), o
+  "e se" de cada nó e de cada Voto (ganho e fraqueza na ficha) e os avisos de Votos que se anulam. Decisões e regra dos
+  Votos em `docs/DECISOES.md` ("Árvore nova e Votos na simulação").
+- Medidas (sementes 1 e 3, zonas da versão): nós pequenos ×0,6. Muralha nas metas (chefe 31–34 s, nível 30 em ~4 h);
+  Redemoinho e Martelo ainda rápidos (chefe 18–28 s, nível 30 em 3,6–3,9 h). Personas: nível
+  13,9 parado / 13,6 ativo na 1ª hora (master 13,0/13,3), Pátio em 7–8 min, campanha em 22 min, 0,1 morte.
+  `scripts/escala.ts`: `docs/escala/arvore-nova.json` (3 presets) e `docs/escala/pira.json` (Pira com ÷ sem, 4 sementes).
+- Bench de FPS (`scripts/auditoria/bench`, cena nova `ruina`, CPU 4×, máquina carregada): pico 1% baixo 7,9 fps;
+  ruina 1% baixo 2,8 fps, 115 efeitos por tick contra 18. A simulação aguenta (1,8 ms por tick); o desenho dos efeitos
+  de gatilho precisa agrupar (frente F3). Medir de novo em máquina livre (mediana de 3).
+- Degrau tardio da vida dos monstros (×1,02 por nível acima do 15, `monsters.json → scaling`), 4 sementes: Redemoinho
+  chefe 24–32 s e nível 30 em 3,6–4,0 h, Muralha 37–52 s e 4,4–5,2 h, Martelo 27–30 s e 3,7–3,8 h (semente 1: 6,8 h,
+  gear fraco). Primeira hora igual. Números em `docs/DECISOES.md`.
+- Gatilho cedo: Corpos que Estouram, Concussão e Veterano (4º ponto de cada ramo) explodem 20% dos abates e passam a
+  cadeia adiante; os presets compram perto do nível 9. Cadeias de 3+ elos aos 30–60 min: 0,44/0,60 → 1,70/1,97 por mapa,
+  com o mesmo ritmo (`docs/DECISOES.md`).
+- Meta do comum por tipo de build (provisória): 0,35–1 s para as de limpeza (Redemoinho, Martelo), 0,5–1 s para as
+  outras; `npm run balance` imprime abates por minuto no mapa. A fraqueza das de limpeza está na vida efetiva
+  (11–22 mil contra 37–45 mil da Muralha), não no chefe.
+- Para a F3b (visual dos Votos): o quadro traz `hero.vows`, `hero.bankMax` e `bank` (brasas guardadas); o abate
+  guardado sai como `trig` `e: 'bank'`, a detonação como `e: 'pyre'`, e todo `trig` leva `src` (id do gatilho).
+- Falta: os 46 ícones dos nós (F8; os 2 testes de ícone ficam vermelhos até lá); a tela nova
+  (F10).
 - **F10, Skills (2026-12-10, esqueleto aprovado pelo usuário com os 9 da fila):** a aba Skills virou tela própria
   (`src/ui/panels/skillScreen.tsx`), no desenho de `docs/auditoria/2026-12-10-ui/prototipo-skills/`: a barra com as 4
   vagas embaixo (rank, brasa quando há ponto, os 2 encaixes); a skill em foco no centro com o ícone grande, como a heroína

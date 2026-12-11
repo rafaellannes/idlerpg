@@ -200,6 +200,7 @@ describe('GuideBubble', () => {
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
     g.char!.level = 3;
     g.char!.skillPoints = 1;
+    g.char!.talentPoints = 1; // F11: o ponto de skill espera o teto; o de Talento leva o guia aos Talentos
     g.char!.attrPoints = 0;
     const state = buildState(g, []);
 

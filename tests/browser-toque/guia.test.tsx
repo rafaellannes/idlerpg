@@ -84,6 +84,7 @@ async function setup(): Promise<StateSnapshot> {
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.char!.level = 3;
   g.char!.skillPoints = 1;
+  g.char!.talentPoints = 1;
   g.char!.attrPoints = 0;
   g.apply({ type: 'setAi', ai: g.char!.ai }); // um comando qualquer atualiza o guia e libera Skills e Talentos
   return buildState(g, []);

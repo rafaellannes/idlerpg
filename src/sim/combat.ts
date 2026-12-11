@@ -48,7 +48,9 @@ export type FrameFx =
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
   | { t: 'matk'; x: number; y: number; a: number; kind: string }
   /** Efeito de gatilho sem arte própria: tipo, raio, profundidade e elemento; `pts` no arco (pares x, y). */
-  | { t: 'trig'; e: string; x: number; y: number; r: number; d: number; el: DmgType; pts?: number[] }
+  /** `src`: id do gatilho (`node_hemorrhage`…) para a arena dar efeito próprio; `e: 'bank'` = abate guardado pela Pira,
+   *  `e: 'pyre'` = brasa da Pira detonada pela suprema. */
+  | { t: 'trig'; e: string; x: number; y: number; r: number; d: number; el: DmgType; pts?: number[]; src?: string }
   /** Cadeia de gatilhos que terminou com `n` elos (a partir de 3). */
   | { t: 'chain'; x: number; y: number; n: number }
   /** Gole de poção, com o tipo (a Cura também manda o `heal` com o número). */
@@ -239,6 +241,11 @@ export class MapRun implements TrigHost {
   rule: CircleRuleDef | null = null;
   ground: Ground[] = [];
   embers: Embers[] = [];
+  /**
+   * Pira Adormecida (Voto): brasas guardadas pelos abates do mapa (posição na sala), até o teto do Voto. A suprema
+   * detona todas. Ficam de uma sala para a outra (o mapa usa as mesmas coordenadas) e somem no fim do mapa.
+   */
+  bank: { x: number; y: number }[] = [];
   summons: Summon[] = [];
   stats: HeroStats;
   private baseStats: HeroStats;
@@ -730,9 +737,41 @@ export class MapRun implements TrigHost {
     }
   }
 
+  private isUltimate(skillId: string | null): boolean {
+    return skillId !== null && DATA.skillById.get(skillId)?.kind === 'ultimate';
+  }
+
+  /**
+   * Pira Adormecida: a suprema detona todas as brasas guardadas juntas. Cada uma explode no lugar do abate com `eff` do
+   * golpe da skill principal, `morePer` mais por brasa guardada. Os acertos são da suprema (o que morrer não vira brasa e
+   * dispara os gatilhos de abate).
+   */
+  private detonateBank(ult: ResolvedSkill): void {
+    const v = this.stats.vow.bank;
+    if (!v || this.bank.length === 0) return;
+    const main = this.skills[0];
+    const base = main ? this.hitPk(main, {}) : { phys: 1, fire: 0, cold: 0, light: 0 };
+    const pk = scalePk(base, v.eff * (1 + v.morePer * this.bank.length));
+    const r = v.radius * this.stats.areaMult;
+    const el = mainTypeOf(pk);
+    const m = this.mon;
+    const org: TrigOrigin = { depth: 0, coef: 1, chain: this.trig.newChain(), rootSkill: ult.def.id, addAilment: undefined, by: 'node:vow_banked_ember' };
+    for (const b of this.bank) {
+      this.pushFx({ t: 'trig', e: 'pyre', x: b.x, y: b.y, r, d: 0, el });
+      for (let k = 0; k < m.n; k++) {
+        if (!m.alive[k] || Math.hypot(m.x[k] - b.x, m.y[k] - b.y) > r + m.size[k] * 0.3) continue;
+        this.origin = org;
+        this.hitMonster(k, pk, null, true);
+        this.origin = null;
+      }
+    }
+    this.bank = [];
+  }
+
   /** Usa a skill do slot no alvo (a IA chama; os testes também). */
   cast(slot: number, s: ResolvedSkill, target: number): void {
     const h = this.hero;
+    if (s.def.kind === 'ultimate') this.detonateBank(s);
     const st = this.stats;
     const tx = this.mon.x[target];
     const ty = this.mon.y[target];
@@ -1076,7 +1115,7 @@ export class MapRun implements TrigHost {
     const none = { bleed: 0, ignite: 0, shock: 0, freeze: 0 };
     for (let i = 0; i < this.mon.n; i++) {
       if (!this.mon.alive[i] || this.heroDist(i) > 3.5) continue;
-      if (s.cryBleed) applyAilments(this.mon, i, { phys: pk.phys + pk.fire + pk.cold + pk.light, fire: 0, cold: 0, light: 0 }, { ...none, bleed: 1 }, () => 0);
+      if (s.cryBleed) applyAilments(this.mon, i, { phys: pk.phys + pk.fire + pk.cold + pk.light, fire: 0, cold: 0, light: 0 }, { ...none, bleed: 1, bleedStacks: this.stats.bleedMaxStacks }, () => 0);
       if (s.cryShock) applyAilments(this.mon, i, { phys: 0, fire: 0, cold: 0, light: 1 }, { ...none, shock: 1 }, () => 0);
       if (s.cryWeak > 0) { this.mon.weakT[i] = s.duration; this.mon.weakAmt[i] = s.cryWeak; }
     }
@@ -1227,7 +1266,7 @@ export class MapRun implements TrigHost {
         h.hp = Math.min(this.stats.life, h.hp + v);
         this.pushFx({ t: 'heal', x: h.x, y: h.y, v: Math.round(v) });
       }
-      this.pushFx({ t: 'trig', e: 'grant', x: h.x, y: h.y, r: 0, d: 0, el: 'phys' });
+      this.pushFx({ t: 'trig', e: 'grant', x: h.x, y: h.y, r: 0, d: 0, el: 'phys', src: d.id });
       return;
     }
     const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment, by: killSource(f.trigger.key) };
@@ -1237,7 +1276,7 @@ export class MapRun implements TrigHost {
       if (!sdef || mine >= d.max || this.summons.length >= DATA.triggers.rules.maxSummons) return;
       const dur = d.duration;
       this.summons.push({ x: ev.x, y: ev.y, kind: DATA.triggers.summons.indexOf(sdef), t: dur, max: dur, cd: 0, trig: d.id, org, def: sdef });
-      this.pushFx({ t: 'trig', e: 'summon', x: ev.x, y: ev.y, r: 0, d: f.depth, el: 'phys' });
+      this.pushFx({ t: 'trig', e: 'summon', x: ev.x, y: ev.y, r: 0, d: f.depth, el: 'phys', src: d.id });
       return;
     }
     const pk = this.trigPacket(d.dmg, ev);
@@ -1250,13 +1289,13 @@ export class MapRun implements TrigHost {
         this.proj.push({ x: ev.x, y: ev.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dist: 0, max: d.range, slot: -1, hits: new Set(ev.target >= 0 ? [this.mon.id[ev.target]!] : []),
           pierce: d.pierce + 1, returning: false, back: false, pk, look: 2, el, org });
       }
-      this.pushFx({ t: 'trig', e: 'shards', x: ev.x, y: ev.y, r: d.range, d: f.depth, el });
+      this.pushFx({ t: 'trig', e: 'shards', x: ev.x, y: ev.y, r: d.range, d: f.depth, el, src: d.id });
       return;
     }
     if (d.effect === 'embers') {
       const r = d.radius * this.stats.areaMult;
       this.embers.push({ x: ev.x, y: ev.y, r, t: d.duration, next: 1, pk, org });
-      this.pushFx({ t: 'trig', e: 'embers', x: ev.x, y: ev.y, r, d: f.depth, el });
+      this.pushFx({ t: 'trig', e: 'embers', x: ev.x, y: ev.y, r, d: f.depth, el, src: d.id });
       return;
     }
     const targets: number[] = [];
@@ -1278,7 +1317,7 @@ export class MapRun implements TrigHost {
         x = m.x[best]!; y = m.y[best]!;
         pts.push(x, y);
       }
-      this.pushFx({ t: 'trig', e: 'arc', x: ev.x, y: ev.y, r: d.range, d: f.depth, el, pts });
+      this.pushFx({ t: 'trig', e: 'arc', x: ev.x, y: ev.y, r: d.range, d: f.depth, el, pts, src: d.id });
     } else {
       const r = d.radius * this.stats.areaMult;
       for (let k = 0; k < m.n; k++) {
@@ -1288,14 +1327,14 @@ export class MapRun implements TrigHost {
       }
       if (targets.length > 0) {
         if (d.fx) this.pushFx({ t: 'cast', skill: d.fx, x: ev.x, y: ev.y, a: 0, r, len: 0, w: 0 });
-        else this.pushFx({ t: 'trig', e: d.effect, x: ev.x, y: ev.y, r, d: f.depth, el });
+        else this.pushFx({ t: 'trig', e: d.effect, x: ev.x, y: ev.y, r, d: f.depth, el, src: d.id });
       }
     }
     for (const k of targets) {
       if (!m.alive[k]) continue;
       if (d.dmg.apply === 'ailmentOnly') {
         // Só a doença do pacote (o estouro da Febre): chances do efeito × coeficiente, sem dano e sem o sorteio do combate.
-        const ch = { bleed: d.addAilment?.bleed ?? 0, ignite: d.addAilment?.ignite ?? 0, shock: d.addAilment?.shock ?? 0, freeze: d.addAilment?.freeze ?? 0 };
+        const ch = { bleed: d.addAilment?.bleed ?? 0, ignite: d.addAilment?.ignite ?? 0, shock: d.addAilment?.shock ?? 0, freeze: d.addAilment?.freeze ?? 0, bleedStacks: this.stats.bleedMaxStacks };
         applyAilments(m, k, pk, ch, () => this.trig.rng.next());
         continue;
       }
@@ -1312,7 +1351,9 @@ export class MapRun implements TrigHost {
     let pk: DmgPacket = dmg.from === 'main' ? (main ? this.hitPk(main, {}) : { phys: 1, fire: 0, cold: 0, light: 0 })
       : dmg.from === 'hit' ? (ev.pk ?? { phys: 0, fire: 0, cold: 0, light: 0 })
         : { phys: ev.victimMaxHp, fire: 0, cold: 0, light: 0 };
-    pk = scalePk(pk, dmg.eff);
+    // Dano de gatilho (aumentado próprio, `triggerDamageInc`) e o "mais" por elo do Voto Ruína em Cadeia.
+    const v = this.stats.vow;
+    pk = scalePk(pk, dmg.eff * (1 + this.stats.mods.triggerDamageInc / 100) * Math.pow(1 + v.perLinkMore, ev.depth));
     if (dmg.type) {
       const tot = packetTotal(pk);
       pk = { phys: 0, fire: 0, cold: 0, light: 0, [dmg.type]: tot };
@@ -1431,7 +1472,14 @@ export class MapRun implements TrigHost {
   kill(i: number, ctx?: { depth: number; coef: number; chain: number; rootSkill: string | null }, by?: string): void {
     const m = this.mon;
     if (!m.alive[i]) return;
-    if (this.trig.active) {
+    const bank = this.stats.vow.bank;
+    if (bank && !this.isUltimate(ctx?.rootSkill ?? null)) {
+      // Pira Adormecida: fora da suprema o abate vira brasa guardada, e nada que dispara no abate funciona.
+      if (this.bank.length < bank.max) {
+        this.bank.push({ x: m.x[i]!, y: m.y[i]! });
+        this.pushFx({ t: 'trig', e: 'bank', x: m.x[i]!, y: m.y[i]!, r: 0.4, d: 0, el: 'fire' });
+      }
+    } else if (this.trig.active) {
       const c = ctx ?? { depth: 0, coef: 1, chain: this.trig.newChain(), rootSkill: null };
       if (c.coef > 0) this.emitEvent('kill', i, c.depth, c.coef, c.chain, c.rootSkill, null);
     }

@@ -8,15 +8,17 @@
  * 2026-12-10.md, item 4): crescer mais rápido entre 1 h e 3 h do que depois, e as 3 builds com curvas parecidas.
  *
  * Uso: npx tsx scripts/escala.ts [horas=10] [sementes=1,3] [presets=all] [versao|inf] [rotulo=atual]
+ * `presets` aceita também as builds só de medida de `scripts/escala-builds.json` (ruina, pira); `all` = os 3 do jogo.
  * Saída: tabela no console e `docs/escala/<rotulo>.json` (para comparar a árvore de hoje com a proposta).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA } from '../src/sim/data';
-import { botStep, PRESETS, presetById } from '../src/sim/bot';
+import { botStep, PRESETS, presetById, type BuildPreset } from '../src/sim/bot';
 import { Game, newGameState } from '../src/sim/game';
 import { loadoutSkills, mainDps } from '../src/sim/skills';
-import { classOf, computeEhp, computeStats } from '../src/sim/stats';
+import { classOf, computeEhp } from '../src/sim/stats';
+import { compareSheets, sheetOf, type Sheet } from '../src/sim/treeWhatIf';
 import { bursts } from './auditoria/bursts';
 import { HourAcc, hourlyRate, powerOf, spreadAt, type HourRow } from './escalaCurve';
 
@@ -31,14 +33,23 @@ const RATE = DATA.config.tickRate;
  * Fervor (que sobe quando a build fica forte) não faça a build parecer mais fraca. */
 const REF_LEVEL = 30;
 
+/** Builds só de medida (não aparecem no jogo): a barra e as Insígnias vêm do preset `base`, a prioridade é a delas. */
+const EXTRA = (JSON.parse(readFileSync('scripts/escala-builds.json', 'utf8')) as { builds: { id: string; base: string; priority: string[] }[] }).builds;
+
+function buildOf(id: string): { preset: BuildPreset; base: string } {
+  const extra = EXTRA.find((b) => b.id === id);
+  if (!extra) return { preset: presetById(id), base: id };
+  return { preset: { ...presetById(extra.base), id, priority: extra.priority }, base: extra.base };
+}
+
 function curve(presetId: string, seed: number): HourRow[] {
-  const preset = presetById(presetId);
+  const { preset, base } = buildOf(presetId);
   const g = new Game(newGameState(seed), { zoneLimit });
   g.apply({ type: 'createChar', name: 'Escala', skipCampaign: false });
   g.apply({ type: 'skipOnboarding' });
   g.apply({ type: 'setSettings', settings: { autoForge: false } });
   g.apply({ type: 'setFilter', preset: 'balanced' });
-  g.apply({ type: 'setPreset', presetId });
+  g.apply({ type: 'setPreset', presetId: base });
   const c = g.char;
   if (!c) throw new Error('Falha ao criar personagem');
   botStep(g, preset);
@@ -100,24 +111,19 @@ function curve(presetId: string, seed: number): HourRow[] {
 }
 
 /**
- * "E se" do Voto na mesma heroína: DPS e vida efetiva de referência com os Votos comprados ÷ sem eles (1 sem Voto). Os
- * Votos são os nós de id `vow_*` (convenção da proposta, docs/proposta-arvore.md). Compara a mesma ficha, sem o ruído
- * de duas corridas que divergem nos drops.
+ * "E se" do Voto na mesma heroína: DPS e vida efetiva (referência fixa, com o sustento de uma luta, a medida da regra dos
+ * Votos) com os Votos comprados ÷ sem eles (1 sem Voto). Compara a mesma ficha, sem o ruído de duas corridas que
+ * divergem nos drops.
  */
 function vowGain(g: Game, refLevel: number): { dps: number; ehp: number } {
   const c = g.char!;
-  const vows = classOf(c).nodes.filter((n) => n.id.startsWith('vow_') && (c.tree[n.id] ?? 0) > 0);
+  const vows = classOf(c).nodes.filter((n) => n.vow && (c.tree[n.id] ?? 0) > 0);
   if (vows.length === 0) return { dps: 1, ehp: 1 };
-  const measure = (): { dps: number; ehp: number } => {
-    const st = computeStats(c);
-    return { dps: mainDps(st, loadoutSkills(c)[0] ?? null), ehp: computeEhp(st, refLevel, 0).total };
-  };
-  const on = measure();
-  const saved = vows.map((n) => [n.id, c.tree[n.id]!] as const);
-  for (const [id] of saved) c.tree[id] = 0;
-  const off = measure();
-  for (const [id, r] of saved) c.tree[id] = r;
-  return { dps: off.dps > 0 ? on.dps / off.dps : 1, ehp: off.ehp > 0 ? on.ehp / off.ehp : 1 };
+  const at = { level: refLevel, resPenalty: 0 };
+  const on: Sheet = sheetOf(c, at);
+  const off: Sheet = sheetOf({ ...c, tree: { ...c.tree, ...Object.fromEntries(vows.map((n) => [n.id, 0])) } }, at);
+  const w = compareSheets(off, on);
+  return { dps: 1 + w.dps, ehp: 1 + w.ehp };
 }
 
 const pad = (v: string | number, n: number): string => String(v).padStart(n);

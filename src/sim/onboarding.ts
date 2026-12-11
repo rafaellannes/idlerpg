@@ -65,7 +65,7 @@ function triggered(h: OnboardingHost, c: Character, st: OnboardingStep): boolean
   switch (st.when) {
     case 'upgradeInBag': return h.hasUpgradeInBag(c);
     case 'attrPoints': return c.attrPoints > 0;
-    case 'skillPoints': return c.skillPoints > 0;
+    case 'skillPoints': return c.skillPoints > 0 || c.talentPoints > 0;
     case 'ascensionStone': return h.balance('ascension') > 0;
     case 'bagFill': return c.inventory.length >= Math.ceil(DATA.config.inventorySize * DATA.onboarding.bagFill);
     case 'insigniaFits': return h.hasFittingInsignia(c);

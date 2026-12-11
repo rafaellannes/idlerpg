@@ -52,14 +52,14 @@ describe('primeira hora: janelas e automação', () => {
     expect(g.autoOn('autoEquip')).toBe(true);
   });
 
-  it('a alocação automática só deve liberar depois de distribuir atributos E subir uma skill à mão', () => {
+  it('a alocação automática só deve liberar depois de distribuir atributos E gastar um ponto de Talento à mão', () => {
     // Arrange
     const g = makeGame();
     g.char!.attrPoints = 10;
     g.apply({ type: 'allocAttr', attr: 'str', n: 1 });
     g.apply({ type: 'allocAttr', attr: 'str', n: 1 });
     const soAtributos = g.autoOn('autoAllocate');
-    g.char!.skillPoints = 1;
+    g.char!.talentPoints = 1;
     const node = buildState(g, []).tree!.entries.find((e) => e.available)!;
 
     // Act
