@@ -20,7 +20,8 @@ export function packsFromZoneArt(source: string): Record<string, string[]> {
   }
   const seen = new Set<string>();
   const packs: Record<string, string[]> = {};
-  for (const zone of order) {
+  // Zonas fora da campanha (o Covil da Ruptura) vêm depois: a arte delas carrega quando a primeira sala aparece.
+  for (const zone of [...order, ...[...zones.keys()].filter((z) => !order.includes(z))]) {
     const files = zones.get(zone);
     if (!files) continue;
     packs[zone] = files.filter((f) => !seen.has(f));

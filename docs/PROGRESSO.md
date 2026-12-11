@@ -1248,3 +1248,21 @@ e do item. Vitrines: `tests/browser/monstros.test.ts` e `tests/browser/chefe.tes
   começo ela só usa o ataque).
 
 F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (anel e disco em faixas). Bench pico CPU 4×, mediana de 3: master 3,9 ms por quadro, 1% pior 16,8 ms; com o anel 4,0 ms e 15,9 ms.
+### Kit do Covil da Ruptura (F8, 2026-12-11)
+
+- **Feito:** kit de sala do Covil (`src/assets/rooms/covil.{png,json}`, 98 KB, paleta `rupture` em `KIT_ART`), feito
+  pelo mapa `art/prompts/sala-covil.json` (crus em `art/raw/pl/salas/covil`, fora do git). Inclui muralhas sem capim e
+  sem cerca, com borda de basalto; rocha de basalto com cristais; laje cinza; e 9 variações de chão: quebrada, cristal,
+  duas fendas, veio, abismo e drusa 2×2, e duas redes de fendas 2×2. Objetos: pilar, entulho, candelabro, tocha,
+  estandarte e drusa de cristais (`l` da sala do chefe). Tom do bioma `#e0d4f2`.
+- **Luz por caractere no kit:** `chars.<c>.light` troca cor, força, raio e tipo da luz padrão do caractere (`charLight`).
+  O empacotador (`scripts/art/roomkit.mjs`) aceita `rock.mul`/`rock.desat` para recuar a rocha do entorno.
+- **Vitrine de efeitos:** `art/raw/covil-pacote/vitrine-antes-depois.png` (cena `covil-arauto`, quadro 12).
+- **Testes:** `tests/render/roomKit.test.ts` (peça para toda posição de toda sala e todo caractere das salas do bioma com o
+  kit do Covil), `tests/render/zoneArt.test.ts` (o Covil tem kit), `tests/render/room.test.ts` (`charLight`).
+- **Vitrine no jogo de verdade:** `art/raw/covil-pacote/jogo/covil-{1440,360}-{sala1,chefe}.png`. Para chegar lá: `createChar`,
+  laboratório (níveis e itens, `equipUpgrades`), `forgeHeart`, `enterLair`.
+- **Orçamento:** o relatório do build (`scripts/bundleParts.ts`) passou a contar as zonas fora da campanha como pacote
+  próprio depois das zonas: o Covil (kit, Arauto e Cria, 568 KB) carrega quando a primeira sala dele aparece e era
+  somado à arte inicial. Download inicial 4339,7 KB; total 5647,5 de 6144 KB.
+- **Seguinte:** `scripts/art/pixellab.mjs room` extrai o `kit.zip` com `tar`, que falha no Git Bash; foi usado `unzip`.

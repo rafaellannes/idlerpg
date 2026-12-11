@@ -1,0 +1,166 @@
+{
+  "zona": "Covil da Ruptura (paleta rupture). Kit do PixelLab: create-room (pedido em art/raw/pl/salas/covil/pedido.json, estilo da sala do Pátio), rocha de basalto com cristais por create-tileset, lajes por inpaint-v3 sobre mosaico da laje base (quebrada, cristal), blocos 2×2 por inpaint (abismo, drusa) e recortados do chão do próprio kit (rede, rede2), lajes de fenda recortadas do kit, objetos por map-objects (art/raw/pl/salas/covil/objetos.json). Limpeza à mão (scratch limpar-covil.mjs, de graça): capim seco e cerca de ferro do alto das muralhas trocados por pedra da própria peça e borda de basalto; pedrinhas redondas do pé da muralha do fundo (peças 20 e 25, repetiam a cada 64 px) trocadas pela laje vizinha (scratch tirar-pedrinhas.mjs); magenta apagado (valor x0,55, saturação x0,6) para as fendas ficarem finas e sem brilho. l (lava nas outras paletas) vira drusa de cristais recortada do bloco 2×2; r, k e l trazem luz própria (violeta fraca, vela lilás mais fraca) no lugar da laranja; a rocha do entorno é escurecida e dessaturada (rock.mul, rock.desat) para os cristais não puxarem o olho para fora da sala.",
+  "out": "src/assets/rooms/covil",
+  "tile": 64,
+  "width": 1024,
+  "walls": {
+    "sheet": "art/raw/pl/salas/covil/limpo/tileset15.png",
+    "meta": "art/raw/pl/salas/covil/kit/covil-da-ruptura-tileset15-64px.json"
+  },
+  "rock": {
+    "dir": "art/raw/pl/salas/covil/rocha",
+    "mul": [
+      0.74,
+      0.72,
+      0.8
+    ],
+    "desat": 0.4
+  },
+  "floor": [
+    {
+      "name": "laje",
+      "src": "art/raw/pl/salas/covil/piso/laje-base.png",
+      "weight": 30
+    },
+    {
+      "name": "quebrada",
+      "src": "art/raw/pl/salas/covil/piso/quebrada.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 3
+    },
+    {
+      "name": "cristal",
+      "src": "art/raw/pl/salas/covil/piso/cristal.png",
+      "crop": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "weight": 2
+    },
+    {
+      "name": "fenda",
+      "src": "art/raw/pl/salas/covil/piso/fenda.png",
+      "weight": 2
+    },
+    {
+      "name": "fendaY",
+      "src": "art/raw/pl/salas/covil/piso/fenda-y.png",
+      "weight": 2
+    },
+    {
+      "name": "veio",
+      "src": "art/raw/pl/salas/covil/piso/veio.png",
+      "weight": 0
+    },
+    {
+      "name": "abismo",
+      "src": "art/raw/pl/salas/covil/piso/m1b.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 1
+    },
+    {
+      "name": "drusa",
+      "src": "art/raw/pl/salas/covil/piso/m2.png",
+      "crop": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "weight": 2
+    },
+    {
+      "name": "rede",
+      "src": "art/raw/pl/salas/covil/piso/rede-96-288.png",
+      "weight": 2
+    },
+    {
+      "name": "rede2",
+      "src": "art/raw/pl/salas/covil/piso/rede-224-352.png",
+      "weight": 2
+    }
+  ],
+  "objects": {
+    "pilar": {
+      "src": "art/raw/pl/salas/covil/obj/pilar.png",
+      "anchor": "pes"
+    },
+    "entulho": {
+      "src": "art/raw/pl/salas/covil/obj/entulho.png",
+      "anchor": "pes"
+    },
+    "velas": {
+      "src": "art/raw/pl/salas/covil/obj/velas.png",
+      "anchor": "pes"
+    },
+    "tocha": {
+      "src": "art/raw/pl/salas/covil/obj/tocha.png",
+      "anchor": "centro"
+    },
+    "estandarte": {
+      "src": "art/raw/pl/salas/covil/obj/estandarte.png",
+      "anchor": "centro"
+    },
+    "cristais": {
+      "src": "art/raw/pl/salas/covil/obj/cristais.png",
+      "anchor": "pes"
+    }
+  },
+  "chars": {
+    "p": {
+      "obj": "pilar"
+    },
+    "x": {
+      "obj": "entulho"
+    },
+    "k": {
+      "obj": "velas",
+      "light": {
+        "color": "#c8a4ff",
+        "i": 0.5
+      }
+    },
+    "t": {
+      "obj": "tocha"
+    },
+    "b": {
+      "obj": "estandarte"
+    },
+    "r": {
+      "floor": "fenda",
+      "light": {
+        "color": "#9a5cff",
+        "i": 0.18,
+        "r": 28
+      }
+    },
+    "c": {
+      "floor": "veio"
+    },
+    "l": {
+      "obj": "cristais",
+      "light": {
+        "color": "#a87cf0",
+        "i": 0.2,
+        "r": 30,
+        "kind": "rune"
+      }
+    }
+  },
+  "gate": {
+    "sheet": "art/raw/pl/salas/covil/limpo/door-tiles.png",
+    "meta": "art/raw/pl/salas/covil/kit/covil-da-ruptura-doors-64px.json"
+  }
+}

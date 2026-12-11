@@ -33,6 +33,26 @@ describe('ZONE_ART', () => {
   });
 });
 
+describe('luz pedida pelos kits', () => {
+  it('toda luz trocada por um kit deve ter cor #rrggbb, tipo de luz conhecido e força e raio positivos', () => {
+    // Arrange: o JSON do kit entra por cast (RoomKitData); uma cor errada viraria NaN no brilho sem erro nenhum
+    const kinds = new Set(['torch', 'candle', 'lava', 'rune', 'door', 'ember']);
+
+    // Act
+    const bad = Object.entries(KIT_ART).flatMap(([palette, kit]) => Object.entries(kit.data.chars).flatMap(([ch, m]) => {
+      const l = m.light;
+      if (!l) return [];
+      const ok = (l.color === undefined || /^#[0-9a-f]{6}$/i.test(l.color)) && (l.kind === undefined || kinds.has(l.kind))
+        && (l.i === undefined || l.i > 0) && (l.r === undefined || l.r > 0);
+      return ok ? [] : [`${palette} ${ch}: ${JSON.stringify(l)}`];
+    }));
+
+    // Assert
+    expect(bad).toEqual([]);
+    expect(KIT_ART.rupture?.data.chars.r?.light).toBeDefined();
+  });
+});
+
 describe('arte das zonas em polimento', () => {
   it('as zonas 1 e 2 devem ter kit de sala e atlas para todos os monstros (nada desenhado por código)', () => {
     // Arrange
@@ -60,6 +80,18 @@ describe('Covil da Ruptura', () => {
     // Assert
     expect(art?.monsters.filter((m) => !(m in MONSTER_ART))).toEqual([]);
     expect(art?.monsters).toContain(lair.boss);
+  });
+
+  it('deve trazer o kit de sala do Covil (o chão violeta desenhado por código engolia o Arauto e as crias)', () => {
+    // Arrange
+    const lair = DATA.zones.ruptureBoss;
+
+    // Act
+    const palette = ZONE_ART[lair.id]?.palette;
+
+    // Assert
+    expect(palette).toBe('rupture');
+    expect(Object.keys(KIT_ART)).toContain(palette);
   });
 });
 

@@ -76,10 +76,10 @@ const walls = wallMeta.map((t) => {
   return { name: add(`muralha/${t.id}`, voidToAlpha(crop(wallSheet, b.x, b.y, T, T))), pattern: Object.values(t.pattern_4x4).flat() };
 });
 
-// Rocha (Wang de cantos, dois terrenos) para o entorno e o miolo da muralha.
+// Rocha (Wang de cantos, dois terrenos) para o entorno e o miolo da muralha; `mul`/`desat` opcionais a recuam.
 const rockMeta = JSON.parse(readFileSync(`${cfg.rock.dir}/tileset.json`, 'utf8')).tiles;
 const rock = rockMeta.map((t) => ({
-  name: add(`rocha/${t.id}`, crop(read(`${cfg.rock.dir}/${t.id}.png`), 0, 0, T, T)),
+  name: add(`rocha/${t.id}`, adjust(crop(read(`${cfg.rock.dir}/${t.id}.png`), 0, 0, T, T), cfg.rock.mul, cfg.rock.desat)),
   pattern: Object.values(t.pattern_4x4).flat(),
 }));
 

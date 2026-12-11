@@ -213,7 +213,7 @@
     "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": { "nivel": 0.3, "cor": "#cfe8d8" } },
     "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": { "nivel": 0.38, "cor": "#ffd4b4" } },
     "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": { "nivel": 0.42, "cor": "#ead4ff" } },
-    "rupture": { "rooms": ["runes", "crypt"], "boss": "boss_pit", "palette": "rupture", "ambient": { "nivel": 0.3, "cor": "#ff94f0" } }
+    "rupture": { "rooms": ["runes", "crypt"], "boss": "boss_pit", "palette": "rupture", "ambient": { "nivel": 0.3, "cor": "#e0d4f2" } }
   },
   "specialPrefabs": {
     "vault": [

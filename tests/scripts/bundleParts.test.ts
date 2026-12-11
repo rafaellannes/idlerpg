@@ -14,6 +14,15 @@ describe('packsFromZoneArt', () => {
     expect(packs.z2?.toSorted()).toEqual(['castela', 'cavaleiro', 'espectro', 'salao']);
   });
 
+  it('o Covil da Ruptura (fora da campanha) deve ser um pacote próprio depois das zonas, não arte inicial', () => {
+    // Act
+    const packs = packsFromZoneArt(zoneArtSource);
+
+    // Assert: a arte do Covil só vem quando a primeira sala dele aparece
+    expect(packs.rupture_lair?.toSorted()).toEqual(['arauto', 'covil', 'cria']);
+    expect(Object.keys(packs).at(-1)).toBe('rupture_lair');
+  });
+
   it('um atlas usado em duas zonas deve contar só na primeira, que é quando ele é baixado', () => {
     // Act
     const packs = packsFromZoneArt(zoneArtSource);

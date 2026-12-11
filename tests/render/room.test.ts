@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { lightLevel, shadeFor, type Light } from '../../src/render/room';
+import { charLight, lightLevel, shadeFor, type Light } from '../../src/render/room';
 
 const TORCH: Light = { x: 100, y: 80, r: 60, i: 0.6, color: '#ff9a3a', kind: 'torch' };
 
@@ -79,5 +79,33 @@ describe('shadeFor', () => {
 
     // Assert
     expect(m).toBe(0.8);
+  });
+});
+
+describe('charLight', () => {
+  it('deve trocar só o que o kit pede e manter posição, queda e o resto da luz padrão do caractere', () => {
+    // Arrange: a runa padrão é laranja (brasa do Pátio); a fenda do Covil pede violeta fraca de raio menor
+    const base = charLight('r', 32, 48, undefined)!;
+
+    // Act
+    const covil = charLight('r', 32, 48, { floor: 'fenda', light: { color: '#9a5cff', i: 0.18, r: 28 } })!;
+
+    // Assert
+    expect(covil).toEqual({ ...base, color: '#9a5cff', i: 0.18, r: 28 });
+  });
+
+  it('deve deixar o kit trocar o tipo da luz (a drusa do Covil no lugar da lava não solta brasa)', () => {
+    // Act
+    const light = charLight('l', 0, 0, { obj: 'cristais', light: { color: '#a46bff', kind: 'rune' } });
+
+    // Assert
+    expect(light?.kind).toBe('rune');
+    expect(charLight('l', 0, 0, { obj: 'cristais' })?.kind).toBe('lava');
+  });
+
+  it('não deve acender luz em caractere sem luz, nem com sobreposição do kit', () => {
+    // Act + Assert
+    expect(charLight('x', 0, 0, { obj: 'entulho', light: { color: '#ffffff' } })).toBeNull();
+    expect(charLight('.', 0, 0, undefined)).toBeNull();
   });
 });

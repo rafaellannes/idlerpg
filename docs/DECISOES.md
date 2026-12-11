@@ -1024,3 +1024,24 @@ Formato: data — decisão — por quê.
 - **Manchas no chão como registro da luta (2026-12-11, referência How Many Dudes? trazida pelo usuário)**: uma mancha por morte, na cor do monstro, até a sala acabar, com teto de 120 (60 em "Reduzir efeitos"); a mais velha é reaproveitada. Sem girar nem achatar e em 1/4 da arte (a densidade dos monstros HD), porque a primeira versão (respingo fino em escala fracionária com filtro suave) lia como borrão ou sumia no piso claro do Salão. A arte é o estouro de sangue existente, processado ao carregar (cinza, dilatação de raio 2, três degraus de alfa), não desenho por código.
 - **Contagem de crias vem do quadro (2026-12-11)**: `n` = crias que surgiram menos as vivas (só saem do quadro morrendo), `of` = total da configuração enquanto o enxame corre e as que de fato surgiram quando o Conjurador cai (aí a contagem fecha cheia). A UI só mostra; nada de contar mortes no HUD a partir dos efeitos, que perdem quadros. Em pé, os avisos de sala sobem para a borda de baixo da arena, porque embaixo do nome da área fica o cartão das salas.
 - **Manchas multiplicam depois da luz, e a poça cresce para fora (2026-12-11, revisão da coordenação)**: em tom médio, alfa 0,85 e embaixo da luz somada da sala, o acúmulo do enxame virava uma nuvem laranja e magenta (o chão escurecido ficava só com o laranja da luz). A mancha agora vem logo depois da luz e multiplica: escurece o chão já iluminado sem mudar o matiz, como uma mancha de verdade absorve luz. Cor como fator (tom médio, saturação ≤ 40), alfa 0,35, e só a marca queimada é mais forte (0,45). Em multiplicação as camadas somam escuridão, então uma grade de 8 px aceita 2 manchas por casa e manda a próxima para a vizinha livre (até 4 casas): 28 mortes no mesmo ponto viram uma poça larga, não um buraco preto. Descartado: grupo com filtro de alfa (não acumula, mas custa um passe de filtro por quadro, e o pico já está no limite).
+
+- **2026-12-11 — Kit do Covil da Ruptura (F8).** O Covil saiu do chão violeta desenhado por código para um kit do PixelLab
+  no padrão do Pátio e do Salão (`src/assets/rooms/covil`, 98 KB; mapa `art/prompts/sala-covil.json`). Decisões:
+  - **Chão cinza, monstros violeta**: o Arauto e as crias são violeta; sobre o chão violeta de antes eles sumiam. O chão
+    é laje cinza com fendas magenta finas; o tema do Covil fica nos cristais, nas fendas e na rocha de basalto em volta.
+  - **Limpeza à mão, sem gerar** (pedido da coordenação): o kit herdou do estilo do Pátio o capim seco e uma cerca de
+    ferro no alto das muralhas. O capim saiu por síntese de textura com pixels da própria peça; no lugar da cerca entrou
+    uma borda de blocos de basalto; a corrente e a grade do portão ficaram. O magenta das peças foi apagado (valor ×0,55,
+    saturação ×0,6) para as fendas não brilharem nem disputarem a atenção com as crias.
+  - **Tom do bioma**: a luz ambiente do Covil multiplica o chão inteiro; o rosa `#ff94f0` (feito para o chão desenhado
+    por código) deixava a laje cinza violeta de novo. Passou a `#e0d4f2`, um lilás quase neutro.
+  - **Luz por caractere no kit** (`chars.<c>.light`, `charLight` em `room.ts`): a luz de cada caractere é fixa no
+    código (runa laranja, lava laranja, vela âmbar) e servia ao Pátio. O kit pode trocar cor, força, raio e tipo. No
+    Covil a fenda (`r`) é violeta fraca, a vela é lilás como a chama pintada, e a drusa de cristais que ocupa o `l` da
+    sala do chefe (lava nas outras paletas) brilha pouco e não solta brasa.
+  - **Rocha recuada**: a rocha do entorno tem cristais saturados em toda peça e puxava o olho para fora da sala; o
+    empacotador ganhou `rock.mul`/`rock.desat` (os outros kits não usam e não mudam) e o Covil a escurece e dessatura.
+  - **Variedade sem gastar**: 2 blocos 2×2 gerados (abismo e drusa) e 2 recortados do chão do próprio kit, porque a sala
+    sorteia 3 a 5 blocos. As lajes de fenda (`r`, `c` e uma variação) também vêm de casas do kit. As pedrinhas no pé da
+    muralha do fundo, que repetiam a cada 64 px, foram trocadas pela laje vizinha.
+  - **Custo**: 95 gerações (sala 25, rocha 25, 4 inpaints 40, 5 objetos 5). Saldo: 407,75.

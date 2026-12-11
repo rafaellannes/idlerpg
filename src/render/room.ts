@@ -267,6 +267,8 @@ export function buildRoom(view: RoomView): BuiltRoom {
 }
 
 interface KitRect { x: number; y: number; w: number; h: number }
+/** O que um caractere da sala vira no kit: objeto, laje especial e, se a zona pedir, outra luz (cor, força, raio, tipo). */
+export interface KitChar { obj?: string; floor?: string; light?: Partial<Pick<Light, 'color' | 'i' | 'r' | 'kind'>> }
 /** Atlas de uma zona gerado por scripts/art/roomkit.mjs (src/assets/rooms/<zona>.json). */
 export interface RoomKitData {
   tile: number;
@@ -274,7 +276,7 @@ export interface RoomKitData {
   rock: (KitRect & KitPiece)[];
   floor: (KitRect & { name: string; weight: number; cells: number })[];
   objects: Record<string, KitRect & { ax: number; ay: number }>;
-  chars: Record<string, { obj?: string; floor?: string }>;
+  chars: Record<string, KitChar>;
   /** Portão da muralha do fundo: peça esquerda e direita (cada uma troca topo + face de meia casa). */
   gate?: (KitRect & { part: string })[];
 }
@@ -298,6 +300,15 @@ function lightFor(ch: string, ox: number, oy: number, hd: boolean): Light | null
       : { x: ox + 8, y: oy + 12, r: 84, i: 0.95, color: '#ffa850', kind: 'torch' };
     default: return null;
   }
+}
+
+/**
+ * Luz de um caractere numa sala com kit: a luz padrão do caractere (`lightFor`), com o que o kit da zona troca
+ * (a runa do Pátio é brasa laranja; a fenda do Covil é violeta fraca). Sem luz padrão, o kit não acende nenhuma.
+ */
+export function charLight(ch: string, ox: number, oy: number, m: KitChar | undefined): Light | null {
+  const base = lightFor(ch, ox, oy, true);
+  return base && m?.light ? { ...base, ...m.light } : base;
 }
 
 /**
@@ -397,7 +408,7 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const ch = at(tiles, x, y);
-      const light = lightFor(ch, x * TILE, y * TILE, true);
+      const light = charLight(ch, x * TILE, y * TILE, data.chars[ch]);
       if (light) lights.push(light);
       // Peça marcante sem arte própria no kit ainda (a F8 desenha o poço e o trono): usa o piso de runa da zona.
       const m = data.chars[ch] ?? (ch === 'o' ? data.chars.r : undefined);

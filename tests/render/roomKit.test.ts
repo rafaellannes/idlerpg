@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
+import covil from '../../src/assets/rooms/covil.json';
 import patio from '../../src/assets/rooms/patio.json';
 import salao from '../../src/assets/rooms/salao.json';
 import rooms from '../../src/data/rooms.json';
@@ -61,7 +62,7 @@ describe('matchPiece', () => {
 });
 
 describe('layoutPieces', () => {
-  it.each([['Pátio', patio], ['Salão da Geada', salao]])('deve achar peça do kit do %s para toda posição de toda sala pré-desenhada, com as peças variáveis sorteadas', (_kit, kit) => {
+  it.each([['Pátio', patio], ['Salão da Geada', salao], ['Covil da Ruptura', covil]])('deve achar peça do kit do %s para toda posição de toda sala pré-desenhada, com as peças variáveis sorteadas', (_kit, kit) => {
     for (const [name, raw] of Object.entries(rooms.prefabs)) for (let seed = 0; seed < 8; seed++) {
       // Act
       const tiles = resolveVariants(raw, new Rng(seed));
@@ -74,7 +75,7 @@ describe('layoutPieces', () => {
     }
   });
 
-  it.each([['courtyard', patio], ['hall', salao]] as const)('o kit da paleta %s deve ter peça para todo objeto e piso especial das salas do bioma', (palette, kit) => {
+  it.each([['courtyard', patio], ['hall', salao], ['rupture', covil]] as const)('o kit da paleta %s deve ter peça para todo objeto e piso especial das salas do bioma', (palette, kit) => {
     // Arrange: salas e sala do chefe de todo bioma que usa a paleta; muralha, face, chão e passagens não são objetos
     const biomes = Object.values(rooms.biomes).filter((b) => b.palette === palette);
     const prefabs = biomes.flatMap((b) => [...b.rooms, b.boss]) as (keyof typeof rooms.prefabs)[];

@@ -4,6 +4,8 @@
  * Os JSON dos atlas são pequenos e ficam no pacote; o peso está nos PNG, que são arquivos separados.
  * O teste tests/render/zoneArt.test.ts confere este registro contra src/data (zonas, famílias e paletas).
  */
+import covilData from '../assets/rooms/covil.json';
+import covilUrl from '../assets/rooms/covil.png';
 import patioData from '../assets/rooms/patio.json';
 import patioUrl from '../assets/rooms/patio.png';
 import salaoData from '../assets/rooms/salao.json';
@@ -34,6 +36,7 @@ import type { RoomKitData } from './room';
 export const KIT_ART: Readonly<Record<string, { data: RoomKitData; url: string }>> = {
   courtyard: { data: patioData as RoomKitData, url: patioUrl },
   hall: { data: salaoData as RoomKitData, url: salaoUrl },
+  rupture: { data: covilData as RoomKitData, url: covilUrl },
 };
 
 /** Atlas HD por tipo de monstro (os tipos sem atlas seguem desenhados por código). */

@@ -425,6 +425,21 @@ Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/
   e a zona inteira ficava sem arena; agora um teste confere cada kit registrado e a montagem pula os blocos se
   faltarem.
 
+## Covil da Ruptura (2026-12-11)
+
+- **Sala** (`art/prompts/sala-covil.json`, peças brutas em `art/raw/pl/salas/covil/`), no fluxo do Pátio e do Salão:
+  - `room` com o estilo do Pátio: laje cinza com fendas magenta finas, muralha de basalto, portão de grade. O estilo
+    trouxe capim seco e uma cerca de ferro no alto das muralhas; os dois saíram à mão (síntese com pixels da própria
+    peça e borda de blocos de basalto no lugar da cerca), e o magenta foi apagado para as fendas não brilharem;
+  - rocha do entorno por `tileset`: basalto com cristais de ametista, recuada no empacotador (`rock.mul`, `rock.desat`);
+  - lajes por `inpaint` (quebrada, cristal) e recortadas do kit com o magenta apagado (fendas para `r` e `c`);
+  - blocos 2×2: abismo e drusa por `inpaint` (as pontas do abismo voltam à laje antes da borda do bloco) e duas redes
+    de fendas recortadas do chão do kit;
+  - objetos: pilar com cristal, entulho, candelabro de chama lilás, tocheiro (luz quente) e estandarte com sigilo; a
+    drusa recortada do bloco 2×2 vira objeto para o `l` da sala do chefe.
+- **Cor**: o chão fica cinza porque o Arauto e as crias são violeta. O tom do bioma passou a lilás quase neutro
+  (`#e0d4f2`), e as luzes de `r`, `k` e `l` vêm do kit (`chars.<c>.light`).
+
 ## Efeitos dos Votos e dos notáveis, lote24 (2026-12-11, frente F3b)
 
 FLUX local, estilo `vfx` em fundo preto (`art/prompts/lote24-votos.json`, com o processamento de cada um no campo
