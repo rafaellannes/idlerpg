@@ -680,10 +680,25 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   numa fileira, prateleira em 5 ícones, a tela rola só na vertical e escolher uma peça volta para a bigorna.
 - **Worker:** `temper.delta`, `last.delta`, `last.n` e `maxAffixes` em `BenchView`; `Game.swapDelta` e `absDelta` (a
   mesma conta do `compare().abs`). Teste: a prévia da Têmpera é igual ao que a ficha mostra depois de temperar.
-- **Provisório:** o Mercador antigo abre dentro da Bancada (botão "Mercador" na faixa das peças) até a tela própria dele.
 - **Medido:** axe sem violação em 1440 e 360 px; testes de navegador em 1440, 1366, 1280 × 720, 768 × 1024 e 360 × 780
   (nada passa da largura, todo controle recebe o clique; capturas em `art/raw/telas2/bancada-*.png`).
-- **Falta:** a tela própria do Mercador (próximo esqueleto aprovado); ícone próprio do Grampo (hoje o glifo de escudo).
+- **Falta:** ícone próprio do Grampo (hoje o glifo de escudo). O Mercador saiu da Bancada para a tela própria (abaixo).
+
+## Mercador em tela própria (frente F10b, 2026-12-10)
+
+- **Feito:** o Mercador pelo esqueleto aprovado (`src/ui/panels/merchant.tsx`, bloco "Mercador (Tela do Herói)" no
+  `styles.css`), no trilho logo depois da Bancada (tecla V): carteira ao lado do título (o que muda pisca), o Mercador
+  Errante quando passou no mapa, o estoque com as abas das áreas, a prateleira com etiqueta de preço, carta e prévia nos três
+  números ao passar o mouse, um clique escolhe e o botão compra (dois cliques compram direto), a aposta com os 9 espaços, as
+  chances em barras (com o Abrasado quando pode sair), a garantia em gomos e a peça que gira e para na raridade, e o balcão
+  (comprar materiais, trocar com taxa fixa em conta de ícones, desmanchar em lote com a Cinza à vista). A Bancada ficou só
+  com a forja (o botão provisório saiu).
+- **Worker:** `disenchantBatch` (com `batchVictims`, a mesma regra do comando), `shop.gamble.exquisiteAt` e
+  `shop.gamble.last` (a peça da última aposta, com contador).
+- **Provisório:** a troca de Insígnias fica no balcão até a tela de Skills ter a sacola de Insígnias.
+- **Medido:** axe sem violação em 15 telas em 1440 e 360 px; testes de navegador em 1440, 1366, 1280 × 720, 768 × 1024 e
+  360 × 780 (capturas em `docs/auditoria/2026-12-10-f10b/mercador/`).
+- **Falta:** ícone próprio do Mercador no trilho (hoje a moeda de ouro, como no esqueleto).
 
 ## Fervor do mapa (2026-12-10, frente F6)
 

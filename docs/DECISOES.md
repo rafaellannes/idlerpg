@@ -487,3 +487,13 @@ Formato: data — decisão — por quê.
     - o nível 30 fica igual em todas as corridas, e DPS e vida ficam parecidos.
 
     Com essa regra simples, o bot não chega mais rápido aos afixos que a build quer. A mira medida antes (uma arma com 1 afixo de raio travado: 16% → 43% de chance de 2 stats úteis) depende de o jogador escolher bem o que marcar. A primeira versão do bot fundia a peça equipada e piorava o equipamento (DPS da Muralha 1453 → 686), porque os afixos não marcados da base são sorteados de novo e se perdem.
+- **Mercador em tela própria (2026-12-10, F10b; esqueleto aprovado: "Sim, aprovado")**: o Mercador sai da Bancada e
+  ganha o trilho (tecla V, depois da Bancada; abre junto com a Bancada). Fica fora da barra do HUD: em pé ela só cabe 8
+  botões de 44 px; abre pelo trilho da Tela do Herói e pela tecla. As regras do trilho em pé para 9 e 10 telas são as da
+  F10 (mesmo texto, duas fileiras de 5). Desvios do esqueleto: (1) com mouse, um clique numa oferta do Errante compra (como
+  no esqueleto); no toque, o primeiro toque escolhe e o botão "Comprar" compra (regra do toque da game-ui); (2) a troca de
+  Insígnias, que o esqueleto leva para a tela de Skills, fica provisória no balcão (botão "Escolher" abre uma janela do
+  kit) até a tela de Skills ter a sacola; (3) desmanchar em lote pede confirmação com o número de peças e a Cinza, como a
+  fornalha do Equipamento. A peça da aposta vem do worker (`shop.gamble.last`, com contador): comparar a bolsa antes e
+  depois pegaria um drop que chegasse no mesmo instante. O rendimento do desmanche (`disenchantBatch`) usa a mesma regra
+  do comando (`batchVictims`: nunca travadas, temperadas nem Abrasados), com teste de propriedade.

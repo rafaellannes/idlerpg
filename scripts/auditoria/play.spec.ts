@@ -78,7 +78,12 @@ async function openFromRail(page: Page, label: string): Promise<boolean> {
     await first.click();
     await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
   }
-  if (!(await tab.count())) return false;
+  if (!(await tab.count())) {
+    // tela trancada (não está no trilho): fecha a Tela do Herói aberta só para procurar
+    await page.keyboard.press('Escape');
+    await page.locator('.tela-heroi').waitFor({ state: 'detached', timeout: 3000 }).catch(() => undefined);
+    return false;
+  }
   await tab.click();
   await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
   await new Promise((r) => setTimeout(r, 200));

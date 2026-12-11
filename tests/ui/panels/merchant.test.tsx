@@ -227,7 +227,7 @@ describe('MerchantPanel: aposta', () => {
     // Assert
     expect(spinning).toContain('gira');
     expect(document.querySelector('.mc-resultado')!.className).toContain(`r${item.rarity}`);
-    expect(screen.getByRole('button', { name: new RegExp(item.rarity === 0 ? 'Comum' : item.rarity === 1 ? 'Encantad' : 'Primoros') })).toBeTruthy();
+    expect(screen.getByRole('img', { name: new RegExp(item.rarity === 0 ? 'Comum' : item.rarity === 1 ? 'Encantad' : 'Primoros') })).toBeTruthy();
   });
 });
 

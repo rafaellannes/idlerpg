@@ -281,13 +281,13 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
       </button>
       <div class={`mc-resultado ${reveal ? (reveal.spinning ? 'gira' : `r${reveal.item.rarity}`) : ''}`} aria-live="polite">
         {reveal ? (
-          <button type="button" key={reveal.n} class="mc-resultado-peca" aria-label={reveal.spinning ? t('merchant.gamble.spinning') : `${itemTitle(reveal.item)} (${rarityLabel(reveal.item)})`}
+          <span key={reveal.n} class="mc-resultado-peca" role="img" tabIndex={0} aria-label={reveal.spinning ? t('merchant.gamble.spinning') : `${itemTitle(reveal.item)} (${rarityLabel(reveal.item)})`}
             aria-describedby={hover?.item.id === reveal.item.id ? 'carta-item' : undefined}
             onMouseEnter={(e) => { if (!reveal.spinning) onHover(reveal.item, e.currentTarget); }} onMouseLeave={onLeave}
             onFocus={(e) => { if (!reveal.spinning) onHover(reveal.item, e.currentTarget); }} onBlur={onLeave}>
             <Cell item={reveal.item} />
             {reveal.spinning ? null : <b class={`mc-resultado-nome r${reveal.item.rarity}`} aria-hidden="true">{RARITY_SHAPE[reveal.item.rarity]} {itemTitle(reveal.item)}</b>}
-          </button>
+          </span>
         ) : <span class="mc-sub">{t('merchant.gamble.empty')}</span>}
       </div>
     </section>
@@ -309,7 +309,7 @@ function Counter({ state }: { state: StateSnapshot }) {
             const icon = v.id === 'insignia' ? glyphIcon('power') : matIcon(v.id);
             return (
               <li key={v.id} class="mc-linha">
-                {icon ? <img src={icon} alt="" /> : null}<span class="mc-nome">{t(`vendor.${v.id}`)}</span>
+                <span class="mc-ic" aria-hidden="true">{icon ? <img src={icon} alt="" /> : null}</span><span class="mc-nome">{t(`vendor.${v.id}`)}</span>
                 <button type="button" class="mc-mini" disabled={gold < v.price} aria-label={t('merchant.vendor.aria', { name: t(`vendor.${v.id}`), price: fmt(v.price) })}
                   onClick={() => void act({ type: 'buy', id: v.id as 'polish' | 'reforge' | 'ascension' | 'insignia' })}>
                   {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(v.price)}</span>
@@ -331,7 +331,8 @@ function Counter({ state }: { state: StateSnapshot }) {
               <span class="so-leitor">{t('bench.tradeRate', { give: fmt(r.give), from: names.mat(r.from), get: fmt(r.get), to: names.mat(r.to) })}</span>
               <small class="mc-tem">{t('merchant.trade.have', { n: fmt(r.have) })}</small>
               <button type="button" class="mc-mini" disabled={r.max < 1} onClick={() => void act({ type: 'trade', id: r.id, times: 1 })}>{t('bench.tradeOne')}</button>
-              {r.max > 1 ? <button type="button" class="mc-mini" onClick={() => void act({ type: 'trade', id: r.id, times: r.max })}>{t('merchant.trade.all', { n: fmt(r.max) })}</button> : null}
+              {r.max > 1 ? <button type="button" class="mc-mini" onClick={() => void act({ type: 'trade', id: r.id, times: r.max })}>{t('merchant.trade.all', { n: fmt(r.max) })}</button>
+                : <span class="mc-mini-vaga" aria-hidden="true" />}
             </li>
           ))}
           {ins.owned.some((x) => x.max > 0) ? (

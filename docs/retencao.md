@@ -253,6 +253,22 @@ nos jogos com muito retorno ([Game Developer](https://gamedeveloper.com/design/6
 - Contrato ético: a Bancada não tem sorteio pago com dinheiro real, nem "quase acertou", nem chance escondida: a chance de
   cada valor subir no Polimento fica ao lado do afixo, e o custo aparece antes do clique.
 
+## Etapa do Mercador (2026-12-10, frente F10b)
+
+Referências desta etapa: o que um regulamento transparente de sorteio precisa mostrar (chance base por raridade, garantia,
+se o contador passa de uma área para outra, contador à vista; [dotgg](https://dotgg.gg/how-gacha-games-tcg-packs-and-loot-boxes-really-calculate-your-odds/));
+a crítica ao Arknights: Endfield por moedas confusas e chances escondidas ([GamesRadar](https://www.gamesradar.com/games/action-rpg/arknights-endfield-lead-says-good-gacha-systems-dont-impact-the-players-ability-to-enjoy-the-gameplay-and-endfield-is-trying-to-fix-its-confusing-gacha/));
+e a associação entre gasto em caixa de sorteio e jogo problemático, que vale como limite ético mesmo sem dinheiro real
+([Wikipedia, Loot box](https://Www.Wikipedia.org/wiki/Lootbox)).
+
+- [x] **Chance à vista antes de apostar**: as barras de cada raridade são a mesma tabela do sorteio, por espaço (com a linha
+      do Abrasado quando ele pode sair), e a garantia de Primoroso aparece em gomos com "garantido em N".
+- [x] **Giro curto, sem "quase"**: a peça gira 0,9 s entre as cores e para na raridade que o worker já sorteou; não há
+      animação de quase-acerto nem som de perda.
+- [x] **Rendimento à vista no desmanche**: o lote diz quantas peças e quanta Cinza rende antes de confirmar.
+- Contrato ético: a aposta é só com ouro do jogo, com limite por área e por renovação; a lista de compras nunca aposta; nada
+  no Mercador tem prazo de relógio (o estoque renova por mapas, o Errante some com o mapa).
+
 ## Etapa do Fervor do mapa (2026-12-10, frente F6)
 
 Referências desta etapa: a Corrupção dos Monólitos do Last Epoch, que sobe vida e dano dos monstros junto com XP e raridade,
