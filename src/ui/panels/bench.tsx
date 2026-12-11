@@ -1,14 +1,16 @@
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
+import type { AffixView, BenchView, CrucibleView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, ItemCarta, Numero, UniqueBlock } from '../kit';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
+import { pushLocalToast } from '../toasts';
 import { canHover, isTouch } from '../touch';
+import { CruciblePreview, CrucibleList, CrucibleSlots, addPiece, crucibleIcon, makeBase, removePiece, selPieces, toggleKeep, type CrucibleSel } from './crucible';
 
 /**
  * Bancada (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-bancada): só a
@@ -17,10 +19,10 @@ import { canHover, isTouch } from '../touch';
  * clicar na peça (ou no botão da prévia) usa a ferramenta; no Afinar, clicar no afixo que pulsa. Custos, chances, Calor,
  * a prévia da Têmpera e o resultado nos três números vêm prontos do worker (`state.bench`).
  */
-type Tool = 'polish' | 'temper' | 'ascension' | 'reforge' | 'refine';
-/** Da mais segura para a que troca tudo; Afinar (dirigida, gasta Calor) por último. */
-const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge', 'refine'];
-const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge', refine: 'ash' };
+type Tool = 'polish' | 'temper' | 'ascension' | 'reforge' | 'refine' | 'crucible';
+/** Da mais segura para a que troca tudo; Afinar (dirigida, gasta Calor) e o Crisol (junta peças) por último. */
+const TOOLS: readonly Tool[] = ['polish', 'temper', 'ascension', 'reforge', 'refine', 'crucible'];
+const TOOL_MAT: Record<Tool, string> = { polish: 'polish', temper: 'ash', ascension: 'ascension', reforge: 'reforge', refine: 'ash', crucible: 'ash' };
 /** Materiais ao lado do título, na ordem da prateleira. */
 const POCKET = ['polish', 'ash', 'ascension', 'reforge', 'gold'] as const;
 /** Faíscas da martelada: ângulo (graus, para cima) e distância de cada uma. */
@@ -72,6 +74,11 @@ function Forge({ state }: { state: StateSnapshot }) {
   /** Forja (`last.n`) cujo resultado está à mostra: golpe, faíscas, afixos novos e ▲/▼ nos três números. */
   const [shown, setShown] = useState<number | null>(null);
   const [deny, setDeny] = useState(0);
+  const cr = state.crucible;
+  /** Fusão (`crucible.last.n`) cujo resultado está na carta: fica até pôr outra peça ou pedir "Fundir outra vez". */
+  const [fused, setFused] = useState<number | null>(null);
+  /** Afixos das peças no Crisol no instante de fundir: o texto dos que não vieram (o worker só manda o id deles). */
+  const lostRef = useRef<Map<string, AffixView>>(new Map());
 
   // Sem peça na bigorna: a arma (ou a primeira peça vestida, ou a da bolsa) sobe sozinha, como no esqueleto.
   const firstId = state.equipment.weapon?.id ?? Object.values(state.equipment).find((x): x is ItemView => !!x)?.id ?? state.inventory[0]?.id ?? null;
@@ -91,14 +98,46 @@ function Forge({ state }: { state: StateSnapshot }) {
   }, [n]);
   const fresh = b?.last && shown !== null && b.last.n === shown ? b.last : null;
 
+  // Fusão nova no Crisol: a carta do resultado, a bacia brilha e os três números contam por um tempo.
+  const cn = cr.last?.n ?? null;
+  const crSeen = useRef(cn);
+  useEffect(() => {
+    if (cn === null || cn === crSeen.current) { crSeen.current = cn; return; }
+    crSeen.current = cn;
+    setFused(cn);
+    setShown(null);
+    play('drop2');
+  }, [cn]);
+  const crResult = cr.last && fused !== null && cr.last.n === fused && cr.sel.donorIds.length === 0 && cr.sel.baseId === cr.last.item.id ? cr.last : null;
+  const crPieces = selPieces(state, cr.sel);
+  const setSel = (sel: CrucibleSel) => void act({ type: 'crucibleSet', baseId: sel.baseId, donorIds: sel.donorIds, keep: sel.keep });
+  const fuse = () => {
+    const p = cr.preview;
+    if (!p?.ok || !cr.sel.baseId) return;
+    lostRef.current = new Map(cr.affixes.filter((a) => a.kept).map((a) => [a.affixId, { id: a.affixId, stat: a.stat, tier: a.tier, value: a.value, min: a.min, max: a.max, fixed: false }]));
+    setHover(null);
+    void act({ type: 'recombine', baseId: cr.sel.baseId, donorIds: cr.sel.donorIds, keep: cr.sel.keep });
+  };
+  const crPick = (id: string) => {
+    setHover(null);
+    setFused(null);
+    if (cr.sel.baseId === id || cr.sel.donorIds.includes(id)) { setSel(removePiece(cr.sel, id)); return; }
+    const e = cr.eligible.find((x) => x.itemId === id);
+    if (e && !e.ok) { if (e.reason) pushLocalToast(e.reason, 'warn'); return; }
+    const next = addPiece(cr.sel, id);
+    if (!next) { pushLocalToast('bench.cr.full', 'warn'); return; }
+    setSel(next);
+  };
+
   const recipe = (id: string): Recipe | null => b?.recipes.find((r) => r.id === id) ?? null;
-  const toolOk = (id: Tool): boolean => (id === 'refine' ? !!b?.refine.some((r) => r.ok) : !!recipe(id)?.ok);
+  const toolOk = (id: Tool): boolean => (id === 'refine' ? !!b?.refine.some((r) => r.ok) : id === 'crucible' ? cr.eligible.some((e) => e.ok) : !!recipe(id)?.ok);
 
   const use = async (affixId?: string) => {
     if (!b) return;
     const ok = affixId ? b.refine.find((r) => r.affixId === affixId)?.ok : tool !== 'refine' && recipe(tool)?.ok;
     if (!ok) { setDeny((d) => d + 1); return; }
     setHover(null);
+    if (tool === 'crucible') return;
     const r = await act(affixId ? { type: 'craft', recipe: 'refine', itemId: b.item.id, affixId } : { type: 'craft', recipe: tool, itemId: b.item.id });
     if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
   };
@@ -114,12 +153,22 @@ function Forge({ state }: { state: StateSnapshot }) {
 
   const st = state.stats;
   // Os três números: o resultado da última forja por um tempo; antes de usar, a Têmpera (a única sem sorteio) prevê.
-  const delta = fresh?.delta ?? (tool === 'temper' ? b?.temper?.delta ?? null : null);
+  const delta = tool === 'crucible' ? crResult?.delta ?? null : fresh?.delta ?? (tool === 'temper' ? b?.temper?.delta ?? null : null);
 
   return (
     <div class="forja">
       <section class="bc-mesa" aria-label={t('bench.anvil')}>
         <Shelf b={b} wallet={state.wallet} tool={tool} toolOk={toolOk} hover={hover} onHover={enter} onLeave={leave} />
+        {tool === 'crucible' ? (
+          <>
+            <CrucibleSlots pieces={crPieces} fused={crResult ? crResult.n : null}
+              onBase={(id) => { setFused(null); setSel(makeBase(cr.sel, id)); }} onRemove={(id) => { setFused(null); setSel(removePiece(cr.sel, id)); }} />
+            <div class="bc-direita">
+              <CrucibleList cr={cr} pieces={crPieces} result={crResult} lost={lostRef.current} onToggle={(item, affix) => setSel(toggleKeep(cr.sel, item, affix))} />
+              <CruciblePreview cr={cr} pieces={crPieces} result={crResult} touch={touch} onFuse={fuse} onAgain={() => setFused(null)} />
+            </div>
+          </>
+        ) : <>
         <div class="bc-bigorna">
           {b ? (
             <button type="button"
@@ -144,6 +193,7 @@ function Forge({ state }: { state: StateSnapshot }) {
           {b ? <PieceCard b={b} tool={tool} fresh={fresh} onUse={(id) => void use(id)} onAim={setAim} /> : null}
           {b ? <Preview b={b} tool={tool} aim={aim} touch={touch} ok={tool !== 'refine' && toolOk(tool)} onUse={() => void use()} /> : null}
         </div>
+        </>}
       </section>
 
       {st ? (
@@ -154,9 +204,13 @@ function Forge({ state }: { state: StateSnapshot }) {
         </section>
       ) : null}
 
-      <Pieces state={state} selected={b?.item.id ?? null} touch={touch} hover={hover} onPick={pick} onHover={enter} onLeave={leave} />
+      {tool === 'crucible'
+        ? <Pieces state={state} selected={null} crucible={{ sel: cr.sel, eligible: cr.eligible }} touch={touch} hover={hover} onPick={crPick} onHover={enter} onLeave={leave} />
+        : <Pieces state={state} selected={b?.item.id ?? null} touch={touch} hover={hover} onPick={pick} onHover={enter} onLeave={leave} />}
 
-      {hover ? <HoverCard h={hover} b={b} tool={tool} touch={touch} /> : null}
+      {hover ? <HoverCard h={hover} b={b} tool={tool} touch={touch}
+        out={tool === 'crucible' && hover.kind === 'item' && !cr.sel.donorIds.includes(hover.item.id) && cr.sel.baseId !== hover.item.id
+          ? cr.eligible.find((e) => e.itemId === hover.item.id)?.reason ?? null : null} /> : null}
     </div>
   );
 }
@@ -193,7 +247,7 @@ function Shelf({ b, wallet, tool, toolOk, hover, onHover, onLeave }: {
               if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(i, 1); }
               else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(i, -1); }
             }}>
-            <span class="bc-ferr-icone" aria-hidden="true">{matIcon(mat) ? <img src={matIcon(mat)} alt="" /> : null}</span>
+            <span class="bc-ferr-icone" aria-hidden="true">{(id === 'crucible' ? crucibleIcon() : matIcon(mat)) ? <img src={id === 'crucible' ? crucibleIcon() : matIcon(mat)} alt="" /> : null}</span>
             <span class="bc-ferr-texto" aria-hidden="true"><b>{t(`recipe.${id}`)}</b><small class="num">{fmt(have)}</small></span>
           </button>
         );
@@ -397,19 +451,24 @@ function Preview({ b, tool, aim, touch, ok, onUse }: { b: BenchView; tool: Tool;
 }
 
 /** As peças: o que está na heroína e o que está na bolsa. Um clique (ou Enter) põe a peça na bigorna. */
-function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
+function Pieces({ state, selected, crucible, touch, hover, onPick, onHover, onLeave }: {
   state: StateSnapshot; selected: string | null; touch: boolean; hover: Hover | null;
+  /** No Crisol: as peças da seleção ficam marcadas e as que não entram, apagadas com o motivo. */
+  crucible?: { sel: CrucibleSel; eligible: CrucibleView['eligible'] };
   onPick: (id: string, el: Element) => void; onHover: (h: Hover) => void; onLeave: () => void;
 }) {
+  const inCr = (id: string) => !!crucible && (crucible.sel.baseId === id || crucible.sel.donorIds.includes(id));
+  const out = (id: string) => (crucible && !inCr(id) ? crucible.eligible.find((e) => e.itemId === id)?.reason ?? null : null);
   const worn = Object.values(state.equipment).filter((x): x is ItemView => !!x);
   const bag = state.inventory.toSorted((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl);
   const tile = (it: ItemView, isWorn: boolean) => {
-    const on = selected === it.id;
+    const on = crucible ? inCr(it.id) : selected === it.id;
+    const why = out(it.id);
     const icon = itemIcon(it.baseId);
     const sub = itemSubtitle(it);
     return (
-      <button key={it.id} type="button" class={`item r${it.rarity} ${on ? 'na' : ''}`} data-item={it.id} aria-pressed={on}
-        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: rarityLabel(it) })}
+      <button key={it.id} type="button" class={`item r${it.rarity} ${on ? 'na' : ''} ${why ? 'fora' : ''}`} data-item={it.id} aria-pressed={on}
+        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: rarityLabel(it) }) + (why ? `. ${t(why)}` : '')}
         aria-describedby={hover?.kind === 'item' && hover.item.id === it.id ? 'carta-item' : undefined}
         onClick={(e) => onPick(it.id, e.currentTarget)}
         onMouseEnter={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}
@@ -423,7 +482,9 @@ function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
     <section class="bc-pecas" aria-labelledby="bc-pecas-titulo">
       <div class="bc-pecas-topo">
         <h3 id="bc-pecas-titulo">{t('bench.pieces')}</h3>
-        <small>{t(touch ? 'bench.pieces.hint.touch' : 'bench.pieces.hint')}</small>
+        <small>{crucible
+          ? t(crucible.sel.baseId ? 'bench.cr.pieces.slot' : touch ? 'bench.cr.pieces.hint.touch' : 'bench.cr.pieces.hint')
+          : t(touch ? 'bench.pieces.hint.touch' : 'bench.pieces.hint')}</small>
       </div>
       <div class="bc-pecas-linha">
         <div class="bc-grupo g-heroina">
@@ -440,7 +501,16 @@ function Pieces({ state, selected, touch, hover, onPick, onHover, onLeave }: {
 }
 
 /** Carta que segue o mouse: a peça embaixo (a carta do item, com a comparação), a peça na bigorna ou o Calor. */
-function HoverCard({ h, b, tool, touch }: { h: Hover; b: BenchView | null; tool: Tool; touch: boolean }) {
+function HoverCard({ h, b, tool, touch, out }: { h: Hover; b: BenchView | null; tool: Tool; touch: boolean; out?: string | null }) {
+  // no Crisol, a peça que não entra mostra só o nome e o motivo
+  if (h.kind === 'item' && out) {
+    return (
+      <div id="carta-item" class="carta tingida" role="tooltip" style={{ '--cor': '#8a7f96', ...place(h.at) }}>
+        <div class="faixa"><div class="carta-nome">{itemTitle(h.item)}</div><div class="carta-base">{rarityLabel(h.item)}</div></div>
+        <div class="carta-teclas">{t(out)}</div>
+      </div>
+    );
+  }
   if (h.kind === 'item') return <ItemCarta item={h.item} equipped={h.worn} compare style={place(h.at)} />;
   // a carta de cada ferramenta da prateleira é a receita dela (o que antes ficava na aba Receitas)
   if (h.kind === 'tool') {

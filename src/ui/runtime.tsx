@@ -85,6 +85,7 @@ function withConfirm(cmd: Command): Command | null {
     case 'disenchant': return { ...cmd, confirm: true };
     case 'craft': return { ...cmd, confirm: true };
     case 'setInsignia': return { ...cmd, confirm: true };
+    case 'recombine': return { ...cmd, confirm: true };
     default: return null;
   }
 }

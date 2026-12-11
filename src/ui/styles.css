@@ -1329,7 +1329,7 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .tela-bench .bc-bolso { display: none; }
 .retrato .forja { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "mesa" "pecas"; }
 .retrato .bc-mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: 10px; padding: 4px 8px; container-type: normal; }
-.retrato .bc-prateleira { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 0; }
+.retrato .bc-prateleira { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 0; }
 .retrato .bc-ferr { height: auto; min-height: 64px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 2px; text-align: center; }
 .retrato .bc-ferr b { font-size: var(--fs-s); }
 .retrato .bc-ferr-icone img { max-height: 28px; }
@@ -1350,6 +1350,98 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .bc-grade, .retrato .g-heroina .bc-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); grid-auto-flow: row; gap: 4px; max-height: none; }
 .retrato .forja .item { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
 @media (pointer: coarse) { .bc-grampo { width: 44px; height: 44px; } .bc-afixo, .bc-avivar { min-height: 44px; } }
+/* ── Crisol, a sexta ferramenta da Bancada (docs/auditoria/2026-12-10-ui/prototipo-crisol): três vagas em arco sobre a
+   bacia (a de cima é a base, com a coroa), os afixos com a chave de ferro e brasa, e a prévia com a chance ── */
+.forja .item.fora { opacity: 0.32; cursor: not-allowed; }
+.cr-crisol { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 8px; }
+.cr-vagas { position: relative; width: 260px; height: 200px; }
+.cr-vaga { position: absolute; width: 84px; height: 84px; display: grid; place-items: center; background: #120e18; border: 2px solid #3b3248; box-shadow: inset 0 0 14px #000; }
+.cr-vaga.v0 { left: 88px; top: 0; } .cr-vaga.v1 { left: 0; top: 96px; } .cr-vaga.v2 { left: 176px; top: 96px; }
+.cr-vaga.cheia { --rar: #e8e8e8; border-color: var(--rar); }
+.cr-vaga.r1 { --rar: #5a8cff; } .cr-vaga.r2 { --rar: #ffd84a; }
+.cr-vaga.base { outline: 3px solid #ffc04a; outline-offset: 3px; box-shadow: 0 0 18px #ffc04a66, inset 0 0 14px #000; }
+.cr-vaga-peca { width: 100%; height: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--osso); cursor: pointer; touch-action: manipulation; }
+.cr-vaga.base .cr-vaga-peca { cursor: default; }
+.cr-vaga-peca img { width: 56px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 8px var(--rar, transparent)); pointer-events: none; }
+.cr-vaga-peca:focus-visible, .cr-tirar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.cr-coroa { position: absolute; top: -22px; left: 50%; translate: -50% 0; font-size: 20px; line-height: 1; color: #ffc04a; text-shadow: 0 0 8px #f07a24; pointer-events: none; }
+.cr-tirar { position: absolute; right: -12px; top: -12px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  color: var(--osso); background: #1d1726; border: 1px solid #4a3d5c; font: 700 var(--fs-l)/1 var(--t-titulo); touch-action: manipulation; }
+.cr-tirar:hover { border-color: var(--bronze); }
+.cr-papel { position: absolute; bottom: -22px; left: 50%; translate: -50% 0; white-space: nowrap; font: 700 var(--fs-s) var(--t-titulo); color: var(--pedra); pointer-events: none; }
+.cr-vaga.base .cr-papel { color: #ffc04a; }
+.cr-vazia { padding: 6px; text-align: center; font: var(--fs-s) var(--t-titulo); color: #6a5d7c; }
+.cr-bacia { position: relative; margin-top: 24px; width: 176px; display: grid; place-items: center; }
+.cr-bigorna { width: 150px; height: auto; image-rendering: pixelated; pointer-events: none; }
+.cr-brasa { position: absolute; top: -4px; width: 120px; height: 40px; background: radial-gradient(closest-side, #ffc04acc, #f07a2466 55%, transparent); filter: blur(2px); animation: cr-arde 1.6s ease-in-out infinite alternate; }
+@keyframes cr-arde { from { opacity: 0.6; transform: scaleX(0.92); } to { opacity: 1; transform: scaleX(1.05); } }
+.cr-bacia.funde .cr-brasa { animation: cr-funde 0.9s ease-out, cr-arde 1.6s 0.9s ease-in-out infinite alternate; }
+@keyframes cr-funde { 0% { transform: scale(2.4); opacity: 1; filter: brightness(2) blur(2px); } 100% { transform: none; } }
+.cr-regra { margin: 10px 0 0; width: 250px; text-align: center; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
+/* a lista dos afixos das peças no Crisol: marcar acende a chave e mostra a chance */
+.cr-lista { --rar: #4a3d5c; background: #0e0c12ee; border: 2px solid var(--rar); }
+.cr-lista.r1 { --rar: #5a8cff; } .cr-lista.r2 { --rar: #ffd84a; }
+.cr-lista .faixa { display: flex; align-items: baseline; gap: 10px; padding: 8px 14px 6px; border-bottom: 2px solid #2e2440;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 28%, #0e0c12), #0e0c12); }
+.cr-lista .carta-nome { margin: 0; font: 700 var(--fs-xl)/1.15 var(--t-titulo); color: var(--osso); }
+.cr-feito .carta-nome { color: var(--rar); }
+.cr-lista .carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.cr-marcas { margin-left: auto; font: 700 var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.cr-marcas.cheio { color: #ffc04a; }
+.cr-grupo { border-bottom: 1px solid #2e2440; }
+.cr-grupo:last-child { border-bottom: 0; }
+.cr-grupo h4 { margin: 0; padding: 6px 12px 2px; display: flex; align-items: center; gap: 8px; font: 700 var(--fs-m) var(--t-titulo); color: var(--osso); }
+.cr-grupo.r1 h4 { color: #8fb0ff; } .cr-grupo.r2 h4 { color: #ffd84a; }
+.cr-grupo h4 img { height: 22px; width: auto; image-rendering: pixelated; }
+.cr-grupo h4 small { font: var(--fs-s) var(--t-titulo); font-weight: 400; color: var(--pedra); }
+.cr-afixos { list-style: none; margin: 0; padding: 2px 8px 6px; display: grid; gap: 2px; }
+.cr-afixo { width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) 48px 44px; align-items: center; gap: 8px; min-height: 32px; padding: 2px 6px; text-align: left;
+  color: var(--osso); background: none; border: 1px solid transparent; font: var(--fs-l)/1.25 var(--t-texto); }
+button.cr-afixo { cursor: pointer; touch-action: manipulation; }
+button.cr-afixo:hover { background: #15111b; }
+button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.cr-afixo .range { font-size: var(--fs-s); color: var(--pedra); }
+.cr-afixo.marcado { border-color: #ffc04a; background: #2a1e08; }
+.cr-afixo.bloq { opacity: 0.45; cursor: not-allowed; }
+.cr-motivo { display: block; font: var(--fs-s) var(--t-titulo); color: #ff8a7a; }
+.cr-ch { text-align: right; font: 700 var(--fs-l) var(--t-titulo); color: #ffc04a; }
+.cr-chave { position: relative; width: 44px; height: 22px; background: #1d1726; border: 2px solid #4a3d5c; box-shadow: inset 0 2px 4px #000; }
+.cr-chave i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #4a3d5c; transition: left 0.12s; }
+.marcado .cr-chave { border-color: var(--bronze); }
+.marcado .cr-chave i { left: 24px; background: radial-gradient(circle, #fff2b0, #ffc04a 45%, #f07a24); box-shadow: 0 0 8px #ffc04a; }
+.cr-vazio-lista { margin: 0; padding: 18px; text-align: center; font: italic var(--fs-l) var(--t-texto); color: var(--pedra); }
+.cr-afixo.veio { border-color: #5fd16a; background: #0f2a14; }
+.cr-afixo.novo.n0 { animation: cr-novo0 1s ease-out; } .cr-afixo.novo.n1 { animation: cr-novo1 1s ease-out; }
+@keyframes cr-novo0 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+@keyframes cr-novo1 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+.cr-afixo.caiu { border-color: #a8473a; color: var(--pedra); }
+.cr-selo { text-align: right; font: 700 var(--fs-s) var(--t-titulo); }
+.cr-selo.ok { color: #5fd16a; } .cr-selo.nv { color: #ffc04a; } .cr-selo.no { color: #ff8a7a; }
+/* a prévia do Crisol: a chance de todos em barra, o resto por família, quem some */
+.cr-previa h3 small { margin-left: 8px; font: var(--fs-m) var(--t-titulo); font-weight: 400; color: var(--pedra); }
+.cr-todos { display: grid; grid-template-columns: minmax(0, 1fr) 150px 48px; align-items: center; gap: 10px; margin: 2px 0 6px; font: 700 var(--fs-l) var(--t-titulo); }
+.cr-todos .bc-barrinha { width: 100%; }
+.cr-todos b { text-align: right; color: #ffc04a; }
+.cr-familias b { color: #ffc04a; font-family: var(--t-titulo); }
+.cr-somem { color: #ff8a7a; }
+@media (prefers-reduced-motion: reduce) { .cr-brasa, .cr-bacia.funde .cr-brasa, .cr-afixo.novo.n0, .cr-afixo.novo.n1 { animation: none; } .cr-chave i { transition: none; } }
+@media (max-height: 800px) and (min-width: 901px) {
+  .cr-vagas { width: 220px; height: 170px; }
+  .cr-vaga { width: 72px; height: 72px; } .cr-vaga.v0 { left: 74px; } .cr-vaga.v1 { top: 84px; } .cr-vaga.v2 { left: 148px; top: 84px; }
+  .cr-vaga-peca img { width: 46px; }
+  .cr-bigorna { width: 110px; } .cr-bacia { margin-top: 18px; }
+  .cr-regra { width: 214px; font-size: var(--fs-s); }
+}
+/* em pé: as três vagas numa fileira, sem a bacia; a lista e a prévia em coluna */
+.retrato .cr-crisol { padding-top: 14px; }
+.retrato .cr-vagas { width: 100%; height: auto; display: flex; justify-content: center; gap: 18px; padding: 12px 0 22px; }
+.retrato .cr-vaga { position: relative; left: auto; top: auto; width: 76px; height: 76px; }
+.retrato .cr-vaga.v0 { order: 2; } .retrato .cr-vaga.v1 { order: 1; } .retrato .cr-vaga.v2 { order: 3; }
+.retrato .cr-bacia { display: none; }
+.retrato .cr-regra { width: auto; margin-top: 4px; }
+.retrato .cr-afixo { grid-template-columns: 34px minmax(0, 1fr) 40px 44px; gap: 6px; }
+.retrato .cr-todos { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+@media (pointer: coarse) { .cr-afixo { min-height: 44px; } .cr-tirar { width: 36px; height: 36px; } }
 /* ══════════════════ Skills (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
    docs/auditoria/2026-12-10-ui/prototipo-skills: a barra com as 4 vagas embaixo, a heroína à esquerda com o poço, a skill
    em foco no centro (ícone grande, opções da vaga, trilha de 10 ranks com os marcos, Insígnias) e os três números à
