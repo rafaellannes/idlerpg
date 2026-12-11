@@ -1,6 +1,6 @@
 {
   "personagem": "Heroína (Juramentada), conceito A1 escolhido pelo usuário em 2026-12-09: PixelLab 6d73adeb-3ec8-4016-baab-9d042dfd783a, criada no estilo da versão anterior; aço escuro com bronze, trança cinza-cinza, marca do juramento em brasa no peito e na capa, montante com runas.",
-  "golpes": "Golpes das skills (2026-12-11), PixelLab na personagem 6d73adeb, pastas em art/raw/pl/heroi-golpes: giro (Redemoinho) semente 61, pancada (Fissura e Libertar) 73 de frente e 75 de costas, salto 63 (76 no nordeste), grito 64 (77 no nordeste); frente e lado no pixminimax, costas no v3. As ordens de quadros tiram os efeitos pintados (o brilho do golpe vem do jogo); a pancada bate no chão no quadro 3, como o ataque, porque o dano sai no começo do golpe; de costas o giro reaproveita o giro de frente começando na pose de costas, porque o gerador só varria a espada.",
+  "golpes": "Golpes das skills (2026-12-11), PixelLab na personagem 6d73adeb, pastas em art/raw/pl/heroi-golpes: giro (Redemoinho) semente 61, pancada (Fissura e Libertar) 73 de frente e 75 de costas, salto 63 (76 no nordeste), grito 64 (77 no nordeste); frente e lado no pixminimax, costas no v3. As ordens de quadros tiram os efeitos pintados (o brilho do golpe vem do jogo); a pancada bate no chão no quadro 3, como o ataque, porque o dano sai no começo do golpe; de costas o giro reaproveita o giro de frente começando na pose de costas, porque o gerador só varria a espada. Giro limpo à mão uma vez (pasta giro-limpo; só apagar e desenhar pixels, sem gerar): sem os rastros brancos e os arcos laranja soltos, ponta da lâmina desenhada nos 3 quadros do sudeste em que a tela cortava; o arco laranja na capa do leste é a marca do juramento, não rastro, e ficou.",
   "saida": "src/assets/sprites/heroi",
   "tela": 320,
   "pe": [
@@ -44,11 +44,11 @@
       "north": "art/raw/pl/heroina2/a1/morte/north"
     },
     "giro": {
-      "south": "art/raw/pl/heroi-golpes/giro-s/south",
-      "south-east": "art/raw/pl/heroi-golpes/giro-lado/south-east",
+      "south": "art/raw/pl/heroi-golpes/giro-limpo/south",
+      "south-east": "art/raw/pl/heroi-golpes/giro-limpo/south-east",
       "east": "art/raw/pl/heroi-golpes/giro-lado/east",
       "north-east": {
-        "pasta": "art/raw/pl/heroi-golpes/giro-lado/south-east",
+        "pasta": "art/raw/pl/heroi-golpes/giro-limpo/south-east",
         "quadros": [
           4,
           5,
@@ -62,7 +62,7 @@
         ]
       },
       "north": {
-        "pasta": "art/raw/pl/heroi-golpes/giro-s/south",
+        "pasta": "art/raw/pl/heroi-golpes/giro-limpo/south",
         "quadros": [
           5,
           6,

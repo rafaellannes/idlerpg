@@ -1218,3 +1218,10 @@ e do item. Vitrines: `tests/browser/monstros.test.ts` e `tests/browser/chefe.tes
   Redemoinho passou a pôr a skill no espaço 0: antes o canal pulsava a skill do espaço (o Cutelo) e a cena não mostrava
   o Redemoinho de verdade.
 - **Pendente:** Febre de Sangue e Marca (buffs) ainda usam o corte do ataque; o Grito serviria para as duas.
+- **Depois da revisão da coordenação:** o giro foi limpo à mão, sem gerar (pasta `giro-limpo`): saíram os rastros
+  brancos e os arcos laranja soltos, e a ponta da lâmina foi desenhada nos 3 quadros do sudeste em que a tela cortava. O
+  arco laranja na capa do leste é a marca do juramento vista de lado e ficou. Febre de Sangue e Marca passaram a usar o
+  grito (`SKILL_CLIP`), e a vitrine confere as duas.
+- **Candidato a carregar sob demanda:** o atlas da heroína (445 KB) entra no download inicial. Se o orçamento apertar,
+  os golpes das skills (giro, salto, pancada, grito) podem ir num atlas à parte, carregado depois do primeiro mapa (no
+  começo ela só usa o ataque).

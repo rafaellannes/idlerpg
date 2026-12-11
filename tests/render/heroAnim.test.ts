@@ -186,7 +186,7 @@ describe('heroFrame', () => {
 describe('golpes próprios das skills', () => {
   it('deve usar o golpe de cada skill e o ataque nas que não têm golpe próprio', () => {
     // Arrange
-    const cases: [string, HeroClip][] = [['seismic', 'pancada'], ['unleash', 'pancada'], ['warcry', 'grito'], ['whirlwind', 'giro'], ['heavy', 'ataque'], ['blades', 'ataque']];
+    const cases: [string, HeroClip][] = [['seismic', 'pancada'], ['unleash', 'pancada'], ['warcry', 'grito'], ['bloodfever', 'grito'], ['awaken', 'grito'], ['whirlwind', 'giro'], ['heavy', 'ataque'], ['blades', 'ataque']];
 
     // Act
     const got = cases.map(([cast]) => heroFrame(pose({ cast, castFrac: 0.5, frozen: true }), COUNTS).clip);

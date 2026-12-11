@@ -1015,3 +1015,8 @@ Formato: data — decisão — por quê.
     semente nova pedindo que ela fique de costas. Custo: 52 gerações (40 do plano e 12 da reserva).
   - **Peso**: o atlas da heroína foi de 258 para 446 KB (280 quadros) e entra no download inicial (4797,8 KB até a z1;
     total 5537,9 de 6144 KB). Os quadros antigos mudaram 0,07 por pixel em média com a paleta nova.
+
+- **2026-12-11 — Golpes da heroína: retoques da coordenação.** Atlas de 446 KB aceito (build em 5539 de 6144 KB), com
+  a nota de carregar os golpes sob demanda se o orçamento apertar. Rastros do giro consertados à mão, sem gerar de novo
+  (apagar pixels de rastro e redesenhar a ponta da lâmina; o arco na capa do leste é a marca do juramento e ficou).
+  Febre de Sangue e Marca rugem com o grito, em vez do corte do ataque: são buffs (ela se fortalece, não golpeia), e o grito já existia.

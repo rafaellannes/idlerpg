@@ -189,15 +189,19 @@ describe('vitrine das skills novas (revide, salto, febre, marca)', () => {
     foe(s.run, 'skeleton', 'normal', 3.1, 0.5);
     const fev = resolveSkill(skillDef('bloodfever'), 10, [], {});
     s.run.skills[2] = fev;
+    const clips = new Set<string>();
 
     // Act
     await play(s, 'heroi-bloodfever-r10', 14, [0, 1, 3, 5, 6, 9, 13], (t) => {
       if (t === 0) s.run.cast(2, fev, target);
+      else if (s.run.hero.castSkill === 'bloodfever') clips.add(HERO_CLIPS[arena.debugInfo().heroClip ?? -1] ?? '?');
       if (t === 5) for (const i of weak) s.run.kill(i);
     });
 
     // Assert
     expect(errors).toEqual([]);
+    // A Febre de Sangue ruge (golpe do grito), não corta.
+    expect([...clips]).toEqual(['grito']);
   });
 
   it('Marca Desperta: coluna de brasa, heroína acesa e explosão no fim', async () => {
@@ -207,16 +211,20 @@ describe('vitrine das skills novas (revide, salto, febre, marca)', () => {
     foe(s.run, 'skeleton', 'normal', -1.4, 1);
     const awk = resolveSkill(skillDef('awaken'), 10, [], {});
     s.run.skills[3] = awk;
+    const clips = new Set<string>();
 
     // Act
     await play(s, 'heroi-awaken-r10', 22, [0, 1, 3, 6, 10, 15, 16, 18], (t) => {
       if (t === 0) s.run.cast(3, awk, target);
+      else if (s.run.hero.castSkill === 'awaken') clips.add(HERO_CLIPS[arena.debugInfo().heroClip ?? -1] ?? '?');
       const b = s.run.hero.buffs.find((x) => x.id === 'awaken');
       if (t === 14 && b) b.t = 0.15; // encurta: a explosão do fim cai na captura
     });
 
     // Assert
     expect(errors).toEqual([]);
+    // A Marca ruge (golpe do grito), não corta.
+    expect([...clips]).toEqual(['grito']);
   });
 });
 

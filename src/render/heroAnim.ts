@@ -33,9 +33,9 @@ export function facing8(angle: number): { dir: HeroFacing; mirror: boolean } {
  */
 export const HERO_FPS = { parada: 5, andar: 10, dano: 20, morte: 10, giro: 14 } as const;
 
-/** Golpe próprio de cada skill; as que não estão aqui usam o ataque. */
+/** Golpe próprio de cada skill; as que não estão aqui usam o ataque. Os buffs (Grito, Febre de Sangue, Marca) rugem. */
 export const SKILL_CLIP: Readonly<Partial<Record<string, HeroClip>>> = {
-  whirlwind: 'giro', leap: 'salto', seismic: 'pancada', unleash: 'pancada', warcry: 'grito',
+  whirlwind: 'giro', leap: 'salto', seismic: 'pancada', unleash: 'pancada', warcry: 'grito', bloodfever: 'grito', awaken: 'grito',
 };
 
 export interface HeroPose {
