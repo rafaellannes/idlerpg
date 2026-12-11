@@ -483,6 +483,8 @@ export class Arena {
   private readonly vowMarks: VowMarks;
   private vowSet: ReadonlySet<string> = new Set();
   private vowKey = '';
+  /** Nível da heroína no quadro anterior (0 antes do primeiro): quantos níveis o "+N" mostra. */
+  private heroLevel = 0;
   /** Bloqueios desenhados (o arco do escudo vive 0,3 s, no máximo um a cada 0,1 s) e o último. */
   private blockCount = 0;
   private blockAt = -Infinity;
@@ -1086,6 +1088,7 @@ export class Arena {
     this.framePyre.length = 0;
     this.frameTrigs.length = 0;
     for (const e of f.fx) this.spawnFx(e, f);
+    this.heroLevel = f.hero.level ?? 0;
     // Gatilhos do quadro agrupados: os colados viram um, e o teto (TRIG_PER_FRAME) corta pelos elos mais fundos.
     if (this.frameTrigs.length > 0) {
       const groups = groupTrigs(this.frameTrigs, TRIG_PER_FRAME);
@@ -1704,7 +1707,7 @@ export class Arena {
       case 'level': {
         const hx = this.hx * TILE;
         const hy = this.hy * TILE;
-        // Coluna de luz dourada que sobe na heroína (mesma arte do drop) + faíscas + "NV".
+        // Coluna de luz dourada que sobe na heroína (mesma arte do drop) + faíscas + "+1".
         const lh = 70 / this.fxArt.beam.height;
         this.addSprite(this.fxArt.beam, hx, hy + 3, 0xffd84a, 1.1, (sp, k) => {
           sp.position.set(this.heroPx, this.heroPy + 3);
@@ -1722,7 +1725,10 @@ export class Arena {
           s.alpha = 0.95 * (1 - k);
         });
         this.lightBoost = 1;
-        this.number(`NV${e.level}`, hx, hy - 26, INFO_COLORS.level, true);
+        // Quantos subiram (dois de uma vez vêm num evento só); o nível em si já está no HUD e na crônica.
+        const gain = this.heroLevel > 0 ? Math.max(1, e.level - this.heroLevel) : 1;
+        this.heroLevel = e.level;
+        this.number(`+${gain}`, hx, hy - 26, INFO_COLORS.level, true);
         break;
       }
       case 'trig':

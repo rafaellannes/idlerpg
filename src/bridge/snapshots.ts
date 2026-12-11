@@ -23,6 +23,8 @@ export interface FrameSnapshot {
     x: number; y: number; face: number; hp: number; maxHp: number; mana: number; maxMana: number;
     fury: number; furyMax: number; cast: string | null; castFrac: number; moving: boolean; hurt: boolean;
     potions: number; potionsMax: number; buffs: { id: string; frac: number }[];
+    /** Nível atual: a arena diz quantos níveis subiram ("+1") sobre a cabeça. */
+    level?: number;
     /** Aura equipada (sempre ligada): a arena desenha um aro nos pés da heroína. */
     aura: string | null;
     /** Altura do Salto (0 no chão, 1 no alto do arco): a arena levanta a heroína e deixa a sombra no chão. */

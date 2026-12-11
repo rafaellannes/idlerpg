@@ -1196,3 +1196,6 @@ Formato: data — decisão — por quê.
   - **Cinza que sobra é do simulador, não do jogo:** o bot do `balance` fica com 10–25 mil porque o filtro `beginner`
     desmancha as peças comuns e ele não usa o Crisol. Ligando o Crisol (`botOptions.crucible`), sobram 311–771. Nenhum
     número mudou; falta o `balance` jogar com o Crisol.
+- **2026-12-11 — A subida de nível diz "+1" sobre a cabeça (F3, tabela da game-feel).** Sai o "NV n": o nível já está no HUD
+  e na crônica. Dois níveis de uma vez vêm num evento só da simulação, então o quadro leva `hero.level` e a arena mostra
+  "+2" pela diferença para o quadro anterior.

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { Arena, MAX_CORPSES, MAX_EFFECTS } from '../../src/render/arena';
 import { HERO_CLIPS, SKILL_CLIP } from '../../src/render/heroAnim';
@@ -371,6 +371,19 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
 
     // Assert
     expect(errors).toEqual([]);
+  });
+
+  it('subida de nível: "+1" sobre a cabeça, e "+2" quando sobem dois de uma vez', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const said = vi.spyOn(arena as unknown as { number: (text: string) => unknown }, 'number');
+    const levelUp = (n: number) => { s.g.char!.level += n; s.run.pushFx({ t: 'level', level: s.g.char!.level }); };
+
+    // Act
+    await play(s, 'peso-nivel-mais', 6, [], (t) => { if (t === 1) levelUp(1); if (t === 4) levelUp(2); });
+
+    // Assert
+    expect(said.mock.calls.map((c) => c[0]).filter((t) => /^(\+\d$|NV)/.test(String(t)))).toEqual(['+1', '+2']);
   });
 
   it('drops por raridade, com "melhor que o equipado"', async () => {

@@ -127,6 +127,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     phase: run.phase,
     phaseFrac: run.phase === 'fight' || run.phase === 'toExit' ? 0 : 1 - run.phaseT / phaseMax,
     hero: {
+      level: c.level,
       x: h.x, y: h.y, face: h.face, hp: Math.max(0, h.hp), maxHp: st.life, mana: h.mana, maxMana: st.mana,
       fury: h.fury, furyMax: st.furyMax, cast: h.castSkill ?? (h.channel ? (run.skills[h.channel.slot]?.def.id ?? null) : null),
       castFrac: h.castMax > 0 ? 1 - h.castT / h.castMax : 0, moving: h.moving, hurt: h.hurtT > 0,
