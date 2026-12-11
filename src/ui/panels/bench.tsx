@@ -1,10 +1,11 @@
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { SfxName } from '../../audio/sfx';
 import type { AffixView, BenchView, CrucibleView, ItemView, StateSnapshot } from '../../bridge/snapshots';
-import { fmt, names, t } from '../../i18n';
+import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton, ItemCarta, Numero, UniqueBlock } from '../kit';
-import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
+import { RARITY_SHAPE, affixNum, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
 import { LOCK_ICON, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
@@ -29,6 +30,18 @@ const POCKET = ['polish', 'ash', 'ascension', 'reforge', 'gold'] as const;
 const SPARKS: readonly [number, number][] = [[200, 70], [215, 95], [232, 60], [248, 104], [262, 78], [276, 110], [290, 66], [304, 98], [318, 74], [334, 90], [190, 52], [350, 58]];
 /** Tempo em que o resultado da forja fica à mostra nos três números (ms). */
 const RESULT_MS = 2600;
+/** Passo da revelação dos afixos que a forja trouxe, um a um (ms); clique ou tecla mostram todos de uma vez. */
+export const REVEAL_MS = 150;
+/**
+ * Sons da forja (skill game-feel, tabela "Forge"): a martelada, cada afixo revelado (o tom sobe 2 semitons por afixo) e o
+ * T1. Os nomes vêm da F3 (src/audio/sfx.ts); null usa o som de antes na martelada e fica em silêncio nos outros dois.
+ */
+export const FORGE_SFX: { strike: SfxName | null; affix: SfxName | null; top: SfxName | null } = { strike: null, affix: null, top: null };
+
+/** Movimento reduzido: "Reduzir tremidas e flashes" das Opções ou o pedido do sistema. */
+function calm(): boolean {
+  return prefs.peek().reduceFx || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
 
 /** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
 const lastTool = signal<Tool>('polish');
@@ -102,6 +115,36 @@ function Forge({ state }: { state: StateSnapshot }) {
   }, [n]);
   const fresh = b?.last && shown !== null && b.last.n === shown ? b.last : null;
 
+  // Revelação dos afixos novos (na ordem do worker), um a cada REVEAL_MS, com som; o T1 tem o dele. Movimento reduzido mostra
+  // todos de uma vez; clique ou tecla pulam para o fim.
+  const [rev, setRev] = useState<{ n: number; step: number }>({ n: -1, step: 0 });
+  const total = fresh?.reveal.length ?? 0;
+  const step = !fresh ? 0 : rev.n === fresh.n ? rev.step : calm() ? total : 0;
+  useEffect(() => {
+    if (!fresh || total === 0) return;
+    const fn = fresh.n;
+    if (calm()) { setRev({ n: fn, step: total }); return; }
+    const list = fresh.reveal;
+    let i = 0;
+    let timer = 0;
+    const next = () => {
+      const r = list[i];
+      i++;
+      setRev({ n: fn, step: i });
+      const name = r?.top ? FORGE_SFX.top ?? FORGE_SFX.affix : FORGE_SFX.affix;
+      if (name) play(name, (i - 1) * 2);
+      if (i < list.length) timer = window.setTimeout(next, REVEAL_MS);
+      else stop();
+    };
+    const skip = () => { window.clearTimeout(timer); i = list.length; setRev({ n: fn, step: list.length }); stop(); };
+    const stop = () => { window.removeEventListener('keydown', skip, true); window.removeEventListener('pointerdown', skip, true); };
+    setRev({ n: fn, step: 0 });
+    timer = window.setTimeout(next, REVEAL_MS);
+    window.addEventListener('keydown', skip, true);
+    window.addEventListener('pointerdown', skip, true);
+    return () => { window.clearTimeout(timer); stop(); };
+  }, [fresh?.n]);
+
   // Fusão nova no Crisol: a carta do resultado, a bacia brilha e os três números contam por um tempo.
   const cn = cr.last?.n ?? null;
   const crSeen = useRef(cn);
@@ -147,7 +190,7 @@ function Forge({ state }: { state: StateSnapshot }) {
     setHover(null);
     if (tool === 'crucible') return;
     const r = await act(affixId ? { type: 'craft', recipe: 'refine', itemId: b.item.id, affixId } : { type: 'craft', recipe: tool, itemId: b.item.id });
-    if (r.ok) play(tool === 'temper' ? 'material' : 'drop1');
+    if (r.ok) play(FORGE_SFX.strike ?? (tool === 'temper' ? 'material' : 'drop1'));
   };
   const pick = (id: string, el: Element) => {
     setHover(null);
@@ -198,7 +241,7 @@ function Forge({ state }: { state: StateSnapshot }) {
           {b ? <Heat b={b} tool={tool} onHover={enter} onLeave={leave} /> : null}
         </div>
         <div class="bc-direita">
-          {b ? <PieceCard b={b} tool={tool} fresh={fresh} onUse={(id) => void use(id)} onAim={setAim} /> : null}
+          {b ? <PieceCard b={b} tool={tool} fresh={fresh} step={step} onUse={(id) => void use(id)} onAim={setAim} /> : null}
           {b ? <Preview b={b} tool={tool} aim={aim} touch={touch} ok={tool !== 'refine' && toolOk(tool)} onUse={() => void use()} /> : null}
         </div>
         </>}
@@ -304,15 +347,43 @@ function Heat({ b, tool, onHover, onLeave }: { b: BenchView; tool: Tool; onHover
  * A carta da peça: nome na cor da raridade, base, os números da base, os afixos com o tier e a faixa e os espaços
  * livres. Na Reforja, cada afixo tem o Grampo; no Afinar, os que podem subir pulsam e um clique afina.
  */
-function PieceCard({ b, tool, fresh, onUse, onAim }: {
-  b: BenchView; tool: Tool; fresh: BenchView['last']; onUse: (affixId: string) => void; onAim: (id: string | null) => void;
+function PieceCard({ b, tool, fresh, step, onUse, onAim }: {
+  b: BenchView; tool: Tool; fresh: BenchView['last']; step: number; onUse: (affixId: string) => void; onAim: (id: string | null) => void;
 }) {
   const act = useAct();
   const it = b.item;
   const base = it.base;
-  // afixos que mudaram na última forja (para piscar em dourado): os que não existiam iguais antes
-  const was = fresh ? new Set(fresh.before.affixes.map((a) => `${a.id}:${a.tier}:${a.value}`)) : null;
-  const free = Math.max(0, b.maxAffixes - it.affixes.length);
+  // Revelação da última forja (ordem do worker): o afixo de índice i aparece no passo i + 1. Até lá a linha mostra o que
+  // havia ali (o mesmo afixo antes, ou um dos que saíram, na ordem), apagado; revelada, vira o novo, com o tier e o número
+  // de antes riscados ao lado se o afixo é o mesmo. O T1 ganha o flash dele. A carta não cresce: os que saíram viram uma
+  // linha só.
+  const order = new Map((fresh?.reveal ?? []).map((r, i) => [r.affixId, i]));
+  const gone = fresh?.gone ?? [];
+  const inPlace = new Map<string, AffixView>();
+  let k = 0;
+  for (const r of fresh?.reveal ?? []) { if (!r.was && gone[k]) inPlace.set(r.affixId, gone[k++]!); }
+  const row = (a: AffixView): { cls: string; tier: ComponentChildren; text: ComponentChildren } => {
+    const i = order.get(a.id);
+    const r = i === undefined ? null : fresh!.reveal[i]!;
+    if (!r || i === undefined) {
+      return { cls: '', tier: <span class={`bc-t t${a.tier}`} aria-hidden="true">T{a.tier}</span>, text: <span>{affixText(a)} <span class="range">{affixRange(a)}</span></span> };
+    }
+    if (i >= step) {
+      const old = r.was ?? inPlace.get(a.id) ?? null;
+      return old
+        ? { cls: 'bc-espera', tier: <span class={`bc-t t${old.tier}`} aria-hidden="true">T{old.tier}</span>, text: <span>{affixText(old)}</span> }
+        : { cls: 'bc-espera', tier: <span class="bc-t" aria-hidden="true">?</span>, text: <span>…</span> };
+    }
+    return {
+      cls: `bc-revela${r.top ? ' t1' : ''}`,
+      tier: <span class={`bc-t t${a.tier}`} aria-hidden="true">T{a.tier}</span>,
+      text: (
+        <span>{affixText(a)} <span class="range">{affixRange(a)}</span>
+          {r.was ? <> <small class="bc-antes">{t('bench.before')} <s>T{r.was.tier} · {affixNum(r.was.value)}</s></small></> : null}</span>
+      ),
+    };
+  };
+  const free = Math.max(0, b.maxAffixes - it.affixes.length - (gone.length > 0 ? 1 : 0));
   return (
     <section class={`bc-carta r${it.rarity}`} aria-labelledby="bc-carta-nome">
       <div class="faixa">
@@ -329,17 +400,17 @@ function PieceCard({ b, tool, fresh, onUse, onAim }: {
         </div>
       ) : null}
       <ul class="bc-afixos">
-        {it.implicits.map((a) => (
-          <li key={a.id} class="bc-afixo implicito">
-            <span class="bc-t fx" aria-hidden="true">★</span><span>{affixText(a)} <span class="range">{affixRange(a)}</span></span>
-            {tool === 'polish' ? <Chance b={b} id={a.id} /> : <span />}
-          </li>
-        ))}
+        {it.implicits.map((a) => {
+          const r = row(a);
+          return (
+            <li key={a.id} class={`bc-afixo implicito ${r.cls}`}>
+              <span class="bc-t fx" aria-hidden="true">★</span>{r.text}
+              {tool === 'polish' ? <Chance b={b} id={a.id} /> : <span />}
+            </li>
+          );
+        })}
         {it.affixes.map((a) => {
-          // a classe alterna a cada forja (novo0/novo1) para a animação tocar de novo na mesma linha
-          const novo = was && !was.has(`${a.id}:${a.tier}:${a.value}`) ? `novo${(fresh?.n ?? 0) % 2}` : '';
-          const tier = <span class={`bc-t t${a.tier}`} aria-hidden="true">T{a.tier}</span>;
-          const text = <span>{affixText(a)} <span class="range">{affixRange(a)}</span></span>;
+          const { cls: novo, tier, text } = row(a);
           if (tool === 'refine') {
             const r = b.refine.find((x) => x.affixId === a.id);
             const cap = !r || r.reason === 'craft.err.tierCap' || r.toTier < 1;
@@ -369,6 +440,12 @@ function PieceCard({ b, tool, fresh, onUse, onAim }: {
           }
           return <li key={a.id} class={`bc-afixo ${novo}`}>{tier}{text}{tool === 'polish' ? <Chance b={b} id={a.id} /> : <span />}</li>;
         })}
+        {gone.length > 0 ? (
+          <li key="saiu" class="bc-afixo bc-saiu">
+            <span aria-hidden="true">−</span>
+            <span>{tn('bench.gone', gone.length)}<span class="so-leitor">: {gone.map((a) => affixText(a)).join('; ')}</span></span><span />
+          </li>
+        ) : null}
         {Array.from({ length: free }, (_, i) => <li key={`livre${i}`} class="bc-afixo livre"><span /><span>{t('bench.free')}</span><span /></li>)}
       </ul>
       {it.unique ? <div class="bc-unico"><UniqueBlock u={it.unique} /></div> : null}

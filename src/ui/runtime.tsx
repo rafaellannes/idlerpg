@@ -47,9 +47,10 @@ export function useRuntime(): Runtime {
   return r;
 }
 
-export function useSfx(): (name: SfxName) => void {
+/** Toca um som pelo nome; `semis` sobe o tom (sequências, como os afixos revelados um a um). */
+export function useSfx(): (name: SfxName, semis?: number) => void {
   const { sfx } = useRuntime();
-  return (name) => sfx?.play(name);
+  return (name, semis = 0) => sfx?.play(name, 0, semis);
 }
 
 // ─────────────── confirmação (só para ações difíceis de desfazer) ───────────────

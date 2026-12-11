@@ -1073,3 +1073,8 @@ Formato: data — decisão — por quê.
 
 - 2026-12-11 (F3, forja): sons `forge` (martelada), `affix` (cada afixo revelado) e `forgeT1` em `src/audio/sfx.ts`.
   A ordem, o tempo e o tom subindo ficam na Bancada (F10b, `FORGE_SFX`).
+- **2026-12-11 — A forja revela os afixos um a um, no lugar, sem a carta crescer (F10b).** A ordem, o tier, o T1 e o "antes"
+  vêm do worker (`bench.last.reveal`/`gone`); mudou é o que a carta mostra (tier e valor), não o sorteio escondido. A
+  primeira versão punha uma linha riscada por afixo que saiu e a Reforja de 5 afixos crescia a carta 170 px e esmagava a
+  prévia em 1440; ficou a troca no lugar (a linha à espera mostra o que havia ali) e uma linha só para os que saíram. Passo
+  de 150 ms (a skill pede 120–180), pular com qualquer tecla ou toque, nada disso com movimento reduzido.

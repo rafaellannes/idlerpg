@@ -1449,9 +1449,19 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .bc-afixo .bc-teto { font: var(--fs-s) var(--t-titulo); color: var(--pedra); }
 .bc-afixo.preso { border-color: #5a8cff; background: #1a2050aa; }
 .bc-afixo.livre span { color: #6e5f80; font-style: italic; }
-.bc-afixos .novo0 { animation: bc-novo0 0.9s ease-out; } .bc-afixos .novo1 { animation: bc-novo1 0.9s ease-out; }
-@keyframes bc-novo0 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
-@keyframes bc-novo1 { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+/* Revelação da forja (skill game-feel, "Forge"): o afixo espera como era, apagado; aparece com um brilho curto e o "antes"
+   riscado embaixo; o T1 tem flash próprio e fica com a borda dourada (a borda fica também sem animação). */
+.bc-afixos .bc-espera { opacity: 0.4; }
+.bc-afixos .bc-revela { animation: bc-revela 0.45s ease-out; }
+.bc-afixos .bc-revela.t1 { border-color: #ffe9a8; background: #ffc04a1f; animation: bc-t1 0.75s ease-out; }
+.bc-afixos .bc-revela.t1 .bc-t { animation: bc-t1-selo 0.75s ease-out; }
+@keyframes bc-revela { 0% { background: #ffc04a66; transform: translateX(-4px); } 100% { background: transparent; transform: none; } }
+@keyframes bc-t1 { 0% { background: #fff3c8; box-shadow: 0 0 18px 6px #ffd76acc; } 30% { background: #ffc04a88; } 100% { background: #ffc04a1f; box-shadow: none; } }
+@keyframes bc-t1-selo { 0% { transform: scale(1.7); filter: brightness(2); } 100% { transform: none; filter: none; } }
+.bc-antes { font-size: var(--fs-s); color: var(--pedra-clara); white-space: nowrap; }
+.bc-antes s { text-decoration-color: #c0392b; }
+.bc-afixo.bc-saiu { min-height: 24px; font-size: var(--fs-s); color: var(--pedra-clara); }
+.bc-afixo.bc-saiu > span:first-child { text-align: center; color: #c0392b; }
 .bc-grampo { width: 44px; height: 36px; padding: 0; display: grid; place-items: center; cursor: pointer; background: #15111b; border: 2px solid #3b3248; }
 .bc-grampo img { width: auto; height: auto; image-rendering: pixelated; filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8); }
 .bc-grampo:hover { border-color: var(--bronze); }
@@ -1490,7 +1500,7 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .forja .item.na:focus-visible { outline-color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) {
   .bc-peca.alvo, button.bc-afixo.alvo { animation: none; }
-  .bc-peca-arte.golpe img, .bc-faiscas i, .bc-afixos .novo0, .bc-afixos .novo1 { animation: none; }
+  .bc-peca-arte.golpe img, .bc-faiscas i, .bc-afixos .bc-revela, .bc-afixos .bc-revela.t1, .bc-afixos .bc-revela.t1 .bc-t { animation: none; }
 }
 /* computador baixo (1280 × 720 e afins): a bigorna menor e as peças numa fileira só */
 @media (max-height: 800px) and (min-width: 901px) {

@@ -482,8 +482,14 @@ export interface BenchView {
   /**
    * Última forja neste item: como era antes, o ganho (fração) de DPS e vida efetiva e as diferenças absolutas dos três
    * números (`delta`); os ganhos são null se não está equipado. `n` conta as forjas (a tela anima a cada uma).
+   * `reveal`: os afixos (implícitos inclusive) que entraram ou mudaram, na ordem da carta, com o tier, se é o melhor tier
+   * (`top`, o T1 que ganha flash próprio) e como eram antes (`was`, null se entrou agora); `gone`: os que saíram.
    */
-  last: { recipe: string; before: ItemView; dps: number | null; ehp: number | null; delta: { dps: number; life: number; ehp: number } | null; n: number } | null;
+  last: {
+    recipe: string; before: ItemView; dps: number | null; ehp: number | null; delta: { dps: number; life: number; ehp: number } | null; n: number;
+    reveal: { affixId: string; tier: number; top: boolean; was: AffixView | null }[];
+    gone: AffixView[];
+  } | null;
 }
 
 export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean }

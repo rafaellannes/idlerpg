@@ -764,6 +764,21 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Revelação da forja na Bancada (frente F10b, 2026-12-11)
+
+- **Feito:** o retorno da forja pela tabela "Forge" da skill game-feel. O worker manda em `bench.last.reveal` os afixos
+  (implícitos inclusive) que entraram ou mudaram no que a carta mostra (tier e valor), na ordem da carta, com o tier, `top`
+  (T1) e como eram (`was`), e em `gone` os que saíram (`forgeReveal` em `src/sim/snapshot.ts`). A carta revela um a cada
+  `REVEAL_MS` (150 ms): à espera, a linha mostra o que havia ali (o mesmo afixo antes, ou um dos que saíram), apagado;
+  revelada, vira o novo com "antes T4 · 14" riscado ao lado; o T1 tem flash e borda dourada; os que saíram são uma linha só
+  ("5 afixos saíram", a lista para leitor de tela), para a carta não crescer. Clique ou tecla mostram tudo; "Reduzir tremidas
+  e flashes" ou prefers-reduced-motion mostram tudo de uma vez, sem animação (a borda do T1 fica).
+- **Sons:** ponto de chamada em `FORGE_SFX` (`src/ui/panels/bench.tsx`: `strike`, `affix`, `top`), null até a F3 mandar os
+  nomes; o afixo sobe 2 semitons por passo (`useSfx` aceita `semis`).
+- **Testes:** `tests/sim/forgeReveal.test.ts`, `tests/ui/panels/bench.test.tsx` (ordem, espera, pular com tecla e clique,
+  movimento reduzido, T1 e sons) e `tests/browser/layout.test.tsx` "Bancada: revelação da forja" (1440 e 360, a carta não
+  cresce uma linha por afixo que saiu); capturas em `docs/auditoria/2026-12-10-f10b/forja/`.
+
 ## Prateleira de Insígnias no Mercador (frente F10b, 2026-12-11)
 
 - **Feito:** a vista "Mercador · Prateleira" do esqueleto prototipo-insignias dentro da tela do Mercador: três ofertas (uma

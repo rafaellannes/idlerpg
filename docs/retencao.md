@@ -451,6 +451,17 @@ Ideias concretas para o Oathbrand (propostas para a coordenação, em ordem de c
    mais "Crias", com o número, para quem joga parado ler o progresso da sala de longe.
 
 
+### Revelação da forja: um a um, com o melhor brilhando mais (F10b, 2026-12-11)
+
+Referências: o resultado de uma ação que custa recurso vale mais quando chega em partes, com antecipação curta e o tamanho
+do evento lido pelo efeito ("Juice it or lose it", Jonasson e Purho, GDC Europe 2012); abrir pacote no Hearthstone revela
+carta a carta e a raridade alta tem brilho e som próprios. O contrato ético vale: a espera é curta e sempre pode ser pulada.
+
+- [x] **Um a um, curto**: 150 ms por afixo, na ordem da carta; clique ou tecla mostram tudo.
+- [x] **O melhor se destaca**: o T1 tem flash e borda dourada (e o som dele quando a F3 mandar o nome).
+- [x] **Antes e depois**: a linha troca no lugar; o mesmo afixo mostra o tier e o número de antes riscados.
+- [x] **Sem cobrar paciência de quem pediu calma**: movimento reduzido mostra tudo na hora.
+
 ### Prateleira de Insígnias (F1, 2026-12-11)
 
 Escolha em vez de sorteio na compra, preço à vista, sem relógio: as ofertas mudam por mapa jogado, nunca pelo tempo, e

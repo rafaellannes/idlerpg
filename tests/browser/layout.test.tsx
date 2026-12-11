@@ -22,7 +22,7 @@ import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
 import { pushToasts } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
 import { userEvent } from 'vitest/browser';
-import { BenchPanel, BenchPocket, resetBenchTool } from '../../src/ui/panels/bench';
+import { BenchPanel, BenchPocket, REVEAL_MS, pickTool, resetBenchTool } from '../../src/ui/panels/bench';
 import { MerchantPanel, MerchantPocket, resetMerchant } from '../../src/ui/panels/merchant';
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
@@ -695,6 +695,55 @@ describe('peças travadas nas listas (Bancada, Crisol e Mercador): o cadeado da 
     expect(marks.flatMap((m) => lockProblems(m.querySelector<HTMLImageElement>('img')!, m.closest<HTMLElement>('.mc-linha')!))).toEqual([]);
     expect(outside([...marks, ...buttons])).toEqual([]);
     expect(covered(buttons)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+});
+
+describe('Bancada: revelação da forja (skill game-feel, "Forge")', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetBenchTool(); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('Reforja: antes, e depois com os afixos novos revelados, o que saiu riscado e o T1 dourado, tudo dentro da carta ($tela)', async ({ tela, w, h }) => {
+    // Arrange: a arma Primorosa na bigorna com a Reforja; depois da forja, um dos afixos novos é T1
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    pickTool('reforge');
+    let game!: Game;
+    const before = forgeState((g) => { game = g; });
+    mountBench(before);
+    await fontsLoaded();
+    const card = await waitFor(() => document.querySelector<HTMLElement>('.bc-carta'));
+    card.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-forja-antes-${tela}.png` });
+    const cardBefore = card.getBoundingClientRect().height;
+    game.apply({ type: 'craft', recipe: 'reforge', itemId: game.char!.equipment.weapon!.id });
+    game.char!.equipment.weapon!.affixes[1]!.tier = 1;
+    const after = buildState(game, []);
+    const n = after.bench!.last!.reveal.length;
+
+    // Act
+    const t0 = performance.now();
+    mountBench(after);
+    await waitFor(() => (document.querySelectorAll('.bc-revela').length === n ? true : null));
+    const took = performance.now() - t0;
+    document.querySelector<HTMLElement>('.bc-carta')!.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 120));
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-forja-depois-${tela}.png` });
+
+    // Assert
+    const box = document.querySelector<HTMLElement>('.bc-carta')!.getBoundingClientRect();
+    const rows = [...document.querySelectorAll<HTMLElement>('.bc-revela, .bc-saiu')];
+    expect(n).toBeGreaterThan(1);
+    expect(took).toBeLessThan(REVEAL_MS * n + 600);
+    expect(document.querySelectorAll('.bc-revela.t1').length).toBe(1);
+    expect(document.querySelectorAll('.bc-saiu').length).toBe(after.bench!.last!.gone.length > 0 ? 1 : 0);
+    // a carta não cresce uma linha por afixo que saiu (eram 5 × 34 px): os que saíram são uma linha só, mais uma linha que
+    // pode quebrar em duas
+    expect(box.height).toBeLessThanOrEqual(cardBefore + 48);
+    expect(rows.filter((r) => { const q = r.getBoundingClientRect(); return q.left < box.left - 1 || q.right > box.right + 1; })).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 });

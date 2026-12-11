@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
@@ -8,11 +8,13 @@ import { setLang, t } from '../../../src/i18n';
 import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
-import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
+import { BenchPanel, FORGE_SFX, REVEAL_MS, resetBenchTool } from '../../../src/ui/panels/bench';
+import type { Sfx } from '../../../src/audio/sfx';
+import { prefs, setPrefs } from '../../../src/ui/prefs';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 import { makeItem } from '../../sim/helpers';
 import { generateUnique } from '../../../src/sim/items';
-import { rarityLabel } from '../../../src/ui/format';
+import { affixText, rarityLabel } from '../../../src/ui/format';
 
 afterEach(() => {
   cleanup();
@@ -170,8 +172,9 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
     expect(document.querySelector('.bc-peca-arte')!.classList.contains('golpe')).toBe(true);
   });
 
-  it('depois de forjar, o foco do teclado fica na peça e os afixos que mudaram piscam', () => {
+  it('depois de forjar, o foco do teclado fica na peça e os afixos que mudaram aparecem', () => {
     // Arrange
+    vi.useFakeTimers();
     const g = forgeGame();
     const id = g.char!.equipment.weapon!.id;
     const before = buildState(g, []);
@@ -184,12 +187,16 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
 
     // Act
     rerender(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={after} /></RuntimeProvider>);
+    act(() => { vi.advanceTimersByTime(REVEAL_MS * 10); });
+    vi.useRealTimers();
 
     // Assert
     const changed = after.bench!.item.affixes.filter((a, i) => a.value !== before.bench!.item.affixes[i]!.value).length;
     expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Peça na bigorna/ }));
     expect(changed).toBeGreaterThan(0);
-    expect(document.querySelectorAll('.bc-afixos .novo1').length).toBe(changed);
+    expect(document.querySelectorAll('.bc-afixos li:not(.implicito).bc-revela, .bc-afixos li:not(.implicito) .bc-revela').length).toBe(changed);
+    // Polimento: o mesmo afixo com outro valor, então o de antes aparece riscado embaixo
+    expect(document.querySelectorAll('.bc-revela .bc-antes').length).toBe(after.bench!.last!.reveal.length);
   });
 
   it('ao abrir a tela com uma forja antiga, nada pisca nem mostra ▲', () => {
@@ -202,7 +209,7 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
     // Assert
     expect(state.bench!.last).not.toBeNull();
     expect(document.querySelector('.bc-peca-arte')!.classList.contains('golpe')).toBe(false);
-    expect(document.querySelectorAll('.bc-afixos .novo0, .bc-afixos .novo1').length).toBe(0);
+    expect(document.querySelectorAll('.bc-afixos .bc-revela, .bc-afixos .bc-espera, .bc-saiu').length).toBe(0);
   });
 
   it('Afinar: o afixo que pode subir vira botão e um clique afina esse afixo', () => {
@@ -353,7 +360,113 @@ describe('BenchPanel: títulos em sequência (achado A5, heading-order)', () => 
   });
 });
 
+describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    setPrefs({ reduceFx: false });
+    FORGE_SFX.affix = null;
+    FORGE_SFX.top = null;
+  });
+
+  it('revela os afixos que a forja trouxe um a um, na ordem do worker, e o de antes fica riscado embaixo', () => {
+    // Arrange
+    vi.useFakeTimers();
+    const { before, after, client } = reforged();
+    const { rerender } = renderBench(before, client);
+    const total = after.bench!.last!.reveal.length;
+
+    // Act
+    rerender(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={after} /></RuntimeProvider>);
+    const waiting = document.querySelectorAll('.bc-espera').length;
+    // à espera, a linha mostra o afixo que havia ali (um dos que saíram), apagado
+    const firstOld = after.bench!.last!.gone[0]!;
+    const waitingText = document.querySelector('.bc-espera')!.textContent;
+    act(() => { vi.advanceTimersByTime(REVEAL_MS); });
+    const one = document.querySelectorAll('.bc-revela').length;
+    act(() => { vi.advanceTimersByTime(REVEAL_MS * total); });
+
+    // Assert
+    expect(total).toBeGreaterThan(1);
+    expect(waiting).toBe(total);
+    expect(waitingText).toContain(affixText(firstOld));
+    expect(one).toBe(1);
+    expect(document.querySelectorAll('.bc-revela').length).toBe(total);
+    expect(document.querySelectorAll('.bc-espera').length).toBe(0);
+    const firstId = after.bench!.last!.reveal[0]!.affixId;
+    const first = [...after.bench!.item.implicits, ...after.bench!.item.affixes].find((a) => a.id === firstId)!;
+    expect(document.querySelector('.bc-revela')!.textContent).toContain(affixText(first));
+    const gone = after.bench!.last!.gone.length;
+    expect(gone).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.bc-saiu').length).toBe(1);
+    expect(document.querySelector('.bc-saiu')!.textContent).toContain(String(gone));
+  });
+
+  it('uma tecla ou um clique mostram todos de uma vez', () => {
+    for (const skip of [() => fireEvent.keyDown(window, { key: ' ' }), () => fireEvent.pointerDown(document.body)]) {
+      // Arrange
+      vi.useFakeTimers();
+      const { before, after, client } = reforged();
+      const { rerender } = renderBench(before, client);
+      rerender(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={after} /></RuntimeProvider>);
+
+      // Act
+      act(() => { skip(); });
+
+      // Assert
+      expect(document.querySelectorAll('.bc-revela').length).toBe(after.bench!.last!.reveal.length);
+      cleanup();
+      vi.useRealTimers();
+    }
+  });
+
+  it('com "Reduzir tremidas e flashes", nada espera: tudo aparece na hora', () => {
+    // Arrange
+    setPrefs({ reduceFx: true });
+    const { before, after, client } = reforged();
+    const { rerender } = renderBench(before, client);
+
+    // Act
+    rerender(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={after} /></RuntimeProvider>);
+
+    // Assert
+    expect(prefs.peek().reduceFx).toBe(true);
+    expect(document.querySelectorAll('.bc-espera').length).toBe(0);
+    expect(document.querySelectorAll('.bc-revela').length).toBe(after.bench!.last!.reveal.length);
+  });
+
+  it('o T1 (top do worker) ganha o flash dele e o som dele; os outros sobem o tom a cada afixo', () => {
+    // Arrange
+    vi.useFakeTimers();
+    const { before, after, client } = reforged();
+    after.bench!.last!.reveal[1]!.top = true;
+    FORGE_SFX.affix = 'material';
+    FORGE_SFX.top = 'better';
+    const calls: [string, number, number][] = [];
+    const sfx = { play: (name: string, delay = 0, semis = 0) => { calls.push([name, delay, semis]); } } as unknown as Sfx;
+    const { rerender } = render(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={before} /></RuntimeProvider>);
+
+    // Act
+    rerender(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={after} /></RuntimeProvider>);
+    act(() => { vi.advanceTimersByTime(REVEAL_MS * 10); });
+
+    // Assert
+    const n = after.bench!.last!.reveal.length;
+    expect(document.querySelectorAll('.bc-revela.t1').length).toBe(1);
+    expect(calls.map((c) => c[0])).toEqual(Array.from({ length: n }, (_, i) => (i === 1 ? 'better' : 'material')));
+    expect(calls.map((c) => c[2])).toEqual(Array.from({ length: n }, (_, i) => i * 2));
+  });
+});
+
 // Helpers
+
+/** Reforja na arma Primorosa: antes e depois da forja, com o cliente falso. */
+function reforged(): { before: StateSnapshot; after: StateSnapshot; client: GameClient } {
+  const g = forgeGame();
+  g.eco.grant('reforge', 2, 'teste');
+  const before = buildState(g, []);
+  g.apply({ type: 'craft', recipe: 'reforge', itemId: g.char!.equipment.weapon!.id });
+  return { before, after: buildState(g, []), client: fakeClient().client };
+}
 
 function forgeGame(select = true, after: (g: Game) => void = () => undefined, baseId = 'short_sword'): Game {
   setLang('pt-BR');

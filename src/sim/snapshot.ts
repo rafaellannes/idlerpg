@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BagMarkedView, BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { AffixView, BagMarkedView, BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef, VowDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -203,6 +203,23 @@ function upgradePlanOf(g: Game, c: Character, anyBetter: boolean): StateSnapshot
   const plan = g.upgradePlan();
   planCaches.set(g, { key, plan });
   return plan;
+}
+
+/**
+ * O que a forja mudou, para a carta revelar um a um: os afixos (implícitos primeiro, como na carta) que não existiam iguais
+ * antes no que a carta mostra (id, tier e valor; um sorteio novo que dá o mesmo número não conta), com o tier, se é o
+ * melhor (`top`: T1, só afixo) e como eram; e os que saíram (o id sumiu).
+ */
+export function forgeReveal(g: Game, before: Item, after: Item): { reveal: NonNullable<BenchView['last']>['reveal']; gone: AffixView[] } {
+  const old = itemView(g, before, false);
+  const now = itemView(g, after, false);
+  const was = new Map([...old.implicits, ...old.affixes].map((a) => [a.id, a]));
+  const ids = new Set([...now.implicits, ...now.affixes].map((a) => a.id));
+  const affixIds = new Set(now.affixes.map((a) => a.id));
+  const reveal = [...now.implicits, ...now.affixes]
+    .filter((a) => { const o = was.get(a.id); return !o || o.tier !== a.tier || o.value !== a.value; })
+    .map((a) => ({ affixId: a.id, tier: a.tier, top: a.tier === 1 && affixIds.has(a.id), was: was.get(a.id) ?? null }));
+  return { reveal, gone: old.affixes.filter((a) => !ids.has(a.id)) };
 }
 
 export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
@@ -824,7 +841,7 @@ function benchView(g: Game): BenchView | null {
     maxAffixes: maxAffixes(it.rarity),
     heatCost: { refine: DATA.economy.recipes.refine.heat, clamp: DATA.economy.recipes.clamp.heat },
     reforge: it.rarity === 0 ? null : { lose: it.affixes.length, min: Math.min(count[0], maxAffixes(it.rarity)), max: Math.min(count[1], maxAffixes(it.rarity)) },
-    last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp, delta: last.delta, n: last.n } : null,
+    last: last ? { recipe: last.recipe, before: itemView(g, last.before, !equipped), dps: last.dps, ehp: last.ehp, delta: last.delta, n: last.n, ...forgeReveal(g, last.before, it) } : null,
     preview: {
       bestTier: pv.bestTier,
       tiers: pv.tiers,

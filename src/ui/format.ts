@@ -41,9 +41,11 @@ export function rarityLabel(it: { rarity: number; unique?: { id: string } | null
   return t(`rarity.${it.rarity}`);
 }
 
-function num(v: number): string {
+/** O número de um afixo como a carta mostra (inteiro, ou uma casa com vírgula). */
+export function affixNum(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
 }
+const num = affixNum;
 
 export function affixText(a: AffixView): string {
   return t(`stat.${a.stat}`, { v: num(a.value) });
