@@ -85,18 +85,21 @@ main { padding: 18px 28px 28px; min-width: 0; }
 
 /* sacola por família */
 .familia { margin-bottom: 14px; }
-.legenda { margin: -4px 0 12px; font-size: 14px; color: var(--pedra); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.legenda img { width: 14px; height: 14px; }
-.familia h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 18px 'Alegreya SC'; }
+.legenda { margin: 0 0 14px; padding: 8px 10px; background: #120e18; border: 2px solid #2e2440; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+.leg-t { width: 100%; font: 15px 'Alegreya'; color: #d8cfe0; }
+.leg-t b { color: var(--bom); }
+.leg-c { display: inline-flex; align-items: center; gap: 5px; font: 700 15px 'Alegreya SC'; color: #e8e0f0; }
+.legenda img { width: 16px; height: 16px; image-rendering: pixelated; }
+.familia h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font: 700 20px 'Alegreya SC'; color: #f0e6d0; }
 .familia h3 .gem { width: 26px; height: 26px; }
-.familia h3 small { font: 15px 'Alegreya'; color: var(--pedra); font-weight: 400; }
+.fam-diz { margin: 0 0 10px; font: 16px/1.35 'Alegreya'; color: #d8cfe0; }
 .gemas { display: flex; flex-wrap: wrap; gap: 6px; }
 .gema { width: 64px; height: 64px; background: none; border: 2px solid transparent; padding: 0; position: relative; }
 .gema .gem { width: 60px; height: 60px; }
 .gema[aria-pressed="true"] { border-color: var(--ouro); background: #ffc04a14; }
 .gema.nao-cabe { opacity: .38; filter: grayscale(.8); }
 .gema .seta img { width: 12px; height: 12px; }
-.gema .qt { position: absolute; right: 2px; bottom: 0; font: 700 14px 'Alegreya SC'; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.gema .qt { position: absolute; right: -2px; bottom: -2px; min-width: 20px; height: 20px; display: grid; place-items: center; background: #1b1424; border: 2px solid var(--bronze); font: 700 14px 'Alegreya SC'; color: #fff2b0; }
 .gema .seta { position: absolute; left: 0; top: -2px; display: flex; align-items: center; gap: 1px; background: #0e0c12cc; padding: 0 2px; font: 700 12px 'Alegreya SC'; color: var(--bom); text-shadow: 0 1px 0 #000; }
 
 /* carta fixa (serve para toque) */
@@ -198,7 +201,7 @@ body.mercador #vista-mercador { display: block; }
         </section>
         <section class="painel" aria-labelledby="h-sacola">
           <h2 id="h-sacola">Insígnias guardadas</h2>
-          <p class="legenda">▲ sobe nesta skill: <img src="{{glyph:boss}}" alt=""> alvo · <img src="{{glyph:area}}" alt=""> limpeza · <img src="{{glyph:shield}}" alt=""> defesa</p>
+          <div class="legenda"><span class="leg-t"><b>▲</b> Melhora a skill escolhida em</span><span class="leg-c"><img src="{{glyph:boss}}" alt="">Alvo único</span><span class="leg-c"><img src="{{glyph:area}}" alt="">Limpeza</span><span class="leg-c"><img src="{{glyph:shield}}" alt="">Defesa</span></div>
           <div id="sacola"></div>
         </section>
         <section class="painel carta" id="carta" aria-live="polite"></section>
@@ -233,9 +236,9 @@ const G = { power: '{{glyph:power}}', area: '{{glyph:area}}', blood: '{{glyph:bl
   targets: '{{glyph:targets}}', speed: '{{glyph:speed}}', time: '{{glyph:time}}', boss: '{{glyph:boss}}', stun: '{{glyph:stun}}', crit: '{{glyph:crit}}', shield: '{{glyph:shield}}', fury: '{{glyph:fury}}' };
 const SOBE = { alvo: 'boss', limpeza: 'area', defesa: 'shield' };
 const FAM = {
-  force: { nome: 'Força', diz: 'mudam os números da skill' },
-  element: { nome: 'Elemento', diz: 'trocam o tipo do dano · uma por skill' },
-  trigger: { nome: 'Gatilho', diz: 'fazem algo acontecer' },
+  force: { nome: 'Força', diz: 'Aumentam os números da skill: dano, área, velocidade.' },
+  element: { nome: 'Elemento', diz: 'Trocam o tipo de dano. Só cabe uma por skill.' },
+  trigger: { nome: 'Gatilho', diz: 'Fazem algo acontecer quando a skill acerta ou mata.' },
 };
 // Regras de encaixe em palavras (o worker manda o motivo pronto).
 const SÓ = { area: 'Só skills de área', cd: 'Só skills com recarga', melee: 'Só skills corpo a corpo', buff: 'Só buffs', attack: 'Só skills de ataque' };
@@ -322,7 +325,7 @@ function desenhaSacola() {
   for (const [f, info] of Object.entries(FAM)) {
     const ids = Object.keys(INS).filter((id) => INS[id].fam === f && (sacola[id] ?? 0) > 0);
     const sec = document.createElement('div'); sec.className = 'familia';
-    sec.innerHTML = `<h3><span class="gem med ${f}"><img src="${M32[f]}" alt=""></span>${info.nome} <small>${info.diz}</small></h3><div class="gemas"></div>`;
+    sec.innerHTML = `<h3><span class="gem med ${f}"><img src="${M32[f]}" alt=""></span><span>${info.nome}</span></h3><p class="fam-diz">${info.diz}</p><div class="gemas"></div>`;
     const gemas = sec.querySelector('.gemas');
     if (!ids.length) gemas.innerHTML = '<span class="mvazia">Nenhuma guardada. O Mercador tem ofertas a cada mapa.</span>';
     for (const id of ids) {
