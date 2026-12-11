@@ -1199,3 +1199,8 @@ Formato: data — decisão — por quê.
 - **2026-12-11 — A subida de nível diz "+1" sobre a cabeça (F3, tabela da game-feel).** Sai o "NV n": o nível já está no HUD
   e na crônica. Dois níveis de uma vez vêm num evento só da simulação, então o quadro leva `hero.level` e a arena mostra
   "+2" pela diferença para o quadro anterior.
+- **2026-12-11 — Acessibilidade dos botões e do Modal (F10c, branch `claude/f10c-a11y-botoes`).** Foco do menu do HUD em
+  ciano por fora da peça: o bronze em cima do aro de bronze do lote C2 ficava a 1,55:1. Texto de botão desligado em
+  `#7d6e90` (3,6:1 sobre a peça apagada; era 2,96:1): o WCAG isenta controle desligado, mas o nome precisa ser legível. O
+  `Modal` do kit guarda o foco ao abrir, foca o campo que já se focou ou o ×, nunca a ação perigosa, prende Tab e Shift+Tab
+  e devolve o foco a quem abriu ao fechar (não havia helper de foco no projeto; os outros pontos repetem o padrão inline).

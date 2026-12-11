@@ -1555,3 +1555,12 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 Chefe +20% de vida e `xpCurve.growth` 1,175 (ver DECISOES). Chefe 33–54 s, nível 30 em 4,15–5,01 h, 1ª hora igual.
 Aberto: raro fora de 5–8 s em parte das builds, dreno de ouro 77–96%, `balance` sem Crisol (Cinza inflada), novidade
 abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).
+- **F10c, acessibilidade dos botões e do Modal (2026-12-11, branch `claude/f10c-a11y-botoes` sobre `a56c77d2`):**
+  - axe 4.13 em 15 telas a 1440 e 17 a 360: nenhuma violação (`docs/auditoria/2026-12-11-f10c-a11y/a11y/`); Esc fecha
+    todas as janelas; zoom 200% sem estouro;
+  - `tests/browser/contraste-botoes.test.tsx`: texto de cada variante (ferro, brasa, sangue, aceso, violeta, ação) em
+    normal, mouse, apertado, foco e desligado contra a face da peça; contorno de foco contra o fundo ou o aro; texto do
+    aviso, do modal e do cartão de morte contra a placa;
+  - `tests/browser/modal-foco.test.tsx`: askConfirm e APAGAR (foco entra, Tab preso, Esc fecha, foco volta);
+  - **Para depois:** `.bc-afixo.livre span` (`#6e5f80`, Bancada) sem medição; o "incompleto" `aria-allowed-role` do axe
+    (um por janela) sem investigar.

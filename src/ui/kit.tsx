@@ -232,11 +232,35 @@ export function useEscLayer(active: boolean, onClose: () => void): void {
   }, [active]);
 }
 
+/**
+ * Janela de confirmação. Teclado (WCAG 2.4.3 e 2.1.2, tests/browser/modal-foco): guarda quem tinha o foco ao abrir, leva
+ * o foco para dentro (o campo que já se focou, como o do APAGAR, ou o ×, nunca a ação perigosa), prende Tab e Shift+Tab
+ * dentro da janela e devolve o foco a quem abriu ao fechar.
+ */
 export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
   useEscLayer(true, p.onClose);
+  const box = useRef<HTMLDivElement>(null);
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => {
+    // os filhos se focam antes (efeitos de filho rodam primeiro), então só foca o × se o foco ainda estiver fora
+    if (!box.current?.contains(document.activeElement)) box.current?.querySelector<HTMLElement>('.modal-fechar')?.focus();
+    return () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); };
+  }, []);
+  const trapTab = (e: KeyboardEvent) => {
+    if (e.key !== 'Tab' || !box.current) return;
+    const list = [...box.current.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0);
+    if (list.length === 0) { e.preventDefault(); return; }
+    const first = list[0]!;
+    const last = list[list.length - 1]!;
+    const at = document.activeElement;
+    const inside = !!at && list.includes(at as HTMLElement);
+    if (e.shiftKey && (at === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !inside)) { e.preventDefault(); first.focus(); }
+  };
   return (
     <div class="modal-backdrop" onClick={p.onClose}>
-      <div class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+      <div ref={box} class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()} onKeyDown={trapTab}>
         <button type="button" class="fechar modal-fechar" aria-label={t('act.closeWhat', { what: p.title })} onClick={p.onClose}>×</button>
         <h2>{p.title}</h2>
         <div class="modal-body">{p.children}</div>
