@@ -27,7 +27,6 @@ import { SkillsScreen } from '../../src/ui/panels/skillScreen';
 import { SettingsPanel } from '../../src/ui/panels/settings';
 import { FilterPanel } from '../../src/ui/panels/filter';
 import { MapsPanel } from '../../src/ui/panels/maps';
-import { LeaguePanel } from '../../src/ui/panels/league';
 import { AttributesPanel } from '../../src/ui/panels/attributes';
 import { makeItem } from '../sim/helpers';
 import { generateUnique } from '../../src/sim/items';
@@ -110,7 +109,6 @@ describe('janelas sem controle nativo do navegador (skill game-ui)', () => {
     { nome: 'Opções', Panel: SettingsPanel },
     { nome: 'Filtro', Panel: FilterPanel },
     { nome: 'Mapas', Panel: MapsPanel },
-    { nome: 'Ruptura', Panel: LeaguePanel },
     { nome: 'Atributos', Panel: AttributesPanel },
   ])('$nome: nenhum select, caixa de marcar, rádio, range ou número, e os controles do kit cabem no celular', async ({ nome, Panel }) => {
     // Arrange
@@ -1301,7 +1299,6 @@ function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
     case 'bench': return <BenchPanel state={state} />;
     case 'merchant': return <MerchantPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;
-    case 'league': return <LeaguePanel state={state} />;
     case 'settings': return <SettingsPanel state={state} />;
   }
 }

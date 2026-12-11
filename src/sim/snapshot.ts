@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BenchView, CrucibleView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, CrucibleView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -19,7 +19,7 @@ import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
-import { batchVictims, legendXpToNext, xpToNext, type Game } from './game';
+import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -500,14 +500,29 @@ function treeView(g: Game, c: Character): TreeView {
   };
 }
 
+/**
+ * A resistência com menos folga (have − need) entre os checks; no empate, a primeira na ordem fogo, frio, raio. É a que
+ * a tela de Mapas mostra ao lado de vida e dano (a tela não escolhe nada). null quando o destino não pede resistência.
+ */
+export function worstRes(checks: readonly CheckResult[]): ResCheckKey | null {
+  let worst: CheckResult | null = null;
+  for (const k of checks) {
+    if (k.key !== 'resFire' && k.key !== 'resCold' && k.key !== 'resLight') continue;
+    if (!worst || k.have - k.need < worst.have - worst.need) worst = k;
+  }
+  return worst ? worst.key as ResCheckKey : null;
+}
+
 function zoneCard(g: Game, c: Character, zoneId: string, circle: number): ZoneCard {
   const z = DATA.zoneById.get(zoneId);
   if (!z) throw new Error(`zona ${zoneId}`);
-  const content = contentFor(zoneId, circle, g.s.tick, g.s.seed, g.circleZones());
+  // Nos Círculos, os checks com o Fervor daquele Círculo: é o que vale no próximo mapa lá (e o aviso antes de ir).
+  const content = contentFor(zoneId, circle, g.s.tick, g.s.seed, g.circleZones(), g.fervorOf(c, circle));
   const state: ZoneCard['state'] = circle > 0 ? (!g.circlesAvailable ? 'soon' : c.progress.circles ? 'open' : 'locked')
     : !g.inLimit(zoneId) ? 'soon' : c.progress.cleared.includes(zoneId) ? 'cleared' : g.zoneUnlocked(c, zoneId) ? 'open' : 'locked';
+  const checks = g.evaluateChecks(content);
   return {
-    zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks: g.evaluateChecks(content), bonus: content.bonus,
+    zone: zoneId, level: content.level, state, boss: z.boss, biome: z.biome, checks, bonus: content.bonus, worst: worstRes(checks),
     unique: uniqueOdds(g, c, content, z.boss),
   };
 }
@@ -533,12 +548,15 @@ function mapsView(g: Game, c: Character): MapsView {
     campaign: act.map((z) => zoneCard(g, c, z, 0)),
     circlesUnlocked: c.progress.circles && g.circlesAvailable,
     circlesSoon: !g.circlesAvailable,
-    circles: DATA.zones.circles.map((ci) => ({
-      n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
-      ...ruleView(circleRule({ circle: ci.n, lair: false })),
-      zones: g.circleZones().map((z) => zoneCard(g, c, z, ci.n)),
-      checks: g.evaluateChecks(contentFor(g.circleZones()[0] ?? 'z1', ci.n, g.s.tick, g.s.seed)),
-    })),
+    circles: DATA.zones.circles.map((ci) => {
+      const checks = g.evaluateChecks(contentFor(g.circleZones()[0] ?? 'z1', ci.n, g.s.tick, g.s.seed));
+      return {
+        n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
+        ...ruleView(circleRule({ circle: ci.n, lair: false })),
+        zones: g.circleZones().map((z) => zoneCard(g, c, z, ci.n)), checks, worst: worstRes(checks),
+      };
+    }),
+    bonusGain: { quant: DATA.zones.bonusZone.quant, rarity: DATA.zones.bonusZone.rarity },
     choice: { ...c.mapChoice },
     autoMode: c.autoMode,
     lair: {
@@ -575,7 +593,10 @@ function fervorView(g: Game, c: Character, running: number | null): FervorView {
     autoCap: unlocked ? g.fervorAutoCap(c, n) : 0,
     below: F.auto.below,
     wait: c.fervor.wait,
-    byCircle: DATA.zones.circles.map((ci) => ({ n: ci.n, level: g.fervorOf(c, ci.n), best: c.fervor.best[String(ci.n)] ?? 0 })),
+    byCircle: DATA.zones.circles.map((ci) => {
+      const target = unlocked ? g.fervorTarget(c, ci.n) : 0;
+      return { n: ci.n, level: g.fervorOf(c, ci.n), best: c.fervor.best[String(ci.n)] ?? 0, target, autoCap: unlocked ? g.fervorAutoCap(c, ci.n) : 0 };
+    }),
     points,
   };
 }

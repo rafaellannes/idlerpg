@@ -218,7 +218,7 @@ describe('Game: Fervor por Círculo', () => {
     expect(f.points).toHaveLength(F.max + 1);
     expect(f.points[4]!.ok).toBe(true);
     expect(f.points[5]!.ok).toBe(false);
-    expect(f.byCircle.find((x) => x.n === TOP.n)).toEqual({ n: TOP.n, level: 2, best: 0 });
+    expect(f.byCircle.find((x) => x.n === TOP.n)).toMatchObject({ n: TOP.n, level: 2, best: 0 });
   });
 });
 

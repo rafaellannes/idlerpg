@@ -20,8 +20,7 @@ import { AttributesPanel } from './panels/attributes';
 import { Heroes } from './panels/heroes';
 import { FilterPanel } from './panels/filter';
 import { EquipmentPanel } from './panels/equipment';
-import { LeaguePanel } from './panels/league';
-import { MapsPanel } from './panels/maps';
+import { MapsPanel, mapsSubtitle } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
 import { SkillsPanel } from './panels/skills';
 import { SkillsScreen } from './panels/skillScreen';
@@ -29,7 +28,7 @@ import { SkillsScreen } from './panels/skillScreen';
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
 const TAB_UNLOCK: Record<TabId, string> = {
   inventory: 'inventory', character: 'character', skills: 'skills', talents: 'skills', filter: 'filter', bench: 'bench', merchant: 'bench', maps: 'maps',
-  league: 'league', settings: 'settings',
+  settings: 'settings',
 };
 
 export function App() {
@@ -195,6 +194,7 @@ function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
     case 'character': case 'skills': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
     case 'bench': return <BenchPocket state={state} />;
     case 'merchant': return <MerchantPocket state={state} />;
+    case 'maps': return mapsSubtitle(state);
     default: return null;
   }
 }
@@ -209,7 +209,6 @@ function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
     case 'bench': return <BenchPanel state={state} />;
     case 'merchant': return <MerchantPanel state={state} />;
     case 'maps': return <MapsPanel state={state} />;
-    case 'league': return <LeaguePanel state={state} />;
     case 'settings': return <SettingsPanel state={state} />;
   }
 }

@@ -223,7 +223,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('todas as janelas (estado normal)', async () => {
-    for (const [label, tela] of [['Equipamento', 'inventario'], ['Atributos', 'atributos'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mercador', 'mercador'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Atributos', 'atributos'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mercador', 'mercador'], ['Mapas', 'mapas'], ['Opções', 'opcoes']] as const) {
       // Janela ainda trancada pelo progresso (a Ruptura só abre depois do Salão) não é falha: fica anotada.
       if (!(await openTab(page, label))) { m[`trancada:${label}`] = true; continue; }
       await shot(page, tela, w, 'normal');
@@ -356,7 +356,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     s = await st(page);
     m.full = { bag: `${s.inventory.length}/${s.inventorySize}`, gold: s.wallet.gold, level: s.char?.level, deaths: s.char?.deaths, zone: s.maps?.current?.key };
     await shot(page, 'hud', w, 'cheio');
-    for (const [label, tela] of [['Equipamento', 'inventario'], ['Bancada', 'bancada'], ['Atributos', 'atributos'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Bancada', 'bancada'], ['Atributos', 'atributos'], ['Mapas', 'mapas']] as const) {
       if (await openTab(page, label)) { await shot(page, tela, w, 'cheio'); await closeTab(page); }
     }
   });

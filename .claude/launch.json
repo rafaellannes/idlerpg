@@ -133,6 +133,19 @@
         "--strictPort"
       ],
       "port": 5181
+    },
+    {
+      "name": "f10c-mapas",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5182",
+        "--strictPort"
+      ],
+      "port": 5182
     }
   ]
 }

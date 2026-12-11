@@ -258,9 +258,17 @@ export interface TreeView {
 /** Tabela de Abrasados do chefe no conteúdo: chance por vitória agora (com a proteção), garantia e quais podem sair. */
 export interface UniqueOdds { chance: number; guaranteeIn: number; ids: string[] }
 
+/** Check de resistência (fogo, frio, raio). */
+export type ResCheckKey = 'resFire' | 'resCold' | 'resLight';
+
+/**
+ * Destino nos Mapas. `checks`: nos Círculos, com o Fervor escolhido para aquele Círculo (o que vale no próximo mapa).
+ * `worst`: a resistência com menos folga (have − need) entre os checks, a que a tela mostra ao lado de vida e dano.
+ */
 export interface ZoneCard {
   zone: string; level: number; state: 'locked' | 'open' | 'cleared' | 'soon'; boss: string; biome: string; checks: CheckResult[]; bonus: boolean;
   unique: UniqueOdds | null;
+  worst: ResCheckKey | null;
 }
 
 export interface MapsView {
@@ -268,8 +276,16 @@ export interface MapsView {
   circlesUnlocked: boolean;
   /** Os Círculos ficam fora desta versão (limite de zonas). */
   circlesSoon: boolean;
-  /** `rule`: regra do Círculo (`rule.<id>` e `rule.<id>.desc` com `ruleParams`), mostrada antes de entrar (achado D1). */
-  circles: { n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[]; rule: string | null; ruleParams: Record<string, number> }[];
+  /**
+   * `checks` e `worst`: o Círculo sem Fervor, na primeira zona (a build aguenta o Círculo?). `rule`: regra do Círculo
+   * (`rule.<id>` e `rule.<id>.desc` com `ruleParams`), mostrada antes de entrar (achado D1).
+   */
+  circles: {
+    n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[]; worst: ResCheckKey | null;
+    rule: string | null; ruleParams: Record<string, number>;
+  }[];
+  /** O que a zona com bônus dá a mais (fração de monstros e de raridade). */
+  bonusGain: { quant: number; rarity: number };
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';
   /** `auto`: o modo avançar entra sozinho no Covil (quando passa nos checks); `wait`: mapas até ele poder voltar. */
@@ -297,11 +313,12 @@ export interface FervorView {
   target: number;
   /** Até onde o automático sobe: `below` pontos abaixo de `target` (a opção segura; quem escolhe à mão vai além). */
   autoCap: number;
+  /** Margem do automático: quantos pontos abaixo do limite dos checks ele para (dados: `fervor.auto.below`). */
   below: number;
   /** Mapas limpos até o automático poder subir de novo. */
   wait: number;
-  /** Fervor escolhido e recorde vencido por Círculo. */
-  byCircle: { n: number; level: number; best: number }[];
+  /** Por Círculo: Fervor escolhido, recorde vencido, limite dos checks e até onde o automático sobe. */
+  byCircle: { n: number; level: number; best: number; target: number; autoCap: number }[];
   /** O que cada nível dá (0 ao máximo), com os checks no Círculo escolhido (vazio fora dos Círculos). */
   points: { effect: FervorEffect; checks: CheckResult[]; ok: boolean }[];
 }

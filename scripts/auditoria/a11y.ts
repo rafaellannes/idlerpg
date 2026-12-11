@@ -22,7 +22,7 @@ if (!AXE) throw new Error('defina AXE_PATH com o caminho do axe.min.js (pacote a
 const axeSource = readFileSync(AXE, 'utf8');
 const OUT = outDir('a11y');
 const SHOTS = outDir('screens');
-const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Talentos', 'Filtro', 'Bancada', 'Mercador', 'Mapas', 'Ruptura', 'Opções'];
+const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Talentos', 'Filtro', 'Bancada', 'Mercador', 'Mapas', 'Opções'];
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 

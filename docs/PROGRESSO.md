@@ -828,3 +828,20 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   Detalhes em `DECISOES.md` ("Testes de toque isolados por tempo").
 - **Conserto**: espera de 650 ms desde o último toque antes de cada teste de toque (`tests/browser-toque/setup.ts` e
   `touchGap` em `vitest.config.ts`).
+- **F10c, Mapas (2026-12-10, esqueleto aprovado pelo usuário: "Sim, aprovado"; branch `claude/f10c-mapas-filtro-opcoes-48e0f6`):**
+  a janela de Mapas e a da Ruptura viraram uma tela só (`src/ui/panels/maps.tsx`), no desenho de
+  `docs/auditoria/2026-12-10-ui/prototipo-mapas/`: a rota do Ato I numa estrada (a parte vencida em bronze), o poço dos
+  Círculos com 10 anéis (grupo de rádio pelo teclado; no celular em pé, uma fileira de botões I–X para o dedo), o destino
+  com o retrato do chefe (primeiro quadro do atlas da arena; glifo nos outros), os ganhos, as zonas do Círculo com o selo
+  do bônus, os checks em três ícones (vida, dano e a pior resistência, que o worker aponta) com a carta de cada um, o
+  Fervor em brasas (controle novo do kit, `Brasas`, com o recorde, o limite dos checks e o teto do automático) e "Ir para
+  cá" com a confirmação quando um check falha; os três números; embaixo, o automático, o Covil (Lascas, Forjar Coração,
+  Enfrentar o Arauto) e as Rupturas (entrar ou ignorar). Saíram a aba Ruptura do trilho (R abre os Mapas) e o
+  `league.tsx`. Worker: `ZoneCard.worst` e `circles[].worst` (`worstRes`), checks dos destinos de um Círculo com o Fervor
+  escolhido nele, `byCircle[].target`/`autoCap` e `bonusGain` (a margem `fervor.below` veio da F6); o snapshot leva 1,9 ms. axe sem violação em
+  1440 e 360 px (a barra do kit ganhou nome acessível). Os testes de toque da F10 passaram a carregar todas as faces antes
+  de medir (com um arquivo a mais no projeto browser, a troca de fonte chegava depois da medida). Pendente: o ritmo da
+  sessão (abates, XP e ouro por hora), que estava nos Mapas até o esqueleto, não tem lugar no esqueleto aprovado e saiu
+  da tela (pergunta à coordenação). Em 1280 × 720 e 1366 × 768 o destino cabe inteiro sem rolar (checks em linha, base mais
+  baixa com mouse), com teste. A regra de cada Círculo (F4) aparece no destino e na carta do anel; a chance de Abrasado foi
+  para o cabeçalho do destino, ao lado do retrato.

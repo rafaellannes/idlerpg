@@ -4,6 +4,7 @@ import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, signedPct } from './format';
 import { itemIcon } from './icons';
+import emberUrl from '../assets/fx/ember.png';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
 
@@ -55,7 +56,7 @@ export class WindowBoundary extends Component<{ resetKey: string; children: Comp
  * Escolha única numa fileira de botões de ferro (no lugar do <select> nativo, que aparece azul de navegador).
  * Teclado como um grupo de rádio: setas mudam a escolha, Tab entra só no escolhido.
  */
-export function Choice<K extends string>(p: { label: string; value: K; options: readonly K[]; text: (k: K) => string; onChange: (k: K) => void; name?: (k: K) => string }) {
+export function Choice<K extends string>(p: { label: string; value: K; options: readonly K[]; text: (k: K) => ComponentChildren; onChange: (k: K) => void; name?: (k: K) => string }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (i: number, dir: number) => {
     const n = p.options.length;
@@ -148,11 +149,11 @@ export function Panel(p: { title?: ComponentChildren; children: ComponentChildre
 }
 
 /** Barra com segmentos (progresso perto do fim brilha: efeito de gradiente de meta). */
-export function Bar(p: { value: number; max: number; color: string; segments?: number; label?: ComponentChildren; glowAt?: number; slim?: boolean }) {
+export function Bar(p: { value: number; max: number; color: string; segments?: number; label?: ComponentChildren; glowAt?: number; slim?: boolean; name?: string }) {
   const frac = p.max > 0 ? Math.max(0, Math.min(1, p.value / p.max)) : 0;
   const glow = p.glowAt !== undefined && frac >= p.glowAt;
   return (
-    <div class={`bar ${glow ? 'bar-glow' : ''} ${p.slim ? 'bar-slim' : ''}`} role="progressbar" aria-valuenow={Math.round(frac * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div class={`bar ${glow ? 'bar-glow' : ''} ${p.slim ? 'bar-slim' : ''}`} role="progressbar" aria-label={p.name} aria-valuenow={Math.round(frac * 100)} aria-valuemin={0} aria-valuemax={100}>
       <div class="bar-fill" style={{ width: `${(frac * 100).toFixed(1)}%`, background: p.color }} />
       {p.segments ? (
         <div class="bar-segs">{Array.from({ length: p.segments - 1 }, (_, i) => <span key={i} style={{ left: `${((i + 1) / p.segments!) * 100}%` }} />)}</div>
@@ -453,4 +454,36 @@ export function Numero({ k, icon, label, value, delta, hint }: { k: string; icon
  */
 export function ActionButton({ label, children, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'class' | 'className' | 'type'> & { label?: string; children: ComponentChildren }) {
   return <button type="button" {...rest} class="acao-btn" aria-label={label}>{children}</button>;
+}
+
+/**
+ * Escala em brasas (o Fervor dos Mapas): de 0 a `max`, uma brasa por ponto, acesas até o valor. Papel de slider: setas
+ * de 1 em 1, Home e End; clicar numa brasa escolhe aquele ponto, e clicar na última acesa apaga uma. `marks`: classes
+ * extras e a dica de cada ponto (recorde, limite dos checks...), desenhadas pelo CSS de quem usa.
+ */
+export function Brasas(p: { label: string; value: number; max: number; text?: string; marks?: Record<number, { cls: string; title: string }[]>; onChange: (v: number) => void }) {
+  const clamp = (v: number) => Math.max(0, Math.min(p.max, v));
+  return (
+    <div class="brasas-escala" role="slider" tabIndex={0} aria-label={p.label} aria-valuemin={0} aria-valuemax={p.max} aria-valuenow={p.value}
+      aria-valuetext={p.text}
+      onKeyDown={(e) => {
+        const next = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? p.value + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? p.value - 1
+          : e.key === 'Home' ? 0 : e.key === 'End' ? p.max : null;
+        if (next === null) return;
+        e.preventDefault();
+        if (clamp(next) !== p.value) p.onChange(clamp(next));
+      }}>
+      {Array.from({ length: p.max }, (_, i) => {
+        const n = i + 1;
+        const marks = p.marks?.[n] ?? [];
+        return (
+          <span key={n} class={['brasa', n <= p.value ? 'acesa' : '', ...marks.map((m) => m.cls)].filter(Boolean).join(' ')} data-n={n}
+            title={marks.length ? `${n}: ${marks.map((m) => m.title).join(', ')}` : String(n)} aria-hidden="true"
+            onClick={() => p.onChange(p.value === n ? n - 1 : n)}>
+            <img src={emberUrl} alt="" />
+          </span>
+        );
+      })}
+    </div>
+  );
 }
