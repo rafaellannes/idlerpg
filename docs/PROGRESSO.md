@@ -106,6 +106,7 @@ visual, registros e commit.
    - um golpe próprio por chefe, com aviso no chão (corrente, coroa de gelo, chuva de raios, poças de fogo);
    - uma regra por Círculo (`circleRules.json`), avisada ao entrar e mostrada no cartão do Círculo na janela de Mapas;
    - novidade por 10 min ≥ 1 até 3 h (antes 0,6–0,7 de 2 a 3 h); nível 30 em 4,28–5,27 h; chefe em 46–57 s; 1ª hora igual.
+   - quem matou em cada morte (`die.by`) e o recorde de estouro da Era no save e no snapshot, para a F3 (save 15);
    - aviso no chão legível em qualquer piso (área que enche, borda forte, contorno escuro, acima da escuridão da sala),
      e as poças de fogo desenhadas como área de perigo;
    - ajuste final: estouro da Febre ≤ 35% dos lançamentos depois de 3 h (antes 54–68%); congelamento que de fato acontece;

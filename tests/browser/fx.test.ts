@@ -397,7 +397,7 @@ describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () =
       if (t % 5 === 0) s.run.cast(1, whirl, target);
       else s.run.cast(0, cleave, target);
       if (t === 3) s.run.summons.push({ x: 5, y: 5.5, kind: 0, t: 6, max: 6, cd: 0, trig: 'vitrine', def: DATA.triggers.summons[0]!,
-        org: { depth: 1, coef: 0.5, chain: 0, rootSkill: 'cleave', addAilment: undefined } });
+        org: { depth: 1, coef: 0.5, chain: 0, rootSkill: 'cleave', addAilment: undefined, by: 'u:vitrine' } });
       if (t === 6) {
         const pts = [s.run.hero.x + 1, s.run.hero.y, s.run.hero.x + 2.5, s.run.hero.y - 1.2, s.run.hero.x + 3.8, s.run.hero.y + 0.4];
         s.run.pushFx({ t: 'trig', e: 'arc', x: pts[0]!, y: pts[1]!, r: 2.5, d: 2, el: 'light', pts });

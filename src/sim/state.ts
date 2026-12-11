@@ -171,7 +171,11 @@ export const gameStateSchema = z.object({
   tick: z.number().int().min(0),
   mapCounter: z.number().int().min(0),
   idCounter: z.number().int().min(0),
-  era: z.object({ id: z.number().int(), startTick: z.number() }),
+  /** `burst`: recorde de estouro da Era (mortes em 1 s) e o tick do 1º estouro de 20+ (`null`: ainda não). */
+  era: z.object({
+    id: z.number().int(), startTick: z.number(),
+    burst: z.object({ record: z.number().int().min(0), first20Tick: z.number().nullable() }),
+  }),
   wallet: z.record(z.string(), z.number().min(0)),
   chest: z.array(z.array(itemSchema)),
   characters: z.array(characterSchema),

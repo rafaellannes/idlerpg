@@ -863,6 +863,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
   if (c) for (const s of EQUIP_SLOTS) { const it = c.equipment[s]; if (it) equipment[s] = itemView(g, it, false); }
   return {
     rev: g.rev,
+    burst: { record: g.s.era.burst.record, first20: g.s.era.burst.first20Tick !== null },
     tick: g.s.tick,
     characters: g.s.characters.map((x) => ({ id: x.id, name: x.name, classId: x.classId, level: x.level, active: x.id === g.s.active })),
     canSkipCampaign: g.s.campaignDone,

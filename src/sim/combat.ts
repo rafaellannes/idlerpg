@@ -22,7 +22,13 @@ export type FrameFx =
   | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h'; d?: number }
   | { t: 'miss'; x: number; y: number; kind: 'evade' | 'block' }
   | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean; rk?: number }
-  | { t: 'die'; x: number; y: number; kind: string; tier: number }
+  /**
+   * `by`: quem matou, para o estouro creditar a fonte: `skill:<skill>` (acerto direto ou gatilho de marco da skill),
+   * `ins:<Insígnia>`, `u:<Abrasado>`, `node:<talento>`, ou `thorns`, `reflect`, `dot` (doença), `ground` (fenda).
+   */
+  | { t: 'die'; x: number; y: number; kind: string; tier: number; by?: string }
+  /** Recorde de estouro da Era (mortes em 1 s) passou: `n` é o novo recorde; `first20`, o 1º estouro de 20+ da Era. */
+  | { t: 'record'; n: number; first20: boolean; x: number; y: number }
   | { t: 'drop'; x: number; y: number; r: number; label: string; better: boolean }
   | { t: 'heal'; x: number; y: number; v: number }
   | { t: 'slam'; x: number; y: number; r: number; dt: DmgType }
@@ -53,6 +59,15 @@ export interface Flask {
 /** Buff que a poção do cinto deixa na heroína enquanto age (o HUD mostra pelo id; texto em `buff.potion_<id>`). */
 export function flaskBuff(type: string): string {
   return `potion_${type}`;
+}
+
+/**
+ * Fonte da morte a partir da chave do gatilho (`ins:<id>@<skill>`, `skill:<skill>@<rank>`, `node:<id>`, `u:<id>`): o tipo e o
+ * id, sem a skill nem o rank.
+ */
+export function killSource(key: string): string {
+  const [kind = '', rest = ''] = key.split(':');
+  return `${kind}:${rest.split('@')[0] ?? ''}`;
 }
 
 /** Buffs das poções que tiram e protegem das doenças (`cure` em `potions.json`). */
@@ -88,6 +103,8 @@ export interface RunHooks {
   statsWith(extra: Partial<Record<StatKey, number>>): HeroStats;
   /** A heroína usou uma skill (medição: quantas skills diferentes aparecem na primeira hora). */
   onCast(skillId: string): void;
+  /** O recorde de estouro da Era subiu (`first20`: foi o 1º estouro de 20+ da Era). */
+  onBurstRecord?(run: MapRun, n: number, first20: boolean): void;
 }
 
 interface Buff {
@@ -161,6 +178,8 @@ export interface HeroRt {
 interface TrigOrigin {
   depth: number; coef: number; chain: number; rootSkill: string | null;
   addAilment: Partial<Record<'bleed' | 'ignite' | 'shock' | 'chill' | 'freeze', number>> | undefined;
+  /** Fonte do gatilho, para creditar a morte (`killSource`). */
+  by: string;
 }
 
 export class MapRun implements TrigHost {
@@ -190,6 +209,13 @@ export class MapRun implements TrigHost {
   mproj: MonProj[] = [];
   telegraphs: Telegraph[] = [];
   hazards: Hazard[] = [];
+  /** Recorde de estouro da Era (mortes em 1 s) e se o 1º estouro de 20+ já aconteceu: o jogo põe os do save no começo do mapa. */
+  burstRecord = 0;
+  first20 = false;
+  /** Ticks das mortes do último segundo (fila com cabeça) e o recorde a avisar no fim do tick. */
+  private burstQ: number[] = [];
+  private burstHead = 0;
+  private recordFx: { n: number; x: number; y: number; first20: boolean } | null = null;
   /** Regra do Círculo (`circleRules.json`); `null` na campanha e no Covil. */
   rule: CircleRuleDef | null = null;
   ground: Ground[] = [];
@@ -428,6 +454,7 @@ export class MapRun implements TrigHost {
       this.trig.process();
       this.flushTrigNumbers();
     }
+    this.flushRecord();
     if (this.hero.hp <= 0) {
       this.die();
       return;
@@ -1108,7 +1135,7 @@ export class MapRun implements TrigHost {
         if (applied & APPLIED.freeze) this.emitEvent('freeze', i, ctx.depth, ctx.coef, ctx.chain, ctx.rootSkill, pk);
       }
     }
-    if (m.hp[i] <= 0) this.kill(i, ctx);
+    if (m.hp[i] <= 0) this.kill(i, ctx, org ? org.by : src ?? (s ? `skill:${s.def.id}` : undefined));
   }
 
   // ─────────────────────────────── gatilhos ───────────────────────────────
@@ -1163,7 +1190,7 @@ export class MapRun implements TrigHost {
       this.pushFx({ t: 'trig', e: 'grant', x: h.x, y: h.y, r: 0, d: 0, el: 'phys' });
       return;
     }
-    const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment };
+    const org: TrigOrigin = { depth: f.depth, coef: f.coef, chain: ev.chain, rootSkill: ev.rootSkill, addAilment: d.addAilment, by: killSource(f.trigger.key) };
     if (d.effect === 'summon') {
       const sdef = DATA.triggers.summons.find((x) => x.id === d.summon);
       const mine = this.summons.filter((x) => x.trig === d.id).length;
@@ -1314,13 +1341,39 @@ export class MapRun implements TrigHost {
     if (links >= 3) this.pushFx({ t: 'chain', x, y, n: links });
   }
 
+  /** Conta a morte na janela de 1 s (a mesma do `diversao.ts`); passou do recorde da Era, guarda para avisar no fim do tick. */
+  private countBurst(x: number, y: number): void {
+    const q = this.burstQ;
+    q.push(this.ticks);
+    while (this.burstHead < q.length && q[this.burstHead]! <= this.ticks - DATA.config.tickRate) this.burstHead++;
+    if (this.burstHead > 512) { this.burstQ = q.slice(this.burstHead); this.burstHead = 0; }
+    const n = this.burstQ.length - this.burstHead;
+    if (n <= this.burstRecord) return;
+    this.burstRecord = n;
+    const first = n >= 20 && !this.first20;
+    if (first) this.first20 = true;
+    this.recordFx = { n, x, y, first20: first || (this.recordFx?.first20 ?? false) };
+  }
+
+  /** Um aviso de recorde por tick (com o maior número do tick), e o jogo guarda no save. */
+  private flushRecord(): void {
+    const r = this.recordFx;
+    if (!r) return;
+    this.recordFx = null;
+    this.pushFx({ t: 'record', n: r.n, first20: r.first20, x: r.x, y: r.y });
+    this.hooks.onBurstRecord?.(this, r.n, r.first20);
+  }
+
   private aggroPack(pack: number): void {
     const m = this.mon;
     for (let k = 0; k < m.n; k++) if (m.alive[k] && m.pack[k] === pack) m.aggro[k] = 1;
   }
 
-  /** Mata o monstro i. `ctx` é a cadeia do golpe que matou (para o evento "ao matar"); sem ele, uma cadeia nova. */
-  kill(i: number, ctx?: { depth: number; coef: number; chain: number; rootSkill: string | null }): void {
+  /**
+   * Mata o monstro i. `ctx` é a cadeia do golpe que matou (para o evento "ao matar"); sem ele, uma cadeia nova. `by`: quem
+   * matou (vai no efeito `die`).
+   */
+  kill(i: number, ctx?: { depth: number; coef: number; chain: number; rootSkill: string | null }, by?: string): void {
     const m = this.mon;
     if (!m.alive[i]) return;
     if (this.trig.active) {
@@ -1337,7 +1390,8 @@ export class MapRun implements TrigHost {
     }
     const kind = KIND_IDS[m.kind[i]] ?? 'skeleton';
     const tier = TIER_CODES[m.tier[i]] ?? 'normal';
-    this.pushFx({ t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
+    this.pushFx(by ? { t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i], by } : { t: 'die', x: m.x[i], y: m.y[i], kind, tier: m.tier[i] });
+    this.countBurst(m.x[i], m.y[i]);
     if (this.rule && tier !== 'boss') this.ruleOnDeath(i, kind, tier);
     const h = this.hero;
     if (this.stats.lifeOnKill > 0 && h.hp > 0) h.hp = Math.min(this.stats.life, h.hp + this.stats.lifeOnKill);
@@ -1848,7 +1902,7 @@ export class MapRun implements TrigHost {
         if (!this.mon.alive[i]) continue;
         if (inLine(g.x, g.y, a, len, g.w, this.mon.x[i], this.mon.y[i])) {
           this.mon.hp[i] -= g.dps * DT;
-          if (this.mon.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: TriggerRuntime.skillCoef('ground'), chain: this.trig.newChain(), rootSkill: null } : undefined);
+          if (this.mon.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: TriggerRuntime.skillCoef('ground'), chain: this.trig.newChain(), rootSkill: null } : undefined, 'ground');
         }
       }
       if (g.t > 0) keep.push(g);
@@ -1864,7 +1918,7 @@ export class MapRun implements TrigHost {
       if (dot <= 0) continue;
       m.hp[i] -= dot;
       // Abate por doença começa uma cadeia nova, mais fraca (regra 12 da especificação).
-      if (m.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: DATA.triggers.rules.dotKillCoef, chain: this.trig.newChain(), rootSkill: null } : undefined);
+      if (m.hp[i] <= 0) this.kill(i, this.trig.active ? { depth: 0, coef: DATA.triggers.rules.dotKillCoef, chain: this.trig.newChain(), rootSkill: null } : undefined, 'dot');
     }
   }
 

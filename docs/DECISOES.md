@@ -530,3 +530,9 @@ Formato: data — decisão — por quê.
   - **Poças que machucam** (fogo de chefe e de regra de Círculo): antes iam na lista das brasas da heroína, embaixo da escuridão. Agora vêm num campo próprio do quadro (`haz`) e são desenhadas como área de perigo firme, com fogo que tremula de leve (parado com "Reduzir tremidas e flashes").
   - **Vitrine**: cena nova "avisos no chão em cada piso" (Pátio, Salão e Círculo IV, com pancada, coroa de gelo, corrente, chuva e poças). Antes e depois lado a lado em `art/raw/fx-vitrine/aviso-comparacao-*.png`.
   - **FPS**: a máquina estava carregada por outras sessões (1% pior de 3 a 30 fps nas duas versões), então medi antes e depois intercalados, em 3 pares com a CPU 4×. Em todos os pares o depois ficou igual ou melhor (pico: 1% pior 5/15/3 → 21/27/29; regra: 4/5/13 → 26/6/17). O número absoluto precisa ser remedido com a máquina livre.
+- **Fonte da morte e recorde de estouro da Era, da simulação para a F3 (2026-12-11, F4; pedido da coordenação para o estouro em massa da F3; formato mandado à F3 por mensagem)**:
+  - **Fonte**: o efeito `die` ganha `by`. Formato "tipo:id": `skill:<skill>` para o acerto direto ou o gatilho de marco da skill (o estouro da Febre conta para a Febre), `ins:<Insígnia>`, `u:<Abrasado>`, `node:<talento>`. Ou uma etiqueta fixa: `thorns`, `reflect`, `dot` (sangramento ou queimadura), `ground` (fenda). Vem da chave do gatilho (`killSource`), que já existia; o `vanish` fica sem.
+  - **Recorde**: a simulação é a autoridade. Estouro = mortes na janela de 1 s, a mesma do `diversao.ts`.
+    - Quando passa do recorde da Era, sai `{ t: 'record', n, first20, x, y }` no quadro (um por tick, com o maior número do tick), e o jogo guarda em `era.burst` (`record`, `first20Tick`).
+    - O `StateSnapshot` manda `burst: { record, first20 }`.
+    - Save versão 15 (`MIGRATIONS[14]`, recorde zerado).

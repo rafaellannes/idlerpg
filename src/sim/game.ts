@@ -112,7 +112,7 @@ export function newGameState(seed: number): GameStateData {
     tick: 0,
     mapCounter: 0,
     idCounter: 0,
-    era: { id: 1, startTick: 0 },
+    era: { id: 1, startTick: 0, burst: { record: 0, first20Tick: null } },
     wallet: { gold: 0 },
     chest: Array.from({ length: DATA.config.chestTabs }, () => []),
     characters: [],
@@ -378,6 +378,8 @@ export class Game {
     this.run = new MapRun(plan, this.stats(), skills, c.ai, this.hooks, events);
     this.run.trig.setTriggers(resolveTriggers(c, skills));
     this.pointsAtMapStart = { skill: c.skillPoints, attr: c.attrPoints };
+    this.run.burstRecord = this.s.era.burst.record;
+    this.run.first20 = this.s.era.burst.first20Tick !== null;
   }
 
   /**
@@ -414,6 +416,12 @@ export class Game {
     ruptureChoice: () => this.s.settings.ruptureChoice,
     statsWith: (extra) => computeStats(this.needChar(), { extraMods: extra }),
     onCast: (skillId) => { this.skillUse[skillId] = (this.skillUse[skillId] ?? 0) + 1; },
+    onBurstRecord: (_run, n, first20) => {
+      const b = this.s.era.burst;
+      b.record = Math.max(b.record, n);
+      if (first20 && b.first20Tick === null) b.first20Tick = this.s.tick;
+      this.touch();
+    },
   };
 
   /** Usos de cada skill nesta sessão (só medição: personas e testes; não vai para o save). */

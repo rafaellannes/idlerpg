@@ -269,5 +269,19 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(oc.equipment.weapon!.implicits.map((a) => a.id)).toEqual(base.fixedImplicits.map((_, i) => `fx${i}`));
     expect(oc.inventory.find((i) => i.id === 'uq1')).toEqual(uq);
   });
+
+  it('deve abrir um save da versão 14 com o recorde de estouro da Era zerado e sem o 1º estouro de 20+', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    delete (save.state.era as unknown as Record<string, unknown>).burst;
+    const raw = { ...save, version: 14 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.era.burst).toEqual({ record: 0, first20Tick: null });
+    expect(out.state.era.id).toBe(save.state.era.id);
+  });
 });
 

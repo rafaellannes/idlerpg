@@ -364,6 +364,8 @@ export interface CharSummary { id: string; name: string; classId: string; level:
 export interface StateSnapshot {
   rev: number;
   tick: number;
+  /** Recorde de estouro da Era (mortes em 1 s) e se o 1º estouro de 20+ já aconteceu (a arena celebra contra este número). */
+  burst: { record: number; first20: boolean };
   characters: CharSummary[];
   canSkipCampaign: boolean;
   maxCharacters: number;
