@@ -43,6 +43,7 @@ ajustar e delega pra outras num fluxo organizado".
 
 ## Decisões que esperam o usuário
 
+- **Som e música (polimento final)** (2026-12-11), análise em `docs/analise-som-musica-2026-12-11.md`: ACE-Step local (grátis, MIT) e Furnace para a música; ElevenLabs pago (ou bibliotecas CC0) para os efeitos com corpo; skill `game-audio` nova. Pergunta ao usuário só quando chegar a hora.
 - **Lore** (`docs/lore.md`, do usuário, 2026-12-11): para implementar no futuro (diálogos pela seção "Ganchos"). Ponto do glossário: "a Juramentada" esbarra na regra que já trocou Juramento e Jurado por causa do Ashensfall; alternativas: a Prometida (liga à Terra da Promessa), a Marcada.
 - **Planos do online (Fase 3)** (2026-12-11), análise em `docs/analise-online-2026-12-11.md`: ordem das etapas (Liça offline contra Ecos já na Fase 2?), mercado para todos ou escolha "negociar ou achar sozinho", nomes provisórios. Nada disso entra antes da revisão da Fase 1.
 - **Classes novas (Fase 2)** (2026-12-11), análise em `docs/analise-classes-2026-12-11.md`: ordem Mago → Caçador (arco e adagas) → Flagelante (aprovado; Necromante e lacaios para depois, pedido do usuário) depois de uma preparação que tira o Guerreiro do motor; assinaturas e especializações do design; herói próprio por classe ou a mesma heroína.
@@ -148,7 +149,7 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 
 ## Pendência de navegador (pausa da F8, 2026-12-11)
 
-- Filtro (4d7e2bd) integrado sem `test:browser` durante a pausa pedida pela F8 (VRAM). Rodar `npm run test:browser` no master assim que a F8 liberar, antes da próxima integração de tela.
+- Resolvido: o Filtro passou no `test:browser` junto com a integração das Opções (8a1be80).
 
 ## Versão de teste para o usuário (2026-12-11, usuário: "sem pressa, quero uma versão divertida")
 
