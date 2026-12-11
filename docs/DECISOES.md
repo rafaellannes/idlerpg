@@ -1369,3 +1369,18 @@ Formato: data — decisão — por quê.
     aria-prohibited-attr, já no master desde c235180a).
   - **play.spec: o passo que falha fecha o que deixou aberto.** As 3 falhas com `TABLET=1` não eram do tablet. O rótulo
     "Desmanchar (" virou "Desmanchar por … de Cinza Arcana", e a Tela do Herói aberta cobria o menu dos passos seguintes.
+- **2026-12-11 — Abertura com `<main>` e contraste medido (axe da F10, pedido da coordenação).** O axe 4.13 achou
+  `region` (o letreiro e a placa fora de ponto de referência, em 360 e 1440) e `color-contrast` (o nome das 4 skills da
+  carta, #9a8aa6 sobre #292e32 = 4,28:1).
+  - **A raiz da abertura é o `<main>`**, como na escolha simples (`create-screen`) e no jogo. A coluna deixa de ser
+    `<aside>` e vira um `div` sem nome. Um complementar dentro do main fere a boa prática do axe
+    (`landmark-complementary-is-top-level`). Com nome, ele repetiria o do section de dentro, que já leva o título.
+  - **Nome das skills em `--pedra-clara`** (6,45:1). "em breve" herda a cor do botão desligado (#7d6e90, 3,69:1). Com
+    #6e5f80 dava 2,96, abaixo do 3:1 que o jogo pede para botão desligado.
+  - **O nome da Era ganha uma faixa de penumbra** (#07050a a 85%, borda esfumada com box-shadow). Ele fica sobre a cena, e
+    a cinza que cai passa atrás dele (#9a8aa6, 1,88:1 no pior pixel). No modo de teste e com movimento reduzido o quadro
+    é parado, e o grão pode ficar ali de vez. Com a faixa, o pior pixel da cena dá 11,5:1.
+  - **Teste sem o axe.** O axe não é dependência do projeto (a 1ª auditoria pediu aprovação para dependência nova). O
+    teste de navegador mede os pontos de referência e o contraste de cada texto contra o que está atrás dele: a cor de
+    fundo, o miolo da peça nine-slice ou a cena do canvas, com as camadas translúcidas compostas por cima. Segue o
+    `contraste-botoes` da F10c. O axe rodou à parte, de uma cópia local em `art/raw/axe/` (fora do git).

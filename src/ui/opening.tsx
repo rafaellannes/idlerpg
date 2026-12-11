@@ -225,7 +225,7 @@ export function Opening({ state }: { state: StateSnapshot }) {
   const ui = layout.ui;
 
   return (
-    <div class={`abertura ab-${layout.mode}${creating ? ' ab-criando' : ''}`}>
+    <main class={`abertura ab-${layout.mode}${creating ? ' ab-criando' : ''}`}>
       <canvas ref={canvas} class="ab-cena" aria-hidden="true" />
       <h1 class="ab-titulo" style={{ left: px(layout.logo.left), top: px(layout.logo.top), width: px(layout.logo.width) }}>
         <img src={logoUrl} alt={t('game.title')} width={layout.logo.width} height={layout.logo.height}
@@ -248,7 +248,8 @@ export function Opening({ state }: { state: StateSnapshot }) {
         ) : null}
       </div>
 
-      <aside class="ab-coluna" aria-label={t('char.select')} inert={!!entering}
+      {/* a abertura é o main; a coluna não é outro ponto de referência (o section dentro já tem o nome do título) */}
+      <div class="ab-coluna" inert={!!entering}
         style={{ left: px(ui.left), width: px(ui.width), bottom: px(ui.bottom), maxHeight: px(ui.maxHeight), ...(ui.top !== undefined ? { top: px(ui.top) } : {}) }}>
         {view === 'lista' ? (
           <section class="ab-modo" aria-labelledby="ab-lista-titulo">
@@ -331,7 +332,7 @@ export function Opening({ state }: { state: StateSnapshot }) {
             </div>
           </section>
         )}
-      </aside>
+      </div>
 
       {deleting && chosen ? (
         <div class="ab-excluir-modal">
@@ -345,7 +346,7 @@ export function Opening({ state }: { state: StateSnapshot }) {
       ) : null}
 
       {entering ? <div class={`ab-entrada${animate ? '' : ' ab-parada'}`} role="status"><p>{entering.phrase}</p></div> : null}
-    </div>
+    </main>
   );
 }
 

@@ -1855,3 +1855,26 @@ são da F10b).
   - aviso do PixiJS "arauto… not found in the Cache" no play.spec.
 - **Resultados:** typecheck e lint limpos; unitários 1823 de 1823; navegador 596 de 596, mais o `it.fails` do defeito
   antigo de Atributos.
+## Abertura acessível, frente F8 (2026-12-11)
+
+- **axe 4.13 na abertura** (achado da F10):
+  - antes: `region` em 360 e 1440 (o letreiro e a placa fora de ponto de referência) e `color-contrast` em 1440 (os 4
+    nomes de skill da carta, 4,28:1);
+  - depois: 0 violações em primeira, lista, criar e excluir, em 1440×900 e 360×780, no componente e no jogo de verdade
+    (`?test=1`);
+  - os "incompletos" que restam são textos sobre imagem, que o axe não sabe medir. O teste abaixo mede cada um.
+- **Correção:**
+  - a raiz é `<main>`, e a coluna não é mais `<aside>`;
+  - nomes das skills em pedra clara (6,45:1);
+  - "em breve" na cor do botão desligado (3,69:1; era 2,96);
+  - faixa de penumbra atrás do nome da Era: 11,5:1 no pior pixel da cena (era 1,88 com a cinza atrás).
+- **Teste** (`tests/browser/opening.test.tsx`, "abertura acessível", 16 casos):
+  - todo conteúdo dentro de um ponto de referência, um só main, nenhum main ou complementar dentro de outro, nenhum nome
+    repetido;
+  - cada texto à vista, e o placeholder, contra o pior pixel atrás dele: 4,5:1, ou 3:1 se for grande ou estiver num botão
+    desligado;
+  - falhava antes em 15 dos 16.
+- **Resultados:** typecheck e lint limpos; unitários 1823 de 1823; navegador 539 de 539; build dentro do orçamento
+  (5891,4 KB de 6144).
+- **Decisão pendente do usuário:** um teste com o axe de verdade pede `axe-core` (MPL-2.0) como dependência de
+  desenvolvimento.

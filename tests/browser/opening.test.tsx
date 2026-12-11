@@ -199,6 +199,44 @@ describe('criação em pé numa tela muito baixa (360×640)', () => {
   });
 });
 
+/**
+ * Acessibilidade (o axe da F10 achou `region` e `color-contrast` na abertura, 2026-12-11), medida aqui sem o axe: todo
+ * conteúdo dentro de um ponto de referência (um só main, nenhum complementar dentro de outro, nomes sem repetir), e o
+ * contraste de cada texto à vista contra o que está de fato atrás dele: a cor de fundo, o miolo da peça (border-image) ou
+ * os pixels da cena no canvas. 4,5:1 para texto, 3:1 para texto grande (24 px, ou 18,66 px em negrito) e, regra do jogo,
+ * para o nome de um botão desligado (o WCAG o dispensa).
+ */
+const ESTADOS = ['primeira', 'lista', 'criar', 'excluir'] as const;
+
+describe.each(TELAS)('abertura acessível em $w×$h', ({ w, h }) => {
+  it.each(ESTADOS)('%s: todo conteúdo num ponto de referência, um só main, nenhum complementar dentro de outro', async (estado) => {
+    // Arrange
+    await page.viewport(w, h);
+
+    // Act
+    await openState(estado);
+
+    // Assert
+    expect(outsideLandmarks()).toEqual([]);
+    expect(document.querySelectorAll('main, [role="main"]').length).toBe(1);
+    expect(nestedLandmarks()).toEqual([]);
+    expect(repeatedNames()).toEqual([]);
+  });
+
+  it.each(ESTADOS)('%s: cada texto à vista com o contraste mínimo contra o que está atrás dele', async (estado) => {
+    // Arrange
+    await page.viewport(w, h);
+
+    // Act
+    await openState(estado);
+    const measured = await textContrasts();
+
+    // Assert
+    expect(measured.length).toBeGreaterThan(3);
+    expect(measured.filter((m) => m.ratio < m.min).map(show)).toEqual([]);
+  });
+});
+
 type HeroSpec = [name: string, level: number, zone: string, circle: number];
 
 function stateWith(heroes: HeroSpec[]): StateSnapshot {
@@ -369,4 +407,192 @@ function host(): HTMLElement {
     document.body.append(el);
   }
   return el;
+}
+
+// ───────────────────────── acessibilidade ─────────────────────────
+
+async function openState(estado: (typeof ESTADOS)[number]): Promise<void> {
+  if (estado === 'primeira') {
+    await mount(stateWith([]));
+    return;
+  }
+  await mount({ ...threeHeroes(), canSkipCampaign: estado === 'criar' });
+  if (estado === 'criar') await userEvent.click(document.querySelector<HTMLElement>('.ab-novo')!);
+  if (estado === 'excluir') {
+    await userEvent.click(document.querySelector<HTMLElement>('.ab-excluir')!);
+    await waitFor(() => document.querySelector('.ab-excluir-modal'));
+  }
+  await waitFor(() => [...document.querySelectorAll('img')].every((img) => img.complete) || null);
+  await settle();
+}
+
+/** Papéis de ponto de referência (landmark) do ARIA: main, navigation, complementary, banner, contentinfo, search, e region e form com nome. */
+const LANDMARK = ['main', 'nav', 'aside', 'section[aria-label]', 'section[aria-labelledby]', 'form[aria-label]', 'form[aria-labelledby]',
+  '[role="main"]', '[role="navigation"]', '[role="complementary"]', '[role="banner"]', '[role="contentinfo"]', '[role="search"]',
+  '[role="region"][aria-label]', '[role="region"][aria-labelledby]'].join(', ');
+
+/** O que o leitor de tela lê na abertura: texto próprio, imagem com alt, campos, botões (fora do que tem aria-hidden). */
+function readable(): HTMLElement[] {
+  const root = document.querySelector<HTMLElement>('.abertura')!;
+  return [root, ...root.querySelectorAll<HTMLElement>('*')].filter((el) => {
+    if (el.closest('[aria-hidden="true"]') || !el.getClientRects().length) return false;
+    const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+    return own || (el instanceof HTMLImageElement ? el.alt !== '' : el.matches('input, button, select, textarea'));
+  });
+}
+
+function outsideLandmarks(): string[] {
+  return readable().filter((el) => !el.closest(LANDMARK)).map(label);
+}
+
+/** main, complementar, banner e contentinfo ficam no alto: nenhum dentro de outro ponto de referência. */
+function nestedLandmarks(): string[] {
+  const top = 'main, aside, [role="main"], [role="complementary"], [role="banner"], [role="contentinfo"]';
+  return [...document.querySelectorAll<HTMLElement>(top)].filter((el) => el.parentElement?.closest(LANDMARK)).map(label);
+}
+
+/** Dois pontos de referência do mesmo papel com o mesmo nome não se distinguem na lista do leitor de tela. */
+function repeatedNames(): string[] {
+  const roles: Record<string, string> = { MAIN: 'main', NAV: 'navigation', ASIDE: 'complementary', SECTION: 'region', FORM: 'form' };
+  const seen = new Map<string, number>();
+  for (const el of document.querySelectorAll<HTMLElement>(LANDMARK)) {
+    const by = el.getAttribute('aria-labelledby');
+    const name = by ? by.split(/\s+/).map((id) => document.getElementById(id)?.textContent?.trim() ?? '').join(' ') : el.getAttribute('aria-label') ?? '';
+    const key = `${el.getAttribute('role') ?? roles[el.tagName] ?? el.tagName} "${name}"`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  return [...seen].filter(([, n]) => n > 1).map(([k, n]) => `${k} ×${n}`);
+}
+
+type RGB = [number, number, number];
+type Contrast = { what: string; color: string; behind: string; ratio: number; min: number };
+
+/** Cada texto à vista (e o placeholder do campo vazio) contra o pior pixel atrás dele. */
+async function textContrasts(): Promise<Contrast[]> {
+  const root = document.querySelector<HTMLElement>('.abertura')!;
+  const out: Contrast[] = [];
+  for (const el of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
+    const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    // texto transparente é o caractere que a arte substitui (o × do fechar dá lugar ao X de osso desenhado)
+    if (!own || r.width <= 1 || r.height <= 1 || cs.visibility === 'hidden' || rgba(cs.color)[3] < 0.1) continue;
+    out.push(await measureText(el, cs.color, label(el)));
+  }
+  const input = root.querySelector<HTMLInputElement>('input');
+  if (input && !input.value && input.placeholder) out.push(await measureText(input, getComputedStyle(input, '::placeholder').color, `${label(input)} (placeholder)`));
+  return out;
+}
+
+async function measureText(el: HTMLElement, color: string, what: string): Promise<Contrast> {
+  const cs = getComputedStyle(el);
+  const size = parseFloat(cs.fontSize);
+  const large = size >= 24 || (Number(cs.fontWeight) >= 700 && size >= 18.66);
+  const off = el.closest('button')?.disabled ?? false;
+  const fg = rgb(color);
+  let worst: RGB = [0, 0, 0];
+  let ratio = Infinity;
+  for (const b of await pixelsBehind(el)) {
+    const c = contrast(fg, b);
+    if (c < ratio) [ratio, worst] = [c, b];
+  }
+  return { what, color: hex(fg), behind: hex(worst), ratio, min: large || off ? 3 : 4.5 };
+}
+
+/**
+ * Os pixels atrás do texto, subindo a árvore: a cor de fundo opaca, o miolo da peça do botão (a border-image do ::before),
+ * o miolo da placa ou da moldura (border-image do próprio elemento), ou, chegando à raiz, a cena pintada no canvas. Um
+ * fundo translúcido no caminho (a penumbra do nome da Era) é composto por cima do que está embaixo dele.
+ */
+async function pixelsBehind(el: HTMLElement): Promise<RGB[]> {
+  const veils: [RGB, number][] = [];
+  const over = (base: RGB[]): RGB[] => base.map((px) => veils.reduceRight<RGB>((c, [v, a]) => [0, 1, 2].map((i) => Math.round(c[i]! * (1 - a) + v[i]! * a)) as RGB, px));
+  for (let p: HTMLElement | null = el; p; p = p.parentElement) {
+    if (p.classList.contains('abertura')) return over(scenePixels(el.getBoundingClientRect()));
+    const cs = getComputedStyle(p);
+    if (parseFloat(cs.opacity) < 0.99) throw new Error(`${label(p)}: opacidade ${cs.opacity} que o teste não sabe medir`);
+    const bg = rgba(cs.backgroundColor);
+    if (bg[3] >= 0.99) return over([[bg[0], bg[1], bg[2]]]);
+    if (bg[3] > 0) veils.push([[bg[0], bg[1], bg[2]], bg[3]]);
+    if (cs.backgroundImage !== 'none') throw new Error(`${label(p)}: fundo com imagem que o teste não sabe medir (${cs.backgroundImage})`);
+    const before = getComputedStyle(p, '::before');
+    if (before.content !== 'none' && before.borderImageSource.startsWith('url(')) return over(await slicePixels(before.borderImageSource, before.borderImageSlice));
+    if (cs.borderImageSource.startsWith('url(')) return over(await slicePixels(cs.borderImageSource, cs.borderImageSlice));
+  }
+  throw new Error(`${label(el)}: nada atrás do texto`);
+}
+
+const slices = new Map<string, RGB[]>();
+/** As cores do miolo de uma peça nine-slice (o que fica atrás do texto, esticado). */
+async function slicePixels(cssUrl: string, slice: string): Promise<RGB[]> {
+  const url = /url\("?(.*?)"?\)/.exec(cssUrl)?.[1];
+  const s = parseFloat(slice);
+  if (!url || !(s > 0)) throw new Error(`peça sem imagem ou corte: ${cssUrl} ${slice}`);
+  const key = `${url}#${s}`;
+  const cached = slices.get(key);
+  if (cached) return cached;
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
+  const g = c.getContext('2d')!;
+  g.drawImage(img, 0, 0);
+  const colors = opaque(g.getImageData(s, s, c.width - 2 * s, c.height - 2 * s).data);
+  if (!colors.length) throw new Error(`miolo transparente: ${url}`);
+  slices.set(key, colors);
+  return colors;
+}
+
+/** Os pixels da cena (canvas) sob a caixa do texto. */
+function scenePixels(r: DOMRect): RGB[] {
+  const canvas = document.querySelector<HTMLCanvasElement>('.ab-cena')!;
+  const box = canvas.getBoundingClientRect();
+  const [sx, sy] = [canvas.width / box.width, canvas.height / box.height];
+  const x = Math.max(0, Math.floor((r.left - box.left) * sx));
+  const y = Math.max(0, Math.floor((r.top - box.top) * sy));
+  const wd = Math.min(canvas.width - x, Math.ceil(r.width * sx));
+  const ht = Math.min(canvas.height - y, Math.ceil(r.height * sy));
+  return opaque(canvas.getContext('2d')!.getImageData(x, y, wd, ht).data);
+}
+
+function opaque(d: Uint8ClampedArray): RGB[] {
+  const seen = new Map<number, RGB>();
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3]! >= 250) seen.set((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!, [d[i]!, d[i + 1]!, d[i + 2]!]);
+  return [...seen.values()];
+}
+
+function label(el: HTMLElement): string {
+  const cls = typeof el.className === 'string' && el.className ? `.${el.className.split(' ')[0]}` : '';
+  const text = el instanceof HTMLImageElement ? el.alt : el instanceof HTMLInputElement ? el.placeholder : el.textContent ?? '';
+  return `${el.tagName.toLowerCase()}${cls} "${text.trim().slice(0, 32)}"`;
+}
+
+function show(m: Contrast): string {
+  return `${m.what}: ${m.color} sobre ${m.behind} = ${m.ratio.toFixed(2)} (mín. ${m.min})`;
+}
+
+function rgba(css: string): [number, number, number, number] {
+  const m = css.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+  return [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, m.length > 3 ? m[3]! : 1];
+}
+
+function rgb(css: string): RGB {
+  const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
+  if (!m) throw new Error(`cor sem rgb: ${css}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+function lum([r, g, b]: RGB): number {
+  const f = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrast(a: RGB, b: RGB): number {
+  const [x, y] = [lum(a), lum(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function hex(c: RGB): string {
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
