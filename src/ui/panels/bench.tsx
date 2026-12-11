@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { BenchView, ItemView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
-import { ItemCarta, Numero, UniqueBlock } from '../kit';
+import { ActionButton, ItemCarta, Numero, UniqueBlock } from '../kit';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
@@ -390,7 +390,7 @@ function Preview({ b, tool, aim, touch, ok, onUse }: { b: BenchView; tool: Tool;
             <span class="so-leitor">{fmt(c.amount)} {names.mat(c.kind)}</span>
           </span>
         ))}
-        <button type="button" class="bc-usar" disabled={tool === 'refine' || !ok} onClick={onUse}>{t(`bench.use.${tool}`)}</button>
+        <ActionButton disabled={tool === 'refine' || !ok} onClick={onUse}>{t(`bench.use.${tool}`)}</ActionButton>
       </div>
     </section>
   );

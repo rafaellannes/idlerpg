@@ -29,7 +29,7 @@ describe('Mercador no celular em pé, com toque de verdade', () => {
 
     // Act
     const hint = document.querySelector('.mc-comprar .mc-sub')?.textContent ?? '';
-    await commands.tap('.mc-comprar .mc-acao');
+    await commands.tap('.mc-comprar .acao-btn');
     await new Promise((r) => setTimeout(r, 100));
 
     // Assert
@@ -48,7 +48,7 @@ describe('Mercador no celular em pé, com toque de verdade', () => {
 
     // Assert
     expect(sent).toEqual([]);
-    expect(document.querySelector('.mc-comprar .mc-acao')!.textContent).toContain(second.price.toLocaleString('pt-BR'));
+    expect(document.querySelector('.mc-comprar .acao-btn')!.textContent).toContain(second.price.toLocaleString('pt-BR'));
   });
 });
 
@@ -74,7 +74,7 @@ async function mount(): Promise<{ sent: Command[]; state: StateSnapshot }> {
     </RuntimeProvider>,
     host(),
   );
-  for (let i = 0; i < 100 && !document.querySelector('.mc-comprar .mc-acao'); i++) await new Promise((r) => requestAnimationFrame(r));
+  for (let i = 0; i < 100 && !document.querySelector('.mc-comprar .acao-btn'); i++) await new Promise((r) => requestAnimationFrame(r));
   // fontes carregadas antes de tocar (achado da F10c: `fonts.ready` sozinho resolve cedo)
   await document.fonts.ready;
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));

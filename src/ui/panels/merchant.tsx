@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { SlotId } from '../../data/schemas';
 import { fmt, names, t } from '../../i18n';
-import { Button, Choice, ItemCarta, Modal, Numero } from '../kit';
+import { ActionButton, Button, Choice, ItemCarta, Modal, Numero } from '../kit';
 import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { askConfirm, useAct, useRuntime } from '../runtime';
@@ -176,11 +176,12 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
             </div>
             <div class="mc-comprar">
               {chosen ? (
-                <button type="button" class="mc-acao" disabled={short} aria-describedby={short ? 'mc-falta' : undefined}
+                <ActionButton disabled={short}
+                  label={short ? `${t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}. ${t('merchant.buy.short', { gold: fmt(gold) })}` : undefined}
                   onClick={() => { if (offerPick) buyOffer(offerPick.index); else if (stockPick) buyStock(stockPick.index); }}>
                   {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}
                   <span>{t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}</span>
-                </button>
+                </ActionButton>
               ) : null}
               {short ? <span id="mc-falta" class="mc-falta">{t('merchant.buy.short', { gold: fmt(gold) })}</span> : null}
               {chosen ? <span class="mc-sub">{t(touch ? 'merchant.pick.hint.touch' : 'merchant.pick.hint')}</span> : null}
@@ -281,9 +282,9 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
       )}
       {table.uniqueGuaranteeIn > 0 ? <p class="mc-garantia abrasado">{RARITY_SHAPE[3]} {t('bench.gambleUnique', { n: table.uniqueGuaranteeIn })}</p> : null}
       <p class="mc-sub">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
-      <button type="button" class="mc-acao" disabled={gb.left <= 0 || gold < gb.price} onClick={() => void onBet(slot)}>
+      <ActionButton disabled={gb.left <= 0 || gold < gb.price} onClick={() => void onBet(slot)}>
         {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t(`merchant.gamble.do.${slot}`, { price: fmt(gb.price) })}</span>
-      </button>
+      </ActionButton>
       <div class={`mc-resultado ${reveal ? (reveal.spinning ? 'gira' : `r${reveal.item.rarity}`) : ''}`} aria-live="polite">
         {reveal ? (
           <span key={reveal.n} class="mc-resultado-peca" role="img" tabIndex={0} aria-label={reveal.spinning ? t('merchant.gamble.spinning') : `${itemTitle(reveal.item)} (${rarityLabel(reveal.item)})`}

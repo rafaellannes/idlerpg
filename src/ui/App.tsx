@@ -197,6 +197,7 @@ function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
   switch (id) {
     case 'character': case 'skills': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
     case 'bench': return <BenchPocket state={state} />;
+    case 'merchant': return <MerchantPocket state={state} />;
     default: return null;
   }
 }

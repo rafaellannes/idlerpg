@@ -235,7 +235,7 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
 
     // Act
     const controls = await waitFor(() => {
-      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferr, .bc-peca, .bc-avivar, .bc-usar, .bc-pecas .item, .bc-mercador-abrir')];
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferr, .bc-peca, .bc-avivar, .bc-previa .acao-btn, .bc-pecas .item')];
       return l.length >= 20 ? l : null;
     });
     await new Promise((r) => setTimeout(r, 200));
@@ -262,7 +262,7 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
     await userEvent.click(reforge);
     const clamps = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.bc-grampo')]; return l.length ? l : null; });
     await page.screenshot({ path: `../../art/raw/telas2/bancada-reforja-${tela}.png` });
-    const use = document.querySelector<HTMLElement>('.bc-usar')!.getBoundingClientRect();
+    const use = document.querySelector<HTMLElement>('.bc-previa .acao-btn')!.getBoundingClientRect();
 
     // Assert
     expect(outside(clamps)).toEqual([]);
@@ -328,7 +328,7 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
 
     // Act
     const controls = await waitFor(() => {
-      const l = [...document.querySelectorAll<HTMLElement>('.mc-oferta, .mc-peca, .mc-areas button, .mc-espaco, .mc-acao, .mc-mini')];
+      const l = [...document.querySelectorAll<HTMLElement>('.mc-oferta, .mc-peca, .mc-areas button, .mc-espaco, .mercador .acao-btn, .mc-mini')];
       return l.length >= 30 ? l : null;
     });
     await new Promise((r) => setTimeout(r, 200));
@@ -379,7 +379,7 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
     mountMerchant(state, c);
     await fontsLoaded();
     const first = state.shop.items.find((x) => !x.bought)!;
-    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .mc-acao')))!;
+    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .acao-btn')))!;
 
     // Act
     const r0 = buy.getBoundingClientRect();
@@ -408,7 +408,7 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
 
     // Act
     await userEvent.click(tile);
-    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .mc-acao')))!;
+    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .acao-btn')))!;
     await userEvent.click(buy);
 
     // Assert

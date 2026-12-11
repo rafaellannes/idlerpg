@@ -250,7 +250,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     for (const [i, tool] of ['polimento', 'tempera', 'ascensao', 'reforja'].entries()) {
       await page.locator('.bc-ferr').nth(i).click();
       await sleep(100);
-      const use = page.locator('.bc-usar');
+      const use = page.locator('.bc-previa .acao-btn');
       const before = await st(page);
       const enabled = await use.isEnabled();
       if (enabled) {
@@ -600,7 +600,7 @@ async function checkinRun(browser: Browser, base: string): Promise<void> {
       await tap('abrir Bancada', () => openTab(page, 'Bancada'));
       await tap('escolher a arma equipada', () => page.locator('.g-heroina .item').first().click());
       await tap('escolher Ascensão', () => page.locator('.bc-ferr').nth(2).click());
-      if (await page.locator('.bc-usar').isEnabled()) await tap('Usar Pedra de Ascensão', () => page.locator('.bc-usar').click());
+      if (await page.locator('.bc-previa .acao-btn').isEnabled()) await tap('Usar Pedra de Ascensão', () => page.locator('.bc-previa .acao-btn').click());
       await tap('fechar Bancada', () => closeTab(page));
     }
     // 4) Pontos: Atributos → Sugestão; Skills → Sugestão.

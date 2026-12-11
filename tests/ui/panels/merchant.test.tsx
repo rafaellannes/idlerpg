@@ -60,9 +60,10 @@ describe('MerchantPanel: estoque e Mercador Errante (esqueleto aprovado, docs/au
     renderMerchant(state, fakeClient().client);
 
     // Assert
-    const buy = document.querySelector<HTMLButtonElement>('.mc-comprar .mc-acao')!;
+    const buy = document.querySelector<HTMLButtonElement>('.mc-comprar .acao-btn')!;
     expect(buy.disabled).toBe(true);
-    expect(document.getElementById(buy.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Falta ouro: você tem 0');
+    expect(document.querySelector('.mc-falta')?.textContent).toBe('Falta ouro: você tem 0');
+    expect(buy.getAttribute('aria-label')).toMatch(/\. Falta ouro: você tem 0$/);
   });
 
   it('a dica combina com o aparelho: dois cliques no computador, o botão no toque', () => {
