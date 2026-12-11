@@ -1452,3 +1452,38 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   - arranjo baixo em 1× para janelas de densidade 1 com menos de 720 px de altura (notebook 1366×768 a 100%);
   - barra mais estreita no retrato, para densidade ≥ 2,5;
   - ícones em 1× da F8: moedas, aba do Mercador e conteúdo das salas.
+## Lote C da F8: botões, avisos, modal e cartão de morte (2026-12-11)
+
+- **Feito à mão, 0 gerações**, a 2 px de tela por pixel (a densidade da `janela.png`). Peças e papéis em `docs/arte.md`;
+  decisões em `docs/DECISOES.md`.
+- **Botões:** ferro com placa e cravo em cada canto, com uma peça por papel e estado: comum, passar o mouse, apertado,
+  apagado, principal (brasa), perigo (sangue), escolhido (aceso) e principal do Covil (violeta). A moldura fica numa
+  camada atrás do texto, então o tamanho dos botões não mudou. Vale para `.btn`, `.acao-btn`, as ferramentas e o
+  Avivar da Bancada, e o fechar das telas e do modal (X de osso).
+- **Avisos:** placa presa por duas braçadeiras, com luz nos cravos, e a gema do tipo no lugar da faixa colorida.
+- **Modal:** usa a moldura das janelas.
+- **Cartão de morte:** a moldura das janelas em sangue seco, com caveira no título.
+- **Correções pedidas na aprovação:**
+  - "Polimento" com respiro em 360: em retrato até 520 px, as ferramentas ficam em 3 colunas, com o ícone em cima do
+    rótulo;
+  - luz nos cravos das braçadeiras;
+  - botão violeta no Covil;
+  - "Manter" como principal na confirmação de apagar a Era.
+- **Testes:**
+  - `tests/scripts/mapaPx.test.ts`: cada PNG sai do seu mapa (variantes incluídas); a variante troca só as cores que
+    diz; as bordas das nove-fatias são uniformes;
+  - `tests/browser/molduras.test.tsx`, vitrine em 1440 e 360 (Bancada, avisos, morte, modal e galeria de botões),
+    com capturas em `art/raw/molduras/`. Na Bancada, nenhum rótulo encosta na borda da peça ou cobre o ícone. No
+    modal e na galeria, cada botão tem a peça do seu papel.
+- **Verificação** (depois do rebase no master ce16916):
+  - typecheck e lint passam;
+  - `npm test`: 1756 testes passam;
+  - `test:browser`: 313 de 314. A falha é o teste de toque "o primeiro toque numa peça da bolsa…", já anotado pela F10
+    e pela F10c como instável com a máquina carregada. Ele passou sozinho 3 de 3, e a rodada seguinte da suíte deu
+    315 de 315.
+- **Orçamento:** download inicial 4437,9 KB; total 5751,7 de 6144 KB.
+- **Para depois:**
+  - lote C2: abas da Tela do Herói e menu do HUD com a mesma peça;
+  - borda da carta do item, depois da versão de teste;
+  - HUD escalado por `transform` em 1440×900, que borra a pixel art (com a F10);
+  - o teste de toque instável sob carga: a medida "antes" sai 18 ou 39 px acima da medida "depois" (330).
