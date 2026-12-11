@@ -54,7 +54,7 @@ describe('Marcar várias peças no navegador', () => {
     const locked = game.char!.inventory.find((i) => i.locked)!;
     await userEvent.click(tile(locked.id));
     await waitFor(() => document.querySelector('.lote-msg.nao'));
-    await userEvent.unhover(tile(locked.id));
+    await userEvent.hover(document.querySelector<HTMLElement>('.lote-conta')!); // ponteiro fora das peças: sem carta na captura
     document.querySelector<HTMLElement>('.bolsa')!.scrollIntoView({ block: 'start' });
     await new Promise((r) => setTimeout(r, 400));
     await page.screenshot({ path: `../../art/raw/telas2/marcar-${tela}.png` });
