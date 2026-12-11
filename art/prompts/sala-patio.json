@@ -165,7 +165,13 @@
     },
     "poco": {
       "src": "art/raw/pl/pecas/obj/poco4-limpo.png",
-      "anchor": "centro"
+      "anchor": "centro",
+      "mul": [
+        0.6,
+        0.8,
+        1.35
+      ],
+      "desat": 1
     }
   },
   "chars": {
@@ -200,8 +206,9 @@
       "obj": "poco",
       "light": {
         "r": 84,
-        "i": 0.75,
-        "glow": 0.5
+        "i": 0.5,
+        "glow": 0.1,
+        "color": "#b8cce8"
       }
     }
   },

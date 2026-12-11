@@ -1,7 +1,7 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
 import type { DmgType, PotionCondition, PotionTypeDef, StatKey } from '../data/schemas';
-import type { MapPlan, MonsterTier, PackPlan, RoomPlan } from './map';
+import { pushOutOf, steerAround, type MapPlan, type MonsterTier, type PackPlan, type RoomPlan } from './map';
 import { EV_NONE, KIND_IDS, MonsterPool, TIER_CODES, dmgTypeOf, kindDef, movesFor } from './monsters';
 import {
   ailmentChances, attackTime, critFactor, hitDamage, packetTotal, type DmgPacket, type HitContext, type ResolvedSkill,
@@ -16,6 +16,10 @@ import type { MapEvent } from './events/types';
 import { HERO_AILMENTS, ailBuff, ailmentCondition, heroAilmentsFrom, type HeroAilment } from './heroAilments';
 
 const DT = 1 / DATA.config.tickRate;
+/** Empacada: andou menos que esta fração do passo por STUCK_TICKS passos seguidos; aí contorna por STEER_TICKS passos. */
+const STUCK_FRACTION = 0.2;
+const STUCK_TICKS = 3;
+const STEER_TICKS = 20;
 
 export type FrameFx =
   /** `d`: profundidade do gatilho que causou (número juntado por monstro no tick; sem `d`, golpe direto). */
@@ -205,6 +209,9 @@ export class MapRun implements TrigHost {
   readonly events: MapEvent[];
   phase: RunPhase = 'fight';
   roomIndex = 0;
+  /** Passos seguidos em que a heroína quase não saiu do lugar, e passos que ainda faltam contornando (moveHero). */
+  private stuckTicks = 0;
+  private steerTicks = 0;
   /** Inimigos que entraram na sala atual (os do plano e os que surgiram depois): a trilha mostra quantos faltam. */
   roomSpawned = 0;
   /** Ondas já chamadas na sala atual e o tamanho da última (para saber quando chamar a próxima). */
@@ -1575,11 +1582,17 @@ export class MapRun implements TrigHost {
 
   moveHero(tx: number, ty: number): void {
     const h = this.hero;
-    const dx = tx - h.x;
-    const dy = ty - h.y;
+    // Empacada (o empurrão do obstáculo e o limite da sala desfazem o passo): contorna por um tempo (map.ts,
+    // steerAround). Fora disso anda reto e desliza no obstáculo, como sempre: o desvio o tempo todo a fazia ir e
+    // voltar entre dois pilares juntos.
+    const w = this.steerTicks > 0 ? steerAround(h, { x: tx, y: ty }, this.room.obstacles, DATA.config.heroRadius) : { x: tx, y: ty };
+    const dx = w.x - h.x;
+    const dy = w.y - h.y;
     const d = Math.hypot(dx, dy);
     if (d < 0.05) return;
     const step = Math.min(d, this.stats.moveSpeed * DT);
+    const x0 = h.x;
+    const y0 = h.y;
     h.x += (dx / d) * step;
     h.y += (dy / d) * step;
     h.face = Math.atan2(dy, dx);
@@ -1587,19 +1600,13 @@ export class MapRun implements TrigHost {
     this.pushOutOfObstacles(h, DATA.config.heroRadius);
     h.x = clamp(h.x, 1.3, 18.7);
     h.y = clamp(h.y, 2.4, 10.6);
+    if (this.steerTicks > 0) this.steerTicks--;
+    if (Math.hypot(h.x - x0, h.y - y0) >= step * STUCK_FRACTION) this.stuckTicks = 0;
+    else if (++this.stuckTicks >= STUCK_TICKS) { this.stuckTicks = 0; this.steerTicks = STEER_TICKS; }
   }
 
   private pushOutOfObstacles(p: { x: number; y: number }, radius: number): void {
-    for (const o of this.room.obstacles) {
-      const dx = p.x - o.x;
-      const dy = p.y - o.y;
-      const d = Math.hypot(dx, dy);
-      const min = 0.55 + radius;
-      if (d < min && d > 0.0001) {
-        p.x = o.x + (dx / d) * min;
-        p.y = o.y + (dy / d) * min;
-      }
-    }
+    pushOutOf(p, this.room.obstacles, radius);
   }
 
   // ─────────────────────────────── monstros ───────────────────────────────

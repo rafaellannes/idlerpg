@@ -206,10 +206,10 @@
   "biomes": {
     "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": { "nivel": 0.32, "cor": "#ffc680" },
       "atmosphere": { "ash": 70, "embers": 16, "smoke": 24, "ashTint": "#aca094", "smokeTint": "#2e2834", "darkMax": 0.8, "heroLight": 0.3 },
-      "landmark": ["k.r.k", ".ror.", "k.r.k"] },
+      "landmark": ["k...k", "..o..", "k...k"], "landmarkBlock": { "r": 0.85, "dy": 0 } },
     "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": { "nivel": 0.3, "cor": "#9cc2ff" },
       "atmosphere": { "ash": 60, "embers": 8, "smoke": 24, "ashTint": "#aab2c2", "smokeTint": "#262a36", "darkMax": 0.8, "heroLight": 0.32 },
-      "landmark": ["k...k", ".coc.", "k...k"] },
+      "landmark": ["k...k", ".....", "k.o.k"], "landmarkBlock": { "r": 1.3, "dy": -0.95 }, "landmarkAbove": true },
     "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": { "nivel": 0.3, "cor": "#cfe8d8" } },
     "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": { "nivel": 0.38, "cor": "#ffd4b4" } },
     "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": { "nivel": 0.42, "cor": "#ead4ff" } },

@@ -1,6 +1,7 @@
 import { DATA } from '../data';
 import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
+import { clearSpot } from '../map';
 import { generateItem } from '../items';
 import { shopPrice } from '../shop';
 import type { MerchantOffer, Rarity } from '../state';
@@ -18,8 +19,8 @@ export type { MerchantOffer } from '../state';
 export class MerchantEvent implements MapEvent {
   readonly id = 'merchant';
   readonly room: number;
-  private readonly x: number;
-  private readonly y: number;
+  private x: number;
+  private y: number;
   private readonly rng: Rng;
   met = false;
   private announced = false;
@@ -37,6 +38,8 @@ export class MerchantEvent implements MapEvent {
   }
 
   onMapStart(run: MapRun): void {
+    // Fora do trono, do poço e dos pilares (map.ts, clearSpot).
+    ({ x: this.x, y: this.y } = clearSpot(run.plan, this.room, this.x, this.y));
     const M = DATA.events.merchant;
     const level = run.level;
     const ashUnit = M.ashPrice * Math.pow(DATA.economy.shop.priceGrowth, level - 1);

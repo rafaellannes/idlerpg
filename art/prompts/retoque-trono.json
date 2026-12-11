@@ -1,10 +1,65 @@
 {
-  "peca": "Trono do Salão (peça marcante 'o'): objeto de mapa do PixelLab trono3 (semente 4203, art/raw/pl/pecas/trono.json, cores do kit do Salão), escolhido pela coordenação. Retoque à mão pedido por ela: geada nos degraus e no espaldar, porque o trono fica sobre o gelo do Salão. Cores tiradas do chão do kit (aresta clara #96b3cb a #9dbad1 e salpicos quase brancos).",
-  "entrada": "art/raw/pl/pecas/obj/trono3.png",
-  "saida": "art/raw/pl/pecas/obj/trono3-geada.png",
+  "peca": "Trono do Salão (peça marcante 'o'): objeto de mapa do PixelLab trono3 (semente 4203, art/raw/pl/pecas/trono.json, cores do kit do Salão), escolhido pela coordenação. Retoque à mão pedido por ela: geada nos degraus e no espaldar, porque o trono fica sobre o gelo do Salão. Cores tiradas do chão do kit (aresta clara #96b3cb a #9dbad1 e salpicos quase brancos). Por último, cada cor do trono vai para a mais próxima das que o atlas do Salão já usa: o kit está no limite de 255 cores, e uma cor nova do trono tiraria uma cor da muralha, das velas ou do estandarte. A troca #09080d → #09080b no fim desfaz um empate da conta do png8.mjs: com os pixels do trono, o #09080d passava à frente do #09080b na contagem e ganhava o empate dos quase-pretos #09080c das peças antigas (238 px). Com ela, fora do trono o atlas fica igual ao do master, pixel a pixel.",
+  "entrada": "art/raw/pl/pecas/trono14/a.png",
+  "saida": "art/raw/pl/pecas/obj/trono14-geada.png",
   "ops": [
-    { "op": "geada", "ret": [36, 2, 56, 32], "cores": ["#b4cde0", "#dcebf5"], "semente": 41, "salpico": 0.07 },
-    { "op": "geada", "ret": [28, 56, 72, 18], "cores": ["#b4cde0", "#dcebf5"], "semente": 42, "salpico": 0.05 },
-    { "op": "geada", "ret": [12, 94, 104, 34], "cores": ["#b4cde0", "#dcebf5"], "semente": 43, "salpico": 0.1 }
+    {
+      "op": "fundo",
+      "tol": 6
+    },
+    {
+      "op": "geada",
+      "ret": [
+        51,
+        3,
+        79,
+        45
+      ],
+      "cores": [
+        "#b4cde0",
+        "#dcebf5"
+      ],
+      "semente": 41,
+      "salpico": 0.07
+    },
+    {
+      "op": "geada",
+      "ret": [
+        39,
+        79,
+        101,
+        25
+      ],
+      "cores": [
+        "#b4cde0",
+        "#dcebf5"
+      ],
+      "semente": 42,
+      "salpico": 0.05
+    },
+    {
+      "op": "geada",
+      "ret": [
+        17,
+        132,
+        146,
+        48
+      ],
+      "cores": [
+        "#b4cde0",
+        "#dcebf5"
+      ],
+      "semente": 43,
+      "salpico": 0.1
+    },
+    {
+      "op": "paleta",
+      "de": "src/assets/rooms/salao.png"
+    },
+    {
+      "op": "cor",
+      "de": "#09080d",
+      "para": "#09080b"
+    }
   ]
 }

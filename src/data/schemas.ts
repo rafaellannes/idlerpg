@@ -738,6 +738,13 @@ export const roomsSchema = z.object({
      * mapa, perto do meio e fora da passagem entre as portas. `o` é a peça central (poço, trono) que a arte da F8 desenha.
      */
     landmark: z.array(z.string().min(1)).min(1).optional(),
+    /**
+     * Tamanho da peça `o` na luta, em casas: obstáculo redondo de raio `r`, com o centro `dy` abaixo do meio da casa
+     * (negativo sobe: o encosto do trono fica acima dos pés). Obrigatório quando o carimbo tem `o`.
+     */
+    landmarkBlock: z.object({ r: z.number().positive().max(2), dy: z.number().min(-2).max(1) }).optional(),
+    /** A peça só fica acima da passagem (o trono, de costas para a muralha do fundo). */
+    landmarkAbove: z.boolean().optional(),
   })),
   /** Desenhos das salas especiais (proposta de salas, 3.2): fora do sorteio dos biomas; o ponto `v` marca o baú ou o altar. */
   specialPrefabs: z.record(z.string(), z.array(z.string())),

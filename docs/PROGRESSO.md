@@ -1376,3 +1376,20 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - **Orçamento:** download inicial 4412,4 KB (eram 4382,7); total 5723,5 de 6144 KB.
 - **Para depois:** a pasta principal ainda tem o `m5.png` novo do Salão (ver DECISOES). Lote C: nine-slice das telas,
   logo, FLUX 9/10/11/15/16 e, por último, o 17.
+- **Ajustes da coordenação no lote B:**
+  - Pátio: carimbo sem runas em volta do poço; o poço lê cinza frio na tela, com luz fria;
+  - Salão: trono 1,4× (redesenhado no PixelLab, 3 gerações), sempre logo acima da passagem, com as cores do atlas; as
+    outras peças do Salão ficam iguais às do master;
+  - luta: o poço e o trono são obstáculos. A heroína não passa mais atrás do trono nem por cima do poço;
+  - eventos: o ponto de cada evento sorteado sai de cima dos obstáculos;
+  - movimento: quando empaca, a heroína contorna o obstáculo por 2 s. O ritmo ficou igual ao de antes.
+- **Testes:**
+  - `tests/scripts/retoque.test.ts`: operações `paleta`, `fundo` e `coresDe`;
+  - `tests/render/roomKit.test.ts`: carimbos simétricos; Pátio sem runa encostada no poço; trono na linha de baixo
+    do carimbo e sem cor própria no atlas;
+  - `tests/sim/rooms.test.ts`, peça marcante: obstáculo do tamanho do bioma, fora da passagem, trono acima dela;
+  - `tests/sim/rooms.test.ts`, `clearSpot`, `steerAround` e `pushOutOf`: com os casos medidos das sementes 12, 218
+    e 2024.
+- **Orçamento:** download inicial 4414,7 KB; total 5728,4 de 6144 KB.
+- **Para depois:** o teste "covil-chefe em 375" do `layout.test.tsx` às vezes falha com a suíte inteira rodando (passa
+  sozinho, 3 de 3). É a espera da morte do Arauto (F10), fora da F8.

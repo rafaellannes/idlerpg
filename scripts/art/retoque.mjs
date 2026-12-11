@@ -9,6 +9,10 @@
 //        salpicos determinísticos na 2ª cor sobre a pedra clara do retângulo (a geada do chão do Salão é assim);
 //        pixels quentes (vermelho acima do azul: pano, ouro, sangue) ficam de fora, salvo "soFrio": false
 //   { "op": "cor", "de": "#rrggbb", "para": "#rrggbb", "ret": [...] }   troca uma cor exata
+//   { "op": "fundo", "tol": 6 }   tira o fundo liso: inunda a partir das bordas pela cor do canto (a peça cercada fica)
+//   { "op": "paleta", "de": "src/assets/rooms/salao.png" }   cada pixel vai para a cor mais próxima das que a imagem
+//        `de` já usa (a mesma conta de png8.mjs). Serve para uma peça nova entrar num atlas que está no limite de 255
+//        cores sem tirar cor nenhuma das peças antigas: as cores dela já são do atlas.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +43,13 @@ function cells(img, ret) {
     for (let x = Math.max(0, x0); x < Math.min(img.width, x0 + w); x++) out.push([x, y]);
   }
   return out;
+}
+
+/** Cores opacas distintas de uma imagem, como [r, g, b]. */
+export function coresDe(img) {
+  const set = new Set();
+  for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] > 0) set.add((img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2]);
+  return [...set].map((c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255]);
 }
 
 /** Aplica as operações a uma cópia da imagem e devolve a nova imagem (a original não muda). */
@@ -82,6 +93,41 @@ export function retocar(img, ops) {
         if (topo) d.set(borda, i);
         else if (salpico && rand() < (o.salpico ?? 0.06) && lum(src, i) > (o.claro ?? 60)) d.set(salpico, i);
       }
+    } else if (o.op === 'fundo') {
+      // Inunda a partir das bordas (4 vizinhos) pela cor do canto de cima à esquerda, com tolerância por canal somada:
+      // o fundo liso que o image_to_pixelart devolve some, e a pedra cinza de dentro da peça (cercada de contorno) fica.
+      const W = out.width, H = out.height, tol = o.tol ?? 6;
+      const parecido = (k) => d[k * 4 + 3] > 0 && Math.abs(d[k * 4] - d[0]) + Math.abs(d[k * 4 + 1] - d[1]) + Math.abs(d[k * 4 + 2] - d[2]) <= tol;
+      const visto = new Uint8Array(W * H);
+      const fila = [];
+      for (let x = 0; x < W; x++) fila.push(x, (H - 1) * W + x);
+      for (let y = 0; y < H; y++) fila.push(y * W, y * W + W - 1);
+      const apagar = [];
+      while (fila.length) {
+        const k = fila.pop();
+        if (visto[k] || !parecido(k)) continue;
+        visto[k] = 1;
+        apagar.push(k);
+        const x = k % W, y = (k / W) | 0;
+        if (x > 0) fila.push(k - 1);
+        if (x < W - 1) fila.push(k + 1);
+        if (y > 0) fila.push(k - W);
+        if (y < H - 1) fila.push(k + W);
+      }
+      for (const k of apagar) d[k * 4 + 3] = 0;
+    } else if (o.op === 'paleta') {
+      const pal = (o.cores ?? []).map((c) => (typeof c === 'string' ? hex(c) : c));
+      if (!pal.length) throw new Error('paleta sem cores');
+      for (const [x, y] of cells(out, o.ret)) {
+        const i = (y * out.width + x) * 4;
+        if (d[i + 3] === 0) continue;
+        let best = pal[0], bd = Infinity;
+        for (const c of pal) {
+          const dd = 2 * (d[i] - c[0]) ** 2 + 4 * (d[i + 1] - c[1]) ** 2 + 3 * (d[i + 2] - c[2]) ** 2;
+          if (dd < bd) { bd = dd; best = c; }
+        }
+        d.set(best, i);
+      }
     } else {
       throw new Error(`operação desconhecida: ${o.op}`);
     }
@@ -92,6 +138,7 @@ export function retocar(img, ops) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const cfg = JSON.parse(readFileSync(process.argv[2], 'utf8'));
   const img = PNG.sync.read(readFileSync(cfg.entrada));
+  for (const o of cfg.ops) if (o.op === 'paleta' && o.de) o.cores = coresDe(PNG.sync.read(readFileSync(o.de)));
   writeFileSync(cfg.saida, PNG.sync.write(retocar(img, cfg.ops)));
   console.log(`${cfg.saida}: ${cfg.ops.length} operações`);
 }

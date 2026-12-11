@@ -158,8 +158,11 @@ export interface RoomPlan {
   packs: PackPlan[];
   /** Ondas de reforço (cada uma, uma lista de pacotes que entram pelas portas). */
   waves: PackPlan[][];
-  obstacles: { x: number; y: number }[];
+  /** Obstáculos redondos (centro em casas): pilar com o raio padrão, peça marcante com o raio do bioma. */
+  obstacles: Obstacle[];
 }
+
+export interface Obstacle { x: number; y: number; r?: number }
 
 export interface MapPlan {
   content: ContentInfo;
@@ -231,11 +234,11 @@ export function useSpecialPrefab(plan: MapPlan, i: number, name: string): { x: n
   const raw = DATA.rooms.specialPrefabs[name];
   if (!room || !raw) throw new Error(`Sala especial ${name} na sala ${i}`);
   let tiles = resolveVariants(raw, new Rng(hash32(plan.seed, i, 0x73706563)));
-  const landmark = DATA.rooms.biomes[plan.biome]?.landmark;
-  if (landmark && room.tiles.some((r) => r.includes('o'))) tiles = stampLandmark(tiles, landmark);
+  const B = DATA.rooms.biomes[plan.biome];
+  if (B?.landmark && room.tiles.some((r) => r.includes('o'))) tiles = stampLandmark(tiles, B.landmark, B.landmarkAbove);
   room.prefab = name;
   room.tiles = tiles;
-  room.obstacles = findObstacles(tiles);
+  room.obstacles = findObstacles(tiles, DATA.rooms.biomes[plan.biome]?.landmarkBlock);
   const y = tiles.findIndex((r) => r.includes('v'));
   return { x: (tiles[y]?.indexOf('v') ?? 10) + 0.5, y: Math.max(0, y) + 0.5 };
 }
@@ -246,17 +249,20 @@ const STAMPABLE = new Set(['.', 'x', 'g', 'c', 'r']);
 /**
  * Põe o carimbo da peça marcante na sala: na janela mais perto do meio, fora das linhas das portas (a passagem da
  * heroína), cobrindo o mínimo de enfeite. Sem janela livre, a sala fica como está.
+ * `above`: só acima da passagem (o trono fica de costas para a muralha do fundo, nunca para a câmera).
  */
-export function stampLandmark(rows: readonly string[], stamp: readonly string[]): string[] {
+export function stampLandmark(rows: readonly string[], stamp: readonly string[], above = false): string[] {
   const H = rows.length;
   const W = rows[0]?.length ?? 0;
   const h = stamp.length;
   const w = stamp[0]?.length ?? 0;
   const doorRows = new Set<number>();
   rows.forEach((r, y) => { if (r[0] === 'E' || r[W - 1] === 'D') doorRows.add(y); });
+  const firstDoor = Math.min(H, ...doorRows);
   let best: { x: number; y: number; score: number } | null = null;
   for (let y = 2; y + h <= H - 1; y++) {
     if ([...Array(h).keys()].some((k) => doorRows.has(y + k))) continue;
+    if (above && y + h > firstDoor) continue;
     for (let x = 1; x + w <= W - 1; x++) {
       let covered = 0;
       let ok = true;
@@ -311,22 +317,23 @@ export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true
     const resolved = resolveVariants(mirrorPrefab(raw, rng.chance(0.5), rng.chance(0.5)), new Rng(hash32(seed, i, 0x76617269)));
     let tiles = resolved;
     if (biome.landmark && landmarkRoom >= 0 && i >= landmarkRoom && !landmarkDone && !boss) {
-      tiles = stampLandmark(resolved, biome.landmark);
+      tiles = stampLandmark(resolved, biome.landmark, biome.landmarkAbove);
       landmarkDone = tiles !== resolved && tiles.some((row, y) => row !== resolved[y]);
     }
     const packs = planPacks(rng, content, tiles, boss);
     const waves = boss ? [] : planWaves(rng, content);
     if (gentle) for (const p of [...packs, ...waves.flat()]) if (p.tier === 'elite' || p.tier === 'rare') { p.tier = 'normal'; p.mods = []; }
-    rooms.push({ prefab, tiles, boss, packs, waves, obstacles: findObstacles(tiles) });
+    rooms.push({ prefab, tiles, boss, packs, waves, obstacles: findObstacles(tiles, biome.landmarkBlock) });
   }
   // Nenhuma sala do sorteio em diante comportou o carimbo: tenta as de antes (o carimbo não tem pilar, então os
   // obstáculos e os grupos já sorteados não mudam).
   if (biome.landmark && landmarkRoom > 0 && !landmarkDone) {
     for (const r of rooms.slice(0, landmarkRoom)) {
       if (r.boss) continue;
-      const stamped = stampLandmark(r.tiles, biome.landmark);
+      const stamped = stampLandmark(r.tiles, biome.landmark, biome.landmarkAbove);
       if (stamped.every((row, y) => row === r.tiles[y])) continue;
       r.tiles = stamped;
+      r.obstacles = findObstacles(stamped, biome.landmarkBlock);
       break;
     }
   }
@@ -353,12 +360,118 @@ function planWaves(rng: Rng, c: ContentInfo): PackPlan[][] {
   return waves;
 }
 
-function findObstacles(tiles: readonly string[]): { x: number; y: number }[] {
-  const out: { x: number; y: number }[] = [];
+/** Raio de um pilar (obstáculo sem raio próprio), em casas. */
+const PILLAR_R = 0.55;
+
+/**
+ * Pilares e a peça marcante (`o`, poço ou trono). Sem a peça aqui, a heroína e os monstros andavam por cima dela e atrás
+ * do encosto do trono, que fica desenhado no chão. `block` (rooms.json, bioma) dá o raio e o deslocamento do centro.
+ */
+function findObstacles(tiles: readonly string[], block?: { r: number; dy: number }): Obstacle[] {
+  const out: Obstacle[] = [];
   tiles.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) if (row[x] === 'p') out.push({ x: x + 0.5, y: y + 0.5 });
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === 'p') out.push({ x: x + 0.5, y: y + 0.5 });
+      else if (row[x] === 'o' && block) out.push({ x: x + 0.5, y: y + 0.5 + block.dy, r: block.r });
+    }
   });
   return out;
+}
+
+/** Miolo da sala onde a heroína anda (o mesmo limite da fuga de perigo em combat.ts). */
+const INNER = { x0: 1.5, x1: 18.5, y0: 2.6, y1: 10.4 } as const;
+
+/**
+ * Ponto de um evento sorteado na sala (Mercador, santuário, cofre, Ruptura) fora dos pilares e da peça marcante, com folga
+ * para a heroína chegar nele. Sem isso o Mercador surgia em cima do trono, e o ponto dentro do obstáculo prendia a
+ * heroína na sala limpa, andando contra ele (até 8 min numa sala, na medição de 2026-12-11). Ponto já livre fica igual.
+ */
+export function clearSpot(plan: MapPlan, room: number, x: number, y: number): { x: number; y: number } {
+  const obs = plan.rooms[room]?.obstacles ?? [];
+  const gap = DATA.config.heroRadius * 2;
+  const free = (px: number, py: number) => obs.every((o) => Math.hypot(px - o.x, py - o.y) >= (o.r ?? PILLAR_R) + gap - 1e-9);
+  const inner = (px: number, py: number) => ({
+    x: Math.min(INNER.x1, Math.max(INNER.x0, px)),
+    y: Math.min(INNER.y1, Math.max(INNER.y0, py)),
+  });
+  if (free(x, y)) return { x, y };
+  const p = { x, y };
+  for (let k = 0; k < 4 && !free(p.x, p.y); k++) {
+    pushOutOf(p, obs, gap);
+    Object.assign(p, inner(p.x, p.y));
+  }
+  if (free(p.x, p.y)) return p;
+  // Empurrado contra a parede ou entre dois obstáculos: o ponto livre mais perto, em anéis em volta do sorteado.
+  for (const step of [0.5, 1, 1.5, 2, 3, 4, 6]) {
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const q = inner(x + Math.cos(a) * step, y + Math.sin(a) * step);
+      const d = Math.hypot(q.x - x, q.y - y);
+      if (free(q.x, q.y) && d < bestD) { bestD = d; best = q; }
+    }
+    if (best) return best;
+  }
+  return p;
+}
+
+/** Onde fica o centro de quem anda na sala (os mesmos limites de moveHero e dos monstros em combat.ts). */
+const WALK = { x0: 1.3, x1: 18.7, y0: 2.4, y1: 10.6 } as const;
+
+/**
+ * Para onde andar agora para chegar a `to` sem atravessar um obstáculo. Se a linha reta corta um obstáculo, devolve um
+ * ponto ao lado dele, do lado que cabe na sala e dá o caminho mais curto. Recalculado a cada passo, isso contorna o
+ * obstáculo. Sem isso, quem estava na quina entre o trono e o limite de cima da sala ficava preso andando contra os
+ * dois (11 min numa sala, na medição de 2026-12-11). Linha livre: devolve `to`.
+ */
+export function steerAround(from: { x: number; y: number }, to: { x: number; y: number }, obstacles: readonly Obstacle[], radius: number): { x: number; y: number } {
+  // Alvo encostado no obstáculo (o monstro tem raio menor): mira o ponto alcançável mais perto dele, do lado dele.
+  const goal = { x: to.x, y: to.y };
+  pushOutOf(goal, obstacles, radius);
+  const dx = goal.x - from.x;
+  const dy = goal.y - from.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return { x: to.x, y: to.y };
+  const ux = dx / len;
+  const uy = dy / len;
+  let hit: Obstacle | null = null;
+  let hitT = Infinity;
+  let hitR = 0;
+  for (const o of obstacles) {
+    const R = (o.r ?? PILLAR_R) + radius;
+    const t = (o.x - from.x) * ux + (o.y - from.y) * uy;
+    if (t <= 0 || t >= len) continue;
+    const px = from.x + ux * t - o.x;
+    const py = from.y + uy * t - o.y;
+    if (px * px + py * py >= R * R || t >= hitT) continue;
+    hit = o;
+    hitT = t;
+    hitR = R;
+  }
+  if (!hit) return { x: to.x, y: to.y };
+  const m = hitR + 0.15;
+  const a = { x: hit.x - uy * m, y: hit.y + ux * m };
+  const b = { x: hit.x + uy * m, y: hit.y - ux * m };
+  const fora = (p: { x: number; y: number }) => Math.max(0, WALK.x0 - p.x, p.x - WALK.x1) + Math.max(0, WALK.y0 - p.y, p.y - WALK.y1);
+  // Lado fechado por outro obstáculo (o poço a duas casas de um pilar): conta como fora da sala.
+  const fechado = (p: { x: number; y: number }) => obstacles.reduce((s, o) => s + Math.max(0, (o.r ?? PILLAR_R) + radius - Math.hypot(p.x - o.x, p.y - o.y)), 0);
+  const custo = (p: { x: number; y: number }) => (fora(p) + fechado(p)) * 100 + Math.hypot(p.x - from.x, p.y - from.y) + Math.hypot(to.x - p.x, to.y - p.y);
+  return custo(a) <= custo(b) ? a : b;
+}
+
+/** Empurra o ponto (de raio `radius`) para fora de cada obstáculo, na direção do centro do obstáculo para o ponto. */
+export function pushOutOf(p: { x: number; y: number }, obstacles: readonly Obstacle[], radius: number): void {
+  for (const o of obstacles) {
+    const dx = p.x - o.x;
+    const dy = p.y - o.y;
+    const d = Math.hypot(dx, dy);
+    const min = (o.r ?? PILLAR_R) + radius;
+    if (d < min && d > 0.0001) {
+      p.x = o.x + (dx / d) * min;
+      p.y = o.y + (dy / d) * min;
+    }
+  }
 }
 
 function spawnCells(tiles: readonly string[], minX: number): { x: number; y: number }[] {

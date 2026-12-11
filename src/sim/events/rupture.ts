@@ -1,6 +1,7 @@
 import { DATA } from '../data';
 import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
+import { clearSpot } from '../map';
 import { EV_RUPTURE } from '../monsters';
 import type { EventView, MapEvent } from './types';
 
@@ -34,7 +35,10 @@ export class RuptureEvent implements MapEvent {
     this.y = this.rng.range(4.5, 8.5);
   }
 
-  onMapStart(): void {}
+  onMapStart(run: MapRun): void {
+    // Fora do trono, do poço e dos pilares (map.ts, clearSpot).
+    ({ x: this.x, y: this.y } = clearSpot(run.plan, this.room, this.x, this.y));
+  }
   onRoomStart(): void {}
 
   onTick(run: MapRun): void {

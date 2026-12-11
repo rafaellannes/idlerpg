@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
-import { buildMapPlan, contentFor, resolveVariants, stampLandmark } from '../../src/sim/map';
+import { buildMapPlan, clearSpot, contentFor, pushOutOf, resolveVariants, stampLandmark, steerAround } from '../../src/sim/map';
 import { roomView } from '../../src/sim/snapshot';
 import { Rng } from '../../src/sim/rng';
 
@@ -194,6 +194,198 @@ describe('buildMapPlan: peça marcante', () => {
     // Assert
     const withMark = maps.filter((p) => p.rooms.some((r) => r.tiles.join('').includes('o'))).length;
     expect(withMark / maps.length).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('a peça marcante deve ser obstáculo do tamanho do bioma (a heroína andava por cima e atrás do trono e do poço)', async () => {
+    await fc.assert(fc.property(fc.integer(), fc.constantFrom(['z1', 'courtyard'], ['z2', 'hall']), (seed, [zone, biome]) => {
+      // Arrange
+      const block = DATA.rooms.biomes[biome]!.landmarkBlock!;
+
+      // Act
+      const plan = buildMapPlan(contentFor(zone, 0, 0, 1), seed);
+
+      // Assert: cada sala com a peça tem um obstáculo nela, com o raio e o deslocamento do bioma
+      for (const r of plan.rooms) {
+        const oy = r.tiles.findIndex((row) => row.includes('o'));
+        if (oy < 0) continue;
+        const ox = r.tiles[oy]!.indexOf('o');
+        expect(r.obstacles).toContainEqual({ x: ox + 0.5, y: oy + 0.5 + block.dy, r: block.r });
+      }
+    }));
+  });
+
+  it('o trono do Salão deve ficar sempre acima da passagem (de costas para a muralha do fundo, nunca para a câmera)', async () => {
+    await fc.assert(fc.property(fc.integer(), (seed) => {
+      // Act
+      const plan = buildMapPlan(contentFor('z2', 0, 0, 1), seed);
+
+      // Assert
+      for (const r of plan.rooms) {
+        const oy = r.tiles.findIndex((row) => row.includes('o'));
+        if (oy < 0) continue;
+        const firstDoor = r.tiles.findIndex((row) => row[0] === 'E' || row[row.length - 1] === 'D');
+        expect(oy).toBeLessThan(firstDoor);
+      }
+    }));
+  });
+
+  it('a peça marcante não deve encostar na passagem entre as portas', async () => {
+    await fc.assert(fc.property(fc.integer(), fc.constantFrom(['z1', 'courtyard'], ['z2', 'hall']), (seed, [zone, biome]) => {
+      // Arrange
+      const block = DATA.rooms.biomes[biome]!.landmarkBlock!;
+      const plan = buildMapPlan(contentFor(zone, 0, 0, 1), seed);
+
+      for (const r of plan.rooms) {
+        const oy = r.tiles.findIndex((row) => row.includes('o'));
+        if (oy < 0) continue;
+        // Act: a linha do meio da passagem (entre as duas linhas de porta)
+        const doors = r.tiles.flatMap((row, y) => (row[0] === 'E' || row[row.length - 1] === 'D' ? [y] : []));
+        const path = (Math.min(...doors) + Math.max(...doors) + 1) / 2;
+
+        // Assert: a heroína anda pela linha do meio sem ser empurrada pela peça
+        const gap = Math.abs(oy + 0.5 + block.dy - path) - block.r - DATA.config.heroRadius;
+        expect(gap, `${biome} 'o' na linha ${oy}`).toBeGreaterThan(0);
+      }
+    }));
+  });
+});
+
+describe('clearSpot', () => {
+  it('o ponto de um evento deve ficar fora da peça marcante e dos pilares, com folga para a heroína, e dentro da sala', async () => {
+    const num = (a: number, b: number) => fc.double({ min: a, max: b, noNaN: true });
+    await fc.assert(fc.property(fc.integer(), fc.constantFrom('z1', 'z2'), num(5, 16), num(3.5, 9.5), (seed, zone, x, y) => {
+      // Arrange: a sala da peça marcante (se o mapa tiver uma)
+      const plan = buildMapPlan(contentFor(zone, 0, 0, 1), seed);
+      const room = plan.rooms.findIndex((r) => r.tiles.join('').includes('o'));
+      if (room < 0) return;
+
+      // Act
+      const p = clearSpot(plan, room, x, y);
+
+      // Assert
+      const gap = DATA.config.heroRadius * 2;
+      for (const o of plan.rooms[room]!.obstacles) expect(Math.hypot(p.x - o.x, p.y - o.y)).toBeGreaterThanOrEqual((o.r ?? 0.55) + gap - 1e-9);
+      expect(p.x).toBeGreaterThanOrEqual(1.5);
+      expect(p.x).toBeLessThanOrEqual(18.5);
+      expect(p.y).toBeGreaterThanOrEqual(2.6);
+      expect(p.y).toBeLessThanOrEqual(10.4);
+    }));
+  });
+
+  it('não deve mexer no ponto que já está livre', () => {
+    // Arrange: mapa qualquer, ponto no meio da passagem (nunca há obstáculo nela)
+    const plan = buildMapPlan(contentFor('z2', 0, 0, 1), 7);
+
+    // Act
+    const p = clearSpot(plan, 0, 10, 6);
+
+    // Assert
+    expect(p).toEqual({ x: 10, y: 6 });
+  });
+});
+
+describe('steerAround', () => {
+  /** O passo de moveHero (velocidade 3 por 0,1 s): anda até o ponto de desvio, sai dos obstáculos e fica no miolo da sala. */
+  function walk(from: { x: number; y: number }, to: { x: number; y: number }, obs: { x: number; y: number; r?: number }[], ticks: number) {
+    const p = { ...from };
+    for (let t = 0; t < ticks; t++) {
+      const w = steerAround(p, to, obs, 0.4);
+      const d = Math.hypot(w.x - p.x, w.y - p.y);
+      if (d < 0.05) break;
+      const step = Math.min(d, 0.3);
+      p.x += ((w.x - p.x) / d) * step;
+      p.y += ((w.y - p.y) / d) * step;
+      pushOutOf(p, obs, 0.4);
+      p.x = Math.min(18.7, Math.max(1.3, p.x));
+      p.y = Math.min(10.6, Math.max(2.4, p.y));
+    }
+    return p;
+  }
+
+  it('deve sair da quina entre o trono e o limite de cima da sala (o caso medido: parada 11 min indo a um monstro embaixo)', () => {
+    // Arrange: o trono do Salão na linha 4 (centro 0,95 acima do meio da casa), heroína na quina de cima à esquerda e o
+    // alvo embaixo à direita: a linha reta aponta quase para o centro do trono, e o empurrão a devolvia ao mesmo ponto
+    const throne = { x: 10.5, y: 4.5 - 0.95, r: 1.3 };
+    const from = { x: 9.3, y: 2.4 };
+    const to = { x: 17.9, y: 7.8 };
+
+    // Act
+    const end = walk(from, to, [throne], 400);
+
+    // Assert
+    expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(0.5);
+  });
+
+  it('deve chegar ao alvo em volta de um obstáculo qualquer da sala, sem atravessá-lo', () => {
+    const num = (a: number, b: number) => fc.double({ min: a, max: b, noNaN: true });
+    fc.assert(fc.property(num(4, 16), num(3.5, 9.5), num(0.5, 1.3), num(0, Math.PI * 2), num(0, Math.PI * 2), (cx, cy, r, a1, a2) => {
+      // Arrange: partida e alvo fora do obstáculo (com a folga da heroína), dentro do miolo da sala
+      const o = { x: cx, y: cy, r };
+      const R = r + 0.4 + 0.3;
+      const inner = (a: number) => ({ x: Math.min(18.5, Math.max(1.5, cx + Math.cos(a) * (R + 1))), y: Math.min(10.4, Math.max(2.6, cy + Math.sin(a) * (R + 1))) });
+      const from = inner(a1);
+      const to = inner(a2);
+      if (Math.hypot(from.x - cx, from.y - cy) < R || Math.hypot(to.x - cx, to.y - cy) < R) return;
+
+      // Act
+      const end = walk(from, to, [o], 600);
+
+      // Assert
+      expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(0.5);
+    }));
+  });
+
+  it('não deve contornar pelo lado fechado por outro obstáculo (poço e pilar a duas casas: a semente 2024 parava na saída)', () => {
+    // Arrange: o caso da semente 2024, sala 0 do Pátio, indo para a saída
+    const obs = [{ x: 13.5, y: 3.5, r: 0.85 }, { x: 13.5, y: 5.5 }];
+    const from = { x: 11, y: 5.2 };
+    const to = { x: 18.6, y: 6 };
+
+    // Act
+    const end = walk(from, to, obs, 400);
+
+    // Assert
+    expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(0.5);
+  });
+
+  it('deve contornar até um monstro encostado no trono do outro lado (semente 218: parada na quina de cima)', () => {
+    // Arrange: o caso medido, com o alvo dentro da folga do trono
+    const throne = { x: 5.5, y: 3.55, r: 1.3 };
+    const from = { x: 4.32, y: 2.4 };
+    const to = { x: 6.85, y: 4.27 };
+
+    // Act
+    const end = walk(from, to, [throne], 400);
+
+    // Assert: chega ao ponto alcançável mais perto do monstro (encostada no trono, do lado dele)
+    expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(0.5);
+  });
+
+  it('não deve mudar o alvo quando a linha reta está livre', () => {
+    // Act
+    const w = steerAround({ x: 2, y: 6 }, { x: 18, y: 6 }, [{ x: 10, y: 3 }], 0.4);
+
+    // Assert
+    expect(w).toEqual({ x: 18, y: 6 });
+  });
+});
+
+describe('pushOutOf', () => {
+  it('deve deixar o ponto fora de cada obstáculo, pelo raio dele (pilar sem raio: 0,55)', () => {
+    const num = (a: number, b: number) => fc.double({ min: a, max: b, noNaN: true });
+    fc.assert(fc.property(num(0, 20), num(0, 12), num(0, 20), num(0, 12), fc.option(num(0.3, 1.6), { nil: undefined }), num(0.2, 0.6),
+      (px, py, ox, oy, r, radius) => {
+        // Arrange
+        const p = { x: px, y: py };
+        const o = r === undefined ? { x: ox, y: oy } : { x: ox, y: oy, r };
+
+        // Act
+        pushOutOf(p, [o], radius);
+
+        // Assert (o ponto exatamente no centro fica onde está: não há direção para empurrar)
+        const d = Math.hypot(p.x - ox, p.y - oy);
+        if (Math.hypot(px - ox, py - oy) > 1e-4) expect(d).toBeGreaterThanOrEqual((r ?? 0.55) + radius - 1e-9);
+      }));
   });
 });
 

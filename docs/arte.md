@@ -520,3 +520,22 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
 - **Gasto do lote:** 30 gerações (bases 26, animações 4). Saldo 377,75.
 - **Antes e depois:** `art/raw/f8-loteB-antes/` contra `art/raw/salas-vitrine` (`depois-marcante-*`) e
   `art/raw/fx-vitrine` (`mercador-errante-*`).
+- **Ajustes da coordenação** (mesmo dia):
+  - **Pátio:**
+    - o carimbo ficou `k...k / ..o.. / k...k`, sem as runas em volta do poço;
+    - a sala multiplica o chão e as peças pela cor ambiente (#ffc680). Por isso um cinza no atlas sai bege na tela;
+    - o poço é cinza puro vezes 0,6 / 0,8 / 1,35 por canal (`desat` 1 e `mul` em `art/prompts/sala-patio.json`). Na
+      tela isso dá ~0,60 / 0,62 / 0,68: cinza frio contra o chão bege;
+    - a luz do poço é fria e fraca (#b8cce8, força 0,5, halo 0,1). A luz neutra somava bege na boca preta.
+  - **Trono 1,4×:**
+    - origem: `image_to_pixelart` do PixelLab, em modo fiel (força 200, semente 4301, 180 px), a partir do trono 3
+      ampliado 4× pelo vizinho mais próximo;
+    - 3 sementes, 1 geração cada, guardadas em `art/raw/pl/pecas/trono14/`;
+    - o desenho se mantém, com a grade de pixel limpa e 19 cores;
+    - o fundo cinza liso que veio junto sai com a operação `fundo` do retoque, e a geada foi refeita nas posições
+      ampliadas;
+    - no atlas tem 156×170 px (2,4 × 2,7 casas).
+  - **Paleta do Salão:** a última operação do retoque do trono é `paleta`: cada cor vai para a mais próxima das que o
+    atlas já usa. Depois vem a troca #09080d → #09080b, que resolve um empate do `png8.mjs`. As peças antigas do Salão
+    ficam iguais às do master, pixel a pixel. No 32e241d eram 5454 px trocados em 35 peças.
+  - **Gasto:** 3 gerações; 33 no lote. Saldo 374,75.

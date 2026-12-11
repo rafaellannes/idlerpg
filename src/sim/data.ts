@@ -148,6 +148,7 @@ function loadData() {
     if (!lm) continue;
     if (lm.some((row) => row.length !== lm[0]!.length)) throw new Error(`Bioma ${id}: carimbo com linhas de tamanhos diferentes`);
     for (const ch of lm.join('')) if (!rooms.legend[ch]) throw new Error(`Bioma ${id}: carimbo com ${ch} fora da legenda`);
+    if (lm.join('').includes('o') && !b.landmarkBlock) throw new Error(`Bioma ${id}: carimbo com a peça o sem landmarkBlock`);
   }
   if (rooms.circleAtmosphere.length < zones.circles.length) throw new Error('rooms.circleAtmosphere: falta o tom de algum Círculo');
   const SP = events.special;

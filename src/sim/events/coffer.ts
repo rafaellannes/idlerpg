@@ -1,7 +1,7 @@
 import { DATA } from '../data';
 import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
-import { useSpecialPrefab, type MapPlan } from '../map';
+import { clearSpot, useSpecialPrefab, type MapPlan } from '../map';
 import { EV_COFFER } from '../monsters';
 import type { EventView, MapEvent } from './types';
 
@@ -44,7 +44,10 @@ export class CofferEvent implements MapEvent {
     }
   }
 
-  onMapStart(): void {}
+  onMapStart(run: MapRun): void {
+    // Fora do trono, do poço e dos pilares (map.ts, clearSpot).
+    ({ x: this.x, y: this.y } = clearSpot(run.plan, this.room, this.x, this.y));
+  }
   onRoomStart(): void {}
 
   onTick(run: MapRun): void {

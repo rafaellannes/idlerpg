@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import covil from '../../src/assets/rooms/covil.json';
@@ -217,12 +219,58 @@ describe('peça marcante nos kits', () => {
     }
   });
 
-  it('o carimbo do Salão deve ser simétrico, com o trono no meio', () => {
+  it('o carimbo do Pátio e o do Salão devem ser simétricos, com a peça na coluna do meio', () => {
+    for (const biome of ['courtyard', 'hall'] as const) {
+      // Act
+      const stamp = DATA.rooms.biomes[biome]!.landmark!;
+      const row = stamp.find((r) => r.includes('o'))!;
+
+      // Assert
+      for (const r of stamp) expect(r, biome).toBe([...r].toReversed().join(''));
+      expect(row.indexOf('o'), biome).toBe(Math.floor(row.length / 2));
+    }
+  });
+
+  it('o trono do Salão deve ficar na linha de baixo do carimbo (logo acima da passagem, com o encosto para cima)', () => {
     // Act
     const stamp = DATA.rooms.biomes.hall!.landmark!;
 
     // Assert
-    for (const row of stamp) expect(row).toBe([...row].toReversed().join(''));
-    expect(stamp[1]!.indexOf('o')).toBe(Math.floor(stamp[1]!.length / 2));
+    expect(stamp.at(-1)).toContain('o');
+  });
+
+  it('o carimbo do Pátio não deve ter runa encostada no poço (o brilho da runa esquentava a pedra fria)', () => {
+    // Arrange
+    const stamp = DATA.rooms.biomes.courtyard!.landmark!;
+    const y = stamp.findIndex((r) => r.includes('o'));
+    const x = stamp[y]!.indexOf('o');
+
+    // Act: as 8 casas em volta do poço
+    const vizinhas = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => stamp[y + dy]?.[x + dx] ?? '.'));
+
+    // Assert
+    expect(vizinhas.filter((c) => c === 'r')).toEqual([]);
+  });
+
+  it('o trono deve usar só cores que as outras peças do Salão já usam (o kit está no limite de 255 cores)', () => {
+    // Arrange
+    const img = PNG.sync.read(readFileSync('src/assets/rooms/salao.png'));
+    const coresEm = (r: { x: number; y: number; w: number; h: number }) => {
+      const s = new Set<number>();
+      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+        const i = (y * img.width + x) * 4;
+        if (img.data[i + 3]! > 0) s.add((img.data[i]! << 16) | (img.data[i + 1]! << 8) | img.data[i + 2]!);
+      }
+      return s;
+    };
+    const { trono, ...outros } = salao.objects as Record<string, { x: number; y: number; w: number; h: number }>;
+    const resto = [...salao.walls, ...salao.rock, ...salao.floor, ...salao.gate, ...Object.values(outros)];
+
+    // Act
+    const doResto = new Set(resto.flatMap((r) => [...coresEm(r)]));
+    const soDoTrono = [...coresEm(trono!)].filter((c) => !doResto.has(c));
+
+    // Assert
+    expect(soDoTrono).toEqual([]);
   });
 });

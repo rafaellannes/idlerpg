@@ -1092,3 +1092,33 @@ Formato: data — decisão — por quê.
     o chão não mudar. Quem remontar o Salão a partir da pasta principal vai trocar essa mancha.
   - **A paleta do Salão está no limite de 255 cores:** com o trono, 16 cores a mais se fundem. Nas velas e no
     estandarte, ~80 px mudam até 23/255; na muralha, poucos px, até 28.
+- **2026-12-11 — Ajustes do lote B pedidos pela coordenação (poço, trono e a peça marcante na luta).**
+  - **Poço compensado pela cor ambiente do Pátio:** a sala multiplica as peças pela cor ambiente. Esfriar a peça no
+    atlas é o jeito de o poço ler cinza frio sem mudar a luz da sala.
+  - **Trono 1,4× redesenhado, não ampliado:** uma escala fracionária borraria a grade de pixel. O `image_to_pixelart`
+    fiel redesenha a peça no tamanho pedido.
+  - **O trono usa só cores que o atlas do Salão já tem** (operação `paleta` do retoque). Isso substitui a nota acima
+    sobre as 16 cores fundidas.
+    - A troca #09080d → #09080b no fim evita uma mudança nas peças antigas. O `png8.mjs` desempata pela frequência:
+      com os pixels do trono, o #09080d passava à frente, e o quase-preto #09080c das peças antigas (238 px) ia para
+      ele.
+    - Mudar o desempate do `png8.mjs` mexeria em todos os atlas.
+  - **A peça marcante virou obstáculo na luta** (`landmarkBlock` em `rooms.json`):
+    - poço: raio 0,85;
+    - trono: raio 1,3, com o centro 0,95 casa acima;
+    - antes, a simulação só desviava de pilares, e a heroína andava por cima do poço e atrás do trono. Em 8 sementes
+      × 30 min ela passava 647 quadros atrás do trono; agora são 24, nas pontas.
+  - **Trono só acima da passagem** (`landmarkAbove`, carimbo `k...k / ..... / k.o.k`):
+    - a passagem entre as portas é a linha do meio da sala, então o trono não pode ficar no meio. Ele fica logo acima
+      dela, de costas para a muralha do fundo;
+    - antes, em 47% das salas ele ia para a muralha de baixo, de costas para a câmera;
+    - distância média do meio da sala: 2,43 casas (era 2,91). 1 em 400 mapas fica sem trono.
+  - **Pontos de evento fora dos obstáculos** (`clearSpot` no início do mapa: Mercador, santuário, cofre e Ruptura). O
+    Mercador surgia em cima do trono. O ponto dentro do obstáculo prendia a heroína na sala limpa: 8 min numa sala.
+  - **Desvio só quando ela empaca** (`steerAround`: depois de 3 passos sem andar, contorna por 2 s):
+    - na quina entre o trono e o limite de cima da sala, a heroína ficava presa 11 min;
+    - com o desvio ligado o tempo todo, ela ia e voltava entre dois pilares juntos; os monstros seguem sem desvio;
+    - ritmo igual ao do 32e241d em 24 sementes × 30 min: 16,29 mapas nos dois, 1899 abates contra 1891;
+    - nenhum trecho de 15 s sem sair de 1 casa em 64 sementes.
+  - **Golden da semente 2024 atualizado** (7 mapas, 513 abates, 404 de ouro; eram 6, 516 e 537): o Salão monta as salas
+    de outro jeito.
