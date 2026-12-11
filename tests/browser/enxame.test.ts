@@ -71,6 +71,7 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
     const idx = f6Kinds();
     let killedBrood = 0;
     let corpsesAfter = -1;
+    let killedAt = 0;
     const patch = (f: FrameSnapshot) => {
       for (let i = 0; i + 8 < f.mons.length + 1; i += 9) {
         if (f.mons[i] === conjId) f.mons[i + 1] = idx.conjurer;
@@ -81,7 +82,7 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
     const fx = (e: unknown) => e as FrameFx;
 
     // Act
-    await play(s, 'enxame', 36, [1, 4, 9, 12, 16, 17, 22, 23, 25, 30, 31, 33], (t, out) => {
+    await play(s, 'enxame', 36, [1, 4, 9, 12, 16, 17, 22, 23, 25, 30, 31, 33], async (t, out) => {
       if (t === 0) { spawnBrood(20, 0); out.push({ t: 'event', id: 'swarm', state: 'active', x: cx, y: cy }, fx({ t: 'brood', x: cx, y: cy, n: 20 })); }
       if (t === 8) out.push(fx({ t: 'conjure', x: cx, y: cy, wind: 0.8 }));
       if (t === 16) { spawnBrood(8, 3); out.push(fx({ t: 'brood', x: cx, y: cy, n: 8 })); }
@@ -89,9 +90,15 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
         for (let i = 0; i < s.run.mon.n; i++) {
           if (s.run.mon.alive[i] && brood.has(s.run.mon.id[i]!)) { s.run.kill(i); killedBrood++; }
         }
+        killedAt = arenaTime();
       }
-      // 0,7 s depois do estouro: os corpos das crias já sumiram (não escondem a heroína atrás de uma pilha).
-      if (t === 29) corpsesAfter = arena.debugInfo().corpses;
+      // 0,7 s depois do estouro, no relógio da arena: os corpos das crias já sumiram (não escondem a heroína atrás de uma
+      // pilha). O relógio da arena anda com os quadros (no máximo 0,1 s por quadro): com a máquina carregada ele fica
+      // atrás do relógio de parede, e ler numa espera fixa achava os 28 corpos ainda lá (falhava nas integrações).
+      if (t === 29) {
+        await arenaClock(killedAt + 0.7);
+        corpsesAfter = arena.debugInfo().corpses;
+      }
       if (t === 30) {
         for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i] && s.run.mon.id[i] === conjId) s.run.kill(i);
         out.push({ t: 'event', id: 'swarm', state: 'done', x: cx, y: cy });
@@ -105,6 +112,38 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
     const info = arena.debugInfo();
     expect(info.burstFull + info.burstMedium).toBeGreaterThan(0);
     expect(errors).toEqual([]);
+  });
+});
+
+describe('corpos das crias com a máquina carregada (teste intermitente nas integrações)', () => {
+  it('somem 0,7 s depois do estouro no relógio da arena, mesmo com os quadros a 6 fps', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const ids: number[] = [];
+    for (let k = 0; k < 28; k++) {
+      const a = (k * 137.5 * Math.PI) / 180;
+      ids.push(foe(s.run, 'rupture_spawn', 'normal', 3 + Math.cos(a) * (0.6 + (k % 5) * 0.4), Math.sin(a) * 1.2));
+    }
+    await play(s, 'enxame-lento', 2, []);
+    const before = arena.debugInfo().monsters;
+    slowTicker(true);
+    try {
+      // Act
+      let killedAt = 0;
+      await play(s, 'enxame-lento', 1, [], () => {
+        for (const i of ids) if (s.run.mon.alive[i]) s.run.kill(i);
+      });
+      killedAt = arenaTime();
+      await wait(700);
+      await arenaClock(killedAt + 0.7);
+
+      // Assert
+      expect(before).toBeGreaterThanOrEqual(28);
+      expect(arena.debugInfo().corpses).toBeLessThan(5);
+      expect(errors).toEqual([]);
+    } finally {
+      slowTicker(false);
+    }
   });
 });
 
@@ -197,14 +236,14 @@ function foe(run: MapRun, kind: string, tier: 'normal' | 'elite', dx: number, dy
   return i;
 }
 
-async function play(s: Stage, name: string, ticks: number, shots: number[], each?: (t: number, fx: FrameFx[]) => void,
+async function play(s: Stage, name: string, ticks: number, shots: number[], each?: (t: number, fx: FrameFx[]) => void | Promise<void>,
   patch?: (f: FrameSnapshot) => void, pinned: number[] = []): Promise<void> {
   const at = pinned.map((i) => [s.run.mon.x[i]!, s.run.mon.y[i]!] as const);
   for (let t = 0; t < ticks; t++) {
     s.run.hero.x = 9.5; s.run.hero.y = 6.2;
     pinned.forEach((i, k) => { if (s.run.mon.alive[i]) { s.run.mon.x[i] = at[k]![0]; s.run.mon.y[i] = at[k]![1]; } });
     const extra: FrameFx[] = [];
-    each?.(t, extra);
+    await each?.(t, extra);
     s.run.hero.hp = s.run.stats.life;
     s.g.tick();
     feed(s.g, extra, patch);
@@ -233,4 +272,26 @@ function feed(g: Game, extra: FrameFx[] = [], patch?: (f: FrameSnapshot) => void
 
 function wait(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+/** Tempo da arena (s): anda com os quadros, não com o relógio de parede. */
+function arenaTime(): number {
+  return arena.debugInfo().time ?? 0;
+}
+
+/**
+ * Espera o relógio da arena chegar a `at` (por condição, não por tempo fixo). O teto só existe para o teste acabar com
+ * uma mensagem clara se a arena parar de desenhar.
+ */
+async function arenaClock(at: number): Promise<void> {
+  const limit = performance.now() + 20000;
+  while (arenaTime() < at) {
+    if (performance.now() > limit) throw new Error(`a arena parou: relógio em ${arenaTime().toFixed(2)} s, esperado ${at.toFixed(2)} s`);
+    await wait(20);
+  }
+}
+
+/** Simula a máquina carregada: quadros espaçados (a 6 fps cada quadro passa de 0,1 s e o relógio da arena atrasa). */
+function slowTicker(on: boolean): void {
+  (arena as unknown as { app: { ticker: { maxFPS: number } } }).app.ticker.maxFPS = on ? 6 : 0;
 }

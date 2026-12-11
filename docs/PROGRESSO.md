@@ -1105,6 +1105,12 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   O teste (`manchas.test.ts`, enxame e pico, 1440 e 360) confere a cada quadro que não há dois juntos. Ele falhou antes
   da correção (pico: selo com até dois soltos e dois "×N" de estouro juntos; enxame: selo e o "×26"). Capturas em
   `F3b-capturas/selo-unico-antes|selo-unico-depois` e `selo-unico-zoom-pico-1440-23.png`.
+- **Teste intermitente do enxame** (`tests/browser/enxame.test.ts`, falhou 3 vezes nas integrações e passava sozinho).
+  A causa: os corpos eram contados 0,7 s de relógio de parede depois do estouro, mas somem pelo relógio da arena, que
+  anda com os quadros (no máximo 0,1 s por quadro) e fica atrás quando a máquina está carregada. A folga era de 0,1 s.
+  Com o ticker a 6 fps a falha se repete sempre ("expected 28 to be less than 5"). Agora a leitura espera o relógio da
+  arena (`arenaClock`), sem mudar tempo-limite. Um teste novo, com o ticker a 6 fps, falha sem a correção e passa com ela.
+  Prova: o arquivo passou 10 vezes seguidas com a suíte unitária rodando junto (19 vezes).
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`
