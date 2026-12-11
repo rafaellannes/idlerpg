@@ -25,9 +25,9 @@ for a game screen and the defects the audits already found. Screen plans and ref
   #f07a24 #ffc04a #fff2b0`; hero/magic blue `#1a2050 #2c48a8 #4a7ae0 #8ab8ff`; runes violet `#c07af0`; rarity white
   `#e8e8e8`, blue `#5a8cff`, yellow `#ffd84a`. No neutral grey dark mode, no purple-blue gradients, no glass or blur.
 - **Fonts** (bundled, OFL): Jacquard 12 only for window and screen titles, at multiples of 12 px (24, 48, 96);
-  Alegreya SC for labels, tabs, buttons, names; Alegreya for running text. Numbers need one bundled tabular face;
-  today they use Bahnschrift/Consolas/system-ui (`styles.css` `--t-num`, `--font-num`, `--font-body`), which is debt:
-  do not add more uses.
+  Alegreya SC for labels, tabs, buttons, names; Alegreya for running text. Numbers use Alegreya SC with
+  `font-variant-numeric: lining-nums tabular-nums` (`--t-num`, `.num` in `styles.css`), so they don't shift as they
+  change; never bring back a system or monospace face for numbers.
 - **Frames:** windows use `.moldura` (nine-slice of `src/assets/ui/janela.png`); small panels and HUD cards use
   `celula.png`; item slots `celula-bolsa.png`; portrait `retrato.png`. Iron with bronze, not rounded cards with soft
   shadows. One border style per role.
@@ -36,11 +36,14 @@ for a game screen and the defects the audits already found. Screen plans and ref
 
 ## Controls
 
-No native `<select>`, `<input type=range>`, checkbox or radio styled by the browser: they render Chrome-blue and read as a
-web form (Opções, Filtro, Ruptura, Mapas and Personagem still have them: debt). Kit equivalents: a row of iron buttons for choices (`Choice` in `kit.tsx`), an iron
-switch with a lit/unlit ember for toggles, a chain track with a bronze lozenge for volumes, "−  value  +" for numbers.
-Text inputs look like an engraved plate. Every control shows focus (`:focus-visible` cyan outline), works with the
-keyboard, and has an accessible name.
+No native `<select>`, `<input type=range>`, checkbox, radio or number styled by the browser: they render Chrome-blue and
+read as a web form. The kit (`src/ui/kit.tsx`) has the equivalents: `Choice` (a row of iron buttons, a radiogroup),
+`Toggle` (an iron switch with a lit or unlit ember), `Slider` (a chain track with a bronze lozenge; arrows, Home/End,
+pointer drag), `Stepper` ("−  value  +") and `Campo` (a text field on an engraved plate, only where the player must type: the
+hero name and the APAGAR confirmation). No screen has a native control any more (2026-12-11);
+`tests/browser/controles-nativos.test.tsx` fails if one shows up on Opções, Filtro, Mapas, Atributos or Equipamento at
+1440 or 360 px. Every control shows focus (`:focus-visible` cyan outline), works with the keyboard, has an accessible name,
+and gets a 44 px target on coarse pointers.
 
 ## Layout
 
