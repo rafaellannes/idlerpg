@@ -725,6 +725,17 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
 - **Medido:** axe sem violação em 15 telas em 1440 e 360 px; capturas em `docs/auditoria/2026-12-10-f10b/errante/`.
 - **Falta:** a figura do Errante na arena (F8); hoje brilho de lanterna e pilha de moedas.
 
+## Crisol na Bancada (frente F10b, 2026-12-11)
+
+- **Feito:** o Crisol pelo esqueleto aprovado (`src/ui/panels/crucible.tsx`, bloco "Crisol" no `styles.css`), sexta
+  ferramenta da Bancada: vagas com a coroa da base, afixos com a chave de ferro e brasa, prévia com chance, sorteados, famílias
+  e custo, peças apagadas com o motivo, confirmação pelo kit e a carta do resultado (veio, novo, não veio) com os três números.
+- **Testes:** `tests/ui/panels/crucible.test.tsx` (seleção com propriedade fast-check, comandos, prévia, confirmação, resultado
+  depois de uma fusão de verdade) e `tests/browser/layout.test.tsx` "Crisol no navegador" (1440, 1366, 1280 × 720, 360; o
+  resultado em 1440 e 360); o axe passa também na Bancada › Crisol.
+- **Capturas:** `docs/auditoria/2026-12-10-f10b/crisol/`.
+- **Falta:** ícone próprio do Crisol (hoje a chama dos glifos, como no esqueleto); o nome "Crisol" ainda é provisório.
+
 ## Fervor do mapa (2026-12-10, frente F6)
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por

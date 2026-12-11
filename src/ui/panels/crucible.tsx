@@ -73,13 +73,15 @@ export function CrucibleSlots({ pieces, fused, onBase, onRemove }: {
             );
           }
           const icon = itemIcon(it.baseId);
+          const art = icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>;
           return (
             <div key={`v${i}`} class={`cr-vaga v${i} cheia r${it.rarity} ${base ? 'base' : ''}`}>
-              <button type="button" class="cr-vaga-peca" aria-pressed={base}
-                aria-label={t(base ? 'bench.cr.slot.isBase' : 'bench.cr.slot.makeBase', { name: itemTitle(it) })}
-                onClick={() => { if (!base) onBase(it.id); }}>
-                {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
-              </button>
+              {/* a base não tem ação (o × tira); a doadora vira a base com um clique */}
+              {base ? (
+                <span class="cr-vaga-peca" role="img" aria-label={t('bench.cr.slot.isBase', { name: itemTitle(it) })}>{art}</span>
+              ) : (
+                <button type="button" class="cr-vaga-peca" aria-label={t('bench.cr.slot.makeBase', { name: itemTitle(it) })} onClick={() => onBase(it.id)}>{art}</button>
+              )}
               {base ? <span class="cr-coroa" aria-hidden="true">♛</span> : null}
               <button type="button" class="cr-tirar" aria-label={t('bench.cr.remove', { name: itemTitle(it) })} onClick={() => onRemove(it.id)}>×</button>
               <span class="cr-papel" aria-hidden="true">{t(base ? 'bench.cr.role.base' : 'bench.cr.role.donor')}</span>

@@ -110,11 +110,15 @@ function Forge({ state }: { state: StateSnapshot }) {
   }, [cn]);
   const crResult = cr.last && fused !== null && cr.last.n === fused && cr.sel.donorIds.length === 0 && cr.sel.baseId === cr.last.item.id ? cr.last : null;
   const crPieces = selPieces(state, cr.sel);
+  // guarda os marcados enquanto a seleção existe: depois da fusão, o texto dos que não vieram sai daqui (qualquer caminho até
+  // o recombine, a confirmação do kit inclusive)
+  if (!crResult && cr.sel.keep.length) {
+    lostRef.current = new Map(cr.affixes.filter((a) => a.kept).map((a) => [a.affixId, { id: a.affixId, stat: a.stat, tier: a.tier, value: a.value, min: a.min, max: a.max, fixed: false }]));
+  }
   const setSel = (sel: CrucibleSel) => void act({ type: 'crucibleSet', baseId: sel.baseId, donorIds: sel.donorIds, keep: sel.keep });
   const fuse = () => {
     const p = cr.preview;
     if (!p?.ok || !cr.sel.baseId) return;
-    lostRef.current = new Map(cr.affixes.filter((a) => a.kept).map((a) => [a.affixId, { id: a.affixId, stat: a.stat, tier: a.tier, value: a.value, min: a.min, max: a.max, fixed: false }]));
     setHover(null);
     void act({ type: 'recombine', baseId: cr.sel.baseId, donorIds: cr.sel.donorIds, keep: cr.sel.keep });
   };
@@ -163,7 +167,7 @@ function Forge({ state }: { state: StateSnapshot }) {
           <>
             <CrucibleSlots pieces={crPieces} fused={crResult ? crResult.n : null}
               onBase={(id) => { setFused(null); setSel(makeBase(cr.sel, id)); }} onRemove={(id) => { setFused(null); setSel(removePiece(cr.sel, id)); }} />
-            <div class="bc-direita">
+            <div class="bc-direita cr-direita">
               <CrucibleList cr={cr} pieces={crPieces} result={crResult} lost={lostRef.current} onToggle={(item, affix) => setSel(toggleKeep(cr.sel, item, affix))} />
               <CruciblePreview cr={cr} pieces={crPieces} result={crResult} touch={touch} onFuse={fuse} onAgain={() => setFused(null)} />
             </div>

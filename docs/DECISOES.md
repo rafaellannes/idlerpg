@@ -630,3 +630,13 @@ Formato: data — decisão — por quê.
   que separam as duas causas, se a falha voltar.
 - **PixelLab: gastar a cota por análise (2026-12-11, usuário)**: "Temos q usar os créditos lá até terminarem" e "Faça a anaalise antes de gerar para nao gastar a toa". Plano com prioridade e orçamento (695 de 728, com 50 de reserva) em `docs/analise-pixellab-2026-12-11.md`: primeiro o que ainda é desenhado por código na versão de teste (Arauto da Ruptura, Elite Conjurador, golpes das skills, covil), depois a zona 3.
 - **PixelLab: gastar a cota por análise (2026-12-11, usuário)**: "Temos q usar os créditos lá até terminarem" e "Faça a anaalise antes de gerar para nao gastar a toa". Aprovado pelo usuário ("analise pixellab, aprovado"). Plano com prioridade e orçamento (695 de 728, com 50 de reserva) em `docs/analise-pixellab-2026-12-11.md`: primeiro o que ainda é desenhado por código na versão de teste (Arauto da Ruptura, Elite Conjurador, golpes das skills, covil), depois a zona 3.
+- **Crisol na tela (2026-12-11, F10b; esqueleto aprovado: "Aprovado")**: sexta ferramenta da Bancada, abaixo do Afinar,
+  com a chama como ícone. As três vagas em arco sobre a bacia: a de cima é sempre a base (coroa); um clique numa doadora a
+  faz base e o × tira a peça (a coroa passa para a primeira doadora). Um clique numa peça embaixo a põe na próxima vaga livre
+  ou a tira; as que não entram ficam apagadas com o motivo do worker (`crucible.eligible`). A seleção mora no worker
+  (`crucibleSet`); a tela só monta a lista de ids. À direita, a lista dos afixos rola sozinha e a prévia fica sempre inteira:
+  chance de cada marcado e de todos, quantos são sorteados de novo (`rolledMin`–`rolledMax`), "O resto vem de" por família,
+  quem some e o custo (15 Cinza por peça, F5). A confirmação de doadora Primorosa ou equipada usa a pergunta do kit (como a
+  forja), não o segundo clique do esqueleto. Depois de fundir, a carta do item novo marca "veio", "novo" e, riscado, "não
+  veio" (o texto dos que não vieram vem dos marcados guardados pela tela, porque `last.fate` só traz o id) e os três números
+  contam com ▲/▼ quando a base está equipada.

@@ -152,6 +152,21 @@ async function audit(browser: Browser, base: string, w: number): Promise<Record<
       screens.push(await runAxe(page, `${label} › ${name}`));
     }
     if (!mobile && label === 'Bancada') extra.tabBancada = await tabWalk(page, 40);
+    if (label === 'Bancada') {
+      // Crisol (a sexta ferramenta): a arma como base, o 1º afixo marcado, e a peça da bolsa do mesmo tipo se houver
+      await page.getByRole('radio', { name: /^Crisol/ }).click();
+      const sel = await page.evaluate(() => {
+        const st = window.__TEST__!.state()!;
+        const w = st.equipment.weapon;
+        const donor = st.crucible.eligible.find((e) => e.ok && e.itemId !== w?.id && !e.equipped)?.itemId;
+        return w ? { baseId: w.id, donorIds: donor ? [donor] : [], keep: w.affixes[0] ? [{ itemId: w.id, affixId: w.affixes[0].id }] : [] } : null;
+      });
+      if (sel) await send(page, { type: 'crucibleSet', ...sel });
+      await sleep(300);
+      screens.push(await runAxe(page, `${label} › Crisol`));
+      await page.screenshot({ path: join(SHOTS, `a11y-bancada-crisol-${w}.png`) });
+      await page.getByRole('radio', { name: /^Polimento/ }).click();
+    }
     await page.screenshot({ path: join(SHOTS, `a11y-${label.normalize('NFD').replace(/[^\w]/g, '').toLowerCase()}-${w}.png`) });
     // Esc fecha a janela?
     await page.keyboard.press('Escape');

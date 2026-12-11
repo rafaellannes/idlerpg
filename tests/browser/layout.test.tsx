@@ -357,6 +357,73 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
 
 });
 
+describe('Crisol no navegador (vagas, afixos para manter, prévia, peças)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetBenchTool(); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-1366', w: 1366, h: 768 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('vagas, chaves dos afixos, botão de fundir e peças cabem na largura e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange: a espada equipada como base, outra espada como doadora e dois afixos marcados
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountBench(crucibleState());
+    await fontsLoaded();
+    const shelf = await waitFor(() => [...document.querySelectorAll<HTMLElement>('.bc-ferr')].find((b) => b.textContent?.includes('Crisol')) ?? null);
+
+    // Act
+    shelf.click();
+    const controls = await waitFor(() => {
+      const l = [...document.querySelectorAll<HTMLElement>('.bc-ferr, .cr-vaga-peca, .cr-tirar, button.cr-afixo, .cr-previa .acao-btn, .bc-pecas .item')];
+      return l.length >= 20 ? l : null;
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    document.querySelector('.tela-corpo .janela-corpo')?.scrollTo(0, 0);
+    await page.screenshot({ path: `../../art/raw/telas2/crisol-${tela}.png` });
+
+    // Assert
+    expect(document.querySelectorAll('.cr-vaga.cheia').length).toBe(2);
+    expect(document.querySelectorAll('.cr-afixo.marcado').length).toBe(2);
+    expect(document.querySelector('.cr-familias')?.textContent).toMatch(/O resto vem de:.*%/);
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('depois de fundir, a carta do resultado (veio, novo, não veio) e o botão "Fundir outra vez" cabem ($tela)', async ({ tela, w, h }) => {
+    // Arrange: o Crisol montado na tela; depois a fusão de verdade no jogo e o estado novo na mesma tela
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    let g: Game | null = null;
+    mountBench(crucibleState((x) => { g = x; }));
+    await fontsLoaded();
+    (await waitFor(() => [...document.querySelectorAll<HTMLElement>('.bc-ferr')].find((b) => b.textContent?.includes('Crisol')) ?? null)).click();
+    await waitFor(() => document.querySelector('.cr-previa .acao-btn'));
+    const game = g as unknown as Game;
+    const sel = buildState(game, []).crucible.sel;
+    expect(game.apply({ type: 'recombine', baseId: sel.baseId!, donorIds: sel.donorIds, keep: sel.keep, confirm: true }).ok).toBe(true);
+
+    // Act
+    mountBench(buildState(game, []));
+    const controls = await waitFor(() => (document.querySelector('.cr-feito') ? [...document.querySelectorAll<HTMLElement>('.cr-previa .acao-btn, .cr-vaga-peca')] : null));
+    await new Promise((r) => setTimeout(r, 300));
+    document.querySelector('.tela-corpo .janela-corpo')?.scrollTo(0, 0);
+    await page.screenshot({ path: `../../art/raw/telas2/crisol-resultado-${tela}.png` });
+
+    // Assert
+    const fate = buildState(game, []).crucible.last!.fate;
+    expect(document.querySelectorAll('.cr-feito .cr-afixo').length).toBe(fate.length);
+    expect(document.querySelectorAll('.cr-feito .cr-afixo.caiu').length).toBe(fate.filter((f) => f.outcome === 'lost').length);
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+  });
+});
+
 describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetMerchant(); });
 
@@ -517,6 +584,19 @@ function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   g.apply({ type: 'benchSelect', itemId: w.id });
   setup(g);
   return buildState(g, []);
+}
+
+/** Bancada com o Crisol montado: a espada Primorosa equipada é a base, uma espada da bolsa a doadora, dois afixos marcados. */
+function crucibleState(grab: (g: Game) => void = () => undefined): StateSnapshot {
+  return forgeState((g) => {
+    grab(g);
+    const w = g.char!.equipment.weapon!;
+    const d = makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 20 });
+    g.char!.inventory.push(d, makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 18 }));
+    g.apply({ type: 'crucibleSet', baseId: w.id, donorIds: [d.id], keep: [
+      { itemId: w.id, affixId: w.affixes[0]!.id }, { itemId: d.id, affixId: d.affixes.find((a) => a.id !== w.affixes[0]!.id)!.id },
+    ] });
+  });
 }
 
 /** As fontes do jogo carregadas de verdade antes de medir (achado da F10c: `fonts.ready` sozinho resolve cedo). */

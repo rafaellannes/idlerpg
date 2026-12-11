@@ -1370,7 +1370,7 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .cr-tirar:hover { border-color: var(--bronze); }
 .cr-papel { position: absolute; bottom: -22px; left: 50%; translate: -50% 0; white-space: nowrap; font: 700 var(--fs-s) var(--t-titulo); color: var(--pedra); pointer-events: none; }
 .cr-vaga.base .cr-papel { color: #ffc04a; }
-.cr-vazia { padding: 6px; text-align: center; font: var(--fs-s) var(--t-titulo); color: #6a5d7c; }
+.cr-vazia { padding: 6px; text-align: center; font: var(--fs-s) var(--t-titulo); color: var(--pedra); }
 .cr-bacia { position: relative; margin-top: 24px; width: 176px; display: grid; place-items: center; }
 .cr-bigorna { width: 150px; height: auto; image-rendering: pixelated; pointer-events: none; }
 .cr-brasa { position: absolute; top: -4px; width: 120px; height: 40px; background: radial-gradient(closest-side, #ffc04acc, #f07a2466 55%, transparent); filter: blur(2px); animation: cr-arde 1.6s ease-in-out infinite alternate; }
@@ -1378,6 +1378,11 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .cr-bacia.funde .cr-brasa { animation: cr-funde 0.9s ease-out, cr-arde 1.6s 0.9s ease-in-out infinite alternate; }
 @keyframes cr-funde { 0% { transform: scale(2.4); opacity: 1; filter: brightness(2) blur(2px); } 100% { transform: none; } }
 .cr-regra { margin: 10px 0 0; width: 250px; text-align: center; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
+/* à direita, a lista rola sozinha e a prévia (chance, famílias, quem some, custo) fica sempre inteira */
+.cr-direita { display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.cr-direita .cr-lista { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.cr-direita .cr-previa { flex: none; }
+.cr-direita .bc-custo { position: static; }
 /* a lista dos afixos das peças no Crisol: marcar acende a chave e mostra a chance */
 .cr-lista { --rar: #4a3d5c; background: #0e0c12ee; border: 2px solid var(--rar); }
 .cr-lista.r1 { --rar: #5a8cff; } .cr-lista.r2 { --rar: #ffd84a; }
@@ -1426,6 +1431,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .cr-somem { color: #ff8a7a; }
 @media (prefers-reduced-motion: reduce) { .cr-brasa, .cr-bacia.funde .cr-brasa, .cr-afixo.novo.n0, .cr-afixo.novo.n1 { animation: none; } .cr-chave i { transition: none; } }
 @media (max-height: 800px) and (min-width: 901px) {
+  .cr-crisol { padding-top: 22px; }
   .cr-vagas { width: 220px; height: 170px; }
   .cr-vaga { width: 72px; height: 72px; } .cr-vaga.v0 { left: 74px; } .cr-vaga.v1 { top: 84px; } .cr-vaga.v2 { left: 148px; top: 84px; }
   .cr-vaga-peca img { width: 46px; }
@@ -1434,6 +1440,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 }
 /* em pé: as três vagas numa fileira, sem a bacia; a lista e a prévia em coluna */
 .retrato .cr-crisol { padding-top: 14px; }
+.retrato .cr-direita, .retrato .cr-direita .cr-lista { overflow: visible; }
 .retrato .cr-vagas { width: 100%; height: auto; display: flex; justify-content: center; gap: 18px; padding: 12px 0 22px; }
 .retrato .cr-vaga { position: relative; left: auto; top: auto; width: 76px; height: 76px; }
 .retrato .cr-vaga.v0 { order: 2; } .retrato .cr-vaga.v1 { order: 1; } .retrato .cr-vaga.v2 { order: 3; }
