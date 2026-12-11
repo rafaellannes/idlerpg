@@ -1265,4 +1265,12 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - **Orçamento:** o relatório do build (`scripts/bundleParts.ts`) passou a contar as zonas fora da campanha como pacote
   próprio depois das zonas: o Covil (kit, Arauto e Cria, 568 KB) carrega quando a primeira sala dele aparece e era
   somado à arte inicial. Download inicial 4339,7 KB; total 5647,5 de 6144 KB.
-- **Seguinte:** `scripts/art/pixellab.mjs room` extrai o `kit.zip` com `tar`, que falha no Git Bash; foi usado `unzip`.
+- **Luz no jogo, depois da revisão da coordenação:** a sala inteira ficava escura e roxa (chão longe das tochas a 60% do cinza
+  da folha, poças violeta das fendas e velas). O Covil passou a ambiente 0,68 com tom `#f0edf4` e atmosfera própria (a
+  padrão com `darkMax` 0,55): o chão longe das tochas fica a cerca de 80% do cinza da folha. As luzes de `r`, `k` e `l`
+  ficaram fracas, e o halo que tremula por cima ganhou um fator (`glow`, `glowAlpha`; padrão 1, Pátio e Salão iguais). O
+  violeta fica só nos monstros e nos cristais.
+- **Extração do kit:** `scripts/art/pixellab.mjs room` extrai o `kit.zip` com `scripts/art/unzip.mjs` (só Node e zlib), igual
+  no Git Bash e no PowerShell; antes usava `tar`, que no Git Bash não lê zip. Teste em `tests/scripts/unzip.test.ts`.
+- **Para depois:** as rachaduras da face da muralha se repetem a cada peça (o mesmo traço a cada 64 px), como no Pátio e no
+  Salão; pede variação da face (espelhar não basta) ou peças de face extras.

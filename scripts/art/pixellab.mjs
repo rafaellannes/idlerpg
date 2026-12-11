@@ -21,10 +21,10 @@
 // Chave: variável PIXELLAB_TOKEN ou o arquivo pixellabtoken.json na raiz (fora do git). Nunca é impressa.
 // Cada chamada gasta gerações da conta: conferir o saldo antes de lotes grandes.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { PNG } from 'pngjs';
+import { unzipTo } from './unzip.mjs';
 
 const API = 'https://api.pixellab.ai/v2';
 
@@ -359,7 +359,7 @@ async function room(o) {
     if (zip) {
       writeFileSync(`${o.out}/kit.zip`, zip);
       mkdirSync(`${o.out}/kit`, { recursive: true });
-      execFileSync('tar', ['-xf', 'kit.zip', '-C', 'kit'], { cwd: o.out });
+      unzipTo(zip, `${o.out}/kit`);
     }
   }
   const bal = await call('GET', '/balance');

@@ -1041,6 +1041,12 @@ Formato: data — decisão — por quê.
     sala do chefe (lava nas outras paletas) brilha pouco e não solta brasa.
   - **Rocha recuada**: a rocha do entorno tem cristais saturados em toda peça e puxava o olho para fora da sala; o
     empacotador ganhou `rock.mul`/`rock.desat` (os outros kits não usam e não mudam) e o Covil a escurece e dessatura.
+  - **Luz no jogo (revisão da coordenação)**: na sala de verdade, a penumbra azul e as poças violeta tiravam o chão cinza
+    que faz o Arauto se destacar. O Covil passou a ambiente 0,68 e `darkMax` 0,55 (atmosfera própria, o resto igual ao
+    padrão), com o chão longe das tochas a cerca de 80% do cinza da folha. As luzes violeta ficaram fracas. O halo da
+    arena tinha alpha fixo para toda luz (baixar a força não o apagava) e ganhou um fator por luz (`glow`, padrão 1).
+  - **Zip sem tar**: o kit do PixelLab é extraído só com Node (`scripts/art/unzip.mjs`, zlib) em vez de uma lib nova; a
+    `fflate` instalada é dependência do `@vitest/ui`, não nossa.
   - **Variedade sem gastar**: 2 blocos 2×2 gerados (abismo e drusa) e 2 recortados do chão do próprio kit, porque a sala
     sorteia 3 a 5 blocos. As lajes de fenda (`r`, `c` e uma variação) também vêm de casas do kit. As pedrinhas no pé da
     muralha do fundo, que repetiam a cada 64 px, foram trocadas pela laje vizinha.

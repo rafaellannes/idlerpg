@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { charLight, lightLevel, shadeFor, type Light } from '../../src/render/room';
+import { charLight, glowAlpha, lightLevel, shadeFor, type Light } from '../../src/render/room';
 
 const TORCH: Light = { x: 100, y: 80, r: 60, i: 0.6, color: '#ff9a3a', kind: 'torch' };
 
@@ -107,5 +107,18 @@ describe('charLight', () => {
     // Act + Assert
     expect(charLight('x', 0, 0, { obj: 'entulho', light: { color: '#ffffff' } })).toBeNull();
     expect(charLight('.', 0, 0, undefined)).toBeNull();
+  });
+});
+
+describe('glowAlpha', () => {
+  it('deve manter o halo de sempre nas luzes sem fator (Pátio e Salão) e escalar pelo fator do kit', () => {
+    // Arrange
+    const rune: Light = { x: 0, y: 0, r: 30, i: 0.4, color: '#ff7a30', kind: 'rune' };
+    const ember: Light = { ...rune, kind: 'ember' };
+
+    // Act + Assert
+    expect(glowAlpha(rune)).toBeCloseTo(0.16);
+    expect(glowAlpha(ember)).toBeCloseTo(0.05);
+    expect(glowAlpha({ ...rune, glow: 0.25 })).toBeCloseTo(0.04);
   });
 });

@@ -128,8 +128,9 @@
     "k": {
       "obj": "velas",
       "light": {
-        "color": "#c8a4ff",
-        "i": 0.5
+        "color": "#f2ecff",
+        "i": 0.4,
+        "glow": 0.5
       }
     },
     "t": {
@@ -141,9 +142,10 @@
     "r": {
       "floor": "fenda",
       "light": {
-        "color": "#9a5cff",
-        "i": 0.18,
-        "r": 28
+        "color": "#a898c8",
+        "i": 0.08,
+        "r": 24,
+        "glow": 0.25
       }
     },
     "c": {
@@ -153,9 +155,10 @@
       "obj": "cristais",
       "light": {
         "color": "#a87cf0",
-        "i": 0.2,
-        "r": 30,
-        "kind": "rune"
+        "i": 0.12,
+        "r": 26,
+        "kind": "rune",
+        "glow": 0.45
       }
     }
   },

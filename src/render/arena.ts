@@ -51,7 +51,7 @@ import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffec
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { HD_SHADE_FLOOR, SPRITE_SHADE_FLOOR, barTop, monsterTint, tierScale } from './monsterLook';
 import { approach, edgeAlpha, mixColor } from './ambient';
-import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
+import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, glowAlpha, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
@@ -1167,7 +1167,7 @@ export class Arena {
       // Brasa no chão: disco pequeno e fraco (a cor já vem na camada de brilho); tochas e runas tremeluzem forte.
       const ember = light.kind === 'ember';
       g.scale.set((light.r * (ember ? 0.7 : 1.1)) / 24);
-      g.alpha = ember ? 0.06 : 0.18;
+      g.alpha = glowAlpha(light);
       this.lightAdd.addChild(g);
       g.position.set(light.x, light.y);
       let flame: Sprite | null = null;
@@ -1179,7 +1179,7 @@ export class Arena {
         if (light.kind === 'candle') flame.scale.set(0.5);
         this.decor.addChild(flame);
       }
-      this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10, base: ember ? 0.05 : 0.16 });
+      this.lights.push({ light, glow: g, flame, seed: this.rng.next() * 10, base: glowAlpha(light) });
     }
     // Ar da Era: fumaça na faixa visível em volta da sala, brasas saindo do fogo da sala.
     const atm = view.atmosphere;

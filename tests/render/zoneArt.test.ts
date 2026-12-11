@@ -34,7 +34,7 @@ describe('ZONE_ART', () => {
 });
 
 describe('luz pedida pelos kits', () => {
-  it('toda luz trocada por um kit deve ter cor #rrggbb, tipo de luz conhecido e força e raio positivos', () => {
+  it('toda luz trocada por um kit deve ter cor #rrggbb, tipo de luz conhecido, força e raio positivos e halo entre 0 e 1', () => {
     // Arrange: o JSON do kit entra por cast (RoomKitData); uma cor errada viraria NaN no brilho sem erro nenhum
     const kinds = new Set(['torch', 'candle', 'lava', 'rune', 'door', 'ember']);
 
@@ -43,7 +43,7 @@ describe('luz pedida pelos kits', () => {
       const l = m.light;
       if (!l) return [];
       const ok = (l.color === undefined || /^#[0-9a-f]{6}$/i.test(l.color)) && (l.kind === undefined || kinds.has(l.kind))
-        && (l.i === undefined || l.i > 0) && (l.r === undefined || l.r > 0);
+        && (l.i === undefined || l.i > 0) && (l.r === undefined || l.r > 0) && (l.glow === undefined || (l.glow > 0 && l.glow <= 1));
       return ok ? [] : [`${palette} ${ch}: ${JSON.stringify(l)}`];
     }));
 

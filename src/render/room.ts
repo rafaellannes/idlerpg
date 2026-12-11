@@ -20,8 +20,14 @@ const PALETTES: Record<string, Palette> = {
   rupture: { floor: ['#140b1c', '#221336', '#331d50', '#4a2b6c'], wall: ['#0d0715', '#1a0e2a', '#2a1742', '#3e225e'], accent: ['#2a0e3e', '#561c78', '#8a34b8', '#c07af0'], deco: ['#561c78', '#8a34b8', '#c07af0'] },
 };
 
-/** `fall`: expoente da queda (1 linear, 2 forma poça de luz; as salas com kit HD usam 2). */
-export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' | 'ember'; fall?: number }
+/** `fall`: expoente da queda (1 linear, 2 forma poça de luz; as salas com kit HD usam 2). `glow`: fator do halo que tremula
+ * por cima (0..1, padrão 1), para o kit de uma zona apagar o halo sem mexer nas outras. */
+export interface Light { x: number; y: number; r: number; i: number; color: string; kind: 'torch' | 'candle' | 'lava' | 'rune' | 'door' | 'ember'; fall?: number; glow?: number }
+
+/** Alpha de base do halo de uma luz na arena (a brasa no chão é um disco fraco; as outras tremulam forte). */
+export function glowAlpha(l: Light): number {
+  return (l.kind === 'ember' ? 0.05 : 0.16) * (l.glow ?? 1);
+}
 
 /** Quanto uma luz soma à distância d (0 fora do raio). Mesma conta na escuridão e na tinta dos personagens. */
 export function lightAt(l: Light, d: number): number {
@@ -267,8 +273,8 @@ export function buildRoom(view: RoomView): BuiltRoom {
 }
 
 interface KitRect { x: number; y: number; w: number; h: number }
-/** O que um caractere da sala vira no kit: objeto, laje especial e, se a zona pedir, outra luz (cor, força, raio, tipo). */
-export interface KitChar { obj?: string; floor?: string; light?: Partial<Pick<Light, 'color' | 'i' | 'r' | 'kind'>> }
+/** O que um caractere da sala vira no kit: objeto, laje especial e, se a zona pedir, outra luz (cor, força, raio, tipo, halo). */
+export interface KitChar { obj?: string; floor?: string; light?: Partial<Pick<Light, 'color' | 'i' | 'r' | 'kind' | 'glow'>> }
 /** Atlas de uma zona gerado por scripts/art/roomkit.mjs (src/assets/rooms/<zona>.json). */
 export interface RoomKitData {
   tile: number;
