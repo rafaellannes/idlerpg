@@ -1056,3 +1056,4 @@ Formato: data — decisão — por quê.
   (`drop0`; antes só o clique da interface), o Primoroso e o Abrasado têm estrela ★ (antes uma cruz ✚), o arpejo do
   Primoroso espera a revelação (0,32 s), o Abrasado sobe uma nota enquanto a luz junta e não toca mais o arpejo do
   Primoroso, e o "melhor que o equipado" vem depois de o item aparecer. Os tempos ficam em `src/render/dropLook.ts`.
+- 2026-12-11 (F3): a seta de "melhor que o equipado" no drop é a peça à mão da F8 (`src/assets/ui/seta-melhor.png`), em camada normal acima da luz somada; sai o chevron por código.

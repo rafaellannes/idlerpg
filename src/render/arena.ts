@@ -28,6 +28,7 @@ import fxBloqueioUrl from '../assets/fx/bloqueio.png';
 import fxRachaUrl from '../assets/fx/racha.png';
 import fxSangueUrl from '../assets/fx/sangue.png';
 import celulaUrl from '../assets/ui/celula-bolsa.png';
+import setaMelhorUrl from '../assets/ui/seta-melhor.png';
 import { BADGE_BORDER, BADGE_LIFE, BADGE_LIFT, badgeLayout } from './badge';
 import { STAIN_BURST, STAIN_COLOR, STAIN_DEFAULT, STAIN_SCORCH, StainField, stainTexture } from './stains';
 import evChestUrl from '../assets/events/bau-fechado.png';
@@ -73,6 +74,8 @@ interface FxArt {
   claw: Texture; coins: Texture; fireball: Texture; iceshard: Texture; icespikes: Texture; warn: Texture;
   /** Lâmina das Lâminas Espectrais (FLUX, lote 22), em cinza: o jogo tinge pelo elemento. */
   blade: Texture;
+  /** Seta de "melhor que o equipado" sobre o drop, à mão em densidade HD, com cores próprias. */
+  better: Texture;
   /** Explosão de brasa (FLUX local, lote 23): gatilhos de estouro e onda e o fim de cadeia, tingida pelo elo. */
   boom: Texture;
   /**
@@ -323,6 +326,8 @@ export class Arena {
   private readonly roomGlow = new Sprite();
   private readonly fxAdd = new Container();
   private readonly numbers = new Container();
+  /** Sinais com cor própria, acima da luz somada. */
+  private readonly signs = new Container();
   /** Posição desenhada da heroína (interpolada): os efeitos presos nela seguem o que se vê, não o destino. */
   private heroPx = 0; private heroPy = 0;
   /** Relógio das brasas e gotas da Marca e da Febre em volta da heroína. */
@@ -358,6 +363,7 @@ export class Arena {
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
   private readonly addPool: Pool<Sprite>;
+  private readonly signPool: Pool<Sprite>;
   /** Efeitos escuros (sangue, estrela da Brutalidade) em mistura normal por cima dos personagens: somar cor escura não aparece. */
   private readonly darkPool: Pool<Sprite>;
   private readonly groundPool: Pool<Sprite>;
@@ -540,7 +546,7 @@ export class Arena {
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
     this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.pyre.layer, this.groundAdd, this.warnings, this.entities, this.shots,
-      this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
+      this.air.ash, this.air.embers, this.fxAdd, this.signs, this.overlay.top, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow, this.emberEdge);
     this.emberEdge.texture = emberEdgeTexture(ARENA_W, ARENA_H);
     this.emberEdge.position.set(-EDGE_MARGIN, -EDGE_MARGIN);
@@ -566,6 +572,7 @@ export class Arena {
       return sp;
     });
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
+    this.signPool = new Pool(this.signs, () => new Sprite());
     this.groundPool = new Pool(this.ground, () => new Sprite());
     this.warnPool = new Pool(this.warnings, () => new Sprite());
     this.barrierPool = new Pool(this.lightAdd, () => new Sprite());
@@ -635,10 +642,11 @@ export class Arena {
       blade: await Assets.load<Texture>(fxBladeUrl), boom: await Assets.load<Texture>(fxBoomUrl),
       brasa: await Assets.load<Texture>(fxBrasaUrl), pira: await Assets.load<Texture>(fxPiraUrl),
       bloqueio: await Assets.load<Texture>(fxBloqueioUrl), racha: await Assets.load<Texture>(fxRachaUrl),
-      sangue: await Assets.load<Texture>(fxSangueUrl),
+      sangue: await Assets.load<Texture>(fxSangueUrl), better: await Assets.load<Texture>(setaMelhorUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
+    fxArt.better.source.scaleMode = 'nearest';
     const airArt: AirTextures = {
       ash: await Assets.load<Texture>(fxAshUrl), ember: await Assets.load<Texture>(fxEmberUrl), smoke: await Assets.load<Texture>(fxSmokeUrl),
     };
@@ -2943,10 +2951,17 @@ export class Arena {
       s.alpha = 1 - k * k;
     });
     if (better) {
-      this.addSprite(this.fx.chevron, x, y - 30, 0x7cf08a, 1.6, (s, k) => {
+      // Camada normal, não a de luz somada: ali o contorno some e a seta vira branca no gelo do Salão.
+      const s = this.signPool.take();
+      s.texture = this.fxArt.better;
+      s.anchor.set(0.5);
+      s.scale.set(1 / HD);
+      s.position.set(x, y - 30);
+      s.alpha = 1;
+      this.addEffect(s, 1.6, (k) => {
         s.y = Math.round(y - 30 - Math.sin(k * Math.PI * 4) * 1.5);
         s.alpha = 1 - k * k;
-      });
+      }, () => this.signPool.give(s));
     }
   }
 
