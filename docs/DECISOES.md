@@ -606,3 +606,9 @@ Formato: data — decisão — por quê.
   - **No centro**: o glifo próprio de cada uma, que deixa de se repetir.
   - **Próximos passos**: o esqueleto `prototipo-insignias/` é refeito com essa arte antes de pedir nova aprovação. A simulação (F13) segue sem mudança.
 - **Corrente só em skills sem área (2026-12-11, coordenação, achado da F13)**: a Insígnia da Corrente (+1 alvo) cabia em Redemoinho, Onda Sísmica, Salto e Desencadear sem fazer nada, porque a área já atinge todos. Uma Insígnia que cabe e não faz nada é a confusão que a reorganização tira. Por isso ela passa a não caber em skills de área, e o motivo aparece em palavras. A F13 revisa as outras 17 com o mesmo critério.
+- **Comum rápido nas builds de limpeza (2026-12-11, coordenação, provisório até o teste do usuário)**: medido pela F11 em 34fe014.
+  - Martelo e Redemoinho matam o comum em 0,35–0,5 s. Quem mata é o golpe principal e os únicos, não a área; no Círculo 8–9 o comum cai com ~1 acerto.
+  - Cortar a área e aumentar a vida do comum em ×1,25 não fecharam "comum ≥ 0,5 s" junto com "chefe ≤ 40 s", e o ruído é de ±20%.
+  - Decisão: 0,35–1 s vira a meta do comum para builds de limpeza (alvo único e defesa continuam em 0,5–1 s), dentro do pilar "a build explodindo a tela". O `balance.ts` ganha "abates por minuto no mapa" por build.
+  - A fraqueza visível dessas builds tem de aparecer no chefe ou na sobrevivência.
+  - Se no teste o usuário achar fácil, a alavanca seguinte é a (c): vida do comum bem maior só acima do nível 15.
