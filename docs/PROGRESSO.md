@@ -808,3 +808,9 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
 - **Comparação**:
   - antes e depois na porta: `art/raw/marca2/antes-depois-2.png` (tamanho de jogo e 2×);
   - altar: `art/raw/marca2/altar-192.png`.
+
+### Falha instável do `test:browser` na integração da marca (F8, 2026-12-10)
+- **Causa**: testes de toque herdavam o último toque do teste anterior, que virava duplo toque. Não era a marca.
+  Detalhes em `DECISOES.md` ("Testes de toque isolados por tempo").
+- **Conserto**: espera de 650 ms desde o último toque antes de cada teste de toque (`tests/browser-toque/setup.ts` e
+  `touchGap` em `vitest.config.ts`).

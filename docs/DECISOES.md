@@ -511,3 +511,12 @@ Formato: data — decisão — por quê.
     vermelho, e a cor lida direto da luz convertida saía creme.
   - **Ligação**: a marca continua em `src/render/brandMark.ts`, com 4 imports na `arena.ts`. O `room.ts` assa a sala
     em imagens fixas, e a marca precisa animar.
+- **Testes de toque isolados por tempo (2026-12-10, frente F8, causa da falha instável do `test:browser` na integração
+  da marca)**: o último toque de um teste, no mesmo ponto, se juntava ao primeiro toque do teste seguinte e virava
+  duplo toque (`click` com detail 2 e `dblclick`). Na bolsa, isso equipava a peça em vez de abrir a carta. Reproduzido
+  3 de 3 sem intervalo; com 650 ms, 3 de 3 viraram toque simples.
+  - **Conserto**: os comandos `tap`, `touchHold` e `touchDrag` (`vitest.config.ts`) anotam a hora do último toque. O
+    `beforeEach` de `tests/browser-toque/setup.ts` espera passar 650 ms desde esse toque. Só atrasa quando o toque
+    anterior foi recente.
+  - **Por que não no jogo**: dois toques rápidos de quem joga, no mesmo item, são de fato um duplo toque. O defeito era
+    o teste herdar o toque do anterior.

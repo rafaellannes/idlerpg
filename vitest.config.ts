@@ -15,9 +15,24 @@ import { defineConfig } from 'vitest/config';
  */
 const chrome = process.env.CHROME ?? join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 
+/**
+ * Fim do último toque (relógio do Node, onde os comandos rodam). Dois toques no mesmo ponto dentro da janela de duplo
+ * toque do Chromium viram `click` com detail 2 e `dblclick`, mesmo vindo de testes diferentes: o último toque de um teste
+ * se juntava ao primeiro do seguinte (a carta não abria e a peça era equipada; reproduzido 3 de 3, F8, 2026-12-10).
+ */
+let lastTouch = 0;
+const TOUCH_GAP_MS = 650;
+
+/** Espera a janela de duplo toque passar desde o último toque (chamado antes de cada teste de toque, `tests/browser-toque/setup.ts`). */
+const touchGap: BrowserCommand<[]> = async () => {
+  const wait = lastTouch + TOUCH_GAP_MS - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+};
+
 /** Toque de dedo de verdade (Playwright `locator.tap()`, com o contexto em modo toque) num seletor da página testada. */
 const tap: BrowserCommand<[selector: string]> = async (ctx, selector) => {
   await ctx.iframe.locator(selector).first().tap();
+  lastTouch = Date.now();
 };
 
 /** CPU mais lenta (Chromium, por CDP), para reproduzir a máquina carregada nos testes de toque; 1 volta ao normal. */
@@ -40,6 +55,7 @@ const touchHold: BrowserCommand<[selector: string, ms: number]> = async (ctx, se
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   await new Promise((r) => setTimeout(r, ms));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  lastTouch = Date.now();
   await cdp.detach();
 };
 
@@ -56,6 +72,7 @@ const touchDrag: BrowserCommand<[from: string, to: string, holdMs: number]> = as
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 8, y: y0 + ((y1 - y0) * i) / 8 }] });
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  lastTouch = Date.now();
   await cdp.detach();
 };
 
@@ -93,6 +110,7 @@ export default defineConfig({
         test: {
           name: 'browser-toque',
           include: ['tests/browser-toque/**/*.test.ts', 'tests/browser-toque/**/*.test.tsx'],
+          setupFiles: ['tests/browser-toque/setup.ts'],
           testTimeout: 120000,
           browser: {
             enabled: true,
@@ -103,7 +121,7 @@ export default defineConfig({
             }),
             instances: [{ browser: 'chromium', viewport: { width: 360, height: 780 } }],
             screenshotFailures: false,
-            commands: { tap, throttle, touchHold, touchDrag },
+            commands: { tap, throttle, touchHold, touchDrag, touchGap },
           },
         },
       },
