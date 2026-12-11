@@ -1,11 +1,23 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import classes from '../../src/data/classes.json';
 import items from '../../src/data/items.json';
-import { ITEM_ICON, MENU_ICON, SKILL_ICON, TALENT_ICON, itemIcon, menuIcon, skillIcon, talentIcon } from '../../src/ui/icons';
+import { ITEM_ICON, LOCK_ICON, MENU_ICON, SKILL_ICON, TALENT_ICON, itemIcon, menuIcon, skillIcon, talentIcon } from '../../src/ui/icons';
 import { TAB_ORDER } from '../../src/ui/nav';
 
 const baseIds = new Set(items.bases.map((b) => b.id));
 const skillIds = new Set(classes.classes.flatMap((c) => c.skills.map((s) => s.id)));
+
+describe('cadeado', () => {
+  it('deve existir o cadeado da F8 com 16 × 16 px (o tamanho que a bolsa e o kit reservam)', () => {
+    // Act
+    const png = readFileSync(new URL('../../src/assets/ui/cadeado.png', import.meta.url));
+
+    // Assert
+    expect(LOCK_ICON).toMatch(/cadeado/);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([16, 16]);
+  });
+});
 
 describe('itemIcon', () => {
   it('deve achar o ícone pelo id da base', () => {

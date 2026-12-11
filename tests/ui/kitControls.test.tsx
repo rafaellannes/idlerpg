@@ -3,9 +3,35 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { useState } from 'preact/hooks';
 import { setLang } from '../../src/i18n';
-import { Choice, Slider, Stepper, Toggle } from '../../src/ui/kit';
+import { Choice, ItemSlot, Slider, Stepper, Toggle } from '../../src/ui/kit';
+import { Game, newGameState } from '../../src/sim/game';
+import { buildState } from '../../src/sim/snapshot';
+import { makeItem } from '../sim/helpers';
 
 afterEach(() => cleanup());
+
+describe('ItemSlot', () => {
+  it('peça travada: cadeado de pixel art no lugar do emoji, e Travado no nome acessível', () => {
+    // Arrange
+    setLang('pt-BR');
+    const game = new Game(newGameState(7));
+    game.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    game.char!.inventory.push({ ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true });
+    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }));
+    const [locked, free] = buildState(game, []).inventory.slice(-2);
+
+    // Act
+    render(<><ItemSlot item={locked} /><ItemSlot item={free} /></>);
+    const [lockedEl, freeEl] = screen.getAllByRole('button');
+
+    // Assert
+    expect(lockedEl!.querySelector('img.slot-lock')?.getAttribute('src')).toMatch(/cadeado/);
+    expect(lockedEl!.getAttribute('aria-label')).toMatch(/ · Travado$/);
+    expect(lockedEl!.textContent).not.toContain('🔒');
+    expect(freeEl!.querySelector('.slot-lock')).toBeNull();
+    expect(freeEl!.getAttribute('aria-label')).not.toContain('Travado');
+  });
+});
 
 describe('Choice', () => {
   it('deve trocar a escolha com as setas do teclado, como um grupo de rádio', () => {

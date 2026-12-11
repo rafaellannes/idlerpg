@@ -3,6 +3,10 @@
  * src/assets/items, src/assets/skills e src/assets/menu, com o nome igual ao id; o Vite junta tudo aqui.
  * Sem ícone, a interface mostra a sigla.
  */
+import cadeadoUrl from '../assets/ui/cadeado.png';
+
+/** Cadeado da peça travada (16 × 16 px, desenhado pela F8): bolsa, ItemSlot do kit e botão Travar/Destravar. */
+export const LOCK_ICON: string = cadeadoUrl;
 const items = import.meta.glob<string>('../assets/items/*.png', { eager: true, query: '?url', import: 'default' });
 const skills = import.meta.glob<string>('../assets/skills/*.png', { eager: true, query: '?url', import: 'default' });
 const menu = import.meta.glob<string>('../assets/menu/*.png', { eager: true, query: '?url', import: 'default' });

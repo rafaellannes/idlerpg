@@ -879,6 +879,43 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
 
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('peça travada: o cadeado de pixel art fica no canto livre da peça, em escala inteira, sem cobrir Têmpera, ▲ nem a marca de novo ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    const state = fullBagState();
+    state.inventory = state.inventory.map((it, i) => (i < 6 ? { ...it, locked: true, temper: 3 } : it));
+    mountEquipment(state);
+
+    // Act
+    await waitFor(() => (document.querySelectorAll('.bolsa-grade img.cadeado').length === 6 ? true : null));
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot({ path: `../../art/raw/telas2/equipamento-travadas-${tela}.png` });
+    const icons = [...document.querySelectorAll<HTMLImageElement>('.bolsa-grade img.cadeado')];
+    const hits = (a: DOMRect, b: DOMRect): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const bad = icons.flatMap((img) => {
+      const r = img.getBoundingClientRect();
+      const tile = img.closest<HTMLElement>('.item')!;
+      const t = tile.getBoundingClientRect();
+      const others = [...tile.querySelectorAll<HTMLElement>('.tempera, .melhor, .novo')].filter((o) => hits(r, o.getBoundingClientRect()));
+      const out: string[] = [];
+      if (img.naturalWidth !== 16 || img.naturalHeight !== 16) out.push(`natural ${img.naturalWidth}×${img.naturalHeight}`);
+      if (r.width !== r.height || r.width % 16 !== 0) out.push(`desenho ${r.width}×${r.height}`);
+      if (r.left < t.left || r.right > t.right || r.top < t.top || r.bottom > t.bottom) out.push('fora da peça');
+      if (others.length) out.push(`cobre ${others.map((o) => o.className).join(',')}`);
+      if (getComputedStyle(img).imageRendering !== 'pixelated') out.push('borrado');
+      return out;
+    });
+
+    // Assert
+    expect(icons).toHaveLength(6);
+    expect(bad).toEqual([]);
+    expect(document.querySelector('.bolsa-grade')!.textContent).not.toContain('🔒');
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
     { tela: 'celular em pé', w: 360, h: 780 },
   ])('a heroína é desenhada do atlas, em escala inteira e sem sair do boneco ($tela)', async ({ w, h }) => {
     // Arrange

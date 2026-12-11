@@ -765,3 +765,9 @@ Formato: data — decisão — por quê.
   versão, sementes 1/3, antes → depois: Redemoinho 44/31% → 87/91%, Muralha 72/76% → 93/80%, Martelo 37/37% → 89/91%
   (reserva de 3 Têmperas: 75–98%). Nível 30 em 3,7–4,1 h (igual), mortes 0–0,3 por hora, personas iguais (13,6/13,3,
   Pátio 8 min, 0 morte). Teste de propriedade: nunca gasta abaixo da reserva.
+- **Cadeado do item travado em pixel art (2026-12-11, F10b, pedido da coordenação)**: o 🔒 de `ItemSlot` (`kit.tsx`) era dívida
+  da skill game-ui, mas o `ItemSlot` não é usado em tela nenhuma; na bolsa a peça travada só tinha a borda dupla. Agora o glifo
+  `src/assets/ui/cadeado.png` (16 × 16, desenhado pela F8, `LOCK_ICON` em `src/ui/icons.ts`) aparece no canto de baixo à direita da peça da bolsa (`.item
+  .cadeado`; ▲, Têmpera e novo ocupam os outros cantos), no `ItemSlot` e no botão Travar/Destravar da carta (antes o escudo).
+  A imagem é `alt=""`: o nome acessível "… · Travado" fica no rótulo do botão (o `ItemSlot` não dizia). O teste confere os
+  16 × 16, a escala inteira e o `pixelated`.

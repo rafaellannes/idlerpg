@@ -6,7 +6,7 @@ import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
 import { Button, Choice, ItemCarta, MaterialList, Num, Numero } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
-import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { LOCK_ICON, eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
 import { HeroSprite, heroScale } from '../heroSprite';
 import { selectTab } from '../nav';
 import { askConfirm, useAct, useRuntime } from '../runtime';
@@ -432,6 +432,7 @@ function ItemTile(p: {
       {it.cmp?.better ? <span class="melhor" aria-hidden="true">▲</span> : null}
       {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
       {p.fresh ? <span class="novo" aria-hidden="true" /> : null}
+      {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" draggable={false} /> : null}
     </button>
   );
 }
@@ -461,7 +462,7 @@ function Actions({ item, from, chestTab, run }: { item: ItemView; from: EquipSlo
         onClick={() => void run({ type: 'sell', itemId: item.id })} />
       <ActionIcon icon={matIcon('ash')} short={t('act.disenchant')} label={t('equip.act.ash', { v: fmt(item.ash) })} value={fmt(item.ash)} disabled={item.locked}
         onClick={() => void run({ type: 'disenchant', itemId: item.id })} />
-      <ActionIcon icon={glyphIcon('shield')} short={item.locked ? t('act.unlock') : t('act.lock')} pressed={item.locked}
+      <ActionIcon icon={LOCK_ICON} short={item.locked ? t('act.unlock') : t('act.lock')} pressed={item.locked}
         onClick={() => void run({ type: 'lock', itemId: item.id, locked: !item.locked })} />
       <ActionIcon icon={eventIcon('coffer')} short={t('act.toChest')} half onClick={() => void run({ type: 'toChest', itemId: item.id, tab: chestTab })} />
       {toBench}

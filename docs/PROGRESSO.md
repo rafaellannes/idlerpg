@@ -736,6 +736,14 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
 - **Capturas:** `docs/auditoria/2026-12-10-f10b/crisol/`.
 - **Falta:** ícone próprio do Crisol (hoje a chama dos glifos, como no esqueleto); o nome "Crisol" ainda é provisório.
 
+## Cadeado do item travado (frente F10b, 2026-12-11)
+
+- **Feito:** o emoji 🔒 saiu; o cadeado da F8 `src/assets/ui/cadeado.png` (16 px) marca a peça travada na bolsa, no `ItemSlot` do kit e
+  no botão Travar/Destravar; "Travado" no nome acessível das duas peças. Testes em `tests/ui/panels/equipment.test.tsx`,
+  `tests/ui/kitControls.test.tsx`, `tests/ui/icons.test.ts` (16 × 16) e `tests/browser/layout.test.tsx` (canto livre, escala
+  inteira, sem cobrir Têmpera, ▲ nem novo; 1440 e 360).
+- **Falta:** nada do cadeado; o `ItemSlot` do kit não é usado por nenhuma tela (candidato a sair do kit, com a F10).
+
 ## Fervor do mapa (2026-12-10, frente F6)
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por

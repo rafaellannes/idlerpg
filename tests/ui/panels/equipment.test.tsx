@@ -423,6 +423,30 @@ describe('Equipamento: a carta do item', () => {
     expect((within(card).getByRole('button', { name: /^Vender por/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(card).getByRole('button', { name: /^Desmanchar por/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(within(card).getByRole('button', { name: 'Destravar' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(card).getByRole('button', { name: 'Destravar' }).querySelector('img')?.getAttribute('src')).toMatch(/cadeado/);
+  });
+
+  it('peça travada na bolsa mostra o cadeado de pixel art (sem emoji) e o nome acessível termina em Travado; a destravada não', () => {
+    // Arrange
+    const { game } = hero();
+    game.char!.inventory.push({ ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true });
+    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }));
+    const state = buildState(game, []);
+    const [locked, free] = state.inventory.slice(-2);
+
+    // Act
+    mount(state);
+    const lockedEl = bagItem(locked!.id);
+    const freeEl = bagItem(free!.id);
+
+    // Assert
+    const icon = lockedEl.querySelector('img.cadeado');
+    expect(icon?.getAttribute('src')).toMatch(/cadeado/);
+    expect(icon?.getAttribute('alt')).toBe('');
+    expect(lockedEl.getAttribute('aria-label')).toMatch(/ · Travado$/);
+    expect(lockedEl.textContent).not.toContain('🔒');
+    expect(freeEl.querySelector('.cadeado')).toBeNull();
+    expect(freeEl.getAttribute('aria-label')).not.toContain('Travado');
   });
 
   it('a carta de uma peça equipada mostra Desequipar e não compara', () => {

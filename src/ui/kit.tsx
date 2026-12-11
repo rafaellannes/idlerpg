@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, signedPct } from './format';
-import { itemIcon } from './icons';
+import { LOCK_ICON, itemIcon } from './icons';
 import emberUrl from '../assets/fx/ember.png';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
@@ -256,7 +256,7 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       onMouseLeave={() => p.onHover?.(null)}
       onFocus={() => p.onHover?.(it)}
       onBlur={() => p.onHover?.(null)}
-      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${rarityLabel(it)})`}
+      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${rarityLabel(it)})${it.locked ? ` · ${t('item.locked')}` : ''}`}
     >
       {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
         : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
@@ -264,7 +264,7 @@ export function ItemSlot(p: { item: ItemView | null | undefined; label?: string;
       {it.temper > 0 ? <span class="slot-temper">+{it.temper}</span> : null}
       {better ? <span class="slot-better" title={t('item.better')}>▲</span> : null}
       {p.fresh ? <span class="slot-novo" title={t('inv.new')} aria-hidden="true" /> : null}
-      {it.locked ? <span class="slot-lock" title={t('item.locked')}>🔒</span> : null}
+      {it.locked ? <img class="slot-lock" src={LOCK_ICON} alt="" title={t('item.locked')} /> : null}
     </button>
   );
 }
