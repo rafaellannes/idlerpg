@@ -55,7 +55,7 @@ function sound(name: SfxName, rnd: number): Note[] {
     // Comum: um toque baixo de madeira. Abrasado: a nota sobe enquanto a luz junta.
     case 'drop0': return [{ f: 330, to: 440, t: 0, d: 0.05, wave: 'triangle', g: 0.22 }];
     case 'charge': return [{ f: 150, to: 600, t: 0, d: 0.85, wave: 'triangle', g: 0.22 }, { f: 300, to: 1200, t: 0, d: 0.85, wave: 'sine', g: 0.12 }];
-    // Forja (a Bancada chama pelos nomes de `forgeCues`): martelo na bigorna; um toque por afixo; sino do T1.
+    // Forja (a Bancada chama pelo nome): martelo na bigorna; um toque por afixo revelado (ela sobe o tom); sino do T1.
     case 'forge': return [
       { f: 110, to: 70, t: 0, d: 0.12, wave: 'square', g: 0.3 }, { f: 880, to: 660, t: 0, d: 0.05, wave: 'square', g: 0.2 },
       { f: 1760, t: 0.01, d: 0.18, wave: 'triangle', g: 0.25 },

@@ -91,23 +91,6 @@ export function drop2Hold(fx: readonly FrameFx[]): number | null {
   return fx.some((e) => e.t === 'drop' && e.r === 3) ? null : 0;
 }
 
-/** Segundos até a linha do `i`-ésimo afixo novo aparecer, contados do golpe da forja (a tela usa o mesmo tempo). */
-export function forgeRevealDelay(i: number): number {
-  return 0.12 + i * 0.11;
-}
-
-/**
- * Sons de uma forja: o golpe na bigorna e um toque por afixo novo (`tiers` na ordem em que as linhas aparecem), subindo
- * de tom. O primeiro T1 troca o toque pelo som próprio dele.
- */
-export function forgeCues(tiers: readonly number[]): Layer[] {
-  const t1 = tiers.indexOf(1);
-  return [
-    { name: 'forge', delay: 0, semis: 0 },
-    ...tiers.map((_, i): Layer => ({ name: i === t1 ? 'forgeT1' : 'affix', delay: forgeRevealDelay(i), semis: i === t1 ? 0 : 2 * i })),
-  ];
-}
-
 /** "Sala limpa": a luta da sala acabou (o último inimigo caiu e a heroína vai para a porta, ou o mapa terminou). */
 export function phaseSound(prev: RunPhase | null, next: RunPhase): SfxName | null {
   return prev === 'fight' && (next === 'toExit' || next === 'done') ? 'clear' : null;
