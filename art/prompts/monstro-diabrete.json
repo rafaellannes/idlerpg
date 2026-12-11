@@ -6,6 +6,14 @@
     80,
     146
   ],
+  "contorno": {
+    "cor": [
+      7,
+      6,
+      9
+    ],
+    "limite": 40
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/diabrete/andar/south",

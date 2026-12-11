@@ -2,12 +2,55 @@
   "personagem": "Esqueleto (PixelLab 90705842-06ee-46b9-811d-3adf151331aa, estilo da heroína). Osso dessaturado para o pátio de cinzas; a sombra chapada (106,105,104) que veio na vista de costas é apagada.",
   "saida": "src/assets/sprites/esqueleto",
   "tela": 176,
-  "pe": [88, 160],
-  "cor": { "mul": [0.92, 0.9, 0.84], "desat": 0.55 },
-  "apagar": { "cores": [[106, 105, 104]], "faixa": 14 },
+  "pe": [
+    88,
+    160
+  ],
+  "cor": {
+    "mul": [
+      0.92,
+      0.9,
+      0.84
+    ],
+    "desat": 0.55
+  },
+  "apagar": {
+    "cores": [
+      [
+        106,
+        105,
+        104
+      ]
+    ],
+    "faixa": 14
+  },
+  "contorno": {
+    "cor": [
+      24,
+      21,
+      19
+    ],
+    "limite": 40
+  },
   "clipes": {
-    "andar": { "south": "art/raw/pl/monstros/esqueleto/andar/south", "south-east": "art/raw/pl/monstros/esqueleto/andar/south-east", "east": "art/raw/pl/monstros/esqueleto/andar/east", "north-east": "art/raw/pl/monstros/esqueleto/andar/north-east", "north": "art/raw/pl/monstros/esqueleto/andar/north" },
-    "ataque": { "south": "art/raw/pl/monstros/esqueleto/ataque-frente/south", "south-east": "art/raw/pl/monstros/esqueleto/ataque/south-east", "east": "art/raw/pl/monstros/esqueleto/ataque/east", "north-east": "art/raw/pl/monstros/esqueleto/ataque-costas/north-east", "north": "art/raw/pl/monstros/esqueleto/ataque-costas/north" },
-    "morte": { "south": "art/raw/pl/monstros/esqueleto/morte/south", "east": "art/raw/pl/monstros/esqueleto/morte/east", "north": "art/raw/pl/monstros/esqueleto/morte/north" }
+    "andar": {
+      "south": "art/raw/pl/monstros/esqueleto/andar/south",
+      "south-east": "art/raw/pl/monstros/esqueleto/andar/south-east",
+      "east": "art/raw/pl/monstros/esqueleto/andar/east",
+      "north-east": "art/raw/pl/monstros/esqueleto/andar/north-east",
+      "north": "art/raw/pl/monstros/esqueleto/andar/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/esqueleto/ataque-frente/south",
+      "south-east": "art/raw/pl/monstros/esqueleto/ataque/south-east",
+      "east": "art/raw/pl/monstros/esqueleto/ataque/east",
+      "north-east": "art/raw/pl/monstros/esqueleto/ataque-costas/north-east",
+      "north": "art/raw/pl/monstros/esqueleto/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/esqueleto/morte/south",
+      "east": "art/raw/pl/monstros/esqueleto/morte/east",
+      "north": "art/raw/pl/monstros/esqueleto/morte/north"
+    }
   }
 }

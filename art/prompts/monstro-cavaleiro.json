@@ -21,6 +21,14 @@
     ],
     "faixa": 10
   },
+  "contorno": {
+    "cor": [
+      21,
+      20,
+      26
+    ],
+    "limite": 40
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/cavaleiro/andar-south/andar-south/south",

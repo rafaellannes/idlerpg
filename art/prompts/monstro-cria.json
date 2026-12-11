@@ -6,6 +6,14 @@
     84,
     152
   ],
+  "contorno": {
+    "cor": [
+      20,
+      8,
+      27
+    ],
+    "limite": 40
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/cria/andar-south/andar-south/south",

@@ -901,3 +901,11 @@ Formato: data — decisão — por quê.
   aceita `{ "pasta", "quadros" }` por direção para reordenar sem gerar de novo; o rastro magenta pintado do golpe sul
   (lia como flecha, e o brilho do golpe é do jogo) saiu. Teste em `tests/render/zoneArt.test.ts`: em todo atlas o golpe
   de cada direção tem mais quadros que o quadro do dano. O Covil entra no `ZONE_ART` (fora do `ZONE_ORDER`).
+- **2026-12-11 — Contorno escuro de 1 px assado nos comuns da horda.** Legibilidade em multidão (referência How Many
+  Dudes, ideia 3 de `docs/retencao.md`). Borda escura medida no atlas: Esqueleto 78%, Diabrete 87%, Cria 91%,
+  Cavaleiro 2%, Espectro 44%. O Cavaleiro cru tinha contorno (81%); o `gama` 0,66 do empacotamento o clareou junto com
+  as sombras. Campo `contorno` no `personagem.mjs`: a borda escura do quadro cru não passa pelo tom, e onde a borda é
+  clara (osso, chama, cristal, aço) o pixel transparente encostado em cruz vira o escuro da família, um anel só por
+  fora (não apaga detalhe fino claro). Matiz por família, tirado da borda escura que já existia: Esqueleto 24,21,19,
+  Diabrete 7,6,9, Cria 20,8,27, Cavaleiro 21,20,26, Espectro 17,24,41. Depois: 100% nos cinco. Nunca filtro em tempo
+  real. Sem o campo, o atlas sai idêntico byte a byte. Teste `tests/render/spriteOutline.test.ts` (≥ 99% da borda escura).

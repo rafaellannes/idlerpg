@@ -4,6 +4,8 @@
 //         "cor": { "mul": [r, g, b], "desat": 0.5, "gama": 0.8 }, (opcional: escurecer, dessaturar e, com gama < 1,
 //                                                                clarear as sombras sem estourar o brilho)
 //         "apagar": { "cores": [[r, g, b]], "faixa": 14 },     (opcional: sombra chapada que o gerador pôs nos pés)
+//         "contorno": { "cor": [r, g, b], "limite": 40 },       (opcional: contorno escuro de 1 px assado no atlas;
+//                                                                ver outline())
 //         "clipes": { "andar": { "south": "pasta/com/frame_NNN.png", ... }, ... } }
 //   Uma direção também aceita { "pasta": "...", "quadros": [0, 0, 1, 2, ...] }: a ordem dos quadros da pasta no clipe
 //   (repetir segura uma pose, pular acelera). Serve para pôr o impacto do golpe no quadro em que o jogo aplica o dano
@@ -45,15 +47,50 @@ function place(png, dx, dy) {
     const [r, g, b] = [png.data[s], png.data[s + 1], png.data[s + 2]];
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
     const d = (ty * T + tx) * 4;
+    // Com "contorno", a borda escura do quadro cru não passa pelo tom: o gama do Cavaleiro clareava o contorno junto
+    // com as sombras (borda 81% escura no cru, 2% no atlas).
+    if (map.contorno && l < (map.contorno.limite ?? 40) && rawEdge(png, x, y)) {
+      out[d] = r; out[d + 1] = g; out[d + 2] = b; out[d + 3] = 255;
+      continue;
+    }
     // Buffer guarda o valor módulo 256: sem o limite, um claro multiplicado acima de 255 virava escuro.
     out[d] = tone((r + (l - r) * ds) * mr);
     out[d + 1] = tone((g + (l - g) * ds) * mg);
     out[d + 2] = tone((b + (l - b) * ds) * mb);
     out[d + 3] = 255; // sem meia transparência: pixel art
   }
+  outline(out);
   glow(out);
   rim(out);
   return { width: T, height: T, data: out };
+}
+
+/** Pixel opaco com vizinho transparente (ou fora da imagem) em cruz. */
+function rawEdge(png, x, y) {
+  const open = (xx, yy) => xx < 0 || yy < 0 || xx >= png.width || yy >= png.height || png.data[(yy * png.width + xx) * 4 + 3] === 0;
+  return open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1);
+}
+
+/**
+ * "contorno": { "cor": [r, g, b], "limite": 40 } (opcional): legibilidade na horda (silhueta fechada sobre qualquer
+ * chão). Onde a borda da figura já é escura (luminância < limite) nada muda; onde é clara (osso, chama, cristal, aço
+ * clareado), o pixel transparente encostado em cruz vira `cor`, o escuro da família: um anel de 1 px só por fora, que
+ * não apaga detalhe fino claro. Assado no atlas, nunca filtro em tempo real.
+ */
+function outline(out) {
+  if (!map.contorno) return;
+  const [cr, cg, cb] = map.contorno.cor; const lim = map.contorno.limite ?? 40;
+  const light = (x, y) => {
+    if (x < 0 || y < 0 || x >= T || y >= T) return false;
+    const k = (y * T + x) * 4;
+    return out[k + 3] !== 0 && 0.3 * out[k] + 0.59 * out[k + 1] + 0.11 * out[k + 2] >= lim;
+  };
+  const ring = [];
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    if (out[(y * T + x) * 4 + 3] !== 0) continue;
+    if (light(x - 1, y) || light(x + 1, y) || light(x, y - 1) || light(x, y + 1)) ring.push((y * T + x) * 4);
+  }
+  for (const d of ring) { out[d] = cr; out[d + 1] = cg; out[d + 2] = cb; out[d + 3] = 255; }
 }
 
 /**

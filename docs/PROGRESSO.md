@@ -1119,3 +1119,9 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
   Custo: 97 gerações. Testes: o Covil tem atlas para os seus monstros; em todo atlas o golpe ainda está na tela quando o
   dano cai; vitrine `covil-arauto` em `art/raw/fx-vitrine` (anda, golpeia, morre; confere que a vista usa o atlas HD).
 - **Próximo:** Elite Conjurador (plano do PixelLab), hoje o Espectro ×1,2.
+
+### Contorno dos comuns da horda (F8, 2026-12-11)
+
+- **Feito:** Esqueleto, Diabrete, Cria, Cavaleiro e Espectro com contorno escuro de 1 px assado no atlas
+  (`personagem.mjs`, campo `contorno`, um matiz por família); o Cavaleiro tinha perdido o contorno no ajuste de gama.
+  Teste `tests/render/spriteOutline.test.ts`. Antes e depois em `art/raw/contorno/` (fora do git).
