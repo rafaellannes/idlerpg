@@ -34,6 +34,11 @@ export function monsterHp(level: number): number {
   const late = Math.pow(S.hpLateGrowth, Math.max(0, level - S.hpLateFrom));
   return S.hpBase * Math.pow(level, S.hpPow) * Math.pow(S.hpGrowth, level) * late;
 }
+/** Degrau tardio de vida do tier (`tiers.<tier>.lateHp`), acima de `scaling.hpLateFrom`; 1 sem ele. */
+export function tierLateHp(tier: MonsterTier, level: number): number {
+  const g = DATA.monsters.tiers[tier].lateHp ?? 1;
+  return Math.pow(g, Math.max(0, level - DATA.monsters.scaling.hpLateFrom));
+}
 export function monsterDmg(level: number): number {
   const S = DATA.monsters.scaling;
   return S.dmgBase * Math.pow(level, S.dmgPow) * Math.pow(S.dmgGrowth, level);
@@ -200,7 +205,7 @@ export class MonsterPool {
     const def = DATA.monsterById.get(kindId);
     if (!def) throw new Error(`Monstro desconhecido: ${kindId}`);
     const T = DATA.monsters.tiers[tier];
-    let hpM = Math.max(def.hp, hpFloor) * T.hp;
+    let hpM = Math.max(def.hp, hpFloor) * T.hp * tierLateHp(tier, level);
     let dmgM = def.dmg * T.dmg;
     let spdM = 1;
     let atkM = 1;

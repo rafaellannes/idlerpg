@@ -573,7 +573,8 @@ const monsterKind = z.object({
   loot: z.number().min(0).optional(),
 });
 export type MonsterKindDef = z.infer<typeof monsterKind>;
-const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), scale: z.number(), loot: z.number() });
+/** `lateHp`: degrau de vida só deste tier, × lateHp^(nível − scaling.hpLateFrom) acima dele (a 1ª hora não muda). */
+const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), scale: z.number(), loot: z.number(), lateHp: z.number().min(1).optional() });
 export const monstersSchema = z.object({
   scaling: z.object({
     hpBase: z.number(), hpPow: z.number(), hpGrowth: z.number(),

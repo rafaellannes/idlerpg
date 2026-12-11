@@ -739,3 +739,17 @@ Formato: data — decisão — por quê.
     morre (0–0,1 por hora, o sustento do Pacto), então a fraqueza dele mal se sente: vale olhar no teste do usuário.
   - **Golden de 10 min de propósito**: 423 → 413 abates e 400 → 386 de ouro (no nível 4, os 3 pontos de skill esperam o
     teto de rank e os 3 de Talento vão para a árvore nova).
+- **Raro mais duro no fim, dreno de ouro sem alavanca de dados (2026-12-11, F11, pedido da coordenação)**: `npm run balance
+  -- 10 <semente> all versao`, sementes 1 e 3.
+  - **Raro**: `monsters.json → tiers.rare.lateHp` 1,025 (novo campo: × 1,025 por nível acima de `scaling.hpLateFrom`,
+    15; ×1,64 no nível 35). Só o raro, e a 1ª hora fica igual (o raro da 1ª hora já estava em 4,9–11,7 s; subir a vida
+    do raro em todo nível levaria a Muralha a mais de 17 s). Antes → depois, raro em 10 h: Redemoinho 3,05–4,69 →
+    4,59–6,07 s, Muralha 4,91–5,49 → 7,52–7,65 s, Martelo 2,34–3,09 → 3,33–4,78 s (o golpe único rápido dele, como no
+    comum). Com 1,02: 4,2–6,0 / 6,8–7,2 / 3,1–3,7 s. Nível 30 em 3,7–4,1 h (antes 3,5–4,1 h), mortes 0–0,2 por hora,
+    personas iguais (13,6/13,3, Pátio 8 min, 0 morte).
+  - **Dreno de ouro** (antes, modo versão: Redemoinho 31–44%, Martelo 37%, Muralha 72–76%): não mudou. Quem decide o
+    gasto é o caminho de forja do bot, não o preço. Sonda de 10 h, semente 1: Afinar 22–29% da renda, Têmpera 5–9%,
+    Avivar 5–9%, loja ~5%; só a Muralha reforja (14% + 6%). Afinar 150 → 260 de ouro deu Redemoinho 31–36%, Muralha
+    55–61%, Martelo 43–99% (na semente 1 o Martelo passou a reforjar). A renda também muda (Redemoinho s1: 620 → 838
+    mil). Mesmo sem mudar a economia, a mesma semente oscila ±10 pontos. Revertido. Para 80–90% é preciso um sorvedouro
+    que o jogador (e o bot) use sempre que sobra ouro, não um preço maior; em decisão com a coordenação.
