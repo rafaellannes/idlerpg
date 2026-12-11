@@ -235,7 +235,7 @@ export function useEscLayer(active: boolean, onClose: () => void): void {
 /**
  * Janela de confirmação. Teclado (WCAG 2.4.3 e 2.1.2, tests/browser/modal-foco): guarda quem tinha o foco ao abrir, leva
  * o foco para dentro (o campo que já se focou, como o do APAGAR, ou o ×, nunca a ação perigosa), prende Tab e Shift+Tab
- * dentro da janela e devolve o foco a quem abriu ao fechar.
+ * dentro da janela, não deixa o clique em texto solto levar o foco para fora e devolve o foco a quem abriu ao fechar.
  */
 export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
   useEscLayer(true, p.onClose);
@@ -258,9 +258,13 @@ export function Modal(p: { title: string; children: ComponentChildren; onClose: 
     if (e.shiftKey && (at === first || !inside)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (at === last || !inside)) { e.preventDefault(); first.focus(); }
   };
+  // clique em texto solto ou na moldura não tira o foco da janela (sem isso o foco ia para o body e o Tab escapava)
+  const keepFocus = (e: MouseEvent) => {
+    if (!(e.target instanceof Element) || !e.target.closest('button, a[href], input, select, textarea, label, [tabindex]:not([tabindex="-1"])')) e.preventDefault();
+  };
   return (
     <div class="modal-backdrop" onClick={p.onClose}>
-      <div ref={box} class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()} onKeyDown={trapTab}>
+      <div ref={box} class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()} onKeyDown={trapTab} onMouseDown={keepFocus}>
         <button type="button" class="fechar modal-fechar" aria-label={t('act.closeWhat', { what: p.title })} onClick={p.onClose}>×</button>
         <h2>{p.title}</h2>
         <div class="modal-body">{p.children}</div>

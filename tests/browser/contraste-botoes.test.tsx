@@ -14,6 +14,8 @@ import { DeathCard, Toasts } from '../../src/ui/hud';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { openWindow, TAB_ORDER } from '../../src/ui/nav';
 import { SettingsPanel } from '../../src/ui/panels/settings';
+import { BenchPanel, resetBenchTool } from '../../src/ui/panels/bench';
+import { makeItem } from '../sim/helpers';
 import { pushToasts, toastList } from '../../src/ui/toasts';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 
@@ -161,6 +163,43 @@ describe('aviso, modal e cartão de morte: o texto contra a face das placas', ()
   });
 });
 
+describe('Bancada: o texto da lista de afixos contra o fundo atrás dele', () => {
+  it('afixos e vagas livres têm 4,5:1 contra a cor ou a placa atrás', async () => {
+    // Arrange: uma peça Encantada com um afixo só na bigorna (sobram vagas livres) dentro da Tela do Herói
+    await page.viewport(1440, 900);
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'skipOnboarding' });
+    const w = makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 20 });
+    w.affixes.length = 1;
+    g.char!.equipment.weapon = w;
+    g.apply({ type: 'benchSelect', itemId: w.id });
+    const state = buildState(g, []);
+    resetBenchTool();
+    openWindow.value = 'bench';
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{() => <BenchPanel state={state} />}</HeroScreen></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const list = await waitFor(() => document.querySelector<HTMLElement>('.bc-afixos'));
+    await waitFor(() => document.querySelector('.bc-afixo.livre'));
+
+    // Act
+    const fails: string[] = [];
+    for (const el of textElements(list)) {
+      const back = await behind(el);
+      const ratio = contrast(rgb(getComputedStyle(el).color), back);
+      if (ratio < 4.5) fails.push(`${el.parentElement!.className} > ${el.tagName.toLowerCase()} "${el.textContent!.trim().slice(0, 24)}": ${getComputedStyle(el).color} sobre ${hex(back)} = ${ratio.toFixed(2)}`);
+    }
+
+    // Assert
+    expect(fails).toEqual([]);
+  });
+});
+
 // ───────────────────────── medidas ─────────────────────────
 
 type RGB = [number, number, number];
@@ -257,6 +296,22 @@ async function rimPixel(cssUrl: string): Promise<RGB> {
 }
 
 /** Primeiro fundo opaco subindo a árvore. */
+/** O que está atrás do texto: a primeira cor de fundo opaca dos ancestrais, ou a face da placa (border-image) mais próxima. */
+async function behind(el: HTMLElement): Promise<RGB> {
+  for (let p: HTMLElement | null = el; p; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    const bg = rgba(cs.backgroundColor);
+    if (bg[3] >= 0.99) return [bg[0], bg[1], bg[2]];
+    if (cs.borderImageSource.startsWith('url(')) return centerPixel(cs.borderImageSource);
+  }
+  return [0, 0, 0];
+}
+
+function rgba(css: string): [number, number, number, number] {
+  const m = css.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+  return [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, m.length > 3 ? m[3]! : css.startsWith('rgba') ? 0 : 1];
+}
+
 function backgroundOf(el: HTMLElement): string {
   for (let p: HTMLElement | null = el; p; p = p.parentElement) {
     const bg = getComputedStyle(p).backgroundColor;

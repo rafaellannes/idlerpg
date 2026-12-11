@@ -65,6 +65,43 @@ describe('Modal: foco do teclado', () => {
     // Assert
     expect(r).toEqual({ insideAtOpen: true, leftForward: [], leftBack: [], closed: true, back: true });
   });
+  it('clique em texto solto ou na borda de dentro da janela não tira o foco dela, e o Tab continua preso', async () => {
+    // Arrange: a confirmação aberta pelo teclado
+    await page.viewport(1440, 900);
+    setLang('pt-BR');
+    addEventListener('keydown', onKey);
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><div class="janela" style={{ padding: '40px' }}>
+          <Button>Atrás 1</Button> <Button onClick={() => askConfirm('Vender a peça Primorosa?', () => undefined)}>Vender</Button> <Button>Atrás 2</Button>
+        </div><ConfirmHost /></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await userEvent.keyboard('{Shift}');
+    button('Vender').focus();
+    await userEvent.keyboard('{Enter}');
+    const modal = await waitFor(() => document.querySelector<HTMLElement>('.modal'));
+
+    // Act: clica no texto, no título e na moldura à esquerda (dentro da janela, fora de botão); depois Tab e Shift+Tab
+    const after: string[] = [];
+    const left: string[] = [];
+    const r = modal.getBoundingClientRect();
+    const edge = document.elementFromPoint(r.left + 8, r.top + r.height / 2);
+    expect(edge).toBe(modal);
+    for (const [el, pos] of [[modal.querySelector('p')!, undefined], [modal.querySelector('h2')!, undefined], [modal, { x: 8, y: r.height / 2 }]] as const) {
+      await userEvent.click(el, pos ? { position: pos, force: true, timeout: 3000 } : { force: true, timeout: 3000 });
+      if (!document.activeElement?.closest('.modal')) after.push(`${el.tagName}: ${document.activeElement?.tagName}`);
+      for (const key of ['{Tab}', '{Tab}', '{Tab}', '{Tab}', '{Shift>}{Tab}{/Shift}', '{Shift>}{Tab}{/Shift}', '{Shift>}{Tab}{/Shift}', '{Shift>}{Tab}{/Shift}']) {
+        await userEvent.keyboard(key);
+        if (!document.activeElement?.closest('.modal')) left.push(`${el.tagName} ${key}: ${document.activeElement?.textContent?.trim().slice(0, 20) || document.activeElement?.tagName}`);
+      }
+      modal.querySelector<HTMLElement>('.modal-fechar')!.focus();
+    }
+
+    // Assert
+    expect({ open: !!document.querySelector('.modal'), after, left }).toEqual({ open: true, after: [], left: [] });
+  });
 });
 
 /**

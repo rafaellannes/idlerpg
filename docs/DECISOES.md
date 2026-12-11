@@ -1225,3 +1225,7 @@ Formato: data — decisão — por quê.
     `globalChance` 0,0004 (idêntico) e chefes 0,025 (+0,3 por corrida, buracos iguais); Círculo V no nível 23 e VI no 27.
   - **Sobra** (23–27 min em 4 de 8 corridas, entre o Círculo IV e o V): depois das 2 h só restam Insígnias, Abrasados e o
     Círculo V; fechar pede conteúdo novo (evento ou regra por Círculo), não número.
+- **2026-12-11 — Modal: clique fora de controle não muda o foco (F10c).** `mousedown` em texto solto ou na moldura da
+  janela chama `preventDefault`; botões, campos, rótulos e o que tem `tabindex` continuam recebendo o clique normalmente.
+  Preferido a um ouvinte de Tab no documento, que brigaria com duas janelas empilhadas. Custo: não se seleciona texto
+  dentro da janela com o mouse.

@@ -1455,7 +1455,8 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .bc-afixo .bc-sobe { font: 700 var(--fs-m) var(--t-titulo); color: #ffc04a; white-space: nowrap; }
 .bc-afixo .bc-teto { font: var(--fs-s) var(--t-titulo); color: var(--pedra); }
 .bc-afixo.preso { border-color: #5a8cff; background: #1a2050aa; }
-.bc-afixo.livre span { color: #6e5f80; font-style: italic; }
+/* vaga livre apagada, mas legível: 5,0:1 sobre o fundo da Bancada (era 3,53; tests/browser/contraste-botoes) */
+.bc-afixo.livre span { color: #86779a; font-style: italic; }
 /* Revelação da forja (skill game-feel, "Forge"): o afixo espera como era, apagado; aparece com um brilho curto e o "antes"
    riscado embaixo; o T1 tem flash próprio e fica com a borda dourada (a borda fica também sem animação). */
 .bc-afixos .bc-espera { opacity: 0.4; }

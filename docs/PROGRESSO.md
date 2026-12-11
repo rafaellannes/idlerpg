@@ -1562,8 +1562,13 @@ abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).
     normal, mouse, apertado, foco e desligado contra a face da peça; contorno de foco contra o fundo ou o aro; texto do
     aviso, do modal e do cartão de morte contra a placa;
   - `tests/browser/modal-foco.test.tsx`: askConfirm e APAGAR (foco entra, Tab preso, Esc fecha, foco volta);
-  - **Para depois:** `.bc-afixo.livre span` (`#6e5f80`, Bancada) sem medição; o "incompleto" `aria-allowed-role` do axe
-    (um por janela) sem investigar.
+  - pendentes (branch `claude/f10c-a11y-pendentes`): "espaço livre" da Bancada a 5,0:1 (`#86779a`; era 3,53 sobre
+    `#050307`), medido no teste de contraste; clique em texto solto ou na moldura do Modal não tira mais o foco da janela
+    (`mousedown` fora de controle não muda o foco; teste em `modal-foco`);
+  - o "incompleto" `aria-allowed-role` do axe (13 telas) é real: `<ul id="melhorias-lista" role="tooltip">` em
+    `src/ui/frame.tsx` (um `ul` não aceita esse papel; com a lista visível vira violação). Correção pedida à coordenação
+    porque o arquivo é da F10.
+
 ## Ícones 1× do HUD da F8 (2026-12-11)
 
 - **Feito à mão (0 gerações):** as 3 moedas da barra (16 px), a aba do Mercador (a lanterna, 28 × 35) e o conteúdo das
