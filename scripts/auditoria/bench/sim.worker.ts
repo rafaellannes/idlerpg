@@ -75,6 +75,20 @@ ctx.addEventListener('message', (e: MessageEvent) => {
         if (x.t === 'trig') x.d = (x.d + ticks) % 9;
         if (x.t === 'hit' && x.who === 'm' && x.d !== undefined) x.d = (x.d + ticks) % 9;
       }
+      // Carga medida na cena 'ruina' da F11 (simulação real, 200 monstros, 300 ticks): até 53 gatilhos e 158 golpes de elo
+      // por tick, elos até o 8º. O master ainda não tem a árvore: completa o quadro até esse pico com a mesma mistura.
+      const kindsE = ['shockwave', 'shockwave', 'explode', 'shards', 'embers'] as const;
+      const srcs = ['node_chain_reaction', 'node_corpse_burst', 'node_bone_shards', 'ins_fuse', 'ins_shatter', 'skill_ww_quake'];
+      const nMon = f.mons.length / 9;
+      let trigs = f.fx.filter((x) => x.t === 'trig').length;
+      if (nMon > 0) for (let k = 0; trigs < 53; k++, trigs++) {
+        const m = ((ticks * 7 + k * 13) % nMon) * 9;
+        f.fx.push({ t: 'trig', e: kindsE[k % kindsE.length]!, x: f.mons[m + 3]!, y: f.mons[m + 4]!, r: 1.2, d: (k + ticks) % 9, el: 'phys', src: srcs[k % srcs.length] } as (typeof f.fx)[number]);
+      }
+      if (nMon > 0) for (let k = 0; k < 150; k++) {
+        const m = ((ticks * 11 + k * 5) % nMon) * 9;
+        f.fx.push({ t: 'hit', x: f.mons[m + 3]!, y: f.mons[m + 4]!, v: 40 + k, crit: false, dt: 'phys', who: 'm', d: 1 + (k % 8) });
+      }
       if (ticks % 10 === 0) f.fx.push({ t: 'chain', x: f.hero.x + 2, y: f.hero.y, n: 8 });
       if (ticks % 60 === 0) {
         for (let i = 0; i + 1 < bank.length; i += 2) f.fx.push({ t: 'trig', e: 'pyre', x: bank[i]!, y: bank[i + 1]!, r: 1.6, d: 0, el: 'phys' });
