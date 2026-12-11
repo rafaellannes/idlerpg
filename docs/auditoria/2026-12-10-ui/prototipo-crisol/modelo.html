@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto do Crisol (recombinador)</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --comum: #e8e8e8; --encantado: #5a8cff; --primoroso: #ffd84a; --abrasado: #ff6a2a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 300px; grid-template-rows: 78px minmax(0, 1fr) 210px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho pecas pecas";
+  background: radial-gradient(ellipse 30% 40% at 30% 55%, #4a200e 0%, #1b1012 45%, var(--fundo) 80%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho button:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .bolso { display: flex; gap: 16px; margin-left: 12px; }
+.titulo .bolso span { display: flex; align-items: center; gap: 4px; font: 700 18px 'Alegreya SC'; }
+.titulo .bolso img { height: 24px; width: auto; }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1000px; height: 600px; }
+
+/* prateleira: as ferramentas da Bancada, com o Crisol como a sexta */
+.prateleira { position: absolute; left: 0; top: 0; width: 150px; display: grid; gap: 8px; }
+.ferr { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; height: 72px; padding: 4px 8px; background: #120e18; border: 2px solid #3b3248; cursor: pointer; text-align: left; text-decoration: none; color: inherit; }
+.ferr img { width: 44px; height: auto; justify-self: center; }
+.ferr b { display: block; font: 700 15px/1.1 'Alegreya SC'; }
+.ferr small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.ferr.on { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466; background: #2a1408; }
+.ferr:focus-visible { outline: 2px solid #6fe3ff; }
+.ferr .novo-tag { font: 700 11px 'Alegreya SC'; color: #1b1424; background: var(--ouro); padding: 0 4px; margin-left: 4px; }
+
+/* o Crisol: três vagas em arco sobre a bacia; a base tem a coroa */
+.crisol { position: absolute; left: 172px; top: 0; width: 270px; height: 600px; }
+.vagas { position: absolute; left: 0; right: 0; top: 18px; height: 230px; }
+.vaga { position: absolute; width: 92px; height: 92px; display: grid; place-items: center; background: #120e18; border: 2px solid #3b3248; cursor: pointer; padding: 0; box-shadow: inset 0 0 14px #000; }
+.vaga img { width: 60px; height: auto; filter: drop-shadow(0 0 8px var(--rar, transparent)); }
+.vaga.cheia { border-color: var(--rar); }
+.vaga.base { outline: 3px solid var(--ouro); outline-offset: 3px; box-shadow: 0 0 18px #ffc04a66, inset 0 0 14px #000; }
+.vaga .papel { position: absolute; bottom: -24px; left: 50%; translate: -50% 0; white-space: nowrap; font: 700 13px 'Alegreya SC'; color: var(--pedra); }
+.vaga.base .papel { color: var(--ouro); }
+.vaga .tirar { position: absolute; right: -10px; top: -10px; width: 24px; height: 24px; display: grid; place-items: center; background: #1d1726; border: 1px solid #4a3d5c; font: 700 14px 'Alegreya SC'; cursor: pointer; padding: 0; }
+.vaga .vazia { font: 13px 'Alegreya SC'; color: #4a3d5c; text-align: center; padding: 6px; }
+.vaga:focus-visible, .vaga .tirar:focus-visible { outline: 2px solid #6fe3ff; }
+.v0 { left: 89px; top: 0; } .v1 { left: 0; top: 120px; } .v2 { left: 178px; top: 120px; }
+.bacia { position: absolute; left: 50%; top: 290px; translate: -50% 0; width: 200px; height: 120px; display: grid; place-items: center; }
+.bacia img.bigorna { width: 176px; height: auto; }
+.bacia .brasa { position: absolute; top: -6px; width: 120px; height: 40px; background: radial-gradient(closest-side, #ffc04acc, #f07a2466 55%, transparent); filter: blur(2px); animation: arde 1.6s ease-in-out infinite alternate; }
+@keyframes arde { from { opacity: .6; transform: scaleX(.92); } to { opacity: 1; transform: scaleX(1.05); } }
+.bacia.funde .brasa { animation: funde .9s ease-out; }
+@keyframes funde { 0% { transform: scale(2.4); opacity: 1; filter: brightness(2); } 100% { transform: scale(1); } }
+.fios { position: absolute; inset: 0; pointer-events: none; }
+.regra { position: absolute; left: 0; right: 0; top: 430px; font-size: 15px; color: var(--pedra); text-align: center; line-height: 1.35; }
+.regra b { color: var(--osso); font-weight: 400; }
+
+/* a lista de afixos das peças no Crisol, com a marca para manter */
+.carta-peca { position: absolute; left: 460px; top: 0; width: 540px; background: #0e0c12ee; border: 2px solid var(--rar, #4a3d5c); box-shadow: 0 0 18px color-mix(in srgb, var(--rar, #4a3d5c) 30%, transparent); }
+.carta-peca .faixa { padding: 10px 16px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar, #4a3d5c) 28%, #0e0c12), #0e0c12); display: flex; align-items: baseline; gap: 10px; }
+.carta-peca .nome { font: 700 22px 'Alegreya SC'; color: var(--rar, var(--osso)); }
+.carta-peca .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta-peca .marcas { margin-left: auto; font: 700 15px 'Alegreya SC'; }
+.grupo { border-bottom: 1px solid #2e2440; }
+.grupo:last-child { border-bottom: 0; }
+.grupo h4 { margin: 0; padding: 6px 12px 2px; display: flex; align-items: center; gap: 8px; font: 700 14px 'Alegreya SC'; color: var(--cor); }
+.grupo h4 img { height: 22px; width: auto; }
+.grupo h4 small { font: 13px 'Alegreya SC'; color: var(--pedra); font-weight: 400; }
+.afixos { list-style: none; margin: 0; padding: 2px 8px 6px; display: grid; gap: 2px; }
+.afixo { display: grid; grid-template-columns: 34px 1fr 64px 46px; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid transparent; font-size: 16px; cursor: pointer; }
+.afixo:hover { background: #15111b; }
+.afixo .t { font: 700 12px 'Alegreya SC'; text-align: center; padding: 1px 0; background: #2e2440; }
+.afixo .t.t1, .afixo .t.t2 { background: #4a3810; color: var(--primoroso); }
+.afixo .faixa-val { font: 12px 'Alegreya SC'; color: var(--pedra); }
+.afixo .ch { font: 700 15px 'Alegreya SC'; text-align: right; color: var(--ouro); font-variant-numeric: tabular-nums; }
+.afixo.marcado { border-color: var(--ouro); background: #2a1e08; }
+.afixo.bloq { opacity: .38; cursor: not-allowed; }
+.afixo:focus-visible { outline: 2px solid #6fe3ff; }
+/* chave de ferro com a brasa: apagada = não mantém; acesa = mantém */
+.chave { width: 44px; height: 22px; position: relative; background: #1d1726; border: 2px solid #4a3d5c; box-shadow: inset 0 2px 4px #000; }
+.chave i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #4a3d5c; transition: left .12s; }
+.marcado .chave { border-color: var(--bronze); }
+.marcado .chave i { left: 24px; background: radial-gradient(circle, #fff2b0, #ffc04a 45%, #f07a24); box-shadow: 0 0 8px #ffc04a; }
+.vazio-lista { padding: 26px 18px; color: var(--pedra); font-style: italic; text-align: center; }
+.afixo.veio { border-color: var(--bom); background: #0f2a14; } .afixo.caiu { border-color: var(--ruim); }
+.afixo.novo { animation: novo 1s ease-out; }
+@keyframes novo { 0% { background: #ffc04a66; } 100% { background: transparent; } }
+.selo { font: 700 13px 'Alegreya SC'; text-align: right; } .selo.ok { color: var(--bom); } .selo.no { color: var(--ruim); } .selo.nv { color: var(--ouro); }
+
+.previa { position: absolute; left: 460px; width: 540px; padding: 10px 16px 12px; background: #15111b; border: 2px solid #2e2440; }
+.previa h3 { margin: 0 0 4px; font: 700 18px 'Alegreya SC'; color: var(--ouro); display: flex; align-items: baseline; gap: 10px; }
+.previa h3 small { font: 14px 'Alegreya SC'; color: var(--pedra); font-weight: 400; }
+.previa p { margin: 0 0 4px; font-size: 15px; }
+.previa .todos { display: grid; grid-template-columns: 1fr 150px 50px; align-items: center; gap: 10px; margin: 4px 0 6px; font: 700 15px 'Alegreya SC'; }
+.barrinha { height: 10px; background: #2e2440; } .barrinha i { display: block; height: 100%; background: linear-gradient(90deg, #b8361a, #ffc04a); }
+.somem { color: var(--ruim); }
+.custo { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.custo span { display: flex; align-items: center; gap: 4px; font: 700 16px 'Alegreya SC'; }
+.custo span.falta { color: var(--ruim); }
+.custo img { height: 22px; width: auto; }
+.usar { margin-left: auto; height: 44px; padding: 0 18px; background: #2a1408; border: 2px solid var(--brasa); color: var(--ouro); font: 700 17px 'Alegreya SC'; cursor: pointer; box-shadow: 0 0 12px #f07a2455; }
+.usar[disabled] { opacity: .4; cursor: default; box-shadow: none; }
+.usar:focus-visible { outline: 2px solid #6fe3ff; }
+.confirma { border-color: var(--ruim); }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding-right: 32px; }
+.numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
+.numero img { width: 48px; height: auto; }
+.numero img.gota { width: 36px; justify-self: center; }
+.numero b { display: block; font: 700 46px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.numero .delta { font: 700 22px 'Alegreya SC'; margin-left: 10px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); }
+
+.pecas { grid-area: pecas; padding: 10px 28px 14px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.pecas-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pecas-topo h2 { margin: 0; font: 400 24px 'Jacquard 12'; color: var(--bronze); }
+.pecas-topo small { font: 15px 'Alegreya'; color: var(--pedra); }
+.linha-pecas { display: flex; gap: 22px; }
+.grupo-pecas small { display: block; font: 14px 'Alegreya SC'; color: var(--pedra); margin-bottom: 4px; }
+.grade { display: grid; grid-template-columns: repeat(10, 56px); gap: 6px; }
+.item { width: 56px; height: 56px; display: grid; place-items: center; background: #120e18; border: 2px solid #3b3248; cursor: pointer; padding: 0; box-shadow: inset 0 0 10px #000; position: relative; }
+.item img { height: 40px; width: auto; }
+.item.r1 { border-color: var(--encantado); } .item.r2 { border-color: var(--primoroso); } .item.r3 { border-color: var(--abrasado); box-shadow: 0 0 10px #ff6a2a66, inset 0 0 10px #000; }
+.item.no { outline: 3px solid var(--brasa); outline-offset: 2px; }
+.item.fora { opacity: .3; cursor: not-allowed; }
+.item:focus-visible { outline: 2px solid #6fe3ff; }
+
+.carta { position: fixed; width: 300px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 20px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 8px 14px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <a href="../prototipo-talentos/talentos.html" aria-label="Talentos"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></a>
+    <button class="ativo" aria-label="Bancada" aria-current="page"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></button>
+    <a href="../prototipo-mercador/mercador.html" aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></a>
+    <a href="../prototipo-mapas/mapas.html" aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas</span></a>
+    <a href="../prototipo-filtro/filtro.html" aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro</span></a>
+    <a href="../prototipo-opcoes/opcoes.html" aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções</span></a>
+  </nav>
+  <div class="titulo"><h1>Bancada</h1><div class="bolso" id="bolso" aria-label="Materiais"></div></div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final · nome "Crisol" provisório</div>
+  <main class="palco">
+    <div class="mesa" id="mesa">
+      <div class="prateleira" aria-label="Ferramentas">
+        <a class="ferr" href="../prototipo-bancada/bancada.html"><img src="{{material:polish}}" alt=""><span><b>Polimento</b><small>12</small></span></a>
+        <a class="ferr" href="../prototipo-bancada/bancada.html"><img src="{{material:ash}}" alt=""><span><b>Têmpera</b><small>340</small></span></a>
+        <a class="ferr" href="../prototipo-bancada/bancada.html"><img src="{{material:ascension}}" alt=""><span><b>Ascensão</b><small>4</small></span></a>
+        <a class="ferr" href="../prototipo-bancada/bancada.html"><img src="{{material:reforge}}" alt=""><span><b>Reforja</b><small>3</small></span></a>
+        <a class="ferr" href="../prototipo-bancada/bancada.html"><img src="{{material:ash}}" alt=""><span><b>Afinar</b><small>340</small></span></a>
+        <button class="ferr on" aria-pressed="true"><img src="{{glyph:fire}}" alt=""><span><b>Crisol<span class="novo-tag">novo</span></b><small>2–3 peças</small></span></button>
+      </div>
+      <div class="crisol">
+        <div class="vagas" id="vagas"></div>
+        <div class="bacia" id="bacia"><span class="brasa"></span><img class="bigorna" src="{{material:anvil}}" alt=""></div>
+        <p class="regra">Junte <b>2 ou 3 peças do mesmo tipo</b>. A peça com a coroa é a <b>base</b>: dela vêm o tipo, o nível, a raridade e a Têmpera.</p>
+      </div>
+      <section class="carta-peca" id="lista" aria-live="polite"></section>
+      <section class="previa" id="previa" aria-live="polite"></section>
+    </div>
+  </main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+  </aside>
+  <section class="pecas" aria-label="Peças">
+    <div class="pecas-topo"><h2>Peças</h2><small id="dica-pecas">Clique numa peça para pô-la no Crisol</small></div>
+    <div class="linha-pecas">
+      <div class="grupo-pecas"><small>Na heroína</small><div class="grade" id="g-heroina" style="grid-template-columns: repeat(5, 56px)"></div></div>
+      <div class="grupo-pecas"><small>Na bolsa</small><div class="grade" id="g-bolsa"></div></div>
+    </div>
+  </section>
+</div>
+<div class="carta" id="carta"></div>
+<script>
+const IC = { ash: '{{material:ash}}', gold: '{{material:gold}}', polish: '{{material:polish}}', ascension: '{{material:ascension}}', reforge: '{{material:reforge}}' };
+const ITENS = {
+  war_mace: '{{item:war_mace}}', broadsword: '{{item:broadsword}}', hand_axe: '{{item:hand_axe}}', horned_helm: '{{item:horned_helm}}', cuirass: '{{item:cuirass}}',
+  spiked_gauntlets: '{{item:spiked_gauntlets}}', plate_greaves: '{{item:plate_greaves}}', exile_helm: '{{item:exile_helm}}', gold_ring: '{{item:gold_ring}}',
+  silver_ring: '{{item:silver_ring}}', crimson_amulet: '{{item:crimson_amulet}}', tower_shield: '{{item:tower_shield}}', leather_belt: '{{item:leather_belt}}', chainmail: '{{item:chainmail}}',
+};
+const RAR = ['Comum', 'Encantado', 'Primoroso', 'Abrasado'];
+const COR = ['#e8e8e8', '#5a8cff', '#ffd84a', '#ff6a2a'];
+const FORMA = ['■', '◆', '★', '✦'];
+const MAX_AFIXOS = [0, 3, 5, 0];
+// Chance de cada afixo marcado vir, pelo número de marcados (decisão do usuário: "selecionar os atributos e ter chance de vir").
+const CHANCE = [0, 85, 65, 45, 30, 20];
+const CUSTO_CINZA = 30; // por peça que entra (no jogo: pelo nível do item, como a Têmpera)
+// Afixos de arma do jogo (affixes.json), faixas do T5 ao T1. Nível do item 30: até T2.
+const POOL = [
+  { id: 'physInc', txt: (v) => `+${v}% de dano físico aumentado`, t: [[5, 9], [10, 16], [17, 24], [25, 34], [35, 45]], dano: 1.4 },
+  { id: 'physAdd', txt: (v) => `+${v} de dano físico adicionado`, t: [[1, 2], [2, 3], [3, 5], [5, 7], [7, 10]], dano: 8 },
+  { id: 'speed', txt: (v) => `+${v}% de velocidade de ataque`, t: [[2, 3], [4, 5], [6, 8], [9, 11], [12, 15]], dano: 2.2 },
+  { id: 'crit', txt: (v) => `+${v}% de chance de crítico`, t: [[6, 10], [11, 16], [17, 24], [25, 32], [33, 40]], dano: .8 },
+  { id: 'leech', txt: (v) => `${v}% do dano de ataque vira vida`, t: [[.3, .5], [.6, .8], [.9, 1.1], [1.2, 1.5], [1.6, 2]], vida: 40 },
+  { id: 'fireAdd', txt: (v) => `+${v} de dano de fogo adicionado`, t: [[1, 2], [2, 4], [4, 6], [6, 8], [8, 11]], dano: 5 },
+  { id: 'critMulti', txt: (v) => `+${v}% de multiplicador de crítico`, t: [[8, 12], [13, 18], [19, 25], [26, 32], [33, 40]], dano: .9 },
+  { id: 'bleed', txt: (v) => `+${v}% de chance de sangramento`, t: [[3, 5], [6, 8], [9, 12], [13, 16], [17, 20]], dano: .5 },
+];
+const P = Object.fromEntries(POOL.map((a) => [a.id, a]));
+const MELHOR = 3;
+let semente = 11;
+const sorte = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+const rolar = (id, ti) => { const [a, b] = P[id].t[ti]; const v = a + (b - a) * sorte(); return Math.round(v * (b < 3 ? 10 : 1)) / (b < 3 ? 10 : 1); };
+const br = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const fmt = (a) => P[a.id].txt(br(a.v, a.v % 1 ? 1 : 0));
+const tierNome = (ti) => 'T' + (5 - ti);
+
+let bolso = { ash: 340, gold: 20000 };
+const pecas = [
+  { id: 1, tipo: 'arma', icone: 'war_mace', nome: 'Maça da Ruína', base: 'Maça · nível do item 30', r: 2, na: true, temper: 2, dmg: [24, 38],
+    afixos: [{ id: 'physInc', ti: 2, v: 21 }, { id: 'physAdd', ti: 3, v: 5 }, { id: 'crit', ti: 1, v: 14 }, { id: 'fireAdd', ti: 2, v: 4 }] },
+  { id: 2, tipo: 'elmo', icone: 'horned_helm', nome: 'Coroa dos Chifres', base: 'Elmo', r: 2, na: true, afixos: [] },
+  { id: 3, tipo: 'peito', icone: 'cuirass', nome: 'Couraça da Brasa', base: 'Peitoral', r: 1, na: true, afixos: [] },
+  { id: 4, tipo: 'luvas', icone: 'spiked_gauntlets', nome: 'Manoplas de Espinho', base: 'Luvas', r: 1, na: true, afixos: [] },
+  { id: 5, tipo: 'botas', icone: 'plate_greaves', nome: 'Grevas de Placa', base: 'Botas', r: 0, na: true, afixos: [] },
+  { id: 10, tipo: 'arma', icone: 'broadsword', nome: 'Espada do Vigia', base: 'Espada · nível do item 31', r: 2, na: false, temper: 0, dmg: [20, 34],
+    afixos: [{ id: 'speed', ti: 3, v: 10 }, { id: 'critMulti', ti: 2, v: 22 }, { id: 'leech', ti: 1, v: .7 }, { id: 'bleed', ti: 1, v: 7 }] },
+  { id: 11, tipo: 'arma', icone: 'hand_axe', nome: 'Machadinha Rachada', base: 'Machado · nível do item 28', r: 1, na: false, temper: 0, dmg: [18, 30],
+    afixos: [{ id: 'physInc', ti: 3, v: 29 }, { id: 'fireAdd', ti: 0, v: 1 }] },
+  { id: 12, tipo: 'arma', icone: 'war_mace', nome: 'Clava da Pira', base: 'Maça · nível do item 33', r: 3, na: false, temper: 0, dmg: [30, 44], afixos: [] },
+  { id: 13, tipo: 'arma', icone: 'broadsword', nome: 'Espada Larga', base: 'Espada · nível do item 22', r: 0, na: false, temper: 0, dmg: [16, 27], afixos: [] },
+  ...['exile_helm', 'gold_ring', 'silver_ring', 'crimson_amulet', 'tower_shield', 'leather_belt', 'chainmail'].map((ic, i) => ({ id: 20 + i, tipo: ic, icone: ic, nome: ic, base: '', r: 1 + (i % 2), na: false, afixos: [] })),
+];
+let vagas = [pecas[0], pecas[5], null]; // a Maça (base) e a Espada do Vigia já no Crisol
+let base = 0;
+let marcas = new Set(['0:0', '1:0']); // "vaga:índice do afixo": +21% físico da Maça e velocidade da Espada
+let resultado = null;
+let confirmar = false;
+const $ = (q) => document.querySelector(q);
+
+function contaNumeros() {
+  const t = { dano: 120, vida: 640, def: 1500 };
+  for (const p of pecas.filter((x) => x.na)) {
+    if (p.dmg) t.dano += (p.dmg[0] + p.dmg[1]) * (1 + (p.temper ?? 0) * .04) * 1.6;
+    for (const a of p.afixos) { const d = P[a.id]; t.dano += (d.dano ?? 0) * a.v; t.vida += (d.vida ?? 0) * a.v; }
+  }
+  return { dano: Math.round(t.dano), vida: Math.round(t.vida), def: Math.round(t.def) };
+}
+let ultimo = contaNumeros();
+function numeros(delta) {
+  const t = contaNumeros();
+  for (const k of ['dano', 'vida', 'def']) {
+    $('#n-' + k).textContent = br(t[k]);
+    const d = $('#d-' + k), v = t[k] - ultimo[k];
+    if (delta && v) { d.textContent = (v > 0 ? '▲' : '▼') + br(Math.abs(v)); d.className = 'delta ' + (v > 0 ? 'sobe' : 'desce'); setTimeout(() => { d.textContent = ''; }, 2600); }
+  }
+  ultimo = t;
+}
+
+const tipoNoCrisol = () => vagas.find(Boolean)?.tipo ?? null;
+const pecaBase = () => vagas[base];
+const cheias = () => vagas.filter(Boolean).length;
+const custo = () => cheias() * CUSTO_CINZA;
+function motivoFora(p) {
+  if (p.r === 3) return 'Abrasado não entra no Crisol: ele já é inteiro.';
+  if (p.r === 0) return 'Peça Comum não tem afixos para juntar.';
+  const t = tipoNoCrisol();
+  if (t && p.tipo !== t) return 'O Crisol só junta peças do mesmo tipo.';
+  return null;
+}
+function marcadosLista() {
+  return [...marcas].map((k) => { const [v, i] = k.split(':').map(Number); return { v, i, a: vagas[v]?.afixos[i] }; }).filter((m) => m.a);
+}
+function desenhaBolso() {
+  $('#bolso').innerHTML = [['ash', 'Cinza Arcana'], ['gold', 'Ouro']].map(([k, n]) => `<span title="${n}" aria-label="${n}"><img src="${IC[k]}" alt="">${k === 'gold' ? br(bolso.gold / 1000, 1) + 'k' : br(bolso[k])}</span>`).join('');
+}
+function desenhaVagas() {
+  const el = $('#vagas');
+  el.innerHTML = vagas.map((p, i) => {
+    const papel = !p ? (i === 2 ? 'opcional' : 'vazia') : i === base ? '♛ base' : 'doa afixos';
+    return `<button class="vaga v${i} ${p ? 'cheia' : ''} ${p && i === base ? 'base' : ''}" data-i="${i}" style="--rar:${p ? COR[p.r] : 'transparent'}" aria-label="${p ? `${p.nome}${i === base ? ', base' : ', clique para fazer dela a base'}` : 'vaga vazia'}">` +
+      (p ? `<img src="${ITENS[p.icone]}" alt=""><span class="tirar" data-tira="${i}" role="button" aria-label="Tirar do Crisol">×</span>` : '<span class="vazia">ponha uma peça</span>') +
+      `<span class="papel">${papel}</span></button>`;
+  }).join('');
+  el.querySelectorAll('.vaga').forEach((b) => {
+    const i = Number(b.dataset.i);
+    b.addEventListener('click', (e) => {
+      if (e.target.dataset.tira !== undefined) { tirar(i); return; }
+      if (vagas[i] && i !== base) { base = i; resultado = null; confirmar = false; tudo(); som(330, .1, 'triangle'); }
+    });
+    b.addEventListener('mouseenter', (e) => { const p = vagas[i]; if (p) carta(COR[p.r], p.nome, `${RAR[p.r]} · ${p.base}`, i === base ? 'Esta é a base: o resultado tem o tipo, o nível, a raridade e a Têmpera dela.' : 'Clique para fazer desta peça a base.', e); });
+    b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', esconde);
+  });
+}
+function tirar(i) {
+  vagas[i] = null;
+  marcas = new Set([...marcas].filter((k) => Number(k.split(':')[0]) !== i));
+  if (!vagas[base]) base = vagas.findIndex(Boolean) === -1 ? 0 : vagas.findIndex(Boolean);
+  resultado = null; confirmar = false; tudo();
+}
+function desenhaLista() {
+  const el = $('#lista');
+  if (resultado) { desenhaResultado(el); return; }
+  const b = pecaBase();
+  el.style.setProperty('--rar', b ? COR[b.r] : '#4a3d5c');
+  const max = b ? MAX_AFIXOS[b.r] : 0, n = marcas.size;
+  const stats = new Map(marcadosLista().map((m) => [m.a.id, `${m.v}:${m.i}`]));
+  let corpo = '';
+  if (cheias() < 2) corpo = `<div class="vazio-lista">Ponha pelo menos 2 peças do mesmo tipo no Crisol.<br>Depois marque os afixos que quer manter.</div>`;
+  else corpo = vagas.map((p, v) => {
+    if (!p) return '';
+    const linhas = p.afixos.map((a, i) => {
+      const k = `${v}:${i}`, on = marcas.has(k);
+      const outro = stats.has(a.id) && stats.get(a.id) !== k;
+      const cheio = !on && n >= max;
+      const bloq = outro || cheio;
+      const ch = on ? CHANCE[n] + '%' : '';
+      return `<li class="afixo ${on ? 'marcado' : ''} ${bloq ? 'bloq' : ''}" data-k="${k}" tabindex="0" role="switch" aria-checked="${on}" data-motivo="${outro ? 'Já marcado de outra peça: cada afixo vem uma vez só.' : cheio ? `A base aceita até ${max} afixos.` : ''}">` +
+        `<span class="t ${'t' + (5 - a.ti)}">${tierNome(a.ti)}</span><span>${fmt(a)} <span class="faixa-val">[${P[a.id].t[a.ti].join('–')}]</span></span><span class="ch">${ch}</span><span class="chave"><i></i></span></li>`;
+    }).join('');
+    return `<div class="grupo" style="--cor:${COR[p.r]}"><h4><img src="${ITENS[p.icone]}" alt="">${FORMA[p.r]} ${p.nome} <small>${v === base ? '♛ base' : 'doadora: some ao fundir'}</small></h4><ul class="afixos">${linhas || '<li class="afixo bloq"><span></span><span class="faixa-val">sem afixos</span></li>'}</ul></div>`;
+  }).join('');
+  el.innerHTML = `<div class="faixa"><span class="nome">Afixos para manter</span><span class="base">${b ? `${RAR[b.r]}: até ${max}` : ''}</span><span class="marcas">${n} de ${max} marcados</span></div>${corpo}`;
+  el.querySelectorAll('.afixo[data-k]').forEach((li) => {
+    const alterna = () => {
+      if (li.classList.contains('bloq')) { som(90, .15, 'square', .08); return; }
+      const k = li.dataset.k; marcas.has(k) ? marcas.delete(k) : marcas.add(k); confirmar = false; tudo(); som(marcas.has(k) ? 620 : 300, .08, 'triangle');
+    };
+    li.addEventListener('click', alterna);
+    li.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); alterna(); } });
+    if (li.dataset.motivo) { li.addEventListener('mouseenter', (e) => carta('#ff7a6a', 'Não dá para marcar', '', li.dataset.motivo, e)); li.addEventListener('mousemove', posiciona); li.addEventListener('mouseleave', esconde); }
+  });
+  $('#previa').style.top = (el.offsetHeight + 12) + 'px';
+}
+function desenhaResultado(el) {
+  const r = resultado;
+  el.style.setProperty('--rar', COR[r.peca.r]);
+  el.innerHTML = `<div class="faixa"><span class="nome">${FORMA[r.peca.r]} ${r.peca.nome}</span><span class="base">${RAR[r.peca.r]} · ${r.peca.base}${r.peca.temper ? ` · Têmpera +${r.peca.temper}` : ''}</span></div>` +
+    `<ul class="afixos" style="padding:8px">${r.linhas.map((l, i) => `<li class="afixo ${l.st === 'ok' ? 'veio' : ''} ${l.st === 'nv' ? 'novo' : ''}" style="cursor:default"><span class="t ${'t' + (5 - l.a.ti)}">${tierNome(l.a.ti)}</span><span>${fmt(l.a)}</span><span></span><span class="selo ${l.st}">${l.st === 'ok' ? 'veio' : 'novo'}</span></li>`).join('')}` +
+    `${r.perdidos.map((a) => `<li class="afixo caiu" style="cursor:default"><span class="t">${tierNome(a.ti)}</span><span style="text-decoration:line-through;color:var(--pedra)">${fmt(a)}</span><span></span><span class="selo no">não veio</span></li>`).join('')}</ul>`;
+  $('#previa').style.top = (el.offsetHeight + 12) + 'px';
+}
+function desenhaPrevia() {
+  const el = $('#previa');
+  if (resultado) {
+    el.innerHTML = `<h3>Fundido</h3><p>${resultado.veio} de ${resultado.marcados} marcados vieram; ${resultado.novos} afixo(s) novo(s) sorteado(s) no pool da arma.</p>` +
+      `<div class="custo"><button class="usar" id="denovo">Fundir outra vez</button></div>`;
+    $('#denovo').addEventListener('click', () => { const p = resultado.peca; resultado = null; vagas = [p, null, null]; base = 0; tudo(); });
+    return;
+  }
+  const b = pecaBase(), n = marcas.size, max = b ? MAX_AFIXOS[b.r] : 0;
+  const pronto = cheias() >= 2 && n >= 1;
+  const todos = n ? Math.round(100 * Math.pow(CHANCE[n] / 100, n)) : 0;
+  const doadoras = vagas.filter((p, i) => p && i !== base);
+  const novos = Math.max(0, (b?.afixos.length ?? 0) - n);
+  const falta = bolso.ash < custo();
+  let corpo = '';
+  if (!pronto) corpo = `<p>${cheias() < 2 ? 'Faltam peças no Crisol.' : 'Marque pelo menos 1 afixo para manter.'}</p>`;
+  else corpo = `<p>Cada afixo marcado tem <b>${CHANCE[n]}%</b> de vir (quanto mais marcados, menor a chance de cada um). Quem não vier, e as vagas que sobrarem, são sorteados de novo entre os afixos de arma.</p>` +
+    `<div class="todos"><span>Chance de vir com todos os ${n}</span><span class="barrinha"><i style="width:${todos}%"></i></span><span>${todos}%</span></div>` +
+    `<p>O resultado: ${FORMA[b.r]} ${RAR[b.r]}, ${b.afixos.length} afixos (${n} marcados + ${novos} sorteados), com o tipo, o nível e a Têmpera da ${b.nome}. Nunca sai pior que um item ${RAR[b.r]} novo.</p>` +
+    (doadoras.length ? `<p class="somem">Somem ao fundir: ${doadoras.map((p) => p.nome).join(', ')}.</p>` : '');
+  const rot = confirmar ? 'Fundir mesmo assim' : 'Fundir no Crisol';
+  el.innerHTML = `<h3>Crisol <small>junta peças e mantém o que você marcou</small></h3>${corpo}<div class="custo"><span class="${falta ? 'falta' : ''}"><img src="${IC.ash}" alt="">${br(custo())}</span>` +
+    `<button class="usar ${confirmar ? 'confirma' : ''}" id="usar" ${!pronto || falta ? 'disabled' : ''}>${rot}</button></div>`;
+  $('#usar').addEventListener('click', fundir);
+}
+function desenhaPecas() {
+  const cel = (p) => {
+    const fora = !vagas.includes(p) && motivoFora(p);
+    return `<button class="item r${p.r} ${vagas.includes(p) ? 'no' : ''} ${fora ? 'fora' : ''}" data-id="${p.id}" aria-label="${p.nome}${fora ? ': ' + fora : ''}"><img src="${ITENS[p.icone]}" alt=""></button>`;
+  };
+  $('#g-heroina').innerHTML = pecas.filter((p) => p.na).map(cel).join('');
+  $('#g-bolsa').innerHTML = pecas.filter((p) => !p.na).map(cel).join('');
+  const t = tipoNoCrisol();
+  $('#dica-pecas').textContent = t ? `Só entram peças do mesmo tipo (${t}); o resto fica apagado` : 'Clique numa peça para pô-la no Crisol';
+  document.querySelectorAll('.item').forEach((b) => {
+    const p = pecas.find((x) => x.id === Number(b.dataset.id));
+    b.addEventListener('click', () => {
+      if (vagas.includes(p)) { tirar(vagas.indexOf(p)); return; }
+      const m = motivoFora(p); if (m) { som(90, .15, 'square', .08); return; }
+      const i = vagas.indexOf(null); if (i === -1) { som(90, .15, 'square', .08); return; }
+      if (resultado) resultado = null;
+      vagas[i] = p; if (!vagas[base]) base = i; confirmar = false; tudo(); som(260, .08, 'triangle');
+    });
+    b.addEventListener('mouseenter', (e) => { const m = !vagas.includes(p) && motivoFora(p); carta(COR[p.r], p.nome, `${RAR[p.r]}${p.base ? ' · ' + p.base : ''}`, m || (p.afixos.length ? p.afixos.map(fmt).join('<br>') : ''), e); });
+    b.addEventListener('mousemove', posiciona); b.addEventListener('mouseleave', esconde);
+  });
+}
+function tudo() { desenhaBolso(); desenhaVagas(); desenhaLista(); desenhaPrevia(); desenhaPecas(); }
+
+function fundir() {
+  const b = pecaBase(), n = marcas.size;
+  // Doadora equipada ou Primorosa some: pede uma confirmação (o jogo usa o needsConfirm do worker).
+  const arrisca = vagas.some((p, i) => p && i !== base && (p.na || p.r === 2));
+  if (arrisca && !confirmar) { confirmar = true; desenhaPrevia(); $('#previa p.somem')?.insertAdjacentHTML('beforeend', ' <b>Há peça Primorosa ou equipada entre elas. Clique de novo para confirmar.</b>'); return; }
+  bolso.ash -= custo();
+  const ml = marcadosLista();
+  const veio = [], perdidos = [];
+  for (const m of ml) (sorte() < CHANCE[n] / 100 ? veio : perdidos).push(m.a);
+  const usados = new Set(veio.map((a) => a.id));
+  const total = b.afixos.length;
+  const novos = POOL.filter((x) => !usados.has(x.id)).sort(() => sorte() - .5).slice(0, total - veio.length)
+    .map((x) => { const ti = Math.floor(sorte() * (MELHOR + 1)); return { id: x.id, ti, v: rolar(x.id, ti) }; });
+  b.afixos = veio.map((a) => ({ ...a })).concat(novos);
+  for (const [i, p] of vagas.entries()) if (p && i !== base) pecas.splice(pecas.indexOf(p), 1);
+  resultado = { peca: b, marcados: n, veio: veio.length, novos: novos.length, perdidos,
+    linhas: veio.map((a) => ({ a, st: 'ok' })).concat(novos.map((a) => ({ a, st: 'nv' }))) };
+  vagas = [b, null, null]; base = 0; marcas = new Set(); confirmar = false;
+  tudo();
+  const bc = $('#bacia'); bc.classList.remove('funde'); void bc.offsetWidth; bc.classList.add('funde');
+  som(140, .25, 'sawtooth', .08); setTimeout(() => som(veio.length === n ? 880 : 520, .3, 'triangle'), 120);
+  if (b.na) numeros(true);
+}
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function carta(cor, nome, base, texto, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>${texto ? `<p>${texto}</p>` : ''}`;
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  const x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18), y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 12) / r.offsetHeight, (p.clientWidth - 48) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+tudo(); numeros(false); encaixaTela();
+</script>
+</body>
+</html>
