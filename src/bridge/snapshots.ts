@@ -37,6 +37,8 @@ export interface FrameSnapshot {
   tele: number[];
   /** x, y, x2, y2, w (as brasas de gatilho vêm como círculo: x2 = x, y2 = y, w = raio) */
   ground: number[];
+  /** Poças que machucam a heroína (fogo de chefe e de regra de Círculo): x, y, r, dmgType. */
+  haz: number[];
   /** Invocações de gatilho: x, y, tipo (índice em triggers.json → summons), fração do tempo que falta. */
   summons: number[];
   events: EventView[];

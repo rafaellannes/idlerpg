@@ -72,6 +72,41 @@ describe('vitrine de efeitos da heroína', () => {
   });
 });
 
+describe('vitrine dos avisos no chão em cada piso (legibilidade)', () => {
+  // Todos os tipos de aviso ao mesmo tempo, com a heroína e os chefes presos: pancada física, coroa de gelo, corrente,
+  // chuva de raios e poças de fogo. Quadros a ~40% e ~85% do aviso e logo depois do impacto.
+  it.each([
+    { lugar: 'patio', zone: 'z1', circle: 0 },
+    { lugar: 'salao', zone: 'z2', circle: 0 },
+    { lugar: 'circulo', zone: 'z2', circle: 4 },
+  ])('avisos no $lugar', async ({ lugar, zone, circle }) => {
+    // Arrange
+    const s = await stage(zone, circle);
+    const lady = foe(s.run, 'frost_lady', 'boss', 4.5, -1.5);
+    const jailer = foe(s.run, 'jailer', 'boss', -4.5, -2);
+    const garg = foe(s.run, 'elder_gargoyle', 'boss', -4.5, 2.5);
+    const forge = foe(s.run, 'forge_master', 'boss', 5, 2.5);
+    const ids = [lady, jailer, garg, forge];
+    for (const i of ids) { s.run.mon.ab0[i] = 99; s.run.mon.ab1[i] = 99; s.run.mon.ab2[i] = 99; s.run.mon.atkCd[i] = 99; }
+    const own = (id: string, type: string) => DATA.monsterById.get(id)!.abilities!.find((a) => a.type === type)!;
+
+    // Act
+    await play(s, `aviso-${lugar}`, 16, [4, 9, 13, 15], (t) => {
+      pin(s, ids);
+      if (t === 0) {
+        s.run.useBossAbility(jailer, { ...own('jailer', 'slam'), delay: 1.3 });
+        s.run.useBossAbility(lady, { ...own('frost_lady', 'ring'), delay: 1.3 });
+        s.run.useBossAbility(jailer, { ...own('jailer', 'line'), delay: 1.1 });
+        s.run.useBossAbility(garg, { ...own('elder_gargoyle', 'rain'), delay: 1.2, stagger: 0 });
+        s.run.useBossAbility(forge, { ...own('forge_master', 'pools'), delay: 1.2, stagger: 0 });
+      }
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('vitrine dos golpes de chefe e das poças (F4 parte C)', () => {
   it('coroa de gelo em anel, corrente em linha e poças de fogo: avisos no chão e brasa', async () => {
     // Arrange: a Castelã à direita e o Carcereiro à esquerda, presos no lugar com a heroína
@@ -584,15 +619,16 @@ const rooms = new RoomSender();
 
 interface Stage { g: Game; run: MapRun }
 
-/** Jogo novo na zona pedida, já na primeira sala, sem monstros (a cena cria os dela). */
-async function stage(zone: string): Promise<Stage> {
+/** Jogo novo na zona pedida (num Círculo, se `circle` > 0), já na primeira sala, sem monstros (a cena cria os dela). */
+async function stage(zone: string, circle = 0): Promise<Stage> {
   const g = new Game(newGameState(5));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.apply({ type: 'skipOnboarding' });
   const c = g.char!;
   c.level = 30;
   c.progress.cleared = ['z1', 'z2', 'z3', 'z4'];
-  c.mapChoice = { zone, circle: 0 };
+  if (circle > 0) c.progress.circles = true;
+  c.mapChoice = { zone, circle };
   g.tick();
   const run = g.run!;
   run.mon.clear();

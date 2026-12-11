@@ -1,4 +1,5 @@
 import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
+import { hazardStyle, warnStyle, type WarnLayer } from './warnStyle';
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
 import fxSlashUrl from '../assets/fx/slash.png';
@@ -258,6 +259,8 @@ export class Arena {
   private readonly shots = new Container();
   private readonly dark = new Sprite();
   private readonly lightAdd = new Container();
+  /** Avisos no chão: acima da escuridão da sala (perigo lê com ou sem luz), abaixo dos personagens. */
+  private readonly warnings = new Container();
   private readonly roomGlow = new Sprite();
   private readonly fxAdd = new Container();
   private readonly numbers = new Container();
@@ -295,6 +298,7 @@ export class Arena {
   private readonly sparkPool: Pool<Sprite>;
   private readonly addPool: Pool<Sprite>;
   private readonly groundPool: Pool<Sprite>;
+  private readonly warnPool: Pool<Sprite>;
   private readonly numberPool: Pool<Container>;
   /** Sprites de algarismo livres (reaproveitados entre números). */
   private readonly glyphPool: Sprite[] = [];
@@ -317,6 +321,7 @@ export class Arena {
   private awakenColor = 0xff7a2a;
   private shotsInUse: Sprite[] = [];
   private groundInUse: Sprite[] = [];
+  private warnInUse: Sprite[] = [];
   private readonly hero = new Container();
   private readonly heroBody = new Sprite();
   private readonly heroClips: HeroClips;
@@ -403,7 +408,7 @@ export class Arena {
     this.overlay = new HeroOverlay(heroSheet.textureSource);
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
-    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.entities, this.shots,
+    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.warnings, this.entities, this.shots,
       this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
@@ -424,6 +429,7 @@ export class Arena {
     });
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
     this.groundPool = new Pool(this.ground, () => new Sprite());
+    this.warnPool = new Pool(this.warnings, () => new Sprite());
     this.shotPool = new Pool(this.shots, () => new Sprite());
     this.dustPool = new Pool(this.dust, () => new Sprite());
     this.trailPool = new Pool(this.shots, () => new Sprite());
@@ -2078,34 +2084,52 @@ export class Arena {
     return s;
   }
 
+  /** Uma camada do aviso no chão: sprite do pool dos avisos (acima da escuridão), achatada como o piso (×0,75 na altura). */
+  private warnLayer(tex: Texture, x: number, y: number, r: number, l: WarnLayer): void {
+    if (l.alpha <= 0) return;
+    const sp = this.warnPool.take();
+    sp.texture = tex;
+    sp.anchor.set(0.5);
+    sp.tint = l.tint;
+    sp.alpha = l.alpha;
+    sp.rotation = 0;
+    const k = (r * 2 * l.scale) / tex.width;
+    sp.scale.set(k, k * 0.75);
+    sp.position.set(x, y);
+    this.warnInUse.push(sp);
+  }
+
   private syncGround(f: FrameSnapshot): void {
     for (const s of this.groundInUse) this.groundPool.give(s);
     this.groundInUse = [];
+    for (const s of this.warnInUse) this.warnPool.give(s);
+    this.warnInUse = [];
     const t = f.tele;
+    const reduce = this.opts.reduceFx();
     for (let i = 0; i + 5 < t.length + 1; i += 6) {
       const x = t[i]! * TILE;
       const y = t[i + 1]! * TILE;
       const r = t[i + 2]! * TILE;
-      const frac = t[i + 3]!;
-      const col = t[i + 5] ? 0xffb060 : ELEMENT_COLOR[ELEMENTS[t[i + 4]!] ?? 'phys'] ?? 0xff4a3a;
-      // Aviso no chão: círculo de runas na cor do elemento (girando devagar) e o miolo enchendo até o golpe.
-      const zone = this.groundPool.take();
-      zone.texture = this.fxArt.warn;
-      zone.anchor.set(0.5);
-      zone.tint = t[i + 5] ? col : col === 0xf2ead8 ? 0xff5a3a : col;
-      zone.alpha = 0.55 + frac * 0.4;
-      zone.rotation = 0;
-      zone.scale.set((r * 2) / this.fxArt.warn.width, ((r * 2) / this.fxArt.warn.width) * 0.75);
-      zone.position.set(x, y);
-      const fill = this.groundPool.take();
-      fill.texture = this.fx.disc;
-      fill.anchor.set(0.5);
-      fill.tint = zone.tint;
-      fill.alpha = 0.16 + frac * 0.14;
-      fill.rotation = 0;
-      fill.scale.set(((r * 2) / 64) * frac, ((r * 2) / 64) * frac * 0.75);
-      fill.position.set(x, y);
-      this.groundInUse.push(zone, fill);
+      // Aviso no chão (regra em warnStyle.ts): sombra que escurece o piso, contorno escuro, runas, área na cor do golpe que
+      // enche do centro até a borda, e a borda forte por cima. Lê em piso claro (gelo) e escuro (pedra).
+      const st = warnStyle(ELEMENTS[t[i + 4]!] ?? 'phys', t[i + 5] === 1, t[i + 3]!, reduce, this.time);
+      this.warnLayer(this.fx.solid, x, y, r, st.shade);
+      this.warnLayer(this.fx.ringBold, x, y, r, st.outline);
+      this.warnLayer(this.fxArt.warn, x, y, r, st.runes);
+      this.warnLayer(this.fx.solid, x, y, r, st.fill);
+      this.warnLayer(this.fx.ringBold, x, y, r, st.rim);
+    }
+    // Poças que machucam (fogo de chefe e de regra de Círculo): área firme no mesmo estilo, sem pulsar.
+    const hz = f.haz;
+    for (let i = 0; i + 3 < hz.length + 1; i += 4) {
+      const st = hazardStyle(ELEMENTS[hz[i + 3]!] ?? 'fire', reduce, this.time);
+      const x = hz[i]! * TILE;
+      const y = hz[i + 1]! * TILE;
+      const r = hz[i + 2]! * TILE;
+      this.warnLayer(this.fx.solid, x, y, r, st.shade);
+      this.warnLayer(this.fx.ringBold, x, y, r, st.outline);
+      this.warnLayer(this.fx.solid, x, y, r, st.fill);
+      this.warnLayer(this.fx.ringBold, x, y, r, st.rim);
     }
     // Chão em brasa (Fenda Sísmica): rachadura em zigue-zague com risco escuro, miolo de brasa e brilho que pulsa.
     // Antes era um retângulo branco tingido de laranja (efeito provisório que ficou).

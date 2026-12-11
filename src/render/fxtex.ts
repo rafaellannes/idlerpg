@@ -7,6 +7,9 @@ import { BAYER4, ctx2d, makeCanvas } from './pixel';
  */
 export interface FxTextures {
   disc: Texture;
+  /** Disco cheio (sem pontilhado) e anel grosso: o aviso no chão (sombra, área que enche, contorno e borda). */
+  solid: Texture;
+  ringBold: Texture;
   ring: Texture;
   ringThin: Texture;
   arc: Texture;
@@ -38,6 +41,19 @@ function ditherDisc(size: number): Texture {
         if (d > 1) continue;
         const density = d < 0.55 ? 1 : 1 - (d - 0.55) / 0.45;
         if (density > (BAYER4[(py & 3) * 4 + (px & 3)] ?? 0.5)) x.fillRect(px, py, 1, 1);
+      }
+    }
+  });
+}
+
+/** Disco cheio de borda em degraus (pixel), sem pontilhado: lê como área. */
+function solidDisc(size: number): Texture {
+  return canvasTex(size, size, (x) => {
+    const r = size / 2;
+    x.fillStyle = '#ffffff';
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        if (Math.hypot(px + 0.5 - r, py + 0.5 - r) <= r - 0.5) x.fillRect(px, py, 1, 1);
       }
     }
   });
@@ -78,6 +94,8 @@ function shockTex(size: number): Texture {
 export function buildFxTextures(): FxTextures {
   return {
     disc: ditherDisc(64),
+    solid: solidDisc(64),
+    ringBold: ringTex(64, 4),
     ring: shockTex(64),
     ringThin: ringTex(64, 1),
     // Arco de corte: meia-lua grossa aberta para a direita (rotacionada pelo ângulo do golpe).

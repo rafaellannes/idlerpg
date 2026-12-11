@@ -520,3 +520,13 @@ Formato: data — decisão — por quê.
     anterior foi recente.
   - **Por que não no jogo**: dois toques rápidos de quem joga, no mesmo item, são de fato um duplo toque. O defeito era
     o teste herdar o toque do anterior.
+- **Aviso no chão legível em qualquer piso (2026-12-10, F4; pedido da coordenação depois da vitrine `chefe-ember_lord-05/08`; skills `game-feel` e `pixijs`)**: o aviso era só o círculo de runas tingido pela cor do elemento com um miolo pontilhado fraco. O frio (azul-claro 0x7ad8ff) e o físico (quase branco) sumiam no gelo do Salão, e todo aviso ficava embaixo da escuridão da sala: fora da luz, escurecia junto com o piso.
+  - **Agora** (regra em `src/render/warnStyle.ts`, com teste):
+    - cinco camadas: sombra que escurece o piso dentro da área, contorno escuro, as runas (enfeite), a área na cor do golpe que enche do centro até a borda conforme o golpe chega, e a borda forte por cima;
+    - numa camada própria da arena, acima da escuridão e abaixo dos personagens: o perigo lê com ou sem luz, e a heroína continua por cima;
+    - cor por tipo de golpe, saturada: físico 0xff5a3a, fogo 0xf07a24, frio 0x8ab8ff, raio 0xffd84a. As áreas da própria heroína ficam douradas e mais suaves;
+    - a borda pisca nos últimos 30% do aviso; com "Reduzir tremidas e flashes", fica firme.
+  - **Teste de contraste**: o teste usa tons de piso medidos nas capturas (o mais escuro, o do meio e o claro do Salão e do Pátio). A borda ou o contorno precisam ter contraste ≥ 3 contra cada um. O primeiro vermelho (0xe0402a) e o primeiro azul (0x4a7ae0, depois 0x6a9cf0) não passavam no piso de tom médio, ou saíam escuros demais na vitrine.
+  - **Poças que machucam** (fogo de chefe e de regra de Círculo): antes iam na lista das brasas da heroína, embaixo da escuridão. Agora vêm num campo próprio do quadro (`haz`) e são desenhadas como área de perigo firme, com fogo que tremula de leve (parado com "Reduzir tremidas e flashes").
+  - **Vitrine**: cena nova "avisos no chão em cada piso" (Pátio, Salão e Círculo IV, com pancada, coroa de gelo, corrente, chuva e poças). Antes e depois lado a lado em `art/raw/fx-vitrine/aviso-comparacao-*.png`.
+  - **FPS**: a máquina estava carregada por outras sessões (1% pior de 3 a 30 fps nas duas versões), então medi antes e depois intercalados, em 3 pares com a CPU 4×. Em todos os pares o depois ficou igual ou melhor (pico: 1% pior 5/15/3 → 21/27/29; regra: 4/5/13 → 26/6/17). O número absoluto precisa ser remedido com a máquina livre.

@@ -84,8 +84,9 @@ export function buildFrame(g: Game): FrameSnapshot | null {
   const ground: number[] = [];
   for (const gr of run.ground) ground.push(gr.x, gr.y, gr.x2, gr.y2, gr.w);
   for (const e of run.embers) ground.push(e.x, e.y, e.x, e.y, e.r);
-  // Poças de fogo de chefe: a arena desenha como círculo em brasa (o mesmo das brasas de gatilho).
-  for (const z of run.hazards) ground.push(z.x, z.y, z.x, z.y, z.r);
+  // Poças que machucam a heroína: campo próprio, desenhado como área de perigo (as brasas acima são da heroína).
+  const haz: number[] = [];
+  for (const z of run.hazards) haz.push(z.x, z.y, z.r, DMG_CODE[z.type]);
   const summons: number[] = [];
   for (const sm of run.summons) summons.push(sm.x, sm.y, sm.kind, sm.t / sm.max);
   const content = run.plan.content;
@@ -114,6 +115,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
     mproj,
     tele,
     ground,
+    haz,
     summons,
     events: run.events.map((e) => e.view(run)).filter((v): v is NonNullable<typeof v> => v !== null),
     fx,
