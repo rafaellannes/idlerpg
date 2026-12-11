@@ -41,14 +41,17 @@
  "vows": {
   "vow_blood_pact": {
    "more": {
-    "hitDamage": 0.35,
-    "leech": 1.0
+    "hitDamage": 0.4,
+    "lifeOnKill": 1.0
+   },
+   "add": {
+    "healOnKillPct": 1
    },
    "less": {
-    "potionHeal": 0.4,
+    "potionHeal": 0.3,
     "lifeRegen": 1.0
    },
-   "text": "35% mais dano de acerto e o roubo de vida vale o dobro. Fraqueza: poções curam 40% menos e não há regeneração de vida."
+   "text": "40% mais dano de acerto, vida por abate em dobro e todo abate cura 1% da vida. Fraqueza: poções curam 30% menos e não há regeneração de vida."
   },
   "vow_fuse": {
    "rules": {

@@ -705,3 +705,15 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   teste do toque lento de 600 ms ainda falha às vezes (pulado, com nota) mesmo escolhendo a peça no fim do toque armado.
 - Margem do automático: 2 pontos abaixo do limite dos checks (decisão do usuário); quem decide ganha +4,9% de nível em 6 h e
   +12,9% de Círculo em 10 h (meta de 15% ainda não batida); nível 30 em 3,96–5,62 h.
+
+## Escala da build, frente F11, etapa 1 (2026-12-10): medida e proposta, sem mudança no jogo
+
+- `scripts/escala.ts` (teste em `tests/scripts/escalaCurve.test.ts`): curva de poder por hora para os 3 presets. Hoje, em
+  10 h (nível 36–41), só 13–16 pontos estão na árvore e há 0–1 notável, porque os ranks de skill comem os pontos. O poder
+  cresce 1,65–2,33× por hora de 1 a 3 h e 1,12–1,17× depois.
+- `docs/proposta-arvore.md` + `docs/proposta-arvore.json`: 66 nós em 3 ramos × 3 sub-ramos, 27 notáveis, 5 Votos
+  (Pacto de Sangue, Estopim, Bastião, Mão Firme, Brasa Contida), capacidade 192. O protótipo (branch `claude/f11-prototipo`,
+  não integrar) mediu: com pontos separados, 47–49 pontos e 6–8 notáveis em 10 h e 1,7–2,0× o poder de hoje; a build de
+  explosões leva o maior estouro a 126 mortes em 1 s. Três dos quatro Votos medidos saíram fracos; os valores foram
+  ajustados na proposta.
+- Próximo: decisão D1, esqueleto HTML da tela de Talentos (sessão coordenadora) e só depois a etapa 2 (simulação e testes).

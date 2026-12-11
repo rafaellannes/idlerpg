@@ -289,3 +289,19 @@ vista também é um empurrão para continuar gastando ([pity system, G2A](https:
 - [x] **Recompensa média nos desertos**: o despertar (500, 2.000, 6.000 abates) é determinístico, com barra na carta.
 - [ ] **Contador de aposta como empurrão**: "garantido em até N apostas" pode puxar para apostar o ouro todo. Fica aceitável
       porque é ouro ganho no jogo, com limite por área que renova por mapas; observar no teste com pessoas.
+
+## Etapa da escala da build (2026-12-10, frente F11; proposta, sem código no jogo)
+
+Referências desta etapa: as árvores do Last Epoch ([Passives](https://lastepoch.fandom.com/wiki/Passives): nós com vários
+pontos, travados por pontos gastos na árvore) e do Path of Exile ([Keystone](https://www.poewiki.net/wiki/Keystone): "uma
+regra com um lado bom e um ruim"), lidas para `docs/proposta-arvore.md`; e o efeito do gradiente da meta (Kivetz, Urminsky e
+Zheng, *The Goal-Gradient Hypothesis Resurrected*, Journal of Marketing Research, 2006): quem vê quanto falta acelera
+perto da meta.
+
+- [ ] **Meta de médio prazo à vista**: cada ramo mostra "pontos neste ramo: 14/22 para o Voto" (gradiente da meta), e o
+      Voto chega entre 2 e 3 h, onde a curva de poder de hoje achata (medido com `scripts/escala.ts`).
+- [ ] **Escolha com troca, não "+5%"**: notável a cada 5 a 8 pontos com uma regra nova, e Voto com ganho "mais" e fraqueza
+      que aparece na ficha antes da compra (prévia "e se" do worker).
+- [ ] **Nenhum ponto inútil**: 6 raízes úteis no nível 2, pontos de Talento separados dos de skill (decisão D1 pendente).
+- Contrato ético: o reset da árvore continua barato e nada na árvore custa dinheiro ou tempo de espera; o Voto que se arrepende
+  volta no reset.

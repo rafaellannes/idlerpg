@@ -156,7 +156,7 @@ fracos.
 
 | Voto | Ramo (ponta) | Ganho ("mais") | Fraqueza visível | Para quem | Como a fraqueza aparece |
 | --- | --- | --- | --- | --- | --- |
-| **Pacto de Sangue** | Sangue (Sangramento ou Sustento) | 35% mais dano de acerto (de qualquer tipo); roubo de vida vale o dobro | poções curam 40% menos; nada de regeneração de vida | Redemoinho de Sangue | a poção do HUD fica marcada e a vida/s da ficha vira 0 |
+| **Pacto de Sangue** | Sangue (Sangramento ou Sustento) | 40% mais dano de acerto (de qualquer tipo); vida por abate em dobro e todo abate cura 1% da vida | poções curam 30% menos; nada de regeneração de vida | Redemoinho de Sangue | a poção do HUD fica marcada e a vida/s da ficha vira 0 |
 | **Estopim** | Sangue (Carniça) | cadeias de gatilho até 8 elos (era 4), sem perder chance pelo caminho; cada elo causa 15% mais que o anterior | 30% menos vida máxima | build de explosões em cadeia (nova) | a vida da ficha e a barra encolhem; a cor dos números segue por mais elos |
 | **Bastião** | Ferro (Muralha) | teto de bloqueio 50% → 75%; +15 de bloqueio; 30% mais armadura | 10% menos velocidade de ataque | Muralha Viva | a velocidade de ataque da ficha cai e o golpe fica visivelmente mais lento |
 | **Mão Firme** | Fúria (Ritmo) | 40% mais dano de acerto | nunca causa crítico | Martelo Trovejante | o crítico da ficha mostra 0% e os nós de crítico ficam cinza |
@@ -167,7 +167,9 @@ fracos.
   acumular e liberar), e é delas que sai o pilar "a build explodindo a tela".
 - **Votos que se anulam** (como na tabela do Path of Exile): Mão Firme apaga os nós de crítico. Brasa Contida desliga
   os gatilhos de abate, inclusive os de Corpos que Estouram e Estopim. Por isso Estopim + Brasa Contida é uma escolha
-  ruim, e a tela deve avisar ("este Voto desliga…").
+  ruim, e a tela deve avisar ("este Voto desliga…"). O mesmo vale para os Abrasados: a 1ª versão do Pacto dobrava o
+  roubo de vida, e o Flegetonte, o Abrasado do Redemoinho, não rouba vida. A versão ajustada cura pelo abate. A etapa
+  2 precisa de um teste de dados: nenhum Voto ganha só por uma estatística que o Abrasado da mesma build zera.
 - **Nomes:** Pacto de Sangue, Bastião e Mão Firme já estão no `docs/design.md`. Estopim e Brasa Contida são novos e
   precisam entrar no glossário. Nenhum vem do Path of Exile ou do Hero Siege.
 - **Candidato a 6º (fora desta proposta):** um Voto na ponta do Revide (Ferro), algo como "os espinhos critam com o seu
@@ -209,7 +211,7 @@ O formato de dados completo, com gatilhos e números, está em `docs/proposta-ar
 | `blast_wave` | Estilhaços de Osso ◆ | Carniça (cadeia de explosões) | 2 | 4, 2.5 | 1 | +8% área; 15 em cada 100 abates soltam 4 lascas de osso que atravessam | Corpos que Estouram 1 |
 | `cinder_bones` | Ossos em Brasa | Carniça (cadeia de explosões) | 3 | 4, 3 | 5 | +8% dano de gatilhos e +2% dano físico | Pavio Curto 1 |
 | `chain_reaction` | Reação em Cadeia ◆ | Carniça (cadeia de explosões) | 3 | 4, 3.5 | 1 | 3 em cada 10 abates soltam uma onda (raio 1,8) que passa quase toda a chance adiante: cadeias longas | Ossos em Brasa 1 |
-| `vow_blood_pact` | Voto: Pacto de Sangue | **Voto** | 4 | 1, 4.5 | 1 | 35% mais dano de acerto e o roubo de vida vale o dobro. Fraqueza: poções curam 40% menos e não há regeneração de vida. | Hemofilia ou Sede Imortal |
+| `vow_blood_pact` | Voto: Pacto de Sangue | **Voto** | 4 | 1, 4.5 | 1 | 40% mais dano de acerto, vida por abate em dobro e todo abate cura 1% da vida. Fraqueza: poções curam 30% menos e não há regeneração de vida. | Hemofilia ou Sede Imortal |
 | `vow_fuse` | Voto: Estopim | **Voto** | 4 | 4, 4.5 | 1 | Cadeias de gatilho vão até 8 elos sem perder chance pelo caminho (o teto por tick continua) e cada elo causa 15% mais dano que o anterior. Fraqueza: 30% menos vida máxima. | Reação em Cadeia 1 |
 
 ### Ferro
@@ -289,17 +291,17 @@ das sementes 1 e 3, limite desta versão.
 | Redemoinho | hoje | 325 | 1.232 | 1.794 | 2.977 | 280 | 58 | 14 / 0,5 | 12,5 |
 | | árvore de hoje + pontos separados | 472 | 1.884 | 2.998 | 3.924 | 371 | 80 | 46 / 3 | 0,5 |
 | | árvore nova, sem Voto | 520 | 2.310 | 4.288 | 5.732 | 414 | 76 | 47 / 6 | 0 |
-| | árvore nova + Pacto de Sangue | 556 | 1.662 | 2.742 | 3.434 | 349 | 75 | 47 / 7 | 0,5 |
+| | árvore nova + Pacto de Sangue (1ª versão) | 556 | 1.662 | 2.742 | 3.434 | 349 | 75 | 47 / 7 | 0,5 |
 | Muralha | hoje | 582 | 1.654 | 3.416 | 4.288 | 297 | 68 | 14 / 0 | 2,5 |
 | | árvore de hoje + pontos separados | 780 | 2.425 | 4.702 | 6.582 | 409 | 82 | 47 / 4 | 0,5 |
 | | árvore nova, sem Voto | 614 | 2.474 | 5.809 | 8.616 | 400 | 94 | 46 / 7 | 0,5 |
-| | árvore nova + Bastião | 811 | 2.926 | 5.118 | 7.542 | 437 | 96 | 47 / 8 | 0 |
+| | árvore nova + Bastião (1ª versão) | 811 | 2.926 | 5.118 | 7.542 | 437 | 96 | 47 / 8 | 0 |
 | Martelo | hoje | 388 | 1.538 | 2.958 | 3.620 | 325 | 61 | 16 / 0 | 1,5 |
 | | árvore de hoje + pontos separados | 481 | 1.587 | 3.559 | 5.894 | 453 | 86 | 47 / 4 | 0 |
 | | árvore nova, sem Voto | 435 | 2.647 | 4.700 | 6.096 | 419 | 64 | 48 / 6 | 1,5 |
-| | árvore nova + Mão Firme | 487 | 3.067 | 5.535 | 6.278 | 448 | 76 | 49 / 7 | 0,5 |
+| | árvore nova + Mão Firme (1ª versão) | 487 | 3.067 | 5.535 | 6.278 | 448 | 76 | 49 / 7 | 0,5 |
 | Explosões (nova) | árvore nova, sem Voto | 378 | 1.798 | 4.748 | 6.682 | 484 | **126** | 49 / 6 | 0 |
-| | árvore nova + Estopim | 378 | 1.488 | 3.488 | 4.808 | 451 | **126** | 49 / 7 | 0,5 |
+| | árvore nova + Estopim (1ª versão) | 378 | 1.488 | 3.488 | 4.808 | 451 | **126** | 49 / 7 | 0,5 |
 
 **O que isso diz:**
 1. **Separar os pontos é a maior parte do ganho.** Só isso, com a árvore de hoje, dá 1,3 a 1,6× mais poder nas 10 h e
@@ -329,19 +331,21 @@ curva de hoje achata.
 | Voto (valores do protótipo) | DPS com ÷ sem | vida efetiva com ÷ sem | poder com ÷ sem | Veredito |
 | --- | --- | --- | --- | --- |
 | Mão Firme (Martelo) | 1,33–1,35 | 1,00 | **1,16** | bom: ganho claro, e a fraqueza só pesa para quem investe em crítico |
-| Pacto de Sangue (Redemoinho) | 1,13–1,15 | 0,69–0,70 | **0,89** | ruim no papel: a Lâmina de Brasa (marco do rank 8 do Golpe Cortante) converte metade do físico em fogo, e a vida efetiva não conta o roubo de vida |
-| Bastião (Muralha) | 0,80–0,83 | 1,09–1,29 | **0,93–1,03** | ruim: o bloqueio da Muralha não passa de 50%, então o teto de 75% não vale nada; só a armadura conta |
-| Estopim (explosões) | 1,00 | 0,70 | **0,84** na ficha | o ganho está nas cadeias (8 elos alcançados), mas o estouro ficou igual (126 com e sem): a chance cai a cada elo pelo coeficiente, então quase nada passa do 4º |
+| Pacto de Sangue (Redemoinho) | 1,13–1,15 | 0,69–0,70 | **0,89** | ruim: a Lâmina de Brasa (marco do rank 8 do Golpe Cortante) converte metade do físico em fogo, e o ganho "mais físico" cai pela metade. Pior: o **roubo de vida do Redemoinho é 0**, porque o Abrasado dele, o Flegetonte, tem "não rouba vida" como desvantagem. O roubo em dobro não vale nada para a build a que o Voto se destina |
+| Bastião (Muralha) | 0,80–0,83 | 1,09–1,29 | **0,93–1,03** | ruim: o bloqueio da Muralha já está no teto de 50% (48–52 nas 3 e 6 h). Subir o teto não adianta sem bloqueio para preencher, então só os 30% de armadura contam, e eles não pagam os 20% de velocidade |
+| Estopim (explosões) | 1,00 | 0,70 | **0,84** na ficha | as cadeias chegam a 8 elos, mas o estouro ficou igual (126 com e sem). A chance de cada elo é multiplicada pelo coeficiente do anterior, então os elos depois do 4º existem mas são poucos para pesar |
 
 **Regra proposta para os Votos (vira teste de dados na etapa 2):** na build para a qual foi feito, no nível em que é
 comprado, o "e se" do poder fica entre **1,15 e 1,35**. Numa build que não investiu nele, fica **≤ 1,0** (a fraqueza
-pesa). Valores ajustados para cumprir a regra (estimados pela tabela; conferir na etapa 2):
+pesa). Para a regra valer, a vida efetiva da medida precisa contar o **sustento** (roubo, regeneração e vida por abate
+ao longo de uma luta média). Hoje ela conta vida, defesas e poção, então todo Voto que troca poção por sustento sai
+perdendo no papel. Valores ajustados (estimados pela tabela; conferir na etapa 2):
 
 | Voto | Ganho ajustado | Fraqueza ajustada | Estimativa do "e se" |
 | --- | --- | --- | --- |
-| Pacto de Sangue | **35% mais dano de acerto** (de qualquer tipo, inclusive o convertido); roubo de vida ×2 | sem regeneração de vida; poções curam **40%** menos | ~1,0 na ficha + o roubo dobrado (medir pelas mortes e pela vida mínima por mapa, porque a vida efetiva não conta o roubo) |
+| Pacto de Sangue | **40% mais dano de acerto** (de qualquer tipo, inclusive o convertido); **vida por abate em dobro e todo abate cura 1% da vida** (não depende de roubo, então funciona com o Flegetonte) | sem regeneração de vida; poções curam **30%** menos | ~1,09 sem contar o sustento (DPS 1,40 × vida 0,85); com o sustento contado, a meta é ≥ 1,15 |
 | Estopim | cadeias até 8 elos; **a chance não cai pelo caminho** (o coeficiente da raiz vale para a cadeia inteira); 15% mais por elo | 30% menos vida máxima | medir pelo estouro e pelos abates/min, não pela ficha; meta: o maior estouro ≥ 1,3× o da mesma build sem Voto |
-| Bastião | teto de bloqueio 75%; **+15 de bloqueio**; 30% mais armadura | **10%** menos velocidade de ataque | ~1,15 (o bloqueio de 40% → 55% corta 25% do dano recebido) |
+| Bastião | teto de bloqueio 75%; **+15 de bloqueio**; 30% mais armadura | **10%** menos velocidade de ataque | ~1,16 (o bloqueio sai do teto de 50% para ~65%: passa 30% menos dano; DPS 0,90 × vida ~1,5) |
 | Mão Firme | sem mudança (40% mais dano de acerto) | nunca critica | 1,16 no Martelo; ~1,0 numa build de crítico (40% de chance, ×2) |
 | Brasa Contida | sem mudança | sem mudança | medir na etapa 2: o estouro da suprema contra as metas da análise 4c (13 / 35 / 51–54) |
 
@@ -371,14 +375,15 @@ Nada disso está no master. O protótipo fez a versão mínima de cada item para
 | `thornsArmorPct` (stat novo) | `stats.ts`, `combat.ts` (espinhos) | espinhos somam parte da armadura | não |
 | Brasa Contida | `combat.ts` | marcas de abate, detonação na suprema, gatilhos de abate desligados | não (só estimado) |
 | Prioridade do bot por rank (`"thick:2"`) | `bot.ts` (`spendSkills`), `presets.json` | o preset gasta 2 pontos e segue, como um jogador | feito |
-| Sugestão para o jogador | `suggest` (usa o preset) | listas novas dos 3 presets, com o Voto de cada um | feito (listas na seção 8) |
+| Sugestão para o jogador | `suggest` (usa o preset) | listas novas dos 3 presets, com o Voto de cada um | feito (`presets.json` do protótipo) |
 
 **Testes (etapa 2):**
 - **Propriedade:** nenhum nó abre sem os pontos do anel. A ordem de compra não muda o resultado. Devolver todos os
   pontos volta a ficha de antes. A profundidade nunca passa do `maxDepth` da build. Fraqueza e ganho do Voto sempre
   aparecem juntos na ficha.
-- **Dados:** todo `req`/`reqAny` existe e fica no mesmo ramo com anel menor ou igual (a sonda desta proposta já confere
-  isso). Todo gatilho valida no schema. A capacidade fica entre 170 e 200.
+- **Dados:** todo `req`/`reqAny` existe e fica no mesmo ramo com anel menor ou igual (uma sonda descartável conferiu isso
+  nesta proposta, junto com os gatilhos contra o schema de hoje). Todo gatilho valida no schema. A capacidade fica entre
+  170 e 200. Nenhum Voto ganha só por uma estatística que o Abrasado da mesma build zera.
 - **Golden:** muda de propósito (árvore nova). O motivo vai para o `docs/DECISOES.md`.
 - **Medidas:** `npm run balance` (metas de mapa e mortes), `npm run personas` (primeira hora: o primeiro notável deve
   chegar antes dos 10 min) e `scripts/escala.ts`. Também o banco "pico" com Estopim (8 elos) e todas as Insígnias de
@@ -389,8 +394,9 @@ Nada disso está no master. O protótipo fez a versão mínima de cada item para
 - **Estopim com 8 elos** pode encher a fila de gatilhos. Os tetos por tick (48) e da fila (256) continuam valendo, mas o
   número de eventos adiados precisa ser medido no banco "pico". A arte das cadeias tem 4 cores por profundidade
   (`game-feel`: branco → âmbar → laranja → vermelho) e precisaria de mais degraus ou de ficar no vermelho do 4 em diante.
-- **Bastião + Armadura Viva** pode deixar a Muralha imortal: no protótipo a vida efetiva dela dobrou. A fraqueza (20%
-  menos velocidade) precisa custar de verdade. Medir as mortes e o tempo de chefe (meta 30–60 s).
+- **A Muralha pode ficar imortal:** na árvore nova a vida efetiva de referência dela passa de ~19 mil para 48–51 mil em
+  10 h (2,5×), e o Bastião ajustado põe o bloqueio em ~65%. A fraqueza (10% menos velocidade) precisa custar de
+  verdade. Medir as mortes, o tempo de chefe (meta 30–60 s) e o tempo de mapa (meta 2–4 min).
 - **Pontos separados mexem na primeira hora:** 2 pontos por nível no começo podem acelerar demais o Pátio. Medir com
   `npm run personas` (meta do Pátio: 8–12 min).
 - **A tela:** 66 nós em 17 colunas não cabem como a tela de hoje (20 nós). Sugiro três abas, uma por ramo, cada uma com
