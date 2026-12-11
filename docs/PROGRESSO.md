@@ -1337,6 +1337,18 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - A captura do Covil entregue com a arena em pé tinha o kit antigo: foi tirada antes do rebase sobre o kit novo da F8
   (ba8ba6b). A cena do teste já usa o Covil certo (`pendingLair`, bioma do `ruptureBoss`); as capturas foram refeitas.
 - Capturas: `docs/auditoria/2026-12-11-f10/camera-chefe/`.
+- **Teste intermitente da morte do Arauto (corrigido no mesmo dia):** a checagem `bossDying > 0` falhava às vezes com a
+  suíte toda rodando. A causa não era o relógio: a cena roda sem pausa até o Arauto aparecer, e a arte do Covil (kit e
+  atlas dele) só começa a carregar no primeiro quadro da cena. Quando o kit chegava antes do atlas, a sala era remontada
+  e o Arauto renascia sem arte HD. Sem arte HD não há clipe de morte nem corpo, e `bossDying` ficava em 0. Agora a cena
+  só começa com a arte da zona carregada (`loadZone`, espera por condição), e o teste confere que o Arauto está com arte
+  HD antes de matá-lo. A troca anterior, de 250 ms de relógio para dois quadros, partia do diagnóstico errado e deixou a
+  checagem da câmera sem efeito: a pausa de impacto do chefe (0,09 s) segura o relógio da arena, então os dois quadros
+  liam a câmera de antes da morte, e o teste passava mesmo sem a câmera segurar. Agora ele espera quadro a quadro até
+  o relógio da arena passar do instante da morte. Caso novo, "máquina carregada" (atlas do Arauto chegando 2 s depois
+  e arena a 6 fps): falha sem a correção (3 de 3) e passa com ela. Sem a câmera segurar a morte, os 4 casos falham.
+  A leitura da câmera com o chefe vivo também passou a esperar o relógio da arena: 1,5 s de arena depois de o chefe
+  aparecer, porque a câmera anda até o alvo pelo relógio da arena, não 30 ticks de 60 ms de relógio de parede.
 ## Lote A da F8: efeitos dos casts, atordoado, seta e ícone do app (2026-12-11)
 
 - **Feito:**

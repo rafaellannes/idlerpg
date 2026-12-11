@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Assets } from 'pixi.js';
 import { page } from 'vitest/browser';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
@@ -13,6 +14,7 @@ import { buildState } from '../../src/sim/snapshot';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { Arena } from '../../src/render/arena';
 import { PAN_KEEP } from '../../src/render/viewport';
+import arautoUrl from '../../src/assets/sprites/arauto.png';
 import { RoomSender } from '../../src/worker/roomSender';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
@@ -992,9 +994,40 @@ async function playCena(cena: CenaId, g: Game, feed: (g: Game) => FrameSnapshot 
   }
 }
 
+/** Zona de cada cena (a arte dela entra antes de jogar). */
+const ZONA_DA_CENA: Record<CenaId, string> = { patio: 'z1', enxame: 'z2', 'covil-chefe': DATA.zones.ruptureBoss.id };
+
+/**
+ * Máquina carregada: o atlas pedido chega só depois de um atraso injetado, bem depois do kit da sala. O teste nunca
+ * espera esse tempo: espera a arte chegar (loadZone). O atraso só põe o atlas por último.
+ */
+const ATLAS_ATRASO_MS = 2000;
+function atrasarAtlas(url: string): void {
+  const load = Assets.load.bind(Assets) as (u: string) => Promise<unknown>;
+  const late = (u: string) => (u === url ? new Promise((r) => setTimeout(r, ATLAS_ATRASO_MS)).then(() => load(u)) : load(u));
+  vi.spyOn(Assets, 'load').mockImplementation(late as unknown as typeof Assets.load);
+}
+
+/** Teto de quadros por segundo da arena (0 = sem teto), como numa máquina carregada. */
+function setMaxFps(a: Arena, fps: number): void {
+  (a as unknown as { app: { ticker: { maxFPS: number } } }).app.ticker.maxFPS = fps;
+}
+
+/**
+ * Espera quadro a quadro (cada um anda no máximo 0,1 s de arena) até a condição valer. É uma espera por condição, não
+ * por tempo. O teto só existe para o teste acabar com uma mensagem clara se a arena parar de desenhar.
+ */
+async function quadrosAte(ok: () => boolean, teto = 600): Promise<void> {
+  for (let q = 0; !ok(); q++) {
+    if (q >= teto) throw new Error(`a arena não chegou à condição em ${teto} quadros`);
+    await new Promise(requestAnimationFrame);
+  }
+}
+
 describe('arena no celular em pé (pedido da coordenação: a arena com pelo menos 45% da altura)', () => {
   let arena: Arena | null = null;
   afterEach(() => {
+    vi.restoreAllMocks();
     arena?.destroy();
     arena = null;
     DATA.events.coffer.chance = CHANCES.coffer; DATA.events.shrine.chance = CHANCES.shrine;
@@ -1006,7 +1039,12 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
 
   const TELAS = [{ tela: '360', w: 360, h: 780 }, { tela: '375', w: 375, h: 812 }, { tela: '768', w: 768, h: 1024 }] as const;
   const CENAS: CenaId[] = ['patio', 'enxame', 'covil-chefe'];
-  it.each(CENAS.flatMap((cena) => TELAS.map((t) => ({ cena, ...t }))))('$cena em $tela: arena grande, sala em 2× ou mais, salas numa linha e objetivo enxuto', async ({ cena, tela, w, h }) => {
+  const CASOS = [
+    ...CENAS.flatMap((cena) => TELAS.map((t) => ({ cena, ...t, nota: '', lenta: false }))),
+    // Máquina carregada: o atlas do Arauto chega depois do kit da sala, e a arena desenha a 6 quadros por segundo.
+    { cena: 'covil-chefe' as CenaId, tela: '360', w: 360, h: 780, nota: ' (máquina carregada: atlas do Arauto atrasado, arena a 6 fps)', lenta: true },
+  ];
+  it.each(CASOS)('$cena em $tela: arena grande, sala em 2× ou mais, salas numa linha e objetivo enxuto$nota', async ({ cena, tela, w, h, lenta }) => {
     // Arrange
     await page.viewport(w, h);
     hudBoxFor(w, h);
@@ -1020,21 +1058,32 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
     arena = await Arena.create(el, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
     const rooms = new RoomSender();
     const a = arena;
+    let chefeAt = -1;
     const feed = (gg: Game) => {
       const f = buildFrame(gg);
       if (!f) return null;
       rooms.attach(f, () => roomView(gg));
       a.onFrame(f);
       c.hud.value = f;
+      if (chefeAt < 0 && f.map.boss) chefeAt = a.debugInfo().time;
       return f;
     };
+    if (lenta) atrasarAtlas(arautoUrl);
+    // A arte da zona entra antes da cena, como no jogo, onde o Arauto só nasce na última sala do Covil, segundos depois
+    // de a primeira pedir a arte. Aqui a cena roda sem pausa até ele aparecer. Sem esta espera, quando o kit da sala
+    // chegava antes do atlas dele (máquina carregada), o Arauto ficava sem arte HD, sem clipe de morte e sem corpo, e a
+    // checagem da morte falhava de vez em quando.
+    await a.loadZone(ZONA_DA_CENA[cena]);
 
     // Act
     await playCena(cena, g, feed);
+    // A câmera anda até o alvo pelo relógio da arena (5/s): com a máquina carregada há menos quadros no mesmo tempo de
+    // relógio. Espera 1,5 s de arena desde que o chefe apareceu (sobra menos de 0,1 px), não um tempo fixo.
+    if (chefeAt >= 0) await quadrosAte(() => a.debugInfo().time >= chefeAt + 1.5);
     st.value = buildState(g, []);
     await allFonts();
     await new Promise((r) => setTimeout(r, 700));
-    await page.screenshot({ path: `../../art/raw/telas2/arena-retrato/${cena}-${tela}.png` });
+    await page.screenshot({ path: `../../art/raw/telas2/arena-retrato/${cena}-${tela}${lenta ? '-lenta' : ''}.png` });
     const box = (sel: string) => document.querySelector<HTMLElement>(sel)!.getBoundingClientRect();
     const mundo = box('.mundo');
     const faixa = box('.direita');
@@ -1073,14 +1122,20 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
       const r = chefe!.getBoundingClientRect();
       expect(r.bottom).toBeLessThanOrEqual(nome.top + 1);
       expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.chefe')).toBe(chefe);
+      // o Arauto com a arte HD: só ela tem o clipe de morte e vira corpo (sem ela, nada abaixo vale)
+      expect(d.monstersHd).toBe(d.monsters);
       // o Arauto cai: a câmera fica com a morte dele até o fim, não volta para a heroína no meio dela
       const run = g.run!;
       for (let i = 0; i < run.mon.n; i++) if (run.mon.alive[i] && run.mon.tier[i] === 3) run.kill(i);
       g.tick();
       feed(g);
-      // dois quadros desenhados (no máximo 0,1 s de arena cada, menos que a morte): espera por tempo de relógio passava
-      // da morte inteira com a suíte toda rodando junto
-      for (let q = 0; q < 2; q++) await new Promise(requestAnimationFrame);
+      const killedAt = a.debugInfo().time;
+      if (lenta) setMaxFps(a, 6);
+      // Lê depois de a câmera andar com o chefe já caído: quadro a quadro até o relógio da arena passar do instante da
+      // morte. A pausa de impacto do chefe segura o relógio por 0,09 s, e dois quadros a 60 fps liam a câmera de antes
+      // da morte. Cada quadro anda no máximo 0,1 s de arena, então a leitura cai dentro da morte (0,8 s) em qualquer
+      // ritmo de quadros.
+      await quadrosAte(() => a.debugInfo().time > killedAt);
       const morto = a.debugInfo();
       expect(morto.bossDying).toBeGreaterThan(0);
       expect(morto.bossOn).toBe(1);
