@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BenchView, CrucibleView, FervorView, FrameSnapshot, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -9,8 +9,9 @@ import { DMG_CODE, KIND_IDS } from './monsters';
 import { bonusZoneAt, contentFor, fervorEffect, type ContentInfo } from './map';
 import { attrSourceMods, modSources, originParts, type OriginPart } from './origin';
 import {
-  affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
+  affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, countTierAtMost, isFixedMod, maxAffixes, resolveAffix, sellPrice,
 } from './items';
+import { activeFilter, decideDrop } from './filter';
 import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, resolveSkill, skillRankCap, socketPlan } from './skills';
 import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigniaPreview';
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
@@ -658,6 +659,31 @@ function crucibleView(g: Game): CrucibleView {
   };
 }
 
+/**
+ * Filtro: os últimos itens que caíram, cada um pelo filtro em uso (`decideDrop`, a mesma regra do jogo), e o rendimento
+ * por hora dessa amostra (itens guardados, ouro das vendas e Cinza dos desmanches; a bolsa cheia fica de fora).
+ */
+function filterView(g: Game): FilterView {
+  const cfg = activeFilter(g.s);
+  const recent: FilterView['recent'] = g.recentDrops.map(({ item, better }) => {
+    const d = decideDrop(cfg, item, better);
+    const tiers = item.affixes.filter((a) => !isFixedMod(a.id)).map((a) => a.tier);
+    const tier = tiers.length ? Math.min(...tiers) : null;
+    return {
+      item: itemView(g, item, false), better, action: d.action, by: d.by, tier, tierCount: tier === null ? 0 : countTierAtMost(item, tier),
+      value: d.action === 'sell' ? sellPrice(item) : d.action === 'disenchant' ? ashValue(item) : 0,
+    };
+  });
+  const oldest = g.recentDrops.at(-1);
+  const minutes = oldest ? (g.s.tick - oldest.tick) / DATA.config.tickRate / 60 : 0;
+  const k = minutes >= 1 ? 60 / minutes : 0;
+  const sum = (a: FilterView['recent'][number]['action']) => recent.filter((r) => r.action === a).reduce((acc, r) => acc + r.value, 0);
+  return {
+    preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets), active: cfg, recent,
+    perHour: { keep: Math.round(recent.filter((r) => r.action === 'keep').length * k), gold: Math.round(sum('sell') * k), ash: Math.round(sum('disenchant') * k), minutes: Math.round(minutes) },
+  };
+}
+
 function benchView(g: Game): BenchView | null {
   const id = g.benchItem;
   const c = g.char;
@@ -925,7 +951,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     maps: c ? mapsView(g, c) : null,
     tabs: c ? [...g.unlockedTabs(c)] : [],
     objective: c ? objective(g, c) : goal('obj.create'),
-    filter: { preset: g.s.filter.preset, custom: g.s.filter.custom, presets: Object.keys(DATA.filters.presets) },
+    filter: filterView(g),
     settings: { ...g.s.settings },
     trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),
     bench: benchView(g),

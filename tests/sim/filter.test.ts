@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
-import { evaluateFilter } from '../../src/sim/filter';
+import { decideDrop, evaluateFilter } from '../../src/sim/filter';
 import { makeItem } from './helpers';
 
 describe('filtro de loot', () => {
@@ -13,8 +13,16 @@ describe('filtro de loot', () => {
     expect(evaluateFilter(beginner, makeItem({ rarity: 1 }), false).action).toBe('keep');
   });
 
-  it('"melhor que o equipado" sempre guarda', () => {
-    for (const f of [beginner, balanced, strict]) expect(evaluateFilter(f, makeItem({ rarity: 0 }), true).action).toBe('keep');
+  it('"melhor que o equipado" sempre guarda, antes de qualquer regra, também num filtro próprio que manda desmanchar tudo', () => {
+    const scrapAll = { rules: [{ action: 'disenchant' as const }], fallback: 'disenchant' as const };
+    for (const f of [beginner, balanced, strict, scrapAll]) expect(decideDrop(f, makeItem({ rarity: 0 }), true)).toEqual({ action: 'keep', by: 'better' });
+  });
+
+  it('Abrasado é sempre guardado, e quem não é melhor nem Abrasado segue a primeira regra que casa', () => {
+    const scrapAll = { rules: [{ action: 'disenchant' as const }], fallback: 'sell' as const };
+    expect(decideDrop(scrapAll, makeItem({ rarity: 3 }), false)).toEqual({ action: 'keep', by: 'unique' });
+    expect(decideDrop(scrapAll, makeItem({ rarity: 1 }), false)).toEqual({ action: 'disenchant', by: 0 });
+    expect(decideDrop({ rules: [], fallback: 'sell' }, makeItem({ rarity: 1 }), false)).toEqual({ action: 'sell', by: -1 });
   });
 
   it('Estrito desmancha Encantado e guarda Primoroso com 2 afixos T2+', () => {

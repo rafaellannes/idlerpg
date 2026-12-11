@@ -865,3 +865,13 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   da tela (pergunta à coordenação). Em 1280 × 720 e 1366 × 768 o destino cabe inteiro sem rolar (checks em linha, base mais
   baixa com mouse), com teste. A regra de cada Círculo (F4) aparece no destino e na carta do anel; a chance de Abrasado foi
   para o cabeçalho do destino, ao lado do retrato.
+- **F10c, Filtro (2026-12-11, esqueleto `docs/auditoria/2026-12-10-ui/prototipo-filtro/`; branch `claude/f10c-filtro`, aguarda
+  aprovação do usuário):** tela cheia (`src/ui/panels/filter.tsx`): os filtros prontos ao lado do título (no celular em pé,
+  grade 2 × 2 embaixo dele), as regras como portões (fichas de raridade ■◆★, tier T3→T2→T1, quantos afixos, "▲ melhor", a
+  ação em três ícones, ▲ ✕ ▼ e "+ regra"), a linha "se nenhuma regra casar", os últimos 30 itens nos três destinos (passar
+  o mouse, focar ou tocar acende o portão que decidiu e mostra a carta) e os três números por hora; embaixo, a regra fixa.
+  Mexer em qualquer regra manda o Personalizado. Worker: `decideDrop` (Abrasado e "melhor que o equipado" sempre
+  guardados, antes de qualquer regra; os filtros prontos perderam a regra "melhor"), `recentDrops` (só da sessão e da
+  personagem em jogo) e `StateSnapshot.filter` (destino, quem decidiu, tier, valor e o rendimento por hora da amostra).
+  Revisão: desligar a raridade do meio não fazia nada (a regra guarda uma faixa) e a queda do item que mudou de destino
+  era cortada pelo snapshot de 250 ms; os dois com teste.

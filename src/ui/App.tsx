@@ -18,7 +18,7 @@ import { BenchPanel, BenchPocket } from './panels/bench';
 import { MerchantPanel, MerchantPocket } from './panels/merchant';
 import { AttributesPanel } from './panels/attributes';
 import { Heroes } from './panels/heroes';
-import { FilterPanel } from './panels/filter';
+import { FilterPanel, FilterPresets } from './panels/filter';
 import { EquipmentPanel } from './panels/equipment';
 import { MapsPanel, mapsSubtitle } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
@@ -196,6 +196,7 @@ function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
     case 'bench': return <BenchPocket state={state} />;
     case 'merchant': return <MerchantPocket state={state} />;
     case 'maps': return mapsSubtitle(state);
+    case 'filter': return <FilterPresets state={state} />;
     default: return null;
   }
 }

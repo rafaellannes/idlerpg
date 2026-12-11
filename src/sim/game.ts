@@ -8,7 +8,7 @@ import { circleRule } from './circleRules';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { EMPTY_SEL, checkCrucible, crucibleRng, rollCrucible, type CruciblePiece, type CrucibleResult, type CrucibleSel } from './crucible';
-import { activeFilter, evaluateFilter, type FilterAction } from './filter';
+import { activeFilter, decideDrop, type FilterAction } from './filter';
 import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, sellPrice, slotOf } from './items';
 import { awakenLevel, recordUnique, rollBossUnique, rollGlobalUnique, globalUniqueChance, GAMBLE_PITY, gambleCandidates } from './uniques';
 import { PITY_KEYS, rollKillLoot, rollRarity, tierRarityBonus, type LootCtx } from './loot';
@@ -33,6 +33,8 @@ import {
 export const BASE_TABS = ['inventory', 'character', 'maps', 'settings'] as const;
 
 const COMMAND_LOG_SIZE = 100;
+/** Quantos itens a prévia do Filtro mostra (tamanho da tela, não balanceamento). */
+export const RECENT_DROPS = 30;
 /** Marca em `seenTips` de que o aviso de bolsa cheia já apareceu (aparece uma vez por conta). */
 const BAG_FULL_TIP = 'invFull';
 /** Comandos que só mudam estado de tela (não precisam disparar save). */
@@ -152,6 +154,9 @@ export class Game {
   /** Crisol: seleção da tela (só na sessão, como a peça da Bancada) e o resultado da última fusão. */
   crucibleSel: CrucibleSel = EMPTY_SEL;
   crucibleLast: { itemId: string; before: Item; fate: CrucibleResult['fate']; delta: AbsDelta | null; n: number } | null = null;
+
+  /** Os últimos itens que caíram (o mais novo primeiro), para a prévia do Filtro; só na sessão e da personagem em jogo. */
+  recentDrops: { item: Item; better: boolean; tick: number }[] = [];
   /** Área cujo estoque o Mercador mostra (só da tela; null = a área atual). */
   shopArea: string | null = null;
   /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
@@ -548,10 +553,13 @@ export class Game {
   /** Item caiu: passa pelo filtro (guardar / vender / desmanchar). Inventário cheio → vende (recuperável na lixeira). */
   receiveItem(run: MapRun | null, item: Item, x: number, y: number): FilterAction {
     const c = this.needChar();
+    const better = this.isBetter(item);
+    // a prévia do Filtro: os últimos itens que caíram, como chegaram (cópia: o item guardado pode ser forjado depois)
+    this.recentDrops.unshift({ item: structuredClone(item), better, tick: this.s.tick });
+    if (this.recentDrops.length > RECENT_DROPS) this.recentDrops.length = RECENT_DROPS;
     if (item.rarity === 3) return this.receiveUnique(run, c, item, x, y);
     if (item.rarity === 2) this.dropped.add('exquisite');
-    const better = this.isBetter(item);
-    let { action } = evaluateFilter(activeFilter(this.s), item, better);
+    let { action } = decideDrop(activeFilter(this.s), item, better);
     if (action === 'keep' && c.inventory.length >= DATA.config.inventorySize) {
       // Inventário cheio: abre espaço vendendo o pior item destravado, se o novo valer mais. Tudo vai para a lixeira.
       const worst = this.worstInventoryItem(c);
@@ -1277,6 +1285,7 @@ export class Game {
         this.s.active = cmd.id;
         this.run = null;
         this.death = null;
+        this.recentDrops = [];
         return { ok: true };
       }
       case 'deleteChar': {
@@ -1286,6 +1295,7 @@ export class Game {
         if (this.s.active === cmd.id) {
           this.s.active = this.s.characters[0]?.id ?? '';
           this.run = null;
+          this.recentDrops = [];
         }
         return { ok: true };
       }
@@ -1542,6 +1552,7 @@ export class Game {
     this.s.active = id;
     this.run = null;
     this.death = null;
+    this.recentDrops = [];
     this.toast('tip.start', 'tip');
     return { ok: true };
   }

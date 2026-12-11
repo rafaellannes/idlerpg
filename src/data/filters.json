@@ -2,14 +2,12 @@
   "presets": {
     "beginner": {
       "rules": [
-        { "better": true, "action": "keep" },
         { "minRarity": 1, "action": "keep" }
       ],
       "fallback": "disenchant"
     },
     "balanced": {
       "rules": [
-        { "better": true, "action": "keep" },
         { "minRarity": 2, "action": "keep" },
         { "minRarity": 1, "maxRarity": 1, "tierAtMost": 2, "tierCount": 1, "action": "keep" },
         { "minRarity": 1, "action": "disenchant" }
@@ -18,7 +16,6 @@
     },
     "strict": {
       "rules": [
-        { "better": true, "action": "keep" },
         { "minRarity": 2, "tierAtMost": 2, "tierCount": 2, "action": "keep" },
         { "minRarity": 1, "action": "disenchant" }
       ],

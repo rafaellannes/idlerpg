@@ -202,18 +202,6 @@ small { font-size: var(--fs-s); }
 .bag { margin: 0; padding-left: 18px; font-size: var(--fs-m); }
 
 /* ── Filtro / bancada / mapas ── */
-.preset-list { display: flex; flex-direction: column; gap: 4px; }
-/* presets do filtro: botões com papel de rádio (antes rótulo com rádio nativo) */
-.preset { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 6px 10px; width: 100%; text-align: left; background: #120e14; color: var(--osso);
-  border: 1px solid #3b3440; border-radius: 0; cursor: pointer; font: var(--fs-l) var(--t-texto); }
-.preset b { font: 600 var(--fs-l) var(--t-titulo); color: var(--osso); }
-.preset .muted { grid-column: auto; }
-.preset:hover { border-color: var(--bronze); }
-.preset-on { border-color: var(--brasa); background: #2a1a14; box-shadow: inset 3px 0 0 var(--brasa); }
-.preset:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 1px; }
-.rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
-.rule-fields { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; font-size: var(--fs-m); }
-.rule-fields label { display: flex; flex-direction: column; }
 
 .pool { list-style: none; padding: 0; margin: 0; columns: 2; font-size: var(--fs-m); }
 .pool li { display: flex; justify-content: space-between; gap: 6px; break-inside: avoid; }
@@ -1955,3 +1943,111 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .mp-destino { height: auto; overflow: visible; }
 .retrato .mp-base { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 8px 14px; }
 .retrato .mp-covil-grade { grid-template-columns: minmax(0, 1fr); }
+
+/* ══════════════════ Filtro (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-filtro: os filtros prontos ao lado do título, as regras como portões, os
+   últimos itens caindo nos três destinos, os três números por hora e a regra fixa embaixo. Classes com prefixo fl-. */
+.tela-corpo.tela-cheia.janela-filter > .janela-corpo { overflow: hidden; padding: 0; }
+.fl-prontos { min-width: 0; }
+.fl-prontos .escolha { display: flex; gap: 8px; border: 0; background: none; }
+.fl-prontos .escolha button { min-height: 44px; padding: 0 16px; border: 2px solid #3b3248; background: #15111b; color: var(--osso); font: 700 var(--fs-l) var(--t-titulo); }
+.fl-prontos .escolha button:first-child { border-left: 2px solid #3b3248; }
+.fl-prontos .escolha button.on { border-color: var(--brasa); color: #ffc04a; background: #15111b; box-shadow: 0 0 12px #f07a2455; }
+.filtro { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "mesa numeros" "base base"; user-select: none; }
+.filtro h3 { margin: 0 0 2px; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
+.fl-sub { margin: 0; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
+.fl-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 450px); column-gap: 40px; justify-content: center;
+  align-content: center; padding: 8px 8px 12px 28px; }
+.fl-regras, .fl-previa { min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
+/* os portões: número, condições em fichas, a ação em três ícones e ▲ ✕ ▼ */
+.fl-portoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; margin-top: 8px; }
+.fl-portao { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 28px; align-items: center; gap: 10px; padding: 8px 6px 8px 10px; background: #120e18; border: 2px solid #3b3248; }
+.fl-portao.casou { border-color: #ffc04a; box-shadow: 0 0 12px #ffc04a55; }
+.fl-num { width: 32px; height: 32px; display: grid; place-items: center; font: 700 var(--fs-l) var(--t-titulo); background: #2e2440; color: var(--osso); }
+.fl-conds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.fl-chip { min-height: 34px; padding: 0 8px; display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--osso); background: #0e0c12; border: 2px solid #3b3248;
+  font: var(--fs-m) var(--t-titulo); }
+.fl-chip.on { border-color: var(--bronze); }
+.fl-chip.off { color: var(--pedra); border-style: dashed; }
+.fl-chip:hover { border-color: #ffc04a; }
+.fl-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.fl-rar { width: 34px; justify-content: center; padding: 0; font-size: var(--fs-l); color: var(--pedra); }
+.fl-rar:not(.on) { border-style: dashed; }
+.fl-rar.r0.on { border-color: #e8e8e8; color: #e8e8e8; } .fl-rar.r1.on { border-color: #5a8cff; color: #8ab8ff; } .fl-rar.r2.on { border-color: #ffd84a; color: #ffd84a; }
+.fl-acoes .escolha { display: flex; gap: 4px; border: 0; background: none; }
+.fl-acoes .escolha button { width: 48px; height: 44px; overflow: hidden; min-height: 0; padding: 0; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; }
+.fl-acoes .escolha button:first-child { border-left: 2px solid #3b3248; }
+.fl-acoes .escolha button img { width: auto; height: auto; max-width: 44px; max-height: 40px; image-rendering: pixelated; filter: grayscale(1) brightness(0.6); } /* tamanho nativo: escala 1 */
+.fl-acoes .escolha button.on { border-color: var(--brasa); background: #2a1408; box-shadow: none; }
+.fl-acoes .escolha button.on img { filter: none; }
+.fl-mexe { display: grid; gap: 2px; }
+.fl-mexe button { width: 28px; height: 22px; padding: 0; cursor: pointer; color: var(--pedra); background: #15111b; border: 1px solid #3b3248; font: var(--fs-s)/1 var(--t-titulo); }
+.fl-mexe button:hover:not(:disabled) { color: var(--osso); border-color: var(--bronze); }
+.fl-mexe button:disabled { opacity: 0.35; cursor: default; }
+.fl-mexe button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.fl-nova { width: 100%; min-height: 40px; margin-top: 8px; cursor: pointer; color: var(--pedra); background: none; border: 2px dashed #3b3248; font: var(--fs-l) var(--t-titulo); }
+.fl-nova:hover { color: var(--osso); border-color: var(--bronze); }
+.fl-nova:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.fl-resto { grid-template-columns: 32px minmax(0, 1fr) auto; margin-top: 8px; background: #0e0c1299; border-color: #2e2440; }
+.fl-resto .fl-num { background: none; color: var(--pedra); }
+/* a prévia: os três destinos */
+.fl-destino { margin-top: 8px; padding: 8px 10px; background: #120e18; border: 2px solid #3b3248; min-height: 96px; }
+.fl-topo { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 700 var(--fs-l) var(--t-titulo); }
+.fl-topo img { height: 28px; width: auto; image-rendering: pixelated; }
+.fl-topo b { margin-left: auto; font: 700 var(--fs-xl) var(--t-titulo); }
+.fl-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.fl-it { position: relative; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; cursor: help; color: var(--osso); background: #0e0c12; border: 2px solid #3b3248; }
+.fl-it img { max-width: 30px; max-height: 30px; width: auto; height: auto; image-rendering: pixelated; }
+.fl-it.r1 { border-color: #5a8cff; } .fl-it.r2 { border-color: #ffd84a; } .fl-it.r3 { border-color: var(--abrasado, #f07a24); border-style: double; border-width: 3px; }
+.fl-it:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.fl-melhor { position: absolute; right: 0; top: -4px; font: var(--fs-s)/1 var(--t-titulo); color: var(--good); text-shadow: 0 1px 0 #000; }
+.fl-it.chegou { animation: fl-chegou 0.45s ease-out; }
+@keyframes fl-chegou { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fl-it.chegou { animation: none; } }
+.fl-previa > .fl-sub:last-child { margin-top: 8px; }
+/* embaixo: a regra fixa e a nota do Personalizado */
+.fl-base { grid-area: base; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 28px 14px; background: linear-gradient(0deg, #07060a, #0e0c12e6);
+  border-top: 2px solid #2e2440; }
+.fl-fixa { padding: 8px 12px; font: var(--fs-l) var(--t-texto); background: #15111b; border-left: 3px solid var(--good); }
+.fl-fixa b { font-family: var(--t-titulo); color: var(--good); }
+@media (pointer: coarse) { .fl-mexe button { width: 44px; height: 30px; } .fl-portao { grid-template-columns: 32px minmax(0, 1fr) auto 44px; } .fl-chip { min-height: 44px; } }
+/* computador baixo: menos folga vertical */
+@media (max-height: 800px) and (min-width: 901px) {
+  .fl-mesa { padding: 4px 8px 6px 20px; }
+  .fl-portoes { gap: 6px; }
+  .fl-portao { padding: 5px 6px 5px 8px; }
+  .fl-destino { min-height: 70px; padding: 6px 8px; }
+  .fl-base { padding: 6px 24px 8px; }
+  .fl-fixa { padding: 4px 10px; }
+}
+/* computador médio (1366): os números encolhem para as fichas das regras caberem em duas linhas */
+@media (max-width: 1400px) and (min-width: 1181px) {
+  .filtro { grid-template-columns: minmax(0, 1fr) 230px; }
+  .fl-mesa { column-gap: 24px; padding-left: 20px; }
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+  .filtro { grid-template-columns: minmax(0, 1fr) 220px; }
+  .fl-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; padding-left: 12px; }
+}
+/* em pé: os prontos numa grade 2 × 2 embaixo do título (a barra do título cresce), números numa fileira, regras e
+   prévia em coluna; rola só na vertical */
+.retrato .tela-heroi.tela-filter { grid-template-rows: auto minmax(0, 1fr) auto; }
+.retrato .tela-filter .tela-topo { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; }
+.retrato .tela-filter .fl-prontos { order: 3; flex: 1 0 100%; }
+.retrato .tela-filter .tela-topo .fechar { order: 2; }
+.retrato .fl-prontos .escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.retrato .fl-prontos .escolha button { padding: 0 6px; font-size: var(--fs-m); }
+.retrato .tela-corpo.tela-cheia.janela-filter > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
+.retrato .filtro { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "mesa" "base"; }
+.retrato .fl-mesa { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding: 6px 8px; }
+.retrato .fl-regras, .retrato .fl-previa { max-height: none; overflow: visible; }
+.retrato .fl-portao { grid-template-columns: 28px minmax(0, 1fr) 44px; grid-template-areas: "num conds mexe" "num acoes mexe"; row-gap: 6px; }
+.retrato .fl-portao .fl-num { grid-area: num; width: 28px; }
+.retrato .fl-portao .fl-conds { grid-area: conds; }
+.retrato .fl-portao .fl-acoes { grid-area: acoes; }
+.retrato .fl-portao .fl-mexe { grid-area: mexe; }
+.retrato .fl-resto { grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: "num txt" "acoes acoes"; }
+.retrato .fl-resto .fl-acoes { grid-area: acoes; }
+.retrato .fl-base { padding: 10px 8px 14px; }
+

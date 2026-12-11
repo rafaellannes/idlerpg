@@ -33,3 +33,18 @@ export function evaluateFilter(cfg: FilterConfig, item: Item, isBetter: boolean)
   }
   return { action: cfg.fallback, rule: -1 };
 }
+
+/** Quem decidiu o destino de um item: o índice da regra, a regra de fora (-1), o "melhor que o equipado" ou o Abrasado. */
+export type FilterDecider = number | 'better' | 'unique';
+
+/**
+ * Destino de um item que caiu, pela regra do jogo: Abrasado sempre guardado (especificação 2.3); melhor que o equipado
+ * sempre guardado, antes de qualquer regra (a regra fixa da tela do Filtro); senão, a primeira regra que casa.
+ * Não olha a bolsa cheia (isso é do `receiveItem`, que pode trocar "guardar" por "vender").
+ */
+export function decideDrop(cfg: FilterConfig, item: Item, isBetter: boolean): { action: FilterAction; by: FilterDecider } {
+  if (item.rarity === 3) return { action: 'keep', by: 'unique' };
+  if (isBetter) return { action: 'keep', by: 'better' };
+  const r = evaluateFilter(cfg, item, isBetter);
+  return { action: r.action, by: r.rule };
+}

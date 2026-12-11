@@ -283,6 +283,20 @@ export interface ZoneCard {
   worst: ResCheckKey | null;
 }
 
+/**
+ * Tela do Filtro: o filtro em uso (`active`, as regras que a tela mostra e edita), os últimos itens que caíram com o
+ * destino e quem decidiu pelo filtro em uso (`by`: índice da regra, -1 a regra de fora, 'better' a regra fixa,
+ * 'unique' o Abrasado), e o que esse filtro renderia por hora com esses itens (zero com menos de um minuto de amostra).
+ */
+export interface FilterView {
+  preset: string;
+  custom: FilterConfig;
+  presets: string[];
+  active: FilterConfig;
+  recent: { item: ItemView; better: boolean; action: 'keep' | 'sell' | 'disenchant'; by: number | 'better' | 'unique'; tier: number | null; tierCount: number; value: number }[];
+  perHour: { keep: number; gold: number; ash: number; minutes: number };
+}
+
 export interface MapsView {
   campaign: ZoneCard[];
   circlesUnlocked: boolean;
@@ -427,7 +441,7 @@ export interface StateSnapshot {
     bar: { have: number; need: number } | null;
     short: boolean;
   };
-  filter: { preset: string; custom: FilterConfig; presets: string[] };
+  filter: FilterView;
   settings: GameSettings;
   trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
   bench: BenchView | null;
