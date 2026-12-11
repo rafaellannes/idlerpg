@@ -1863,7 +1863,7 @@ export class Arena {
     this.explosion(x, y - 4, size * (full ? 1.1 : 0.8), ember, 0.6, full ? 0.7 : 0.5);
     if (full) {
       // Onda que corre para fora em duas voltas (a segunda mais fraca) e brasas voando.
-      for (const [delay, a0] of [[0, 1], [0.15, 0.6]] as const) {
+      for (const [delay, a0] of [[0, 0.55], [0.15, 0.3]] as const) {
         const d = (size * 1.4) / 64;
         this.addSprite(this.fx.ring, x, y, ember, 0.6, (s, k) => {
           const kk = Math.max(0, (k - delay) / (1 - delay));
@@ -1878,23 +1878,28 @@ export class Arena {
         this.screenFlash.alpha = 0.16;
         this.addEffect(this.screenFlash, 0.22, (k) => { this.screenFlash.alpha = 0.16 * (1 - k); });
       }
-      // Crédito: o ícone da skill que fez o estouro, no centro, por cima de tudo.
-      const icon = this.lastSkill ? this.iconFor(this.lastSkill) : null;
-      if (icon) {
-        const ic = new Sprite(icon);
-        ic.anchor.set(0.5);
-        const sc = 14 / Math.max(1, icon.width);
-        this.numbers.addChild(ic);
-        ic.position.set(Math.round(x), Math.round(y - 24));
-        this.addEffect(ic, 1.3, (k) => {
-          ic.scale.set(sc * (k < 0.15 ? 0.6 + (k / 0.15) * 0.4 : 1));
-          ic.alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-        }, () => ic.destroy());
-      }
     }
-    // "×N" do estouro (o mesmo formato do fim de cadeia); grande no completo, com "!" no recorde e no primeiro grande.
+    // "×N" do estouro (o mesmo formato do fim de cadeia), acima do contador de abates (o centro das mortes costuma ser
+    // ela); grande no completo, com "!" no recorde e no primeiro grande.
     const color = special ? '#ffe28a' : full ? '#ffb040' : '#ffc04a';
-    this.number(`x${n}${special ? '!' : ''}`, x, y - (full ? 40 : 30), color, full);
+    const text = `x${n}${special ? '!' : ''}`;
+    const ly = y - (full ? 54 : 46);
+    this.number(text, x, ly, color, full);
+    // Crédito: o ícone da skill que fez o estouro, ao lado do "×N" (no centro ele cobria a cabeça dela).
+    const icon = full && this.lastSkill ? this.iconFor(this.lastSkill) : null;
+    if (icon) {
+      const ic = new Sprite(icon);
+      ic.anchor.set(1, 1);
+      const sc = 12 / Math.max(1, icon.width);
+      const half = (text.length * GLYPH7_ADVANCE * glyphScale(this.res, full)) / 2;
+      this.numbers.addChild(ic);
+      ic.position.set(Math.round(x - half - 3), Math.round(ly));
+      this.addEffect(ic, 1.2, (k) => {
+        ic.y = Math.round(ly - 10 * Math.sqrt(k));
+        ic.scale.set(sc);
+        ic.alpha = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+      }, () => ic.destroy());
+    }
   }
 
   private dropFx(x: number, y: number, rarity: number, label: string, better: boolean): void {
