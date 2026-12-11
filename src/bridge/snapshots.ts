@@ -450,8 +450,11 @@ export interface CrucibleView {
     /** De onde vem o resto, por família de afixo (soma 1; i18n `family.<id>`), pela mesma conta do sorteio. */
     families: { family: string; chance: number }[];
   } | null;
-  /** Última fusão: o item novo, o destino de cada afixo (veio, novo, caiu) e a diferença absoluta quando a base está equipada. */
-  last: { item: ItemView; fate: { affixId: string; outcome: 'kept' | 'new' | 'lost' }[]; delta: { dps: number; life: number; ehp: number } | null; n: number } | null;
+  /**
+   * Última fusão: o item novo, o destino de cada afixo (veio, novo, caiu), a diferença absoluta quando a base está equipada
+   * e `top`: a fusão deu T1 (um afixo T1 que a base não tinha assim, a mesma regra do `top` da Bancada).
+   */
+  last: { item: ItemView; fate: { affixId: string; outcome: 'kept' | 'new' | 'lost' }[]; delta: { dps: number; life: number; ehp: number } | null; n: number; top: boolean } | null;
 }
 
 export interface BenchView {

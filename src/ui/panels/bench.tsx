@@ -159,7 +159,14 @@ function Forge({ state }: { state: StateSnapshot }) {
     crSeen.current = cn;
     setFused(cn);
     setShown(null);
-    play('drop2');
+    // o som da forja (F3, tabela "Forge"); o T1 da fusão vem um passo depois, como na revelação da Bancada. Movimento
+    // reduzido não tem sequência: um som só, o do T1 se veio.
+    const top = cr.last?.top === true && FORGE_SFX.top;
+    if (calm()) { const name = top || FORGE_SFX.strike; if (name) play(name); return; }
+    if (FORGE_SFX.strike) play(FORGE_SFX.strike);
+    if (!top) return;
+    const id = window.setTimeout(() => play(top), REVEAL_MS);
+    return () => window.clearTimeout(id);
   }, [cn]);
   const crResult = cr.last && fused !== null && cr.last.n === fused && cr.sel.donorIds.length === 0 && cr.sel.baseId === cr.last.item.id ? cr.last : null;
   const crPieces = selPieces(state, cr.sel);

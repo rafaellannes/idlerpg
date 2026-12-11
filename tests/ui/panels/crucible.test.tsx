@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { signal } from '@preact/signals';
 import fc from 'fast-check';
@@ -8,7 +8,9 @@ import type { StateSnapshot } from '../../../src/bridge/snapshots';
 import { setLang, t } from '../../../src/i18n';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
-import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
+import { BenchPanel, REVEAL_MS, resetBenchTool } from '../../../src/ui/panels/bench';
+import type { Sfx } from '../../../src/audio/sfx';
+import { setPrefs } from '../../../src/ui/prefs';
 import { addPiece, makeBase, removePiece, toggleKeep, type CrucibleSel } from '../../../src/ui/panels/crucible';
 import { RuntimeProvider, confirmRequest, type GameClient } from '../../../src/ui/runtime';
 import { makeItem } from '../../sim/helpers';
@@ -267,6 +269,70 @@ describe('Crisol na Bancada (esqueleto aprovado, docs/auditoria/2026-12-10-ui/pr
     expect(document.querySelector('.cr-feito')).toBeNull();
   });
 });
+
+describe('Crisol: o som da fusão é o da forja (tabela "Forge" da F3), não o do drop', () => {
+  afterEach(() => { vi.useRealTimers(); setPrefs({ reduceFx: false }); });
+
+  it('o worker diz que a fusão deu T1 só quando entra um T1 que a base não tinha', () => {
+    // Arrange
+    const { g, after } = fused();
+    const w = g.char!.equipment.weapon!;
+
+    // Act
+    const plain = after.crucible.last!.top;
+    w.affixes[0]!.tier = 1;
+    const withT1 = buildState(g, []).crucible.last!.top;
+
+    // Assert
+    // peças de nível 20 não sorteiam T1: a fusão sozinha não dá; um afixo que vira T1 depois dela dá
+    expect(after.crucible.last!.item.affixes.some((a) => a.tier === 1)).toBe(false);
+    expect(plain).toBe(false);
+    expect(withT1).toBe(true);
+  });
+
+  it.each([
+    { calm: false, top: false, now: ['forge'], later: [] },
+    { calm: false, top: true, now: ['forge'], later: ['forgeT1'] },
+    { calm: true, top: false, now: ['forge'], later: [] },
+    { calm: true, top: true, now: ['forgeT1'], later: [] },
+  ])('movimento reduzido $calm, T1 $top: toca $now e depois $later', ({ calm, top, now, later }) => {
+    // Arrange
+    vi.useFakeTimers();
+    setPrefs({ reduceFx: calm });
+    const { before, after, client } = fused();
+    after.crucible.last!.top = top;
+    const calls: string[] = [];
+    const sfx = { play: (name: string) => { calls.push(name); } } as unknown as Sfx;
+    const view = render(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={before} /></RuntimeProvider>);
+    fireEvent.click(screen.getByRole('radio', { name: /^Crisol/ }));
+    calls.length = 0;
+
+    // Act
+    view.rerender(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={after} /></RuntimeProvider>);
+    const first = [...calls];
+    vi.advanceTimersByTime(REVEAL_MS * 2);
+
+    // Assert
+    expect(first).toEqual(now);
+    expect(calls.slice(first.length)).toEqual(later);
+    expect(calls).not.toContain('drop2');
+  });
+});
+
+/** Uma fusão feita: o estado antes (Crisol montado) e depois, com o jogo e o cliente falso. */
+function fused(): { g: Game; before: StateSnapshot; after: StateSnapshot; client: GameClient } {
+  let base = '';
+  let donor = '';
+  const { g, state } = crucible((g, w, d) => {
+    base = w; donor = d;
+    const da = g.char!.inventory.find((x) => x.id === d)!;
+    const wa = g.char!.equipment.weapon!;
+    const free = da.affixes.find((a) => !wa.affixes.some((b) => b.id === a.id)) ?? da.affixes[0]!;
+    g.apply({ type: 'crucibleSet', baseId: w, donorIds: [d], keep: [{ itemId: d, affixId: free.id }] });
+  });
+  if (!g.apply({ type: 'recombine', baseId: base, donorIds: [donor], keep: state.crucible.sel.keep, confirm: true }).ok) throw new Error('fusão recusada');
+  return { g, before: state, after: buildState(g, []), client: fakeClient().client };
+}
 
 /** Bancada com a espada Primorosa equipada, outra espada Primorosa e uma Encantada na bolsa, um elmo e Cinza de sobra. */
 function crucible(setup: (g: Game, weapon: string, donor: string) => void): { g: Game; state: StateSnapshot } {

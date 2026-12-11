@@ -764,6 +764,12 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Som da fusão no Crisol (frente F10b, 2026-12-11)
+
+- A fusão toca o som da forja da F3 (`forge`) no lugar do drop Primoroso (`drop2`) e, se deu T1 (`crucible.last.top` do
+  worker: um afixo T1 que a base não tinha assim, pela mesma regra do `top` da Bancada), `forgeT1` um passo (`REVEAL_MS`)
+  depois. Movimento reduzido: um som só, o do T1 se veio. Testes em `tests/ui/panels/crucible.test.tsx`.
+
 ## Revelação da forja na Bancada (frente F10b, 2026-12-11)
 
 - **Feito:** o retorno da forja pela tabela "Forge" da skill game-feel. O worker manda em `bench.last.reveal` os afixos

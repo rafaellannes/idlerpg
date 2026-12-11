@@ -776,7 +776,7 @@ function crucibleView(g: Game): CrucibleView {
       costs: chk.costs.map((x) => ({ ...x, have: g.eco.balance(x.kind) })),
       families: rerollFamilies(baseOf(base).slot, chk.kept, inSel),
     } : null,
-    last: last && lastItem ? { item: itemView(g, lastItem, false), fate: last.fate, delta: last.delta, n: last.n } : null,
+    last: last && lastItem ? { item: itemView(g, lastItem, false), fate: last.fate, delta: last.delta, n: last.n, top: forgeReveal(g, last.before, lastItem).reveal.some((r) => r.top) } : null,
   };
 }
 

@@ -1123,3 +1123,6 @@ Formato: data — decisão — por quê.
   - **Golden da semente 2024 atualizado** (7 mapas, 513 abates, 404 de ouro; eram 6, 516 e 537): o Salão monta as salas
     de outro jeito.
 - **Vitrine com arte HD começa com a arte da zona carregada (2026-12-11, teste intermitente da morte do Arauto)**: a vitrine em pé roda a cena sem pausa até o chefe aparecer. A arte do Covil, pedida no primeiro quadro, então disputava corrida: quando o kit da sala chegava antes do atlas do Arauto, ele renascia sem arte HD, sem clipe de morte e sem corpo. No jogo isso não acontece, porque o Arauto só nasce na última sala, segundos depois. Regra para vitrines novas: `await arena.loadZone(zona)` antes de jogar a cena, e conferir `monstersHd` antes de checar morte ou corpo. Leituras logo depois de um golpe de chefe esperam o relógio da arena passar do instante (quadro a quadro), porque a pausa de impacto segura o relógio e uma leitura cedo vê o estado de antes.
+- **2026-12-11 — A fusão do Crisol soa como forja (F10b, tabela "Forge" da F3).** `forge` na hora e `forgeT1` 150 ms
+  depois quando a fusão deu T1 (o worker decide em `crucible.last.top`, reaproveitando `forgeReveal`); com movimento reduzido
+  não há sequência, como na Bancada: um som só, o `forgeT1` se veio T1, senão o `forge`.
