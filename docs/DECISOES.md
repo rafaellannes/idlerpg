@@ -895,3 +895,9 @@ Formato: data — decisão — por quê.
   Escala 1,15 no `MONSTER_ART` (97×175), aprovada pelo coordenador sobre a captura no Covil; gerar maior estourava o
   teto de 130 gerações (o Arauto custou 97). Golpe sudeste refeito com a corrente descendo até o chão (a versão
   anterior virava um bastão rosa) e nordeste refeito em v3 (a coroa sumia).
+- **2026-12-11 — Golpe dos monstros HD com o impacto no quadro do dano.** A arena toca o golpe desde o começo da
+  preparação a `MON_FPS.ataque` (13/s); o dano cai no quadro preparação × 13 (Arauto: 0,45 s → quadro 5). O PixelLab
+  põe o impacto onde quer (Arauto: sul no 5, sudeste no 2, leste no 8, norte no 7), então o mapa do `personagem.mjs`
+  aceita `{ "pasta", "quadros" }` por direção para reordenar sem gerar de novo; o rastro magenta pintado do golpe sul
+  (lia como flecha, e o brilho do golpe é do jogo) saiu. Teste em `tests/render/zoneArt.test.ts`: em todo atlas o golpe
+  de cada direção tem mais quadros que o quadro do dano. O Covil entra no `ZONE_ART` (fora do `ZONE_ORDER`).

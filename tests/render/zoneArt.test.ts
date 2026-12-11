@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
+import { MON_FPS } from '../../src/render/monsterAnim';
 import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
 
 describe('ZONE_ART', () => {
@@ -45,6 +46,40 @@ describe('arte das zonas em polimento', () => {
 
     // Assert
     expect(missing).toEqual([]);
+  });
+});
+
+describe('Covil da Ruptura', () => {
+  it('deve trazer o atlas HD da Cria e do Arauto quando a sala do Covil aparece (o Arauto era desenhado por código)', () => {
+    // Arrange
+    const lair = DATA.zones.ruptureBoss;
+
+    // Act
+    const art = ZONE_ART[lair.id];
+
+    // Assert
+    expect(art?.monsters.filter((m) => !(m in MONSTER_ART))).toEqual([]);
+    expect(art?.monsters).toContain(lair.boss);
+  });
+});
+
+describe('golpe dos atlas', () => {
+  it('o golpe de cada direção deve estar na tela quando o dano cai (fim da preparação), não acabar antes', () => {
+    // Arrange: o clipe começa com a preparação e toca a MON_FPS.ataque; o dano cai no quadro preparação × FPS.
+    const short: string[] = [];
+
+    // Act
+    for (const [kind, art] of Object.entries(MONSTER_ART)) {
+      const hit = Math.floor(DATA.monsterById.get(kind)!.windup * MON_FPS.ataque);
+      if (!Number.isFinite(hit)) short.push(`${kind}: sem preparação nos dados`);
+      const anims = (art.data as { animations: Record<string, string[]> }).animations;
+      for (const [name, frames] of Object.entries(anims)) {
+        if (name.startsWith('ataque/') && frames.length <= hit) short.push(`${kind} ${name}: ${frames.length} quadros, dano no ${hit}`);
+      }
+    }
+
+    // Assert
+    expect(short).toEqual([]);
   });
 });
 

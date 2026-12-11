@@ -743,7 +743,7 @@ export class Arena {
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
       badgeFramed: this.badge?.children[0] instanceof NineSliceSprite ? 1 : 0,
-      monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
+      monsters: this.monsters.size, monstersHd: [...this.monsters.values()].filter((v) => v.art).length, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
       trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
       bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,

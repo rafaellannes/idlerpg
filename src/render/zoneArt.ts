@@ -8,6 +8,8 @@ import patioData from '../assets/rooms/patio.json';
 import patioUrl from '../assets/rooms/patio.png';
 import salaoData from '../assets/rooms/salao.json';
 import salaoUrl from '../assets/rooms/salao.png';
+import arautoData from '../assets/sprites/arauto.json';
+import arautoUrl from '../assets/sprites/arauto.png';
 import carcereiroData from '../assets/sprites/carcereiro.json';
 import carcereiroUrl from '../assets/sprites/carcereiro.png';
 import castelaData from '../assets/sprites/castela.json';
@@ -42,6 +44,8 @@ export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; 
   frost_lady: { data: castelaData, url: castelaUrl, scale: 1.2 },
   coffer_guard: { data: guardaData, url: guardaUrl, scale: 1 },
   rupture_spawn: { data: criaData, url: criaUrl, scale: 0.85 },
+  // 1,15: na escala 1 o Arauto tinha o peso de corpo do Carcereiro (84×152 contra 106×130); ver DECISOES.
+  rupture_herald: { data: arautoData, url: arautoUrl, scale: 1.15 },
 };
 
 /** Tipos sem atlas próprio que usam o desenho de outro em outro tamanho (sala de enxame, até a arte da F8). */
@@ -54,6 +58,9 @@ export const MONSTER_ALIAS: Readonly<Record<string, { of: string; scale: number 
 export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: readonly string[] }>> = {
   z1: { palette: 'courtyard', monsters: ['skeleton', 'imp', 'jailer'] },
   z2: { palette: 'hall', monsters: ['skeleton', 'knight', 'wraith', 'frost_lady'] },
+  // Covil da Ruptura: fora da campanha (não está em ZONE_ORDER); a arte vem quando a primeira sala dele aparece, e o
+  // Arauto só nasce na última sala.
+  rupture_lair: { palette: 'rupture', monsters: ['rupture_spawn', 'rupture_herald'] },
 };
 export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
 

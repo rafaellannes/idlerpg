@@ -1110,3 +1110,12 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
     - o texto "Na arena" da carta: espera os textos da F3b;
     - a prateleira do Mercador: com a F1;
     - na vista das Insígnias, só as skills da barra se escolhem pela vaga; uma skill fora da barra se escolhe nos Ranks.
+### Arauto da Ruptura em HD (F8, 2026-12-11)
+
+- **Feito:** atlas `src/assets/sprites/arauto.{png,json}` (PixelLab semente 12, estilo da Cria; 98 quadros únicos, 296 KB),
+  `rupture_herald` com escala 1,15 no `MONSTER_ART` e o Covil (`rupture_lair`) no `ZONE_ART`: a arte vem quando a primeira
+  sala do Covil aparece (o Arauto só nasce na última). Luz de borda lavanda e brilho magenta no empacotamento
+  (`personagem.mjs`, campos `borda` e `brilho`); golpe com o impacto no quadro 5 nas cinco direções (campo `quadros`).
+  Custo: 97 gerações. Testes: o Covil tem atlas para os seus monstros; em todo atlas o golpe ainda está na tela quando o
+  dano cai; vitrine `covil-arauto` em `art/raw/fx-vitrine` (anda, golpeia, morre; confere que a vista usa o atlas HD).
+- **Próximo:** Elite Conjurador (plano do PixelLab), hoje o Espectro ×1,2.

@@ -261,6 +261,26 @@ describe('vitrine de efeitos dos monstros', () => {
   });
 });
 
+describe('vitrine do Arauto da Ruptura no Covil', () => {
+  it('anda até a heroína, golpeia com a corrente e morre com o atlas HD (não o desenho por código)', async () => {
+    // Arrange
+    const s = await stage(DATA.zones.ruptureBoss.id);
+    const i = foe(s.run, 'rupture_herald', 'boss', 4.5, -2);
+    let seen = { monsters: 0, hd: 0 };
+
+    // Act
+    await play(s, 'covil-arauto', 44, [1, 4, 8, 12, 16, 20, 24, 28, 31, 34, 38, 43], (t) => {
+      if (t === 10) seen = { monsters: arena.debugInfo().monsters ?? 0, hd: arena.debugInfo().monstersHd ?? 0 };
+      if (t === 28) s.run.kill(i);
+    });
+
+    // Assert
+    expect(seen.monsters).toBeGreaterThan(0);
+    expect(seen.hd).toBe(seen.monsters);
+    expect(errors).toEqual([]);
+  });
+});
+
 describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, drops, pico)', () => {
   it('crítico: número maior com "!", estrela maior e tremida', async () => {
     // Arrange
@@ -651,6 +671,8 @@ async function stage(zone: string, circle = 0): Promise<Stage> {
   c.progress.cleared = ['z1', 'z2', 'z3', 'z4'];
   if (circle > 0) c.progress.circles = true;
   c.mapChoice = { zone, circle };
+  // O Covil da Ruptura não é escolhido no mapa: entra pelo Coração (pendingLair), como no jogo.
+  if (zone === DATA.zones.ruptureBoss.id) g.s.pendingLair = true;
   g.tick();
   const run = g.run!;
   run.mon.clear();
