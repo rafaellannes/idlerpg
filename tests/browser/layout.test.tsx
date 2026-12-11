@@ -12,6 +12,7 @@ import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { Arena } from '../../src/render/arena';
+import { PAN_KEEP } from '../../src/render/viewport';
 import { RoomSender } from '../../src/worker/roomSender';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
@@ -1010,11 +1011,30 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
     expect(faixa.top).toBeGreaterThanOrEqual(nome.bottom);
     expect(faixa.bottom).toBeLessThanOrEqual(bloco.top);
     expect(bloco.top - faixa.bottom).toBeLessThanOrEqual(16);
-    // a barra do chefe à vista, por cima do nome da área (antes ficava atrás do cartão das salas)
+    // a barra do chefe à vista, por cima do nome da área (antes ficava atrás do cartão das salas), e a câmera com os dois
+    // em quadro, longe das bordas (o Arauto ficava cortado na borda direita, com a heroína no centro)
     if (cena === 'covil-chefe') {
+      const d = a.debugInfo();
+      expect(d.bossOn).toBe(1);
+      expect(Math.abs(d.heroSx! - d.bossSx!)).toBeLessThanOrEqual(d.viewW! - 2 * PAN_KEEP);
+      for (const sx of [d.heroSx!, d.bossSx!]) {
+        expect(sx).toBeGreaterThanOrEqual(PAN_KEEP - 2);
+        expect(sx).toBeLessThanOrEqual(d.viewW! - PAN_KEEP + 2);
+      }
       const r = chefe!.getBoundingClientRect();
       expect(r.bottom).toBeLessThanOrEqual(nome.top + 1);
       expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.chefe')).toBe(chefe);
+      // o Arauto cai: a câmera fica com a morte dele até o fim, não volta para a heroína no meio dela
+      const run = g.run!;
+      for (let i = 0; i < run.mon.n; i++) if (run.mon.alive[i] && run.mon.tier[i] === 3) run.kill(i);
+      g.tick();
+      feed(g);
+      await new Promise((r) => setTimeout(r, 250));
+      const morto = a.debugInfo();
+      expect(morto.bossDying).toBeGreaterThan(0);
+      expect(morto.bossOn).toBe(1);
+      expect(morto.bossSx).toBeGreaterThanOrEqual(PAN_KEEP - 2);
+      expect(morto.bossSx).toBeLessThanOrEqual(morto.viewW! - PAN_KEEP + 2);
     }
   });
 });

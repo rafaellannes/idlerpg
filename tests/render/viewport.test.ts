@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { fitViewport, panOffset, roomRect } from '../../src/render/viewport';
+import { fitViewport, PAN_KEEP, panFocus, panOffset, roomRect } from '../../src/render/viewport';
 
 describe('fitViewport', () => {
   it('deve usar escala 5 e centralizar a sala numa tela 1920×1080', () => {
@@ -149,5 +149,57 @@ describe('panOffset', () => {
   it('deve centralizar quando a sala cabe inteira', () => {
     // Act + Assert
     expect(panOffset(50, 384, 320)).toBe(32);
+  });
+});
+
+describe('panFocus (sala do chefe no celular em pé)', () => {
+  it('deve olhar para a heroína quando não há chefe', () => {
+    // Act + Assert
+    expect(panFocus(70, null, 180)).toBe(70);
+  });
+
+  it('deve olhar para o meio da heroína e do chefe quando os dois cabem', () => {
+    // Act + Assert
+    expect(panFocus(120, 200, 180)).toBe(160);
+  });
+
+  it('deve guardar a heroína longe da borda quando o chefe está longe demais', () => {
+    // Act + Assert
+    expect(panFocus(40, 300, 180)).toBe(40 + 90 - PAN_KEEP);
+  });
+
+  const room = 320;
+  const pos = fc.double({ min: 0, max: room, noNaN: true });
+  const view = fc.integer({ min: 120, max: room - 1 });
+
+  it('deve manter a heroína na tela, a PAN_KEEP da borda ou na borda da sala', async () => {
+    await fc.assert(fc.property(pos, pos, view, (hero, boss, w) => {
+      // Act
+      const sx = hero + panOffset(panFocus(hero, boss, w), w, room);
+
+      // Assert (1 px do arredondamento do deslocamento)
+      expect(sx).toBeGreaterThanOrEqual(Math.min(PAN_KEEP, hero) - 1);
+      expect(sx).toBeLessThanOrEqual(w - Math.min(PAN_KEEP, room - hero) + 1);
+    }));
+  });
+
+  it('deve mostrar o chefe também sempre que os dois cabem com folga', async () => {
+    await fc.assert(fc.property(pos, pos, view, (hero, boss, w) => {
+      fc.pre(Math.abs(hero - boss) <= w - 2 * PAN_KEEP);
+
+      // Act
+      const sx = boss + panOffset(panFocus(hero, boss, w), w, room);
+
+      // Assert
+      expect(sx).toBeGreaterThanOrEqual(0);
+      expect(sx).toBeLessThanOrEqual(w);
+    }));
+  });
+
+  it('não deve mudar nada quando a sala cabe inteira', async () => {
+    await fc.assert(fc.property(pos, pos, (hero, boss) => {
+      // Act + Assert
+      expect(panOffset(panFocus(hero, boss, 384), 384, room)).toBe(panOffset(hero, 384, room));
+    }));
   });
 });

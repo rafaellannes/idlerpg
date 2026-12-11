@@ -1308,3 +1308,16 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - No jogo de verdade com devicePixelRatio 2 (360×780): arena com 460 px e a sala em 2× com o pixel nítido; axe sem
   violações em 360, 375 e 768.
 - Capturas antes e depois: `docs/auditoria/2026-12-11-f10/arena-retrato/`.
+
+### Câmera da sala do chefe no celular em pé, frente F10 (2026-12-11)
+
+- Na sala do chefe a câmera em pé enquadra a heroína e o chefe juntos: olha para o meio dos dois, presa à sala, sem
+  deixar a heroína a menos de 28 px lógicos da borda (`panFocus` em `render/viewport.ts`); enquanto o chefe cai, fica
+  com a morte dele. Antes, em 360 px, o Arauto ficava colado na borda direita (157 de 180 px lógicos), cortado.
+- Testes: propriedades em `tests/render/viewport.test.ts` (a heroína sempre à vista; o chefe à vista sempre que os dois
+  cabem; nada muda quando a sala cabe inteira) e, na vitrine em pé (`layout.test.tsx`), os dois longe das bordas no
+  chefe do Covil em 360, 375 e 768 e a câmera com o Arauto durante a morte dele (falha sem a correção).
+  `debugInfo()` da arena ganhou `viewW`, `heroSx`, `bossOn` e `bossSx`.
+- A captura do Covil entregue com a arena em pé tinha o kit antigo: foi tirada antes do rebase sobre o kit novo da F8
+  (ba8ba6b). A cena do teste já usa o Covil certo (`pendingLair`, bioma do `ruptureBoss`); as capturas foram refeitas.
+- Capturas: `docs/auditoria/2026-12-11-f10/camera-chefe/`.

@@ -56,7 +56,7 @@ import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurroun
 import { EraAir, type AirTextures } from './atmosphere';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
-import { fitViewport, panOffset, roomRect } from './viewport';
+import { fitViewport, panFocus, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
 import { DROP_REVEAL } from './dropLook';
 import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
@@ -351,6 +351,8 @@ export class Arena {
   private viewScale = 1;
   /** Celular em pé: a sala é mais larga que a tela e a câmera segue a heroína. */
   private pan = false;
+  /** Chefe vivo na sala (px da sala, interpolado), para a câmera do celular em pé enquadrar os dois; null sem chefe. */
+  private bossPx: number | null = null;
   private readonly monsters = new Map<number, MonsterView>();
   private corpses: Corpse[] = [];
   /** Arte por zona carregada sob demanda (render/zoneArt.ts): kits por paleta, atlas e arte por monstro. */
@@ -441,6 +443,8 @@ export class Arena {
   private frameCorpses: Corpse[] = [];
   /** Até quando (relógio da arena) o chefe está morrendo: a coluna de luz e o drop esperam o clipe acabar. */
   private bossDyingUntil = 0;
+  /** Onde o chefe caiu (px da sala): a câmera do celular em pé segue enquadrando a morte dele até ela acabar. */
+  private bossDeathPx = 0;
   /** Sala de enxame: conjuração com crias neste quadro, crias mortas desde o início da sala e se ela está ativa. */
   private broodNow = false;
   private swarmKills = 0;
@@ -756,7 +760,7 @@ export class Arena {
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
-    this.ox = this.pan ? panOffset(this.hx * TILE, v.logicalW, ARENA_W) : v.offsetX;
+    this.ox = this.pan ? panOffset(panFocus(this.hx * TILE, this.bossPx, v.logicalW), v.logicalW, ARENA_W) : v.offsetX;
     this.oy = v.offsetY; this.lw = v.logicalW; this.lh = v.logicalH;
     this.world.position.set(this.ox, this.oy);
     this.fade.width = this.lw;
@@ -829,6 +833,7 @@ export class Arena {
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
       bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,
       heroClip: HERO_CLIPS.indexOf(this.heroClipNow), view: this.viewScale,
+      viewW: this.lw, heroSx: this.heroPx + this.ox, bossOn: this.bossPx === null ? 0 : 1, bossSx: (this.bossPx ?? 0) + this.ox,
     };
   }
 
@@ -1008,7 +1013,11 @@ export class Arena {
     this.quietDeaths = call !== null && quietCommonDeaths(call.tier);
     if (this.quietDeaths) for (const c of this.frameCorpses) c.fast = c.v.tier < 1;
     // Antes de desenhar os eventos: o drop do chefe pode vir no mesmo quadro, antes ou depois do "die".
-    for (const c of this.frameCorpses) if (c.v.tier === 3) this.bossDyingUntil = Math.max(this.bossDyingUntil, this.time + deathSeconds(c.v.art!.counts));
+    for (const c of this.frameCorpses) {
+      if (c.v.tier !== 3) continue;
+      this.bossDyingUntil = Math.max(this.bossDyingUntil, this.time + deathSeconds(c.v.art!.counts));
+      this.bossDeathPx = c.v.x * TILE;
+    }
     this.frameCorpses.length = 0;
     this.framePyre.length = 0;
     this.frameTrigs.length = 0;
@@ -3413,9 +3422,12 @@ export class Arena {
     if (!f) return;
 
     // Monstros
+    // chefe vivo, ou caindo (a câmera fica com a morte dele até o fim)
+    this.bossPx = this.bossDyingUntil > this.time ? this.bossDeathPx : null;
     for (const v of this.monsters.values()) {
       const x = (v.px + (v.x - v.px) * k) * TILE;
       const y = (v.py + (v.y - v.py) * k) * TILE;
+      if (v.tier === 3 && v.seen === this.frameStamp) this.bossPx = x;
       const moving = Math.abs(v.x - v.px) + Math.abs(v.y - v.py) > 0.01;
       const bob = this.opts.testMode ? 0 : moving ? Math.round(Math.sin(this.time * 14 + v.x) * 0.8) : 0;
       // Recuo de 1 px para longe da heroína enquanto o golpe pisca (peso do acerto).
@@ -3505,8 +3517,8 @@ export class Arena {
       this.heroAura.alpha = awakeNow ? 0.75 + 0.25 * Math.sin(this.time * 9) : 0.6 + 0.2 * pulse;
     }
     if (this.pan) {
-      // Câmera suave atrás da heroína; o fundo de rocha acompanha para não descolar da sala.
-      const target = panOffset(hx, this.lw, ARENA_W);
+      // Câmera suave atrás da heroína (na sala do chefe, no meio dos dois); o fundo de rocha acompanha a sala.
+      const target = panOffset(panFocus(hx, this.bossPx, this.lw), this.lw, ARENA_W);
       this.ox = this.opts.testMode ? target : this.ox + (target - this.ox) * Math.min(1, dt * 5);
       this.backdrop.tilePosition.set(Math.round(this.ox), this.oy);
     }

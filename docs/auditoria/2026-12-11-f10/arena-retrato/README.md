@@ -8,6 +8,8 @@ enxuto, o cartão da heroína menor.
 - `comparar-360.png`: 360×780, da esquerda para a direita, Pátio antes e depois, sala de enxame antes e depois, chefe
   do Covil antes e depois (vitrine `tests/browser/layout.test.tsx`, "arena no celular em pé": arena e HUD juntos, como
   no `GameScreen`, com todas as 9 telas no menu, a pior altura de barra).
+  Refeita depois do kit novo do Covil (ba8ba6b) e da câmera da sala do chefe: os "depois" têm o kit novo; o "antes"
+  do Covil ainda mostra o kit antigo, porque é de antes das duas mudanças.
 - `comparar-768-covil.png`: 768×1024, chefe do Covil antes e depois (a sala passa de 2× para 3×).
 - `jogo-patio-360-dpr2.png`: o jogo de verdade (`?test=1`) em 360×780 com devicePixelRatio 2: a sala em 2× com o
   pixel nítido (resolução 4, múltiplo da arte HD).

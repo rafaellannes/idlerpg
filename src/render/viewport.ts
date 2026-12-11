@@ -52,6 +52,20 @@ export function panOffset(heroX: number, viewW: number, roomW: number): number {
   return Math.min(0, Math.max(viewW - roomW, Math.round(viewW / 2 - heroX)));
 }
 
+/** Distância mínima (pixels lógicos) entre a heroína e a borda da tela quando a câmera enquadra o chefe junto. */
+export const PAN_KEEP = 28;
+
+/**
+ * Para onde a câmera do celular em pé olha: na heroína, ou, com o chefe na sala, no meio dos dois, sem deixar a heroína a
+ * menos de `keep` da borda. Se os dois não cabem, ela fica à vista e o chefe entra quando ela se aproxima. O resultado
+ * vai para `panOffset`, que prende a câmera à sala.
+ */
+export function panFocus(heroX: number, bossX: number | null, viewW: number, keep = PAN_KEEP): number {
+  if (bossX === null) return heroX;
+  const reach = Math.max(0, viewW / 2 - keep);
+  return Math.min(heroX + reach, Math.max(heroX - reach, (heroX + bossX) / 2));
+}
+
 /** Retângulo da sala em pixels da janela (para a vinheta do CSS escurecer só o que fica fora dela). */
 export function roomRect(v: Viewport, roomW: number, roomH: number): { x: number; y: number; w: number; h: number } {
   return { x: v.offsetX * v.scale, y: v.offsetY * v.scale, w: roomW * v.scale, h: roomH * v.scale };
