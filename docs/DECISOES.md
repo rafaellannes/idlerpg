@@ -1346,3 +1346,7 @@ Formato: data — decisão — por quê.
   inteira rodando: a vitrine esperava 1,8 s de parede pelo kit da sala, e o kit chegando no meio da cena remonta a sala
   (`setRoom`), que zera manchas e monstros (resultado 80 de 120). Agora `stage()` espera `loadZone` e o relógio da arena;
   caso novo com o kit atrasado em 4,2 s falha sem a correção.
+- **2026-12-11 — Kit da sala atrasado troca só a arte (F3).** Antes, o kit chegando depois da sala remontava tudo
+  (`setRoom`) e apagava monstros, corpos e manchas no meio da luta. Agora `setRoom(view, true)` refaz só chão, luz e
+  muralha (e a escala, se a densidade mudou) e deixa a sala viva como está. Teste novo com a simulação de verdade e o kit
+  atrasado (tests/browser/kitAtrasado.test.ts); capturas em art/raw/kit-atrasado.

@@ -746,12 +746,10 @@ export class Arena {
       image.src = src.url;
       await image.decode();
       this.kits[palette] = { data: src.data, image };
-      // A sala atual era desta paleta e foi montada sem o kit: monta de novo com a arte HD.
+      // A sala atual era desta paleta e foi montada sem o kit: troca só a arte dela por HD, sem refazer a sala viva
+      // (os monstros, os corpos e as manchas ficam; refazer apagava tudo isso no meio da luta).
       const last = this.lastRoom;
-      if (last && last.view.palette === palette) {
-        this.setRoom(last.view);
-        this.roomKey = last.key;
-      }
+      if (last && last.view.palette === palette) this.setRoom(last.view, true);
     });
   }
 
@@ -1221,12 +1219,15 @@ export class Arena {
     this.monsters.delete(id);
   }
 
-  private setRoom(view: RoomView): void {
-    this.roomKey = '';
-    this.stains.clear();
-    this.kinds = view.kinds;
-    for (const [id, v] of this.monsters) this.removeMonster(id, v);
-    this.clearCorpses();
+  /** Monta a sala. Com `artOnly`, a sala viva continua (a arte HD chegou depois da sala): troca só chão, luz e muralha. */
+  private setRoom(view: RoomView, artOnly = false): void {
+    if (!artOnly) {
+      this.roomKey = '';
+      this.stains.clear();
+      this.kinds = view.kinds;
+      for (const [id, v] of this.monsters) this.removeMonster(id, v);
+      this.clearCorpses();
+    }
     for (const t of this.roomTextures) t.destroy(true);
     for (const l of this.lights) { l.glow.destroy(); l.flame?.destroy(); }
     this.lights = [];
@@ -1282,6 +1283,7 @@ export class Arena {
     const atm = view.atmosphere;
     this.heroLamp.i = atm.heroLight;
     const fire = built.lights.filter((l) => l.kind === 'ember' || l.kind === 'lava' || l.kind === 'torch').map((l) => ({ x: l.x, y: l.y }));
+    if (artOnly) return;
     this.air.setRoom(atm, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, { x: -this.ox, y: -this.oy, w: this.lw, h: this.lh }, fire, this.opts.reduceFx());
     this.marks?.setRoom(view);
     this.leapTarget = null;
