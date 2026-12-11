@@ -35,6 +35,12 @@ const tap: BrowserCommand<[selector: string]> = async (ctx, selector) => {
   lastTouch = Date.now();
 };
 
+/** Toque de dedo num ponto do elemento (`x`, `y` a partir do canto dele): por exemplo, no fundo fora de uma janela. */
+const tapAt: BrowserCommand<[selector: string, x: number, y: number]> = async (ctx, selector, x, y) => {
+  await ctx.iframe.locator(selector).first().tap({ position: { x, y } });
+  lastTouch = Date.now();
+};
+
 /** CPU mais lenta (Chromium, por CDP), para reproduzir a máquina carregada nos testes de toque; 1 volta ao normal. */
 const throttle: BrowserCommand<[rate: number]> = async (ctx, rate) => {
   const cdp = await ctx.page.context().newCDPSession(ctx.page);
@@ -121,7 +127,7 @@ export default defineConfig({
             }),
             instances: [{ browser: 'chromium', viewport: { width: 360, height: 780 } }],
             screenshotFailures: false,
-            commands: { tap, throttle, touchHold, touchDrag, touchGap },
+            commands: { tap, tapAt, throttle, touchHold, touchDrag, touchGap },
           },
         },
       },

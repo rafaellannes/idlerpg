@@ -40,7 +40,7 @@ afterEach(() => {
 describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
   it('o primeiro toque numa peça da bolsa seleciona e mostra a carta com as ações, dentro da tela', async () => {
     // Arrange
-    await mount();
+    const sent = await mount();
     const before = itemTop(0);
 
     // Act
@@ -57,6 +57,9 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
       return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 ? [] : [`${b.textContent} ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)}`];
     });
     expect(fora).toEqual([]);
+    // o toque só escolhe: se um clique atrasado equipasse a peça, a dica de cima sumia e a grade subia 39 px (falha rara
+    // vista pela F10c antes da correção do clique do toque lento); assim a causa aparece direto, e não como deslocamento
+    expect(sent).toEqual([]);
     expect(itemTop(0)).toBe(before);
     expect(document.querySelector('.carta:not(.presa)')).toBeNull();
   });

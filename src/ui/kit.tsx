@@ -199,15 +199,34 @@ export function Num({ value, format = fmt }: { value: number; format?: (v: numbe
   return <span class={`num ${dir ? `num-${dir}` : ''}`}>{format(shown)}</span>;
 }
 
+/**
+ * Janelas do kit abertas por cima da tela (Modal): uma pilha. Esc e o × fecham só a de cima. O Esc é tratado num lugar
+ * só (`onGameKey`, registrado pelo App): antes, o App e cada Modal escutavam o Esc no window, o do App rodava primeiro e
+ * fechava também a Tela do Herói (achado da F10b).
+ */
+const layers: { close: () => void }[] = [];
+
+/** Fecha a janela do kit de cima, se houver; devolve se fechou (aí o Esc não fecha mais nada). */
+export function closeTopLayer(): boolean {
+  const top = layers.at(-1);
+  if (!top) return false;
+  top.close();
+  return true;
+}
+
 export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
+  // a camada entra na pilha ao abrir e sai ao fechar; o fechamento usa sempre o onClose mais recente
+  const close = useRef(p.onClose);
+  close.current = p.onClose;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [p.onClose]);
+    const layer = { close: () => close.current() };
+    layers.push(layer);
+    return () => { const i = layers.indexOf(layer); if (i >= 0) layers.splice(i, 1); };
+  }, []);
   return (
     <div class="modal-backdrop" onClick={p.onClose}>
       <div class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+        <button type="button" class="fechar modal-fechar" aria-label={t('act.closeWhat', { what: p.title })} onClick={p.onClose}>×</button>
         <h2>{p.title}</h2>
         <div class="modal-body">{p.children}</div>
         {p.actions ? <div class="modal-actions">{p.actions}</div> : null}

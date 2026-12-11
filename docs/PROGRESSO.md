@@ -785,6 +785,16 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   novo do kit (`ActionButton`: ferro com borda de brasa, 44 px; também em "Aprender" e "Pôr na barra"). No toque, todo
   passo do guia tem texto próprio, sem tecla ("Toque em Talentos, no menu de baixo…"), com teste por passo e teste no
   projeto de toque.
+- **F10, Esc e janelas do kit (2026-12-10, achado da F10b):** Esc numa janela do kit (Modal, como a confirmação do
+  Redistribuir) fechava também a Tela do Herói: o App e o Modal escutavam o Esc no window e o do App rodava primeiro.
+  Agora as janelas do kit ficam numa pilha (`closeTopLayer` em `kit.tsx`) e o teclado do jogo (`onGameKey`, em
+  `src/ui/keys.ts`, extraído do App) fecha primeiro a de cima. O Modal ganhou o × (44 px) para o toque. Testes: Esc
+  duas vezes (a janela, depois a tela), o × e o toque fora no projeto de toque.
+- **F10, falhas raras dos testes de toque (2026-12-10):** a da bolsa (a peça andando 39 px) era o clique atrasado do
+  toque lento equipando a peça pela carta recém-aberta: a dica de duas linhas acima da grade some ao equipar. A causa já
+  estava corrigida neste branch; o teste agora exige que o toque não mande comando, para a causa aparecer direto. A de
+  Atributos não se reproduziu (nem com a CPU 24 × mais lenta, que não alonga o toque); o teste registra quanto o dedo
+  ficou, para a próxima falha dizer se o toque virou "segurar".
 
 ### Parte 3 refeita: marca gravada no chão (2026-12-10)
 

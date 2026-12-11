@@ -10,8 +10,8 @@ import { HeroScreen } from './heroScreen';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
 import { hudBox, hudScale, isPortrait, portraitScale } from './layout';
 import { primeSeen } from './seen';
-import { TAB_ORDER, closeWindow, openWindow, toggleWindow, type TabId } from './nav';
-import { keyAction } from './hotkeys';
+import { TAB_ORDER, openWindow, type TabId } from './nav';
+import { onGameKey } from './keys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
 import { BenchPanel, BenchPocket } from './panels/bench';
@@ -73,10 +73,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       sfx?.unlock();
-      const a = keyAction({ key: e.key, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, tag: (e.target as HTMLElement | null)?.tagName ?? '' }, prefs.peek().singleKey);
-      if (!a) return;
-      if ('close' in a) { closeWindow(); return; }
-      if (state && (state.tabs.includes(TAB_UNLOCK[a.open]) || a.open === 'settings')) toggleWindow(a.open);
+      onGameKey(e, (tab) => !!state && (state.tabs.includes(TAB_UNLOCK[tab]) || tab === 'settings'));
     };
     const unlock = () => sfx?.unlock();
     addEventListener('keydown', onKey);

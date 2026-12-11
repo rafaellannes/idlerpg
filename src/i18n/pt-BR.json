@@ -288,6 +288,7 @@
   "equip.act.sell": "Vender por {v} de ouro",
   "equip.act.ash": "Desmanchar por {v} de Cinza Arcana",
   "act.close": "Fechar",
+  "act.closeWhat": "Fechar {what}",
   "act.confirm": "Confirmar",
   "act.cancel": "Cancelar",
   "act.undo": "Desfazer",

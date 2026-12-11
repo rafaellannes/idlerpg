@@ -236,7 +236,10 @@ small { font-size: var(--fs-s); }
 
 /* ── Modal ── */
 .modal-backdrop { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 50; padding: 16px; }
-.modal { background: var(--panel); border: 2px solid var(--gold); padding: 12px; max-width: 420px; width: 100%; border-radius: var(--r); box-shadow: 0 8px 32px #000; }
+.modal { position: relative; background: var(--panel); border: 2px solid var(--gold); padding: 12px; max-width: 420px; width: 100%; border-radius: var(--r); box-shadow: 0 8px 32px #000; }
+/* o × da janela do kit (no toque não há Esc): alvo de 44 px no canto */
+.modal .modal-fechar { right: 4px; top: 4px; width: 44px; height: 44px; font-size: var(--fs-t); line-height: 40px; }
+.modal h2 { padding-right: 48px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 /* ── Animações (desligadas em "reduzir efeitos") ── */

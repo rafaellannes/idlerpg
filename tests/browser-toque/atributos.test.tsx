@@ -24,14 +24,23 @@ describe('Atributos no celular em pé, com toque de verdade', () => {
     // Arrange
     const sent = await mount();
     const top = Math.round(document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!.getBoundingClientRect().top);
+    // falha rara (1 em 4 rodadas completas, teste de 4,8 s) sem causa achada: o toque guarda quanto o dedo ficou, para a
+    // próxima falha dizer se foi um toque que virou "segurar" (≥ 500 ms põe todos os pontos) ou a roda que andou
+    const at: Record<string, number> = {};
+    const note = (e: Event) => { at[e.type] = performance.now(); };
+    addEventListener('pointerdown', note, true);
+    addEventListener('pointerup', note, true);
 
     // Act
     await commands.tap('.emblema[data-attr="vit"]');
     await new Promise((r) => setTimeout(r, 100));
+    removeEventListener('pointerdown', note, true);
+    removeEventListener('pointerup', note, true);
+    const why = `dedo ${Math.round((at.pointerup ?? NaN) - (at.pointerdown ?? NaN))} ms`;
 
     // Assert
-    expect(sent).toEqual([{ type: 'allocAttr', attr: 'vit', n: 1 }]);
-    expect(Math.round(document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!.getBoundingClientRect().top)).toBe(top);
+    expect(sent, why).toEqual([{ type: 'allocAttr', attr: 'vit', n: 1 }]);
+    expect(Math.round(document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!.getBoundingClientRect().top), why).toBe(top);
     expect(document.querySelector('.carta')).toBeNull();
   });
 
