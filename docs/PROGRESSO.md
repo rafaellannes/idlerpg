@@ -1225,3 +1225,5 @@ e do item. Vitrines: `tests/browser/monstros.test.ts` e `tests/browser/chefe.tes
 - **Candidato a carregar sob demanda:** o atlas da heroína (445 KB) entra no download inicial. Se o orçamento apertar,
   os golpes das skills (giro, salto, pancada, grito) podem ir num atlas à parte, carregado depois do primeiro mapa (no
   começo ela só usa o ataque).
+
+F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (anel e disco em faixas). Bench pico CPU 4×, mediana de 3: master 3,9 ms por quadro, 1% pior 16,8 ms; com o anel 4,0 ms e 15,9 ms.
