@@ -127,13 +127,31 @@ function ruleText(c: MapsView['circles'][number]): string {
   return c.rule ? t('maps.rule', { name: t(`rule.${c.rule}`), desc: t(`rule.${c.rule}.desc`, c.ruleParams) }) : '';
 }
 
-/** A segunda regra: já valendo, ou depois de quantos mapas neste Círculo. */
-function lateText(c: MapsView['circles'][number]): string {
+/**
+ * A segunda regra em três partes: o rótulo (já valendo, ou depois de quantos mapas neste Círculo), o nome e a descrição.
+ * Falta: só o nome, para a regra não crescer a ponto de empurrar o botão (o texto inteiro vem quando ela vale).
+ */
+function lateParts(c: MapsView['circles'][number]): { label: string; name: string; desc: string | null } | null {
   const l = c.late;
-  if (!l) return '';
-  const name = t(`rule.${l.rule}`);
-  // Falta: só o nome, para a regra não crescer a ponto de empurrar o botão (o texto inteiro vem quando ela vale).
-  return l.mapsLeft === 0 ? t('maps.late.on', { name, desc: t(`rule.${l.rule}.desc`, l.ruleParams) }) : t(l.mapsLeft === 1 ? 'maps.late.next' : 'maps.late.soon', { name, n: l.mapsLeft });
+  if (!l) return null;
+  const label = l.mapsLeft === 0 ? t('maps.late.label.on') : t(l.mapsLeft === 1 ? 'maps.late.label.next' : 'maps.late.label.soon', { n: l.mapsLeft });
+  return { label, name: t(`rule.${l.rule}`), desc: l.mapsLeft === 0 ? t(`rule.${l.rule}.desc`, l.ruleParams) : null };
+}
+
+function lateText(c: MapsView['circles'][number]): string {
+  const p = lateParts(c);
+  return p ? `${p.label} ${p.name}.${p.desc ? ` ${p.desc}` : ''}` : '';
+}
+
+/** A segunda regra numa linha só dela, abaixo da regra do Círculo: rótulo, nome em destaque e, valendo, a descrição. */
+function LateRule({ circle }: { circle: MapsView['circles'][number] }) {
+  const p = lateParts(circle);
+  if (!p) return null;
+  return (
+    <p class="mp-regra mp-regra-extra">
+      <span class="mp-regra-rotulo">{p.label}</span> <strong class="mp-regra-nome">{p.name}</strong>{p.desc ? `. ${p.desc}` : ''}
+    </p>
+  );
 }
 
 /** O que a zona da campanha é para a heroína agora (vencida, aberta, bloqueada ou fora desta versão). */
@@ -267,7 +285,8 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
       {circle ? (
         <>
           {/* a regra do Círculo antes de entrar (achado D1, frente F4) */}
-          {circle.rule ? <p class="mp-regra">{ruleText(circle)}{circle.late ? ` ${lateText(circle)}` : ''}</p> : null}
+          {circle.rule ? <p class="mp-regra">{ruleText(circle)}</p> : null}
+          <LateRule circle={circle} />
           <div class="mp-ganhos">
             <span>{t('maps.gain.quant', { v: pct(circle.quant) })}</span>
             <span>{t('maps.gain.rarity', { v: pct(circle.rarity) })}</span>

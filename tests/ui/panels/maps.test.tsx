@@ -167,7 +167,7 @@ describe('MapsPanel: segunda regra do Círculo', () => {
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(c.n)},`) }));
 
     // Assert: falta
-    const soon = screen.getByText(/Em mais 3 mapas aqui soma/);
+    const soon = screen.getByText(/Em mais 3 mapas:/).closest('p')!;
     expect(soon.textContent).toContain(t(`rule.${c.late.rule}`));
     expect(soon.textContent).not.toMatch(/\{\w+\}/);
     unmount();
@@ -178,7 +178,7 @@ describe('MapsPanel: segunda regra do Círculo', () => {
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(c.n)},`) }));
 
     // Assert
-    expect(screen.getByText(/Agora também:/).textContent).not.toMatch(/\{\w+\}/);
+    expect(screen.getByText(/^Também:/).closest('p')!.textContent).not.toMatch(/\{\w+\}/);
   });
 
   it('não mostra segunda regra num Círculo que não tem', () => {
@@ -187,7 +187,7 @@ describe('MapsPanel: segunda regra do Círculo', () => {
     renderMaps(state, fakeClient().client);
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(first.n)},`) }));
 
-    expect(screen.queryByText(/Agora também:|mapas? aqui soma/)).toBeNull();
+    expect(screen.queryByText(/^Também:|^Em mais \d+ mapas:|^No próximo mapa:/)).toBeNull();
   });
 });
 

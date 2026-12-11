@@ -2265,7 +2265,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .tela-maps .tela-sub { white-space: normal; font-size: var(--fs-s); line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mp-poco-dedo { display: none; }
 /* o destino escolhido */
-.mp-destino { grid-area: destino; align-self: center; height: min(100%, 600px); min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+.mp-destino { grid-area: destino; align-self: center; height: min(100%, 660px); min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
   background: #120e18; border: 2px solid #3b3248; }
 .mp-cab { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
 .mp-retrato { width: 96px; height: 96px; display: grid; place-items: start center; background: #0e0c12; border: 2px solid #4a3d5c; overflow: hidden; }
@@ -2303,6 +2303,9 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mp-desc.ruim { color: #ffb0a6; }
 .mp-nota { margin: 0; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
 .mp-sub.mp-abrasado { color: var(--abrasado); }
+.mp-regra-extra { border-left-color: var(--bronze); padding-block: 2px; }
+.mp-regra-rotulo { font: var(--fs-s) var(--t-titulo); text-transform: uppercase; letter-spacing: 0.04em; color: #c4894a; }
+.mp-regra-nome { color: #ffc04a; font-weight: 700; }
 .mp-regra { margin: 0; padding: 4px 8px; font: var(--fs-m)/1.3 var(--t-texto); color: #ffd9b8; background: #2a1408; border-left: 3px solid var(--brasa); }
 .mp-ir { position: sticky; bottom: 0; z-index: 1; margin-top: auto; flex: none; min-height: 50px; padding: 6px 12px; cursor: pointer; font: 700 var(--fs-xl) var(--t-titulo); color: #ffc04a; background: #2a1408;
   border: 2px solid var(--brasa); box-shadow: 0 0 12px #f07a2455; }
@@ -2335,12 +2338,12 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 @media (max-height: 800px) and (min-width: 901px) {
   .mp-mesa { padding: 2px 8px 6px 20px; row-gap: 2px; }
   .mp-estrada { max-height: 120px; }
-  .mp-destino { gap: 6px; padding: 10px 12px; }
-  .mp-retrato { width: 72px; height: 72px; }
-  .mp-cab { grid-template-columns: 72px minmax(0, 1fr); }
+  .mp-destino { gap: 6px; padding: 8px 12px; }
+  .mp-retrato { width: 64px; height: 64px; }
+  .mp-cab { grid-template-columns: 64px minmax(0, 1fr); }
   .mp-ir { min-height: 44px; }
-  .mp-destino { gap: 3px; }
-  .mp-check { padding: 4px 6px; }
+  .mp-destino { gap: 2px; }
+  .mp-check { padding: 3px 6px; }
   .mp-regra { font-size: var(--fs-s); padding: 3px 8px; }
   .mp-fervor { gap: 2px; }
   .mp-fervor-linha { row-gap: 0; }

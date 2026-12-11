@@ -48,7 +48,7 @@ describe('Mapas no navegador: segunda regra do Círculo valendo', () => {
     await page.screenshot({ path: `../../art/raw/telas2/mapas-regra-valendo-${tela}.png` });
 
     // Assert
-    expect(document.body.textContent).toContain('Agora também');
+    expect(document.body.textContent).toContain('Também:');
     expect(portrait ? 0 : dest.scrollHeight - dest.clientHeight).toBeLessThanOrEqual(1);
   });
 });
