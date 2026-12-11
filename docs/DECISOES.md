@@ -452,3 +452,7 @@ Formato: data — decisão — por quê.
 - **Bolsa de 60 vagas (2026-12-10, F10; teste do usuário)**: as vagas livres aparecem apagadas e não recebem clique (a
   bolsa é uma lista, não uma grade com posição); o número de colunas é escolhido por consulta de contêiner entre os que
   dividem 60, para a bolsa ser um retângulo.
+- **Botão de ação do kit e guia no toque (2026-12-10, F10)**: `ActionButton` no kit para a ação principal de uma tela
+  (44 px, borda de brasa); o `Button small` fica para ações secundárias (parecia link ao lado de um aviso). O balão do
+  guia usa sempre a variante `.touch` no toque (`pointer: coarse`): sem atalho de tecla, dizendo onde tocar; a variante
+  é obrigatória para todo passo (teste).

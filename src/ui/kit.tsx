@@ -427,3 +427,11 @@ export function Numero({ k, icon, label, value, delta, hint }: { k: string; icon
     </div>
   );
 }
+
+/**
+ * Botão de ação de uma tela (pôr a skill na barra, aprender, ir para os Talentos): ferro com borda de brasa e texto em
+ * ouro, 44 px de alto (alvo de toque). Os botões pequenos do kit (`Button small`) ficam para ações secundárias.
+ */
+export function ActionButton(p: { onClick: () => void; disabled?: boolean; label?: string; children: ComponentChildren }) {
+  return <button type="button" class="acao-btn" disabled={p.disabled} aria-label={p.label} onClick={p.onClick}>{p.children}</button>;
+}

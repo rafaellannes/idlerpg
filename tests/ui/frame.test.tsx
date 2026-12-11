@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/preact';
-import { setLang } from '../../src/i18n';
+import { setLang, t } from '../../src/i18n';
+import { DATA } from '../../src/sim/data';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
@@ -175,6 +176,42 @@ describe('GuideBubble', () => {
     // Assert
     expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
     expect(sent).toEqual([{ type: 'skipOnboarding' }]);
+  });
+
+  it.each([...DATA.onboarding.steps.map((st) => st.id), 'skillsTalents'])('passo %s: há texto de toque, sem atalho de tecla, que diz onde tocar', (id) => {
+    // Arrange (skill game-ui: o texto da dica combina com o aparelho)
+    setLang('pt-BR');
+
+    // Act
+    const text = t(`onb.${id}.touch`);
+
+    // Assert
+    expect(text).not.toBe(`onb.${id}.touch`);
+    expect(text).not.toContain('{key}');
+    expect(text).toMatch(/[Tt]oque/);
+  });
+
+  it('no toque, o balão diz onde tocar e não mostra a tecla (passo dos Talentos)', () => {
+    // Arrange: tela de toque (pointer: coarse); nível 3 com 1 ponto, o ponto só entra nos Talentos
+    setLang('pt-BR');
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('coarse') || q.includes('hover: none'), media: q, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.level = 3;
+    g.char!.skillPoints = 1;
+    g.char!.attrPoints = 0;
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
+    const text = document.querySelector('.guia-balao p')!.textContent!;
+    window.matchMedia = original;
+
+    // Assert
+    expect(state.guide?.id).toBe('skillsTalents');
+    expect(text).toContain('Toque em Talentos, no menu de baixo');
+    expect(text).not.toMatch(/\([A-Z]\)/);
   });
 });
 

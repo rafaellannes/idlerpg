@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Command } from '../../bridge/protocol';
 import type { MilestoneView, SkillView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
-import { Button, Numero } from '../kit';
+import { ActionButton, Numero } from '../kit';
 import { glyphIcon, itemIcon, skillIcon } from '../icons';
 import { HeroSprite, HERO_STRIKE_H, HERO_STRIKE_W } from '../heroSprite';
 import { prefs } from '../prefs';
@@ -216,7 +216,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
             <div class="sem-destino">
               <p role="status">{tree.rankCapNext ? t('skl.cap.next', { r: tree.rankCap + 1, n: tree.rankCapNext }) : t('skl.cap.max')}
                 {tree.pointSink === 'talents' ? <> {t('skl.cap.talents')}</> : null}</p>
-              {tree.pointSink === 'talents' ? <Button small primary onClick={() => selectTab('talents')}>{t('skl.toTalents')}</Button> : null}
+              {tree.pointSink === 'talents' ? <ActionButton onClick={() => selectTab('talents')}>{t('skl.toTalents')}</ActionButton> : null}
             </div>
           ) : <p class={`dica-unica ${points > 0 && !used ? '' : 'oculta'}`}>{t(touch ? 'skl.hint.touch' : 'skl.hint')}</p>}
         </div>
@@ -251,11 +251,11 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
               <div class="usos">{uses(view, tip, setPinned)}</div>
               {view.rank === 0 ? (
                 view.canRankUp
-                  ? <button type="button" class="acao-skill" onClick={(e) => void rankUp(view, e.currentTarget)}>{t('skl.learn')}</button>
+                  ? <ActionButton onClick={() => void rankUp(view, document.querySelector('.skl .marca.proxima'))}>{t('skl.learn')}</ActionButton>
                   : <span class="trava">{view.err ? t(view.err, lockParams(view.errParams)) : t('skl.noPoints')}</span>
               ) : !onBar(view.id) ? (
                 <span class="troca">
-                  <button type="button" class="acao-skill" onClick={() => void equip(view)}>{t('skl.toBar')}</button>
+                  <ActionButton onClick={() => void equip(view)}>{t('skl.toBar')}</ActionButton>
                   {current ? <span class="sai">{t('skl.leaves', { skill: names.skill(current.id) })}</span> : null}
                 </span>
               ) : null}

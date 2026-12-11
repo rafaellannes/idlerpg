@@ -45,7 +45,7 @@ export function clock(s: number): string {
 // ─────────────────────────────── passo guiado da primeira hora ───────────────────────────────
 
 /**
- * Balão do passo guiado (docs/jornada-progressiva.md): o que fazer agora, com a tecla da janela. O ícone da janela
+ * Balão do passo guiado (docs/jornada-progressiva.md): o que fazer agora, com a tecla da janela (no toque, onde tocar). O ícone da janela
  * pulsa no menu e o alvo pulsa dentro dela (classe `guia-<passo>` na raiz). O worker decide o passo; aqui só desenha.
  */
 export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?: readonly TabId[] }) {
@@ -57,7 +57,8 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
   return (
     <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': `${(3 - col) * 60 + 21}px` }}>
       <b>{t(`onb.${g.id}.title`)}</b>
-      <p>{t(touchKey(`onb.${g.id}`, g.id === 'equip'), { key: shortcutLabel(g.target, prefs.value.singleKey) })}</p>
+      {/* no toque, sem tecla: o texto diz onde tocar (todo passo tem a variante `.touch`; skill game-ui) */}
+      <p>{t(touchKey(`onb.${g.id}`, true), { key: shortcutLabel(g.target, prefs.value.singleKey) })}</p>
       {g.first ? <button type="button" class="guia-pular" onClick={() => void act({ type: 'skipOnboarding' })}>{t('onb.skip')}</button> : null}
     </section>
   );

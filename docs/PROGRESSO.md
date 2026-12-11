@@ -750,3 +750,7 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   com 1 ponto: 2 cliques até gastar (teste). (1c) a bolsa mostra as 60 vagas (as livres apagadas), num retângulo de
   colunas que dividem 60 (15 × 4 em 1366 e 1440, 20 × 3 em 1920), sem rolagem no computador; no celular continua
   rolando. Antes e depois em `docs/auditoria/2026-12-10-f10/bolsa/`.
+- **F10, acertos do ponto sem destino (2026-12-10, revisão da coordenação):** "Ir para Talentos" usa o botão de ação
+  novo do kit (`ActionButton`: ferro com borda de brasa, 44 px; também em "Aprender" e "Pôr na barra"). No toque, todo
+  passo do guia tem texto próprio, sem tecla ("Toque em Talentos, no menu de baixo…"), com teste por passo e teste no
+  projeto de toque.

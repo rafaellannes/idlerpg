@@ -890,7 +890,7 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     await allFonts();
     await new Promise((r) => setTimeout(r, 300));
     await page.screenshot({ path: `../../art/raw/telas2/skills-${tela}.png` });
-    const controls = [...document.querySelectorAll<HTMLElement>('.skl .grande, .skl .irma, .skl .acao-skill, .skl .marca, .skl .medalhao, .skl .encaixe, .skl .gema, .skl .poco .acao')];
+    const controls = [...document.querySelectorAll<HTMLElement>('.skl .grande, .skl .irma, .skl .acao-btn, .skl .marca, .skl .medalhao, .skl .encaixe, .skl .gema, .skl .poco .acao')];
     const canvas = document.querySelector<HTMLCanvasElement>('.skl .heroi-sprite')!;
     const box = document.querySelector<HTMLElement>('.skl-heroi')!.getBoundingClientRect();
     const numbers = document.querySelector<HTMLElement>('.skl .numeros')!.getBoundingClientRect();
@@ -1030,7 +1030,7 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     render(null, host());
     // e a tela de Skills
     mountSkillScreen(state);
-    const go = (await waitFor(() => [...document.querySelectorAll<HTMLElement>('.skl .sem-destino .btn')][0]))!;
+    const go = (await waitFor(() => document.querySelector<HTMLElement>('.skl .sem-destino button')))!;
     await allFonts();
     await new Promise((r) => setTimeout(r, 200));
     await page.screenshot({ path: `../../art/raw/telas2/ponto-sem-destino-skills-${tela}.png` });
@@ -1042,6 +1042,9 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. Gaste o ponto em Talentos.');
     expect(outside([go])).toEqual([]);
     expect(covered([go])).toEqual([]);
+    // o botão de ação do kit (como o "Pôr na barra"), não o botão pequeno que parecia link: 44 px ou mais
+    expect(go.classList.contains('acao-btn')).toBe(true);
+    expect(go.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
 });
 
