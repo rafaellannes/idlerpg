@@ -717,7 +717,7 @@ Formato: data — decisão — por quê.
   - **Gatilho cedo em cada ramo** (pedido do usuário pela coordenação: a primeira cadeia já na 1ª hora): cada ramo tem um
     notável "ao matar: explode" que sai no 4º ponto do ramo (perto do nível 9) e passa a cadeia adiante (`procCoef` 1):
     Sangue, Corpos que Estouram (já existia; 20%, 50% da vida de quem morreu; `procCoef` 0,6 → 1); Ferro, Concussão
-    ganha o estalo do chão (20%, 30%, físico); Fúria, Veterano ganha o estouro em brasa (20%, 30%, fogo). A árvore não
+    ganha o estalo do chão (20%, 30%, físico); Fúria, Veterano ganha o estouro em brasa (15%, 30%, fogo; com 20% o Martelo ia de 4.621 para 7.776 abates por hora em 2 h depois das salas da F6, e com 15% fica em 5.917). A árvore não
     muda (66 nós, mesmos ícones). O que faz crescer: Pavio Curto e Ossos em Brasa (dano de gatilho), Estilhaços de Osso,
     Reação em Cadeia e a Ruína em Cadeia (cadeia até 8 sem perder chance). Os 3 presets compram o nó logo depois do 1º
     notável. Medido (`scripts/auditoria/diversao.ts`, 60 min, sementes 11–14, parado/ativo): cadeias de 3+ elos por mapa
@@ -737,7 +737,7 @@ Formato: data — decisão — por quê.
     por hora, abaixo da meta de 1). No chefe elas também são mais rápidas (30–43 s contra 44–49 s da Muralha). O
     Martelo fica em 0,32–0,35 s no comum, na borda de baixo ou um pouco abaixo da meta nova. O Redemoinho quase não
     morre (0–0,1 por hora, o sustento do Pacto), então a fraqueza dele mal se sente: vale olhar no teste do usuário.
-  - **Golden de 10 min de propósito**: 423 → 413 abates e 400 → 386 de ouro (no nível 4, os 3 pontos de skill esperam o
+  - **Golden de 10 min de propósito**: 454 → 445 abates e 417 → 411 de ouro (medido sobre o master com as salas da F6) (no nível 4, os 3 pontos de skill esperam o
     teto de rank e os 3 de Talento vão para a árvore nova).
 - **Raro mais duro no fim, dreno de ouro sem alavanca de dados (2026-12-11, F11, pedido da coordenação)**: `npm run balance
   -- 10 <semente> all versao`, sementes 1 e 3.

@@ -799,7 +799,7 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
 - Degrau tardio da vida dos monstros (×1,02 por nível acima do 15, `monsters.json → scaling`), 4 sementes: Redemoinho
   chefe 24–32 s e nível 30 em 3,6–4,0 h, Muralha 37–52 s e 4,4–5,2 h, Martelo 27–30 s e 3,7–3,8 h (semente 1: 6,8 h,
   gear fraco). Primeira hora igual. Números em `docs/DECISOES.md`.
-- Gatilho cedo: Corpos que Estouram, Concussão e Veterano (4º ponto de cada ramo) explodem 20% dos abates e passam a
+- Gatilho cedo: Corpos que Estouram, Concussão (20%) e Veterano (15%) (4º ponto de cada ramo) explodem parte dos abates e passam a
   cadeia adiante; os presets compram perto do nível 9. Cadeias de 3+ elos aos 30–60 min: 0,44/0,60 → 1,70/1,97 por mapa,
   com o mesmo ritmo (`docs/DECISOES.md`).
 - Meta do comum por tipo de build (provisória): 0,35–1 s para as de limpeza (Redemoinho, Martelo), 0,5–1 s para as
