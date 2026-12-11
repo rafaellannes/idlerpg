@@ -43,7 +43,7 @@ ajustar e delega pra outras num fluxo organizado".
 
 ## Decisões que esperam o usuário
 
-Nenhuma no momento.
+- **Planos do online (Fase 3)** (2026-12-11), análise em `docs/analise-online-2026-12-11.md`: ordem das etapas (Liça offline contra Ecos já na Fase 2?), mercado para todos ou escolha "negociar ou achar sozinho", nomes provisórios. Nada disso entra antes da revisão da Fase 1.
 
 Decididas em 2026-12-10:
 - **escala antes de fechar a Fase 1** ("Sim, antes"): Votos, árvore maior (F11) e o recombinador **Crisol** (esqueleto `prototipo-crisol/`, em aprovação);
