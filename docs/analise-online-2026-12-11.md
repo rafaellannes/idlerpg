@@ -63,8 +63,8 @@ fraude de save. Defesas, em ordem de força:
    concluídos na Era Online, com teto por dia. Multiconta continua possível, mas cada conta rende pouco.
 2. **Limite de anúncios por conta** e conta só negocia depois de um marco (por exemplo, o Salão).
 3. **Taxa em ouro** em cada venda: é dreno de ouro, que o balanceamento precisa (meta 80–90%).
-4. **Vínculo por uso**: item que recebeu Têmpera 4–5 ou Pedra de Ascensão fica vinculado; o mercado vende base e item
-   pronto, não o craft final de outro jogador.
+4. **Item craftado entra no mercado com o histórico** (decisão do usuário, 2026-12-11: "a ideia é poder vender itens
+   craftados também [...] é necessário colocar isso também"). Ver "Itens craftados" abaixo.
 5. **Rastreio pela origem**: o servidor sabe de que mapa e de que seed veio cada item. Uma conta que vende mais do que
    seus mapas poderiam ter dado é marcada.
 
@@ -78,8 +78,28 @@ fraude de save. Defesas, em ordem de força:
 - **Escolha por Era, como o Last Epoch**: ao entrar na Era Online, o jogador escolhe entre **negociar** (Feira e Balcão)
   e **achar sozinho** (sem Feira, com bônus de drop e de Insígnia). Assim o "loot empolgante" continua vivo para quem
   escolhe achar sozinho, e a troca existe para quem gosta.
-- **O que não se vende**: Insígnias equipadas, itens vinculados e moeda premium (não existe e não vai existir: contrato
+- **O que não se vende**: Insígnias equipadas e moeda premium (não existe e não vai existir: contrato
   ético em `docs/retencao.md`).
+
+### Itens craftados (pedido do usuário)
+
+O jogador que acertou um item excelente na Bancada (Têmpera, Reforja, Ascensão, Afinar, Crisol) pode vendê-lo. Isso é
+seguro porque o design já previu o necessário: **cada ação de craft usa RNG com a seed do item + o contador de ações**
+(`docs/design.md`, linha 938). Então o item leva junto o seu histórico:
+
+- **Histórico do item**: o drop original (mapa, seed) e a lista de ações (ferramenta, material, escolhas, como as chaves
+  do Crisol). O servidor refaz a sequência inteira e confere que dá exatamente o item anunciado.
+- **Conferência dos materiais**: o livro-razão (ledger) da conta mostra que ela tinha os materiais gastos em cada ação. Um
+  item "perfeito" feito com 300 Martelos que a conta nunca ganhou é recusado.
+- **Crisol**: a fusão consome 2 ou 3 peças; o histórico guarda as doadoras inteiras, cada uma com o seu histórico.
+- **Assinatura**: o item mostra "Forjado por <herói>". Quem é bom de craft ganha nome na Era: é recompensa social sem
+  dar poder, e vira um papel no jogo (o artesão) para quem gosta mais da Bancada do que dos mapas.
+- **Taxa proporcional ao preço**: item caro paga mais taxa em ouro. É o dreno que segura a inflação dos itens de topo.
+- **Mostrar o histórico ao comprador** (opcional): quantas ações, quais ferramentas. Ajuda a precificar e é bom conteúdo
+  ("este anel levou 40 Reforjas").
+
+O que continua preso: o item que está equipado na hora (precisa tirar antes) e as peças que uma escolha da Era marcar
+como vinculadas, se a escolha "achar sozinho" existir.
 
 ## 3. Grupo (party)
 
@@ -148,7 +168,7 @@ como conteúdo de fim de jogo:
 | 3a | Conta, save na nuvem, Era Online, conferência do log; ladder | Sim (o mínimo) |
 | 3b | Liça ranqueada (cópias de jogadores + Ecos) | Só guarda instantâneos e refaz lutas |
 | 3c | Companheiro e Bando | Instantâneos e contadores |
-| 3d | Balcão de materiais, depois Feira, com a escolha "negociar ou achar sozinho" | Sim, o mais delicado (multiconta, fraude) |
+| 3d | Balcão de materiais, depois Feira (com itens craftados e histórico), com a escolha "negociar ou achar sozinho" | Sim, o mais delicado (multiconta, fraude) |
 | Talvez | Grupo ao vivo | Instância compartilhada |
 
 O mercado vem por último de propósito: é o que mais muda a economia, o que mais atrai fraude e o que precisa de mais
@@ -156,8 +176,7 @@ dados reais para precificar taxa e limites.
 
 ## 6. Custos e riscos
 
-- **Backend**: o design escolheu Laravel + PostgreSQL, com o validador num serviço Node que reusa `src/sim`
-  (`docs/design.md`, linha 749). Continua a melhor escolha: uma única implementação das regras.
+- **Backend**: ver seção 6b.
 - **Versão dos dados por Era**: para refazer uma luta ou um mapa, o servidor precisa dos mesmos JSON de balanceamento
   daquela Era. Os dados de cada Era ficam congelados; o rebalanceamento só entra na Era seguinte, ou com migração
   explícita. Afixos já guardam percentil, então itens antigos sobrevivem a isso.
@@ -165,6 +184,32 @@ dados reais para precificar taxa e limites.
 - **Moderação**: nomes de herói e de Bando, denúncia. Chat aberto fica fora: só mensagens prontas no começo.
 - **Custo de servidor num idle**: o modelo B só gasta CPU quando algo vai para o mercado, a ladder ou a arena. O modelo
   A gastaria 24 h por jogador.
+
+## 6b. Qual backend (pedido do usuário: "nao precisa ser laravel, pode ser o backend mais recomendavel em questão custo/benefico")
+
+O fator que decide: **a conferência roda a própria simulação do jogo, que é TypeScript.** Qualquer backend em outra
+linguagem precisa de um segundo serviço em Node só para isso (era o plano com Laravel, `docs/design.md`, linha 749).
+
+| Opção | A favor | Contra |
+|---|---|---|
+| **A. TypeScript no servidor (Node com Fastify ou Hono) + PostgreSQL** | Uma linguagem só; o servidor importa `src/sim` e os schemas zod direto (o contrato da API já existe); um deploy; time pequeno mantém | Precisa montar conta/login com biblioteca pronta |
+| B. Laravel + PostgreSQL + serviço Node de conferência | Laravel tem conta, filas e painel prontos | Duas linguagens, dois deploys, regras de item em dois lugares se alguém "só copiar" uma validação para o PHP |
+| C. Plataforma pronta (Supabase: PostgreSQL + login + tempo real) + funções Node | Login e banco no primeiro dia; plano gratuito para começar | A conferência de 1 h de simulação não cabe em função curta; custo sobe com uso; mais preso ao fornecedor |
+| D. Serverless na borda (Cloudflare Workers + banco deles) | Quase zero de custo parado | Limite de CPU por pedido atrapalha refazer mapas e lutas; banco menos maduro para o mercado (concorrência, transações) |
+
+**Recomendação: A.** Node/TypeScript + PostgreSQL, no mesmo repositório do jogo:
+
+- **Conferência** numa fila dentro do próprio PostgreSQL (uma biblioteca de filas sobre o Postgres, sem Redis), com
+  processos que importam `src/sim`. Um processo confere mercado, ladder e Liça.
+- **Mercado** com transações do PostgreSQL (compra é uma transação: tira o item, move o ouro, cobra a taxa). Os testes
+  de concorrência que o design pedia continuam valendo.
+- **Login**: e-mail e conta de terceiros (Google, Discord; Steam depois, atrás de interface) com biblioteca mantida.
+- **Hospedagem**: começar num servidor pequeno (VPS) ou num host de contêiner, com PostgreSQL gerenciado e backup
+  diário. Custo inicial baixo; o que cresce é a CPU das conferências, e ela é medida antes (seção 1).
+- **Se o jogo crescer**: os processos de conferência escalam sozinhos (mais máquinas lendo a mesma fila); a API e o
+  banco seguem iguais.
+
+Laravel continua barato, mas aqui o custo real não é o servidor: é manter as regras do jogo num lugar só. Por isso A.
 
 ## 7. O que preparar já, sem sair da Fase 1
 
