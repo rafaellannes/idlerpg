@@ -1081,7 +1081,10 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   uma mancha na cor do monstro (pó de osso, sangue, ectoplasma, icor violeta das crias) e o estouro grande deixa a marca
   queimada maior. Ficam num anel de 120 (60 com "Reduzir efeitos"), somem na troca de sala, sem passo por quadro. A arte é o
   estouro de sangue que já existia, passado para cinza tingível, engrossado e em poucos degraus de alfa (pixel duro, na
-  densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Falta: o banco pico com a CPU 4×.
+  densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Banco pico com CPU 4×
+  (3 rodadas sobre o master 7014bd0, 120 manchas no chão e 4 marcas queimadas): quadro p95 8,3 / 7,3 / 6,8 ms (mediana
+  7,3, meta 16,7), desenho médio 3,7–4,2 ms, picos isolados de 41–49 ms (1% mais lento a 43–54 fps).
+  Logs em `docs/auditoria/2026-12-11/logs/f3b-pico-{1,2,3}.json`.
   Revisão da coordenação: no enxame o acúmulo virava uma nuvem laranja e magenta que lia como aura. A causa era a ordem:
   a mancha ficava embaixo da luz somada da sala, e o chão escurecido ficava só com o laranja da luz. Agora a mancha vem
   depois da luz e multiplica (só escurece, sem mudar o matiz). As cores viraram tons médios quase sem saturação, com alfa
