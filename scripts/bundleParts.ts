@@ -38,6 +38,9 @@ export function partOf(file: string, packs: Record<string, string[]>): string {
   if (['js', 'css', 'html', 'webmanifest', 'svg'].includes(ext)) return 'código';
   if (ext === 'woff2') return 'fontes';
   if (ext !== 'png') return 'outros';
+  // Cena da abertura (src/assets/abertura): a primeira tela de quem abre o jogo; entra no download inicial, mas em linha
+  // própria para o relatório mostrar quanto ela pesa.
+  if (base.startsWith('abertura-')) return 'abertura';
   for (const [zone, files] of Object.entries(packs)) if (files.includes(base)) return `zona ${zone}`;
   return 'arte inicial';
 }

@@ -1617,3 +1617,64 @@ abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).
 
 `npm run balance` joga com o Crisol. Drop de Insígnia 0,0015 → 0,001 (ver DECISOES). Aberto: buracos de 23–27 min sem
 nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora de 5–8 s, dreno de ouro.
+- **Pedido do usuário pela coordenação:** "ta bem feio essa parte inicial ainda".
+- **Esqueleto clicável** em `docs/auditoria/2026-12-10-ui/prototipo-abertura/` (`abertura.html`, README com a pesquisa
+  das referências, capturas em 1440 e 360):
+  - a cena do pátio em ruínas com o braseiro, em escala inteira;
+  - o letreiro;
+  - a heroína de pé, com o nome numa placa gravada aos pés;
+  - a lista "Heróis da Era" com a peça dos botões do lote C;
+  - Jogar em brasa, com a marca acendendo ao entrar;
+  - a criação com a classe, as skills e o nome escrito na placa;
+  - a confirmação de excluir.
+- **0 gerações novas:** a arte é a abertura de `072bf29` (33 gerações do PixelLab, nunca integrada) mais o kit do lote C.
+- **Falta:** a aprovação do usuário e as três decisões do README (classes "em breve", onde a marca acende, zona e
+  Círculo de cada herói vindos do worker).
+
+## Abertura e escolha do herói no jogo, F8 (2026-12-11)
+
+- **Aprovação:** o usuário aprovou o esqueleto (`34137b7`) com "Aprovar" e escolheu as três recomendações. Elas e os
+  retoques da coordenação estão em `docs/DECISOES.md`.
+- **Abrir o jogo cai na abertura.** Fora do `?test=1`, o pátio em ruínas aparece com o braseiro, o letreiro, a heroína
+  com o nome na placa e a coluna "Heróis da Era".
+  - Jogar acende a marca atrás da heroína e entra no jogo.
+  - Opções → "Ir para a abertura" volta a ela. A lista de heróis saiu de Opções.
+- **Lista:** cada herói tem retrato, nome, zona e Círculo (dado novo do worker, `CharSummary.zone` e `circle`) e nível.
+  O escolhido fica aceso. Embaixo vêm "Novo herói" com as vagas, Excluir em sangue e Jogar em brasa.
+- **Criação:**
+  - Guerreiro escolhido, e Caçador, Mago e Necromante trancados, "em breve";
+  - a carta da classe com as 4 skills;
+  - o nome no `Campo` do kit, dentro da placa;
+  - "Pular a campanha" com a `Toggle` do kit;
+  - Voltar (ou Esc) volta para a lista.
+- **Excluir:** pergunta no `Modal` do kit, com "Manter" em foco.
+- **Celular em pé:** a cena fica em cima e a coluna embaixo, com Jogar sempre à vista e 16 px entre o letreiro e a cabeça.
+- **Arquivos:**
+  - `src/ui/opening.tsx`, `opening.css`, `openingLayout.ts` (enquadramento puro), `openingScene.ts` (canvas) e
+    `title.ts` (sinal de navegação);
+  - `App.tsx` (a abertura sob demanda, com plano B);
+  - `toasts.ts` (dicas esperam a abertura fechar).
+- **Achados da revisão adversarial, corrigidos com teste que falhava antes:**
+  - clique duplo em Jogar mandava dois `selectChar`, e cada um reinicia o mapa;
+  - uma dica que chegava com a abertura na tela vencia atrás dela;
+  - a lista e o corpo da criação rolam e cortavam o contorno do foco nos lados (o teste de navegador agora confere isso
+    em todo controle);
+  - o teste de Opções ainda procurava a lista de heróis, que saiu dali;
+  - o teste do plano B montava a arena do PixiJS no happy-dom, uma rejeição sem tratamento.
+- **Testes:**
+  - `tests/sim/heroList.test.ts`;
+  - `tests/ui/opening.test.tsx` (19), `openingFallback.test.tsx` (3), `openingLayout.test.ts` (fast-check) e
+    `toasts.test.ts`;
+  - `tests/browser/opening.test.tsx`, em 1440×900 e 360×780: primeira vez, com heróis, criar, excluir e Jogar;
+  - `layout.test.tsx`, "abertura e escolha do herói", em 9 tamanhos.
+- **Capturas:** `art/raw/fx-vitrine/abertura-{primeira,lista,criar,excluir,jogar}-{1440,360}.png`.
+- **Download:** a parte `abertura` tem 29,4 KB de arte (0,5 MB de textura), carregados junto com a tela, e entra no download
+  inicial (4511,9 KB). O total é 5825,6 KB de 6144 KB.
+- **Para depois:**
+  - "Necromante" fica justo na célula em 1440;
+  - a dica de "Pular a campanha" quebra em duas linhas em 1440;
+  - `Arena.create` sem `catch` no App: sem WebGL, a rejeição fica sem tratamento (já era assim);
+  - dois testes de navegador falharam uma vez cada no `test:browser` completo e passaram sozinhos 2 e 3 vezes. Nenhum
+    deles lê o que mudou aqui:
+    - `manchas.test.ts`, pico em 360: o selo do combo junto com o contador;
+    - `layout.test.tsx`, HUD em escala inteira, morte em 768×1024: 9 peças carregadas, menos que as 15 esperadas.

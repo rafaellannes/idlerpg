@@ -497,7 +497,8 @@ export interface BenchView {
   } | null;
 }
 
-export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean }
+/** Herói da lista da Era (abertura e Opções). `zone`/`circle`: o mapa escolhido dele (Círculo 0 = campanha). */
+export interface CharSummary { id: string; name: string; classId: string; level: number; active: boolean; zone: string; circle: number }
 
 export interface StateSnapshot {
   rev: number;

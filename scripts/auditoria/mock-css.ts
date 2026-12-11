@@ -33,7 +33,7 @@ async function main(): Promise<void> {
       await page.goto('http://localhost:4322/?test=1&seed=12345');
       await page.waitForFunction(() => window.__TEST__?.ready(), null, { timeout: 30000 });
       await page.getByRole('textbox', { name: 'Nome' }).fill('Isolde');
-      await page.getByRole('button', { name: 'Novo herói' }).click();
+      await page.getByRole('button', { name: 'Criar herói' }).click();
       await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
       await page.evaluate(() => window.__TEST__!.advance(300));
       await page.evaluate(() => { const T = window.__TEST__!; T.send({ type: 'lab', what: 'levels' }); T.send({ type: 'lab', what: 'levels' }); T.send({ type: 'lab', what: 'materials' }); });

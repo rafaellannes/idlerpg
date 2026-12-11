@@ -1,0 +1,120 @@
+{
+  "nota": "Cena da abertura (parte 4 de docs/identidade-visual.md). Arte bruta do PixelLab em art/raw/abertura (fora do git); empacotada por node scripts/art/abertura.mjs em src/assets/abertura. Gasto: 33 gerações (fundo 10, folha de objetos 10, heroína 10, animações 3).",
+  "pixellab": {
+    "fundo": {
+      "ferramenta": "create_image_pro 344x192, no_background false, estilo: art/raw/pl/salas/patio/sala.png (paleta, sombreado e detalhe)",
+      "job": "d917ab75-6593-48cd-ab51-2a031222fba9",
+      "prompt": "pixel art title screen backdrop, side view at eye level, night in the ruined courtyard of a fallen castle buried in ash: broken stone arches and crumbling walls in dark violet silhouette in the middle distance, a dark violet-black sky with drifting grey ash flakes, the ground in the lower third is cracked dark flagstones covered in grey ash with a few thin glowing orange ember cracks, the center foreground left empty and open for characters, the whole scene dark and moody, edges fading into near-black darkness, SNES 16-bit JRPG style, no characters, no fire, no text"
+    },
+    "objetos": {
+      "ferramenta": "create_1_direction_object, sidescroller, 64 px, 16 candidatos; estilo: tocha, brasas e runa do kit do Pátio",
+      "objeto": "7d1ad548-63b0-4a79-8f4f-c60f3366f8c9",
+      "escolhidos": {
+        "braseiro": 0,
+        "placa": 6,
+        "botao": 8
+      }
+    },
+    "heroina": {
+      "ferramenta": "create_image_pro 96x96, 4 candidatos; referências: A1 sudoeste e frente (art/raw/pl/heroina2/a1/rotacoes)",
+      "job": "880512c1-83da-48bb-960c-3be0481ae003",
+      "escolhida": 1,
+      "prompt": "full-body pixel art of the same young female warrior in three-quarter view facing left, standing still and solemn, her runed greatsword planted point-down into the ground in front of her, both gauntleted hands resting together on top of the crossguard and pommel, a glowing orange ember ring mark on her crimson tabard, crimson cape hanging behind her, white hair in a long braid, dark steel armour with bronze trim, warm orange firelight on her left side, SNES 16-bit JRPG sprite, transparent background",
+      "retoque": "marca do peito em forma de coroa trocada pelo anel da A1 (art/raw/abertura/heroina/anel.json, x 37-44, y 33-37)"
+    },
+    "animacoes": {
+      "fogo": {
+        "ferramenta": "animate_image 64x64, 8 quadros, último = primeiro (laço)",
+        "job": "52f73807-2c45-49e8-9f81-80da96adc5c3",
+        "acao": "the flames in the brazier flicker and dance, licking upward and leaning slightly to the right in the wind, coals pulsing with light, a few sparks rising; the iron brazier itself stays completely still"
+      },
+      "heroina": {
+        "ferramenta": "animate_image 96x96, 8 quadros, último = primeiro (laço)",
+        "job": "bd2ca8ce-111c-4ccb-a9c4-6af0f89b8dd0",
+        "acao": "standing still in a solemn vigil, the crimson cape and the long white braid sway gently in the wind to the right, subtle breathing; her body, face, hands and the planted sword stay in place",
+        "retoque": "nos quadros 2 a 6 o tronco e a espada iam 1 px para a direita (a ponta fincada escorregava no chão): voltam 1 px; ver 'endireitar'"
+      }
+    }
+  },
+  "fundo": {
+    "limpar": [
+      {
+        "nota": "linha pontilhada solta no céu",
+        "linhas": [
+          43,
+          43
+        ],
+        "colunas": [
+          0,
+          343
+        ],
+        "de": "#1e1623",
+        "para": "#120c16"
+      },
+      {
+        "nota": "retângulo de névoa com lados retos atrás da cabeça da heroína",
+        "linhas": [
+          61,
+          71
+        ],
+        "colunas": [
+          140,
+          215
+        ],
+        "de": "#241c2a",
+        "para": "#120c16"
+      }
+    ],
+    "fagulhasParadas": {
+      "ate": 110,
+      "nota": "pontos cor de brasa parados no céu (as fagulhas de verdade sobem animadas)"
+    },
+    "borda": {
+      "cor": "#07050a",
+      "topo": 22,
+      "base": 14,
+      "lados": 10
+    }
+  },
+  "endireitar": {
+    "2": {
+      "corte": 43,
+      "espada": true
+    },
+    "3": {
+      "corte": 44,
+      "espada": true
+    },
+    "4": {
+      "corte": 43,
+      "espada": true
+    },
+    "5": {
+      "corte": 43,
+      "espada": true
+    },
+    "6": {
+      "corte": 43,
+      "espada": false
+    },
+    "nota": "linhas acima do corte voltam 1 px para a esquerda; com espada, também as colunas < 33 abaixo do corte"
+  },
+  "luz": {
+    "nota": "luz do braseiro assada na heroína: o fogo fica à esquerda dela (coordenadas do quadro de 96 px)",
+    "fogo": [
+      -14,
+      40
+    ],
+    "alcance": 78,
+    "quente": [
+      255,
+      150,
+      70
+    ],
+    "forca": 0.26,
+    "sombra": 0.78,
+    "contorno": "#ffb060",
+    "contornoMin": 0.5,
+    "contornoMistura": 0.4
+  }
+}

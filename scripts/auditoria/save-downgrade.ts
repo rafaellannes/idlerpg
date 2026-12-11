@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   try {
     await page.goto('http://localhost:4323/');
     await page.getByRole('textbox', { name: 'Nome' }).fill('Original');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForSelector('.arena-host canvas', { timeout: 60000 });
     await save(page); await save(page);
     await page.close(); // o jogo grava no pagehide; só depois mexemos no banco
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
     const aviso = page.locator('.save-aviso button');
     if (await aviso.count()) { await aviso.last().click(); await sleep(300); }
     await page.getByRole('textbox', { name: 'Nome' }).fill('Novo');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForSelector('.arena-host canvas', { timeout: 60000 });
     await save(page);
     log['4_apos_1_save'] = await idb(page, 'read');

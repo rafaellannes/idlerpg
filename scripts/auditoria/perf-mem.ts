@@ -89,7 +89,7 @@ async function main(): Promise<void> {
   try {
     await page.goto('http://localhost:4322/');
     await page.getByRole('textbox', { name: 'Nome' }).fill('Memória');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 60000 });
     const t0 = Date.now();
     for (let m = 0; m <= MIN; m++) {

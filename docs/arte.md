@@ -645,3 +645,23 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
   a aba do Mercador aberta, em 1440 e 360). Capturas em `art/raw/molduras/hud-icones-*.png`, o antes em
   `art/raw/hud-icones-antes/`.
 - **Para depois:** o ouro dentro das janelas (Bancada, bolsa, Filtro, Atributos) ainda usa a arte do material, a 2×.
+## Abertura e escolha do herói (2026-12-11, F8)
+
+A arte é a de `072bf29`, que nunca tinha entrado no jogo: 33 gerações do PixelLab mais retoques à mão. Os mapas e
+retoques estão em `art/prompts/abertura.json` e `scripts/art/abertura.mjs`.
+
+- **`src/assets/abertura/`:**
+  - `abertura-fundo.png`: pátio em ruínas, 344×192;
+  - `abertura-braseiro.png`: fogo animado em quadros de 64×64;
+  - `abertura-heroina.png`: a heroína A1 em pose de juramento, quadros de 96×96 com a capa animada;
+  - `abertura-placa.png`: placa de bronze, nine-slice de 11 px;
+  - `abertura-logo.png`: o letreiro, 163×36.
+- **Letreiro sem IA** (`scripts/art/logo.mjs`, `art/prompts/logo-oathbrand.json`): as letras vêm do desenho da Jacquard
+  12 (OFL, a fonte de título do jogo). No lugar do "O" fica o anel da marca.
+- **O botão de bronze de `072bf29` não entrou.** Os botões da tela são os do kit (lote C), para ficarem iguais aos do
+  resto do jogo, e `abertura.mjs` agora corta só a placa.
+- **Marca ao entrar:** `src/assets/marca/marca-acende-128.png`, 9 quadros, a que já estava no jogo.
+- **Escala inteira em pixels do aparelho:**
+  - a cena e o letreiro são desenhados num canvas 2D, e o enquadramento é calculado em `src/ui/openingLayout.ts`;
+  - o retrato da lista é o rosto da heroína recortado do quadro 0 (30×30 a 2×, ou 22×22 no celular em pé).
+- **Download:** um pedaço próprio, `abertura` em `scripts/bundleParts.ts`, baixado só quando a tela abre.

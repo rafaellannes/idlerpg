@@ -1237,3 +1237,32 @@ Formato: data — decisão — por quê.
 - **2026-12-11 — No toque, o Mercador abre a carta presa com o botão de comprar (F10b).** O mesmo padrão do Equipamento (a
   ação dentro da carta) e não só a escolha no botão de baixo; dois cliques compram só com mouse, para dois toques rápidos
   nunca comprarem.
+- **2026-12-11 — Abertura e escolha do herói no jogo (F8).** O usuário aprovou o esqueleto `34137b7` com "Aprovar" e
+  escolheu as três recomendações do README do protótipo. Detalhes em `docs/PROGRESSO.md`.
+  - **As três recomendações:**
+    1. Caçador, Mago e Necromante aparecem trancados, com cadeado e "em breve". Só o Guerreiro se escolhe.
+    2. Ao entrar (Jogar ou Criar herói), a marca acende em pé, atrás da heroína, desenhada entre o braseiro e ela.
+    3. A lista mostra a zona e o Círculo de cada herói. É dado novo do worker no snapshot (`CharSummary.zone` e
+       `circle`, da escolha de mapa do herói). A UI só traduz: Círculo 0 vira "Campanha".
+  - **Dois retoques da coordenação:**
+    - "Pular a campanha" usa a `Toggle` do kit, não um botão de pílula;
+    - no celular em pé, o letreiro fica a pelo menos 16 px da cabeça da heroína. O enquadramento desce a cena, e o teste
+      de propriedades cobre todas as larguras em pé.
+  - **A abertura abre sempre que o jogo carrega**, menos no `?test=1`, onde os testes caem direto na arena. Dentro do
+    jogo, volta-se a ela por Opções → "Ir para a abertura". A lista de heróis saiu de Opções: escolher, criar e excluir
+    ficam num lugar só, como na tela de personagens do PoE e do Last Epoch.
+  - **Na abertura o mundo segue rodando no worker** (o jogo é idle), mas os sons de combate, os sons dos avisos e os
+    atalhos de janela ficam desligados. O de Opções continua.
+  - **Avisos que chegam com a abertura na tela vão para a Crônica, e as dicas esperam o jogo entrar.** Uma dica de uma vez
+    só vence em 15 s: mostrada atrás da abertura, ninguém a leria.
+  - **Jogar só manda `selectChar` quando o escolhido não é o herói ativo:** o comando reinicia a corrida mesmo para o
+    mesmo herói.
+  - **Do `072bf29` ficaram:**
+    - a arte, 33 gerações;
+    - o canvas 2D em vez do PixiJS: a primeira tela não espera a arena;
+    - o letreiro sem IA;
+    - o pedaço sob demanda, com plano B.
+
+    O botão de bronze próprio saiu: os botões são os do kit (lote C). O nome é o `Campo` do kit, dentro da placa gravada.
+  - **Plano B:** se o pedaço da abertura não chega ou quebra, uma barreira de erro mostra a criação simples de antes,
+    agora com Jogar.

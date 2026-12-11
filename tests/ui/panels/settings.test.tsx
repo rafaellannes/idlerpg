@@ -7,9 +7,12 @@ import { setLang } from '../../../src/i18n';
 import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
+import { Heroes } from '../../../src/ui/panels/heroes';
 import { SettingsPanel } from '../../../src/ui/panels/settings';
+import { openWindow } from '../../../src/ui/nav';
 import { prefs, setPrefs } from '../../../src/ui/prefs';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
+import { titleOpen } from '../../../src/ui/title';
 
 afterEach(() => cleanup());
 
@@ -130,11 +133,48 @@ describe('SettingsPanel: apagar a Era', () => {
   });
 });
 
-describe('SettingsPanel: heróis da Era', () => {
+describe('SettingsPanel: heróis da Era (escolher, criar e excluir ficam na abertura, F8)', () => {
+  afterEach(() => { titleOpen.value = false; openWindow.value = null; });
+
+  it('Opções mostra quantos heróis a Era tem, e "Ir para a abertura" fecha a janela e abre a abertura', () => {
+    // Arrange
+    const { client, sent } = fakeClient(false);
+    openWindow.value = 'settings';
+    const { container } = renderSettings(client);
+    const text = container.querySelector('.op-herois p')?.textContent;
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para a abertura' }));
+
+    // Assert
+    expect({
+      text, gone: container.querySelector('.op-herois'),
+      field: screen.queryByRole('textbox', { name: 'Nome do herói' }),
+      title: titleOpen.value, window: openWindow.value, sent,
+    }).toEqual({ text: expect.stringMatching(/^1 de \d+ heróis nesta Era\. Escolher, criar e excluir ficam na abertura\.$/), gone: null, field: null, title: true, window: null, sent: [] });
+  });
+
+  it('com Opções aberta por cima da abertura, o bloco some (a abertura já está atrás)', () => {
+    // Arrange
+    const { client } = fakeClient(false);
+    titleOpen.value = true;
+
+    // Act
+    renderSettings(client);
+
+    // Assert
+    expect(screen.queryByRole('button', { name: 'Ir para a abertura' })).toBeNull();
+  });
+});
+
+describe('Heroes (a escolha simples, plano B da abertura)', () => {
   it('o nome do herói novo usa o Campo do kit, e Enter cria o herói', () => {
     // Arrange
     const { client, sent } = fakeClient(false);
-    const { container } = renderSettings(client);
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    const { container } = render(<RuntimeProvider value={{ client, sfx: null }}><Heroes state={buildState(g, [])} /></RuntimeProvider>);
     const field = screen.getByRole('textbox', { name: 'Nome do herói' });
 
     // Act

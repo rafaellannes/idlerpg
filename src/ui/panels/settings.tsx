@@ -3,10 +3,10 @@ import type { StateSnapshot } from '../../bridge/snapshots';
 import { lang, setLang, t, type Lang } from '../../i18n';
 import { Button, Campo, Choice, Modal, Slider, Toggle } from '../kit';
 import { dims, matIcon, menuIcon } from '../icons';
-import { SHORTCUTS } from '../nav';
+import { SHORTCUTS, closeWindow } from '../nav';
 import { prefs, setPrefs } from '../prefs';
 import { useAct, useRuntime } from '../runtime';
-import { Heroes } from './heroes';
+import { openTitle, titleOpen } from '../title';
 
 /**
  * Opções (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-opcoes): as automações
@@ -181,7 +181,13 @@ function Era({ state }: { state: StateSnapshot }) {
           <span><kbd>Esc</kbd> {t('settings.escCloses')}</span>
         </p>
       </div>
-      <Heroes state={state} />
+      {titleOpen.value || !state.char ? null : (
+        <div class="op-bloco op-herois">
+          <h4>{t('char.select')}</h4>
+          <p class="op-sub">{t('settings.heroesText', { n: state.characters.length, max: state.maxCharacters })}</p>
+          <Button onClick={() => { closeWindow(); openTitle(); }}>{t('settings.toTitle')}</Button>
+        </div>
+      )}
       <div class="op-apagar"><Button danger onClick={() => setWiping(true)}>{t('settings.wipe')}</Button></div>
       {wiping ? <WipeConfirm onCancel={() => setWiping(false)} onConfirm={() => { setWiping(false); client.wipe(); }} /> : null}
     </section>

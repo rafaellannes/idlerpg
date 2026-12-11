@@ -1168,7 +1168,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     rev: g.rev,
     burst: { record: g.s.era.burst.record, first20: g.s.era.burst.first20Tick !== null },
     tick: g.s.tick,
-    characters: g.s.characters.map((x) => ({ id: x.id, name: x.name, classId: x.classId, level: x.level, active: x.id === g.s.active })),
+    characters: g.s.characters.map((x) => ({ id: x.id, name: x.name, classId: x.classId, level: x.level, active: x.id === g.s.active, zone: x.mapChoice.zone, circle: x.mapChoice.circle })),
     canSkipCampaign: g.s.campaignDone,
     maxCharacters: DATA.config.maxCharacters,
     char: c ? {

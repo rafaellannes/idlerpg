@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { t } from '../i18n';
@@ -14,6 +14,8 @@ import { TAB_ORDER, openWindow, type TabId } from './nav';
 import { onGameKey } from './keys';
 import { prefs } from './prefs';
 import { confirmRequest, useRuntime } from './runtime';
+import { closeTitle, titleOpen } from './title';
+import { releaseHeldToasts } from './toasts';
 import { BenchPanel, BenchPocket } from './panels/bench';
 import { MerchantPanel, MerchantPocket } from './panels/merchant';
 import { AttributesPanel } from './panels/attributes';
@@ -35,14 +37,19 @@ export function App() {
   const { client, sfx } = useRuntime();
   const state = client.state.value;
   const lastRev = useRef(-1);
+  // Na abertura o herói ativo segue lutando atrás (jogo idle), mas sem som de luta e sem atalhos de janela.
+  const onTitle = () => titleOpen.peek() || !client.state.peek()?.char;
 
   // Avisos e sons vindos do estado.
   useEffect(() => {
     if (!state || state.rev === lastRev.current) return;
     lastRev.current = state.rev;
-    pushToasts(state.toasts, client.hud.peek()?.map.seconds ?? 0);
-    for (const x of state.toasts) if (x.key === 'toast.unlock' || x.key === 'toast.renown' || x.key.startsWith('toast.slotOpen.')) sfx?.play('unlock');
+    pushToasts(state.toasts, client.hud.peek()?.map.seconds ?? 0, onTitle());
+    if (!onTitle()) for (const x of state.toasts) if (x.key === 'toast.unlock' || x.key === 'toast.renown' || x.key.startsWith('toast.slotOpen.')) sfx?.play('unlock');
   }, [state?.rev]);
+  // As dicas que chegaram com a abertura na tela aparecem quando o jogo entra.
+  const inGame = !!state?.char && !titleOpen.value;
+  useEffect(() => { if (inGame) releaseHeldToasts(); }, [inGame]);
 
   // Sons vindos dos eventos de combate de cada frame.
   useEffect(() => {
@@ -50,6 +57,7 @@ export function App() {
     return client.onFrame((f) => {
       feedChronicle(f);
       feedDrops(f);
+      if (onTitle()) return;
       for (const e of f.fx) {
         switch (e.t) {
           case 'hit': if (e.who === 'm') sfx?.play(e.crit ? 'crit' : 'hit'); break;
@@ -72,7 +80,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       sfx?.unlock();
-      onGameKey(e, (tab) => !!state && (state.tabs.includes(TAB_UNLOCK[tab]) || tab === 'settings'));
+      onGameKey(e, (tab) => !!state && (tab === 'settings' || (!onTitle() && state.tabs.includes(TAB_UNLOCK[tab]))));
     };
     const unlock = () => sfx?.unlock();
     addEventListener('keydown', onKey);
@@ -81,12 +89,56 @@ export function App() {
   }, [state?.tabs.join()]);
 
   if (!state) return <div class="splash"><p>{t('loading')}</p></div>;
-  // O aviso do save que não abriu vale também na criação: é onde o jogador cai quando nenhuma cópia abre.
-  if (!state.char) return <CreateScreen state={state} />;
+  // Sem herói, ou ao abrir o jogo (fora do modo de teste) e por Opções → "Heróis da Era": a abertura com a escolha do herói.
+  if (!state.char || titleOpen.value) return <TitleScreen state={state} />;
   return <GameScreen state={state} />;
 }
 
-function CreateScreen({ state }: { state: StateSnapshot }) {
+type OpeningModule = typeof import('./opening');
+
+/**
+ * A abertura (ui/opening.tsx), carregada sob demanda. Se o pedaço não chegar (rede caiu no meio) ou a abertura quebrar,
+ * fica a escolha simples do pacote principal: o jogador nunca fica sem como criar ou escolher o herói. Opções abre por
+ * cima (a mesma Tela do Herói do jogo, só com a aba Opções), e o aviso do save que não abriu vale aqui também.
+ */
+function TitleScreen({ state }: { state: StateSnapshot }) {
+  const [mod, setMod] = useState<OpeningModule | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    import('./opening').then((m) => { if (alive) setMod(m); }, () => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, []);
+  const simple = <SimpleTitle state={state} />;
+  return (
+    <>
+      {mod ? <OpeningGuard fallback={simple}><mod.Opening state={state} /></OpeningGuard> : failed ? simple : <div class="splash" />}
+      <HeroScreen tabs={['settings']} dots={{}}>{() => <SettingsPanel state={state} />}</HeroScreen>
+      <ConfirmHost />
+      <SaveNoticeCard />
+    </>
+  );
+}
+
+/** Abertura que lançou erro ao desenhar: troca pela escolha simples em vez de deixar a tela vazia. */
+class OpeningGuard extends Component<{ fallback: ComponentChildren; children: ComponentChildren }, { failed: boolean }> {
+  override state = { failed: false };
+
+  static override getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+
+  override componentDidCatch(e: unknown): void {
+    console.error('abertura falhou', e);
+  }
+
+  override render(): ComponentChildren {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/** A escolha de antes (painéis do kit), só quando a abertura não está disponível. */
+function SimpleTitle({ state }: { state: StateSnapshot }) {
   return (
     <main class="create-screen">
       <h1 class="title">{t('game.title')}</h1>
@@ -96,8 +148,7 @@ function CreateScreen({ state }: { state: StateSnapshot }) {
         <p class="small">{t(`char.class.warrior`)} — {t('char.classDesc.warrior')}</p>
       </Panel>
       <Heroes state={state} />
-      <ConfirmHost />
-      <SaveNoticeCard />
+      {state.char ? <Button primary onClick={closeTitle}>{t('char.play')}</Button> : null}
     </main>
   );
 }

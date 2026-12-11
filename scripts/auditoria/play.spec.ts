@@ -162,7 +162,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
 
   await step('criar personagem pela tela', async () => {
     await page.getByRole('textbox', { name: 'Nome' }).fill('Isolde');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForFunction(() => !!window.__TEST__!.state()?.char);
     await shot(page, 'hud', w, 'carregando');
     await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
@@ -395,24 +395,18 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     await closeTab(page);
   });
 
-  await step('nome longo (24 letras) e segundo herói', async () => {
-    await openTab(page, 'Atributos');
-    await page.getByRole('textbox', { name: 'Nome' }).fill('Aldegundes Brasaferro IV');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+  // Heróis da Era ficam na abertura (F8): Opções → "Ir para a abertura" → "Novo herói"; o herói criado vira o ativo.
+  await step('nome longo (24 letras) e segundo herói, pela abertura', async () => {
+    await openTab(page, 'Opções');
+    await page.getByRole('button', { name: 'Ir para a abertura' }).click();
+    await page.getByRole('button', { name: /Novo herói/ }).click();
+    await page.getByRole('textbox', { name: 'Nome do herói' }).fill('Aldegundes Brasaferro IV');
+    await shot(page, 'abertura', w, 'criar');
+    await page.getByRole('button', { name: 'Criar herói' }).click();
+    await page.waitForSelector('.abertura', { state: 'detached', timeout: 10000 });
     await sleep(400);
     const s = await st(page);
     m.chars = s.characters.map((c) => c.name);
-    const play = page.getByRole('button', { name: 'Jogar' }).first();
-    if (s.char?.name !== 'Aldegundes Brasaferro IV' && (await play.count())) {
-      // Seleciona o herói de nome longo, se ele não virou o ativo.
-      const items = page.locator('.heroes li');
-      const k = await items.count();
-      for (let i = 0; i < k; i++) {
-        if ((await items.nth(i).textContent())?.includes('Aldegundes')) { await items.nth(i).getByRole('button', { name: 'Jogar' }).click(); break; }
-      }
-      await sleep(400);
-    }
-    await closeTab(page);
     await advance(page, 30);
     await shot(page, 'hud', w, 'nome-longo');
     await openTab(page, 'Atributos');
@@ -420,11 +414,17 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     await closeTab(page);
   });
 
-  await step('confirmação (excluir herói)', async () => {
-    await openTab(page, 'Atributos');
-    const del = page.getByRole('button', { name: 'Excluir' }).first();
-    if (await del.count()) { await del.click(); await sleep(200); await shot(page, 'confirmar', w, 'modal'); await page.getByRole('button', { name: 'Cancelar' }).click(); }
-    await closeTab(page);
+  await step('confirmação (excluir herói), na abertura', async () => {
+    await openTab(page, 'Opções');
+    await page.getByRole('button', { name: 'Ir para a abertura' }).click();
+    await page.waitForSelector('.abertura');
+    await shot(page, 'abertura', w, 'lista');
+    await page.getByRole('button', { name: 'Excluir', exact: true }).click();
+    await sleep(200);
+    await shot(page, 'confirmar', w, 'modal');
+    await page.getByRole('button', { name: 'Manter' }).click();
+    await page.getByRole('button', { name: 'Jogar' }).click();
+    await page.waitForSelector('.abertura', { state: 'detached', timeout: 10000 });
   });
 
   await ctx.close();

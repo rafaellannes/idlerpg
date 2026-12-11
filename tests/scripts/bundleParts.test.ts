@@ -47,6 +47,19 @@ describe('partOf', () => {
   });
 });
 
+describe('partOf da abertura', () => {
+  it('deve separar a arte da abertura (prefixo "abertura-") numa linha própria do relatório', () => {
+    // Arrange
+    const packs = { z1: ['patio'] };
+
+    // Act
+    const parts = ['assets/abertura-fundo-Bq3x9KzA.png', 'assets/abertura-heroina-C-1a2b3c.png', 'assets/heroi-Cxf3iACH.png'].map((f) => partOf(f, packs));
+
+    // Assert
+    expect(parts).toEqual(['abertura', 'abertura', 'arte inicial']);
+  });
+});
+
 describe('partOf com caminho do Windows', () => {
   it('deve achar o pacote também com barra invertida e hash com hífen', () => {
     // Arrange

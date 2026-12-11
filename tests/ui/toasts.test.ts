@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { chronicle } from '../../src/ui/chronicle';
-import { pushToasts, toastList } from '../../src/ui/toasts';
+import { pushToasts, releaseHeldToasts, toastList } from '../../src/ui/toasts';
 
 afterEach(() => { toastList.value = []; chronicle.value = []; });
 
@@ -54,5 +54,35 @@ describe('pushToasts', () => {
 
     // Assert
     expect(chronicle.value).toEqual([]);
+  });
+});
+
+describe('pushToasts com a abertura na tela (F8: o mundo segue rodando atrás dela)', () => {
+  afterEach(() => releaseHeldToasts());
+
+  it('a dica espera a abertura fechar: não aparece atrás dela, vai para a Crônica e aparece quando o jogo entra', () => {
+    // Arrange
+    pushToasts([{ id: 1, key: 'tip.start', kind: 'tip' }], 0, true);
+    const during = toastList.value.map((x) => x.key);
+
+    // Act
+    releaseHeldToasts();
+
+    // Assert
+    expect({ during, after: toastList.value.map((x) => x.key), chronicle: chronicle.value.map((e) => e.key) })
+      .toEqual({ during: [], after: ['tip.start'], chronicle: ['tip.start'] });
+  });
+
+  it('o aviso comum que chega com a abertura na tela fica só na Crônica (e a Crônica não repete nada ao soltar)', () => {
+    // Arrange
+    pushToasts([info(1, 'toast.upgraded'), { id: 2, key: 'tip.death', kind: 'tip' }, { id: 3, key: 'tip.death', kind: 'tip' }], 0, true);
+
+    // Act
+    releaseHeldToasts();
+    releaseHeldToasts();
+
+    // Assert
+    expect({ shown: toastList.value.map((x) => x.id), chronicle: chronicle.value.map((e) => e.key) })
+      .toEqual({ shown: [3], chronicle: ['tip.death', 'tip.death', 'toast.upgraded'] }); // a Crônica lista do mais novo ao mais velho
   });
 });

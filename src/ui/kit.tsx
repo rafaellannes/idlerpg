@@ -497,7 +497,7 @@ export function Brasas(p: { label: string; value: number; max: number; text?: st
  * Campo de texto do kit (moldura de ferro, rótulo acessível, foco visível), para o pouco que precisa de digitação: a
  * palavra de confirmação de apagar a Era. Enter chama `onEnter`.
  */
-export function Campo(p: { label: string; value: string; onInput: (v: string) => void; onEnter?: () => void; autoFocus?: boolean; maxLength?: number }) {
+export function Campo(p: { label: string; value: string; onInput: (v: string) => void; onEnter?: () => void; autoFocus?: boolean; maxLength?: number; placeholder?: string }) {
   // o atributo autofocus só vale ao carregar a página; numa janela que abre depois, o foco vem daqui
   const ref = useRef<HTMLInputElement>(null);
   const focus = p.autoFocus === true;
@@ -505,7 +505,7 @@ export function Campo(p: { label: string; value: string; onInput: (v: string) =>
   return (
     <label class="campo">
       <span class="campo-rotulo">{p.label}</span>
-      <input ref={ref} type="text" value={p.value} maxLength={p.maxLength ?? 24} autoComplete="off" spellcheck={false}
+      <input ref={ref} type="text" value={p.value} maxLength={p.maxLength ?? 24} autoComplete="off" spellcheck={false} placeholder={p.placeholder}
         onInput={(e) => p.onInput((e.currentTarget as HTMLInputElement).value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); p.onEnter?.(); } }} />
     </label>

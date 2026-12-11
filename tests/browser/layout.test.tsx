@@ -35,6 +35,7 @@ import { SettingsPanel } from '../../src/ui/panels/settings';
 import { FilterPanel } from '../../src/ui/panels/filter';
 import { MapsPanel } from '../../src/ui/panels/maps';
 import { AttributesPanel } from '../../src/ui/panels/attributes';
+import { Opening } from '../../src/ui/opening';
 import { makeItem } from '../sim/helpers';
 import { generateUnique } from '../../src/sim/items';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
@@ -190,6 +191,34 @@ describe('Talentos no navegador (esqueleto aprovado: árvore, Votos, Redistribui
     expect(apart(lockBox, bruteBox) && apart(lockBox, minusBox)).toBe(true);
     expect(lockBox.left >= 0 && lockBox.right <= innerWidth && lockBox.top >= 0 && lockBox.bottom <= innerHeight).toBe(true);
     expect(sent).toEqual([]);
+  });
+});
+
+describe('abertura e escolha do herói (F8): nada passa da tela e todo controle visível recebe o clique', () => {
+  it.each([
+    { w: 360, h: 640 }, { w: 360, h: 780 }, { w: 390, h: 844 }, { w: 768, h: 1024 }, { w: 820, h: 1180 },
+    { w: 1024, h: 768 }, { w: 1280, h: 720 }, { w: 1440, h: 900 }, { w: 1920, h: 1080 },
+  ])('$w×$h, na lista e na criação', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    for (const name of ['Isolda', 'Brígida', 'Aldegundes Brasaferro IV']) g.apply({ type: 'createChar', name, skipCampaign: false });
+    const state = { ...buildState(g, []), canSkipCampaign: true };
+    render(<RuntimeProvider value={{ client: client(), sfx: null }}><Opening state={state} /></RuntimeProvider>, host());
+    await waitFor(() => document.querySelector('.ab-heroi'));
+    await allFonts();
+
+    // Act
+    const visible = () => [...document.querySelectorAll<HTMLElement>('.abertura button:not(:disabled), .abertura input')].filter((el) => el.getClientRects().length > 0);
+    const list = { outside: outside(visible()), covered: covered(visible()), wide: document.documentElement.scrollWidth };
+    await userEvent.click(document.querySelector<HTMLElement>('.ab-novo')!);
+    await new Promise((r) => requestAnimationFrame(r));
+    const create = { outside: outside(visible()), covered: covered(visible()), wide: document.documentElement.scrollWidth };
+
+    // Assert
+    expect(list).toEqual({ outside: [], covered: [], wide: w });
+    expect(create).toEqual({ outside: [], covered: [], wide: w });
   });
 });
 

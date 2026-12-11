@@ -53,7 +53,8 @@ src/
                 juntados por import.meta.glob em ui/icons.ts; gerados por scripts/art/icons.mjs)
   ui/           App.tsx, frame.tsx (HUD sobre o mundo), chronicle.ts (Crônica e drops recentes), nav.ts (janelas),
                 layout.ts (caixa do HUD de 16:9 a 4:3 e escala), icons.ts, portrait.ts (retrato do atlas),
-                hud.tsx (cartões e avisos), kit.tsx, panels/, styles.css
+                hud.tsx (cartões e avisos), kit.tsx, panels/, styles.css, title.ts e opening*.{tsx,ts,css} (abertura e
+                escolha do herói: abre ao carregar o jogo, canvas 2D da cena, pedaço sob demanda com plano B no App)
   data/         *.json + schemas.ts
   i18n/         pt-BR.json, en.json, index.ts
 scripts/        balance.ts (simulador sem tela), art/ (pipeline de arte: ComfyUI, PixelLab, atlas, ícones, kits de sala;

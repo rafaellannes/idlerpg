@@ -9,6 +9,7 @@ import { acquireTabLock } from './persist/lock';
 import { App } from './ui/App';
 import { prefs } from './ui/prefs';
 import { RuntimeProvider } from './ui/runtime';
+import { openTitle } from './ui/title';
 
 /** Ganchos do modo de teste (`?test=1`): seed fixa, tempo congelado, avanço manual de ticks. */
 interface TestHooks {
@@ -58,6 +59,9 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => client.setHidden(document.hidden));
   addEventListener('pagehide', () => client.save());
 
+  // Abrir o jogo começa na abertura (a escolha do herói), como nos jogos de referência; no modo de teste vai direto ao jogo
+  // (os scripts de auditoria contam com isso).
+  if (!testMode) openTitle();
   if (testMode) {
     window.__TEST__ = {
       ready: () => client.ready.value && client.state.value !== null,
