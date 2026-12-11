@@ -1598,7 +1598,7 @@ export class Game {
       }
       case 'resetAttrs': return this.resetAttrs(c);
       case 'allocNode': return this.counted(this.allocNode(c, cmd.nodeId), 'skill');
-      case 'resetTree': return this.resetTree(c);
+      case 'resetTree': return this.resetTree(c, cmd.part ?? 'all');
       case 'refundSkill': return this.refundSkill(c, cmd.skillId);
       case 'refundTalent': return this.refundTalent(c, cmd.nodeId);
       case 'setLoadout': return this.setLoadout(c, cmd.slot, cmd.skillId);
@@ -2158,22 +2158,35 @@ export class Game {
    * requisito (`req` com o rank pedido, `reqAny` sem outra opção comprada) fica sem o que pede.
    */
   talentRefundCheck(c: Character, id: string): string | null {
+    return this.talentRefundWhy(c, id)?.err ?? null;
+  }
+
+  /**
+   * O mesmo que `talentRefundCheck`, com o texto pronto para a tela (o "−" bloqueado diz quem depende do ponto):
+   * `tree.refund.req` (o nó `node` pede `n` pontos aqui), `tree.refund.reqAny` (o nó `node` precisa deste ou de outro da
+   * lista) ou `tree.refund.ring` (o anel `ring` do ramo `branch` fecharia para o nó `node`, que pede `need` pontos).
+   */
+  talentRefundWhy(c: Character, id: string): { err: string; key: string; params: Record<string, string | number> } | null {
     const cls = classOf(c);
     const node = cls.nodes.find((n) => n.id === id);
-    if (!node) return 'err.unknown';
+    if (!node) return { err: 'err.unknown', key: 'err.unknown', params: {} };
     const rank = c.tree[id] ?? 0;
-    if (rank <= 0) return 'err.nothingToRefund';
+    if (rank <= 0) return { err: 'err.nothingToRefund', key: 'err.nothingToRefund', params: {} };
     // Como na compra: o anel do nó conta os pontos do ramo fora dele (a compra do 1º ponto exigiu isso).
     const after = this.branchSpent(c, node.branch) - 1;
     for (const n of cls.nodes) {
       const r = n.id === id ? rank - 1 : c.tree[n.id] ?? 0;
       if (r <= 0 || n.branch !== node.branch) continue;
-      if (after - r < (DATA.classes.treeTiers[n.tier] ?? 0)) return 'err.refundBreaksTier';
+      const need = DATA.classes.treeTiers[n.tier] ?? 0;
+      if (after - r < need) return { err: 'err.refundBreaksTier', key: 'tree.refund.ring', params: { node: n.id, ring: n.tier, need, branch: n.branch } };
     }
     for (const n of cls.nodes) {
       if (n.id === id || (c.tree[n.id] ?? 0) <= 0) continue;
-      if ((n.req?.[id] ?? 0) > rank - 1) return 'err.refundBreaksReq';
-      if (n.reqAny?.includes(id) && rank - 1 <= 0 && !n.reqAny.some((o) => o !== id && (c.tree[o] ?? 0) > 0)) return 'err.refundBreaksReq';
+      const q = n.req?.[id] ?? 0;
+      if (q > rank - 1) return { err: 'err.refundBreaksReq', key: 'tree.refund.req', params: { node: n.id, n: q } };
+      if (n.reqAny?.includes(id) && rank - 1 <= 0 && !n.reqAny.some((o) => o !== id && (c.tree[o] ?? 0) > 0)) {
+        return { err: 'err.refundBreaksReq', key: 'tree.refund.reqAny', params: { node: n.id } };
+      }
     }
     return null;
   }
@@ -2197,16 +2210,26 @@ export class Game {
     return { ok: true };
   }
 
-  private resetTree(c: Character): CommandResult {
-    const talents = this.talentSpent(c);
-    const skills = this.treeSpent(c) - talents;
+  /**
+   * Redistribuir da árvore. `talents`: só os pontos de Talento (os Votos saem junto; ranks e Insígnias ficam), a tela de
+   * Talentos. `skills`: só os ranks (as skills das vagas abertas ficam no rank 1 grátis e as Insígnias voltam para a
+   * sacola), a tela de Skills. `all`: os dois. O preço é o mesmo Redistribuir (1 grátis por Era, depois ouro).
+   */
+  private resetTree(c: Character, part: 'talents' | 'skills' | 'all'): CommandResult {
+    const talents = part === 'skills' ? 0 : this.talentSpent(c);
+    const skills = part === 'talents' ? 0 : this.treeSpent(c) - this.talentSpent(c);
     if (talents + skills <= 0) return { ok: false, err: 'err.nothingToReset' };
     if (!this.payReset(c)) return { ok: false, err: 'err.cost' };
-    // Insígnias voltam para a bolsa.
-    for (const [, pair] of Object.entries(c.insignias)) for (const id of pair) if (id) this.eco.grant(`ins:${id}`, 1, 'resetTree');
-    c.insignias = {};
+    const nodes = new Set(classOf(c).nodes.map((n) => n.id));
+    if (part !== 'talents') {
+      // Insígnias voltam para a bolsa.
+      for (const [, pair] of Object.entries(c.insignias)) for (const id of pair) if (id) this.eco.grant(`ins:${id}`, 1, 'resetTree');
+      c.insignias = {};
+    }
     // As skills das vagas abertas ficam no rank 1 (é grátis) e a barra continua como estava.
-    c.tree = {};
+    for (const id of Object.keys(c.tree)) {
+      if (nodes.has(id) ? part !== 'skills' : part !== 'talents') delete c.tree[id];
+    }
     grantFreeRanks(c);
     c.skillPoints += skills;
     c.talentPoints += talents;

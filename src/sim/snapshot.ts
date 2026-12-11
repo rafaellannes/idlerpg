@@ -19,7 +19,7 @@ import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroS
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
-import { branchProgress, vowWarnings } from './treeWhatIf';
+import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
 import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game } from './game';
@@ -510,26 +510,35 @@ function attrSuggestView(g: Game, c: Character): Pick<TreeView, 'attrSuggest' | 
 }
 
 /** Por que o nó está travado, com os números para o texto (anel: quantos pontos faltam no ramo; requisito: quais nós). */
-function lockReason(err: string, n: ClassDef['nodes'][number], progress: ReturnType<typeof branchProgress>): { key: string; params: Record<string, string | number> } {
+function lockReason(err: string, n: ClassDef['nodes'][number], progress: ReturnType<typeof branchProgress>, tree: Character['tree']): { key: string; params: Record<string, string | number> } {
   if (err === 'err.tierLocked') {
     // Texto novo com os números (a tela antiga mostra `err`, sem números).
     const spent = progress.find((b) => b.id === n.branch)?.spent ?? 0;
     return { key: 'tree.lock.ring', params: { need: (DATA.classes.treeTiers[n.tier] ?? 0) - spent, ring: DATA.classes.treeTiers[n.tier] ?? 0, branch: n.branch } };
   }
-  if (err === 'err.needReq') return { key: n.reqAny ? 'tree.lock.reqAny' : 'tree.lock.req', params: { ids: (n.reqAny ?? Object.keys(n.req ?? {})).join(',') } };
+  if (err === 'err.needReq') {
+    // reqAny: basta 1 em qualquer um da lista; req: o 1º que falta, com o rank que ele pede
+    if (n.reqAny && !n.reqAny.some((id) => (tree[id] ?? 0) > 0)) return { key: 'tree.lock.reqAny', params: { ids: n.reqAny.join(',') } };
+    const miss = Object.entries(n.req ?? {}).find(([id, q]) => (tree[id] ?? 0) < q);
+    if (miss) return { key: 'tree.lock.req', params: { ids: miss[0], n: miss[1] } };
+  }
   return { key: err, params: {} };
 }
 
 /** Soma dos efeitos por estatística dos talentos comprados (rank × valor por ponto), na ordem em que aparecem. */
-function talentTotals(c: Character): { stat: StatKey; v: number }[] {
+function talentTotals(c: Character): TreeView['statTotals'] {
   const out = new Map<StatKey, number>();
-  for (const n of classOf(c).nodes) {
+  const nodes = classOf(c).nodes;
+  for (const n of nodes) {
     const r = c.tree[n.id] ?? 0;
     if (r <= 0) continue;
     for (const [k, v] of Object.entries(n.mods)) if (v) out.set(k as StatKey, (out.get(k as StatKey) ?? 0) + v * r);
   }
-  return [...out].map(([stat, v]) => ({ stat, v: Math.round(v * 100) / 100 }));
+  // Mão Firme comprada: nunca há crítico, então a chance e o multiplicador dos nós não valem (a tela risca a soma)
+  const noCrit = nodes.some((n) => n.vow?.noCrit && (c.tree[n.id] ?? 0) > 0);
+  return [...out].map(([stat, v]) => ({ stat, v: Math.round(v * 100) / 100, ...(noCrit && CRIT_STATS.has(stat) ? { off: true } : {}) }));
 }
+const CRIT_STATS: ReadonlySet<StatKey> = new Set<StatKey>(['critChanceInc', 'critMulti']);
 
 function treeView(g: Game, c: Character): TreeView {
   const cls = classOf(c);
@@ -548,7 +557,8 @@ function treeView(g: Game, c: Character): TreeView {
     const av = g.nodeAvailability(c, n.id);
     const rank = c.tree[n.id] ?? 0;
     const canBuy = av.ok && c.talentPoints > 0;
-    const refundErr = g.talentRefundCheck(c, n.id);
+    const refundWhy = g.talentRefundWhy(c, n.id);
+    const refundErr = refundWhy?.err ?? null;
     entries.push({
       id: n.id, isSkill: false, kind: null, tier: n.tier, rank, max: n.max, available: canBuy,
       err: av.ok ? null : av.err ?? null, tags: [], preview: c.talentPoints > 0 ? g.previewNode(n.id) : null, req: n.req ?? null,
@@ -557,8 +567,11 @@ function treeView(g: Game, c: Character): TreeView {
       sub: n.sub, pos: n.pos, reqAny: n.reqAny ?? null,
       nodeKind: n.vow ? 'vow' : n.notable ? 'notable' : 'small',
       canRefund: refundErr === null, refundErr,
+      refundLock: refundWhy && rank > 0 ? { key: refundWhy.key, params: refundWhy.params } : null,
+      buyPreview: canBuy ? g.previewChar((x) => withRank(x, n.id, 1)) : null,
+      refundPreview: refundErr === null ? g.previewChar((x) => withRank(x, n.id, -1)) : null,
       state: rank > 0 ? 'lit' : canBuy ? 'buyable' : 'locked',
-      lock: av.ok ? (c.talentPoints > 0 ? null : { key: 'err.noPoints', params: {} }) : lockReason(av.err ?? 'err.unknown', n, progress),
+      lock: av.ok ? (c.talentPoints > 0 ? null : { key: 'err.noPoints', params: {} }) : lockReason(av.err ?? 'err.unknown', n, progress, c.tree),
       whatIf: whatIf[n.id] ?? null,
       vow: n.vow ?? null,
       vowParams: n.vow ? vowParams(n.vow) : null,
@@ -580,6 +593,7 @@ function treeView(g: Game, c: Character): TreeView {
     branches: progress,
     vowWarnings: vowWarnings(c),
     talentSpent: g.talentSpent(c),
+    skillSpent: g.treeSpent(c) - g.talentSpent(c),
     statTotals: talentTotals(c),
     taken: {
       notables: cls.nodes.filter((n) => n.notable && (c.tree[n.id] ?? 0) > 0).map((n) => n.id),
@@ -829,7 +843,10 @@ export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnap
     const def = skillDef(sid);
     return DATA.insignias.insignias.some((ins) => g.eco.balance(`ins:${ins.id}`) > 0 && insigniaFits(ins, def));
   });
-  if (c.skillPoints > 0 || c.talentPoints > 0 || freeSocket) a.skills = 'dot';
+  // cada ponto acende a tela onde ele entra: o de skill só se alguma skill sobe (o que espera o teto do nível não pisca)
+  const cls = classOf(c);
+  if ((c.skillPoints > 0 && cls.skills.some((s) => g.nodeAvailability(c, s.id).ok)) || freeSocket) a.skills = 'dot';
+  if (c.talentPoints > 0 && cls.nodes.some((n) => g.nodeAvailability(c, n.id).ok)) a.talents = 'dot';
   if (hasUpgrade) a.inventory = 'good';
   else if (c.inventory.length >= DATA.config.inventorySize) a.inventory = 'warn';
   return a;

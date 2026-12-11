@@ -79,7 +79,8 @@ export function treeWhatIf(c: Character, at: Where): Record<string, WhatIf | nul
 }
 
 /** Aviso de Voto que se anula com a build: o que ele desliga (`key` no i18n, `ids` = fontes afetadas). */
-export interface VowWarning { vow: string; bought: boolean; key: 'tree.warn.noCrit' | 'tree.warn.bank' | 'tree.warn.vows'; ids: string[] }
+/** `pts`: pontos comprados nos nós de `ids` que deixam de valer (Mão Firme: "os seus N pontos em Crítico"); 0 nos outros. */
+export interface VowWarning { vow: string; bought: boolean; key: 'tree.warn.noCrit' | 'tree.warn.bank' | 'tree.warn.vows'; ids: string[]; pts: number }
 
 /**
  * Votos que se anulam com o que a heroína tem (antes e depois da compra): Mão Firme apaga os nós de crítico comprados;
@@ -96,17 +97,17 @@ export function vowWarnings(c: Character): VowWarning[] {
     if (!v) continue;
     if (v.noCrit) {
       const ids = cls.nodes.filter((x) => bought(x.id) && ((x.mods.critChanceInc ?? 0) > 0 || (x.mods.critMulti ?? 0) > 0)).map((x) => x.id);
-      if (ids.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.noCrit', ids });
+      if (ids.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.noCrit', ids, pts: ids.reduce((a, id) => a + (c.tree[id] ?? 0), 0) });
     }
     if (v.bank) {
       const ids = killSources.filter((k) => k !== `node:${n.id}`);
-      if (ids.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.bank', ids });
+      if (ids.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.bank', ids, pts: 0 });
       const chains = cls.nodes.filter((x) => x.id !== n.id && x.vow?.keepRootCoef && bought(x.id)).map((x) => x.id);
-      if (chains.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.vows', ids: chains });
+      if (chains.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.vows', ids: chains, pts: 0 });
     }
     if (v.keepRootCoef) {
       const banks = cls.nodes.filter((x) => x.id !== n.id && x.vow?.bank && bought(x.id)).map((x) => x.id);
-      if (banks.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.vows', ids: banks });
+      if (banks.length) out.push({ vow: n.id, bought: bought(n.id), key: 'tree.warn.vows', ids: banks, pts: 0 });
     }
   }
   return out;

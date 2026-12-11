@@ -30,7 +30,11 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('allocAttr'), attr: z.enum(['str', 'dex', 'int', 'vit']), n: z.number().int().min(1).max(500) }),
   z.object({ type: z.literal('resetAttrs') }),
   z.object({ type: z.literal('allocNode'), nodeId: z.string() }),
-  z.object({ type: z.literal('resetTree') }),
+  /**
+   * Redistribuir da árvore: `talents` devolve só os pontos de Talento (Votos incluídos; ranks e Insígnias ficam), `skills`
+   * só os ranks de skill (Insígnias voltam para a sacola), sem `part` os dois. Pontos separados desde a F11.
+   */
+  z.object({ type: z.literal('resetTree'), part: z.enum(['talents', 'skills']).optional() }),
   /** Respec de uma skill: devolve 1 rank (até o rank grátis da vaga), sem custo. */
   z.object({ type: z.literal('refundSkill'), skillId: z.string() }),
   /** Devolve 1 ponto de um talento, sem custo, se nenhum nó comprado depender dele (anel do ramo ou requisito). */

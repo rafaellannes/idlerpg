@@ -219,6 +219,14 @@ export interface TreeEntryView {
   /** Dá para devolver 1 ponto agora (`refundTalent`, sem custo); senão o motivo (`err.*`). */
   canRefund?: boolean;
   refundErr?: string | null;
+  /** O "−" bloqueado: o texto (`tree.refund.*`) com quem depende do ponto (`node`, um id de talento) e os números. */
+  refundLock?: { key: string; params: Record<string, string | number> } | null;
+  /**
+   * Os três números da tela (diferenças absolutas, como `rankPreview` das skills): com 1 ponto a mais (só no nó
+   * comprável) e com 1 ponto a menos (só quando o "−" pode tirar). A vida efetiva é a da ficha, sem o sustento.
+   */
+  buyPreview?: { dps: number; life: number; ehp: number } | null;
+  refundPreview?: { dps: number; life: number; ehp: number } | null;
   pos?: [number, number];
   reqAny?: string[] | null;
   state?: 'lit' | 'buyable' | 'locked';
@@ -295,7 +303,10 @@ export interface TreeView {
   vowWarnings: VowWarning[];
   /** Pontos de Talento gastos, a soma dos efeitos por estatística dos nós comprados e os notáveis e Votos feitos. */
   talentSpent: number;
-  statTotals: { stat: StatKey; v: number }[];
+  /** `off`: a soma existe mas não vale (Mão Firme comprada apaga o crítico dos nós). */
+  statTotals: { stat: StatKey; v: number; off?: boolean }[];
+  /** Pontos de skill gastos em ranks (sem o rank grátis das vagas): o que o Redistribuir da tela de Skills devolve. */
+  skillSpent: number;
   taken: { notables: string[]; vows: string[] };
   attrPoints: number;
   spent: number;
@@ -556,7 +567,7 @@ export interface StateSnapshot {
   /** O que o botão vai equipar, por espaço, com o ganho de cada troca (o mesmo cálculo do comando). */
   upgradePlan: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[];
   /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */
-  attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
+  attention: Partial<Record<'character' | 'skills' | 'talents' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'talents' | 'bench' | 'filter'; first: boolean } | null;
   /** Desmanche em lote no Mercador: até a raridade `rarityMax` (0 = só Comuns, 1 = Encantados também), quantas peças e a Cinza que rendem. */
