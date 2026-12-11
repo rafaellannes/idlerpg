@@ -764,6 +764,36 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Passada do tablet: Bancada, Crisol e Mercador (frente F10b, 2026-12-11)
+
+- Capturas de todas as telas e do HUD em 768 × 1024, 820 × 1180 (em pé) e 1024 × 768 (deitado), com toque e densidade 2:
+  `TABLET=1 AUDIT_OUT=art/raw/tablet npx tsx scripts/auditoria/play.spec.ts 768,820,1024 teste` (o play.spec ganhou o
+  820, o modo tablet, a auditoria de alvos na Bancada, no Crisol e no Mercador e a carta do Mercador). Revisadas com a lista
+  da skill game-ui.
+- Achados e correções nas telas da F10b:
+  - **1024 deitado (901 a 1279 px):** a carta da Bancada ficava com 196 px e cortava o nome, a Reforja e o botão; o Crisol
+    cortava "Afixos para manter"; a Aposta do Mercador espremia 9 espaços de 25 px e o último anel vazava. Agora os
+    números viram uma coluna de 176 px, a prateleira sobe para uma fileira de 6 (ícone em cima do nome) e a Aposta põe 5
+    espaços por fileira.
+  - **Rótulos das ferramentas entravam na moldura:** "Polimento" 3 px em 1440 e 17 px em 1280/1366 (com "Têmpera" e
+    "Ascensão"). Coluna de 158 px em 1440, 150 px e `--fs-m` no computador baixo.
+  - **Aposta em 1280/1366:** 9 espaços numa fileira encolhiam a arte para 32 px e ela vazava 2 px; agora 5 por fileira,
+    com a arte no tamanho natural.
+  - **Pixel art fracionária:** a peça da bigorna (`width: 88px` dava 2,51 numa espada de 35 px; agora `zoom: 2` sobre o
+    tamanho dos atributos), as vagas do Crisol (56 px dava 1,6; agora o tamanho natural), os ícones das ferramentas em pé
+    (máximo de 28 px dava 0,62) e os ícones dos números em pé na Bancada e no Mercador (32 px dava 0,67 e 0,73).
+  - **Mercador no toque:** a dica dizia "toque numa peça para ver a carta" e nenhuma carta abria (só existia no mouse).
+    Agora o toque escolhe e abre a carta presa, com o botão de comprar; tocar de novo fecha, o × fecha. Dois cliques compram
+    só com mouse (no toque, dois toques rápidos abriam e fechavam a carta e compravam). A carta deitada fica limitada à
+    altura que sobra da tela.
+  - **× do Crisol no toque:** 36 px; agora 44 px.
+- Testes novos: em `tests/browser/layout.test.tsx` o bloco do tablet (Bancada, Reforja, Crisol e Mercador nos três
+  tamanhos: nada mais largo que a tela, nada cortado nem vazando da moldura, todo controle recebe o clique, arte das peças,
+  ferramentas e números em escala inteira; a carta do Mercador deitado dentro da tela) e a checagem de "nada cortado" nos
+  testes de 1440, 1366, 1280 e 360 que já existiam; `tests/browser-toque/tablet.test.tsx` (alvos de 44 px nos três tamanhos
+  de tablet; a carta do Mercador no toque em 360, 768, 820 e 1024; dois toques não compram; o × fecha).
+- Ficam com a F10 (HUD, avisos e telas dela), mandados à coordenação: ver a mensagem da F10b de 2026-12-11.
+
 ## Caixa reservada nas imagens de interface (frente F10b, 2026-12-11)
 
 - Continuação da falha do primeiro toque: um ícone sem tamanho reservado que chega atrasado empurra os vizinhos. Teste

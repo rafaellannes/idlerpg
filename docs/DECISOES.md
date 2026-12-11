@@ -1229,3 +1229,11 @@ Formato: data — decisão — por quê.
   janela chama `preventDefault`; botões, campos, rótulos e o que tem `tabindex` continuam recebendo o clique normalmente.
   Preferido a um ouvinte de Tab no documento, que brigaria com duas janelas empilhadas. Custo: não se seleciona texto
   dentro da janela com o mouse.
+- **2026-12-11 — Entre 901 e 1279 px de largura, a Bancada e o Mercador têm arranjo próprio (F10b, passada do tablet).**
+  O tablet deitado (1024 × 768) não é celular nem computador: com os números em 300 px a carta ficava com 196 px. Uma
+  faixa de largura própria (números em 176 px, ferramentas numa fileira em cima) em vez de reaproveitar o arranjo em pé, que
+  gastaria 70 px de altura numa tela de 768. Toda arte de peça e ferramenta nessas telas fica no tamanho dos atributos ou em
+  dobro inteiro (`zoom: 2`), nunca numa largura fixa: a arte dos itens vai de 22 a 44 px de largura.
+- **2026-12-11 — No toque, o Mercador abre a carta presa com o botão de comprar (F10b).** O mesmo padrão do Equipamento (a
+  ação dentro da carta) e não só a escolha no botão de baixo; dois cliques compram só com mouse, para dois toques rápidos
+  nunca comprarem.

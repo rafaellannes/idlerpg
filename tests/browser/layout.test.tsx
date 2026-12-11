@@ -489,6 +489,7 @@ describe('Bancada no navegador (prateleira, bigorna, carta, prévia, números, p
     // Assert
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
+    expect(cortados(document.querySelector<HTMLElement>('.forja')!)).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
@@ -586,6 +587,7 @@ describe('Crisol no navegador (vagas, afixos para manter, prévia, peças)', () 
     expect(document.querySelector('.cr-familias')?.textContent).toMatch(/O resto vem de:.*%/);
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
+    expect(cortados(document.querySelector<HTMLElement>('.forja')!)).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
@@ -822,6 +824,7 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
     // Assert
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
+    expect(cortados(document.querySelector<HTMLElement>('.mercador')!)).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
@@ -900,6 +903,113 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
     expect(sent).toEqual([{ type: 'shopBuy', area: state.shop.area, index: first.index }]);
   });
 });
+
+/**
+ * Passada do tablet (coordenação, 2026-12-11): 768×1024 e 820×1180 em pé, 1024×768 deitado. Deitado, o 1024 cai entre o
+ * celular e o computador: a Bancada dividia 1024 − 300 px de números em três colunas e a carta ficava com uns 200 px,
+ * cortando o nome, a Reforja e o botão de usar; o Crisol cortava "Afixos para manter"; a Aposta do Mercador espremia nove
+ * espaços de 25 px num painel de 283 px e o último anel passava da borda.
+ */
+describe('Bancada, Crisol e Mercador no tablet (lista da skill game-ui)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetBenchTool(); resetMerchant(); });
+
+  const TABLETS = [
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'tablet-820-em-pe', w: 820, h: 1180 },
+    { tela: 'tablet-deitado', w: 1024, h: 768 },
+  ];
+  const CASOS = TABLETS.flatMap((t) => (['bancada', 'reforja', 'crisol', 'mercador'] as const).map((qual) => ({ ...t, qual })));
+  const CONTROLES: Record<(typeof CASOS)[number]['qual'], string> = {
+    bancada: '.bc-ferr, .bc-peca, .bc-avivar, .bc-previa .acao-btn, .bc-pecas .item',
+    reforja: '.bc-ferr, .bc-peca, .bc-grampo, .bc-previa .acao-btn, .bc-pecas .item',
+    crisol: '.bc-ferr, .cr-vaga-peca, .cr-tirar, button.cr-afixo, .cr-previa .acao-btn, .bc-pecas .item',
+    mercador: '.mc-oferta, .mc-peca, .mc-areas button, .mc-espaco, .mercador .acao-btn, .mc-mini',
+  };
+
+  it.each(CASOS)('$qual em $tela ($w×$h): nada cortado nem mais largo que a tela, todo controle recebe o clique, pixel art inteira', async ({ tela, w, h, qual }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    if (qual === 'mercador') mountMerchant(merchantState());
+    else mountBench(qual === 'crisol' ? crucibleState() : forgeState((g) => { g.char!.equipment.weapon!.heat = 9; }));
+    await fontsLoaded();
+    if (qual === 'reforja') await userEvent.click((await waitFor(() => document.querySelector<HTMLElement>('.bc-ferr.f-reforge')))!);
+    if (qual === 'crisol') (await waitFor(() => [...document.querySelectorAll<HTMLElement>('.bc-ferr')].find((b) => b.textContent?.includes('Crisol')) ?? null)).click();
+
+    // Act
+    const controls = await waitFor(() => {
+      const l = [...document.querySelectorAll<HTMLElement>(CONTROLES[qual])];
+      return l.length >= 20 && (qual !== 'reforja' || document.querySelector('.bc-grampo')) && (qual !== 'crisol' || document.querySelector('.cr-previa')) ? l : null;
+    });
+    await new Promise((r) => setTimeout(r, 200));
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => null)));
+    document.querySelector('.tela-corpo .janela-corpo')?.scrollTo(0, 0);
+    await page.screenshot({ path: `../../art/raw/telas2/tablet/${qual}-${tela}.png` });
+    const raiz = document.querySelector<HTMLElement>(qual === 'mercador' ? '.mercador' : '.forja')!;
+
+    // Assert
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    expect(cortados(raiz)).toEqual([]);
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+    const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 0.02 && v > 0.98;
+    const pecas = (await pecasPixelArt(raiz)).filter((p) => p.el.matches(PECAS_DE_ITEM));
+    expect(pecas.length).toBeGreaterThan(5);
+    expect(pecas.filter((p) => !(inteiro(p.sx) && inteiro(p.sy))).map((p) => `${p.nome} ${p.sx.toFixed(3)}×${p.sy.toFixed(3)}`)).toEqual([]);
+  });
+
+  it('Mercador deitado (1024×768): com o mouse numa peça, a carta fica dentro da tela e não cobre a peça', async () => {
+    // Arrange
+    await page.viewport(1024, 768);
+    mountMerchant(merchantState());
+    await fontsLoaded();
+    const tile = (await waitFor(() => document.querySelector<HTMLElement>('.mc-peca:not(.vendida)')))!;
+
+    // Act
+    await userEvent.hover(tile);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+
+    // Assert
+    const c = card.getBoundingClientRect();
+    const e = tile.getBoundingClientRect();
+    expect(c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight).toBe(true);
+    expect(c.right <= e.left || c.left >= e.right || c.bottom <= e.top || c.top >= e.bottom).toBe(true);
+  });
+});
+
+/** A arte das peças (itens), das ferramentas e dos números nas três telas: a que a skill game-ui pede em escala inteira. */
+const PECAS_DE_ITEM = '.bc-peca img, .cr-vaga-peca img, .item img, .mc-cela img, .bc-ferr-icone img, .numero img';
+
+/**
+ * Conteúdo cortado na horizontal: caixa que esconde ou rola com conteúdo mais largo que ela, e filho que passa da borda
+ * de um quadro (texto que vaza da moldura). O teste de "controle fora da tela" não via isso: o centro do botão seguia
+ * à vista e recebia o clique com metade do texto cortado.
+ */
+function cortados(raiz: HTMLElement): string[] {
+  const nome = (e: Element) => `${e.tagName.toLowerCase()}.${String(e.className).trim().replace(/\s+/g, '.')}`;
+  const out: string[] = [];
+  for (const el of [raiz, ...raiz.querySelectorAll<HTMLElement>('*')]) {
+    if (!visivel(el) || el instanceof SVGElement || el.matches(".so-leitor")) continue;
+    const s = getComputedStyle(el);
+    if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${nome(el)} rola ${el.scrollWidth} em ${el.clientWidth}`);
+    // texto mais largo que a própria caixa (vaza por cima da borda sem nada rolar): só blocos com texto direto
+    const texto = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
+    if (texto && s.display !== 'inline' && s.overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${nome(el)} "${el.textContent!.trim().slice(0, 24)}" vaza ${el.scrollWidth} em ${el.clientWidth}`);
+  }
+  for (const q of raiz.querySelectorAll<HTMLElement>('.bc-ferr, .bc-carta, .bc-previa, .cr-lista, .cr-previa, .mc-errante, .mc-oferta, .mc-aposta, .mc-espaco, .mc-balcao')) {
+    if (!visivel(q)) continue;
+    // a caixa de conteúdo (sem borda e sem o respiro): a moldura de ferro dos botões é desenhada no respiro de 14 px
+    const s = getComputedStyle(q);
+    const b = q.getBoundingClientRect();
+    const r = { left: b.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft), right: b.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) };
+    for (const f of q.querySelectorAll<HTMLElement>('*')) {
+      if (!visivel(f) || getComputedStyle(f).position === 'absolute') continue;
+      const c = f.getBoundingClientRect();
+      if (c.right > r.right + 1 || c.left < r.left - 1) out.push(`${nome(f)} vaza de ${nome(q)}: ${Math.round(c.left)}–${Math.round(c.right)} em ${Math.round(r.left)}–${Math.round(r.right)}`);
+    }
+  }
+  return out;
+}
 
 // Helpers
 

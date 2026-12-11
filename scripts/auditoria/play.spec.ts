@@ -23,7 +23,9 @@ import { outDir } from './out';
 
 const WIDTHS = (process.argv[2] ?? '360,768,1024,1440').split(',').map(Number);
 const PHASES = (process.argv[3] ?? 'teste,normal').split(',');
-const HEIGHT: Record<number, number> = { 360: 780, 768: 1024, 1024: 768, 1440: 900 };
+const HEIGHT: Record<number, number> = { 360: 780, 768: 1024, 820: 1180, 1024: 768, 1440: 900 };
+/** TABLET=1: as larguras de tablet (768, 820, 1024) com toque e densidade 2, como um iPad (a passada do tablet, 2026-12-11). */
+const TABLET = process.env.TABLET === '1';
 const SHOTS = outDir('screens');
 const LOGS = outDir('logs');
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
@@ -127,7 +129,7 @@ async function layoutAudit(page: Page, label: string): Promise<void> {
 }
 
 async function newPage(browser: Browser, w: number, opts: { video?: string } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
-  const mobile = w <= 400;
+  const mobile = w <= 400 || (TABLET && w >= 700 && w <= 1100);
   const ctx = await browser.newContext({
     viewport: { width: w, height: HEIGHT[w] ?? 900 }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile,
     ...(opts.video ? { recordVideo: { dir: opts.video, size: { width: w, height: HEIGHT[w] ?? 900 } } } : {}),
@@ -264,11 +266,31 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
       await shot(page, 'bancada', w, tool);
     }
     m.crafted = crafted;
+    await layoutAudit(page, `bancada-${w}`);
+    // Carta de uma peça da lista (no toque, o primeiro toque mostra a carta) e o Crisol
+    const peca = page.locator('.bc-pecas .item').nth(1);
+    if (await peca.count()) { await peca.click(); await sleep(200); await shot(page, 'bancada', w, 'carta'); }
+    const crisol = page.locator('.bc-ferr.f-crucible');
+    if (await crisol.count()) {
+      await crisol.click();
+      await sleep(200);
+      await shot(page, 'crisol', w, 'vazio');
+      const doadora = page.locator('.bc-pecas .item').first();
+      if (await doadora.count()) { await doadora.click(); await sleep(200); }
+      await shot(page, 'crisol', w, 'peca');
+      await layoutAudit(page, `crisol-${w}`);
+    }
     await closeTab(page);
     // Mercador: tela própria no trilho (esqueleto aprovado)
     await openTab(page, 'Mercador');
     await sleep(150);
     await shot(page, 'mercador', w, 'normal');
+    await layoutAudit(page, `mercador-${w}`);
+    const oferta = page.locator('.mc-peca').first();
+    if (await oferta.count()) { await oferta.click(); await sleep(200); await shot(page, 'mercador', w, 'carta'); }
+    // no toque a carta fica presa: fechar antes de seguir (por cima de tudo, ela segurava os passos seguintes)
+    const fechaCarta = page.locator('.carta.presa .carta-fechar');
+    if (await fechaCarta.count()) { await fechaCarta.click(); await sleep(100); }
     await closeTab(page);
   });
 

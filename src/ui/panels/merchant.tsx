@@ -73,6 +73,9 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
   const touch = isTouch();
   const [hover, setHover] = useState<Hover | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
+  // no toque não há carta de mouse: o toque escolhe a peça e abre a carta presa, com o botão de comprar (passada do tablet:
+  // a dica dizia "toque para ver a carta" e nenhuma carta abria)
+  const [sheet, setSheet] = useState<{ pick: Pick; at: DOMRect } | null>(null);
   const focus = merchantFocus.value;
   useEffect(() => {
     if (!focus) return;
@@ -106,8 +109,13 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
     if (r.ok) { sfx?.play('material'); setHover(null); }
     return r;
   };
-  const buyStock = (index: number) => void run({ type: 'shopBuy', area: s.area, index }).then((r) => { if (r.ok) setPick(null); });
-  const buyOffer = (index: number) => void run({ type: 'merchantBuy', index }).then((r) => { if (r.ok) setPick(null); });
+  const buyStock = (index: number) => void run({ type: 'shopBuy', area: s.area, index }).then((r) => { if (r.ok) { setPick(null); setSheet(null); } });
+  const buyOffer = (index: number) => void run({ type: 'merchantBuy', index }).then((r) => { if (r.ok) { setPick(null); setSheet(null); } });
+  /** Toque numa peça: escolhe e abre a carta presa; tocar de novo na mesma fecha a carta (a escolha fica). */
+  const tap = (p: Pick, el: Element) => {
+    setPick(p);
+    setSheet((cur) => (cur && cur.pick.src === p.src && cur.pick.index === p.index ? null : { pick: p, at: el.getBoundingClientRect() }));
+  };
 
   const enter = (item: ItemView, el: Element) => { if (canHover()) setHover({ item, at: el.getBoundingClientRect() }); };
   const leave = () => setHover(null);
@@ -120,6 +128,9 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
   // prévia nos três números: a peça sob o mouse; sem mouse (toque), a que o jogador escolheu (não a primeira de reserva)
   const preview = (hover?.item ?? (picked || offerPick ? chosen?.item : null) ?? null)?.cmp?.delta ?? null;
   const short = chosen !== null && gold < chosen.price;
+  // a peça da carta presa vem do estado atual: vendida ou fora da área, a carta some
+  const sheetShown = sheet?.pick.src === 'stock' ? s.items.find((e) => e.index === sheet.pick.index && !e.bought) ?? null
+    : sheet ? (() => { const o = state.merchant?.offers.find((x) => x.index === sheet.pick.index && !x.bought); return o?.item ? { item: o.item, price: o.price } : null; })() : null;
   const st = state.stats;
 
   return (
@@ -139,10 +150,10 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
                     <button key={o.index} type="button" class={`mc-oferta ${o.bought ? 'vendida' : ''} ${pick?.src === 'wanderer' && pick.index === o.index ? 'on' : ''}`}
                       aria-label={o.bought ? `${label}. ${t('merchant.sold')}` : label} aria-disabled={cant}
                       aria-describedby={o.item && hover?.item.id === o.item.id ? 'carta-item' : undefined}
-                      onClick={() => {
+                      onClick={(e) => {
                         if (o.bought) return;
                         // com mouse, um clique compra (a carta já é a prévia); no toque, o primeiro toque escolhe
-                        if (o.item && !canHover()) setPick({ src: 'wanderer', index: o.index });
+                        if (o.item && !canHover()) tap({ src: 'wanderer', index: o.index }, e.currentTarget);
                         else buyOffer(o.index);
                       }}
                       onMouseEnter={(e) => { if (o.item) enter(o.item, e.currentTarget); }} onMouseLeave={leave}
@@ -167,7 +178,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
             {s.areas.length > 1 ? (
               <div class="mc-areas">
                 <Choice label={t('bench.stockArea')} value={s.area} options={s.areas.map((a) => a.key)} text={areaName}
-                  onChange={(k) => { setPick(null); setReveal(null); void act({ type: 'shopView', area: k }); }} />
+                  onChange={(k) => { setPick(null); setSheet(null); setReveal(null); void act({ type: 'shopView', area: k }); }} />
               </div>
             ) : null}
             <div class="mc-prateleira">
@@ -176,8 +187,13 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
                   aria-label={e.bought ? t('merchant.tile.sold', { name: itemTitle(e.item) }) : t('merchant.offer.aria', { name: itemTitle(e.item), rarity: rarityLabel(e.item), price: fmt(e.price) })}
                   aria-pressed={stockPick?.index === e.index}
                   aria-describedby={hover?.item.id === e.item.id ? 'carta-item' : undefined}
-                  onClick={() => { if (!e.bought) setPick({ src: 'stock', index: e.index }); }}
-                  onDblClick={() => { if (!e.bought) buyStock(e.index); }}
+                  onClick={(ev) => {
+                    if (e.bought) return;
+                    if (canHover()) setPick({ src: 'stock', index: e.index });
+                    else tap({ src: 'stock', index: e.index }, ev.currentTarget);
+                  }}
+                  // dois cliques compram só com mouse: no toque, tocar duas vezes abre e fecha a carta (não pode comprar)
+                  onDblClick={() => { if (!e.bought && canHover()) buyStock(e.index); }}
                   onMouseEnter={(ev) => { if (!e.bought) enter(e.item, ev.currentTarget); }} onMouseLeave={leave}
                   onFocus={(ev) => { if (!e.bought) enter(e.item, ev.currentTarget); }} onBlur={leave}>
                   <Cell item={e.item} />
@@ -217,7 +233,16 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
 
       <Counter state={state} />
 
-      {hover ? <ItemCarta item={hover.item} compare style={place(hover.at)} /> : null}
+      {sheetShown ? (
+        <ItemCarta item={sheetShown.item} compare pinned style={place(sheet!.at)} onClose={() => setSheet(null)}>
+          <ActionButton disabled={gold < sheetShown.price}
+            label={gold < sheetShown.price ? `${t('merchant.buy', { name: itemTitle(sheetShown.item), price: fmt(sheetShown.price) })}. ${t('merchant.buy.short', { gold: fmt(gold) })}` : undefined}
+            onClick={() => { if (sheet!.pick.src === 'stock') buyStock(sheet!.pick.index); else buyOffer(sheet!.pick.index); }}>
+            {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}
+            <span>{t('merchant.buy', { name: itemTitle(sheetShown.item), price: fmt(sheetShown.price) })}</span>
+          </ActionButton>
+        </ItemCarta>
+      ) : hover ? <ItemCarta item={hover.item} compare style={place(hover.at)} /> : null}
     </div>
   );
 }
@@ -491,5 +516,13 @@ function place(r: DOMRect): Record<string, string> {
   const w = typeof innerWidth === 'number' ? innerWidth : 1440;
   const h = typeof innerHeight === 'number' ? innerHeight : 900;
   const left = r.right + 10 + 320 <= w - 8 ? r.right + 10 : Math.max(8, r.left - 330);
-  return r.top > h * 0.55 ? { left: `${left}px`, bottom: `${Math.max(8, h - r.bottom)}px` } : { left: `${left}px`, top: `${Math.max(8, r.top)}px` };
+  // a altura que sobra da tela a partir de onde a carta começa (com a carta presa e o botão, ela passava da borda de baixo
+  // no tablet deitado); em pé a carta presa vira folha embaixo pelo CSS, que já limita a altura
+  const sheet = typeof document !== 'undefined' && document.documentElement.classList.contains('retrato');
+  if (r.top > h * 0.55) {
+    const bottom = Math.max(8, h - r.bottom);
+    return sheet ? { left: `${left}px`, bottom: `${bottom}px` } : { left: `${left}px`, bottom: `${bottom}px`, maxHeight: `${h - bottom - 8}px` };
+  }
+  const top = Math.max(8, r.top);
+  return sheet ? { left: `${left}px`, top: `${top}px` } : { left: `${left}px`, top: `${top}px`, maxHeight: `${h - top - 8}px` };
 }

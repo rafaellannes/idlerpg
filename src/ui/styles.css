@@ -1379,7 +1379,7 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
 .forja { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "mesa numeros" "pecas pecas"; user-select: none; }
 /* a mesa no meio da altura que sobra; a carta e a prévia rolam por dentro se não couberem (100cqh: a altura da mesa) */
-.bc-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: 150px 260px minmax(0, 545px); grid-template-rows: auto;
+.bc-mesa { grid-area: mesa; min-height: 0; display: grid; grid-template-columns: 158px 260px minmax(0, 545px); grid-template-rows: auto;
   column-gap: 20px; justify-content: center; align-content: center; align-items: start; padding: 10px 24px; container-type: size; }
 /* prateleira: pegar uma ferramenta, depois bater na peça */
 .bc-prateleira { display: grid; gap: 8px; align-content: start; padding-top: 10px; }
@@ -1398,7 +1398,9 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
 .bc-bigorna { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 40px; }
 .bc-peca { position: relative; z-index: 1; width: 132px; height: 132px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 0; border-radius: 50%;
   color: var(--osso); background: radial-gradient(closest-side, #f07a2444, transparent); touch-action: manipulation; }
-.bc-peca img { width: 88px; height: auto; image-rendering: pixelated; pointer-events: none; }
+/* a arte da peça no tamanho dos atributos (43 a 44 px) em dobro: escala 2 inteira, qualquer que seja a largura (com
+   width: 88px, uma arte de 35 px ficava em 2,51) */
+.bc-peca img { zoom: 2; image-rendering: pixelated; pointer-events: none; }
 .bc-peca.r1 img { filter: drop-shadow(0 0 10px #5a8cff); } .bc-peca.r2 img { filter: drop-shadow(0 0 10px #ffd84a); } .bc-peca.r3 img { filter: drop-shadow(0 0 12px #f07a24); } .bc-peca.r0 img { filter: drop-shadow(0 0 8px #e8e8e855); }
 .bc-peca.alvo { outline: 3px dashed #ffc04a; outline-offset: 6px; animation: bc-chama 0.8s ease-in-out infinite alternate; }
 .bc-peca:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
@@ -1512,8 +1514,9 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 }
 /* computador baixo (1280 × 720 e afins): a bigorna menor e as peças numa fileira só */
 @media (max-height: 800px) and (min-width: 901px) {
-  .bc-mesa { grid-template-columns: 136px 220px minmax(0, 545px); column-gap: 16px; padding-top: 4px; }
+  .bc-mesa { grid-template-columns: 150px 220px minmax(0, 545px); column-gap: 16px; padding-top: 4px; }
   .bc-ferr { height: 60px; grid-template-columns: 44px minmax(0, 1fr); }
+  .bc-ferr b { font-size: var(--fs-m); } /* "Polimento" em --fs-l passava 17 px por cima da moldura */
   .bc-bigorna { padding-top: 16px; }
   .bc-bigorna-arte { width: 132px; height: 126px; margin-top: -8px; }
   .bc-calor { width: 210px; margin-top: 12px; }
@@ -1530,7 +1533,8 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .bc-prateleira { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 0; }
 .retrato .bc-ferr { height: auto; min-height: 64px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 2px; text-align: center; }
 .retrato .bc-ferr b { font-size: var(--fs-s); }
-.retrato .bc-ferr-icone img { max-height: 28px; }
+/* em pé o ícone da ferramenta fica no tamanho natural (29 a 44 px): com max-height 28 caía para 0,62 (pixel art borrada) */
+.retrato :is(.forja, .mercador) .numero:not(.n-vida) img { width: 48px; height: 48px; } /* nos números também: 32 px dava 0,67 e 0,73 */
 .retrato .bc-bigorna { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; column-gap: 14px; padding: 10px 4px 4px 10px; }
 /* em pé a peça fica menor (o anel tracejado de 6 px em volta não pode passar da borda da tela) */
 .retrato .bc-peca { justify-self: center; width: 112px; height: 112px; }
@@ -1560,7 +1564,7 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .cr-vaga.base { outline: 3px solid #ffc04a; outline-offset: 3px; box-shadow: 0 0 18px #ffc04a66, inset 0 0 14px #000; }
 .cr-vaga-peca { width: 100%; height: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--osso); cursor: pointer; touch-action: manipulation; }
 .cr-vaga.base .cr-vaga-peca { cursor: default; }
-.cr-vaga-peca img { width: 56px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 8px var(--rar, transparent)); pointer-events: none; }
+.cr-vaga-peca img { image-rendering: pixelated; filter: drop-shadow(0 0 8px var(--rar, transparent)); pointer-events: none; }
 .cr-vaga-peca:focus-visible, .cr-tirar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .cr-coroa { position: absolute; top: -22px; left: 50%; translate: -50% 0; font-size: 20px; line-height: 1; color: #ffc04a; text-shadow: 0 0 8px #f07a24; pointer-events: none; }
 .cr-tirar { position: absolute; right: -12px; top: -12px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; cursor: pointer;
@@ -1632,7 +1636,6 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .cr-crisol { padding-top: 22px; }
   .cr-vagas { width: 220px; height: 170px; }
   .cr-vaga { width: 72px; height: 72px; } .cr-vaga.v0 { left: 74px; } .cr-vaga.v1 { top: 84px; } .cr-vaga.v2 { left: 148px; top: 84px; }
-  .cr-vaga-peca img { width: 46px; }
   .cr-bigorna { width: 110px; } .cr-bacia { margin-top: 18px; }
   .cr-regra { width: 214px; font-size: var(--fs-s); }
 }
@@ -1646,7 +1649,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .cr-regra { width: auto; margin-top: 4px; }
 .retrato .cr-afixo { grid-template-columns: 34px minmax(0, 1fr) 40px 44px; gap: 6px; }
 .retrato .cr-todos { grid-template-columns: minmax(0, 1fr) 80px 44px; }
-@media (pointer: coarse) { .cr-afixo { min-height: 44px; } .cr-tirar { width: 36px; height: 36px; } }
+/* no toque, o × com 44 px (36 ficava abaixo do alvo mínimo; passada do tablet) e o canto puxado para fora na mesma medida */
+@media (pointer: coarse) { .cr-afixo { min-height: 44px; } .cr-tirar { width: 44px; height: 44px; right: -18px; top: -18px; } }
 /* ══════════════════ Skills (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
    docs/auditoria/2026-12-10-ui/prototipo-skills: a barra com as 4 vagas embaixo, a heroína à esquerda com o poço, a skill
    em foco no centro (ícone grande, opções da vaga, trilha de 10 ranks com os marcos, Insígnias) e os três números à
@@ -2043,9 +2047,9 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .mc-chances li { font-size: var(--fs-m); }
   .mc-balcao h3 { margin-bottom: 2px; }
   .mc-linhas { gap: 2px; }
-  .mc-espacos { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
-  .mc-espaco { width: auto; height: 44px; }
-  .mc-espaco img { max-height: 32px; }
+  /* 5 por fileira, com a arte no tamanho natural (9 numa fileira encolhia a arte para 32 px e ela vazava 2 px do espaço) */
+  .mc-espacos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .mc-espaco { width: auto; height: 48px; }
   .mc-balcao { padding: 6px 20px 8px; gap: 18px; }
   .mc-linha { min-height: 28px; }
 }
@@ -2064,6 +2068,32 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .mc-linha { flex-wrap: wrap; }
 .retrato .mc-linha.mc-troca { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 @media (pointer: coarse) { .mc-mini, .mc-espaco, .mc-oferta { min-height: 44px; } .mc-mini { min-width: 44px; justify-content: center; } }
+/* tablet deitado e computador estreito (901 a 1279 px; passada do tablet, 2026-12-11): com os números em 300 px, a
+   carta da Bancada ficava com uns 200 px e cortava o nome, a Reforja e o botão; o Crisol cortava a lista; a Aposta
+   espremia 9 espaços de 25 px. Aqui os números viram uma coluna estreita, a prateleira sobe para uma fileira em cima
+   da bigorna e da carta, e a Aposta põe 5 espaços por fileira. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .forja, .mercador { grid-template-columns: minmax(0, 1fr) 176px; }
+  :is(.forja, .mercador) .numeros { gap: 14px; padding: 0 12px 0 0; }
+  :is(.forja, .mercador) .numero { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; } /* o ícone na caixa de 48 (tamanho natural) */
+  :is(.forja, .mercador) .numero small { font-size: var(--fs-m); }
+  :is(.forja, .mercador) .numero b { font-size: var(--fs-t); }
+  :is(.forja, .mercador) .numero .delta { display: block; min-width: 0; margin: 0; font-size: var(--fs-m); }
+  .bc-mesa { grid-template-columns: 260px minmax(0, 545px); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; row-gap: 8px;
+    align-content: stretch; padding: 6px 16px; }
+  .bc-prateleira { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 0; }
+  /* na fileira, o ícone em cima do nome (ao lado, "Polimento" entrava 10 px na moldura); .bc-mesa para vencer o respiro da moldura */
+  .bc-mesa .bc-ferr { height: auto; min-height: 64px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 10px; text-align: center; }
+  .bc-ferr b { font-size: var(--fs-m); }
+  .bc-ferr small { font-size: var(--fs-s); }
+  .bc-bigorna { padding-top: 12px; }
+  .bc-direita { max-height: 100%; }
+  .cr-crisol { padding-top: 22px; }
+  .mc-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; padding: 6px 16px; }
+  .mc-espacos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .mc-chances li { grid-template-columns: 104px minmax(0, 1fr) 50px; }
+  .mc-balcao { gap: 16px; padding: 6px 16px 8px; }
+}
 /* Prateleira de Insígnias (esqueleto prototipo-insignias, "Mercador · Prateleira"): três ofertas, uma de cada família, com o
    medalhão do kit da F10, e embaixo a troca 3 iguais → 1. Em pé, cada oferta vira uma linha com o medalhão à esquerda. */
 .mc-insignias { display: grid; gap: 8px; }
