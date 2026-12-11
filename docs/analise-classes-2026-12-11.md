@@ -3,9 +3,9 @@
 Pedido do usuário: "Faça analise parecida para adicionar outras classes no jogo, precisa ver de forma completa, skills,
 efeitos, itens e etc".
 
-O design já prevê 4 classes para a Fase 2 (`docs/design.md`, "Classes e skills", linhas 387–443): Guerreiro (feito),
+O design previa 4 classes para a Fase 2 (`docs/design.md`, "Classes e skills", linhas 387–443): Guerreiro (feito),
 Caçador, Mago e Necromante, cada uma com uma mecânica-assinatura e duas especializações no nível 30. Esta análise mede o
-quanto o código está pronto para isso, lista **tudo** que uma classe nova exige e propõe as três classes em detalhe.
+quanto o código está pronto para isso, lista **tudo** que uma classe nova exige e propõe as três classes em detalhe. O Necromante saiu (lacaios ficam para depois) e entrou o Flagelante.
 Nada aqui entra antes da revisão da Fase 1.
 
 ## 1. Como está hoje (medido no master fb397b5)
@@ -77,15 +77,14 @@ Essa etapa não muda nada para o jogador e destrava as três classes.
 | Forma ou sistema | Usado por | Custo | Cuidado |
 |---|---|---|---|
 | **Corrente** (salta entre alvos) | Mago (raio), Insígnia Corrente | Médio | Já existe a cadeia de gatilhos; reaproveitar o "mesmo alvo uma vez por cadeia" |
-| **Chão que queima** (área que fica) | Mago (fogo), Necromante (nuvem) | Médio | O chefe já tem `pools`; inverter quem sofre |
-| **Projétil que perfura ou se divide** | Caçador, Mago (gelo), Necromante (osso) | Baixo | O `projectile` já existe |
+| **Chão que queima** (área que fica) | Mago (fogo), Flagelante (chão consagrado) | Médio | O chefe já tem `pools`; inverter quem sofre |
+| **Projétil que perfura ou se divide** | Caçador, Mago (gelo) | Baixo | O `projectile` já existe |
 | **Armadilha** (entidade parada que dispara) | Caçador | Médio | Vida curta e teto por herói |
-| **Torreta** (entidade parada que atira) | Caçador | Médio | É um lacaio sem andar: fazer depois dos lacaios ou junto |
-| **Lacaios** (aliados com IA, vida e alvo) | Necromante (e torreta) | **Alto** | A simulação hoje é um herói contra monstros. Precisa de alvo, vida, morte, escala por nível, teto e leitura na tela |
-| **Cadáveres** (corpo que vira recurso) | Necromante | Médio | O corpo já fica 1–2 s na tela; precisa existir na simulação |
+| **Torreta** (entidade parada que atira) | Depois, com os lacaios | — | É um lacaio sem andar; sai do Caçador por enquanto |
+| **Lacaios** (aliados com IA, vida e alvo) | Depois (seção 9) | **Alto** | A simulação hoje é um herói contra monstros. Precisa de alvo, vida, morte, escala por nível, teto e leitura na tela |
 | **IA à distância** (manter distância) | Caçador, Mago | Médio | Sem mobilidade controlada pelo jogador (regra do design): a IA recua sozinha |
 | **Chuva** (impactos espalhados numa área, com aviso) | Mago (Tempestade), Caçador | Baixo | O chefe já tem `rain`; inverter quem sofre |
-| **Feitiço** (tag `spell`, velocidade de conjuração) | Mago, Necromante | Baixo | Afixos e Insígnias por tag já funcionam assim |
+| **Feitiço** (tag `spell`, velocidade de conjuração) | Mago | Baixo | Afixos e Insígnias por tag já funcionam assim |
 
 Lição das referências sobre lacaios: no PoE 2 o teto é por tipo de lacaio (255), e o que trava o jogo é a quantidade na
 tela, não a regra ([PC Gamer](https://www.pcgamer.com/games/rpg/path-of-exile-2-players-broke-the-game-by-summoning-2-000-skeletons-and-then-lured-unsuspecting-players-into-the-ultimate-frame-rate-shredder/),
@@ -125,17 +124,17 @@ design.
 ### Caçador (DES) — Foco
 
 - **Fantasia**: precisão; nunca erra o que importa.
-- **Assinatura**: o Foco enche a cada ataque; cheio, o próximo tiro é crítico garantido e atravessa tudo. Armadilhas e
-  torretas não usam Foco: assim as duas especializações jogam diferente.
+- **Assinatura**: o Foco enche a cada ataque; cheio, o próximo tiro é crítico garantido e atravessa tudo. Armadilhas não
+  usam Foco: assim as duas especializações jogam diferente.
 - **IA**: mantém distância e se reposiciona; arma armadilhas no caminho dos grupos.
 - **Fraqueza**: alvo único bom, mas pouca defesa; armadilhas sofrem com monstro rápido.
-- **Especializações**: Atirador (projéteis múltiplos e crítico) e Armadilheiro (armadilhas e torretas).
+- **Especializações**: Atirador (projéteis múltiplos e crítico) e Armadilheiro (armadilhas; as torretas esperam os lacaios).
 
 | Vaga | Skills | Formas |
 |---|---|---|
 | Principal | Flecha Certeira (alvo único, a que mais usa o Foco); Leque de Flechas (3 projéteis); Disparo Perfurante (linha) | projectile, projectile, projectile |
 | Área | Chuva de Flechas (área no chão, com aviso); Armadilha de Estilhaços; Salva de Recuo (atira e a IA recua) | rain, trap, projectile |
-| Buff/aura | Olho Atento (crítico); Torreta de Besta (torreta por 15 s); Passo Leve (esquiva) | buff, turret, buff |
+| Buff/aura | Olho Atento (crítico); Armadilha de Rede (prende o grupo por 2 s); Passo Leve (esquiva) | buff, trap, buff |
 | Suprema | Tempestade de Flechas; Campo Minado (6 armadilhas de uma vez); Marca da Presa (o chefe marcado recebe mais dano) | rain, trap, buff |
 
 - **Itens**: arco (2 mãos) e aljava (mão secundária com implícito de projétil); afixos `projectileCount` (raro, alto
@@ -144,30 +143,46 @@ design.
   Eco.
 - **Efeitos**: rastro curto em cada flecha, o tiro com Foco cheio tem som e brilho próprios (o "momento" da classe),
   armadilha visível no chão antes de explodir.
-- **Presets**: Chuva de Flechas, Campo Minado, Torreta Gélida (do design).
+- **Presets**: Chuva de Flechas, Campo Minado e Armadilha Gélida (era Torreta Gélida no design; a torreta espera os lacaios).
 
-### Necromante (INT/VIT) — Almas
+### Flagelante (FOR/INT) — Culpa
 
-- **Fantasia**: um exército que cresce com a morte dos outros.
-- **Assinatura**: cada abate dá 1 Alma (teto 20); invocações e explosões gastam Almas. Mapa cheio de mortes = exército
-  maior; chefe sozinho = Almas acabam (fraqueza natural).
-- **IA**: fica atrás dos lacaios; usa Explosão de Cadáver onde há corpos.
-- **Fraqueza**: depende de mortes; chefe com área mata os lacaios.
-- **Especializações**: Mestre dos Ossos (lacaios) e Ceifador de Sangue (dreno de vida e dano contínuo, sem lacaios).
+Troca do Necromante (usuário, 2026-12-11: "Pode deixar lacaios para depois, pensa em outra"). O Necromante e qualquer
+classe com lacaios ficam para depois (seção 9). O Flagelante não cria entidade nova: usa só formas que o Mago e o
+Guerreiro já trazem.
+
+- **Fantasia**: o cavaleiro que transforma a própria dor em fogo sagrado. Combina com o tom do jogo (Votos, cavalaria,
+  Círculos Infernais).
+- **Assinatura**: cada golpe recebido dá Culpa (até 100); a Culpa alimenta as skills de fogo e as curas. Quanto mais
+  apanha, mais forte bate. Num idle isso é ótimo: não depende de a IA acertar o momento, depende de estar no meio da luta.
+- **IA**: corpo a corpo, entra no meio do grupo de propósito (o contrário do Mago e do Caçador).
+- **Fraqueza**: sem apanhar, sem Culpa. Chefe que bate pouco e forte, ou monstro que foge, deixa a classe lenta. A
+  limpeza também é mais lenta que a do Guerreiro de Redemoinho.
+- **Especializações**:
+  - **Mártir**: vida como recurso, devolve dano a quem bate (espinhos e retaliação), cura com a Culpa.
+  - **Purificador**: fogo em área, chão consagrado que queima monstros e cura o herói.
 
 | Vaga | Skills | Formas |
 |---|---|---|
-| Principal | Toque Drenante (feixe curto que cura); Lança de Osso (projétil que perfura); Praga (dano contínuo que pula ao matar) | beam, projectile, projectile |
-| Área | Explosão de Cadáver (gasta corpos); Anel de Ossos (nova); Nuvem Pútrida (chão) | corpse, nova, ground |
-| Buff/invocação | Esqueletos (até 4 lacaios); Golem de Carne (1 lacaio forte); Estandarte do Comando (aura para lacaios) | minion, minion, aura |
-| Suprema | Legião (8 esqueletos por 10 s); Ceifa (foice gigante em arco); Colheita de Almas (puxa todas as Almas e cura) | minion, slam, buff |
+| Principal | Golpe Penitente (corpo a corpo que gasta Culpa para dano extra de fogo); Lâmina Incandescente (converte parte do dano em fogo); Açoite (corrente curta de fogo que salta 2 alvos) | melee, melee, chain |
+| Área | Chão Consagrado (chão que queima monstros e cura o herói); Expiação (nova que solta toda a Culpa); Martelo da Sentença (pancada com aviso) | ground, nova, slam |
+| Buff/aura | Cilício (mais dano recebido e muito mais Culpa: escolha de risco); Aura de Fervor (fogo em volta); Voto de Dor (retaliação: quem bate leva dano) | buff, aura, buff |
+| Suprema | Juízo (coluna de fogo no maior grupo); Absolvição (cura grande proporcional à Culpa); Fogueira (vira uma tocha viva por 8 s: aura enorme, sem cura) | slam, buff, aura |
 
-- **Itens**: cetro (1 mão, implícito de lacaio) e grimório (mão secundária); afixos `minionDamageInc`, `minionLifeInc`,
-  `minionCount` (raríssimo), `dotInc`, `lifeLeech` já existe.
-- **Votos que combinam**: Exército Eterno (lacaios não morrem), Pacto de Sangue (Ceifador).
-- **Efeitos**: lacaio com contorno da cor do herói (para não confundir com monstro), número de dano do lacaio menor e
-  mais frio que o do herói, Almas como faíscas voando para o herói, corpo que pisca antes de explodir.
-- **Presets**: Legião de Ossos, Ceifador Vampírico, Golem de Cadáveres (do design).
+- **Sistemas novos**: só o gatilho "ao ser atingido" (`struck`) e o recurso que enche com dano recebido. Os espinhos
+  (`thorns`) e a retaliação (`reflect`) já existem nos dados de gatilho com coeficiente 0, prontos para ganhar valor.
+- **Itens**: maça e martelo (já existem), mangual (novo, 1 mão) e relicário (mão secundária com implícito de Culpa);
+  afixos `culpaOnHitTaken`, `thornsInc`, `fireInc` (já existe), `healOnCulpaSpent`.
+- **Votos que combinam**: Pacto de Sangue (Mártir), Bastião (bloquear também dá Culpa? decidir no balanceamento).
+- **Efeitos**: a barra de Culpa enche em vermelho-brasa a cada golpe recebido (o jogador vê a dor virando poder), a
+  Expiação é o "momento" da classe: estouro grande com o número mais quente; chão consagrado com brasas douradas, bem
+  diferente do fogo laranja do Mago.
+- **Presets**:
+  - **Mártir de Espinhos**: Voto de Dor + Cilício + Pacto de Sangue. Forte em sobreviver; fraco em limpar.
+  - **Chão Ardente**: Chão Consagrado + Aura de Fervor. Forte em limpar parado; fraco em chefe que se move.
+  - **Juízo Final**: Expiação + Juízo, acumula e solta. Forte em chefe; fraco em mapas com poucos monstros.
+- **Cuidado**: o Cilício do Penitente (único de cinto do Guerreiro) tem tema parecido. Ou ele passa a ser do Flagelante,
+  ou muda de nome, para não confundir.
 
 ## 6. Ordem e custo
 
@@ -175,8 +190,8 @@ design.
 |---|---|---|---|---|
 | 0 | Preparação (seção 3) | Destrava tudo; o Guerreiro não muda | Recurso genérico, escolha de classe, tipo de arma, afixo com dono, loot inteligente | Médio |
 | 1 | **Mago** | Reaproveita projétil, elementos, conversões das Insígnias e cadeias de gatilho | Corrente, chão que queima, tag de feitiço, IA à distância | Médio |
-| 2 | Caçador | Reaproveita a IA à distância do Mago | Armadilha, torreta, projétil múltiplo | Médio-alto |
-| 3 | Necromante | O mais caro: lacaios mexem na simulação, no render e no desempenho | Lacaios, cadáveres, feixe | Alto |
+| 2 | Caçador | Reaproveita a IA à distância do Mago | Armadilha, projétil múltiplo | Médio |
+| 3 | Flagelante | Reaproveita o corpo a corpo do Guerreiro e o chão que queima do Mago | Gatilho "ao ser atingido", recurso que enche com dano recebido | Baixo-médio |
 
 Arte é o maior custo de cada classe (sprite com animações, 12 ícones de skill, ~46 de talento, efeitos). O caminho
 barato é o FLUX local da F8; o PixelLab só com a sua aprovação, como já é regra.
@@ -188,17 +203,23 @@ classes são da Fase 2, e as seguintes viram conteúdo de Era.
 
 - **Equilíbrio entre classes**: cada classe tem 3 presets no simulador; nenhuma pode ficar fora das metas. O Guerreiro
   hoje é a régua.
-- **Lacaios e desempenho**: medir o bench "pico" com 8 lacaios e 200 monstros antes de liberar o Necromante.
 - **Insígnias**: cada Insígnia precisa de uma regra clara de encaixe para as formas novas (ex.: Corrente não encaixa em
   quem já salta).
 - **Leitura na tela**: três classes com projéteis e lacaios deixam a arena mais cheia; a regra da heroína sempre
   achável vale para todas.
 - **Nomes**: conferir cada nome novo contra o glossário (nada de PoE, Hero Siege nem Ashensfall).
 
+## 9. Depois: lacaios
+
+Lacaios, torretas e cadáveres ficam para uma etapa própria, depois das três classes. Quando vierem, destravam o
+Necromante (Almas; Mestre dos Ossos e Ceifador de Sangue, como no design) e as torretas do Caçador. O que vale guardar
+desde já: teto baixo (6–8), lacaio forte em vez de muitos fracos, troca de alvo rápida e o bench "pico" com lacaios
+abaixo de 16,7 ms por quadro (lições do PoE 2 na seção 4).
+
 ## 8. Perguntas para o usuário
 
-1. A ordem Mago → Caçador → Necromante está boa?
-2. As assinaturas (Carga Arcana, Foco, Almas) e as especializações do design continuam valendo?
+1. A ordem Mago → Caçador → Flagelante está boa? (O Flagelante é o mais barato dos três; pode vir em segundo.)
+2. As assinaturas (Carga Arcana, Foco, Culpa) e as especializações do design continuam valendo?
 3. Cada classe com herói próprio (sprite e nome) ou a mesma heroína trocando de equipamento?
 
 Fontes: [Maxroll](https://maxroll.gg/last-epoch/resources/passives-and-skills) e
