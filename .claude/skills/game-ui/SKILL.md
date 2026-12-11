@@ -55,6 +55,13 @@ and gets a 44 px target on coarse pointers.
 - Anything floating (item hint, upgrade list, tooltip) must stay inside the viewport at every width; on touch it opens
   as a sheet, not on hover.
 - Touch targets ≥ 44 px on coarse pointers (`@media (pointer: coarse)`), including tabs, small slots and filter fields.
+  Put these rules on the pointer, not on `.retrato`: a 1024×768 tablet is landscape and touch. Inside a HUD group drawn
+  at scale `--k` (0.5 on that tablet) use `calc(44px / var(--escala, 1))` (`--escala` is the group's scale; the menu cell is
+  `--cela`). A later rule of the same specificity silently undoes a coarse rule (a `.btn-small` further down once did), so
+  check with `tests/browser-toque/alvos.test.tsx` (hit area measured with `elementFromPoint`, HUD and every window on six
+  touch screens), not by reading the CSS. Never give a flex or grid item a `min-width` for touch: it replaces the automatic
+  minimum (the text width) and the button shrinks under its own label (the tip's "Entendi" ran 9 px past its frame);
+  widen with padding or a fixed width on glyph-only controls, and the same test checks that no label leaves its button.
 - Hover previews never change the size or position of anything (reserve the space, toggle `visibility`), and there is no
   hover preview in `.retrato` or with `(hover: none)` (`canHover()` in `ui/touch.ts`): on touch the first tap selects and
   the selection is the preview. A preview that pushed the bag down made taps miss the item on phones and portrait tablets

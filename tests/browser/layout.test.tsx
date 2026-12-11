@@ -444,6 +444,31 @@ describe('rota do mapa no navegador', () => {
     expect(marks.filter((m) => { const q = m.getBoundingClientRect(); return q.left < r.left || q.right > r.right; })).toEqual([]);
   });
 
+  // Axe nas capturas do tablet deitado (aria-prohibited-attr): o nome do que há na sala ficava num <span> sem papel, que
+  // não aceita aria-label (o leitor de tela pode ignorá-lo). Com role=img o nome vale.
+  it('o que há em cada sala tem nome num papel que aceita nome (role=img), para o leitor de tela', async () => {
+    // Arrange
+    await page.viewport(1280, 720);
+    setLang('pt-BR');
+    const plan = [
+      { boss: false, rares: 0, events: [] },
+      { boss: false, rares: 2, events: ['coffer'] },
+      { boss: false, rares: 1, events: ['shrine', 'rupture'] },
+      { boss: true, rares: 0, events: [] },
+    ];
+
+    // Act
+    render(<div class="direita" style={{ position: 'fixed', right: '8px', top: '40px', ['--k' as string]: '1' }}><RoomTrail room={2} rooms={4} seconds={95} kills={31} foes={{ left: 4, total: 11 }} plan={plan} /></div>, host());
+    await waitFor(() => document.querySelector('.trilha-caixa'));
+    const comNome = [...document.querySelectorAll<HTMLElement>('[aria-label]')].filter((e) => e.closest('.trilha-caixa'));
+    const marcas = [...document.querySelectorAll<HTMLElement>('.sala-conteudo:not(.vazio)')];
+
+    // Assert: toda marca com conteúdo tem nome, e nenhum nome fica num span ou div sem papel
+    expect(marcas.length).toBe(2);
+    expect(marcas.map((m) => [m.getAttribute('role'), (m.getAttribute('aria-label') ?? '').length > 0])).toEqual([['img', true], ['img', true]]);
+    expect(comNome.filter((e) => ['SPAN', 'DIV', 'I', 'B'].includes(e.tagName) && !e.getAttribute('role')).map((e) => e.outerHTML.slice(0, 60))).toEqual([]);
+  });
+
   // Coordenação (capturas de 1440 do master): com a sala atual vizinha da última, "Você está aqui" encostava em "Saída" e
   // virava "Você está aquiSaída"
   it.each([
@@ -2331,6 +2356,44 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     // Assert
     expect(sent[0]).toEqual({ type: 'disenchant', itemId: id });
     expect(sent[1]).toMatchObject({ type: 'equip' });
+  });
+});
+
+// Passada do tablet (achado da F10b): em pé, a caixa de 32 px dos ícones dos números encolhia a arte de 48 × 48 (dano) e
+// de 22 × 44 (defesa) para 0,67 e 0,73, e o desenho borrava. A F10b corrigiu a Bancada e o Mercador no branch dela; aqui
+// as outras janelas com os números.
+describe('números das janelas em pé: ícones em escala inteira', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  const TELAS = [
+    { tela: 'celular', w: 360, h: 780 },
+    { tela: 'tablet', w: 768, h: 1024 },
+    { tela: 'tablet grande', w: 820, h: 1180 },
+  ];
+  const JANELAS: TabId[] = ['inventory', 'character', 'skills', 'talents', 'maps', 'filter'];
+
+  it.each(TELAS.flatMap((x) => JANELAS.map((tab) => ({ ...x, tab }))))('$tab em $tela ($w×$h)', async ({ w, h, tab }) => {
+    // Arrange
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    document.documentElement.classList.add('retrato');
+    const state = fullBagState();
+    openWindow.value = tab;
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await waitFor(() => (document.querySelectorAll('.numero img').length >= 2 ? true : null));
+    const pecas = (await pecasPixelArt(document.querySelector('.tela-heroi')!)).filter((p) => p.el.matches('.numero img'));
+
+    // Assert
+    const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 0.02 && v > 0.98;
+    expect(pecas.length).toBeGreaterThanOrEqual(2);
+    expect(pecas.filter((p) => !(inteiro(p.sx) && inteiro(p.sy))).map((p) => `${p.nome} ${p.sx.toFixed(3)}×${p.sy.toFixed(3)}`)).toEqual([]);
   });
 });
 

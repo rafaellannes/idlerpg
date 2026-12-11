@@ -391,7 +391,8 @@ export function GoalLine({ goal }: { goal: GoalView }) {
 function RoomContents({ info, done }: { info: RoomPlanView | undefined; done: boolean }) {
   if (!info || (info.rares === 0 && info.events.length === 0)) return <span class="sala-conteudo vazio" aria-hidden="true" />;
   return (
-    <span class={`sala-conteudo ${done ? 'feita' : ''}`} aria-label={contentsText(info)}>
+    // role=img: um <span> sem papel não aceita aria-label (axe, aria-prohibited-attr); as marcas dentro são o desenho
+    <span class={`sala-conteudo ${done ? 'feita' : ''}`} role="img" aria-label={contentsText(info)}>
       {info.rares > 0 ? <i class="sala-raro" title={rareText(info.rares)}>{info.rares > 1 ? <b>{info.rares}</b> : null}</i> : null}
       {info.events.map((id) => (routeIcon(id) ? <img key={id} src={routeIcon(id)} alt="" title={t(`event.${id}`)} /> : null))}
     </span>

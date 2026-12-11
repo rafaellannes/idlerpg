@@ -1815,3 +1815,43 @@ nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora 
   desta frente.
 - **Resultados:** typecheck e lint limpos; unitários 1770 de 1770; navegador 463 de 464. A falha é de novo a de
   `manchas.test.ts`: caiu nas duas suítes inteiras desta frente e passa sozinha.
+
+## Passada do tablet nas janelas e no HUD, frente F10 (2026-12-11)
+
+Achados da F10b mandados pela coordenação (Equipamento, Atributos, Filtro, Opções, HUD; a Bancada, o Crisol e o Mercador
+são da F10b).
+
+- **Alvos de 44 px no toque**, também no tablet deitado com o HUD em 0,5 (`--escala` e `--cela`, ver DECISOES):
+  - antes: "Entendi" do balão 74×32, chips de raridade 40×44, abas do Equipamento em 1024 com 32 de altura, chips do
+    Filtro 34×44, subir/tirar/descer 44×30, escolhas de Opções com 36, menu do HUD em 1024 com 28×28, linhas de Atributos
+    em 1024 com 40;
+  - o menu do celular deitado vai para 5 colunas logo acima do globo;
+  - o "Equipar melhorias" ganha alvo de 44 sem mudar o desenho.
+- **Números das janelas em pé em escala inteira** (eram 0,67 e 0,73 em Equipamento e Atributos).
+- **A dica inicial já não dizia o canto do balão** (resolvido no arranjo baixo); só o comentário do teste foi corrigido.
+- **play.spec com `TABLET=1`:** as 3 falhas também aconteciam sem o modo tablet. A causa era um rótulo mudado
+  ("Desmanchar por …"), que derrubava 3 passos em cascata. Corrigido o rótulo, e o passo que falha agora fecha o que
+  deixou aberto. Resultado: 768 e 1024 sem `TABLET`, e 768, 820 e 1024 com, todos os passos passam.
+- **Testes:**
+  - `tests/browser-toque/alvos.test.tsx`: HUD (guia e morte) e 7 janelas em 6 telas de toque; o alvo é medido com
+    `elementFromPoint`, o menu não encosta em nenhum grupo e nenhum nome sai do botão. Falhava antes em todos os itens
+    acima e no "Entendi" que passava da moldura;
+  - os números em pé em escala inteira (18 casos; falhavam todos);
+  - a sala do mapa com papel que aceita nome.
+- **Jogo de verdade** (`docs/auditoria/2026-12-11-f10/toque-tablet`, 6 telas × 6 fases): nenhum alvo pequeno e nenhum
+  grupo sob o menu, e o axe sem violação. A exceção é o "Equipar melhorias" em 360 em pé com o balão ou o aviso no lugar
+  dividido: o alvo fica 82×22 ou 82×39, porque o lugar cobre a barra (o master tem 82×17 sempre). Isso pede uma decisão
+  de desenho.
+- **Achados antigos (já no master), para outra frente:**
+  - **Atributos de 901 a 1279 px e no celular deitado:** armadura, esquiva, bloqueio e regeneração ficam em linhas de
+    68 px com a coluna do texto em 0. Os nomes passam por baixo dos ícones dos Outros, também com mouse em 1024.
+    Documentado em `it.fails` em alvos.test.tsx;
+  - **Filtro no celular deitado:** a coluna das condições da regra fica com 0 px (grade `32px 0px 152px 44px`), e os
+    chips saem empilhados dela;
+  - **Equipamento no celular deitado:** um anel do palco cobre a aba "Lixeira", e os números ficam atrás da fornalha;
+  - **celular deitado:** o cartão "Último mapa" fica sob o globo da Fúria;
+  - **em 360:** os nós dos Talentos se sobrepõem (alvo efetivo 46×28), e os círculos dos Mapas ficam em parte cobertos
+    (66×29);
+  - aviso do PixiJS "arauto… not found in the Cache" no play.spec.
+- **Resultados:** typecheck e lint limpos; unitários 1823 de 1823; navegador 596 de 596, mais o `it.fails` do defeito
+  antigo de Atributos.

@@ -91,7 +91,7 @@ small { font-size: var(--fs-s); }
 .btn-danger { border-color: #8a2a2a; color: #ffb0a8; }
 .btn-small { padding: 3px 8px; min-height: 28px; font-size: var(--fs-m); }
 .btn-badge { position: absolute; top: -8px; right: -8px; background: var(--good); color: #052008; font-size: var(--fs-s); font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 0 8px var(--good); animation: pulse 1.6s infinite; }
-@media (pointer: coarse) { .btn { min-height: 44px; } .btn-small { min-height: 40px; } }
+/* toque: ver o fim do lote C (a regra do .btn-small de lá desfazia esta) */
 
 .input { background: #0d0915; border: 1px solid var(--line-hi); padding: 4px 6px; border-radius: var(--r); min-height: 30px; }
 .field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
@@ -262,8 +262,8 @@ button.toast-texto { cursor: pointer; }
 .m-ouro::before { background: var(--primoroso); }
 .m-cinza::before { background: #b9a9c9; }
 .m-lascas::before { background: #c07af0; }
-.menu { display: grid; grid-template-columns: repeat(4, 56px); gap: 4px; }
-.menu button { position: relative; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; cursor: pointer; color: #d9cbb2;
+.menu { --cela: 56px; display: grid; grid-template-columns: repeat(4, var(--cela)); gap: 4px; }
+.menu button { position: relative; width: var(--cela); height: var(--cela); padding: 0; display: grid; place-items: center; cursor: pointer; color: #d9cbb2;
   background: #1b1820 padding-box; border: 10px solid transparent; border-image: url('../assets/ui/celula-bolsa.png') 10 / 10px / 0 stretch; image-rendering: pixelated; }
 .menu button img { display: block; width: auto; max-width: 36px; max-height: 36px; object-fit: contain; image-rendering: pixelated; filter: saturate(0.85) brightness(0.9); }
 .menu button:hover img, .menu button:focus-visible img, .menu button.ativo img { filter: none; }
@@ -562,7 +562,7 @@ button.toast-texto { cursor: pointer; }
 .retrato .dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 3px 6px calc(4px + env(safe-area-inset-bottom)); background: #0b090ef0; box-shadow: 0 -1px 0 #3a3038; }
 .retrato .moedas { font-size: var(--fs-s); gap: 12px; }
-.retrato .menu { grid-template-columns: repeat(var(--abas, 8), 56px); gap: 2px; }
+.retrato .menu { grid-template-columns: repeat(var(--abas, 8), var(--cela)); gap: 2px; }
 /* Os botões têm a célula do computador (56 px, moldura e ícone em 1×; em 44 px o ícone encolhia para 28 px e borrava).
    Os que não cabem numa fileira vão para duas, todos à vista. A altura da barra é medida (--nav-h, no MenuDock): a
    barra de skills e os cartões sobem junto, e a arena cede a fileira a mais. */
@@ -693,6 +693,20 @@ html.retrato .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
 .guia-balao { position: absolute; right: 18px; bottom: calc(18px + (var(--nav-h, 172px) + 12px) * var(--k)); width: 300px; padding: 10px 14px 12px; z-index: 6;
   background: #1a1210f2; border: 2px solid var(--brasa); box-shadow: 0 0 16px #f0862a55, 0 2px 0 #000; color: var(--osso);
   transform: scale(var(--k)); transform-origin: bottom right; }
+/* Escala de cada grupo do HUD (a mesma do transform): um alvo de dedo de 44 px na tela tem 44 / escala no desenho. No
+   tablet deitado de densidade 2 o HUD fica em 0,5 e o menu de 56 dava 28 px de dedo (passada do tablet, F10b). Em pé, os
+   grupos sem transform ficam em 1. */
+.dock, .heroi, .zona, .direita, .cronica, .bloco, .hud-raiz .death-card, .guia-balao { --escala: var(--k); }
+.retrato :is(.dock, .heroi, .direita, .guia-balao), .retrato .hud-raiz .death-card { --escala: 1; }
+@media (pointer: coarse) {
+  .menu { --cela: max(56px, 44px / var(--escala, 1)); }
+  .guia-pular { min-height: calc(44px / var(--escala, 1)); }
+  /* "Equipar melhorias": em cima da barra não há lugar para 44 px (71 px de desenho até os espaços de skill; em 0,5 dão
+     35 px, e em pé a rota fica 8 px acima). O alvo cresce para baixo, por cima da borda dos espaços (que não recebem
+     toque), sem mudar o desenho */
+  .melhorias { position: relative; }
+  .melhorias::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: calc(44px / var(--escala, 1)); }
+}
 .guia-balao::after { content: ''; position: absolute; right: var(--seta, 120px); bottom: -9px; width: 14px; height: 14px; background: #1a1210; border-right: 2px solid var(--brasa); border-bottom: 2px solid var(--brasa); transform: rotate(45deg); }
 .guia-balao b { font: 700 var(--fs-l) var(--t-titulo); color: var(--primoroso); }
 .guia-balao p { margin: 4px 0 0; font: var(--fs-m)/1.35 var(--t-texto); }
@@ -721,7 +735,7 @@ html.retrato .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
    colunas no canto de baixo à esquerda); estas regras têm seletor mais forte e o derrubavam. */
 @media (min-height: 521px) {
 html.hud-estreito:not(.retrato) .cronica, html.hud-estreito:not(.retrato) .hud-raiz .death-card, html.hud-estreito:not(.retrato) .dock { bottom: calc(14px + 194px * var(--k)); }
-html.hud-estreito:not(.retrato) .menu { grid-template-columns: repeat(5, 56px); }
+html.hud-estreito:not(.retrato) .menu { grid-template-columns: repeat(5, var(--cela)); }
 html.hud-estreito:not(.retrato) .guia-balao { bottom: calc(14px + (206px + var(--nav-h, 142px)) * var(--k)); }
 html.hud-estreito:not(.retrato) .guia-balao::after { right: var(--seta-estreito, 120px); }
 /* o resumo do mapa (5 s) cobre a caixa da rota, na mesma célula da grade e na altura dela, em vez de alongar a coluna
@@ -751,7 +765,13 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
      esquerda, no lugar da Crônica (que nessa altura invadia o globo de Vida). */
   html:not(.retrato) .cronica { display: none; }
   html:not(.retrato) .dock { left: 8px; right: auto; bottom: calc(196px * var(--k) + 6px); transform-origin: bottom left; justify-items: start; }
-  html:not(.retrato) .menu { grid-template-columns: repeat(2, 56px); }
+  html:not(.retrato) .menu { grid-template-columns: repeat(2, var(--cela)); }
+  /* no toque a célula cresce (44 px de dedo em 0,63): em 2 ou 3 colunas as 9 abas não cabiam entre o cartão da heroína e
+     o globo de Vida (em 2 subiam até o cartão). Em 5 colunas são 2 fileiras, logo acima da barra e dos globos */
+  @media (pointer: coarse) {
+    html:not(.retrato) .dock { bottom: calc(16px + 192px * var(--k)); }
+    html:not(.retrato) .menu { grid-template-columns: repeat(5, var(--cela)); }
+  }
   /* Aviso com letra menor, no centro logo abaixo do nome da zona ou da barra do chefe, na largura da caixa do HUD (por
      cima do cartão da heroína e da rota, por uns segundos): entre os dois o mais longo dava 4 linhas e descia até o
      retângulo central da arena; assim dá 2. Com a barra do chefe ou do raro, o nome da zona some (o do chefe está na
@@ -950,7 +970,7 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .retrato .objetivo-caminhos { flex: 0 0 96px; justify-content: stretch; }
 .retrato .objetivo-caminhos > :not(.melhor) { display: none; }
 .retrato .objetivo-caminho { flex: 1; width: 100%; min-height: 44px; border: 1px solid var(--bronze); padding: 2px 4px; text-align: center; text-decoration: none; }
-@media (pointer: coarse) { .objetivo-caminho { min-height: 44px; } }
+@media (pointer: coarse) { .objetivo-caminho { min-height: calc(44px / var(--escala, 1)); } }
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
 /* regras da lista de compras: chaves recuadas logo abaixo da automação */
@@ -1102,6 +1122,7 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .dica-unica { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
 .bolsa-topo .filtros { margin-left: auto; }
 .filtros .escolha button { min-width: 40px; font-size: var(--fs-l); }
+@media (pointer: coarse) { .vista { min-height: 44px; } .filtros .escolha button { min-width: 44px; } }
 .filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; } .filtros .escolha-3 { color: #f07a24; }
 .bolsa-corpo { grid-column: 1; min-height: 0; container-type: inline-size; }
 .bolsa-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; align-content: start; }
@@ -1278,7 +1299,8 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .retrato .boneco { height: auto; width: min(100%, 600px); }
 .retrato .numeros { flex-direction: row; justify-content: space-around; gap: 4px; padding: 6px 4px 2px; }
 .retrato .numero { grid-template-columns: 1fr; justify-items: center; gap: 2px; text-align: center; }
-.retrato .numero img { width: 32px; height: 32px; } /* os ícones altos (44 a 48 px) dobrariam a fileira */
+/* em pé, os ícones ficam na caixa de 48 do computador, no tamanho natural: a de 32 encolhia o dano (48 × 48) e a defesa
+   (22 × 44) para 0,67 e 0,73 e borrava a arte (passada do tablet, F10b) */
 .retrato .numero small { font-size: var(--fs-s); }
 .retrato .numero b { font-size: var(--fs-t); }
 .retrato .numero .delta { display: block; min-width: 0; margin: 0; font-size: var(--fs-m); }
@@ -1393,8 +1415,8 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
   .emblema .icone img { width: 28px; height: 28px; }
   .poco .acao { width: 44px; height: 44px; }
   .ficha { padding: 6px 24px 10px; gap: 20px; }
-  .linha { height: 40px; }
 }
+@media (max-height: 800px) and (min-width: 901px) and (pointer: fine) { .linha { height: 40px; } }
 /* em pé: números numa fileira, os emblemas dos lados da heroína, o poço e a ficha em coluna; rola só na vertical */
 .retrato .tela-corpo.tela-cheia.janela-character > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
 .retrato .atributos { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "palco" "ficha"; }
@@ -1590,7 +1612,6 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .bc-ferr { height: auto; min-height: 64px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 2px; text-align: center; }
 .retrato .bc-ferr b { font-size: var(--fs-s); }
 /* em pé o ícone da ferramenta fica no tamanho natural (29 a 44 px): com max-height 28 caía para 0,62 (pixel art borrada) */
-.retrato :is(.forja, .mercador) .numero:not(.n-vida) img { width: 48px; height: 48px; } /* nos números também: 32 px dava 0,67 e 0,73 */
 .retrato .bc-bigorna { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; column-gap: 14px; padding: 10px 4px 4px 10px; }
 /* em pé a peça fica menor (o anel tracejado de 6 px em volta não pode passar da borda da tela) */
 .retrato .bc-peca { justify-self: center; width: 112px; height: 112px; }
@@ -2431,6 +2452,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .fl-it img { max-width: 30px; max-height: 30px; object-fit: contain; width: auto; image-rendering: pixelated; }
 .fl-it.r1 { border-color: #5a8cff; } .fl-it.r2 { border-color: #ffd84a; } .fl-it.r3 { border-color: var(--abrasado, #f07a24); border-style: double; border-width: 3px; }
 .fl-it:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (pointer: coarse) { .fl-it { width: 44px; height: 44px; } }
 .fl-melhor { position: absolute; right: 0; top: -4px; font: var(--fs-s)/1 var(--t-titulo); color: var(--good); text-shadow: 0 1px 0 #000; }
 .fl-it.chegou { animation: fl-chegou 0.45s ease-out; }
 @keyframes fl-chegou { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -2441,7 +2463,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   border-top: 2px solid #2e2440; }
 .fl-fixa { padding: 8px 12px; font: var(--fs-l) var(--t-texto); background: #15111b; border-left: 3px solid var(--good); }
 .fl-fixa b { font-family: var(--t-titulo); color: var(--good); }
-@media (pointer: coarse) { .fl-mexe button { width: 44px; height: 30px; } .fl-portao { grid-template-columns: 32px minmax(0, 1fr) auto 44px; } .fl-chip { min-height: 44px; } }
+@media (pointer: coarse) { .fl-mexe button { width: 44px; height: 44px; } .fl-portao { grid-template-columns: 32px minmax(0, 1fr) auto 44px; }
+  .fl-chip { min-height: 44px; justify-content: center; } .fl-rar { min-width: 44px; } .fl-nova { min-height: 44px; } }
 /* computador baixo: menos folga vertical */
 @media (max-height: 800px) and (min-width: 901px) {
   .fl-mesa { padding: 4px 8px 6px 20px; }
@@ -2527,6 +2550,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .op-par.op-empilha .escolha { justify-content: flex-start; }
 .op-volume .num { text-align: right; font: var(--fs-l) var(--t-num); color: var(--osso); }
 .op-aa .escolha button { width: 48px; padding: 0; }
+@media (pointer: coarse) { .op-ficha, .op-subop .escolha button, .op-par .escolha button { min-height: 44px; } }
 .op-aa .aa1 { font-size: var(--fs-m); }
 .op-aa .aa2 { font-size: var(--fs-l); }
 .op-aa .aa3 { font-size: var(--fs-xl); }
@@ -2709,6 +2733,14 @@ button.ins-encaixe { cursor: pointer; }
 .bc-avivar { padding: 2px 16px; }
 .btn { padding: 6px 16px; }
 .btn-small { padding: 4px 14px; min-height: 32px; }
+/* toque: 44 px de dedo, também o pequeno (o "Entendi" das dicas tinha 32 e o "IA do herói" dos Talentos também); dentro
+   de um grupo do HUD em escala, 44 / escala no desenho. Na largura, só onde o botão não é item flex nem de grade: um
+   min-width troca o mínimo automático do item (o tamanho do texto) e o botão encolhia abaixo do nome (o "Entendi" do
+   aviso passava 9 px da borda em 1024×768); o "Fechar" do cartão de morte fica num bloco e tinha 33 de largura */
+@media (pointer: coarse) {
+  .btn, .btn-small { min-height: calc(44px / var(--escala, 1)); }
+  .death-card .btn { min-width: calc(44px / var(--escala, 1)); }
+}
 /* fechar: o X de osso à mão no lugar do caractere; no cartão, só o X, sem a placa */
 .tela-topo .fechar, .modal .modal-fechar, .carta-fechar { color: transparent; text-shadow: none; background: none; border: 0; } /* o × fica no texto (tamanho da escala), invisível */
 .tela-topo .fechar::after, .modal .modal-fechar::after, .carta-fechar::after {

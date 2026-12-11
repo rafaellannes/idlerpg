@@ -1,0 +1,390 @@
+[
+ {
+  "caso": "1024x768@2",
+  "fase": "hud-dica",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "fase": "hud-guia",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1024,
+  "axe": []
+ },
+ {
+  "caso": "1024x768@2",
+  "erros": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "hud-dica",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "hud-guia",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.5",
+  "largura": 1180,
+  "axe": []
+ },
+ {
+  "caso": "1180x820@2",
+  "erros": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "hud-dica",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "hud-guia",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 768,
+  "axe": []
+ },
+ {
+  "caso": "768x1024@2",
+  "erros": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "hud-dica",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "hud-guia",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "1",
+  "largura": 820,
+  "axe": []
+ },
+ {
+  "caso": "820x1180@2",
+  "erros": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "hud-dica",
+  "pequenos": [
+   "melhorias \"Equipar melhorias2\" 82×39"
+  ],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "hud-guia",
+  "pequenos": [
+   "melhorias \"Equipar melhorias2\" 82×22"
+  ],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "56×56",
+  "k": "0.5",
+  "largura": 360,
+  "axe": []
+ },
+ {
+  "caso": "360x780@2",
+  "erros": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "hud-dica",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "hud-guia",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "janela-Equipamento",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "janela-Atributos",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "janela-Filtro",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "fase": "janela-Opções",
+  "pequenos": [],
+  "menuCobre": [],
+  "celaMenu": "44×44",
+  "k": "0.6290322580645161",
+  "largura": 844,
+  "axe": []
+ },
+ {
+  "caso": "844x390@3",
+  "erros": []
+ }
+]

@@ -43,6 +43,13 @@ function watch(page: Page, run: string): void {
   page.on('requestfailed', (r) => consoleLog.push({ run, type: 'requestfailed', text: `${r.url()} ${r.failure()?.errorText ?? ''}` }));
 }
 
+/**
+ * Depois de um passo que falhou, fecha o que ele deixou aberto (carta presa, Tela do Herói, confirmação): sem isso a
+ * janela aberta cobre o menu e os passos seguintes falham em cascata, mascarando a causa (play.spec com e sem TABLET=1,
+ * 2026-12-11: um só rótulo mudado derrubava três passos).
+ */
+let recover: (() => Promise<void>) | null = null;
+
 async function step(name: string, fn: () => Promise<void>): Promise<void> {
   const t0 = Date.now();
   try {
@@ -52,7 +59,20 @@ async function step(name: string, fn: () => Promise<void>): Promise<void> {
     const msg = `${name}: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`;
     failures.push(msg);
     console.log(`  ✗ ${msg}`);
+    await recover?.().catch(() => undefined);
   }
+}
+
+/** Fecha carta presa, confirmação e Tela do Herói, se houver. */
+async function closeAll(page: Page): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    const open = page.locator('.carta.presa, .modal, .tela-heroi');
+    if (!(await open.count())) return;
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  const b = page.locator('.tela-heroi .fechar').first();
+  if (await b.count()) await b.click({ timeout: 2000 });
 }
 
 const shot = (page: Page, tela: string, w: number, estado: string) => page.screenshot({ path: `${SHOTS}/${tela}-${w}-${estado}.png` });
@@ -147,6 +167,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   const { ctx, page } = await newPage(browser, w);
   const run = `teste-${w}`;
   watch(page, run);
+  recover = () => closeAll(page);
   const m: Record<string, unknown> = {};
   results[run] = m;
 
@@ -299,7 +320,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
     const it = page.locator('.bolsa-grade .item.r1, .bolsa-grade .item.r0').first();
     if (await it.count()) {
       await it.click();
-      await page.getByRole('button', { name: /^Desmanchar \(/ }).click();
+      await page.getByRole('button', { name: /^Desmanchar por / }).click();
       await sleep(250);
     }
     await page.getByRole('tab', { name: 'Lixeira' }).click();

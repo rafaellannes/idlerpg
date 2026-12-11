@@ -23,7 +23,7 @@ describe('touchKey', () => {
 });
 
 describe('dica inicial', () => {
-  it('não deve dizer em que canto fica o balão do guia (embaixo no computador; em cima em pé e no notebook baixo)', () => {
+  it('não deve dizer em que canto fica o balão do guia (muda com a tela: acima do menu em pé, acima da rota no notebook baixo e no celular deitado)', () => {
     // Arrange
     setLang('pt-BR');
 

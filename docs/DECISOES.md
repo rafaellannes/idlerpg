@@ -1350,3 +1350,22 @@ Formato: data — decisão — por quê.
   (`setRoom`) e apagava monstros, corpos e manchas no meio da luta. Agora `setRoom(view, true)` refaz só chão, luz e
   muralha (e a escala, se a densidade mudou) e deixa a sala viva como está. Teste novo com a simulação de verdade e o kit
   atrasado (tests/browser/kitAtrasado.test.ts); capturas em art/raw/kit-atrasado.
+- **2026-12-11 — Alvo de toque de 44 px pelo ponteiro, também no tablet deitado e dentro do HUD em escala (F10, passada
+  do tablet, achados da F10b).**
+  - **Pelo ponteiro, não por `.retrato`.** O 1024×768 deitado é toque com o HUD em 0,5. As regras ficam em
+    `(pointer: coarse)`, e dentro de um grupo do HUD em escala o alvo é `calc(44px / var(--escala, 1))` no desenho.
+    `--escala` é a escala do grupo (1 nos grupos que não escalam em pé); a célula do menu é `--cela`, no mínimo 56.
+  - **Celular deitado: menu em 5 colunas logo acima do globo.** Com as células maiores, 2 colunas subiam no cartão da
+    heroína e 3 encostavam 1 px no cartão ou no globo da Vida.
+  - **"Equipar melhorias" cresce só no alvo.** Um `::after` de 44 de altura estende o toque sem mudar o desenho; crescer a
+    caixa cobria as vagas das skills.
+  - **Largura sem `min-width` em item flex ou de grade.** Ele troca o mínimo automático (a largura do texto) e o botão
+    encolhia abaixo do nome: o "Entendi" do aviso passava 9 px da moldura em 1024×768. Fica só no "Fechar" do cartão de
+    morte (que está num bloco) e nos chips de raridade do Filtro (um símbolo só).
+  - **Linha da ficha de Atributos com 40 px só com mouse** (o computador baixo); no toque ela fica com 46.
+  - **Números das janelas em pé na caixa de 48, no tamanho natural.** A de 32 encolhia o dano e a defesa para 0,67 e
+    0,73. A regra da F10b só para a Bancada e o Mercador ficou sem uso e saiu.
+  - **O que há em cada sala do mapa tem `role=img`.** Um `span` sem papel não aceita `aria-label` (axe
+    aria-prohibited-attr, já no master desde c235180a).
+  - **play.spec: o passo que falha fecha o que deixou aberto.** As 3 falhas com `TABLET=1` não eram do tablet. O rótulo
+    "Desmanchar (" virou "Desmanchar por … de Cinza Arcana", e a Tela do Herói aberta cobria o menu dos passos seguintes.
