@@ -583,3 +583,27 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
   - abas e menu do HUD com a mesma peça (lote C2);
   - borda da carta do item, depois da versão de teste;
   - HUD escalado por `transform` em 1440×900, que borra a pixel art (passado à F10).
+
+## Lote C2 da F8: abas da Tela do Herói e menu do HUD (2026-12-11)
+
+- **A peça do botão do lote C**, a 2× e com 0 gerações, no trilho de abas da Tela do Herói e no menu de janelas do HUD:
+  - comum: `botao`;
+  - passar o mouse: `botao-claro`;
+  - apertado: `botao-baixo`;
+  - aba ou janela aberta: `botao-aceso`.
+
+  O menu deixa a `celula-bolsa`, que no celular em pé caía para 7 px (0,7×).
+- **Moldura atrás do ícone,** numa camada própria, como no lote C. O tamanho dos botões não muda.
+- **Ícones no tamanho nativo** no trilho, em todas as larguras, e no menu do computador.
+  - O menu em pé tem 44 px e o ícone continua na caixa de 28 px de antes. No tamanho nativo (até 44 px de largura, no
+    ouro do Mercador), o ícone cobria o aro.
+  - Ícones nativos de 28 px ficam para depois.
+- **Tecla, ponto e selo do menu** voltam para dentro do canto. Antes, a borda de 10 px puxava o posicionamento para
+  dentro.
+- **Vitrine:** `tests/browser/molduras.test.tsx`, com o menu e o trilho em 1440 e 360. Capturas em `art/raw/molduras/`
+  (antes em `art/raw/abas-antes/`).
+- **Para depois:**
+  - escolhas (`.escolha`), números (`.passo`) e as abas de dentro das telas (vistas da bolsa, ramos dos Talentos) com a
+    mesma peça;
+  - ícones de menu de 28 px;
+  - a janela em pé usa a moldura a 14 px (1×), mas os botões dentro dela estão a 2×.

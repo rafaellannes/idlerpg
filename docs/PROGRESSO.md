@@ -1487,3 +1487,39 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   - borda da carta do item, depois da versão de teste;
   - HUD escalado por `transform` em 1440×900, que borra a pixel art (com a F10);
   - o teste de toque instável sob carga: a medida "antes" sai 18 ou 39 px acima da medida "depois" (330).
+
+## Lote C2 da F8: abas da Tela do Herói e menu do HUD (2026-12-11)
+
+- **Feito:** o trilho de abas da Tela do Herói e o menu de janelas do HUD usam a peça do botão do lote C, a 2×, com 0
+  gerações. A aba ou janela aberta fica acesa; passar o mouse e apertar têm peça própria. O menu deixa a
+  `celula-bolsa`. Detalhes em `docs/arte.md`; decisões em `docs/DECISOES.md`.
+- **Ícones:** tamanho nativo no trilho e no menu do computador. No menu em pé (44 px) ficam na caixa de 28 px de
+  antes; no tamanho nativo cobriam o aro.
+- **Tecla, ponto e selo do menu:** voltam para dentro do canto. Sem a borda de 10 px, saíam 8 px para fora do botão.
+- **Testes** (`tests/browser/molduras.test.tsx`, menu e trilho em 1440 e 360):
+  - cada botão com a sua peça;
+  - os botões recebem o clique;
+  - os ícones ficam em escala inteira e dentro do aro;
+  - tecla, ponto e selo ficam dentro do botão. O teste falha com a posição antiga da tecla.
+- **Teste do lote C mais firme:** a checagem da peça de cada botão agora ignora o estado de passar o mouse. O ponteiro
+  do teste anterior às vezes ficava em cima do "Apagar".
+- **Verificação:**
+  - typecheck e lint passam;
+  - `npm test`: 1756 testes passam;
+  - build: download inicial 4440,8 KB; total 5754,5 de 6144 KB;
+  - `test:browser`: 317 de 318. A falha é de novo o teste de toque "o primeiro toque numa peça da bolsa…".
+- **Causa do teste de toque instável** (achada aqui, fora da F8, sem correção):
+  - em pé, a fileira `.alvos` (fornalha e ouro) fica entre as abas e a grade da bolsa, e os ícones dela não têm
+    tamanho reservado (`.fornalha img, .ouro img { width: auto; height: auto }`);
+  - `gold.png` tem 39 px de altura e `ash.png`, 21;
+  - com a máquina carregada, o ouro chega depois da medida "antes" e a grade desce 18 px (39 − 21), ou 39 px quando
+    nenhum dos dois chegou. Medido: `.bolsa`, `.bolsa-topo`, a dica e a rolagem ficam iguais; só a altura do conteúdo
+    cresce os mesmos 18 px;
+  - o teste espera as fontes, mas não as imagens;
+  - para quem joga num celular lento, a bolsa pula debaixo do dedo depois que a tela abre.
+- **Também com a máquina carregada,** numa rodada: `drop.test.ts` "drop por raridade em 1440" deu `[2, 1]` contra
+  `[2, 4]` (fora da F8).
+- **Para depois:**
+  - `.escolha`, `.passo` e as abas de dentro das telas com a mesma peça;
+  - ícones de menu de 28 px;
+  - a janela em pé a 1×, com os botões a 2×.

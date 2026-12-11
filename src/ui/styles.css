@@ -2656,3 +2656,23 @@ button.ins-encaixe { cursor: pointer; }
 .mp-covil .btn:disabled { opacity: 1; box-shadow: none; }
 .mp-covil .btn-primary:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
 .mp-covil .btn-primary:disabled { color: #6e5f80; text-shadow: none; }
+
+/* ── Lote C2 da F8: as abas da Tela do Herói e o menu do HUD com a peça do botão (o mesmo ferro do lote C, a 2×) ──
+   A moldura fica numa camada atrás do ícone (o tamanho dos botões fica); a aba aberta fica acesa (botao-aceso). Os
+   ícones ficam no tamanho nativo no computador; em pé o menu tem 44 px e o ícone segue na caixa de 28 px (nativo, ele
+   cobria o aro inteiro; ícones nativos de 28 px ficam para depois). */
+.trilho button, .menu button { isolation: isolate; background: none; border: 0; border-image: none; }
+.trilho button::before, .menu button::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border: 14px solid transparent; border-image: url('../assets/ui/botao.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
+.trilho button:hover::before, .menu button:hover::before { border-image-source: url('../assets/ui/botao-claro.png'); }
+.trilho button:active::before, .menu button:active::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
+.trilho button.ativo::before, .menu button.ativo::before { border-image-source: url('../assets/ui/botao-aceso.png'); }
+.trilho button.ativo, .menu button.ativo { background: none; box-shadow: 0 0 14px #f07a2455; }
+.menu button:hover, .menu button:focus-visible { background: none; }
+.menu button img { max-width: none; max-height: none; }
+.retrato .menu button img { max-width: 28px; max-height: 28px; }
+.retrato .menu button { border-width: 0; }
+/* tecla, ponto e selo no canto, por dentro do botão: antes a borda de 10 px fazia a caixa do posicionamento recuar */
+.menu kbd { right: 2px; bottom: 1px; }
+.menu .ponto { right: 4px; top: 4px; }
+.menu .selo { right: 2px; top: 2px; }

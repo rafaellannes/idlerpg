@@ -1171,3 +1171,10 @@ Formato: data — decisão — por quê.
   - **Covil:** botão violeta com texto lilás claro. Texto violeta sobre brasa não lia.
   - **Bancada em retrato até 520 px:** ferramentas em 3 colunas, com o ícone em cima do rótulo. "Polimento" encostava
     nos cantos, e com o ícone ao lado os ícones largos cobriam os números.
+- **2026-12-11 — Lote C2 da F8 (abas da Tela do Herói e menu do HUD).**
+  - **A mesma peça do botão, a 2×:** o menu do HUD sai da `celula-bolsa` para a peça dos botões e das abas. É uma peça
+    só para "botão que abre ou escolhe", e a janela aberta fica acesa.
+  - **No menu em pé (44 px), os ícones ficam na caixa de 28 px:** no tamanho nativo o aro sumia. Ícones de 28 px ficam
+    para depois.
+  - **Escolhas de dentro das telas ficam fora do lote:** `.escolha`, `.passo`, as vistas da bolsa e os ramos dos
+    Talentos. Cada painel tem a sua variante, e alguns já usam o `::before` para outra coisa (a brasa do Auto-mapa).

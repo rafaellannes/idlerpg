@@ -8,7 +8,7 @@ import type { StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang, t } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
-import { BottomBlock, Chronicle } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, MenuDock } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { Button, Modal } from '../../src/ui/kit';
@@ -165,6 +165,60 @@ describe('molduras do kit no navegador (lote C da F8)', () => {
   });
 });
 
+describe('abas e menu do HUD com a peça do botão (lote C2 da F8)', () => {
+  it.each(TELAS)('menu do HUD: cada janela na peça do botão e a aberta acesa ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    const { c, state } = await hud(w, h);
+    openWindow.value = 'inventory';
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz">
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{ skills: 'dot' }} counts={{ merchant: 2 }} />
+          <BottomBlock state={state} />
+        </div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const buttons = await settle('.menu button', TAB_ORDER.length);
+    await page.screenshot({ path: `${OUT}/menu-${tela}.png` });
+
+    // Assert
+    expect(unreachable(buttons)).toEqual([]);
+    expect(buttons.map(frame)).toEqual(TAB_ORDER.map((id) => (id === 'inventory' ? 'botao-aceso' : 'botao')));
+    // em pé o ícone fica na caixa de 28 px de antes (fora da escala inteira): ícones nativos de 28 px ficam para depois
+    if (tela === '1440') expect(blurred(buttons)).toEqual([]);
+    expect(onRim(buttons)).toEqual([]);
+    expect(badgesOut(buttons)).toEqual([]);
+  });
+
+  it.each(TELAS)('Tela do Herói: as abas do trilho na peça do botão e a aberta acesa ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await arrange(w, h);
+    openWindow.value = 'skills';
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{ talents: 'dot' }} counts={{ merchant: 2 }}>
+          {() => <p>{t('settings.wipeText')}</p>}
+        </HeroScreen></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const buttons = await settle('.trilho button', TAB_ORDER.length);
+    await page.screenshot({ path: `${OUT}/trilho-${tela}.png` });
+
+    // Assert
+    expect(unreachable(buttons)).toEqual([]);
+    expect(buttons.map(frame)).toEqual(TAB_ORDER.map((id) => (id === 'skills' ? 'botao-aceso' : 'botao')));
+    expect(blurred(buttons)).toEqual([]);
+    expect(onRim(buttons)).toEqual([]);
+    expect(badgesOut(buttons)).toEqual([]);
+  });
+});
+
 async function arrange(w: number, h: number): Promise<void> {
   await page.viewport(w, h);
   setLang('pt-BR');
@@ -241,9 +295,45 @@ function labelsOnRim(): string[] {
   });
 }
 
-/** A peça da moldura do botão (o arquivo do border-image do ::before), sem caminho nem extensão. */
+/** Ícones dos botões fora da escala inteira (a pixel art borra): a largura no layout dividida pela nativa (sem o transform do HUD, que é da F10). */
+function blurred(list: HTMLElement[]): string[] {
+  return list.flatMap((b) => [...b.querySelectorAll('img')].flatMap((img) => {
+    const k = img.offsetWidth / img.naturalWidth;
+    return Math.abs(k - Math.round(k)) > 0.01 ? [`${img.src.split('/').pop()}: ${k.toFixed(2)}×`] : [];
+  }));
+}
+
+/** Ícones que passam do aro visível da peça do botão (6 px de cada lado no layout: o contorno e o aro de 3 pixels da arte a 2×). */
+function onRim(list: HTMLElement[]): string[] {
+  return list.flatMap((b) => {
+    const box = b.getBoundingClientRect();
+    const rim = 6 * (box.width / b.offsetWidth);
+    return [...b.querySelectorAll('img')].flatMap((img) => {
+      const r = img.getBoundingClientRect();
+      return r.left < box.left + rim - 0.5 || r.right > box.right - rim + 0.5 || r.top < box.top + rim - 0.5 || r.bottom > box.bottom - rim + 0.5
+        ? [`${img.src.split('/').pop()}: ${Math.round(r.left - box.left)}/${Math.round(box.right - r.right)}/${Math.round(r.top - box.top)}/${Math.round(box.bottom - r.bottom)} px`] : [];
+    });
+  });
+}
+
+/** Tecla, ponto e selo que saem do botão (ficam no canto, por dentro, sem cobrir o vizinho). */
+function badgesOut(list: HTMLElement[]): string[] {
+  return list.flatMap((b) => {
+    const box = b.getBoundingClientRect();
+    return [...b.querySelectorAll<HTMLElement>('kbd, .ponto, .selo')].filter((el) => el.getClientRects().length > 0).flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      const out = r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5;
+      return out ? [`${el.className || el.tagName}: ${el.textContent ?? ''}`] : [];
+    });
+  });
+}
+
+/**
+ * A peça da moldura do botão (o arquivo do border-image do ::before), sem caminho nem extensão, e sem o estado de passar
+ * o mouse ou apertar: o ponteiro do teste anterior pode ter ficado em cima de um botão (o "Apagar" saía sangue-claro).
+ */
 function frame(el: HTMLElement): string {
-  return getComputedStyle(el, '::before').borderImageSource.match(/([\w-]+)\.png/)?.[1] ?? 'nenhuma';
+  return (getComputedStyle(el, '::before').borderImageSource.match(/([\w-]+)\.png/)?.[1] ?? 'nenhuma').replace(/-(claro|baixo)$/, '');
 }
 
 const inside = (r: DOMRect) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
