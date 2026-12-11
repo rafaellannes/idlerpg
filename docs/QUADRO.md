@@ -177,3 +177,13 @@ Depois da versão divertida e do retorno do usuário sobre ela. Nada de sistema 
 6. **A coordenação joga 2–3 h**, com save novo, parado e ativo, no computador e no celular, anotando tudo que incomoda.
 7. **Plataforma**: `npm run test:all`, build dentro do orçamento, PWA abrindo offline, migração de save, `docs/PROGRESSO.md` e `docs/ARQUITETURA.md` em dia.
 8. **Parar e pedir a revisão do usuário** (regra do CLAUDE.md), com um relatório: o que a Fase 1 entrega, números medidos contra as metas, dívidas conhecidas e a proposta da Fase 2 (classes Mago, Caçador e Flagelante, Liça offline, preparação para o online).
+
+## Fila de integração (2026-12-11, tarde)
+
+Master em aa5dd35. Entraram desde 613a008: F3b selo único + enxame estável (64afb43), F10 câmera do chefe em pé (21ec7fe),
+F8 lote A efeitos (eb3b754), F3 seta nítida fora de 4× (af9dfea), F3 sons da forja + F10b revelação da forja (aa5dd35).
+Esperando:
+1. F8 lote B `claude/f8-lote-b` (32e241d): Mercador aprovado; refazendo o poço (pedra fria, sem runas em volta) e o trono (maior, perto do meio do Salão; cores fundidas no trono, não no kit).
+2. F3 tabela de camadas da game-feel (golpe, crítico, mortes, chefe, nível, forja) e buracos da primeira hora.
+Intermitente sem causa achada: layout.test.tsx "covil-chefe em 360" falhou uma vez sob carga (F10b não reproduziu em 9 rodadas); se voltar, mandar a linha da asserção à F10.
+Depois: lote C da F8 (nove-fatias de botões, avisos, modal, faixa de morte; aprovar antes/depois em 3 telas), jogar 30–60 min, personas, diversao.ts, test:all, avisar o usuário.

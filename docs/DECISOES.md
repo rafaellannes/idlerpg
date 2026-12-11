@@ -1078,3 +1078,4 @@ Formato: data — decisão — por quê.
   primeira versão punha uma linha riscada por afixo que saiu e a Reforja de 5 afixos crescia a carta 170 px e esmagava a
   prévia em 1440; ficou a troca no lugar (a linha à espera mostra o que havia ali) e uma linha só para os que saíram. Passo
   de 150 ms (a skill pede 120–180), pular com qualquer tecla ou toque, nada disso com movimento reduzido.
+- 2026-12-11 ~04:50 (usuário): "pode desfazer essas alterações, foram só análise" — monetização, CREDITOS.txt e art/third-party saíram da pasta principal para `C:\Users\Rafael\Projetos\idlerpg-descartado-2026-12-11` (nada apagado). Depois: "os tokens vão terminar em breve, volte às 6:10; caso precise gerar mais alguma coisa que julgar necessário também pode" — a coordenação pode gastar gerações do PixelLab da assinatura além do plano, quando julgar necessário, sempre com folha de revisão antes do lote (crédito em dólar continua pedindo aprovação).
