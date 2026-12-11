@@ -41,6 +41,20 @@ const tapAt: BrowserCommand<[selector: string, x: number, y: number]> = async (c
   lastTouch = Date.now();
 };
 
+/**
+ * Pedidos que nunca terminam (a rota do Playwright segura e não responde): uma imagem apontada para esse endereço fica
+ * "carregando" de verdade, como um ícone que chega tarde com a máquina ocupada. Imagem quebrada ou sem `src` não serve:
+ * o Chromium desenha essas de outro jeito.
+ */
+const holdRequests: BrowserCommand<[pattern: string]> = async (ctx, pattern) => {
+  await ctx.page.route(pattern, () => undefined);
+};
+
+/** Tira a rota de `holdRequests`: com rota ligada o Playwright desliga o cache da página, o que atrasaria os testes seguintes. */
+const releaseRequests: BrowserCommand<[pattern: string]> = async (ctx, pattern) => {
+  await ctx.page.unroute(pattern);
+};
+
 /** CPU mais lenta (Chromium, por CDP), para reproduzir a máquina carregada nos testes de toque; 1 volta ao normal. */
 const throttle: BrowserCommand<[rate: number]> = async (ctx, rate) => {
   const cdp = await ctx.page.context().newCDPSession(ctx.page);
@@ -127,7 +141,7 @@ export default defineConfig({
             }),
             instances: [{ browser: 'chromium', viewport: { width: 360, height: 780 } }],
             screenshotFailures: false,
-            commands: { tap, tapAt, throttle, touchHold, touchDrag, touchGap },
+            commands: { tap, tapAt, holdRequests, releaseRequests, throttle, touchHold, touchDrag, touchGap },
           },
         },
       },

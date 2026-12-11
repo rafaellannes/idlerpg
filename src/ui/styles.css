@@ -899,9 +899,11 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 /* os três números que importam */
 .numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 0 28px 0 8px; }
 .numero { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px; }
-.numero img { width: auto; height: auto; justify-self: center; image-rendering: pixelated; }
+/* caixa fixa: o ícone que ainda está carregando ocupa o mesmo lugar (sem ela, a fileira crescia quando ele chegava e a
+   roda de Atributos descia 4 px no celular em pé); scale-down mostra o ícone no tamanho natural e só reduz o maior */
+.numero img { width: 48px; height: 48px; object-fit: scale-down; justify-self: center; image-rendering: pixelated; }
 /* a gota de Vida (glifo de 18 × 28) em dobro, inteiro, para ter o peso dos outros dois ícones */
-.numero.n-vida img { width: 36px; height: 56px; }
+.numero.n-vida img { width: 36px; height: 56px; object-fit: fill; }
 .retrato .numero.n-vida img { width: 18px; height: 28px; }
 .numero small { display: block; font: var(--fs-l) var(--t-titulo); color: var(--pedra); }
 .numero b { display: block; font: 700 var(--fs-d)/1 var(--t-titulo); color: var(--osso); white-space: nowrap; }
@@ -1031,7 +1033,7 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .retrato .boneco { height: auto; width: min(100%, 600px); }
 .retrato .numeros { flex-direction: row; justify-content: space-around; gap: 4px; padding: 6px 4px 2px; }
 .retrato .numero { grid-template-columns: 1fr; justify-items: center; gap: 2px; text-align: center; }
-.retrato .numero img { max-height: 32px; } /* os ícones altos (44 px) dobrariam a fileira */
+.retrato .numero img { width: 32px; height: 32px; } /* os ícones altos (44 a 48 px) dobrariam a fileira */
 .retrato .numero small { font-size: var(--fs-s); }
 .retrato .numero b { font-size: var(--fs-t); }
 .retrato .numero .delta { display: block; min-width: 0; margin: 0; font-size: var(--fs-m); }

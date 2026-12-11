@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFailed, onTestFinished } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -11,6 +11,17 @@ import { HeroScreen } from '../../src/ui/heroScreen';
 import { TAB_ORDER, openWindow } from '../../src/ui/nav';
 import { AttributesPanel } from '../../src/ui/panels/attributes';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
+import { glyphIcon, itemIcon, skillIcon } from '../../src/ui/icons';
+import { Numero } from '../../src/ui/kit';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    /** Pedidos que casam com o padrão nunca respondem (vitest.config.ts): a imagem fica carregando. */
+    holdRequests: (pattern: string) => Promise<void>;
+    /** Tira a rota de `holdRequests` (com ela, o cache da página fica desligado). */
+    releaseRequests: (pattern: string) => Promise<void>;
+  }
+}
 
 /** Atributos no celular em pé com toque de verdade: tocar no emblema põe 1 ponto; tocar numa linha da ficha mostra a origem. */
 afterEach(() => {
@@ -23,25 +34,30 @@ describe('Atributos no celular em pé, com toque de verdade', () => {
   it('tocar num emblema põe 1 ponto, e a roda não se mexe', async () => {
     // Arrange
     const sent = await mount();
-    const top = Math.round(document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!.getBoundingClientRect().top);
-    // falha rara (1 em 4 rodadas completas, teste de 4,8 s) sem causa achada: o toque guarda quanto o dedo ficou, para a
-    // próxima falha dizer se foi um toque que virou "segurar" (≥ 500 ms põe todos os pontos) ou a roda que andou
+    const top = Math.round(emblem().getBoundingClientRect().top);
+    // se falhar, a mensagem diz o que houve: quanto o dedo ficou (≥ 500 ms vira "segurar" e põe todos os pontos), quanto
+    // a roda andou, o que foi mandado e se os ícones dos números já tinham chegado (chegando tarde, desciam a roda 4 px)
+    const icons = iconsState();
     const at: Record<string, number> = {};
     const note = (e: Event) => { at[e.type] = performance.now(); };
     addEventListener('pointerdown', note, true);
     addEventListener('pointerup', note, true);
+    let after = top;
+    const why = () => `dedo ${Math.round((at.pointerup ?? NaN) - (at.pointerdown ?? NaN))} ms; top ${top} → ${after}; `
+      + `enviados ${JSON.stringify(sent)}; ícones dos números ${icons} → ${iconsState()}`;
+    onTestFailed(() => console.log(`Atributos, toque no emblema: ${why()}`));
 
     // Act
     await commands.tap('.emblema[data-attr="vit"]');
     await new Promise((r) => setTimeout(r, 100));
     removeEventListener('pointerdown', note, true);
     removeEventListener('pointerup', note, true);
-    const why = `dedo ${Math.round((at.pointerup ?? NaN) - (at.pointerdown ?? NaN))} ms`;
+    after = Math.round(emblem().getBoundingClientRect().top);
 
     // Assert
-    expect(sent, why).toEqual([{ type: 'allocAttr', attr: 'vit', n: 1 }]);
-    expect(Math.round(document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!.getBoundingClientRect().top), why).toBe(top);
-    expect(document.querySelector('.carta')).toBeNull();
+    expect(sent, why()).toEqual([{ type: 'allocAttr', attr: 'vit', n: 1 }]);
+    expect(after, why()).toBe(top);
+    expect(document.querySelector('.carta'), why()).toBeNull();
   });
 
   it('tocar numa linha da ficha prende a carta com a origem, dentro da tela', async () => {
@@ -59,6 +75,53 @@ describe('Atributos no celular em pé, com toque de verdade', () => {
     expect(r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1).toBe(true);
   });
 });
+
+describe('números do kit (Dano, Vida, Defesa) com os ícones ainda carregando', () => {
+  // Com a máquina ocupada, os ícones chegavam depois de a tela ser medida: a fileira crescia 4 px e, no celular em pé, a
+  // roda de Atributos logo abaixo descia (causa da falha rara do toque no emblema, 2026-12-11). O computador baixo, de
+  // número menor, fica de guarda: lá o texto ainda é mais alto que o ícone.
+  it.each([
+    ['celular em pé', 360, 780, true],
+    ['computador baixo', 1280, 720, false],
+  ] as const)('a fileira tem a mesma altura com os ícones carregando e carregados (%s)', async (_, w, h, portrait) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    setLang('pt-BR');
+    await commands.holdRequests('**/__carregando__/**');
+    onTestFinished(() => commands.releaseRequests('**/__carregando__/**'));
+    const row = (icons: readonly (string | undefined)[]) => (
+      <section class="numeros">
+        <Numero k="dano" icon={icons[0]} label="Dano" value={1234} delta={0} />
+        <Numero k="vida" icon={icons[1]} label="Vida" value={5678} delta={0} />
+        <Numero k="defesa" icon={icons[2]} label="Defesa" value={910} delta={0} />
+      </section>
+    );
+    render(row([skillIcon('cleave'), glyphIcon('blood'), itemIcon('tower_shield')]), host());
+    await document.fonts.ready;
+    await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+    await Promise.all([...document.querySelectorAll<HTMLImageElement>('.numeros img')].map((i) => i.decode()));
+    const loaded = document.querySelector<HTMLElement>('.numeros')!.getBoundingClientRect().height;
+
+    // Act: imagens novas num endereço que não responde (trocar o src de uma imagem pronta manteria a antiga na tela)
+    render(null, host());
+    render(row(['dano', 'vida', 'defesa'].map((k) => `/__carregando__/${k}.png`)), host());
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    // Assert
+    expect(iconsState()).toBe('carregando/carregando/carregando');
+    expect(document.querySelector<HTMLElement>('.numeros')!.getBoundingClientRect().height).toBe(loaded);
+  });
+});
+
+function emblem(): HTMLElement {
+  return document.querySelector<HTMLElement>('.emblema[data-attr="vit"]')!;
+}
+
+/** Estado dos ícones da fileira de números: "ok" quando a imagem chegou, "carregando" quando ainda não. */
+function iconsState(): string {
+  return [...document.querySelectorAll<HTMLImageElement>('.numeros img')].map((i) => (i.complete && i.naturalWidth > 0 ? 'ok' : 'carregando')).join('/');
+}
 
 async function mount(): Promise<Command[]> {
   await page.viewport(360, 780);

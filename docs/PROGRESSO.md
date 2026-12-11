@@ -816,6 +816,14 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   estava corrigida neste branch; o teste agora exige que o toque não mande comando, para a causa aparecer direto. A de
   Atributos não se reproduziu (nem com a CPU 24 × mais lenta, que não alonga o toque); o teste registra quanto o dedo
   ficou, para a próxima falha dizer se o toque virou "segurar".
+- **F10, falha rara do toque no emblema de Atributos (2026-12-11, pedido da coordenação):** causa achada. Os ícones de
+  Dano e Defesa da fileira de números (o `Numero` do kit) não tinham caixa reservada: enquanto carregavam, ocupavam 0 px.
+  No celular em pé a fileira fica acima da roda; quando os ícones chegavam depois de o teste medir, a fileira crescia de
+  97 para 101 px e a roda descia 4 px. Com a máquina ocupada, o servidor demora a mandar as imagens. Conserto: caixa fixa
+  no ícone (`object-fit: scale-down`, a mesma aparência), nas cinco telas que usam o `Numero`. Teste novo que desenha a
+  fileira com os ícones carregando de verdade (comandos `holdRequests`/`releaseRequests` no `vitest.config.ts`): falhava
+  (97 contra 101) e passa. O teste do emblema agora explica a própria falha (dedo, top antes e depois, comandos
+  enviados, estado dos ícones), em cada `expect` e no console.
 
 ### Parte 3 refeita: marca gravada no chão (2026-12-10)
 
