@@ -536,3 +536,4 @@ Formato: data — decisão — por quê.
     - Quando passa do recorde da Era, sai `{ t: 'record', n, first20, x, y }` no quadro (um por tick, com o maior número do tick), e o jogo guarda em `era.burst` (`record`, `first20Tick`).
     - O `StateSnapshot` manda `burst: { record, first20 }`.
     - Save versão 15 (`MIGRATIONS[14]`, recorde zerado).
+  - **Combinado com a F3**: o `by` é o do elo que matou (o Estopim que explodiu), não o da raiz da cadeia, e o `record` sai no centro das mortes da janela (somas correntes, custo constante por morte). A arena usa a fonte mais frequente do frame para o ícone; o `burst` do snapshot fica para a Crônica e a interface.

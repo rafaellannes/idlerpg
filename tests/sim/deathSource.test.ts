@@ -66,7 +66,7 @@ describe('MapRun: quem matou', () => {
     expect(deaths(run)).toContain('dot');
   });
 
-  it('should credit the Insígnia whose explosion killed the neighbour', () => {
+  it('should credit the link that killed (the Insígnia that exploded), not the root of the chain', () => {
     // Arrange: Estopim encaixado na principal, chance forçada a 1
     const { g, run } = arena();
     const c = g.char!;
@@ -86,8 +86,8 @@ describe('MapRun: quem matou', () => {
     run.tick();
     def.chance = saved.chance;
 
-    // Assert
-    expect(deaths(run)).toContain('ins:fuse');
+    // Assert: a 1ª morte é da skill (a raiz); a do vizinho, do Estopim (o elo que matou)
+    expect(deaths(run)).toEqual([`skill:${main}`, 'ins:fuse']);
   });
 });
 
@@ -104,6 +104,22 @@ describe('MapRun: recorde de estouro da Era', () => {
     // Assert
     expect(records(run).at(-1)).toMatchObject({ n: 12, first20: false });
     expect(g.s.era.burst.record).toBe(12);
+  });
+
+  it('should put the record at the centre of the deaths in the burst, not at the last one', () => {
+    // Arrange: 12 mortes numa fila de x = 6 a 8,2 (y = 6); a última fica na ponta
+    const { run } = arena();
+    run.burstRecord = 10;
+    const xs = Array.from({ length: 12 }, (_, k) => 6 + k * 0.2);
+
+    // Act
+    for (const x of xs) run.kill(foe(run, x, 6));
+    run.tick();
+
+    // Assert
+    const r = records(run).at(-1)!;
+    expect(r.x).toBeCloseTo(xs.reduce((a, b) => a + b, 0) / xs.length);
+    expect(r.y).toBeCloseTo(6);
   });
 
   it('should not count kills more than a second apart as the same burst', () => {

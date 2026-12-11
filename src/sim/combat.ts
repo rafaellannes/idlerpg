@@ -212,9 +212,13 @@ export class MapRun implements TrigHost {
   /** Recorde de estouro da Era (mortes em 1 s) e se o 1º estouro de 20+ já aconteceu: o jogo põe os do save no começo do mapa. */
   burstRecord = 0;
   first20 = false;
-  /** Ticks das mortes do último segundo (fila com cabeça) e o recorde a avisar no fim do tick. */
+  /** Mortes do último segundo (fila com cabeça: tick e lugar), a soma dos lugares (para o centro) e o recorde a avisar no fim do tick. */
   private burstQ: number[] = [];
+  private burstQx: number[] = [];
+  private burstQy: number[] = [];
   private burstHead = 0;
+  private burstSx = 0;
+  private burstSy = 0;
   private recordFx: { n: number; x: number; y: number; first20: boolean } | null = null;
   /** Regra do Círculo (`circleRules.json`); `null` na campanha e no Covil. */
   rule: CircleRuleDef | null = null;
@@ -1341,18 +1345,33 @@ export class MapRun implements TrigHost {
     if (links >= 3) this.pushFx({ t: 'chain', x, y, n: links });
   }
 
-  /** Conta a morte na janela de 1 s (a mesma do `diversao.ts`); passou do recorde da Era, guarda para avisar no fim do tick. */
+  /**
+   * Conta a morte na janela de 1 s (a mesma do `diversao.ts`); passou do recorde da Era, guarda para avisar no fim do tick,
+   * no centro das mortes da janela (a última pode cair na borda do grupo).
+   */
   private countBurst(x: number, y: number): void {
-    const q = this.burstQ;
-    q.push(this.ticks);
-    while (this.burstHead < q.length && q[this.burstHead]! <= this.ticks - DATA.config.tickRate) this.burstHead++;
-    if (this.burstHead > 512) { this.burstQ = q.slice(this.burstHead); this.burstHead = 0; }
+    this.burstQ.push(this.ticks);
+    this.burstQx.push(x);
+    this.burstQy.push(y);
+    this.burstSx += x;
+    this.burstSy += y;
+    while (this.burstHead < this.burstQ.length && this.burstQ[this.burstHead]! <= this.ticks - DATA.config.tickRate) {
+      this.burstSx -= this.burstQx[this.burstHead]!;
+      this.burstSy -= this.burstQy[this.burstHead]!;
+      this.burstHead++;
+    }
+    if (this.burstHead > 512) {
+      this.burstQ = this.burstQ.slice(this.burstHead);
+      this.burstQx = this.burstQx.slice(this.burstHead);
+      this.burstQy = this.burstQy.slice(this.burstHead);
+      this.burstHead = 0;
+    }
     const n = this.burstQ.length - this.burstHead;
     if (n <= this.burstRecord) return;
     this.burstRecord = n;
     const first = n >= 20 && !this.first20;
     if (first) this.first20 = true;
-    this.recordFx = { n, x, y, first20: first || (this.recordFx?.first20 ?? false) };
+    this.recordFx = { n, x: this.burstSx / n, y: this.burstSy / n, first20: first || (this.recordFx?.first20 ?? false) };
   }
 
   /** Um aviso de recorde por tick (com o maior número do tick), e o jogo guarda no save. */
