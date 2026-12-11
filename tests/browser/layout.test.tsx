@@ -1029,7 +1029,9 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
       for (let i = 0; i < run.mon.n; i++) if (run.mon.alive[i] && run.mon.tier[i] === 3) run.kill(i);
       g.tick();
       feed(g);
-      await new Promise((r) => setTimeout(r, 250));
+      // dois quadros desenhados (no máximo 0,1 s de arena cada, menos que a morte): espera por tempo de relógio passava
+      // da morte inteira com a suíte toda rodando junto
+      for (let q = 0; q < 2; q++) await new Promise(requestAnimationFrame);
       const morto = a.debugInfo();
       expect(morto.bossDying).toBeGreaterThan(0);
       expect(morto.bossOn).toBe(1);
