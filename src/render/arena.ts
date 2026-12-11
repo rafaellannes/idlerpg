@@ -1063,6 +1063,29 @@ export class Arena {
     this.addEffect(s, life, (k) => step(s, k), () => this.addPool.give(s));
   }
 
+  /**
+   * Aviso da conjuração: anel violeta que se fecha sobre o Conjurador enquanto ele prepara as crias. Com contorno escuro e
+   * fora da camada aditiva, como os avisos no chão: o anel aditivo sumia no piso claro do Salão.
+   */
+  private conjureRing(x: number, y: number, wind: number): void {
+    for (const [tex, tint, size, alpha] of [
+      [this.fx.solid, 0x6a1fb0, 1, 0.28], [this.fx.ringBold, 0x16041f, 1.1, 0.85], [this.fx.ringBold, 0xb455ff, 1, 1],
+    ] as const) {
+      const s = this.warnPool.take();
+      s.texture = tex;
+      s.anchor.set(0.5);
+      s.tint = tint;
+      s.position.set(x, y);
+      const step = (k: number): void => {
+        const r = ((1 - k) * 2.6 + 1) * TILE * size;
+        s.scale.set((r * 2) / tex.width, (r * 1.5) / tex.height);
+        s.alpha = alpha * (0.5 + k * 0.5);
+      };
+      step(0);
+      this.addEffect(s, wind, step, () => this.warnPool.give(s));
+    }
+  }
+
   /** Troca o texto de um número (soma de golpes): glifos 5×7, centrado. */
   private setNumberText(c: Container, text: string, color: string): void {
     // Reaproveita os sprites dos algarismos (no pico, cada golpe somado destruía e recriava todos: coleta de lixo).
@@ -1244,14 +1267,9 @@ export class Arena {
       case 'spawn':
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
         break;
-      case 'conjure': {
-        // Aviso da conjuração: anel que se fecha sobre o Conjurador enquanto ele prepara as crias.
-        this.addSprite(this.fx.ringThin, e.x * TILE, e.y * TILE, 0xc07af0, Math.max(0.2, e.wind), (s, k) => {
-          s.scale.set((1 - k) * 1.8 + 0.3, ((1 - k) * 1.8 + 0.3) * 0.75);
-          s.alpha = 0.4 + k * 0.6;
-        });
+      case 'conjure':
+        this.conjureRing(e.x * TILE, e.y * TILE, Math.max(0.2, e.wind));
         break;
-      }
       case 'brood':
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, Math.min(18, e.n * 2), 45);
         this.dustPuff(e.x * TILE, e.y * TILE, 40, 0.5);

@@ -136,13 +136,16 @@ describe('vitrine das salas: antes e depois', () => {
     expect([...seen].some((k) => k.includes('treasure-chest'))).toBe(true);
   });
 
-  it('sala de enxame: o Conjurador cercado das crias', async () => {
-    // Arrange: só o enxame, a heroína imortal e sem bater (para a captura ver o grupo inteiro)
+  it.each([[1440, 810], [360, 420]])('sala de enxame em %i px: conjuração, crias nascendo e estouro em massa', async (w, h) => {
+    // Arrange: só o enxame e a heroína imortal
     DATA.events.coffer.chance = 0;
     DATA.events.shrine.chance = 0;
     SP.ambush.chance = 0;
     SP.treasure.chance = 0;
     SP.swarm.chance = 1;
+    await page.viewport(w, h + 20);
+    host.style.width = `${w}px`;
+    host.style.height = `${h}px`;
     const g = new Game(newGameState(31), { zoneLimit: 2 });
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
     g.apply({ type: 'skipOnboarding' });
@@ -153,35 +156,58 @@ describe('vitrine das salas: antes e depois', () => {
     c.progress.zoneMaps.z2 = 10;
     c.mapChoice = { zone: 'z2', circle: 0 };
     g.tick();
+    const shot = (name: string) => page.screenshot({ path: `${OUT}/enxame-${w}-${name}.png`, element: host });
 
-    // Act: joga até a sala do enxame e captura o grupo e a conjuração
-    let shots = 0;
-    let after = -1;
-    for (let t = 0; t < 6000 && g.run && shots < 2; t++) {
+    // Act: joga até a sala do enxame; lá as crias não caem até o 3º momento, em que ficam com 1 de vida e o próximo
+    // golpe em área derruba todas as que alcançar
+    let step: 'conjura' | 'crias' | 'estouro' | 'fim' = 'conjura';
+    let burstSize = 0;
+    let since = 0;
+    for (let t = 0; t < 8000 && g.run && step !== 'fim'; t++) {
       const run = g.run;
       const inside = run.events.some((e) => e.id === 'swarm' && e.room === run.roomIndex);
       const m = run.mon;
-      for (let i = 0; i < m.n; i++) if (m.alive[i]) { m.dmg[i] = 0; m.hp[i] = inside ? m.maxHp[i]! : 0.1; }
+      for (let i = 0; i < m.n; i++) {
+        if (!m.alive[i]) continue;
+        m.dmg[i] = 0;
+        if (!inside) m.hp[i] = 0.1;
+        else if (step !== 'estouro' || m.tier[i] === 1) m.hp[i] = m.maxHp[i]!;
+        else m.hp[i] = Math.min(m.hp[i]!, 1);
+      }
       run.hero.hp = run.stats.life;
       g.tick();
       const f = feed(g);
       if (!f) break;
-      // Primeiro o aviso da conjuração; um pouco depois, o grupo cheio em volta.
-      if (after < 0 && f.fx.some((e) => e.t === 'conjure')) {
-        await wait(200);
-        await page.screenshot({ path: `${OUT}/depois-enxame-conjura.png`, element: host });
-        shots++;
-        after = t + 45;
-      } else if (t === after) {
-        await wait(900);
-        await page.screenshot({ path: `${OUT}/depois-enxame-grupo.png`, element: host });
-        shots++;
+      if (!inside) continue;
+      since++;
+      await new Promise(requestAnimationFrame);
+      if (step === 'conjura' && f.fx.some((e) => e.t === 'conjure')) {
+        await wait(250);
+        await shot('1-conjura');
+        step = 'crias';
+      } else if (step === 'crias' && f.fx.some((e) => e.t === 'brood')) {
+        await wait(150);
+        await shot('2-crias');
+        step = 'estouro';
+        since = 0;
+      } else if (step === 'estouro') {
+        const dead = f.fx.filter((e) => e.t === 'die').length;
+        if (dead >= 8 || since > 900) {
+          burstSize = dead;
+          await wait(180);
+          await shot('3-estouro');
+          step = 'fim';
+        }
       }
     }
+    await page.viewport(960, 560);
+    host.style.width = '960px';
+    host.style.height = '540px';
 
     // Assert
     expect(errors).toEqual([]);
-    expect(shots).toBe(2);
+    expect(step).toBe('fim');
+    expect(burstSize).toBeGreaterThanOrEqual(8);
   });
 });
 

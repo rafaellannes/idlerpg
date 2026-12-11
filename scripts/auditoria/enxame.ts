@@ -61,7 +61,7 @@ for (const seed of seeds) {
   close(minutes * 60 * RATE);
 }
 
-const q = (a: number[], p: number): number => +([...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * p)] ?? 0).toFixed(1);
+const q = (a: number[], p: number): number => +(a.toSorted((x, y) => x - y)[Math.floor((a.length - 1) * p)] ?? 0).toFixed(1);
 console.log({
   mapas: maps, salasDeEnxame: swarms, enxamesPorMapa: +(swarms / maps).toFixed(2), salasEspeciais: +(special / rooms).toFixed(3),
   segParaMatarConjurador: { mediana: q(kill, 0.5), p90: q(kill, 0.9), max: q(kill, 1) }, semMatar: unfinished,
