@@ -669,11 +669,11 @@ small { font-size: var(--fs-s); }
 .guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre, .guia-skillsTalents .tal-no.livre, .guia-skillsTalents .skl .sem-destino .acao-btn,
 .guia-bench .bc-previa .acao-btn:not(:disabled),
 .guia-filter .preset,
-.guia-insignia .skl .gema::before { animation: guia-pulso 1.2s ease-in-out infinite; }
+.guia-insignia .skl .gema::before, .guia-insignia .ins-medalhoes .ins-medalhao:not(.nao-cabe) { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .roda.com-pontos .emblema,
   .guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre, .guia-skillsTalents .tal-no.livre, .guia-skillsTalents .skl .sem-destino .acao-btn,
-  .guia-bench .bc-previa .acao-btn, .guia-filter .preset, .guia-insignia .skl .gema::before {
+  .guia-bench .bc-previa .acao-btn, .guia-filter .preset, .guia-insignia .skl .gema::before, .guia-insignia .ins-medalhoes .ins-medalhao:not(.nao-cabe) {
     animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
@@ -1607,6 +1607,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .skl .sai { margin-top: 8px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); white-space: nowrap; }
 .skl .trava { display: inline-block; margin-top: 8px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
 .skl .opcoes { align-self: start; display: grid; gap: 4px; justify-items: end; }
+/* a .opcoes solta é a grade de 3 colunas da tela de Opções (com recuo e versão em pé): aqui ela não vale */
+.skl .cabeca .opcoes { grid-template-columns: auto; padding: 0; gap: 4px; }
 .skl .opcoes > small { font: var(--fs-m) var(--t-titulo); color: var(--pedra); white-space: nowrap; }
 .skl .irmas { display: flex; gap: 10px; padding-bottom: 18px; }
 .skl .irma { position: relative; width: 72px; height: 72px; padding: 0; display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-touch-callout: none;
@@ -1663,6 +1665,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 @keyframes skl-nega1 { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 /* Insígnias: dois encaixes e, ao lado, as guardadas que cabem nesta skill */
 .skl-insignias { display: flex; align-items: center; gap: 14px; }
+.skl-insignias .rotulo { width: var(--grande); flex: none; display: grid; justify-items: center; gap: 8px; }
 .skl-insignias h4 { margin: 0; width: var(--grande); flex: none; text-align: center; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
 .skl .encaixe, .skl .gema { position: relative; flex: none; padding: 0; display: grid; place-items: center; cursor: pointer; background: none; border: 0; touch-action: none;
   -webkit-touch-callout: none; }
@@ -1678,7 +1681,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .skl .encaixe.recebe.b0::before { animation: skl-encaixe0 0.45s ease-out; } .skl .encaixe.recebe.b1::before { animation: skl-encaixe1 0.45s ease-out; }
 @keyframes skl-encaixe0 { 0% { background: var(--violet); box-shadow: 0 0 18px var(--violet); } 100% { background: #120e18; } }
 @keyframes skl-encaixe1 { 0% { background: var(--violet); box-shadow: 0 0 18px var(--violet); } 100% { background: #120e18; } }
-.skl .encaixe img, .skl .gema img { position: relative; width: auto; height: auto; max-width: 30px; max-height: 30px; image-rendering: pixelated; pointer-events: none; }
+.skl .encaixe img, .skl .gema img { position: relative; width: auto; height: auto; max-width: 32px; max-height: 32px; image-rendering: pixelated; pointer-events: none; }
 .skl .gema b { position: absolute; right: 2px; bottom: 0; font: 700 var(--fs-m) var(--t-titulo); color: var(--osso); text-shadow: 0 1px 0 #000; }
 .skl .gema .seta { position: absolute; right: 4px; top: 0; font-size: var(--fs-s); color: #7cf08a; }
 .skl .encaixe:focus-visible, .skl .gema:focus-visible { outline: 2px solid var(--cyan); }
@@ -1758,6 +1761,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .skl-heroi > .poco { grid-area: 2 / 2; }
 .retrato .skl-heroi > .dica-unica { grid-area: 3 / 2; }
 .retrato .skl-insignias h4 { width: auto; }
+.retrato .skl-insignias .rotulo { width: auto; }
 @media (min-width: 680px) {
   .retrato .skl-heroi { grid-template-columns: 210px minmax(0, 1fr); }
   .retrato .skl-heroina { width: 210px; height: 236px; }
@@ -1779,6 +1783,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .retrato .skl .opcoes { grid-column: 1 / -1; justify-items: start; }
   .retrato .skl-insignias { flex-wrap: wrap; gap: 8px; }
   .retrato .skl-insignias h4 { width: auto; flex-basis: 100%; text-align: left; }
+  .retrato .skl-insignias .rotulo { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .retrato .skl-insignias .rotulo h4 { flex-basis: auto; }
   .retrato .skl .separa { display: none; }
   .retrato .skl .sacola { flex-basis: 100%; }
   .retrato .skl .skl-trilha { width: 100%; height: calc(var(--y0) * 2 + 9 * var(--passo)); }
@@ -2336,11 +2342,11 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 /* ---- Insígnias: base da tela nova (F10; src/ui/insigniaKit.tsx), ainda sem tela visível ----
    Medalhão: a mesma peça para as 17, a família é o metal (DECISOES, 2026-12-11). A arte provisória (o glifo num medalhão
    liso na cor da família) sai sozinha quando a F8 mandar src/assets/insignias/<id>-64.png e -32.png. */
-:is(.ins-medalhao, .ins-familia).fam-force { --m-aro: #8a5a2a; --m-fundo: #5a1410; --m-nome: var(--bronze); }
-:is(.ins-medalhao, .ins-familia).fam-element { --m-aro: #c8c8d4; --m-fundo: #262833; --m-nome: var(--pedra-clara); }
-:is(.ins-medalhao, .ins-familia).fam-trigger { --m-aro: #b8361a; --m-fundo: #23120f; --m-nome: var(--brasa); }
-.ins-medalhao { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; padding: 0;
-  background: none; border: 0; cursor: pointer; }
+:is(.ins-medalhao, .ins-familia, .ins-faixa).fam-force { --m-aro: #8a5a2a; --m-fundo: #5a1410; --m-nome: var(--bronze); }
+:is(.ins-medalhao, .ins-familia, .ins-faixa).fam-element { --m-aro: #c8c8d4; --m-fundo: #262833; --m-nome: var(--pedra-clara); }
+:is(.ins-medalhao, .ins-familia, .ins-faixa).fam-trigger { --m-aro: #b8361a; --m-fundo: #23120f; --m-nome: var(--brasa); }
+.ins-medalhao { position: relative; flex: none; display: grid; place-items: center; width: 68px; height: 68px; padding: 0;
+  background: none; border: 2px solid transparent; cursor: pointer; }
 .ins-medalhao.m32 { width: 44px; height: 44px; } /* alvo de toque de 44 px em volta da peça de 32 */
 .ins-medalhao .arte { position: relative; width: 64px; height: 64px; image-rendering: pixelated; pointer-events: none; }
 .ins-medalhao.m32 .arte { width: 32px; height: 32px; }
@@ -2351,20 +2357,22 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .ins-medalhao.provisoria .arte { width: 28px; height: 28px; object-fit: scale-down;
   filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }
 .ins-medalhao.m32.provisoria .arte { width: 14px; height: 14px; } /* metade exata do glifo de 28: escala inteira, sem pixel torto */
-/* escolhida: um anel de brasa por fora da peça (não muda o tamanho de nada) */
-.ins-medalhao[aria-pressed='true']::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brasa);
-  box-shadow: 0 0 8px #f0862a88; pointer-events: none; }
+/* escolhida: a moldura de ouro do esqueleto, com um fundo de ouro bem fraco (a borda já ocupava o lugar: nada muda de tamanho) */
+.ins-medalhao[aria-pressed='true'] { border-color: #ffc04a; background: #ffc04a14; }
 .ins-medalhao.nao-cabe { filter: grayscale(1) brightness(0.55); }
 .ins-medalhao:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
-.ins-medalhao .qt { position: absolute; right: 2px; bottom: 0; font: 700 var(--fs-m)/1 var(--t-num); color: var(--osso); text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+/* a quantidade numa caixinha de bronze no canto de baixo, como no esqueleto */
+.ins-medalhao .qt { position: absolute; right: -2px; bottom: -2px; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 3px;
+  font: 700 var(--fs-s)/1 var(--t-num); color: #fff2b0; background: #1b1424; border: 2px solid var(--bronze); }
 /* o ▲ numa plaquinha escura: solto em cima do aro, sumia no metal */
-.ins-medalhao .sobe { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 1px; padding: 1px 2px; font: 700 var(--fs-s)/1 var(--t-num);
+.ins-medalhao .sobe { position: absolute; left: 0; top: -2px; display: flex; align-items: center; gap: 1px; padding: 1px 2px; font: 700 var(--fs-s)/1 var(--t-num);
   color: var(--good); text-shadow: 0 1px 0 #000; background: #0d0a11e6; border: 1px solid #2e4a32; }
 .ins-medalhao .sobe img { width: 14px; height: 14px; object-fit: contain; image-rendering: pixelated; }
 /* prateleira: as três famílias, sempre à vista, com o nome no metal da família e uma linha do que ela faz */
 .ins-prateleira { display: grid; gap: 14px; }
-.ins-familia h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font: 400 var(--fs-l)/1.2 var(--t-titulo); color: var(--m-nome); }
-.ins-familia h3 small { font: italic var(--fs-m)/1.3 var(--t-texto); color: var(--pedra); }
+.ins-familia h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font: 700 var(--fs-l)/1.2 var(--t-titulo); color: var(--m-nome); }
+.ins-familia h4 .cara { width: 32px; height: 32px; image-rendering: pixelated; }
+.ins-familia .fam-diz { margin: 0 0 8px; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra-clara); }
 .ins-medalhoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 64px; }
 .ins-medalhoes .vazia { font: italic var(--fs-m) var(--t-texto); color: var(--po); }
 /* prévia em três números: ícone, nome, barra do que sobe e o valor com sinal (o zero é traço) */
@@ -2375,3 +2383,66 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .ins-linha .v { font: 700 var(--fs-l) var(--t-num); text-align: right; color: var(--po); white-space: nowrap; }
 .ins-linha.sobe .v { color: var(--good); }
 .ins-linha.desce .v { color: var(--danger); }
+/* ---- Insígnias: a vista dentro da tela de Skills (esqueleto aprovado: docs/auditoria/2026-12-10-ui/prototipo-insignias) ----
+   Os encaixes da skill à esquerda, as guardadas por família no meio e a carta fixa à direita; os três números e a barra
+   continuam no lugar. No celular em pé a carta vira uma folha que sobe ao escolher (com Fechar). */
+.skl-vista { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.skl .ver-ins .btn { white-space: nowrap; }
+@media (pointer: coarse) { .skl .ver-ins .btn { min-height: 44px; } }
+.ins-corpo { grid-area: palco; min-height: 0; overflow-y: auto; display: grid; align-items: start; gap: 14px; padding: 12px 16px;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(280px, 340px); }
+.ins-painel { padding: 12px 14px; background: #120e18; border: 2px solid #2e2440; min-width: 0; }
+.ins-painel > h3 { margin: 0 0 10px; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
+/* encaixes: a skill em foco e os dois encaixes com o nome embaixo */
+.ins-foco { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ins-foco img { width: 48px; height: 48px; image-rendering: pixelated; }
+.ins-foco b { display: block; font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.ins-foco small { font: var(--fs-s) var(--t-titulo); color: var(--pedra); }
+.ins-par { display: flex; flex-wrap: wrap; gap: 10px; }
+.ins-encaixe { width: 104px; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 4px; background: none; border: 2px solid transparent;
+  color: inherit; }
+button.ins-encaixe { cursor: pointer; }
+.ins-encaixe img { width: 64px; height: 64px; image-rendering: pixelated; pointer-events: none; }
+.ins-encaixe .aro { width: 64px; height: 64px; border-radius: 50%; border: 3px dashed #4a3d5c; }
+.ins-encaixe .rot { font: var(--fs-s)/1.2 var(--t-titulo); color: var(--pedra-clara); text-align: center; }
+.ins-encaixe.vazio .rot { color: var(--po); }
+.ins-encaixe[aria-pressed='true'] { border-color: #ffc04a; background: #ffc04a14; }
+.ins-encaixe:focus-visible { outline: 2px solid var(--cyan); }
+.ins-encaixe.pulsa.p0 img { animation: ins-encaixou0 0.45s ease-out; } .ins-encaixe.pulsa.p1 img { animation: ins-encaixou1 0.45s ease-out; }
+@keyframes ins-encaixou0 { 0% { transform: scale(1.25); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+@keyframes ins-encaixou1 { 0% { transform: scale(1.25); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.ins-aura { margin: 0; font: var(--fs-m)/1.4 var(--t-texto); color: var(--pedra-clara); }
+/* a legenda do ▲ acima da prateleira */
+.ins-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; padding: 8px 10px; background: #0d0a11; border: 2px solid #2e2440; }
+.ins-legenda .leg-t { flex-basis: 100%; font: var(--fs-m) var(--t-texto); color: var(--pedra-clara); }
+.ins-legenda .leg-t b { color: var(--good); }
+.ins-legenda .leg-c { display: inline-flex; align-items: center; gap: 4px; font: var(--fs-m) var(--t-titulo); color: var(--osso); }
+.ins-legenda img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+/* a carta: faixa na cor da família, descrição com os números, motivo ou dependência, prévia e o botão */
+.ins-carta { align-self: start; }
+.ins-faixa { display: flex; align-items: center; gap: 12px; margin: -12px -14px 10px; padding: 10px 14px; border-bottom: 2px solid #2e2440;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m-nome) 28%, #0e0c12), #0e0c12); }
+.ins-faixa img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; }
+.ins-faixa .nome { margin: 0; font: 700 var(--fs-l)/1.2 var(--t-titulo); color: var(--m-nome); }
+.ins-faixa .fam { font: var(--fs-s) var(--t-titulo); color: var(--pedra-clara); }
+.ins-desc { margin: 0 0 10px; font: var(--fs-m)/1.4 var(--t-texto); color: var(--osso); }
+.ins-motivo, .ins-precisa { margin: 0 0 10px; padding: 6px 10px; border: 2px solid #6e5f80; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra-clara); }
+.ins-precisa.ok { border-color: #3c6e46; color: var(--osso); }
+.ins-precisa.falta { border-color: #b8361a; color: #ffc2ba; }
+.ins-carta .ins-previa { margin: 4px 0 12px; grid-template-columns: 28px max-content minmax(40px, 1fr) 64px; }
+/* ins-acoes, não "acoes": a classe solta já é a fileira absoluta do Equipamento */
+.ins-carta .ins-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ins-carta .so-retrato { display: none; }
+.ins-carta .vazio-carta { margin: 0; font: italic var(--fs-m)/1.4 var(--t-texto); color: var(--pedra); }
+@media (max-width: 1180px) {
+  .ins-corpo { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); }
+  .ins-carta { grid-column: 1 / -1; }
+}
+.retrato .ins-corpo { grid-template-columns: minmax(0, 1fr); overflow: visible; padding: 8px; gap: 10px; }
+.retrato .ins-carta { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 62vh; overflow-y: auto;
+  border-width: 3px 0 0; border-color: var(--bronze); background: #0e0c12; box-shadow: 0 -10px 30px #000c; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.retrato .ins-carta.aberta { display: block; }
+/* com a folha aberta, a prateleira ganha folga embaixo: rola até acima dela, e nenhum medalhão fica preso atrás */
+.retrato .ins-corpo:has(.ins-carta.aberta) { padding-bottom: 62vh; }
+.retrato .ins-carta .so-retrato { display: contents; }
+@media (prefers-reduced-motion: reduce) { .ins-encaixe.pulsa img { animation: none; } }

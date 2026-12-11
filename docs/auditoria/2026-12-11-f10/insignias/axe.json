@@ -1,0 +1,94 @@
+[
+ {
+  "largura": 1440,
+  "tela": "insignias",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 20,
+    "nodes": [
+     [
+      "button[data-ins=\"brutality\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"haste\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"execute\"] > .sobe[aria-hidden=\"true\"]"
+     ]
+    ]
+   }
+  ],
+  "passes": 40
+ },
+ {
+  "largura": 1440,
+  "tela": "insignias-carta",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 23,
+    "nodes": [
+     [
+      "button[data-ins=\"brutality\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"haste\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"execute\"] > .sobe[aria-hidden=\"true\"]"
+     ]
+    ]
+   }
+  ],
+  "passes": 41
+ },
+ {
+  "largura": 360,
+  "tela": "insignias",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 17,
+    "nodes": [
+     [
+      "button[data-ins=\"brutality\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"haste\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"execute\"] > .sobe[aria-hidden=\"true\"]"
+     ]
+    ]
+   }
+  ],
+  "passes": 40
+ },
+ {
+  "largura": 360,
+  "tela": "insignias-carta",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 12,
+    "nodes": [
+     [
+      "button[data-ins=\"brutality\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"haste\"] > .sobe[aria-hidden=\"true\"]"
+     ],
+     [
+      "button[data-ins=\"execute\"] > .sobe[aria-hidden=\"true\"]"
+     ]
+    ]
+   }
+  ],
+  "passes": 41
+ }
+]

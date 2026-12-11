@@ -1,10 +1,13 @@
 import type { ComponentChildren } from 'preact';
+import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Command } from '../../bridge/protocol';
 import type { MilestoneView, SkillView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
-import { ActionButton, Numero } from '../kit';
-import { glyphIcon, insigniaGlyph, itemIcon, skillIcon } from '../icons';
+import { ActionButton, Button, Choice, Numero } from '../kit';
+import { glyphIcon, insigniaArt, insigniaGlyph, itemIcon, skillIcon } from '../icons';
+import { rising } from '../insigniaKit';
+import { InsigniaPanel } from './insigniaScreen';
 import { HeroSprite, HERO_STRIKE_H, HERO_STRIKE_W } from '../heroSprite';
 import { prefs } from '../prefs';
 import { selectTab } from '../nav';
@@ -23,8 +26,23 @@ import slashUrl from '../../assets/fx/slash.png';
 type Kind = SkillView['kind'];
 const KINDS: Kind[] = ['main', 'area', 'buff', 'ultimate'];
 
-/** Glifo de cada Insígnia (só desenho; os medalhões ainda não chegaram: src/ui/insigniaKit.tsx). */
-const insGlyph = insigniaGlyph;
+/** Medalhão da Insígnia (arte da F8, 32 px na fileira dos ranks); sem a arte, o glifo provisório. */
+const insArt = (id: string): string | undefined => insigniaArt(id, 32) ?? insigniaGlyph(id);
+
+/** As duas vistas da tela: a dos ranks e a das Insígnias (esqueleto prototipo-insignias). Fica entre aberturas da tela. */
+export type SkillsViewId = 'ranks' | 'insignias';
+export const skillsView = signal<SkillsViewId>('ranks');
+const VIEWS: readonly SkillsViewId[] = ['ranks', 'insignias'];
+
+/** Ao lado do título da tela: o nível e a troca de vista (Ranks · Insígnias). */
+export function SkillsSubtitle({ state }: { state: StateSnapshot }) {
+  return (
+    <span class="skl-vista">
+      {state.char ? <span>{t('char.level', { n: state.char.level })}</span> : null}
+      {state.tree ? <Choice label={t('skl.view')} value={skillsView.value} options={VIEWS} text={(k) => t(`skl.view.${k}`)} onChange={(k) => { skillsView.value = k; }} /> : null}
+    </span>
+  );
+}
 
 type Preview = { dps: number; life: number; ehp: number };
 type Hover = { title: string; base?: string; text?: string; note?: string; color: string; at: DOMRect; preview?: Preview | null; actions?: ComponentChildren };
@@ -50,6 +68,8 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
   const [got, setGot] = useState<{ k: Kind; n: number } | null>(null);
   const [socketed, setSocketed] = useState<{ i: number; n: number } | null>(null);
   const [scale, setScale] = useState(3);
+  /** A guardada escolhida na vista das Insígnias (e de qual skill): a prévia sai do snapshot atual, nunca de uma cópia. */
+  const [insSel, setInsSel] = useState<{ skill: string; id: string } | null>(null);
   const poco = useRef<HTMLSpanElement | null>(null);
   const heroBox = useRef<HTMLDivElement | null>(null);
   const seq = useRef(0);
@@ -188,12 +208,14 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
   };
 
   const shown = pinned ?? hover;
-  const preview = shown?.preview ?? null;
-  const free = view.insignias[0] === null ? 0 : view.insignias[1] === null ? 1 : 0;
+  const insView = skillsView.value === 'insignias';
+  const insPreview = insView && insSel?.skill === view.id ? view.insigniaOptions.find((o) => o.id === insSel.id)?.preview ?? null : null;
+  const preview = shown?.preview ?? insPreview;
   const current = barSkill(view.kind);
 
   return (
-    <div class={`skl ${ghost ? 'arrastando' : ''}`}>
+    <div class={`skl ${ghost ? 'arrastando' : ''} ${insView ? 'vista-ins' : ''}`}>
+      {insView ? <InsigniaPanel key={view.id} view={view} owned={state.trades.insignia.owned} run={run} onChoose={(id) => setInsSel(id ? { skill: view.id, id } : null)} /> : (
       <section class="skl-palco" aria-label={t('skl.stage')}>
         <div class="skl-heroi">
           <div class="skl-heroina" ref={heroBox} aria-hidden="true">
@@ -289,7 +311,11 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
             pin={(h) => setPinned((cur) => (cur && cur.title === h.title ? null : h))} />
 
           <div class="skl-insignias">
-            <h4>{t('skills.insignias')}</h4>
+            {/* o rótulo e, embaixo, o caminho para a vista das Insígnias (na fileira ele empurrava as guardadas para 2 linhas) */}
+            <div class="rotulo">
+              <h4>{t('skills.insignias')}</h4>
+              <span class="ver-ins"><Button small onClick={() => { setHover(null); setPinned(null); skillsView.value = 'insignias'; }}>{t('skl.toInsignias')}</Button></span>
+            </div>
             {view.insignias.map((g, i) => (
               <button key={i} type="button" class={`encaixe ${g ? 'cheio' : ''} ${socketed?.i === i ? `recebe b${socketed.n % 2}` : ''} ${ghost?.drag.kind === 'ins' ? 'alvo-possivel' : ''} ${ghost?.target === `encaixe:${i}` ? 'alvo' : ''}`} data-drop={`encaixe:${i}`}
                 aria-label={g ? `${names.ins(g)}. ${t('skl.unsocketKey')}` : t('skills.emptySocket')}
@@ -298,28 +324,29 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                 onClick={(e) => { if (!canHover() && g) setPinned({ color: '#c07af0', title: names.ins(g), text: t(`ins.${g}.desc`, paramText(view.socketedParams[g] ?? {})), at: e.currentTarget.getBoundingClientRect(),
                   actions: <button type="button" class="btn btn-small" onClick={() => { setPinned(null); void run({ type: 'setInsignia', skillId: view.id, index: i, insigniaId: null }); }}>{t('skills.unsocket')}</button> }); }}
                 {...tip((at) => ({ color: '#c07af0', title: g ? names.ins(g) : t('skills.emptySocket'), text: g ? t(`ins.${g}.desc`, paramText(view.socketedParams[g] ?? {})) : t('skl.socketHelp'), note: g ? t('skl.unsocketHelp') : undefined, at }))}>
-                {g && insGlyph(g) ? <img src={insGlyph(g)} alt="" /> : null}
+                {g && insArt(g) ? <img src={insArt(g)} alt="" /> : null}
               </button>
             ))}
             <span class="separa" aria-hidden="true" />
             <div class="sacola" role="group" aria-label={t('skills.bag')}>
               {view.insigniaOptions.length === 0 ? <span class="vazia">{t('skl.noInsignias')}</span> : view.insigniaOptions.map((o) => (
                 <button key={o.id} type="button" class="gema" aria-label={`${names.ins(o.id)}, ${o.count}. ${t('skl.gemHelp')}`}
-                  onDblClick={() => void socket(o.id, free)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void socket(o.id, free); } }}
+                  onDblClick={() => void socket(o.id, o.index)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void socket(o.id, o.index); } }}
                   onClick={(e) => { if (!canHover()) setPinned({ color: '#c07af0', title: names.ins(o.id), base: t('skl.stored', { n: o.count }), text: t(`ins.${o.id}.desc`, paramText(o.params)), preview: o.preview, at: e.currentTarget.getBoundingClientRect(),
-                    actions: <button type="button" class="btn btn-small" onClick={() => { setPinned(null); void socket(o.id, free); }}>{t('skl.socket')}</button> }); }}
+                    actions: <button type="button" class="btn btn-small" onClick={() => { setPinned(null); void socket(o.id, o.index); }}>{t('skl.socket')}</button> }); }}
                   onPointerDown={(e) => startDrag(e, { kind: 'ins', id: o.id })}
                   {...tip((at) => ({ color: '#c07af0', title: names.ins(o.id), base: t('skl.stored', { n: o.count }), text: t(`ins.${o.id}.desc`, paramText(o.params)), note: t('skl.gemHelp'), preview: o.preview, at }))}>
-                  {insGlyph(o.id) ? <img src={insGlyph(o.id)} alt="" /> : null}
+                  {insArt(o.id) ? <img src={insArt(o.id)} alt="" /> : null}
                   {o.count > 1 ? <b class="num">{o.count}</b> : null}
-                  {o.gain.single > 0 ? <span class="seta" aria-hidden="true">▲</span> : null}
+                  {rising(o.gain).length ? <span class="seta" aria-hidden="true">▲</span> : null}
                 </button>
               ))}
             </div>
           </div>
         </section>
       </section>
+      )}
 
       <section class="numeros" aria-label={t('equip.numbers')}>
         <Numero k="dano" icon={skillIcon('cleave')} label={t('equip.dps')} value={Math.round(s.dps)} delta={preview?.dps ?? 0} />
@@ -349,7 +376,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
       </section>
 
       {shown ? <SkillCard h={shown} pinned={!!pinned} onClose={() => setPinned(null)} /> : null}
-      {ghost ? <img class="arrasto" src={ghost.drag.kind === 'skill' ? skillIcon(ghost.drag.id) : insGlyph(ghost.drag.id)} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
+      {ghost ? <img class="arrasto" src={ghost.drag.kind === 'skill' ? skillIcon(ghost.drag.id) : insArt(ghost.drag.id)} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
       {flights.map((f) => <img key={f.id} class="voo" src={emberUrl} alt="" aria-hidden="true" style={{ left: `${f.x}px`, top: `${f.y}px`, '--dx': `${f.dx}px`, '--dy': `${f.dy}px` }} />)}
     </div>
   );

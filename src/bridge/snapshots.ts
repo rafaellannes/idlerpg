@@ -271,18 +271,20 @@ export interface SkillView {
   milestones: MilestoneView[];
   insignias: [string | null, string | null];
   /**
-   * Todas as Insígnias contra esta skill: a família, por que não cabe (chave `ins.no.*`; null = cabe) e do que depende
-   * (a chance atual da skill; `warn` é a chave do aviso quando ela é 0).
+   * Todas as Insígnias contra esta skill: a família, por que não cabe (chave `ins.no.*`; null = cabe), os números da
+   * descrição (`params`, para a carta descrever também a que não cabe) e do que depende (a chance atual da skill; `warn` é
+   * a chave do aviso quando ela é 0).
    */
   insigniaRules: {
-    id: string; family: InsigniaFamily; reason: string | null;
+    id: string; family: InsigniaFamily; reason: string | null; params: Record<string, number>;
     need: { kind: 'shock' | 'crit'; chance: number; warn: string | null } | null;
   }[];
   /**
    * Insígnias guardadas que cabem na skill, com o ganho ao encaixar no 1º encaixe livre (`single` e `clear` relativos,
-   * `defense` em fração) e, se for um segundo elemento, o que sai (`swaps`).
+   * `defense` em fração), o encaixe em que entra (`index`, o mesmo que o comando usaria) e, se for um segundo elemento, o
+   * que sai (`swaps`).
    */
-  insigniaOptions: { id: string; count: number; gain: InsigniaGain; swaps: string | null; params: Record<string, number>; preview: { dps: number; life: number; ehp: number } }[];
+  insigniaOptions: { id: string; count: number; gain: InsigniaGain; index: number; swaps: string | null; params: Record<string, number>; preview: { dps: number; life: number; ehp: number } }[];
   /** Números das Insígnias encaixadas, para descrever o efeito. */
   socketedParams: Record<string, Record<string, number>>;
   /** Como a IA usa a skill e quanto custa (para explicar Área, Buff/Aura e Suprema). */

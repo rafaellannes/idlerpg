@@ -31,6 +31,8 @@ const GAIN_GLYPH: Record<GainKey, string> = { single: 'boss', clear: 'area', def
 const NOISE = 0.0005;
 /** Escala visual da barra da prévia: +50% enche a barra (só desenho). */
 const BAR_FULL = 0.5;
+/** O medalhão que dá a cara de cada família no cabeçalho da prateleira (o do esqueleto aprovado). */
+const FACE: Record<InsigniaFamily, string> = { force: 'brutality', element: 'conv_fire', trigger: 'fuse' };
 
 /** Uma Insígnia na prateleira: o que o worker diz dela para a skill vista (ou para a oferta do Mercador). */
 export interface MedalItem {
@@ -46,7 +48,7 @@ export interface MedalItem {
 }
 
 /** Os números da prévia que sobem (acima do ruído), na ordem da tela. */
-function rising(gain: InsigniaGain | null): GainKey[] {
+export function rising(gain: InsigniaGain | null): GainKey[] {
   return gain ? GAIN_KEYS.filter((k) => gain[k] > NOISE) : [];
 }
 
@@ -90,7 +92,8 @@ export function PrateleiraInsignias(p: { label: string; items: readonly MedalIte
         const list = p.items.filter((i) => i.family === f);
         return (
           <section key={f} class={`ins-familia fam-${f}`} role="group" aria-label={t(`ins.family.${f}`)}>
-            <h3><span>{t(`ins.family.${f}`)}</span> <small>{t(`ins.familyDesc.${f}`)}</small></h3>
+            <h4>{insigniaArt(FACE[f], 32) ? <img class="cara" src={insigniaArt(FACE[f], 32)} alt="" /> : null}<span>{t(`ins.family.${f}`)}</span></h4>
+            <p class="fam-diz">{t(`ins.familyDesc.${f}`)}</p>
             <div class="ins-medalhoes">
               {list.length === 0 ? <span class="vazia">{t('ins.familyEmpty')}</span> : list.map((i) => (
                 <Medalhao key={i.id} item={i} selected={p.selected === i.id}
@@ -100,6 +103,16 @@ export function PrateleiraInsignias(p: { label: string; items: readonly MedalIte
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/** A legenda do ▲ acima da prateleira: o que cada ícone ao lado da seta quer dizer. */
+export function LegendaSobe() {
+  return (
+    <div class="ins-legenda">
+      <span class="leg-t"><b aria-hidden="true">▲</b> {t('ins.legend')}</span>
+      {GAIN_KEYS.map((k) => <span key={k} class="leg-c"><img src={glyphIcon(GAIN_GLYPH[k])} alt="" />{t(`ins.gain.${k}`)}</span>)}
     </div>
   );
 }

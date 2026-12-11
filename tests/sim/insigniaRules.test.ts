@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import ptBR from '../../src/i18n/pt-BR.json';
 import { DATA } from '../../src/sim/data';
-import { buildState } from '../../src/sim/snapshot';
+import { buildState, insigniaParams } from '../../src/sim/snapshot';
 import { insigniaFits, insigniaRefusal, loadoutSkills, resolveSkill, socketPlan } from '../../src/sim/skills';
 import { gainOf, insigniaNeed, measure, referenceLife } from '../../src/sim/insigniaPreview';
 import { classOf, computeStats, skillDef } from '../../src/sim/stats';
@@ -259,3 +259,20 @@ function swing(g: Game, run: MapRun, n = 1, hp = 1): FrameFx[] {
 
 const casts = (fx: FrameFx[]) => fx.filter((f) => f.t === 'cast');
 const hits = (fx: FrameFx[]) => fx.filter((f) => f.t === 'hit' && f.who === 'm') as Extract<FrameFx, { t: 'hit' }>[];
+
+describe('o que a tela de Insígnias recebe pronto do worker', () => {
+  it('toda regra traz os números da descrição, e cada opção diz em que encaixe entra (o 2º, com o 1º ocupado)', () => {
+    // Arrange: a Brutalidade no 1º encaixe do Golpe; a Vastidão (não cabe) e o Carrasco guardados
+    const g = makeGame();
+    g.eco.grant('ins:brutality', 1, 'teste'); g.eco.grant('ins:execute', 1, 'teste'); g.eco.grant('ins:wide', 1, 'teste');
+    g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' });
+
+    // Act
+    const view = buildState(g, []).tree!.skills.find((s) => s.id === 'cleave')!;
+
+    // Assert
+    expect(view.insigniaRules.filter((r) => JSON.stringify(r.params) !== JSON.stringify(insigniaParams(r.id))).map((r) => r.id)).toEqual([]);
+    expect(view.insigniaRules.find((r) => r.id === 'wide')?.params).toEqual(insigniaParams('wide'));
+    expect(view.insigniaOptions.map((o) => [o.id, o.index])).toEqual([['execute', 1]]);
+  });
+});

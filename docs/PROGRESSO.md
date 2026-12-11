@@ -1081,3 +1081,32 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
     toda imagem carregada e escolher não mexe em nenhuma caixa. Capturas em `docs/auditoria/2026-12-11-f10/insignias-base/`.
   - Falta ao ligar: a tela de Skills ainda acende o ▲ só pelo `gain.single`; trocar pelos três números quando a base
     entrar na tela, junto com a carta (motivo, dependência, prévia e o botão de usar).
+- **F10, tela de Insígnias (2026-12-11, pedido da coordenação):** a base do kit ligada à tela de Skills, pelo esqueleto
+  aprovado (`docs/auditoria/2026-12-10-ui/prototipo-insignias`), com os medalhões da F8 (`src/assets/insignias`).
+  - Vista nova na tela de Skills: o seletor "Ranks · Insígnias" fica ao lado do título (`SkillsSubtitle`, sinal
+    `skillsView`), e a fileira de Insígnias dos ranks ganhou o botão "Ver as Insígnias". A barra das 4 vagas e os três
+    números continuam na vista nova, e a vaga escolhe a skill.
+  - `src/ui/panels/insigniaScreen.tsx` (`InsigniaPanel`) tem três painéis:
+    - os dois encaixes da skill, ou, numa aura, a frase de que auras não recebem Insígnias;
+    - as guardadas por família, com os textos e a legenda do ▲ novos;
+    - a carta, com nome, família, descrição com os números, motivo de não caber, dependência (choque, crítico),
+      prévia em três números e o botão que diz o que faz ("Encaixar em <skill>", "Trocar pela <Insígnia>", "Tirar").
+    No celular em pé, a carta é uma folha que sobe ao escolher, com "Fechar". Dois cliques no medalhão encaixam direto.
+  - O ▲ acende pelos três números (alvo único, limpeza, defesa), também na fileira dos ranks, que agora mostra os medalhões.
+  - O worker manda pronto o que faltava: `params` em cada regra (a descrição da que não cabe sai com os números) e
+    `index` em cada opção (o encaixe em que ela entra; a tela não escolhe mais o encaixe).
+  - Escolher uma guardada põe a prévia nos três números ao lado. A prévia sai do snapshot atual e some ao trocar de
+    skill ou de vista.
+  - Testes:
+    - 14 de tela (`tests/ui/panels/insigniaScreen.test.tsx`), 1 do kit (todo id dos dados tem medalhão) e 1 do worker;
+    - no navegador, em 360 e 1440: nada mais largo que a tela; todo controle dentro e recebendo o clique; medalhão em
+      64 px inteiros; botões dentro da carta; a folha inteira na tela;
+    - axe-core 4.13.0 no jogo de verdade, 1440 e 360, com e sem carta: 0 violações.
+    Capturas e o resultado do axe em `docs/auditoria/2026-12-11-f10/insignias/`.
+  - Conserto de passagem na vista dos Ranks (já estava no master): a `.opcoes` solta da tela de Opções (562bee9) dava 3
+    colunas e recuo à `.skl .opcoes`, e o nome da skill quebrava em duas linhas por cima de "Opções da vaga". Agora o
+    teste de layout confere a coluna das opções e o nome numa linha.
+  - Pendente:
+    - o texto "Na arena" da carta: espera os textos da F3b;
+    - a prateleira do Mercador: com a F1;
+    - na vista das Insígnias, só as skills da barra se escolhem pela vaga; uma skill fora da barra se escolhe nos Ranks.

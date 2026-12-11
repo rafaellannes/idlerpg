@@ -343,7 +343,7 @@ describe('Skills: Insígnias', () => {
     ]);
   });
 
-  it('a seta verde marca só as Insígnias que aumentam o dano (o ganho vem do worker)', () => {
+  it('o ▲ marca as Insígnias que sobem qualquer dos três números: alvo, limpeza ou defesa (o ganho vem do worker)', () => {
     // Arrange
     const state = hero((g) => { for (const id of ['brutality', 'vamp', 'stun', 'execute']) g.eco.grant(`ins:${id}`, 1, 'teste'); });
     const options = state.tree!.skills.find((s) => s.id === 'cleave')!.insigniaOptions;
@@ -354,8 +354,9 @@ describe('Skills: Insígnias', () => {
     // Assert
     const gems = [...container.querySelectorAll<HTMLElement>('.gema')];
     expect(gems.length).toBe(options.length);
-    expect(options.some((o) => o.gain.single > 0)).toBe(true);
-    for (const [i, o] of options.entries()) expect(!!gems[i]!.querySelector('.seta')).toBe(o.gain.single > 0);
+    const sobe = (o: (typeof options)[number]) => o.gain.single > 0.0005 || o.gain.clear > 0.0005 || o.gain.defense > 0.0005;
+    expect(options.some(sobe)).toBe(true);
+    expect(gems.map((g) => !!g.querySelector('.seta'))).toEqual(options.map(sobe));
   });
 
   it('com o mouse numa Insígnia, a carta mostra o efeito e a prévia do worker', () => {

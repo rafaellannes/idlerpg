@@ -1331,6 +1331,13 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     expect(outside([...slots, ...controls])).toEqual([]);
     expect(covered([...slots, ...controls])).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    // as opções da vaga só ocupam o lugar das irmãs (a .opcoes solta da tela de Opções dava 3 colunas e recuo e espremia o
+    // nome em duas linhas, por cima do "Opções da vaga")
+    const opcoes = document.querySelector<HTMLElement>('.skl .opcoes')!.getBoundingClientRect();
+    const irmas = document.querySelector<HTMLElement>('.skl .irmas')!.getBoundingClientRect();
+    const nome = document.querySelector<HTMLElement>('.skl .cabeca h3')!;
+    if (!portrait) expect(Math.round(opcoes.width - irmas.width), 'a coluna das opções mais larga que as irmãs').toBeLessThanOrEqual(1);
+    expect(nome.getBoundingClientRect().height, 'o nome da skill numa linha só').toBeLessThan(parseFloat(getComputedStyle(nome).fontSize) * 1.6);
     expect(Number.isInteger(canvas.getBoundingClientRect().width / canvas.width)).toBe(true);
     expect(canvas.getBoundingClientRect().height).toBeLessThanOrEqual(box.height + 1);
     expect(canvas.getBoundingClientRect().width).toBeLessThanOrEqual(box.width + 1);

@@ -23,7 +23,7 @@ import { EquipmentPanel } from './panels/equipment';
 import { MapsPanel, mapsSubtitle } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
 import { TalentsScreen } from './panels/talents';
-import { SkillsScreen } from './panels/skillScreen';
+import { SkillsScreen, SkillsSubtitle } from './panels/skillScreen';
 
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
 const TAB_UNLOCK: Record<TabId, string> = {
@@ -192,7 +192,8 @@ function GameScreen({ state }: { state: StateSnapshot }) {
 /** O que vai ao lado do nome da tela, no alto (o nível nas telas da heroína; cada tela acrescenta o seu caso). */
 function subtitleOf(id: TabId, state: StateSnapshot): ComponentChildren {
   switch (id) {
-    case 'character': case 'skills': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
+    case 'character': case 'talents': return state.char ? t('char.level', { n: state.char.level }) : null;
+    case 'skills': return <SkillsSubtitle state={state} />;
     case 'bench': return <BenchPocket state={state} />;
     case 'merchant': return <MerchantPocket state={state} />;
     case 'maps': return mapsSubtitle(state);

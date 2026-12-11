@@ -874,3 +874,14 @@ Formato: data — decisão — por quê.
   é copiado antes da revisão dela. A ordem das famílias fica numa constante da UI, conferida em teste contra
   `INSIGNIA_FAMILIES`: importar a constante de `schemas.ts` levaria o zod para o pacote da tela. O ▲ e a prévia
   tratam como zero o ganho abaixo de 0,05%, porque a tela arredonda para 0,1% e mostraria "+0%".
+- **Tela de Insígnias: vista dentro da tela de Skills, e o worker escolhe o encaixe (2026-12-11, F10)**:
+  - As Insígnias viram uma segunda vista da tela de Skills (seletor "Ranks · Insígnias" ao lado do título), e não uma
+    aba nova. Assim a barra das 4 vagas e os três números continuam à vista, como no esqueleto aprovado, e o trilho não
+    ganha mais um item. A fileira compacta dos ranks continua: arrastar até o encaixe e o passo do guia dependem dela.
+  - Cada opção traz `index`, o encaixe em que entra (o mesmo `socketPlan` que o worker aplica), e a tela só manda esse
+    número. Antes, a tela escolhia o encaixe sozinha (o primeiro vazio), uma regra que é do worker.
+  - Cada regra traz `params`, porque a carta de uma Insígnia que não cabe também mostra a descrição com os números.
+  - A prévia dos três números sai do snapshot atual pela Insígnia escolhida, e não de uma cópia guardada no clique.
+    Assim ela não mostra o ganho da skill anterior ao trocar de skill.
+  - A classe da fileira de botões da carta é `ins-acoes`. A classe `acoes` solta já é a fileira absoluta do
+    Equipamento, e o botão "Encaixar" saía da carta.

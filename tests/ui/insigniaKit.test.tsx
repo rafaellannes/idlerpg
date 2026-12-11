@@ -6,7 +6,7 @@ import { INSIGNIA_FAMILIES } from '../../src/data/schemas';
 import { has, setLang } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import type { InsigniaGain } from '../../src/sim/insigniaPreview';
-import { insigniaGlyph } from '../../src/ui/icons';
+import { insigniaArt, insigniaGlyph } from '../../src/ui/icons';
 import { FAMILIAS, GAIN_KEYS, Medalhao, PrateleiraInsignias, PreviaTres, sacolaDaSkill, type MedalItem } from '../../src/ui/insigniaKit';
 
 /**
@@ -24,15 +24,15 @@ describe('sacolaDaSkill: junta as guardadas com as regras e as opções que o wo
     // Arrange: a Vastidão não cabe; o Inverno cabe mas já está encaixado (o worker não manda opção dele)
     const view: Pick<SkillView, 'insigniaRules' | 'insigniaOptions'> = {
       insigniaRules: [
-        { id: 'brutality', family: 'force', reason: null, need: null },
-        { id: 'wide', family: 'force', reason: 'ins.no.area', need: null },
-        { id: 'conv_fire', family: 'element', reason: null, need: null },
-        { id: 'conv_cold', family: 'element', reason: null, need: null },
-        { id: 'spark', family: 'trigger', reason: null, need: { kind: 'shock', chance: 0, warn: 'ins.needs.shock.none' } },
+        { id: 'brutality', family: 'force', reason: null, need: null, params: {} },
+        { id: 'wide', family: 'force', reason: 'ins.no.area', need: null, params: {} },
+        { id: 'conv_fire', family: 'element', reason: null, need: null, params: {} },
+        { id: 'conv_cold', family: 'element', reason: null, need: null, params: {} },
+        { id: 'spark', family: 'trigger', reason: null, need: { kind: 'shock', chance: 0, warn: 'ins.needs.shock.none' }, params: {} },
       ],
       insigniaOptions: [
-        { id: 'brutality', count: 2, gain: gain(0.12, 0.12, 0), swaps: null, params: {}, preview: { dps: 10, life: 0, ehp: 0 } },
-        { id: 'conv_fire', count: 1, gain: gain(0.05, 0.05, 0), swaps: 'conv_cold', params: {}, preview: { dps: 4, life: 0, ehp: 0 } },
+        { id: 'brutality', count: 2, gain: gain(0.12, 0.12, 0), index: 0, swaps: null, params: {}, preview: { dps: 10, life: 0, ehp: 0 } },
+        { id: 'conv_fire', count: 1, gain: gain(0.05, 0.05, 0), index: 0, swaps: 'conv_cold', params: {}, preview: { dps: 4, life: 0, ehp: 0 } },
       ],
     };
     const owned = [{ id: 'brutality', count: 2 }, { id: 'wide', count: 1 }, { id: 'conv_fire', count: 1 }, { id: 'conv_cold', count: 1 }, { id: 'spark', count: 0 }, { id: 'fantasma', count: 3 }];
@@ -88,16 +88,16 @@ describe('Medalhão de uma Insígnia', () => {
     expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Insígnia do Impacto, guardadas: 1.');
   });
 
-  it('sem a arte da F8, usa a provisória: o glifo da Insígnia', () => {
-    // Arrange
-    render(<Medalhao item={item({ id: 'vamp', family: 'force' })} />);
+  it('uma Insígnia sem arte da F8 (id novo nos dados antes do medalhão) usa a provisória: o glifo', () => {
+    // Arrange: as 17 de hoje já têm medalhão; um id sem PNG cai no glifo
+    render(<Medalhao item={item({ id: 'fantasma', family: 'force' })} />);
 
     // Act
     const b = screen.getByRole('button');
 
     // Assert
     expect(b.classList.contains('provisoria')).toBe(true);
-    expect(b.querySelector('img.arte')?.getAttribute('src')).toBe(insigniaGlyph('vamp'));
+    expect(b.querySelector('img.arte')?.getAttribute('src')).toBe(insigniaGlyph('fantasma'));
   });
 
   it('um clique escolhe e dois cliques usam; a escolhida fica marcada', () => {
@@ -132,7 +132,7 @@ describe('Prateleira de medalhões por família', () => {
     expect(within(fams[1]!).getAllByRole('button')).toHaveLength(1);
     expect(within(fams[2]!).queryAllByRole('button')).toHaveLength(0);
     expect(fams[2]!.textContent).toContain('Nenhuma guardada');
-    expect(fams.every((f) => f.querySelector('h3 small')?.textContent)).toBe(true);
+    expect(fams.every((f) => f.querySelector('h4')?.textContent && f.querySelector('.fam-diz')?.textContent)).toBe(true);
   });
 
   it('o clique e o duplo clique avisam com o id; a escolhida fica marcada', () => {
@@ -160,7 +160,7 @@ describe('Prévia em três números', () => {
     // Assert
     const rows = [...container.querySelectorAll('.ins-linha')];
     expect(rows.map((r) => [r.querySelector('.rot')?.textContent, r.querySelector('.v')?.textContent])).toEqual([
-      ['Dano no alvo', '+12%'], ['Limpeza', '—'], ['Defesa', '-5%'],
+      ['Alvo único', '+12%'], ['Limpeza', '—'], ['Defesa', '-5%'],
     ]);
     expect(rows.map((r) => r.classList.contains('sobe') ? 'sobe' : r.classList.contains('desce') ? 'desce' : 'zero')).toEqual(['sobe', 'zero', 'desce']);
     expect(rows.map((r) => r.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'))).toEqual(['24', '0', '0']);
@@ -172,12 +172,17 @@ describe('textos e arte provisória das Insígnias', () => {
   it('a ordem das famílias da tela é a dos dados, e toda chave montada em tempo de execução existe', () => {
     // Assert
     expect([...FAMILIAS]).toEqual([...INSIGNIA_FAMILIES]);
-    const keys = [...FAMILIAS.flatMap((f) => [`ins.family.${f}`, `ins.familyDesc.${f}`]), ...GAIN_KEYS.map((k) => `ins.gain.${k}`), 'ins.rises', 'ins.familyEmpty'];
+    const keys = [...FAMILIAS.flatMap((f) => [`ins.family.${f}`, `ins.familyDesc.${f}`]), ...GAIN_KEYS.map((k) => `ins.gain.${k}`), 'ins.rises', 'ins.familyEmpty', 'ins.legend'];
     expect(keys.filter((k) => !has(k))).toEqual([]);
   });
 
   it('toda Insígnia dos dados tem glifo provisório', () => {
     // Assert
     expect(DATA.insignias.insignias.filter((i) => !insigniaGlyph(i.id)).map((i) => i.id)).toEqual([]);
+  });
+
+  it('toda Insígnia dos dados tem o medalhão da F8 nos dois tamanhos (64 na prateleira e na carta, 32 na fileira dos ranks)', () => {
+    // Assert
+    expect(DATA.insignias.insignias.flatMap((i) => [64, 32].filter((px) => !insigniaArt(i.id, px as 32 | 64)).map((px) => `${i.id}-${px}`))).toEqual([]);
   });
 });

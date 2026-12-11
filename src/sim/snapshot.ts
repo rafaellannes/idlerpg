@@ -440,7 +440,7 @@ function skillViews(g: Game, c: Character): SkillView[] {
       const reason = insigniaRefusal(ins, def);
       const need = reason ? null : insigniaNeed(stats, current, ins.id);
       return {
-        id: ins.id, family: ins.family, reason,
+        id: ins.id, family: ins.family, reason, params: insigniaParams(ins.id),
         need: need ? { ...need, warn: need.chance > 0 ? null : `ins.needs.${need.kind}.none` } : null,
       };
     });
@@ -455,7 +455,7 @@ function skillViews(g: Game, c: Character): SkillView[] {
         const next: [string | null, string | null] = [...pair];
         next[plan.index] = ins.id;
         return {
-          id: ins.id, count: g.eco.balance(`ins:${ins.id}`), params: insigniaParams(ins.id), swaps: plan.swaps,
+          id: ins.id, count: g.eco.balance(`ins:${ins.id}`), params: insigniaParams(ins.id), index: plan.index, swaps: plan.swaps,
           gain: rankWithItems > 0 ? gainOf(before, measure(stats, resolveSkill(def, rankWithItems, next, choices), life)) : NO_GAIN,
           // os três números da ficha com ela no 1º encaixe livre (tela de Skills)
           preview: g.previewChar((x) => ({ ...x, insignias: { ...x.insignias, [def.id]: next } })),
