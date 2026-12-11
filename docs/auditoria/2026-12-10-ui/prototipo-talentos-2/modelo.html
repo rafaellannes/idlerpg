@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto da Árvore de Talentos (66 nós, Votos)</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --sangue: #e0483a; --ferro: #8ab8ff; --furia: #f07a24; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; overflow: hidden; user-select: none; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+#tela { position: fixed; inset: 0; display: grid; grid-template-columns: 92px 1fr 270px; grid-template-rows: 78px minmax(0, 1fr) 120px;
+  grid-template-areas: "trilho titulo titulo" "trilho palco numeros" "trilho soma soma";
+  background: radial-gradient(ellipse 50% 50% at 45% 55%, #2a1410 0%, #170f14 50%, var(--fundo) 85%); }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; }
+nav.trilho { grid-area: trilho; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho a, nav.trilho button { text-decoration: none; width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; position: relative; padding: 0; }
+nav.trilho img { width: 44px; height: auto; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img, nav.trilho a:hover img { filter: none; }
+nav.trilho a:focus-visible, nav.trilho button:focus-visible { outline: 2px solid #6fe3ff; }
+nav.trilho .rotulo { position: absolute; left: 78px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e0c12; border: 1px solid var(--bronze);
+  padding: 4px 10px; font: 15px 'Alegreya SC'; color: var(--osso); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+nav.trilho a:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
+.titulo { grid-area: titulo; display: flex; align-items: center; gap: 18px; padding-left: 28px; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.titulo .nivel { font: 18px 'Alegreya SC'; color: var(--pedra); }
+.poco { display: flex; align-items: center; gap: 12px; margin-left: 30px; padding: 6px 12px; background: #120e18; border: 2px solid #3b3248; }
+.poco.tem { border-color: var(--bronze); box-shadow: 0 0 12px #f07a2433; }
+.brasas { display: flex; gap: 6px; align-items: flex-end; height: 30px; }
+.brasas img { width: 14px; height: 24px; }
+.tingida { filter: sepia(1) saturate(9) hue-rotate(-14deg) brightness(1.05) drop-shadow(0 0 5px #f07a24); }
+.poco .conta { font: 700 20px 'Alegreya SC'; white-space: nowrap; }
+.poco .conta small { display: block; font: 13px 'Alegreya SC'; color: var(--pedra); font-weight: 400; }
+.poco .acao { width: 44px; height: 44px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; padding: 0; }
+.poco .acao:hover, .poco .acao:focus-visible { border-color: var(--bronze); }
+.poco .acao img { width: 26px; }
+
+.palco { grid-area: palco; position: relative; min-height: 0; }
+.mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1060px; height: 660px; }
+.arvore { position: absolute; inset: 0; }
+.arvore svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.arvore line { stroke: #2e2440; stroke-width: 3; }
+.arvore line.acesa { stroke: var(--cor); stroke-width: 4; filter: drop-shadow(0 0 3px var(--cor)); }
+.arvore line.ou { stroke-dasharray: 4 4; }
+/* faixa do ramo: fundo leve na cor do ramo, para ver onde cada um começa e acaba */
+.faixa-ramo { position: absolute; top: 0; bottom: 56px; border-left: 1px solid #2e244088; border-right: 1px solid #2e244088;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--cor) 10%, transparent), transparent 70%); }
+.anel { position: absolute; height: 0; border-top: 2px dashed #3b3248; }
+.anel.aberto { border-top-color: color-mix(in srgb, var(--cor) 55%, #3b3248); }
+.anel span { position: absolute; left: -2px; top: -13px; min-width: 30px; height: 24px; padding: 0 5px; display: grid; place-items: center; font: 700 14px 'Alegreya SC';
+  background: #120e18; border: 2px solid #3b3248; color: var(--pedra); cursor: help; }
+.anel.aberto span { border-color: var(--cor); color: var(--osso); }
+.nome-ramo { position: absolute; bottom: 4px; transform: translateX(-50%); text-align: center; cursor: help; white-space: nowrap; }
+.nome-ramo b { display: block; font: 400 30px/1 'Jacquard 12'; color: var(--cor); }
+.nome-ramo small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.nome-ramo small em { font-style: normal; color: var(--osso); font-weight: 700; }
+.sub { position: absolute; transform: translateX(-50%); font: 12px 'Alegreya SC'; color: #6e5f80; white-space: nowrap; pointer-events: none; }
+
+.no { position: absolute; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: #120e18;
+  border: 3px solid #3b3248; box-shadow: inset 0 0 10px #000; cursor: pointer; padding: 0; }
+.no.notavel { width: 60px; height: 60px; border-width: 4px; border-color: #6e5f80; }
+.no.voto { width: 64px; height: 64px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 4px solid #8a6a3a; background: #1b1410; }
+.no.voto img { transform: rotate(-45deg); }
+.no img { width: 22px; height: auto; }
+.no.notavel img { width: 30px; } .no.voto img { width: 32px; }
+.no b { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); min-width: 26px; padding: 0 3px; font: 700 12px/15px 'Alegreya SC'; background: #0e0c12; border: 1px solid #3b3248; text-align: center; }
+.no.voto b { display: none; }
+.no.aceso { border-color: var(--cor); box-shadow: inset 0 0 10px #000, 0 0 10px var(--cor); }
+.no.voto.aceso { border-color: var(--ouro); box-shadow: 0 0 22px #ffc04a, inset 0 0 12px #f07a2466; background: #3a1e08; }
+.no.aceso b { border-color: var(--cor); color: var(--osso); }
+.no.cheio b { color: var(--ouro); }
+.no.livre { animation: pulsa .9s ease-in-out infinite alternate; }
+.no.trancado img, .no.semreq img { filter: grayscale(1) brightness(.5); }
+.no.trancado { opacity: .45; }
+.no.anula { border-color: var(--ruim) !important; }
+@keyframes pulsa { from { box-shadow: inset 0 0 10px #000, 0 0 2px #ffc04a; } to { box-shadow: inset 0 0 10px #000, 0 0 14px #ffc04a; } }
+.no:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 3px; }
+.no.recebe { animation: recebe .4s ease-out; }
+@keyframes recebe { 0% { background: var(--cor); } 100% { background: #120e18; } }
+
+.numeros { grid-area: numeros; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-right: 24px; }
+.numero { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 12px; }
+.numero img { width: 42px; height: auto; }
+.numero img.gota { width: 32px; justify-self: center; }
+.numero b { display: block; font: 700 40px/1 'Alegreya SC'; font-variant-numeric: lining-nums tabular-nums; }
+.numero small { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.numero .delta { font: 700 20px 'Alegreya SC'; margin-left: 8px; }
+.delta.sobe { color: var(--bom); } .delta.desce { color: var(--ruim); } .delta.nada { color: var(--pedra); }
+.votos-lista { border-top: 1px solid #2e2440; padding-top: 12px; }
+.votos-lista h3 { margin: 0 0 6px; font: 400 22px 'Jacquard 12'; color: var(--bronze); }
+.votos-lista p { margin: 0; font-size: 14px; color: var(--pedra); }
+.votos-lista .v { font: 700 15px 'Alegreya SC'; color: var(--ouro); }
+.votos-lista .fraq { color: var(--ruim); font-size: 14px; }
+
+.soma { grid-area: soma; display: flex; align-items: center; gap: 22px; padding: 0 28px; background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.soma h2 { margin: 0; font: 400 24px 'Jacquard 12'; color: var(--bronze); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.chip { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-left: 3px solid var(--cor); background: #15111b; }
+.chip b { font: 700 18px 'Alegreya SC'; font-variant-numeric: tabular-nums; }
+.chip small { font: 13px 'Alegreya SC'; color: var(--pedra); }
+.chip.regra b { font-size: 14px; color: var(--ouro); }
+
+.carta { position: fixed; width: 340px; pointer-events: none; background: #0e0c12f5; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; z-index: 20; display: none; }
+.carta .faixa { padding: 10px 14px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #4a3d5c) 35%, #0e0c12), #0e0c12); }
+.carta .nome { font: 700 20px 'Alegreya SC'; color: var(--cor, var(--osso)); }
+.carta .base { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0; padding: 8px 14px 0; font-size: 16px; }
+.carta p:last-child { padding-bottom: 10px; }
+.carta .falta { color: var(--ruim); } .carta .ganho { color: var(--bom); } .carta .nota { color: var(--pedra); font-size: 15px; }
+.confirma { position: fixed; inset: 0; display: none; place-items: center; background: #07060aaa; z-index: 40; }
+.confirma.aberta { display: grid; }
+.confirma .quadro { width: 480px; background: #0e0c12; border: 3px solid var(--bronze); box-shadow: inset 0 0 0 2px #07060a, 0 20px 50px #000; padding: 20px 24px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.confirma h2 { margin: 0; font: 400 36px 'Jacquard 12'; color: var(--ouro); }
+.confirma p { margin: 0; font-size: 17px; }
+.confirma .fraq { color: var(--ruim); }
+.confirma .escolhas { display: flex; gap: 14px; margin-top: 6px; }
+.confirma .escolhas button { min-width: 140px; height: 48px; background: #15111b; border: 2px solid #4a3d5c; font: 700 18px 'Alegreya SC'; cursor: pointer; }
+.confirma .escolhas button.sim { border-color: var(--brasa); color: var(--ouro); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas do herói">
+    <a href="../prototipo-equipamento/equipamento.html" aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""><span class="rotulo">Equipamento</span></a>
+    <a href="../prototipo-atributos/atributos.html" aria-label="Atributos"><img src="{{menu:character}}" alt=""><span class="rotulo">Atributos</span></a>
+    <a href="../prototipo-skills/skills.html" aria-label="Skills"><img src="{{menu:skills}}" alt=""><span class="rotulo">Skills</span></a>
+    <button class="ativo" aria-label="Talentos" aria-current="page"><img src="{{talent:wild_heart}}" alt=""><span class="rotulo">Talentos</span></button>
+    <a href="../prototipo-bancada/bancada.html" aria-label="Bancada"><img src="{{menu:bench}}" alt=""><span class="rotulo">Bancada</span></a>
+    <a href="../prototipo-mercador/mercador.html" aria-label="Mercador"><img src="{{material:gold}}" alt=""><span class="rotulo">Mercador</span></a>
+    <a href="../prototipo-mapas/mapas.html" aria-label="Mapas"><img src="{{menu:maps}}" alt=""><span class="rotulo">Mapas</span></a>
+    <a href="../prototipo-filtro/filtro.html" aria-label="Filtro"><img src="{{menu:filter}}" alt=""><span class="rotulo">Filtro</span></a>
+    <a href="../prototipo-opcoes/opcoes.html" aria-label="Opções"><img src="{{menu:settings}}" alt=""><span class="rotulo">Opções</span></a>
+  </nav>
+  <div class="titulo"><h1>Talentos</h1><span class="nivel">Nível 34</span>
+    <div class="poco" id="poco"><div class="brasas" id="brasas" aria-hidden="true"></div><span class="conta" id="conta" aria-live="polite"></span>
+      <button class="acao" id="redistribuir" aria-label="Redistribuir os pontos de Talento"><img src="{{glyph:time}}" alt=""></button></div>
+  </div>
+  <div class="aviso-prot">esqueleto: estrutura e uso, não arte final · 66 nós da proposta F11</div>
+  <main class="palco"><div class="mesa" id="mesa"><div class="arvore" id="arvore"></div></div></main>
+  <aside class="numeros" aria-live="polite">
+    <div class="numero"><img src="{{skill:cleave}}" alt=""><div><small>Dano por segundo</small><b><span id="n-dano">0</span><span class="delta" id="d-dano"></span></b></div></div>
+    <div class="numero"><img class="gota" src="{{glyph:blood}}" alt=""><div><small>Vida</small><b><span id="n-vida">0</span><span class="delta" id="d-vida"></span></b></div></div>
+    <div class="numero"><img src="{{item:tower_shield}}" alt=""><div><small>Defesa</small><b><span id="n-def">0</span><span class="delta" id="d-def"></span></b></div></div>
+    <div class="votos-lista" id="votos-lista"></div>
+  </aside>
+  <section class="soma" aria-label="O que a árvore dá"><h2>A árvore dá</h2><div class="chips" id="chips"></div></section>
+</div>
+<div class="carta" id="carta"></div>
+<div class="confirma" id="confirma" role="dialog" aria-modal="true" aria-labelledby="conf-titulo"><div class="quadro"><h2 id="conf-titulo"></h2><p id="conf-texto"></p><p class="fraq" id="conf-fraq"></p><div class="escolhas"><button class="sim" id="conf-sim"></button><button id="conf-nao">Voltar</button></div></div></div>
+<script>
+// Os 66 nós da proposta da F11 (docs/proposta-arvore.json), com os nomes de Voto decididos pelo usuário.
+const NOS = [{"id": "thick", "b": "blood", "sub": "root", "ring": 0, "pos": [1, 0], "max": 5, "mods": {"lifeInc": 4}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Couro Grosso", "text": "+4% vida por ponto", "trig": false}, {"id": "open_wounds", "b": "blood", "sub": "root", "ring": 0, "pos": [3, 0], "max": 5, "mods": {"physInc": 3, "bleedChance": 3}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Feridas Abertas", "text": "+3% dano físico e +3% chance de sangrar por ponto", "trig": false}, {"id": "deep_cuts", "b": "blood", "sub": "bleed", "ring": 1, "pos": [0, 1], "max": 4, "mods": {"bleedChance": 4, "ailingDamageInc": 4}, "req": {"open_wounds": 2}, "reqAny": null, "notable": false, "vow": false, "name": "Cortes Fundos", "text": "+4% chance de sangrar e +4% dano contra quem tem doença", "trig": false}, {"id": "hemorrhage", "b": "blood", "sub": "bleed", "ring": 1, "pos": [0, 1.5], "max": 1, "mods": {"bleedChance": 6}, "req": {"deep_cuts": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Hemorragia", "text": "Quem morre sangrando passa o sangramento a todos perto (raio 1,6)", "trig": true}, {"id": "lacerate", "b": "blood", "sub": "bleed", "ring": 2, "pos": [0, 2], "max": 5, "mods": {"ailingDamageInc": 6}, "req": {"hemorrhage": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Lacerar", "text": "+6% dano contra quem tem doença", "trig": false}, {"id": "blood_feast", "b": "blood", "sub": "bleed", "ring": 2, "pos": [0, 2.5], "max": 1, "mods": {"lifeOnKill": 6, "ailingDamageInc": 15}, "req": {"lacerate": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Banquete de Sangue", "text": "+6 vida por abate, +15% dano contra doença; abate de quem sangra dá 4 de Fúria", "trig": true}, {"id": "exsanguinate", "b": "blood", "sub": "bleed", "ring": 3, "pos": [0, 3], "max": 5, "mods": {"ailingDamageInc": 5, "bleedChance": 2}, "req": {"blood_feast": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Sangrar até o Fim", "text": "+5% dano contra doença e +2% chance de sangrar", "trig": false}, {"id": "hemophilia", "b": "blood", "sub": "bleed", "ring": 3, "pos": [0, 3.5], "max": 1, "mods": {"ailingDamageInc": 10}, "req": {"exsanguinate": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Hemofilia", "text": "O sangramento acumula até 8 vezes (era 5); +10% dano contra doença", "trig": false}, {"id": "bloodlust", "b": "blood", "sub": "sustain", "ring": 1, "pos": [2, 1], "max": 4, "mods": {"lifeLeech": 0.4}, "req": {"thick": 2}, "reqAny": null, "notable": false, "vow": false, "name": "Sede de Sangue", "text": "+0,4% roubo de vida", "trig": false}, {"id": "wild_heart", "b": "blood", "sub": "sustain", "ring": 1, "pos": [2, 1.5], "max": 1, "mods": {"lifeInc": 10, "lifeRegenPct": 0.4}, "req": {"bloodlust": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Coração Selvagem", "text": "+10% vida, +0,4% vida/s; 1 em cada 10 abates cura 3% da vida", "trig": true}, {"id": "recovery", "b": "blood", "sub": "sustain", "ring": 2, "pos": [2, 2], "max": 5, "mods": {"lifeRegenPct": 0.3}, "req": {"wild_heart": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Recuperação", "text": "+0,3% da vida regenerada por segundo", "trig": false}, {"id": "thick_blood", "b": "blood", "sub": "sustain", "ring": 2, "pos": [2, 2.5], "max": 1, "mods": {"lifeInc": 8, "potionHealInc": 25, "potionCharges": 1}, "req": {"wild_heart": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Sangue Espesso", "text": "+8% vida, poções curam 25% mais e +1 carga de poção", "trig": false}, {"id": "vigor", "b": "blood", "sub": "sustain", "ring": 3, "pos": [2, 3], "max": 5, "mods": {"lifeInc": 3, "lifeLeech": 0.2}, "req": {"recovery": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Vigor", "text": "+3% vida e +0,2% roubo de vida", "trig": false}, {"id": "undying_thirst", "b": "blood", "sub": "sustain", "ring": 3, "pos": [2, 3.5], "max": 1, "mods": {"lifeLeech": 1, "damageTakenRed": 3}, "req": {"vigor": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Sede Imortal", "text": "+1% roubo de vida, 3% menos dano recebido; elite ou maior morto devolve 1 carga de poção", "trig": true}, {"id": "gore", "b": "blood", "sub": "gore", "ring": 1, "pos": [4, 1], "max": 4, "mods": {"areaInc": 4, "physInc": 2}, "req": {"open_wounds": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Carniceiro", "text": "+4% área e +2% dano físico", "trig": false}, {"id": "corpse_burst", "b": "blood", "sub": "gore", "ring": 1, "pos": [4, 1.5], "max": 1, "mods": {}, "req": {"gore": 2}, "reqAny": null, "notable": true, "vow": false, "name": "Corpos que Estouram", "text": "1 em cada 5 abates explode com metade da vida de quem morreu (raio 1,4); a explosão pode matar e estourar outro", "trig": true}, {"id": "short_fuse", "b": "blood", "sub": "gore", "ring": 2, "pos": [4, 2], "max": 5, "mods": {}, "req": {"corpse_burst": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Pavio Curto", "text": "+10% dano de gatilhos (explosões, ondas, faíscas)", "trig": false}, {"id": "blast_wave", "b": "blood", "sub": "gore", "ring": 2, "pos": [4, 2.5], "max": 1, "mods": {"areaInc": 8}, "req": {"corpse_burst": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Estilhaços de Osso", "text": "+8% área; 15 em cada 100 abates soltam 4 lascas de osso que atravessam", "trig": true}, {"id": "cinder_bones", "b": "blood", "sub": "gore", "ring": 3, "pos": [4, 3], "max": 5, "mods": {"physInc": 2}, "req": {"short_fuse": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Ossos em Brasa", "text": "+8% dano de gatilhos e +2% dano físico", "trig": false}, {"id": "chain_reaction", "b": "blood", "sub": "gore", "ring": 3, "pos": [4, 3.5], "max": 1, "mods": {}, "req": {"cinder_bones": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Reação em Cadeia", "text": "3 em cada 10 abates soltam uma onda (raio 1,8) que passa quase toda a chance adiante: cadeias longas", "trig": true}, {"id": "vow_blood_pact", "b": "blood", "sub": "vow", "ring": 4, "pos": [1, 4.5], "max": 1, "mods": {}, "req": null, "reqAny": ["hemophilia", "undying_thirst"], "notable": false, "vow": true, "name": "Voto: Pacto de Sangue", "text": "40% mais dano de acerto, vida por abate em dobro e todo abate cura 1% da vida. Fraqueza: poções curam 30% menos e não há regeneração de vida.", "trig": false}, {"id": "vow_fuse", "b": "blood", "sub": "vow", "ring": 4, "pos": [4, 4.5], "max": 1, "mods": {}, "req": {"chain_reaction": 1}, "reqAny": null, "notable": false, "vow": true, "name": "Voto: Ruína em Cadeia", "text": "Cadeias de gatilho vão até 8 elos sem perder chance pelo caminho (o teto por tick continua) e cada elo causa 15% mais dano que o anterior. Fraqueza: 30% menos vida máxima.", "trig": false}, {"id": "plating", "b": "iron", "sub": "root", "ring": 0, "pos": [7, 0], "max": 5, "mods": {"armorInc": 10}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Placas", "text": "+10% armadura por ponto", "trig": false}, {"id": "iron_will", "b": "iron", "sub": "root", "ring": 0, "pos": [9, 0], "max": 5, "mods": {"resAll": 3}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Vontade de Ferro", "text": "+3% em todas as resistências por ponto", "trig": false}, {"id": "shield_wall", "b": "iron", "sub": "wall", "ring": 1, "pos": [6, 1], "max": 4, "mods": {"block": 2}, "req": {"plating": 2}, "reqAny": null, "notable": false, "vow": false, "name": "Parede de Escudos", "text": "+2% chance de bloqueio", "trig": false}, {"id": "raised_guard", "b": "iron", "sub": "wall", "ring": 1, "pos": [6, 1.5], "max": 1, "mods": {"armorInc": 25, "block": 4}, "req": {"shield_wall": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Guarda Erguida", "text": "+25% armadura, +4% bloqueio; bloquear dá 10 de Fúria (a cada 2 s)", "trig": true}, {"id": "bulwark", "b": "iron", "sub": "wall", "ring": 2, "pos": [6, 2], "max": 5, "mods": {"armorInc": 8, "block": 1}, "req": {"raised_guard": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Baluarte", "text": "+8% armadura e +1% bloqueio", "trig": false}, {"id": "stone_skin", "b": "iron", "sub": "wall", "ring": 2, "pos": [6, 2.5], "max": 1, "mods": {"armorInc": 20, "lifeInc": 5, "block": 2}, "req": {"raised_guard": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Pele de Pedra", "text": "+20% armadura, +5% vida e +2% bloqueio (o primeiro salto grande de defesa)", "trig": false}, {"id": "firm_stance", "b": "iron", "sub": "wall", "ring": 3, "pos": [6, 3], "max": 5, "mods": {"damageTakenRed": 2}, "req": {"bulwark": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Postura Firme", "text": "2% menos dano recebido", "trig": false}, {"id": "living_plate", "b": "iron", "sub": "wall", "ring": 3, "pos": [6, 3.5], "max": 1, "mods": {"resAll": 8, "lifeInc": 8}, "req": {"firm_stance": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Armadura Viva", "text": "+8% resistências, +8% vida; bloquear cura 2% da vida (a cada 1 s)", "trig": true}, {"id": "spiked_skin", "b": "iron", "sub": "thorns", "ring": 1, "pos": [8, 1], "max": 4, "mods": {"thorns": 4}, "req": {"plating": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Pele Cravejada", "text": "+4 de espinhos", "trig": false}, {"id": "retaliate", "b": "iron", "sub": "thorns", "ring": 1, "pos": [8, 1.5], "max": 1, "mods": {"block": 2}, "req": {"spiked_skin": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Retaliação", "text": "Todo bloqueio solta uma onda com 60% do golpe principal (raio 1,6)", "trig": true}, {"id": "barbs", "b": "iron", "sub": "thorns", "ring": 2, "pos": [8, 2], "max": 5, "mods": {"thorns": 5, "physInc": 2}, "req": {"retaliate": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Farpas", "text": "+5 de espinhos e +2% dano físico", "trig": false}, {"id": "vengeance", "b": "iron", "sub": "thorns", "ring": 2, "pos": [8, 2.5], "max": 1, "mods": {"thorns": 8}, "req": {"retaliate": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Desforra", "text": "+8 de espinhos; bloquear dispara 4 farpas (a cada 1 s)", "trig": true}, {"id": "punisher", "b": "iron", "sub": "thorns", "ring": 3, "pos": [8, 3], "max": 5, "mods": {"thorns": 6, "damageInc": 2}, "req": {"barbs": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Punidor", "text": "+6 de espinhos e +2% dano", "trig": false}, {"id": "iron_maiden", "b": "iron", "sub": "thorns", "ring": 3, "pos": [8, 3.5], "max": 1, "mods": {"thorns": 10}, "req": {"punisher": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Donzela de Ferro", "text": "Os espinhos somam 5% da armadura; +10 de espinhos", "trig": false}, {"id": "heavy_hand", "b": "iron", "sub": "quake", "ring": 1, "pos": [10, 1], "max": 4, "mods": {"physInc": 3, "bossDamageInc": 3}, "req": {"iron_will": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Mão Pesada", "text": "+3% dano físico e +3% dano contra chefes", "trig": false}, {"id": "concussion", "b": "iron", "sub": "quake", "ring": 1, "pos": [10, 1.5], "max": 1, "mods": {}, "req": {"heavy_hand": 2}, "reqAny": null, "notable": true, "vow": false, "name": "Concussão", "text": "1 em cada 10 acertos solta uma onda que atordoa por 0,8 s (raio 1,4)", "trig": true}, {"id": "resolve", "b": "iron", "sub": "quake", "ring": 2, "pos": [10, 2], "max": 5, "mods": {"resAll": 2, "damageTakenRed": 1}, "req": {"concussion": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Determinação", "text": "+2% resistências e 1% menos dano recebido", "trig": false}, {"id": "quake_step", "b": "iron", "sub": "quake", "ring": 2, "pos": [10, 2.5], "max": 1, "mods": {"areaInc": 8}, "req": {"concussion": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Passo Sísmico", "text": "+8% área; 15 em cada 100 abates fazem o chão tremer (raio 1,6, atordoa 0,5 s)", "trig": true}, {"id": "titan", "b": "iron", "sub": "quake", "ring": 3, "pos": [10, 3], "max": 5, "mods": {"lifeInc": 3, "bossDamageInc": 4}, "req": {"resolve": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Titã", "text": "+3% vida e +4% dano contra chefes", "trig": false}, {"id": "aftershock", "b": "iron", "sub": "quake", "ring": 3, "pos": [10, 3.5], "max": 1, "mods": {"bossDamageInc": 10}, "req": {"titan": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Réplica", "text": "Elite ou maior morto solta uma onda grande (raio 2,2) que atordoa 1 s; +10% dano contra chefes", "trig": true}, {"id": "vow_bastion", "b": "iron", "sub": "vow", "ring": 4, "pos": [6, 4.5], "max": 1, "mods": {}, "req": {"living_plate": 1}, "reqAny": null, "notable": false, "vow": true, "name": "Voto: Bastião", "text": "Teto de bloqueio sobe de 50% para 75%, +15 de bloqueio e 30% mais armadura. Fraqueza: 10% menos velocidade de ataque.", "trig": false}, {"id": "brute", "b": "fury", "sub": "root", "ring": 0, "pos": [13, 0], "max": 5, "mods": {"physInc": 6}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Bruto", "text": "+6% dano físico por ponto", "trig": false}, {"id": "rhythm", "b": "fury", "sub": "root", "ring": 0, "pos": [15, 0], "max": 5, "mods": {"attackSpeedInc": 3}, "req": null, "reqAny": null, "notable": false, "vow": false, "name": "Ritmo", "text": "+3% velocidade de ataque por ponto", "trig": false}, {"id": "precision", "b": "fury", "sub": "crit", "ring": 1, "pos": [12, 1], "max": 4, "mods": {"critChanceInc": 10}, "req": {"brute": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Precisão", "text": "+10% chance de crítico", "trig": false}, {"id": "killer_instinct", "b": "fury", "sub": "crit", "ring": 1, "pos": [12, 1.5], "max": 1, "mods": {"critChanceInc": 15}, "req": {"precision": 2}, "reqAny": null, "notable": true, "vow": false, "name": "Instinto Assassino", "text": "+15% chance de crítico; 1 em cada 4 críticos solta 3 lâminas", "trig": true}, {"id": "savage", "b": "fury", "sub": "crit", "ring": 2, "pos": [12, 2], "max": 5, "mods": {"critMulti": 8}, "req": {"killer_instinct": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Selvageria", "text": "+8% multiplicador de crítico", "trig": false}, {"id": "keen_edge", "b": "fury", "sub": "crit", "ring": 2, "pos": [12, 2.5], "max": 1, "mods": {"critChanceInc": 20, "critMulti": 10}, "req": {"killer_instinct": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Gume Afiado", "text": "+20% chance e +10% multiplicador de crítico; todo crítico faz sangrar quem está colado", "trig": true}, {"id": "deadly", "b": "fury", "sub": "crit", "ring": 3, "pos": [12, 3], "max": 5, "mods": {"critMulti": 6}, "req": {"savage": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Golpe Mortal", "text": "+6% multiplicador de crítico", "trig": false}, {"id": "executioner", "b": "fury", "sub": "crit", "ring": 3, "pos": [12, 3.5], "max": 1, "mods": {"critMulti": 25, "bossDamageInc": 10}, "req": {"deadly": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Carrasco", "text": "+25% multiplicador de crítico, +10% contra chefes; crítico em raro ou chefe dá 10 de Fúria", "trig": true}, {"id": "quick_hands", "b": "fury", "sub": "rhythm", "ring": 1, "pos": [14, 1], "max": 4, "mods": {"attackSpeedInc": 3, "castSpeedInc": 3}, "req": {"rhythm": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Mãos Ligeiras", "text": "+3% velocidade de ataque e de uso", "trig": false}, {"id": "battle_trance", "b": "fury", "sub": "rhythm", "ring": 1, "pos": [14, 1.5], "max": 1, "mods": {"attackSpeedInc": 8, "furyOnHit": 1}, "req": {"quick_hands": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Transe de Batalha", "text": "+8% velocidade de ataque e +1 Fúria por acerto", "trig": false}, {"id": "storm_edge", "b": "fury", "sub": "rhythm", "ring": 2, "pos": [13.55, 2], "max": 5, "mods": {"lightInc": 8, "shockChance": 3}, "req": {"battle_trance": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Fio da Tempestade", "text": "+8% dano de raio e +3% chance de chocar", "trig": false}, {"id": "ember_edge", "b": "fury", "sub": "rhythm", "ring": 2, "pos": [14.45, 2], "max": 5, "mods": {"fireInc": 8, "igniteChance": 3}, "req": {"battle_trance": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Fio da Brasa", "text": "+8% dano de fogo e +3% chance de queimar", "trig": false}, {"id": "conduit", "b": "fury", "sub": "rhythm", "ring": 2, "pos": [14, 2.5], "max": 1, "mods": {"eleInc": 15}, "req": null, "reqAny": ["storm_edge", "ember_edge"], "notable": true, "vow": false, "name": "Condutor", "text": "+15% dano elemental; 8 em cada 100 acertos soltam um raio que salta 2 vezes", "trig": true}, {"id": "momentum", "b": "fury", "sub": "rhythm", "ring": 3, "pos": [14, 3], "max": 5, "mods": {"attackSpeedInc": 4}, "req": {"conduit": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Embalo", "text": "+4% velocidade de ataque", "trig": false}, {"id": "tempest", "b": "fury", "sub": "rhythm", "ring": 3, "pos": [14, 3.5], "max": 1, "mods": {"eleInc": 10}, "req": {"momentum": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Tormenta", "text": "+10% dano elemental; chocar pode soltar um raio que salta 3 vezes, queimar pode deixar brasas no chão", "trig": true}, {"id": "rage", "b": "fury", "sub": "rage", "ring": 1, "pos": [16, 1], "max": 3, "mods": {"furyOnHit": 1}, "req": {"brute": 2}, "reqAny": null, "notable": false, "vow": false, "name": "Raiva", "text": "+1 Fúria por acerto", "trig": false}, {"id": "veteran", "b": "fury", "sub": "rage", "ring": 1, "pos": [16, 1.5], "max": 1, "mods": {"furyDamageInc": 20}, "req": {"rage": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Veterano", "text": "+20% dano com Fúria alta; todo abate dá 2 de Fúria", "trig": true}, {"id": "contained", "b": "fury", "sub": "rage", "ring": 2, "pos": [16, 2], "max": 1, "mods": {"furyMax": 40}, "req": {"veteran": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Fúria Contida", "text": "+40 de Fúria máxima; elite ou maior morto dá 15 de Fúria", "trig": true}, {"id": "wrath", "b": "fury", "sub": "rage", "ring": 2, "pos": [16, 2.5], "max": 5, "mods": {"furyDamageInc": 6}, "req": {"veteran": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Ira", "text": "+6% dano com Fúria alta", "trig": false}, {"id": "relentless", "b": "fury", "sub": "rage", "ring": 3, "pos": [16, 3], "max": 5, "mods": {"cdr": 3}, "req": {"wrath": 1}, "reqAny": null, "notable": false, "vow": false, "name": "Implacável", "text": "3% menos recarga", "trig": false}, {"id": "cataclysm", "b": "fury", "sub": "rage", "ring": 3, "pos": [16, 3.5], "max": 1, "mods": {"cdr": 5, "furyMax": 20}, "req": {"relentless": 1}, "reqAny": null, "notable": true, "vow": false, "name": "Cataclismo", "text": "5% menos recarga, +20 de Fúria máxima; raro ou chefe morto dá 25 de Fúria", "trig": true}, {"id": "vow_steady_hand", "b": "fury", "sub": "vow", "ring": 4, "pos": [14, 4.5], "max": 1, "mods": {}, "req": {"tempest": 1}, "reqAny": null, "notable": false, "vow": true, "name": "Voto: Mão Firme", "text": "40% mais dano de acerto. Fraqueza: nunca causa crítico (o crítico da tela vira 0%).", "trig": false}, {"id": "vow_banked_ember", "b": "fury", "sub": "vow", "ring": 4, "pos": [16, 4.5], "max": 1, "mods": {}, "req": {"cataclysm": 1}, "reqAny": null, "notable": false, "vow": true, "name": "Voto: Pira Adormecida", "text": "Todo abate guarda uma brasa no chão (até 60) em vez de disparar os gatilhos de abate. Ao usar a suprema, todas detonam juntas: cada uma com 40% do golpe principal, 2% mais por brasa guardada. Fraqueza: nada que dispara no abate funciona fora da suprema.", "trig": false}];
+const RAMOS = { blood: { nome: 'Sangue', subs: { bleed: 'Sangramento', sustain: 'Sustento', gore: 'Carniça' } },
+  iron: { nome: 'Ferro', subs: { wall: 'Muralha', thorns: 'Revide', quake: 'Abalo' } },
+  fury: { nome: 'Fúria', subs: { crit: 'Crítico', rhythm: 'Ritmo', rage: 'Ira' } } };
+const COR = { blood: '#e0483a', iron: '#8ab8ff', fury: '#f07a24' };
+const ANEIS = [0, 3, 8, 14, 22];
+const ICT = { thick: '{{talent:thick}}', bloodlust: '{{talent:bloodlust}}', wild_heart: '{{talent:wild_heart}}', recovery: '{{talent:recovery}}', open_wounds: '{{talent:open_wounds}}',
+  blood_feast: '{{talent:blood_feast}}', plating: '{{talent:plating}}', iron_will: '{{talent:iron_will}}', raised_guard: '{{talent:raised_guard}}', spiked_skin: '{{talent:spiked_skin}}',
+  firm_stance: '{{talent:firm_stance}}', living_plate: '{{talent:living_plate}}', brute: '{{talent:brute}}', rhythm: '{{talent:rhythm}}', rage: '{{talent:rage}}',
+  battle_trance: '{{talent:battle_trance}}', precision: '{{talent:precision}}', savage: '{{talent:savage}}', contained: '{{talent:contained}}', veteran: '{{talent:veteran}}' };
+const GL = { blood: '{{glyph:blood}}', area: '{{glyph:area}}', shield: '{{glyph:shield}}', power: '{{glyph:power}}', stun: '{{glyph:stun}}', crit: '{{glyph:crit}}',
+  speed: '{{glyph:speed}}', light: '{{glyph:light}}', fire: '{{glyph:fire}}', fury: '{{glyph:fury}}', time: '{{glyph:time}}', boss: '{{glyph:boss}}', ember: '{{fx:ember}}' };
+const ICONE_SUB = { bleed: 'blood', sustain: 'blood', gore: 'area', wall: 'shield', thorns: 'power', quake: 'stun', crit: 'crit', rhythm: 'speed', rage: 'fury' };
+const ICONE_VOTO = { vow_blood_pact: 'blood', vow_fuse: 'area', vow_bastion: 'shield', vow_steady_hand: 'power', vow_banked_ember: 'fire' };
+const icone = (n) => ICT[n.id] ?? GL[n.vow ? ICONE_VOTO[n.id] : n.id === 'storm_edge' ? 'light' : n.id === 'ember_edge' ? 'fire' : ICONE_SUB[n.sub] ?? 'power'];
+// Votos: ganho e fraqueza separados para a carta, e o "e se" nos três números (no jogo, vem pronto do worker).
+const VOTO = {
+  vow_blood_pact: { ganho: '40% mais dano de acerto; vida por abate em dobro; todo abate cura 1% da vida', fraq: 'Poções curam 30% menos; sem regeneração de vida', dano: 1.4, vida: .92, def: 1 },
+  vow_fuse: { ganho: 'Cadeias de gatilho até 8 elos, sem perder chance pelo caminho; cada elo causa 15% mais', fraq: '30% menos vida máxima', dano: 1.12, vida: .7, def: 1, anula: ['vow_banked_ember'] },
+  vow_bastion: { ganho: 'Teto de bloqueio 75%; +15 de bloqueio; 30% mais armadura', fraq: '10% menos velocidade de ataque', dano: .9, vida: 1, def: 1.45 },
+  vow_steady_hand: { ganho: '40% mais dano de acerto', fraq: 'Nunca causa crítico: os nós de crítico deixam de valer', dano: 1.16, vida: 1, def: 1, desliga: 'crit' },
+  vow_banked_ember: { ganho: 'Todo abate guarda uma brasa (até 60); a suprema detona todas, cada uma com 40% do golpe e 2% mais por brasa', fraq: 'Nada que dispara no abate funciona fora da suprema', dano: 1, vida: 1, def: 1, anula: ['vow_fuse'], desligaAbate: true },
+};
+// Quanto cada estatística mexe nos três números, por ponto (só para o esqueleto).
+const PESO = { physInc: ['dano', 5], damageInc: ['dano', 5], attackSpeedInc: ['dano', 6], critChanceInc: ['dano', 1.5], critMulti: ['dano', 2.5], eleInc: ['dano', 4], fireInc: ['dano', 2],
+  lightInc: ['dano', 2], ailingDamageInc: ['dano', 3], bossDamageInc: ['dano', 1], furyDamageInc: ['dano', 4], areaInc: ['dano', 2], castSpeedInc: ['dano', 2], cdr: ['dano', 3],
+  furyOnHit: ['dano', 4], bleedChance: ['dano', 2], igniteChance: ['dano', 1], shockChance: ['dano', 1], thorns: ['dano', 1], furyMax: ['dano', .2],
+  lifeInc: ['vida', 12], lifeRegenPct: ['vida', 30], lifeLeech: ['vida', 30], lifeOnKill: ['vida', 3], potionHealInc: ['vida', 2], potionCharges: ['vida', 20],
+  armorInc: ['def', 10], resAll: ['def', 22], block: ['def', 28], damageTakenRed: ['def', 40] };
+const NOME_STAT = { physInc: '% dano físico', damageInc: '% dano', attackSpeedInc: '% velocidade de ataque', critChanceInc: '% chance de crítico', critMulti: '% multiplicador de crítico',
+  eleInc: '% dano elemental', fireInc: '% dano de fogo', lightInc: '% dano de raio', ailingDamageInc: '% dano contra doença', bossDamageInc: '% dano contra chefes',
+  furyDamageInc: '% dano com Fúria alta', areaInc: '% área', castSpeedInc: '% velocidade de uso', cdr: '% menos recarga', furyOnHit: ' Fúria por acerto', bleedChance: '% chance de sangrar',
+  igniteChance: '% chance de queimar', shockChance: '% chance de chocar', thorns: ' de espinhos', furyMax: ' Fúria máxima', lifeInc: '% vida', lifeRegenPct: '% vida/s',
+  lifeLeech: '% roubo de vida', lifeOnKill: ' vida por abate', potionHealInc: '% cura das poções', potionCharges: ' carga de poção', armorInc: '% armadura', resAll: '% resistências',
+  block: '% bloqueio', damageTakenRed: '% menos dano recebido' };
+const N = Object.fromEntries(NOS.map((n) => [n.id, n]));
+const $ = (q) => document.querySelector(q);
+const br = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+
+// Estado de mentira: nível 34 = 33 pontos de Talento + 3 de Renome = 36; 32 gastos, 4 livres. O Sangue está a 3 pontos do Voto: dá para chegar e fazer o Voto.
+let livres = 4, gratis = true;
+const rank = Object.fromEntries(NOS.map((n) => [n.id, 0]));
+Object.assign(rank, { thick: 5, open_wounds: 2, bloodlust: 4, wild_heart: 1, recovery: 3, thick_blood: 1, vigor: 2, undying_thirst: 1, deep_cuts: 0,
+  plating: 3, iron_will: 2, shield_wall: 1, brute: 3, rhythm: 2, precision: 2 });
+const noRamo = (b) => NOS.filter((n) => n.b === b).reduce((s, n) => s + rank[n.id], 0);
+const gastos = () => Object.values(rank).reduce((a, b) => a + b, 0);
+const votosComprados = () => NOS.filter((n) => n.vow && rank[n.id] > 0).map((n) => n.id);
+
+function estado(n) {
+  const pts = noRamo(n.b), anel = ANEIS[n.ring];
+  const aberto = pts >= anel;
+  const faltaReq = Object.entries(n.req ?? {}).filter(([id, q]) => rank[id] < q);
+  const faltaAny = n.reqAny && !n.reqAny.some((id) => rank[id] > 0) ? n.reqAny : null;
+  const anula = n.vow ? (VOTO[n.id].anula ?? []).filter((id) => rank[id] > 0) : [];
+  const pode = aberto && !faltaReq.length && !faltaAny && rank[n.id] < n.max;
+  return { pts, anel, aberto, faltaReq, faltaAny, anula, pode };
+}
+function fichaCom(extra) {
+  const t = { dano: 280, vida: 820, def: 1350 };
+  const vs = votosComprados().concat(extra && N[extra].vow ? [extra] : []);
+  const semCrit = vs.includes('vow_steady_hand');
+  for (const n of NOS) {
+    const r = rank[n.id] + (extra === n.id && !n.vow ? 1 : 0);
+    if (!r) continue;
+    for (const [k, v] of Object.entries(n.mods)) { const p = PESO[k]; if (!p) continue; if (semCrit && /^crit/.test(k)) continue; t[p[0]] += p[1] * v * r; }
+    if (n.notable && n.trig) t.dano += 22;
+    if (n.notable && !n.trig) t.dano += 6, t.vida += 20;
+  }
+  for (const v of vs) { const V = VOTO[v]; t.dano *= V.dano; t.vida *= V.vida; t.def *= V.def; }
+  return { dano: Math.round(t.dano), vida: Math.round(t.vida), def: Math.round(t.def) };
+}
+let ultimo = fichaCom();
+function anima(el, de, para) {
+  const t0 = performance.now();
+  const passo = (t) => { const k = Math.min(1, (t - t0) / 320); el.textContent = br(Math.round(de + (para - de) * k)); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+function numeros(previa) {
+  const t = fichaCom();
+  for (const k of ['dano', 'vida', 'def']) {
+    const el = $('#n-' + k);
+    if (t[k] !== ultimo[k]) anima(el, ultimo[k], t[k]); else el.textContent = br(t[k]);
+    const d = $('#d-' + k);
+    if (previa) { const v = previa[k] - t[k]; d.textContent = v === 0 ? '—' : (v > 0 ? '▲' + br(v) : '▼' + br(-v)); d.className = 'delta ' + (v > 0 ? 'sobe' : v < 0 ? 'desce' : 'nada'); }
+    else d.textContent = '';
+  }
+  ultimo = t;
+}
+
+// Geometria: 3 ramos lado a lado, 5 colunas cada (raízes nas colunas 1 e 3, sub-ramos nas 0, 2 e 4); linhas de 0 (raiz) a 4,5 (Voto).
+const RAMO_I = { blood: 0, iron: 1, fury: 2 };
+const LARG = 340, X0 = 50, COL = 66;
+const xDe = (n) => { const c = n.pos[0] - RAMO_I[n.b] * 6; return X0 + RAMO_I[n.b] * LARG + c * COL; };
+// Linhas da proposta (0, 1, 1,5, 2, 2,5, 3, 3,5, 4,5) viram degraus iguais, para o par normal + notável não encostar.
+const SLOT = { 0: 0, 1: 1, 1.5: 2, 2: 3, 2.5: 4, 3: 5, 3.5: 6, 4.5: 7.4 };
+const yDe = (r) => 548 - (SLOT[r] ?? r) * 70;
+const LINHA_ANEL = [null, .5, 2.5, 4.5, 6.7];
+const yLinha = (s) => 548 - s * 70;
+
+function desenhaArvore() {
+  const a = $('#arvore');
+  let h = '';
+  for (const b of Object.keys(RAMOS)) {
+    const left = X0 + RAMO_I[b] * LARG - 34, w = COL * 4 + 68;
+    h += `<div class="faixa-ramo" style="left:${left}px;width:${w}px;--cor:${COR[b]}"></div>`;
+    const pts = noRamo(b);
+    for (let i = 1; i <= 4; i++) h += `<div class="anel ${pts >= ANEIS[i] ? 'aberto' : ''}" style="left:${left}px;width:${w}px;top:${yLinha(LINHA_ANEL[i])}px;--cor:${COR[b]}"><span data-b="${b}" data-i="${i}" style="left:${COL - 18}px">${ANEIS[i]}</span></div>`;
+    h += `<div class="nome-ramo" data-b="${b}" style="left:${X0 + RAMO_I[b] * LARG + 2 * COL}px;--cor:${COR[b]}"><b>${RAMOS[b].nome}</b><small><em>${pts}</em> pontos${proximo(b)}</small></div>`;
+  }
+  let svg = '<svg viewBox="0 0 1060 660" aria-hidden="true">';
+  for (const n of NOS) {
+    const pais = Object.keys(n.req ?? {}).map((id) => [id, false]).concat((n.reqAny ?? []).map((id) => [id, true]));
+    for (const [id, ou] of pais) {
+      const p = N[id];
+      svg += `<line x1="${xDe(p)}" y1="${yDe(p.pos[1])}" x2="${xDe(n)}" y2="${yDe(n.pos[1])}" class="${rank[id] > 0 && rank[n.id] > 0 ? 'acesa' : ''} ${ou ? 'ou' : ''}" style="--cor:${COR[n.b]}"/>`;
+    }
+  }
+  svg += '</svg>';
+  h = svg + h;
+  for (const n of NOS) {
+    const e = estado(n), r = rank[n.id];
+    const desligado = votosComprados().includes('vow_steady_hand') && n.sub === 'crit';
+    const cls = ['no', n.notable ? 'notavel' : '', n.vow ? 'voto' : '', r > 0 ? 'aceso' : '', r >= n.max ? 'cheio' : '', e.pode && livres > 0 && !e.anula.length ? 'livre' : '',
+      !e.aberto ? 'trancado' : (e.faltaReq.length || e.faltaAny) ? 'semreq' : '', e.anula.length || desligado ? 'anula' : ''].join(' ');
+    h += `<button class="${cls}" data-id="${n.id}" style="left:${xDe(n)}px;top:${yDe(n.pos[1])}px;--cor:${COR[n.b]}" aria-label="${n.name}${n.notable ? ', notável' : ''}${n.vow ? '' : `, ${r} de ${n.max}`}"><img src="${icone(n)}" alt=""><b>${r}/${n.max}</b></button>`;
+  }
+  a.innerHTML = h;
+  a.querySelectorAll('.no').forEach((el) => {
+    const n = N[el.dataset.id];
+    el.addEventListener('click', () => clica(n, el));
+    el.addEventListener('mouseenter', (ev) => mostra(n, ev));
+    el.addEventListener('mousemove', posiciona);
+    el.addEventListener('mouseleave', () => { esconde(); numeros(null); });
+    el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); mostra(n, { clientX: r.right, clientY: r.top }); });
+    el.addEventListener('blur', () => { esconde(); numeros(null); });
+  });
+  a.querySelectorAll('.anel span').forEach((s) => {
+    const b = s.dataset.b, i = Number(s.dataset.i), pts = noRamo(b);
+    s.addEventListener('mouseenter', (ev) => carta(COR[b], `Anel ${i} do ${RAMOS[b].nome}`, `abre com ${ANEIS[i]} pontos no ${RAMOS[b].nome}`,
+      [`Você tem ${pts} pontos neste ramo. Só os pontos do próprio ramo contam.`, pts >= ANEIS[i] ? 'Aberto.' : `<span class="falta">Faltam ${ANEIS[i] - pts}.</span>`, i === 4 ? 'O anel 4 é o dos Votos.' : ''].filter(Boolean), ev));
+    s.addEventListener('mousemove', posiciona); s.addEventListener('mouseleave', esconde);
+  });
+}
+function proximo(b) {
+  const pts = noRamo(b), prox = ANEIS.find((x) => x > pts);
+  return prox === undefined ? ' · todos os anéis' : ` · ${prox === 22 ? 'Voto' : 'anel ' + ANEIS.indexOf(prox)} em ${prox - pts}`;
+}
+function mostra(n, ev) {
+  const e = estado(n), r = rank[n.id];
+  const linhas = [];
+  if (n.vow) {
+    const V = VOTO[n.id];
+    linhas.push(`<span class="ganho">Ganho: ${V.ganho}.</span>`, `<span class="falta">Fraqueza: ${V.fraq}.</span>`);
+    for (const id of e.anula) linhas.push(`<span class="falta">Este Voto anula ${N[id].name.replace('Voto: ', '')}: ${n.id === 'vow_banked_ember' ? 'as cadeias de abate só disparam na suprema' : 'as brasas guardadas não disparam cadeias'}.</span>`);
+    if (n.id === 'vow_steady_hand' && NOS.some((x) => x.sub === 'crit' && rank[x.id] > 0)) linhas.push(`<span class="falta">Os seus ${NOS.filter((x) => x.sub === 'crit').reduce((s, x) => s + rank[x.id], 0)} pontos em Crítico deixam de valer.</span>`);
+  } else linhas.push((n.max > 1 ? 'Por ponto: ' : '') + n.text);
+  if (!e.aberto) linhas.push(`<span class="falta">Abre com ${e.anel} pontos no ${RAMOS[n.b].nome} (você tem ${e.pts}).</span>`);
+  for (const [id, q] of e.faltaReq) linhas.push(`<span class="falta">Precisa de ${q} em ${N[id].name}.</span>`);
+  if (e.faltaAny) linhas.push(`<span class="falta">Precisa de 1 em ${e.faltaAny.map((id) => N[id].name).join(' ou ')}.</span>`);
+  if (r >= n.max) linhas.push('<span class="nota">Comprado.</span>');
+  else if (e.pode && livres === 0) linhas.push('<span class="nota">Sem pontos de Talento: cada nível dá 1.</span>');
+  const tipo = n.vow ? 'Voto' : n.notable ? 'notável' : `${r} de ${n.max}`;
+  carta(n.vow ? '#ffc04a' : COR[n.b], n.name, n.vow ? `${RAMOS[n.b].nome} · Voto · troca grande, sem volta até redistribuir` : `${RAMOS[n.b].nome} · ${RAMOS[n.b].subs[n.sub] ?? 'raiz'} · ${tipo}`, linhas, ev);
+  if (e.pode && livres > 0) numeros(fichaCom(n.id));
+}
+function clica(n, el) {
+  const e = estado(n);
+  if (!e.pode || livres <= 0) { el.animate([{ translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 200 }); som(90, .18, 'square', .1); return; }
+  if (n.vow) { pedeVoto(n); return; }
+  compra(n);
+}
+function compra(n) {
+  const antes = fichaCom();
+  livres--; rank[n.id]++;
+  tudo(); ultimo = antes; numeros(null);
+  const novo = document.querySelector(`.no[data-id="${n.id}"]`); novo.classList.add('recebe');
+  som(330, .1, 'triangle'); setTimeout(() => som(n.vow ? 990 : n.notable ? 700 : 440, n.vow ? .5 : .2, 'triangle'), 80);
+  if (ANEIS.includes(noRamo(n.b))) setTimeout(() => som(880, .3, 'triangle'), 220);
+}
+// Voto pede confirmação: a fraqueza muda a build.
+let votoPendente = null;
+function pedeVoto(n) {
+  votoPendente = n; esconde();
+  const V = VOTO[n.id], e = estado(n);
+  $('#conf-titulo').textContent = n.name.replace('Voto: ', 'Voto: ');
+  $('#conf-texto').textContent = `Ganho: ${V.ganho}.`;
+  $('#conf-fraq').textContent = `Fraqueza: ${V.fraq}.` + (e.anula.length ? ` Anula ${e.anula.map((id) => N[id].name.replace('Voto: ', '')).join(', ')}.` : '');
+  $('#conf-sim').textContent = 'Fazer o Voto';
+  $('#confirma').classList.add('aberta'); $('#conf-sim').focus();
+}
+function desenhaPoco() {
+  const b = $('#brasas'); b.innerHTML = '';
+  for (let i = 0; i < Math.min(livres, 5); i++) b.insertAdjacentHTML('beforeend', `<img class="tingida" src="${GL.ember}" alt="">`);
+  $('#conta').innerHTML = `${livres === 0 ? 'nenhum ponto' : livres === 1 ? '1 ponto' : livres + ' pontos'}<small>de Talento · ${gastos()} gastos</small>`;
+  $('#poco').classList.toggle('tem', livres > 0);
+}
+function desenhaSoma() {
+  const somas = {};
+  const semCrit = votosComprados().includes('vow_steady_hand');
+  for (const n of NOS) if (rank[n.id] > 0) for (const [k, v] of Object.entries(n.mods)) {
+    if (semCrit && /^crit/.test(k)) continue;
+    somas[k] ??= { v: 0, b: n.b }; somas[k].v += v * rank[n.id];
+  }
+  const regras = NOS.filter((n) => rank[n.id] > 0 && n.notable && n.trig);
+  const chips = Object.entries(somas).sort((a, b) => b[1].v - a[1].v).map(([k, s]) => `<span class="chip" style="--cor:${COR[s.b]}"><b>+${br(s.v, s.v % 1 ? 1 : 0)}</b><small>${NOME_STAT[k] ?? k}</small></span>`);
+  const notaveis = NOS.filter((n) => rank[n.id] > 0 && n.notable).map((n) => `<span class="chip regra" style="--cor:${COR[n.b]}"><b>◆ ${n.name}</b></span>`);
+  $('#chips').innerHTML = chips.concat(notaveis).join('') || '<span class="vazia">Nenhum talento ainda.</span>';
+}
+function desenhaVotos() {
+  const vs = votosComprados();
+  $('#votos-lista').innerHTML = '<h3>Votos</h3>' + (vs.length ? vs.map((id) => `<p class="v">${N[id].name.replace('Voto: ', '')}</p><p class="fraq">${VOTO[id].fraq}</p>`).join('')
+    : `<p>Nenhum ainda. O primeiro abre com 22 pontos num ramo${noRamo('blood') >= 22 ? ': o Sangue já chegou.' : ` (o Sangue está a ${22 - noRamo('blood')}).`}</p>`);
+}
+function tudo() { desenhaPoco(); desenhaArvore(); desenhaSoma(); desenhaVotos(); }
+
+const conf = $('#confirma');
+const fecha = () => { conf.classList.remove('aberta'); votoPendente = null; };
+$('#conf-nao').addEventListener('click', fecha);
+conf.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); });
+$('#conf-sim').addEventListener('click', () => {
+  conf.classList.remove('aberta');
+  if (votoPendente) { const n = votoPendente; votoPendente = null; compra(n); return; }
+  const antes = fichaCom();
+  livres += gastos(); for (const id of Object.keys(rank)) rank[id] = 0; gratis = false;
+  tudo(); ultimo = antes; numeros(null); som(160, .4, 'sawtooth', .1);
+});
+$('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', gratis ? '1 grátis nesta Era' : 'custa 408 de ouro',
+  ['Devolve todos os pontos de Talento, Votos incluídos. Os ranks de skill não mudam: eles têm pontos próprios.'], e));
+$('#redistribuir').addEventListener('mousemove', posiciona);
+$('#redistribuir').addEventListener('mouseleave', esconde);
+$('#redistribuir').addEventListener('click', () => {
+  esconde(); votoPendente = null;
+  $('#conf-titulo').textContent = 'Redistribuir';
+  $('#conf-texto').textContent = `Devolver os ${gastos()} pontos de Talento? Os ranks de skill ficam como estão.`;
+  $('#conf-fraq').textContent = gratis ? 'Grátis desta vez: 1 por Era. Depois, 408 de ouro.' : 'Custa 408 de ouro.';
+  $('#conf-sim').textContent = 'Devolver';
+  conf.classList.add('aberta'); $('#conf-sim').focus();
+});
+
+let audio;
+function som(f, dur, tipo, vol = .14) {
+  try { audio ??= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch { /* sem som */ }
+}
+function carta(cor, nome, base, linhas, e) {
+  const c = $('#carta'); c.style.setProperty('--cor', cor);
+  c.innerHTML = `<div class="faixa"><div class="nome">${nome}</div>${base ? `<div class="base">${base}</div>` : ''}</div>` + linhas.map((l) => `<p>${l}</p>`).join('');
+  c.style.display = 'block'; posiciona(e);
+}
+function posiciona(e) {
+  const c = $('#carta');
+  let x = Math.min(innerWidth - c.offsetWidth - 12, e.clientX + 18);
+  const y = Math.min(innerHeight - c.offsetHeight - 12, e.clientY + 18);
+  const n = $('.numeros').getBoundingClientRect();
+  if (e.clientX < n.left && x + c.offsetWidth > n.left && y < n.bottom) x = e.clientX - c.offsetWidth - 18;
+  c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
+}
+function esconde() { $('#carta').style.display = 'none'; }
+function encaixaTela() {
+  const p = document.querySelector('.palco'), r = document.querySelector('#mesa');
+  const k = Math.min(1, (p.clientHeight - 8) / r.offsetHeight, (p.clientWidth - 16) / r.offsetWidth);
+  r.style.scale = k < 1 ? k.toFixed(3) : '';
+}
+addEventListener('resize', encaixaTela);
+tudo(); numeros(null); encaixaTela();
+</script>
+</body>
+</html>
