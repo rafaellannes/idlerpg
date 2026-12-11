@@ -4,7 +4,7 @@ import type { Command } from '../../bridge/protocol';
 import type { MilestoneView, SkillView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, Numero } from '../kit';
-import { glyphIcon, itemIcon, skillIcon } from '../icons';
+import { glyphIcon, insigniaGlyph, itemIcon, skillIcon } from '../icons';
 import { HeroSprite, HERO_STRIKE_H, HERO_STRIKE_W } from '../heroSprite';
 import { prefs } from '../prefs';
 import { selectTab } from '../nav';
@@ -23,12 +23,8 @@ import slashUrl from '../../assets/fx/slash.png';
 type Kind = SkillView['kind'];
 const KINDS: Kind[] = ['main', 'area', 'buff', 'ultimate'];
 
-/** Glifo de cada Insígnia (só desenho; elas ainda não têm arte própria). */
-const INS_GLYPH: Record<string, string> = {
-  brutality: 'power', wide: 'area', bleed: 'blood', conv_light: 'light', conv_fire: 'fire', conv_cold: 'cold', chain: 'targets', haste: 'speed',
-  quick_cd: 'time', execute: 'boss', stun: 'stun', vamp: 'blood', duration: 'time', spark: 'light', shatter: 'crit', embers: 'fire', fuse: 'power',
-};
-const insGlyph = (id: string) => glyphIcon(INS_GLYPH[id] ?? 'power');
+/** Glifo de cada Insígnia (só desenho; os medalhões ainda não chegaram: src/ui/insigniaKit.tsx). */
+const insGlyph = insigniaGlyph;
 
 type Preview = { dps: number; life: number; ehp: number };
 type Hover = { title: string; base?: string; text?: string; note?: string; color: string; at: DOMRect; preview?: Preview | null; actions?: ComponentChildren };

@@ -2332,3 +2332,46 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .opcoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px 16px 20px; gap: 18px; }
   .op-era { grid-column: 1 / -1; }
 }
+
+/* ---- Insígnias: base da tela nova (F10; src/ui/insigniaKit.tsx), ainda sem tela visível ----
+   Medalhão: a mesma peça para as 17, a família é o metal (DECISOES, 2026-12-11). A arte provisória (o glifo num medalhão
+   liso na cor da família) sai sozinha quando a F8 mandar src/assets/insignias/<id>-64.png e -32.png. */
+:is(.ins-medalhao, .ins-familia).fam-force { --m-aro: #8a5a2a; --m-fundo: #5a1410; --m-nome: var(--bronze); }
+:is(.ins-medalhao, .ins-familia).fam-element { --m-aro: #c8c8d4; --m-fundo: #262833; --m-nome: var(--pedra-clara); }
+:is(.ins-medalhao, .ins-familia).fam-trigger { --m-aro: #b8361a; --m-fundo: #23120f; --m-nome: var(--brasa); }
+.ins-medalhao { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; padding: 0;
+  background: none; border: 0; cursor: pointer; }
+.ins-medalhao.m32 { width: 44px; height: 44px; } /* alvo de toque de 44 px em volta da peça de 32 */
+.ins-medalhao .arte { position: relative; width: 64px; height: 64px; image-rendering: pixelated; pointer-events: none; }
+.ins-medalhao.m32 .arte { width: 32px; height: 32px; }
+.ins-medalhao.provisoria::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 3px solid var(--m-aro);
+  background: var(--m-fundo); box-shadow: inset 0 0 0 2px #0008, inset 0 0 10px #000; }
+.ins-medalhao.provisoria.fam-trigger::before { box-shadow: inset 0 0 0 2px #0008, inset 0 0 10px #000, 0 0 8px #f07a2466; }
+.ins-medalhao.m32.provisoria::before { inset: 6px; border-width: 2px; }
+.ins-medalhao.provisoria .arte { width: 28px; height: 28px; object-fit: scale-down;
+  filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }
+.ins-medalhao.m32.provisoria .arte { width: 14px; height: 14px; } /* metade exata do glifo de 28: escala inteira, sem pixel torto */
+/* escolhida: um anel de brasa por fora da peça (não muda o tamanho de nada) */
+.ins-medalhao[aria-pressed='true']::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brasa);
+  box-shadow: 0 0 8px #f0862a88; pointer-events: none; }
+.ins-medalhao.nao-cabe { filter: grayscale(1) brightness(0.55); }
+.ins-medalhao:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.ins-medalhao .qt { position: absolute; right: 2px; bottom: 0; font: 700 var(--fs-m)/1 var(--t-num); color: var(--osso); text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+/* o ▲ numa plaquinha escura: solto em cima do aro, sumia no metal */
+.ins-medalhao .sobe { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 1px; padding: 1px 2px; font: 700 var(--fs-s)/1 var(--t-num);
+  color: var(--good); text-shadow: 0 1px 0 #000; background: #0d0a11e6; border: 1px solid #2e4a32; }
+.ins-medalhao .sobe img { width: 14px; height: 14px; object-fit: contain; image-rendering: pixelated; }
+/* prateleira: as três famílias, sempre à vista, com o nome no metal da família e uma linha do que ela faz */
+.ins-prateleira { display: grid; gap: 14px; }
+.ins-familia h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font: 400 var(--fs-l)/1.2 var(--t-titulo); color: var(--m-nome); }
+.ins-familia h3 small { font: italic var(--fs-m)/1.3 var(--t-texto); color: var(--pedra); }
+.ins-medalhoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 64px; }
+.ins-medalhoes .vazia { font: italic var(--fs-m) var(--t-texto); color: var(--po); }
+/* prévia em três números: ícone, nome, barra do que sobe e o valor com sinal (o zero é traço) */
+.ins-previa { display: grid; grid-template-columns: 28px max-content minmax(48px, 200px) 64px; align-items: center; gap: 8px 10px; }
+.ins-linha { display: contents; }
+.ins-linha img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.ins-linha .rot { font: var(--fs-m) var(--t-titulo); color: var(--pedra-clara); }
+.ins-linha .v { font: 700 var(--fs-l) var(--t-num); text-align: right; color: var(--po); white-space: nowrap; }
+.ins-linha.sobe .v { color: var(--good); }
+.ins-linha.desce .v { color: var(--danger); }

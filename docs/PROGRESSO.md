@@ -1067,3 +1067,17 @@ coordenação), que também tira a Insígnia aleatória do vendedor.
 
 `objective.paths` no snapshot e os dois botões no HUD. No celular em pé aparece só o melhor caminho (`paths.best`), num botão ao lado do texto, sem tirar altura da arena;
 caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
+- **F10, base da tela de Insígnias (2026-12-11, pedido da coordenação; ainda sem tela visível):** peças do kit em
+  `src/ui/insigniaKit.tsx`, prontas para o esqueleto que a coordenação refaz quando a F8 mandar os medalhões revisados.
+  - `Medalhao`: um clique escolhe, dois usam. A que não cabe fica apagada, com o motivo do worker no nome. O ▲ leva o
+    ícone de cada número que sobe (chefe, área, escudo), e a pilha mostra a quantidade.
+  - `PrateleiraInsignias`: sempre as três famílias, com nome e uma linha do que fazem; a vazia diz "Nenhuma guardada".
+  - `PreviaTres`: dano no alvo, limpeza e defesa do `gain` da F13, com sinal, traço no zero e barra só do que sobe.
+  - `sacolaDaSkill`: junta `trades.insignia.owned` com `insigniaRules` e `insigniaOptions` da skill.
+  - Arte: `insigniaArt(id, 64 | 32)` lê `src/assets/insignias/<id>-64.png` e `-32.png`, os nomes do branch da F8.
+    Sem esses arquivos, a arte provisória é o glifo (`insigniaGlyph`, que a tela de Skills agora usa daqui) num
+    medalhão liso no metal da família.
+  - Testes: 11 de componente; no navegador, em 360 e 1440, nada mais largo que a tela, medalhões de 44 px ou mais,
+    toda imagem carregada e escolher não mexe em nenhuma caixa. Capturas em `docs/auditoria/2026-12-11-f10/insignias-base/`.
+  - Falta ao ligar: a tela de Skills ainda acende o ▲ só pelo `gain.single`; trocar pelos três números quando a base
+    entrar na tela, junto com a carta (motivo, dependência, prévia e o botão de usar).

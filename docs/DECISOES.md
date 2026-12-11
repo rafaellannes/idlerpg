@@ -868,3 +868,9 @@ Formato: data — decisão — por quê.
   abates 445 → 516, ouro 411 → 537, bolsa 13 → 10. Toda a diferença vem das duas alavancas do Pátio (experiência em dobro e
   peça para espaço vazio): desligadas, o golden do master passa sem mudança. A prateleira de Insígnias virou a migração
   18 → 19 (a 16 → 17 é da F6 e a 17 → 18 da F11).
+- **Base das Insígnias: arte por arquivo, com reserva provisória (2026-12-11, F10)**: o kit procura o medalhão em
+  `src/assets/insignias/<id>-64.png` e `-32.png`, os nomes que a F8 já usa em `art/insignias/`. Sem o arquivo, usa o
+  glifo num medalhão liso no metal da família. Assim a arte revisada entra sem mexer em código, e nenhum arquivo da F8
+  é copiado antes da revisão dela. A ordem das famílias fica numa constante da UI, conferida em teste contra
+  `INSIGNIA_FAMILIES`: importar a constante de `schemas.ts` levaria o zod para o pacote da tela. O ▲ e a prévia
+  tratam como zero o ganho abaixo de 0,05%, porque a tela arredonda para 0,1% e mostraria "+0%".

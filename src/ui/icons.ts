@@ -75,3 +75,22 @@ export const ATTR_ICON: Readonly<Record<string, string>> = byName(attrs);
 export function attrIcon(id: string): string | undefined {
   return ATTR_ICON[id];
 }
+
+const insignias = import.meta.glob<string>('../assets/insignias/*.png', { eager: true, query: '?url', import: 'default' });
+/**
+ * Medalhões das Insígnias (F8: a mesma peça para as 17, a família é o metal), `<id>-64.png` e `<id>-32.png`. Enquanto não
+ * chegam, `insigniaArt` devolve undefined e o kit usa a arte provisória (`insigniaGlyph`).
+ */
+export const INSIGNIA_ART: Readonly<Record<string, string>> = byName(insignias);
+export function insigniaArt(id: string, px: 32 | 64): string | undefined {
+  return INSIGNIA_ART[`${id}-${px}`];
+}
+
+/** Glifo de cada Insígnia: a arte provisória, até chegarem os medalhões (só desenho, não diz regra). */
+const INSIGNIA_GLYPH: Readonly<Record<string, string>> = {
+  brutality: 'power', wide: 'area', bleed: 'blood', conv_light: 'light', conv_fire: 'fire', conv_cold: 'cold', chain: 'targets', haste: 'speed',
+  quick_cd: 'time', execute: 'boss', stun: 'stun', vamp: 'blood', duration: 'time', spark: 'light', shatter: 'crit', embers: 'fire', fuse: 'power',
+};
+export function insigniaGlyph(id: string): string | undefined {
+  return glyphIcon(INSIGNIA_GLYPH[id] ?? 'power');
+}
