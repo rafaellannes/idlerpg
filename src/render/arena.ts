@@ -29,6 +29,7 @@ import fxRachaUrl from '../assets/fx/racha.png';
 import fxSangueUrl from '../assets/fx/sangue.png';
 import celulaUrl from '../assets/ui/celula-bolsa.png';
 import { BADGE_BORDER, BADGE_LIFE, BADGE_LIFT, badgeLayout } from './badge';
+import { STAIN_BURST, STAIN_COLOR, STAIN_DEFAULT, STAIN_SCORCH, StainField, stainTexture } from './stains';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -507,6 +508,10 @@ export class Arena {
   private badge: Container | null = null;
   private badgeRise = 0;
   private badgeFrame: Texture | null = null;
+  /** Manchas no chão até a sala acabar (a horda deixa o registro da luta; ver stains.ts). */
+  private readonly stains: StainField;
+  private readonly stainTex: Texture;
+  private stainsBig = 0;
   private time = 0;
   private readonly rng: Rng;
   private readonly observer: ResizeObserver;
@@ -524,6 +529,8 @@ export class Arena {
     this.air = new EraAir(airArt, this.rng);
     this.overlay = new HeroOverlay(heroSheet.textureSource);
     this.pyre = new PyreField({ ember: fxArt.brasa, glow: this.atlas.glow }, TILE);
+    this.stainTex = stainTexture(fxArt.sangue);
+    this.stains = new StainField(this.stainTex, () => this.opts.reduceFx());
     // Moldura do selo do estouro (a célula da bolsa, a mesma do kit), em pixel duro.
     void Assets.load<Texture>(celulaUrl).then((t) => { t.source.scaleMode = 'nearest'; this.badgeFrame = t; }).catch(() => undefined);
     this.vowMarks = new VowMarks(heroSheet.textureSource, fxArt.racha, fxArt.brasa, (t) => this.overlay.silhouette(t));
@@ -536,6 +543,8 @@ export class Arena {
     this.emberEdge.position.set(-EDGE_MARGIN, -EDGE_MARGIN);
     this.emberEdge.scale.set(EDGE_PX);
     this.emberEdge.visible = false;
+    // Manchas logo acima do piso: a escuridão da sala passa por cima delas como passa pelo chão.
+    this.world.addChildAt(this.stains.layer, this.world.getChildIndex(this.floor) + 1);
     this.fade.tint = 0x050208;
     this.fade.alpha = 0;
     // Rocha fora da sala bem apagada (a fumaça do ar da Era cobre a grade dos blocos); a vinheta do CSS escurece
@@ -796,6 +805,7 @@ export class Arena {
       floorTint: Number(this.floor.tint), heroTint: Number(this.heroBody.tint), heat: this.heat ?? 0, emberEdge: this.emberEdge.visible ? this.emberEdge.alpha : 0,
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
+      stains: this.stains.count, stainsBig: this.stainsBig,
       badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
       badgeFramed: this.badge?.children[0] instanceof NineSliceSprite ? 1 : 0,
       monsters: this.monsters.size, monstersHd: [...this.monsters.values()].filter((v) => v.art).length, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
@@ -814,6 +824,8 @@ export class Arena {
     this.overlay.destroy();
     this.vowMarks.destroy();
     this.pyre.destroy();
+    this.stains.destroy();
+    if (this.stainTex !== this.fxArt.sangue) this.stainTex.destroy(true);
     this.app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
     // Atlas carregado pelo Assets: destruir só os quadros e descarregar a imagem (permite recriar a arena).
     this.heroSheet.destroy();
@@ -1113,6 +1125,7 @@ export class Arena {
 
   private setRoom(view: RoomView): void {
     this.roomKey = '';
+    this.stains.clear();
     this.kinds = view.kinds;
     for (const [id, v] of this.monsters) this.removeMonster(id, v);
     this.clearCorpses();
@@ -1451,6 +1464,10 @@ export class Arena {
         const color = e.tier < 0 ? 0xc07af0 : KIND_PARTICLE[e.kind] ?? 0xffffff;
         this.deathFx(e.x * TILE, e.y * TILE, e.tier, color);
         if (e.kind === 'conjurer') this.conjurerDeath(e.x * TILE, e.y * TILE);
+        if (e.tier >= 0) {
+          const big = e.tier === 3 ? 2.5 : e.tier === 2 ? 1.75 : e.tier === 1 ? 1.5 : 1;
+          this.stains.add(e.x * TILE, e.y * TILE + 2, STAIN_COLOR[e.kind] ?? STAIN_DEFAULT, big, this.rng.next());
+        }
         if (e.kind === 'brood' && this.swarmOn) this.swarmKills++;
         if (e.tier >= 0) {
           this.streak++;
@@ -2786,6 +2803,9 @@ export class Arena {
     const color = special ? '#ffe28a' : full ? '#ffb040' : '#ffc04a';
     const text = `x${n}${special ? '!' : ''}`;
     if (!full) { this.number(text, x, y - 46, color, false); return; }
+    // A marca do estouro fica no chão até a sala acabar.
+    this.stains.add(x, y, STAIN_SCORCH, STAIN_BURST, this.rng.next());
+    this.stainsBig++;
     // Completo: o "×N" e o ícone da skill num selo só, preso acima da heroína (no alto do mapa, longe dela, o ícone
     // sozinho lia como erro: "um ícone de espada meio perdido na tela").
     this.comboBadge(text, color, this.lastSkill ? this.iconFor(this.lastSkill) : null);

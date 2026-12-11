@@ -1077,6 +1077,12 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   quadrado preto. Agora o ícone e o "×N" formam um selo só, na moldura da célula do kit, preso acima da heroína (o lugar do
   contador de abates), que entra com um pulo e sai inteiro. O ícone carrega já no golpe (antes, o 1º estouro saía sem ele).
   Vitrine `tests/browser/selo.test.ts` em 1440 e 360.
+- **Manchas no chão até a sala acabar** (`src/render/stains.ts`, ideia 2 da nota sobre How Many Dudes?): cada morte deixa
+  uma mancha na cor do monstro (pó de osso, sangue, ectoplasma, icor violeta das crias) e o estouro grande deixa a marca
+  queimada maior. Ficam num anel de 120 (60 com "Reduzir efeitos"), somem na troca de sala, sem passo por quadro. A arte é o
+  estouro de sangue que já existia, passado para cinza tingível, engrossado e em poucos degraus de alfa (pixel duro, na
+  densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Falta: a contagem de
+  crias (ideia 1, depende de dois números no quadro, pergunta feita à coordenação) e o banco pico com a CPU 4×.
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`
