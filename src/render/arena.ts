@@ -103,10 +103,6 @@ const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
 const CONJURER_TINT = 0xe2bcff;
 const CONJURER_AURA = 0xa050ff;
 const CONJURER_RUNE = 0xc890ff;
-/** Arte de que cada tipo novo deriva, enquanto a arte dele não está carregada. */
-const ART_OF: Readonly<Record<string, string>> = { conjurer: 'wraith', brood: 'rupture_spawn' };
-/** Eventos da sala de enxame que a F6 manda e o tipo do quadro do master ainda não tem. */
-type SwarmFx = { t: 'conjure'; x: number; y: number; wind: number } | { t: 'brood'; x: number; y: number; n: number };
 /** Tinta do golpe por elemento (a arte do crescente é brasa; o tinto puxa para gelo ou raio). */
 const EL_TINT: Record<string, number> = { fire: 0xffa060, cold: 0x9fdcff, light: 0xfff29a };
 
@@ -805,7 +801,7 @@ export class Arena {
     this.hx = f.hero.x;
     this.hy = f.hero.y;
     // Monstros. Crias do enxame que surgem neste quadro (a F6 manda um `brood` junto) ganham um surgimento curto.
-    this.broodNow = f.fx.some((e) => (e as FrameFx | SwarmFx).t === 'brood');
+    this.broodNow = f.fx.some((e) => e.t === 'brood');
     let broodPops = 0;
     const m = f.mons;
     for (let i = 0; i + 8 < m.length + 1; i += 9) {
@@ -956,11 +952,8 @@ export class Arena {
   }
 
   private makeMonster(kind: string, tier: number, size: number): MonsterView {
-    // Tipo sem arte própria carregada usa a do tipo de que deriva (as crias e o Conjurador da F6 são Cria da Ruptura e
-    // Aparição repintadas); sem isso, viravam esqueletos.
-    const alias = ART_OF[kind];
-    const skin = this.atlas.monsters[kind] ?? (alias ? this.atlas.monsters[alias] : undefined) ?? this.atlas.monsters.skeleton!;
-    const art = this.monsterArt[kind] ?? (alias ? this.monsterArt[alias] : undefined) ?? null;
+    const skin = this.atlas.monsters[kind] ?? this.atlas.monsters.skeleton!;
+    const art = this.monsterArt[kind] ?? null;
     const root = new Container();
     const body = new Sprite(art ? art.clips.andar.south![0]! : tier === 1 ? skin.elite : tier === 2 ? skin.rare : skin.normal);
     // HD: o clarão é o mesmo quadro somado (aditivo); por código, a silhueta branca pronta.
@@ -1246,29 +1239,6 @@ export class Arena {
     this.addEffect(s, life, (k) => step(s, k), () => this.addPool.give(s));
   }
 
-  /**
-   * Aviso da conjuração: anel violeta que se fecha sobre o Conjurador enquanto ele prepara as crias. Com contorno escuro e
-   * fora da camada aditiva, como os avisos no chão: o anel aditivo sumia no piso claro do Salão.
-   */
-  private conjureRing(x: number, y: number, wind: number): void {
-    for (const [tex, tint, size, alpha] of [
-      [this.fx.solid, 0x6a1fb0, 1, 0.28], [this.fx.ringBold, 0x16041f, 1.1, 0.85], [this.fx.ringBold, 0xb455ff, 1, 1],
-    ] as const) {
-      const s = this.warnPool.take();
-      s.texture = tex;
-      s.anchor.set(0.5);
-      s.tint = tint;
-      s.position.set(x, y);
-      const step = (k: number): void => {
-        const r = ((1 - k) * 2.6 + 1) * TILE * size;
-        s.scale.set((r * 2) / tex.width, (r * 1.5) / tex.height);
-        s.alpha = alpha * (0.5 + k * 0.5);
-      };
-      step(0);
-      this.addEffect(s, wind, step, () => this.warnPool.give(s));
-    }
-  }
-
   /** Troca o texto de um número (soma de golpes): glifos 5×7, centrado. */
   private setNumberText(c: Container, text: string, color: string): void {
     // Reaproveita os sprites dos algarismos (no pico, cada golpe somado destruía e recriava todos: coleta de lixo).
@@ -1352,9 +1322,6 @@ export class Arena {
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
     const reduce = this.opts.reduceFx();
-    const sw = e as FrameFx | SwarmFx;
-    if (sw.t === 'conjure') { this.conjureWarn(sw.x * TILE, sw.y * TILE, sw.wind, (sw as { r?: number }).r); return; }
-    if (sw.t === 'brood') return; // o surgimento sai por cria, quando ela aparece no quadro (broodPop)
     switch (e.t) {
       case 'hit': {
         const px = e.x * TILE;
@@ -1462,12 +1429,10 @@ export class Arena {
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
         break;
       case 'conjure':
-        this.conjureRing(e.x * TILE, e.y * TILE, Math.max(0.2, e.wind));
+        this.conjureWarn(e.x * TILE, e.y * TILE, e.wind);
         break;
       case 'brood':
-        this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, Math.min(18, e.n * 2), 45);
-        this.dustPuff(e.x * TILE, e.y * TILE, 40, 0.5);
-        break;
+        break; // o surgimento sai por cria, quando ela aparece no quadro (broodPop)
       case 'event': {
         if (e.id === 'swarm') { this.swarmEvent(e.state, e.x * TILE, e.y * TILE); break; }
         const chestLike = e.id === 'coffer' || e.id === 'treasure' || e.id === 'ambush';
@@ -1598,7 +1563,6 @@ export class Arena {
         break;
       }
       case 'shockwave':
-      case 'pyre':
       case 'explode': {
         // Explosão de brasa em pixel art (antes, um anel dourado chapado igual para tudo): cresce e esquenta com o elo;
         // a onda sai achatada pela câmera, com poeira; o estouro, redondo, com clarão no miolo e faíscas.
@@ -1625,7 +1589,6 @@ export class Arena {
         this.burst(x, y - 8, 0xbfe8ff, 5, 70);
         break;
       }
-      case 'bank':
       case 'embers': {
         // Brasas: chama curta onde caem (o círculo em brasa fica no chão enquanto dura; ver syncGround).
         this.addSprite(this.fx.disc, x, y, 0xff7a2a, 0.3, (s, k) => {

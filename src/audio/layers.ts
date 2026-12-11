@@ -45,10 +45,9 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
     // Mercador Errante chegou à sala: som próprio (moedas e sino), para quem não estava olhando.
     else if (e.t === 'event' && e.id === 'merchant' && e.state === 'appear') out.push({ name: 'merchant', delay: 0, semis: 0 });
-    // Sala de enxame (F6): zumbido ao entrar (a sala cheia antes da luta) e o som da conjuração ('conjure' ainda não está
-    // no tipo do quadro do master: comparado como texto).
+    // Sala de enxame (F6): zumbido ao entrar (a sala cheia antes da luta) e o som da conjuração.
     else if (e.t === 'event' && e.id === 'swarm' && e.state === 'active') out.push({ name: 'swarm', delay: 0, semis: 0 });
-    else if ((e.t as string) === 'conjure') out.push({ name: 'conjure', delay: 0, semis: 0 });
+    else if (e.t === 'conjure') out.push({ name: 'conjure', delay: 0, semis: 0 });
     else if (e.t === 'miss' && e.kind === 'block') block = true;
     else if (e.t === 'trig' && e.e === 'pyre') pyre = true;
     else if (e.t === 'trig') {

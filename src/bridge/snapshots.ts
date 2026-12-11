@@ -53,11 +53,6 @@ export interface FrameSnapshot {
   haz: number[];
   /** Invocações de gatilho: x, y, tipo (índice em triggers.json → summons), fração do tempo que falta. */
   summons: number[];
-  /**
-   * Pira Adormecida: brasas guardadas no chão (pares x, y), até `hero.bankMax`. Estado, não evento: a arena desenha o que
-   * vier, então sobrevive à aba escondida e à troca de sala.
-   */
-  bank?: number[];
   events: EventView[];
   fx: FrameFx[];
   cds: number[];
