@@ -599,3 +599,9 @@ Formato: data — decisão — por quê.
     - Impacto: fora do Salto, que já atordoa sempre.
     - Não coberto, porque depende do marco escolhido e não da skill: converter para um elemento diferente com o mesmo percentual do marco (vale o do marco; a Brasa sobre o Trovão do marco não converte nada); Impacto no Desencadear do rank 5 (o atordoar geral já é maior).
     - O preset da Muralha troca a Corrente das Lâminas pelo Carrasco.
+- **Insígnias: a família é o material da peça (2026-12-11)**: o usuário rejeitou o 1º esqueleto ("Não ficou legal, nem dá pra identificar direito as famílias, o elemento e o gatilho não têm nada a ver... Não gostei"), em que as famílias eram três formas desenhadas em CSS (losango, círculo e estrela). Escolheu "mesma peça, metal diferente": as 17 Insígnias usam a mesma silhueta, um medalhão em pixel art feito pela F8 no FLUX local, e a família é o material que preenche a peça inteira:
+  - **Força**: bronze escuro com placa vermelho-sangue.
+  - **Elemento**: prata com a pedra na cor do elemento.
+  - **Gatilho**: ferro em brasa rachado.
+  - **No centro**: o glifo próprio de cada uma, que deixa de se repetir.
+  - **Próximos passos**: o esqueleto `prototipo-insignias/` é refeito com essa arte antes de pedir nova aprovação. A simulação (F13) segue sem mudança.

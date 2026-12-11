@@ -143,3 +143,16 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
   (contraste e alvo dos "+"), atalho de uma tecla (nível A). Correção na F9, depois da F0a.
 - 2026-12-10: F0b terminou (`87ee534`, `bdefd73`); `combat.ts` livre, F4 parte A aberta. F3 segue esperando a F0a
   (`arena.ts`, `room.ts`, `rooms.json`, `snapshot.ts`, `snapshots.ts` e `schemas.ts` ainda sem commit na pasta principal).
+
+## Versão de teste para o usuário (2026-12-11, usuário: "sem pressa, quero uma versão divertida")
+
+Não sai versão parcial. A versão só vai para o usuário com tudo abaixo no master, conferido pela coordenação jogando e medindo:
+
+- [ ] Pátio mais curto e com o motivo à vista no HUD (F1 parte 13)
+- [ ] Salas variadas e sala de enxame com o Elite Conjurador (F6), com o visual da F3b
+- [ ] Árvore nova, Votos e gatilho cedo (F11), com os ícones da F8, e a tela de Talentos (F12)
+- [ ] Visuais dos Votos e das cadeias agrupadas (F3b)
+- [ ] Insígnias: simulação (F13), arte do medalhão (F8), esqueleto aprovado, tela (F10) e prateleira (F1)
+- [ ] Telas: Filtro e Opções (F10c), Crisol (F10b), Mercador Errante (F10b)
+- [ ] Teste de toque estável (F10)
+- [ ] Coordenação: jogar 30–60 min no navegador (parado e ativo), `npm run personas`, `diversao.ts` (cadeias e abates em massa na 1ª hora) e `npm run test:all` limpos; só então avisar o usuário
