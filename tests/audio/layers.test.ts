@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { SEMIS_PER_LINK, layerSounds, phaseSound } from '../../src/audio/layers';
+import { BurstTracker } from '../../src/render/burst';
 import type { FrameFx } from '../../src/sim/combat';
 
 describe('layerSounds', () => {
@@ -89,5 +90,28 @@ describe('phaseSound', () => {
     // Act + Assert
     expect([phaseSound('fight', 'toExit'), phaseSound('fight', 'done'), phaseSound('toExit', 'toExit'), phaseSound(null, 'toExit'), phaseSound('fight', 'dead')])
       .toEqual(['clear', 'clear', null, null, null]);
+  });
+});
+
+describe('layerSounds no estouro em massa e no Abrasado', () => {
+  it('deve tocar o estouro grave no completo e nada a mais em mortes poucas', () => {
+    // Arrange
+    const deaths = (n: number): FrameFx[] => Array.from({ length: n }, () => ({ t: 'die', x: 1, y: 1, kind: 'skeleton', tier: 0 }));
+    const bursts = new BurstTracker();
+
+    // Act
+    const few = layerSounds(deaths(3), bursts).map((l) => l.name);
+    const many = layerSounds(deaths(12), bursts).map((l) => l.name);
+
+    // Assert
+    expect([few, many]).toEqual([[], ['mass']]);
+  });
+
+  it('deve tocar o som do Abrasado depois da luz juntando (0,9 s)', () => {
+    // Act
+    const layers = layerSounds([{ t: 'drop', x: 1, y: 1, r: 3, label: 'item', better: false }]);
+
+    // Assert
+    expect(layers).toEqual([{ name: 'drop3', delay: 0.9, semis: 0 }]);
   });
 });

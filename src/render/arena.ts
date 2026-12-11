@@ -33,6 +33,8 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
+import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
+import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, HitStop, Trauma, shakeNoise } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
@@ -91,8 +93,21 @@ export interface ArenaOptions {
   reduceFx: () => boolean;
   /** Números de dano: todos, só críticos (e dano recebido) ou nenhum (Opções). */
   damageNumbers?: () => 'all' | 'crit' | 'off';
+  /**
+   * Intensidade dos efeitos (Opções, 0 a 1; padrão 1): opacidade dos efeitos de luz e da poeira e quantidade de
+   * partículas. A heroína, os avisos de ameaça, o clarão no monstro atingido e os números não mudam.
+   */
+  fxIntensity?: () => number;
   testMode: boolean;
 }
+
+/**
+ * Teto de efeitos vivos e de corpos. Com a aba escondida o navegador para de desenhar, mas os frames da simulação continuam
+ * chegando (1 por segundo, com todos os eventos do segundo): sem teto, os efeitos e corpos se acumulavam sem fim (memória e
+ * travamento na volta). Acima do teto, os mais antigos acabam na hora; o estouro da volta continua, com os mais novos.
+ */
+export const MAX_EFFECTS = 900;
+export const MAX_CORPSES = 60;
 
 /** Monstro em alta definição (atlas do PixelLab): clipes por direção desenhada, altura e largura lógicas. */
 interface MonsterArt {
@@ -252,6 +267,8 @@ export class Arena {
   private heroPx = 0; private heroPy = 0;
   /** Relógio das brasas e gotas da Marca e da Febre em volta da heroína. */
   private modeSparkT = 0;
+  /** Relógio das partículas das doenças nela. */
+  private ailSparkT = 0;
   /** Números de golpe vivos (onde nasceram, última soma, grupo, valor, elo e cor): somas por alvo e por aglomerado. */
   private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string }[] = [];
   private liveNumbers = 0;
@@ -345,6 +362,16 @@ export class Arena {
   private readonly kickReady = new Map<string, number>();
   /** Mortes neste frame: elite e raro só pausam a tela quando morrem poucos de uma vez. */
   private frameDeaths = 0;
+  /** Estouro em massa relativo à build (render/burst.ts) e ícones das skills para o crédito no centro do estouro. */
+  private readonly bursts = new BurstTracker();
+  private readonly icons = new Map<string, Texture | null>();
+  /** Última skill que a heroína lançou (crédito do estouro). */
+  private lastSkill: string | null = null;
+  /** Estouros por tratamento desde o começo (a vitrine e o banco contam a frequência de cada um). */
+  private readonly burstCount = { none: 0, light: 0, medium: 0, full: 0 };
+  /** Mortes guardadas enquanto a aba está escondida (o estouro da volta) e onde foi a última leva. */
+  private hiddenDeaths = 0;
+  private hiddenAt: { x: number; y: number } | null = null;
   /** Último contragolpe com clarão (o bloqueio que revida pode disparar muitos seguidos). */
   private counterFxAt = -Infinity;
   /** Reforço da luz da heroína (subida de nível), decai. */
@@ -606,6 +633,7 @@ export class Arena {
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
       trigDrawn: this.trigFx.spent, chainLabels: this.chainLabels.spent,
+      burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
     };
   }
 
@@ -724,6 +752,11 @@ export class Arena {
         v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; v.flash.alpha = 0;
         v.aura?.destroy(); v.aura = null;
         this.corpses.push({ v, at: this.time });
+        if (this.corpses.length > MAX_CORPSES) {
+          const old = this.corpses.shift()!;
+          old.v.root.destroy({ children: true });
+          old.v.shadow.destroy();
+        }
       } else this.removeMonster(id, v);
     }
     this.syncShots(f);
@@ -733,11 +766,36 @@ export class Arena {
     this.chainLabels.reset();
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
+    let bx = 0; let by = 0; let bn = 0; let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
     for (const e of f.fx) {
       if (e.t === 'hit' && e.who === 'm') this.frameHeroHits++;
-      else if (e.t === 'die') this.frameDeaths++;
+      else if (e.t === 'die') {
+        this.frameDeaths++;
+        if (e.tier >= 0) {
+          bn++; bx += e.x; by += e.y;
+          minX = Math.min(minX, e.x); maxX = Math.max(maxX, e.x); minY = Math.min(minY, e.y); maxY = Math.max(maxY, e.y);
+        }
+      } else if (e.t === 'cast' && e.skill !== 'fever_burst') this.lastSkill = e.skill;
     }
     for (const e of f.fx) this.spawnFx(e, f);
+    // Estouro em massa: muitas mortes no mesmo frame viram um evento só, no centro delas, medido contra a própria build.
+    // Com a aba escondida, cada frame traz ~10 ticks de mortes: elas somam num estouro da volta, que toca uma vez,
+    // completo, quando a aba volta, e fica fora do histórico (senão os "recordes" da aba escondida apagavam os ao vivo).
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    if (hidden) {
+      if (bn > 0) { this.hiddenDeaths += bn; this.hiddenAt = { x: (bx / bn) * TILE, y: (by / bn) * TILE }; }
+    } else {
+      if (this.hiddenDeaths >= BURST_MIN) {
+        const at = this.hiddenAt ?? { x: this.hx * TILE, y: this.hy * TILE };
+        this.massBurst(this.hiddenDeaths, at.x, at.y, TILE * 8, { tier: 'full', record: true, firstBig: false });
+      }
+      this.hiddenDeaths = 0;
+      this.hiddenAt = null;
+      if (bn > 0) {
+        const call = this.bursts.call(bn);
+        if (call.tier !== 'none') this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
+      }
+    }
     this.cur = f;
     this.frameAt = performance.now();
   }
@@ -898,7 +956,17 @@ export class Arena {
   }
 
   private addEffect(obj: Container | null, life: number, step: (k: number, dt: number) => void, done?: () => void): void {
+    if (this.effects.length >= MAX_EFFECTS) this.retireOldest(Math.ceil(MAX_EFFECTS / 10));
     this.effects.push({ obj, t: 0, life, step, done });
+  }
+
+  /** Termina na hora os `n` efeitos mais antigos (aba escondida: o desenho parou e os eventos continuam chegando). */
+  private retireOldest(n: number): void {
+    const gone = this.effects.splice(0, n);
+    for (const e of gone) {
+      e.step(1, 0);
+      e.done?.();
+    }
   }
 
   private spark(x: number, y: number, color: number, vx: number, vy: number, life: number, gravity = 30): void {
@@ -919,6 +987,7 @@ export class Arena {
 
   private burst(x: number, y: number, color: number, n: number, speed: number): void {
     if (this.opts.reduceFx()) n = Math.ceil(n / 2);
+    n = Math.round(n * this.intensity());
     for (let i = 0; i < n; i++) {
       const a = this.rng.next() * Math.PI * 2;
       const sp = speed * (0.4 + this.rng.next() * 0.8);
@@ -1368,6 +1437,7 @@ export class Arena {
   }
 
   private castFx(e: Extract<FrameFx, { t: 'cast' }>, f: FrameSnapshot): void {
+    this.iconFor(e.skill);
     const x = e.x * TILE;
     const y = e.y * TILE - 8;
     const cyan = 0x7ff0ff;
@@ -1756,6 +1826,77 @@ export class Arena {
     }
   }
 
+  /** Intensidade dos efeitos das Opções (0,1 a 1; padrão 1). */
+  private intensity(): number {
+    const v = this.opts.fxIntensity?.() ?? 1;
+    return Math.max(0.1, Math.min(1, Number.isFinite(v) ? v : 1));
+  }
+
+  /** Ícone da skill (o mesmo da barra), carregado uma vez; null enquanto carrega ou se não houver. */
+  private iconFor(skill: string): Texture | null {
+    const have = this.icons.get(skill);
+    if (have !== undefined) return have;
+    this.icons.set(skill, null);
+    const url = skillIcon(skill);
+    if (url) {
+      void Assets.load<Texture>(url).then((t) => {
+        t.source.scaleMode = 'nearest';
+        this.icons.set(skill, t);
+      }).catch(() => undefined);
+    }
+    return null;
+  }
+
+  /**
+   * Estouro em massa (pilar "a build explode a tela"): leve, nada além das mortes; médio, uma onda de brasa no centro das
+   * mortes e o "×N"; completo (os maiores ~5% recentes da build, o recorde e o primeiro 20+), onda grande em duas voltas,
+   * clarão, pausa curta, tremida, "×N" grande e o ícone da skill que fez o estouro no centro. Recorde e primeiro grande
+   * ganham "!" e dourado. Som em audio/layers.ts (a mesma regra, contada lá).
+   */
+  private massBurst(n: number, x: number, y: number, spread: number, call: BurstCall): void {
+    this.burstCount[call.tier]++;
+    if (call.tier === 'light') return;
+    const full = call.tier === 'full';
+    const special = call.record || call.firstBig;
+    const size = Math.min(TILE * 12, Math.max(TILE * 3, spread + TILE * (full ? 4 : 2.5)));
+    const ember = special ? 0xffd84a : full ? 0xffa040 : 0xff8a3a;
+    this.explosion(x, y - 4, size * (full ? 1.1 : 0.8), ember, 0.6, full ? 0.7 : 0.5);
+    if (full) {
+      // Onda que corre para fora em duas voltas (a segunda mais fraca) e brasas voando.
+      for (const [delay, a0] of [[0, 1], [0.15, 0.6]] as const) {
+        const d = (size * 1.4) / 64;
+        this.addSprite(this.fx.ring, x, y, ember, 0.6, (s, k) => {
+          const kk = Math.max(0, (k - delay) / (1 - delay));
+          s.scale.set(d * (0.2 + kk * 0.8), d * 0.55 * (0.2 + kk * 0.8));
+          s.alpha = k < delay ? 0 : a0 * (1 - kk);
+        });
+      }
+      this.burst(x, y - 6, 0xffc060, 18, 110);
+      this.stop.request(FEEL.mass.stop, this.time, 'mass', FEEL.mass.cooldown);
+      this.kick(FEEL.mass.trauma, FEEL.mass.cap, 'mass', FEEL.mass.cooldown);
+      if (!this.opts.reduceFx()) {
+        this.screenFlash.alpha = 0.16;
+        this.addEffect(this.screenFlash, 0.22, (k) => { this.screenFlash.alpha = 0.16 * (1 - k); });
+      }
+      // Crédito: o ícone da skill que fez o estouro, no centro, por cima de tudo.
+      const icon = this.lastSkill ? this.iconFor(this.lastSkill) : null;
+      if (icon) {
+        const ic = new Sprite(icon);
+        ic.anchor.set(0.5);
+        const sc = 14 / Math.max(1, icon.width);
+        this.numbers.addChild(ic);
+        ic.position.set(Math.round(x), Math.round(y - 24));
+        this.addEffect(ic, 1.3, (k) => {
+          ic.scale.set(sc * (k < 0.15 ? 0.6 + (k / 0.15) * 0.4 : 1));
+          ic.alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+        }, () => ic.destroy());
+      }
+    }
+    // "×N" do estouro (o mesmo formato do fim de cadeia); grande no completo, com "!" no recorde e no primeiro grande.
+    const color = special ? '#ffe28a' : full ? '#ffb040' : '#ffc04a';
+    this.number(`x${n}${special ? '!' : ''}`, x, y - (full ? 40 : 30), color, full);
+  }
+
   private dropFx(x: number, y: number, rarity: number, label: string, better: boolean): void {
     if (rarity < 0) {
       const color = label.startsWith('ins:') ? 0xc07af0 : MATERIAL_COLOR[label] ?? 0xffffff;
@@ -1766,7 +1907,7 @@ export class Arena {
       // Antecipação: a luz se junta por um instante antes de revelar o Primoroso (o Abrasado junta mais luz, por mais
       // tempo, na cor de brasa; versão provisória até o feixe e o escudete próprios da especificação, 2.2).
       const uq = rarity === 3;
-      const gather = uq ? 0.6 : 0.32;
+      const gather = uq ? 0.9 : 0.32;
       const color = RARITY_COLOR[rarity] ?? 0xffd84a;
       const n = uq ? 16 : 10;
       for (let i = 0; i < n; i++) {
@@ -1778,14 +1919,46 @@ export class Arena {
           s.alpha = 0.4 + k * 0.6;
         });
       }
+      if (uq) this.abrasadoGather(x, y, gather);
       this.addEffect(null, gather, () => undefined, () => {
-        this.stop.request(FEEL.primoroso.stop, this.time);
+        this.stop.request(uq ? FEEL.abrasado.stop : FEEL.primoroso.stop, this.time);
         this.burst(x, y - 8, color, uq ? 24 : 14, 60);
+        if (uq) {
+          // Revelação do Abrasado: explosão de brasa, anel que corre e tremida curta (acima do Primoroso).
+          this.explosion(x, y - 8, TILE * 4, 0xffb060, 0.8, 0.6);
+          this.addSprite(this.fx.ring, x, y, 0xf07a24, 0.7, (s, k) => {
+            const d = ((TILE * 6) / 64) * (0.2 + k * 0.8);
+            s.scale.set(d, d * 0.55);
+            s.alpha = 1 - k;
+          });
+          this.kick(FEEL.abrasado.trauma);
+        }
         this.revealDrop(x, y, rarity, better);
       });
       return;
     }
     this.revealDrop(x, y, rarity, better);
+  }
+
+  /**
+   * Antecipação do Abrasado: a luz desce em espiral de brasa até o ponto e um aro no chão aperta junto (0,9 s; o
+   * Primoroso junta 10 faíscas em 0,32 s). Sem sorteio escondido: o item já caiu, a cena só demora a mostrar.
+   */
+  private abrasadoGather(x: number, y: number, gather: number): void {
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * Math.PI * 2;
+      this.addSprite(this.fx.spark, x, y, i % 2 ? 0xffb040 : 0xff5a1a, gather, (s, k) => {
+        const a = a0 + k * Math.PI * 2.5;
+        const r = 34 * (1 - k);
+        s.position.set(Math.round(x + Math.cos(a) * r), Math.round(y - 8 - k * 4 + Math.sin(a) * r * 0.55 - (1 - k) * 18));
+        s.alpha = 0.3 + k * 0.7;
+      });
+    }
+    this.groundSprite(this.fx.ring, x, y, 0xf07a24, gather, (s, k) => {
+      const d = ((TILE * 5) / 64) * (1 - k * 0.8);
+      s.scale.set(d, d * 0.55);
+      s.alpha = 0.4 + k * 0.5;
+    });
   }
 
   private revealDrop(x: number, y: number, rarity: number, better: boolean): void {
@@ -1901,7 +2074,19 @@ export class Arena {
       const y = t[i + 1]! * TILE;
       const r = t[i + 2]! * TILE;
       const frac = t[i + 3]!;
-      const col = t[i + 5] ? 0xffb060 : ELEMENT_COLOR[ELEMENTS[t[i + 4]!] ?? 'phys'] ?? 0xff4a3a;
+      const el = ELEMENTS[t[i + 4]!] ?? 'phys';
+      // O azul-claro do frio sumia no piso de gelo do Salão (pedido da F4): no aviso, um azul mais saturado.
+      const col = t[i + 5] ? 0xffb060 : el === 'cold' ? 0x3a9cff : ELEMENT_COLOR[el] ?? 0xff4a3a;
+      // Contorno escuro por baixo do aviso (um pouco maior): o círculo lê em qualquer chão, claro ou escuro.
+      const edge = this.groundPool.take();
+      edge.texture = this.fxArt.warn;
+      edge.anchor.set(0.5);
+      edge.tint = 0x0a0612;
+      edge.alpha = 0.7;
+      edge.rotation = 0;
+      edge.scale.set((r * 2.16) / this.fxArt.warn.width, ((r * 2.16) / this.fxArt.warn.width) * 0.75);
+      edge.position.set(x, y + 1);
+      this.groundInUse.push(edge);
       // Aviso no chão: círculo de runas na cor do elemento (girando devagar) e o miolo enchendo até o golpe.
       const zone = this.groundPool.take();
       zone.texture = this.fxArt.warn;
@@ -2113,6 +2298,9 @@ export class Arena {
 
   private update(ticker: Ticker): void {
     const real = Math.min(0.1, ticker.deltaMS / 1000);
+    const fxAlpha = this.intensity();
+    this.fxAdd.alpha = fxAlpha;
+    this.dust.alpha = fxAlpha;
     // Pausa de impacto: congela tudo por um instante ("reduzir tremidas e flashes" e o modo de teste não param).
     const still = !this.opts.reduceFx() && !this.opts.testMode;
     if (this.stop.step(real) && still) return;
@@ -2254,7 +2442,22 @@ export class Arena {
     const pulse = 0.5 + 0.5 * Math.sin(this.time * 7);
     const gb = Math.round(0xff - pulse * 0x48);
     const mode = awake ? 0xffc890 : fever ? (0xff << 16) | (gb << 8) | gb : 0xffffff;
-    this.heroBody.tint = mulTint(h.hurt ? 0xff8a8a : mode, this.shadeAt(hx, hy, awake ? 1 : 0.8));
+    // Doenças nela (buffs ail_* da frente de combate): congelada e gelada puxam para o azul; queimando e chocada piscam.
+    const ail = (id: string) => h.buffs.some((b) => b.id === id);
+    const blinkOn = Math.sin(this.time * 14) > 0;
+    const ailTint = ail('ail_freeze') ? 0x8fd0ff : ail('ail_chill') ? 0xb8dcff : ail('ail_ignite') && blinkOn ? 0xffc49a
+      : ail('ail_shock') && blinkOn ? 0xfff2b0 : 0xffffff;
+    this.heroBody.tint = mulTint(mixTint(h.hurt ? 0xff8a8a : mode, ailTint), this.shadeAt(hx, hy, awake ? 1 : 0.8));
+    this.ailSparkT -= dt;
+    if (!dead && !this.opts.testMode && this.ailSparkT <= 0) {
+      this.ailSparkT = 0.15;
+      const sx = hx + (this.rng.next() - 0.5) * 12;
+      const sy = hy - 6 - lift - this.rng.next() * 12;
+      if (ail('ail_ignite')) this.spark(sx, sy, 0xff8a3a, 0, -25, 0.5, -10);
+      if (ail('ail_shock')) this.spark(sx, sy - 4, 0xffe866, (this.rng.next() - 0.5) * 30, -20, 0.3, 0);
+      if (ail('ail_bleed')) this.spark(sx, sy + 6, 0xb3312c, 0, 10, 0.5, 60);
+      if (ail('ail_freeze') || ail('ail_chill')) this.spark(sx, sy, 0xd8f4ff, 0, -8, 0.6, 0);
+    }
     this.heroLight.tint = awake ? 0xff7a2a : fever ? 0xd03040 : 0xffb46a;
     // Luz de base do bioma (rooms.json → atmosphere.heroLight): com a sala mais escura, a heroína abre uma poça quente.
     this.heroLight.alpha = (awake ? 0.34 + 0.08 * pulse : fever ? Math.max(0.2, this.heroLamp.i * 0.8) : this.heroLamp.i * 0.6) + this.lightBoost * 0.35;

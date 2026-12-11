@@ -120,6 +120,10 @@ export const FEEL = {
   counter: { trauma: 0.2, cap: 0.4, cooldown: 0.5 },
   /** Fim de cadeia com 4+ elos (especificação de gatilhos: pausa de ~40 ms). */
   chain: { stop: 0.04, trauma: 0.25, cap: 0.5, cooldown: 0.5 },
+  /** Estouro em massa completo (render/burst.ts): pausa curta e tremida, no máximo uma vez a cada 0,6 s. */
+  mass: { stop: 0.06, trauma: 0.5, cap: 0.75, cooldown: 0.6 },
+  /** Revelação do Abrasado: acima do Primoroso. */
+  abrasado: { stop: 0.1, trauma: 0.35 },
   boss: { stop: 0.09, trauma: 0.8 },
   slam: { trauma: 0.45 },
   leapLand: { trauma: 0.4 },

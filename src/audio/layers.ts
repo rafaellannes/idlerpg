@@ -1,4 +1,5 @@
 import type { FrameFx, RunPhase } from '../sim/combat';
+import type { BurstTracker } from '../render/burst';
 import type { SfxName } from './sfx';
 
 /**
@@ -18,15 +19,23 @@ const TRIG_SOUND: Readonly<Record<string, SfxName>> = {
 export const SEMIS_PER_LINK = 2;
 const SEMIS_MAX = 12;
 
-export function layerSounds(fx: readonly FrameFx[]): Layer[] {
+/**
+ * `bursts`: a mesma regra do estouro em massa da arena (render/burst.ts), contada aqui com o histórico do som: o completo
+ * toca o estouro grave (`mass`), o médio, um estouro mais curto (`boom` grave).
+ */
+export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker): Layer[] {
   const out: Layer[] = [];
+  let deaths = 0;
   let better = false;
   let burst = false;
   // Um som por tipo de efeito de gatilho por frame, no tom do elo mais fundo; e uma fanfarra pela maior cadeia.
   const trig = new Map<SfxName, number>();
   let chain = 0;
   for (const e of fx) {
+    if (e.t === 'die' && e.tier >= 0) deaths++;
     if (e.t === 'die' && (e.tier === 1 || e.tier === 2)) out.push({ name: e.tier === 2 ? 'rare' : 'elite', delay: 0, semis: 0 });
+    // Abrasado: o som próprio entra na revelação, depois dos 0,9 s de luz juntando (a interface toca o do Primoroso na queda).
+    else if (e.t === 'drop' && e.r === 3) out.push({ name: 'drop3', delay: 0.9, semis: 0 });
     // Um "melhor que o equipado" por quadro, logo depois do som do drop.
     else if (e.t === 'drop' && e.better && e.r >= 0 && !better) { better = true; out.push({ name: 'better', delay: 0.12, semis: 0 }); }
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
@@ -37,6 +46,9 @@ export function layerSounds(fx: readonly FrameFx[]): Layer[] {
   }
   for (const [name, d] of trig) out.push({ name, delay: 0, semis: Math.min(SEMIS_MAX, Math.max(0, d) * SEMIS_PER_LINK) });
   if (chain >= 3) out.push({ name: 'chain', delay: 0.05, semis: Math.min(SEMIS_MAX, (chain - 1) * SEMIS_PER_LINK) });
+  const call = bursts && deaths > 0 ? bursts.call(deaths) : null;
+  if (call?.tier === 'full') out.push({ name: 'mass', delay: 0, semis: call.record || call.firstBig ? 3 : 0 });
+  else if (call?.tier === 'medium') out.push({ name: 'boom', delay: 0, semis: -5 });
   return out;
 }
 

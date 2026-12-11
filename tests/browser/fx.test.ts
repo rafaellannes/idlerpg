@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import { Arena } from '../../src/render/arena';
+import { Arena, MAX_CORPSES, MAX_EFFECTS } from '../../src/render/arena';
 import type { FrameFx, MapRun } from '../../src/sim/combat';
 import { DATA } from '../../src/sim/data';
 import { CofferEvent } from '../../src/sim/events/coffer';
@@ -384,6 +384,102 @@ describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () =
     expect(errors).toEqual([]);
     expect(drawnMax).toBe(24);
     expect(labels).toBeGreaterThan(0);
+  });
+});
+
+describe('vitrine do estouro em massa (pilar: a build explode a tela)', () => {
+  it('estouros de 6, 14 e 40 mortes no mesmo tick: leve, médio ou completo pela própria build, com "×N" e onda', async () => {
+    // Arrange: grupos de monstros frágeis em volta da heroína, mortos de uma vez em ticks diferentes.
+    const s = await stage('z2');
+    s.run.stats.critChance = 0;
+    const group = (n: number) => Array.from({ length: n }, (_, k) => {
+      const a = (k / n) * Math.PI * 2;
+      const r = 1.4 + (k % 3) * 0.9;
+      return foe(s.run, 'skeleton', 'normal', Math.cos(a) * r * 1.3, Math.sin(a) * r * 0.8);
+    });
+    const before = arena.debugInfo();
+    const waves = [group(6)];
+
+    // Act
+    await play(s, 'estouro', 16, [1, 2, 6, 7, 12, 13], (t) => {
+      s.run.hero.x = 7; s.run.hero.y = 6.5;
+      if (t === 5) waves.push(group(14));
+      if (t === 10) waves.push(group(40));
+      const k = [1, 6, 12].indexOf(t);
+      if (k >= 0) for (const i of waves[k] ?? []) s.run.kill(i);
+    });
+
+    // Assert: o estouro de 40 recebe o tratamento completo (com o histórico da vitrine, é o maior que ela viu).
+    expect(errors).toEqual([]);
+    expect(arena.debugInfo().burstFull ?? 0).toBeGreaterThan(before.burstFull ?? 0);
+  });
+
+  it('aba escondida: efeitos e corpos ficam no teto e as mortes guardadas estouram uma vez na volta', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    const fullBefore = arena.debugInfo().burstFull ?? 0;
+    let peakFx = 0;
+    let peakCorpses = 0;
+
+    // Act: 40 frames com 25 mortes cada, sem o navegador desenhar entre eles (como com a aba escondida).
+    try {
+      for (let t = 0; t < 40; t++) {
+        for (let k = 0; k < 25; k++) {
+          const i = foe(s.run, 'skeleton', 'normal', ((k % 5) - 2) * 1.2, (Math.floor(k / 5) - 2) * 0.9);
+          s.run.kill(i);
+        }
+        s.g.tick();
+        feed(s.g);
+        const info = arena.debugInfo();
+        peakFx = Math.max(peakFx, info.effects ?? 0);
+        peakCorpses = Math.max(peakCorpses, info.corpses ?? 0);
+      }
+    } finally {
+      if (hidden) Object.defineProperty(document, 'hidden', hidden);
+      else delete (document as { hidden?: boolean }).hidden;
+    }
+    s.g.tick();
+    feed(s.g);
+    await wait(150);
+    await page.screenshot({ path: `${OUT}/estouro-volta.png`, element: host });
+
+    // Assert
+    expect(errors).toEqual([]);
+    expect(peakFx).toBeLessThanOrEqual(MAX_EFFECTS);
+    expect(peakCorpses).toBeLessThanOrEqual(MAX_CORPSES);
+    expect(arena.debugInfo().burstFull ?? 0).toBe(fullBefore + 1);
+  });
+
+  it('Abrasado: luz em espiral, explosão de brasa e facho acima do Primoroso', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const at = (dx: number) => ({ x: s.run.hero.x + dx, y: s.run.hero.y + 0.6 });
+
+    // Act
+    await play(s, 'abrasado', 16, [1, 4, 7, 9, 12], (t) => {
+      if (t === 0) s.run.pushFx({ t: 'drop', ...at(-2.5), r: 2, label: 'item', better: false });
+      if (t === 3) s.run.pushFx({ t: 'drop', ...at(2.5), r: 3, label: 'item', better: true });
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
+  it('doenças na heroína (queimando, sangrando, gelada, congelada, chocada) desenham sem erro', async () => {
+    // Arrange
+    const s = await stage('z2');
+    foe(s.run, 'skeleton', 'normal', 1.3, 0);
+
+    // Act
+    await play(s, 'doencas-heroina', 15, [1, 4, 7, 10, 13], (t) => {
+      const id = ['ail_ignite', 'ail_bleed', 'ail_chill', 'ail_freeze', 'ail_shock'][Math.floor(t / 3)];
+      if (t % 3 === 0 && id) s.run.addBuff(id, {}, 0.3);
+    });
+
+    // Assert
+    expect(errors).toEqual([]);
   });
 });
 
