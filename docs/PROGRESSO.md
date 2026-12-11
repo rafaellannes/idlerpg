@@ -980,4 +980,4 @@ Medido em `docs/DECISOES.md`: salas sem nada especial de 43–48% para 30–33%,
   dentro da tela e recebendo o clique, cada aba em pé), a IA do herói e as capturas.
 - Capturas em `docs/auditoria/2026-12-10-f10/capturas-talentos/`: vazia, com pontos (4 larguras), com Voto, aviso de
   conflito (carta e confirmação) e tirar ponto bloqueado.
-- Sobre a F11 em b40237e (abd04ce + raro mais duro e Reforja na forja automática; master b60fa77, save 18), com a pilha de Esc da F10 e os 66 ícones dos nós (F8).
+- Sobre a F11 em 3733d66 (master 666bbf4, save 18), com a pilha de Esc da F10 e os 66 ícones dos nós (F8).

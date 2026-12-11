@@ -27,15 +27,16 @@ describe('Talentos: os três números da prévia', () => {
       const ok = g.apply({ type: 'allocNode', nodeId: e.id }).ok;
       const after = buildState(g, []);
 
-      // Assert: comprável ⇔ tem prévia; a prévia é a diferença da ficha
-      expect(ok).toBe(e.state === 'buyable');
+      // Assert: comprável ⇔ tem prévia; a prévia é a diferença da ficha. `available`, não `state`: o nó aceso que ainda
+      // aceita ponto vem como 'lit' (contraexemplo do fast-check: comprar o mesmo nó duas vezes)
+      expect(ok).toBe(e.available);
       if (!ok) { expect(e.buyPreview ?? null).toBeNull(); return; }
       expect(e.buyPreview).toEqual({
         dps: after.stats!.dps - before.stats!.dps,
         life: Math.round(after.stats!.life) - Math.round(before.stats!.life),
         ehp: after.stats!.ehp.total - before.stats!.ehp.total,
       });
-    }), { numRuns: 30 });
+    }), { numRuns: 30, examples: [[[0], 0], [[1], 1]] }); // o mesmo nó duas vezes, sempre
   });
 
   it('tirar 1 ponto muda os três números como a prévia do "−", e só há prévia quando o "−" pode tirar', async () => {
