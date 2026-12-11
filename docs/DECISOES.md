@@ -500,3 +500,4 @@ Formato: data — decisão — por quê.
   capturas: o botão "Comprar <peça> por N" fica sempre à vista embaixo do estoque (sem escolha, vale a primeira peça à
   venda; essa reserva não liga a prévia nos três números), apagado e com "Falta ouro: você tem N" quando falta; o duplo
   clique continua como atalho no computador, e a dica muda com o aparelho (no toque não fala de dois cliques).
+- **Árvore de Talentos nova aprovada (2026-12-10, usuário: "Aprovado mas não achei onde faz o respec dos pontos")**: esqueleto `docs/auditoria/2026-12-10-ui/prototipo-talentos-2/` (66 nós, anéis por ramo, 5 Votos com ganho e fraqueza, confirmação do Voto). O Redistribuir, que era só um ícone de ampulheta, vira **botão com nome e preço** ("Redistribuir · 1 grátis nesta Era") ao lado dos pontos; a mesma regra vale para a tela de Skills (botão com nome, nunca só o ícone). Tela: F10, sobre a simulação da F11.

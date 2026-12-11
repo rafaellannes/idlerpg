@@ -41,6 +41,11 @@ nav.trilho a:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
 .poco .acao { width: 44px; height: 44px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; cursor: pointer; padding: 0; }
 .poco .acao:hover, .poco .acao:focus-visible { border-color: var(--bronze); }
 .poco .acao img { width: 26px; }
+.redist { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px 0 10px; margin-left: 12px; background: #1b1410; border: 2px solid var(--bronze); cursor: pointer; text-align: left; box-shadow: 0 0 10px #c4894a33; }
+.redist img { width: 26px; }
+.redist b { display: block; font: 700 17px/1.1 'Alegreya SC'; color: var(--osso); }
+.redist small { font: 13px 'Alegreya SC'; color: var(--pedra); }
+.redist:hover, .redist:focus-visible { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466; outline: none; }
 
 .palco { grid-area: palco; position: relative; min-height: 0; }
 .mesa { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1060px; height: 660px; }
@@ -141,7 +146,8 @@ nav.trilho a:hover .rotulo, nav.trilho a:focus-visible .rotulo { opacity: 1; }
   </nav>
   <div class="titulo"><h1>Talentos</h1><span class="nivel">Nível 34</span>
     <div class="poco" id="poco"><div class="brasas" id="brasas" aria-hidden="true"></div><span class="conta" id="conta" aria-live="polite"></span>
-      <button class="acao" id="redistribuir" aria-label="Redistribuir os pontos de Talento"><img src="{{glyph:time}}" alt=""></button></div>
+      </div>
+    <button class="redist" id="redistribuir"><img src="{{glyph:time}}" alt=""><span><b>Redistribuir</b><small id="redist-preco">1 grátis nesta Era</small></span></button>
   </div>
   <div class="aviso-prot">esqueleto: estrutura e uso, não arte final · 66 nós da proposta F11</div>
   <main class="palco"><div class="mesa" id="mesa"><div class="arvore" id="arvore"></div></div></main>
@@ -380,7 +386,7 @@ $('#conf-sim').addEventListener('click', () => {
   conf.classList.remove('aberta');
   if (votoPendente) { const n = votoPendente; votoPendente = null; compra(n); return; }
   const antes = fichaCom();
-  livres += gastos(); for (const id of Object.keys(rank)) rank[id] = 0; gratis = false;
+  livres += gastos(); for (const id of Object.keys(rank)) rank[id] = 0; gratis = false; $('#redist-preco').textContent = '408 de ouro';
   tudo(); ultimo = antes; numeros(null); som(160, .4, 'sawtooth', .1);
 });
 $('#redistribuir').addEventListener('mouseenter', (e) => carta('#c4894a', 'Redistribuir', gratis ? '1 grátis nesta Era' : 'custa 408 de ouro',
