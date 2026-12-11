@@ -1883,3 +1883,29 @@ são da F10b).
 
 `circleRules.json → late` (save 22), regras de III a X, linha na janela de Mapas. Maior buraco de novidade às 2–3 h: mediana
 23 → 20 min, 16 → 13 de 24 corridas acima de 20 (meta de todas abaixo de 20 não batida; ver DECISOES).
+
+## 35 min no master: Crônica, objetivo do mapa, guia parado e lista das melhorias, frente F10 (2026-12-11)
+
+Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `docs/auditoria/2026-12-11-f10/jogo-35min/`.
+
+- **Crônica sem chave crua**: faltavam `chron.event.ambush`, `treasure` e `swarm`. O Enxame termina em `done` e também entra
+  agora ("Enxame vencido: o Conjurador caiu").
+- **Objetivo do mapa dentro do cartão das salas**, numa placa, em duas linhas: "Objetivo: …" e "Prêmio: material 40% · barra
+  35% (2/5) · baú 25%". O detalhe fica na dica e no texto para leitor de tela. Em pé, é uma linha embaixo das salas.
+- **Balão do guia parado encolhe depois de 60 s** para uma marca com o título, no mesmo canto. O mouse em cima mostra o
+  balão; o toque ou o clique reabre por mais 60 s, e o foco vai para ele. Passo novo vem inteiro.
+- **Lista do "Equipar melhorias"**: moldura `celula.png`, abre embaixo do botão sobre a barra de ferro, em colunas de 3
+  (4 em pé), centrada na barra quando passa de uma coluna. 10 trocas cabem de 360 a 1920.
+- **Testes** (falhavam antes):
+  - `tests/ui/chronicle.test.ts`: todo id de `DATA.flags.events` com a chave em PT-BR em cada estado de fim (falhava com 3);
+  - `tests/ui/goalLine.test.tsx`: o texto curto à vista e o detalhe na dica e para o leitor;
+  - `tests/ui/frame.test.tsx`: o balão encolhe em 60 s, a marca reabre e leva o foco, e o mouse em cima mostra;
+  - `tests/browser/layout.test.tsx`: o objetivo dentro do cartão em até 2 linhas (13 telas); a marca do guia na tela, com
+    menos de 30% da área do balão e fora do centro da arena (5 telas); a lista das melhorias com a moldura, inteira na
+    tela, embaixo do botão, sem subir acima da barra, sem vão para o mouse e cada texto com 4,5:1 sobre o miolo da
+    moldura (8 casos, com 3 e 10 trocas; o azul do Encantado dava 4,33 ali e passou ao tom da Crônica, 5,69);
+  - `tests/browser-toque/alvos.test.tsx`: a marca com 44 px de alvo, na tela e longe do menu (6 telas de toque).
+- **Resultados:** typecheck limpo; unitários 1836 de 1836; navegador 638 de 638 mais 1 falha esperada (a ficha de
+  Atributos de 901 a 1279, já conhecida); build dentro do orçamento (5905,3 KB de 6144).
+- **Achados à parte** (no README da evidência): o resumo "Último mapa" não some no avanço rápido do modo de teste (já no
+  master); o aviso `ResizeObserver loop` no console em pé; a lista em meia escala em pé; a lista não fecha com Esc.

@@ -1,0 +1,450 @@
+[
+ {
+  "tela": "1440x900@1",
+  "fase": "guia",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   403,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   242
+  ],
+  "enquanto": [
+   1106,
+   248,
+   1422,
+   342
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "melhorias",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   403,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": [
+   436,
+   735,
+   698,
+   813
+  ],
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   242
+  ],
+  "enquanto": [
+   1106,
+   248,
+   1422,
+   342
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "guia-parado",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1315,
+   507,
+   1422,
+   538
+  ],
+  "guiaMarca": [
+   1315,
+   507,
+   1422,
+   538
+  ],
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   242
+  ],
+  "enquanto": [
+   1106,
+   248,
+   1422,
+   342
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "guia-espiando",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   403,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   242
+  ],
+  "enquanto": [
+   1106,
+   248,
+   1422,
+   342
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": [
+   1142,
+   209,
+   1386,
+   248
+  ],
+  "objetivoNoCartao": true,
+  "objetivoTexto": "Objetivo cumprido. Prêmio: material 40% · barra 35% (1/5) · baú 25%Recompensa (sorteada): ",
+  "cartao": [
+   1106,
+   34,
+   1422,
+   322
+  ],
+  "enquanto": [
+   1106,
+   328,
+   1422,
+   402
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo-feito",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   1142,
+   192,
+   1386,
+   231
+  ],
+  "objetivoNoCartao": true,
+  "objetivoTexto": "Objetivo cumprido. Prêmio: material 40% · barra 35% (1/5) · baú 25%Recompensa (sorteada): ",
+  "cartao": [
+   1106,
+   34,
+   1422,
+   287
+  ],
+  "enquanto": [
+   1106,
+   293,
+   1422,
+   462
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "1440x900@1",
+  "erros": []
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "guia",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "melhorias",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": [
+   38,
+   617,
+   169,
+   656
+  ],
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "guia-parado",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": [
+   245,
+   648,
+   352,
+   692
+  ],
+  "guiaMarca": [
+   245,
+   648,
+   352,
+   692
+  ],
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "guia-reaberto",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": [
+   8,
+   570,
+   352,
+   692
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo",
+  "centro": [
+   90,
+   107,
+   270,
+   322
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   17,
+   471,
+   343,
+   502
+  ],
+  "objetivoNoCartao": true,
+  "objetivoTexto": "Objetivo: abra o Cofre Selado. Prêmio: material 40% · barra 35% (1/5) · baú 25%Recompensa ",
+  "cartao": [
+   17,
+   447,
+   343,
+   502
+  ],
+  "enquanto": [
+   17,
+   504,
+   343,
+   524
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo-feito",
+  "centro": [
+   90,
+   101,
+   270,
+   304
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   17,
+   447,
+   343,
+   478
+  ],
+  "objetivoNoCartao": true,
+  "objetivoTexto": "Objetivo cumprido. Prêmio: material 40% · barra 35% (1/5) · baú 25%Recompensa (sorteada): ",
+  "cartao": [
+   17,
+   423,
+   343,
+   478
+  ],
+  "enquanto": [
+   17,
+   480,
+   343,
+   524
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "360x780@2",
+  "erros": []
+ }
+]

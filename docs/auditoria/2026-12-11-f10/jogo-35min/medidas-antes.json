@@ -1,0 +1,355 @@
+[
+ {
+  "tela": "1440x900@1",
+  "fase": "guia",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   240
+  ],
+  "enquanto": [
+   1106,
+   246,
+   1422,
+   340
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "melhorias",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": [
+   436,
+   595,
+   736,
+   696
+  ],
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   240
+  ],
+  "enquanto": [
+   1106,
+   246,
+   1422,
+   340
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "guia-parado",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   240
+  ],
+  "enquanto": [
+   1106,
+   246,
+   1422,
+   340
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   1106,
+   250,
+   1422,
+   281
+  ],
+  "objetivoNoCartao": false,
+  "objetivoTexto": "Objetivo cumprido. Recompensa (sorteada): material 40% · barra 35% (1/5 para Pedra de Asce",
+  "cartao": [
+   1106,
+   34,
+   1422,
+   242
+  ],
+  "enquanto": [
+   1106,
+   287,
+   1422,
+   381
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo-feito",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   261
+  ],
+  "enquanto": [
+   1106,
+   267,
+   1422,
+   361
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "1440x900@1",
+  "erros": []
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "guia",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "melhorias",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": [
+   38,
+   546,
+   188,
+   597
+  ],
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "guia-parado",
+  "centro": [
+   90,
+   123,
+   270,
+   368
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": false,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   509,
+   343,
+   541
+  ],
+  "enquanto": [
+   17,
+   543,
+   343,
+   582
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo",
+  "centro": [
+   90,
+   100,
+   270,
+   300
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   17,
+   452,
+   343,
+   483
+  ],
+  "objetivoNoCartao": false,
+  "objetivoTexto": "Objetivo cumprido. Recompensa (sorteada): material 40% · barra 35% (1/5 para Pedra de Asce",
+  "cartao": [
+   17,
+   418,
+   343,
+   450
+  ],
+  "enquanto": [
+   17,
+   485,
+   343,
+   524
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo-feito",
+  "centro": [
+   90,
+   105,
+   270,
+   314
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   437,
+   343,
+   469
+  ],
+  "enquanto": [
+   17,
+   471,
+   343,
+   524
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "360x780@2",
+  "erros": []
+ }
+]

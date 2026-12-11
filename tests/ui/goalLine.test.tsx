@@ -9,19 +9,23 @@ afterEach(() => cleanup());
 
 /** Objetivo pequeno na rota das salas (proposta de salas, 3.4): o que fazer e as três recompensas com a chance à vista. */
 describe('GoalLine', () => {
-  it('deve dizer o objetivo e as três recompensas possíveis com a chance de cada uma', () => {
+  it('deve dizer o objetivo e as três recompensas possíveis com a chance de cada uma, curto à vista e inteiro na dica', () => {
     // Arrange
     setLang('pt-BR');
 
     // Act
     render(<GoalLine goal={goal({ done: false })} />);
 
-    // Assert
-    const line = screen.getByText(/Objetivo: mate o elite marcado/).closest('p')!;
-    expect(line.textContent).toContain('material 40%');
-    expect(line.textContent).toContain('barra 35% (2/5 para Pedra de Ascensão)');
-    expect(line.textContent).toContain('baú com 2 itens 25%');
-    expect(line.title).toContain('Óleo de Polimento');
+    // Assert: à vista, o formato curto (cabe no cartão das salas); a chance de cada prêmio continua à vista
+    const line = screen.getByText(/Objetivo: mate o elite marcado/).closest<HTMLElement>('.objetivo-mapa')!;
+    const visto = [...line.childNodes].filter((n) => !(n instanceof HTMLElement && n.classList.contains('so-leitor'))).map((n) => n.textContent).join('');
+    expect(visto).toBe('Objetivo: mate o elite marcado. Prêmio: material 40% · barra 35% (2/5) · baú 25%');
+    // o detalhe: para que é a barra, quantos itens no baú e os materiais possíveis, na dica e para o leitor de tela
+    for (const texto of [line.title, line.querySelector('.so-leitor')!.textContent!]) {
+      expect(texto).toContain('barra 35% (2/5 para Pedra de Ascensão)');
+      expect(texto).toContain('baú com 2 itens 25%');
+      expect(texto).toContain('Óleo de Polimento');
+    }
   });
 
   it('deve dizer que o objetivo foi cumprido', () => {

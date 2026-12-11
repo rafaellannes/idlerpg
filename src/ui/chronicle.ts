@@ -34,7 +34,8 @@ export function entriesFromFrame(f: Pick<FrameSnapshot, 'fx' | 'map'>): Omit<Chr
       out.push({ at, key: 'chron.event.shrine', params: { kind: e.state }, tone: 'event' });
     } else if (e.t === 'event' && e.id === 'merchant' && e.state === 'met') {
       out.push({ at, key: 'chron.event.merchant', params: {}, tone: 'event' });
-    } else if (e.t === 'event' && e.state === 'open') {
+    } else if (e.t === 'event' && (e.state === 'open' || e.state === 'done')) {
+      // o fim do evento: abriu (Cofre, Ruptura, baú da Emboscada, Tesouro) ou foi vencido (Enxame)
       out.push({ at, key: `chron.event.${e.id}`, params: {}, tone: 'event' });
     }
   }

@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/preact';
+import { act, cleanup, render, screen } from '@testing-library/preact';
 import { setLang, t } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RareBar, RoomTrail, SwarmBanner, UpgradeButton, WaveBanner, ZoneName, chronText, rateText, swarmCount } from '../../src/ui/frame';
+import { BottomBlock, GUIDE_IDLE_MS, GuideBubble, HeroCard, RareBar, RoomTrail, SwarmBanner, UpgradeButton, WaveBanner, ZoneName, chronText, rateText, swarmCount } from '../../src/ui/frame';
 import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
@@ -245,6 +245,80 @@ describe('GuideBubble', () => {
     // Assert
     expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
     expect(sent).toEqual([{ type: 'skipOnboarding' }]);
+  });
+
+  // O balão "Bancada aberta" ficou de 10 a 35 min sobre a borda da arena, cobrindo monstros perto da heroína, porque o
+  // jogador não abria a Bancada (achado da coordenação, 35 min em 1440).
+  it('depois de 1 minuto sem seguir o passo, encolhe para uma marca com o título; a marca reabre o balão por mais 1 minuto', () => {
+    vi.useFakeTimers();
+    try {
+      // Arrange
+      setLang('pt-BR');
+      const g = new Game(newGameState(3));
+      g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      g.char!.attrPoints = 5;
+      const state = buildState(g, []);
+      render(<RuntimeProvider value={{ client: idleClient([]), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
+      expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
+
+      // Act: um minuto parado
+      act(() => { vi.advanceTimersByTime(GUIDE_IDLE_MS); });
+
+      // Assert: só a marca, com o título do passo (o botão alvo segue pulsando no menu)
+      expect(screen.queryByText(/abra Atributos \(C\)/i)).toBeNull();
+      const marca = screen.getByRole('button', { name: /^Pontos de atributo/ });
+      expect(marca.getAttribute('aria-expanded')).toBe('false');
+      expect(marca.textContent).toContain('Pontos de atributo');
+
+      // Act: tocar na marca (pelo teclado: o foco está nela)
+      marca.focus();
+      fireEvent.click(marca);
+
+      // Assert: o balão volta com o foco (a marca sumiu; o foco não cai no começo da página) e encolhe de novo depois
+      // de mais 1 minuto
+      expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
+      expect(document.activeElement).toBe(document.querySelector('.guia-balao'));
+      act(() => { vi.advanceTimersByTime(GUIDE_IDLE_MS - 1); });
+      expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(screen.queryByText(/abra Atributos \(C\)/i)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('com o mouse sobre a marca, o balão aparece inteiro e encolhe quando o mouse sai; passo novo vem inteiro', () => {
+    vi.useFakeTimers();
+    try {
+      // Arrange
+      setLang('pt-BR');
+      const g = new Game(newGameState(3));
+      g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      g.char!.attrPoints = 5;
+      const state = buildState(g, []);
+      const view = render(<RuntimeProvider value={{ client: idleClient([]), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
+      act(() => { vi.advanceTimersByTime(GUIDE_IDLE_MS); });
+
+      // Act + Assert: passar o mouse mostra; tirar recolhe
+      fireEvent.mouseEnter(screen.getByRole('button', { name: /^Pontos de atributo/ }));
+      expect(screen.getByText(/abra Atributos \(C\)/i)).toBeTruthy();
+      fireEvent.mouseLeave(document.querySelector('.guia-balao')!);
+      expect(screen.queryByText(/abra Atributos \(C\)/i)).toBeNull();
+
+      // Act: outro passo do guia (os pontos foram postos; sobra um ponto de skill)
+      g.char!.attrPoints = 0;
+      g.char!.level = 3;
+      g.char!.talentPoints = 1;
+      const next = buildState(g, []);
+      expect(next.guide?.id).not.toBe(state.guide?.id);
+      view.rerender(<RuntimeProvider value={{ client: idleClient([]), sfx: null }}><GuideBubble state={next} /></RuntimeProvider>);
+
+      // Assert: o passo novo aparece inteiro
+      expect(document.querySelector('.guia-balao p')).not.toBeNull();
+      expect(document.querySelector('.guia-marca')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([...DATA.onboarding.steps.map((st) => st.id), 'skillsTalents'])('passo %s: há texto de toque, sem atalho de tecla, que diz onde tocar', (id) => {

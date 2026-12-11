@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
+import { has } from '../../src/i18n';
+import { DATA } from '../../src/sim/data';
 import { CHRONICLE_CAP, appendChronicle, dropsFromFrame, entriesFromFrame, type ChronEntry } from '../../src/ui/chronicle';
 
 describe('entriesFromFrame', () => {
@@ -67,6 +69,36 @@ describe('entriesFromFrame', () => {
 
     // Assert
     expect(got).toEqual(['chron.event.coffer']);
+  });
+});
+
+describe('chaves dos eventos de mapa na Crônica', () => {
+  it('deve registrar o fim de todo evento de mapa dos dados, com texto em PT-BR (a chave é montada com o id)', () => {
+    // Arrange: cada evento de src/data e os estados em que um evento termina (abre, é vencido, é encontrado)
+    const ids = Object.keys(DATA.flags.events);
+    const estados = ['open', 'done', 'met'];
+
+    // Act
+    const porId = ids.map((id) => ({ id, chaves: estados.flatMap((state) => entriesFromFrame(frame([{ t: 'event', id, state, x: 1, y: 1 }])).map((e) => e.key)) }));
+
+    // Assert: "chron.event.ambush" chegou cru à Crônica no jogo (achado da coordenação, 35 min em 1440)
+    expect(ids.length).toBeGreaterThanOrEqual(7);
+    expect(porId.filter((x) => x.chaves.length === 0).map((x) => x.id)).toEqual([]);
+    expect(porId.flatMap((x) => x.chaves).filter((k) => !has(k))).toEqual([]);
+  });
+
+  it('deve registrar o Enxame quando o Conjurador cai (o evento termina em "done", não em "open")', () => {
+    // Arrange
+    const f = frame([
+      { t: 'event', id: 'swarm', state: 'active', x: 1, y: 1 },
+      { t: 'event', id: 'swarm', state: 'done', x: 1, y: 1 },
+    ]);
+
+    // Act
+    const got = entriesFromFrame(f).map((e) => e.key);
+
+    // Assert
+    expect(got).toEqual(['chron.event.swarm']);
   });
 });
 

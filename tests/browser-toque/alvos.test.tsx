@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -8,7 +8,7 @@ import type { StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
-import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, GUIDE_IDLE_MS, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { hudLayout } from '../../src/ui/layout';
@@ -107,6 +107,46 @@ describe('alvos de toque de 44 px no HUD e nas janelas (tablet e celular, dedo d
     expect(vazam).toEqual([]);
     expect(vazamDepois).toEqual([]);
     expect(sobre).toEqual([]);
+  });
+
+  // Coordenação (35 min no master): o balão do guia parado encolhe depois de 1 minuto para uma marca com o título; com o
+  // dedo, a marca é o que reabre o balão (sem passar o mouse).
+  it.each(TELAS)('HUD em $tela ($w×$h), guia parado: a marca no lugar do balão tem 44 px, fica na tela e longe do menu', async ({ w, h, dpr }) => {
+    // Arrange: o passo de equipar, sem aviso
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    hudBoxFor(w, h, dpr);
+    const { c, state } = hudGame('guia');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(
+        <RuntimeProvider value={{ client: c, sfx: null }}>
+          <main class="jogo guia-equip">
+            <section class="mundo"><div class="arena-host" /></section>
+            <div class="hud-raiz">
+              <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} />
+              <GuideBubble state={state} tabs={TAB_ORDER} />
+              <HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+            </div>
+          </main>
+        </RuntimeProvider>,
+        host(),
+      );
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      // Act: um minuto sem seguir o passo
+      vi.advanceTimersByTime(GUIDE_IDLE_MS);
+    } finally {
+      vi.useRealTimers();
+    }
+    const marca = await waitFor(() => document.querySelector<HTMLElement>('.guia-marca'));
+    await pronto();
+
+    // Assert
+    expect(document.querySelector('.guia-balao p')).toBeNull();
+    expect(pequenosEm(marca.parentElement!)).toEqual([]);
+    expect(vazadosEm(marca.parentElement!)).toEqual([]);
+    expect(sobrepostos()).toEqual([]);
   });
 
   it.each(TELAS.flatMap((x) => JANELAS.map((tab) => ({ ...x, tab }))))('$tab em $tela ($w×$h): todo controle à vista', async ({ w, h, dpr, tab }) => {

@@ -1,0 +1,145 @@
+[
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   1106,
+   34,
+   1422,
+   279
+  ],
+  "enquanto": [
+   1106,
+   285,
+   1422,
+   359
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "1440x900@1",
+  "fase": "objetivo-feito",
+  "centro": [
+   360,
+   225,
+   1080,
+   675
+  ],
+  "guia": [
+   1122,
+   429,
+   1422,
+   538
+  ],
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": [
+   1142,
+   211,
+   1386,
+   250
+  ],
+  "objetivoNoCartao": true,
+  "objetivoTexto": "Objetivo cumprido. Prêmio: material 40% · barra 35% (3/5) · baú 25%Recompensa (sorteada): ",
+  "cartao": [
+   1106,
+   34,
+   1422,
+   324
+  ],
+  "enquanto": [
+   1106,
+   330,
+   1422,
+   459
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "1440x900@1",
+  "erros": []
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo",
+  "centro": [
+   90,
+   113,
+   270,
+   339
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": true,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   470,
+   343,
+   502
+  ],
+  "enquanto": [
+   17,
+   504,
+   343,
+   524
+  ],
+  "guiaId": "equip"
+ },
+ {
+  "tela": "360x780@2",
+  "fase": "objetivo-feito",
+  "centro": [
+   90,
+   113,
+   270,
+   339
+  ],
+  "guia": null,
+  "guiaMarca": null,
+  "lista": null,
+  "listaMoldura": null,
+  "objetivo": null,
+  "objetivoNoCartao": false,
+  "objetivoTexto": null,
+  "cartao": [
+   17,
+   470,
+   343,
+   502
+  ],
+  "enquanto": [
+   17,
+   504,
+   343,
+   524
+  ],
+  "guiaId": "bench"
+ },
+ {
+  "tela": "360x780@2",
+  "erros": []
+ }
+]

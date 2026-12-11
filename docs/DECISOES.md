@@ -1396,3 +1396,19 @@ Formato: data — decisão — por quê.
     por Círculo não cobre. Só III–X tem a regra; um 2º degrau (ex.: N e 2N) ou conteúdo novo fecharia o resto.
   - **Sem custo no ritmo** (N = 10): personas iguais (0 morte, Pátio 7 min, campanha aos 17 min); `balance` 10 h nível 30 em
     4,2–5,0 h, mortes 0–0,3/h (0–0,2 no tier certo).
+- **35 min no master: quatro defeitos de interface (2026-12-11, F10, achados da coordenação)**:
+  - **Crônica registra o fim de todo evento de mapa**: `open` (Cofre, Ruptura, baú da Emboscada, Tesouro) e `done` (Enxame,
+    Conjurador vencido). A chave é montada em tempo de execução, então um teste percorre `DATA.flags.events` e exige a chave
+    em PT-BR para cada id e estado de fim; faltavam `ambush`, `treasure` e `swarm` (o jogador via `chron.event.ambush`).
+  - **Objetivo do mapa dentro do cartão das salas, em formato curto**: "Objetivo: …" e "Prêmio: material 40% · barra 35%
+    (2/5) · baú 25%". As chances seguem à vista (contrato ético); para que é a barra, quantos itens no baú e os materiais
+    ficam na dica e no texto para leitor de tela. Solto embaixo do cartão, ele ficava em letra miúda sobre o chão da sala.
+  - **Balão do guia parado encolhe depois de 60 s** para uma marca com o título no mesmo canto (o botão alvo segue
+    pulsando no menu). Passar o mouse mostra o balão; tocar ou clicar reabre por mais 60 s e leva o foco para ele. Só
+    apresentação: o worker não muda, o passo é o mesmo e segue um por vez. Os 60 s (`GUIDE_IDLE_MS`, `frame.tsx`) são tempo
+    de interface, não número de balanceamento. Motivo: "Bancada aberta" ficou de 10 a 35 min sobre a borda da arena.
+  - **Lista do "Equipar melhorias" abre para baixo, sobre a barra de ferro**, na moldura das peças do HUD (`celula.png`).
+    Não há lugar acima da barra que não seja a arena onde a heroína luta. Colunas de 3 trocas (4 em pé, onde ela cobre o
+    menu) lado a lado e centradas na barra quando passam de uma coluna: 10 trocas cabem em 1024×768 e em 360×780. Sem vão
+    entre botão e lista, o mouse chega nela sem ela sumir (WCAG 1.4.13). No miolo da moldura o nome Encantado usa o tom
+    da Crônica (`--encantado`, 5,69:1); o `--blue` da raridade dava 4,33:1.

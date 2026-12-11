@@ -20,7 +20,7 @@ import { prefs } from './prefs';
 import { shortcutLabel } from './hotkeys';
 import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
-import { touchKey } from './touch';
+import { canHover, touchKey } from './touch';
 
 /**
  * HUD sobre o mundo em tela cheia (ver docs/ux-hud.md e o mockup art/raw/mockup2/v4.html):
@@ -50,17 +50,55 @@ export function clock(s: number): string {
  * Balão do passo guiado (docs/jornada-progressiva.md): o que fazer agora, com a tecla da janela (no toque, onde tocar). O ícone da janela
  * pulsa no menu e o alvo pulsa dentro dela (classe `guia-<passo>` na raiz). O worker decide o passo; aqui só desenha.
  */
+/**
+ * Quanto tempo o balão do guia fica inteiro sem o jogador seguir o passo. Depois ele encolhe para uma marca com o título
+ * (o botão alvo segue pulsando no menu): "Bancada aberta" ficou de 10 a 35 min sobre a borda da arena, cobrindo monstros
+ * perto da heroína, com o jogador sem abrir a Bancada. Só apresentação: o passo continua o mesmo, um por vez.
+ */
+export const GUIDE_IDLE_MS = 60_000;
+
 export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?: readonly TabId[] }) {
   const act = useAct();
   const g = state.guide;
+  const [recolhido, setRecolhido] = useState(false);
+  const [espiando, setEspiando] = useState(false);
+  const [prazo, setPrazo] = useState(0); // tocar na marca reabre o balão por mais um prazo
+  // reaberto pela marca, o balão recebe o foco (a marca some; sem isso o foco do teclado cairia no começo da página)
+  const caixa = useRef<HTMLElement | null>(null);
+  const focar = useRef(false);
+  useLayoutEffect(() => {
+    if (!focar.current || !caixa.current) return;
+    focar.current = false;
+    caixa.current.focus();
+  });
+  useEffect(() => {
+    setRecolhido(false);
+    setEspiando(false);
+    if (!g) return;
+    const id = setTimeout(() => setRecolhido(true), GUIDE_IDLE_MS);
+    return () => clearTimeout(id);
+  }, [g?.id, prazo]);
   if (!g) return null;
   // A seta aponta o ícone da janela alvo na grade do menu (célula de 56 px + 4 de vão): 4 colunas na caixa larga e 5
   // na estreita (o CSS escolhe a variável). No arranjo baixo e em pé o balão fica sem seta (o botão alvo pulsa).
   const i = Math.max(0, tabs.indexOf(g.target));
   const seta = (cols: number) => `${(cols - 1 - (i % cols)) * 60 + 21}px`;
+  const title = t(`onb.${g.id}.title`);
+  if (recolhido && !espiando) {
+    // A marca fica no mesmo canto do balão, sem a região "status" (encolher não é novidade para o leitor de tela).
+    return (
+      <section class="guia-balao recolhido">
+        <button type="button" class="guia-marca" aria-expanded={false} aria-label={t('onb.reopen', { title })}
+          onClick={() => { focar.current = true; setPrazo((n) => n + 1); }} onMouseEnter={() => { if (canHover()) setEspiando(true); }}>
+          <span class="guia-brasa" aria-hidden="true" />{title}
+        </button>
+      </section>
+    );
+  }
   return (
-    <section class="guia-balao" role="status" aria-live="polite" style={{ '--seta': seta(4), '--seta-estreito': seta(5) }}>
-      <b>{t(`onb.${g.id}.title`)}</b>
+    <section class="guia-balao" role="status" aria-live="polite" ref={caixa} tabIndex={-1} style={{ '--seta': seta(4), '--seta-estreito': seta(5) }}
+      onMouseLeave={espiando ? () => setEspiando(false) : undefined}>
+      <b>{title}</b>
       {/* no toque, sem tecla: o texto diz onde tocar (todo passo tem a variante `.touch`; skill game-ui) */}
       <p>{t(touchKey(`onb.${g.id}`, true), { key: shortcutLabel(g.target, prefs.value.singleKey) })}</p>
       {g.first ? <button type="button" class="guia-pular" onClick={() => void act({ type: 'skipOnboarding' })}>{t('onb.skip')}</button> : null}
@@ -297,8 +335,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   return (
     <section class="direita" aria-label={t('hud.route')} ref={box}>
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan}
-        swarm={swarmCount(client.hud.value?.events ?? [])} /> : null}
-      {m?.goal ? <GoalLine goal={m.goal} /> : null}
+        swarm={swarmCount(client.hud.value?.events ?? [])} goal={m.goal} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
     </section>
@@ -311,11 +348,13 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
  * no meio). Vencida leva ✓, a atual tem a marca da heroína, a última diz se é chefe ou saída, e embaixo vai quantos
  * inimigos faltam na sala atual.
  */
-export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave, plan = [], swarm = null }: {
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave, plan = [], swarm = null, goal = null }: {
   room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number }; wave?: { n: number; of: number };
   plan?: RoomPlanView[];
   /** Sala de enxame: crias mortas e o total (do quadro). */
   swarm?: { n: number; of: number } | null;
+  /** Objetivo pequeno do mapa, dentro do cartão (solto embaixo dele, ficava em letra miúda sobre o chão da sala). */
+  goal?: GoalView | null;
 }) {
   const swarmIcon = routeIcon('swarm');
   const n = Math.max(1, rooms);
@@ -363,6 +402,7 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
           <i style={{ width: `${((1 - foes.left / foes.total) * 100).toFixed(1)}%` }} />
         </div>
       ) : null}
+      {goal ? <GoalLine goal={goal} /> : null}
       {aheadText ? <p class="trilha-proxima">{t('hud.trail.ahead', { list: aheadText })}</p> : null}
       <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
@@ -370,20 +410,26 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
 }
 
 /**
- * Objetivo pequeno do mapa (proposta de salas, 3.4): o que fazer e a recompensa sorteada ao cumprir, com a chance de
- * cada uma à vista (contrato ético). Os materiais possíveis e as chances deles ficam na dica. Forma mínima até a F1
- * levar o objetivo para a linha do objetivo do HUD.
+ * Objetivo pequeno do mapa (proposta de salas, 3.4), dentro do cartão das salas: o que fazer e o prêmio sorteado ao
+ * cumprir, com a chance de cada um à vista (contrato ético) num formato curto. O detalhe (para que é a barra, quantos
+ * itens no baú, os materiais possíveis e as chances deles) fica na dica e para o leitor de tela.
  */
 export function GoalLine({ goal }: { goal: GoalView }) {
   const p = (x: number) => Math.round(x * 100);
   const odds = goal.rewards.map((r) => (r.kind === 'bar'
     ? t('hud.goal.bar', { p: p(r.chance), have: goal.bar.have, need: goal.bar.need, mat: t(`mat.${goal.bar.kind}`) })
     : r.kind === 'chest' ? t('hud.goal.chest', { p: p(r.chance), n: goal.chestItems }) : t('hud.goal.material', { p: p(r.chance) }))).join(' · ');
+  const short = goal.rewards.map((r) => (r.kind === 'bar'
+    ? t('hud.goal.barShort', { p: p(r.chance), have: goal.bar.have, need: goal.bar.need })
+    : r.kind === 'chest' ? t('hud.goal.chestShort', { p: p(r.chance) }) : t('hud.goal.material', { p: p(r.chance) }))).join(' · ');
   const mats = goal.materials.map((m) => `${m.amount} ${t(`mat.${m.kind}`)} ${p(m.chance)}%`).join(' · ');
+  const detail = `${t('hud.goal.reward', { list: odds })}. ${t('hud.goal.materials', { list: mats })}`;
   return (
-    <p class={`trilha-proxima objetivo-mapa ${goal.done ? 'feito' : ''}`} title={t('hud.goal.materials', { list: mats })}>
-      <b>{goal.done ? t('hud.goal.done') : t('hud.goal', { goal: t(`goal.${goal.kind}`) })}</b> {t('hud.goal.reward', { list: odds })}
-    </p>
+    <div class={`trilha-objetivo objetivo-mapa ${goal.done ? 'feito' : ''}`} title={detail}>
+      <b>{goal.done ? t('hud.goal.done') : t('hud.goal', { goal: t(`goal.${goal.kind}`) })}</b>{' '}
+      <span aria-hidden="true">{t('hud.goal.rewardShort', { list: short })}</span>
+      <span class="so-leitor">{detail}</span>
+    </div>
   );
 }
 
@@ -471,7 +517,7 @@ export function UpgradeButton({ state }: { state: StateSnapshot }) {
           return (
             <li key={p.slot}>
               <span class="m-slot">{t(`slot.${p.slot}`)}</span>
-              <span class={`rarity-${it?.rarity ?? 0}`}>{it ? itemTitle(it) : ''}</span>
+              <span class={`m-nome rarity-${it?.rarity ?? 0}`}>{it ? itemTitle(it) : ''}</span>
               <span class="m-ganho">{gainText(p)}</span>
             </li>
           );

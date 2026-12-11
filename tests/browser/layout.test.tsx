@@ -9,6 +9,7 @@ import type { GoalView, StateSnapshot } from '../../src/bridge/snapshots';
 import type { MapReport } from '../../src/sim/game';
 import { setLang } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
+import { EQUIP_SLOTS } from '../../src/sim/state';
 import { generateItem } from '../../src/sim/items';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
@@ -18,7 +19,7 @@ import { fitViewport, PAN_KEEP, roomRect } from '../../src/render/viewport';
 import arautoUrl from '../../src/assets/sprites/arauto.png';
 import { RoomSender } from '../../src/worker/roomSender';
 import type { FrameSnapshot } from '../../src/bridge/snapshots';
-import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, GUIDE_IDLE_MS, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { subtitleOf } from '../../src/ui/heroSubtitle';
 import { DeathCard, Toasts } from '../../src/ui/hud';
@@ -1558,6 +1559,22 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       expect(getComputedStyle(document.querySelector('.menu')!).gridTemplateColumns.split(' ').length).toBe(2);
       expect(visivel(document.querySelector('.cronica')!)).toBe(false);
     }
+    if (cena === 'fim-de-mapa') {
+      // o objetivo do mapa fica dentro do cartão das salas, uma peça do kit: solto entre o cartão e o "Enquanto isso", em
+      // letra miúda por cima do chão da sala e encostando no cartão de baixo (achado da coordenação, 35 min em 1440)
+      const obj = document.querySelector<HTMLElement>('.objetivo-mapa')!;
+      const cartao = obj.closest<HTMLElement>('.trilha-caixa');
+      expect(cartao, 'o objetivo dentro do cartão das salas').not.toBeNull();
+      const ro = obj.getBoundingClientRect();
+      const rc = cartao!.getBoundingClientRect();
+      expect([ro.left >= rc.left - 0.5, ro.right <= rc.right + 0.5, ro.top >= rc.top - 0.5, ro.bottom <= rc.bottom + 0.5]).toEqual([true, true, true, true]);
+      const enquanto = document.querySelector('.objetivo-hud');
+      if (enquanto && visivel(enquanto)) expect(enquanto.getBoundingClientRect().top).toBeGreaterThanOrEqual(ro.bottom);
+      // o objetivo numa linha e o prêmio na outra (a chance de cada um à vista; o detalhe fica na dica), sem a escala do HUD
+      const so = getComputedStyle(obj);
+      const conteudo = obj.offsetHeight - parseFloat(so.paddingTop) - parseFloat(so.paddingBottom) - parseFloat(so.borderTopWidth) - parseFloat(so.borderBottomWidth);
+      expect(conteudo / parseFloat(so.lineHeight)).toBeLessThanOrEqual(2.05);
+    }
     if (tela.includes('em pé')) return;
     // na paisagem: os grupos não se cobrem e ficam na tela (a crônica e o menu sobem para cima dos globos quando não cabem
     // ao lado; o cartão de morte fica no lugar da crônica, por cima dela)
@@ -1734,6 +1751,140 @@ describe('em pé: balão do guia e aviso fora da arena', () => {
 
     // Assert 3
     expect(medir().vistos).toEqual([]);
+  });
+});
+
+// Coordenação (35 min no master em 1440): o balão "Bancada aberta" ficou de 10 a 35 min sobre a borda direita da arena,
+// cobrindo monstros perto da heroína, porque o jogador não abria a Bancada. Depois de 1 minuto sem seguir o passo ele
+// encolhe para uma placa com o título, no mesmo canto; o botão alvo segue pulsando no menu.
+describe('balão do guia parado: encolhe para uma marca', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    toastList.value = [];
+    document.documentElement.classList.remove('retrato', 'hud-estreito', 'hud-baixo');
+    for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
+  });
+
+  it.each([
+    { tela: '1440×900', w: 1440, h: 900, dpr: 1 },
+    { tela: '1366×641 (arranjo baixo)', w: 1366, h: 641, dpr: 1 },
+    { tela: '1920×1080', w: 1920, h: 1080, dpr: 1 },
+    { tela: '360×780 em pé', w: 360, h: 780, dpr: 2 },
+    { tela: '844×390 deitado', w: 844, h: 390, dpr: 2 },
+  ])('$tela: depois de 1 minuto, só a marca com o título, longe do centro da arena e na tela', async ({ w, h, dpr }) => {
+    // Arrange: o passo da Bancada (o do achado), sem aviso
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    hudBoxFor(w, h, dpr);
+    setLang('pt-BR');
+    const g = cenaGame('patio');
+    const c = client();
+    c.hud.value = buildFrame(g);
+    await playCena('patio', g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    const st = signal<StateSnapshot>({ ...buildState(g, []), guide: { id: 'bench', target: 'bench', first: false } });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} guia /></RuntimeProvider>, host());
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const balao = document.querySelector<HTMLElement>('.guia-balao')!.getBoundingClientRect();
+
+    // Act: um minuto sem abrir a Bancada
+    vi.advanceTimersByTime(GUIDE_IDLE_MS);
+    vi.useRealTimers();
+    await allFonts();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await page.screenshot({ path: `../../art/raw/telas2/guia-recolhido/${w}x${h}.png` });
+
+    // Assert: a placa no lugar do balão, bem menor, na tela e fora do meio da arena (onde a heroína luta)
+    expect(document.querySelector('.guia-balao p')).toBeNull();
+    const marca = document.querySelector<HTMLElement>('.guia-marca')!;
+    expect(marca.textContent).toBe('Bancada aberta');
+    const r = marca.getBoundingClientRect();
+    expect([r.left >= 0, r.top >= 0, r.right <= w, r.bottom <= h]).toEqual([true, true, true, true]);
+    expect(r.width * r.height).toBeLessThan(0.3 * balao.width * balao.height);
+    const arena = document.querySelector<HTMLElement>('.mundo .arena-host')!.getBoundingClientRect();
+    const centro = { left: arena.left + arena.width / 4, right: arena.right - arena.width / 4, top: arena.top + arena.height / 4, bottom: arena.bottom - arena.height / 4 };
+    expect(r.right > centro.left && r.left < centro.right && r.bottom > centro.top && r.top < centro.bottom).toBe(false);
+    // o menu continua apontando o passo
+    expect(document.querySelector('.menu button.guia-alvo')?.getAttribute('aria-label')).toMatch(/^Bancada/);
+  });
+});
+
+// Coordenação (35 min no master em 1440, 06min.png): a lista do "Equipar melhorias" era uma caixa escura com borda verde
+// fina, sem moldura do jogo, aberta para cima, sobre o centro e a base da arena (onde a heroína luta). Ela abre para baixo,
+// sobre a barra de ferro, na moldura das peças do HUD (celula.png), e não some com o mouse indo do botão para ela.
+describe('lista do "Equipar melhorias": moldura do kit, sobre a barra e fora da arena', () => {
+  afterEach(() => {
+    document.documentElement.classList.remove('retrato', 'hud-estreito', 'hud-baixo');
+    for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
+  });
+
+  it.each([
+    { tela: '1440×900', w: 1440, h: 900, dpr: 1, n: 3 },
+    { tela: '1440×900, 10 trocas', w: 1440, h: 900, dpr: 1, n: 10 },
+    { tela: '1366×641 (arranjo baixo)', w: 1366, h: 641, dpr: 1, n: 3 },
+    { tela: '1920×1080', w: 1920, h: 1080, dpr: 1, n: 3 },
+    { tela: '1024×768, 10 trocas', w: 1024, h: 768, dpr: 1, n: 10 },
+    { tela: '360×780 em pé', w: 360, h: 780, dpr: 2, n: 3 },
+    { tela: '360×780 em pé, 10 trocas', w: 360, h: 780, dpr: 2, n: 10 },
+    { tela: '844×390 deitado, 10 trocas', w: 844, h: 390, dpr: 2, n: 10 },
+  ])('$tela: abre embaixo do botão, na moldura, inteira na tela e sem subir para a arena', async ({ w, h, dpr, n }) => {
+    // Arrange: o Pátio com n trocas no plano (uma peça nova por espaço, nomes de tamanhos variados)
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    hudBoxFor(w, h, dpr);
+    setLang('pt-BR');
+    const g = cenaGame('patio');
+    const c = client();
+    c.hud.value = buildFrame(g);
+    await playCena('patio', g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    const baseDe = (s: string) => DATA.items.bases.find((b) => b.slot === s.replace(/\d$/, '') && !b.special)!.id;
+    const novas = EQUIP_SLOTS.map((s, i) => makeItem({ baseId: baseDe(s), rarity: ([1, 2, 0] as const)[i % 3], ilvl: 20 + i }));
+    g.char!.inventory.push(...novas);
+    const base = buildState(g, []);
+    const plan = EQUIP_SLOTS.slice(0, n).map((slot, i) => ({ slot, itemId: novas[i]!.id, dps: 0.12, ehp: -0.031 }));
+    const st = signal<StateSnapshot>({ ...base, upgrades: n, upgradePlan: plan });
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} /></RuntimeProvider>, host());
+    await allFonts();
+
+    // Act: o teclado chega ao botão (mostra a lista como o mouse em cima)
+    const botao = (await waitFor(() => document.querySelector<HTMLButtonElement>('.melhorias')))!;
+    botao.focus();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await page.screenshot({ path: `../../art/raw/telas2/melhorias/${w}x${h}-${n}.png` });
+
+    // Assert: a moldura das peças do HUD
+    const lista = document.querySelector<HTMLElement>('.melhorias-lista')!;
+    expect(visivel(lista)).toBe(true);
+    expect(getComputedStyle(lista).borderImageSource).toMatch(/celula/);
+    // cada texto com 4,5:1 contra o miolo da moldura (o azul da raridade dava 4,33 nele; na caixa preta antiga passava)
+    const rgb = (c: string) => (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
+    const lum = (c: string) => {
+      const [r, g, b] = rgb(c).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const fundo = lum(getComputedStyle(lista).backgroundColor);
+    const fracos = [...lista.querySelectorAll<HTMLElement>('.m-nome, .m-slot, .m-ganho')].flatMap((e) => {
+      const l = lum(getComputedStyle(e).color);
+      const razao = (Math.max(l, fundo) + 0.05) / (Math.min(l, fundo) + 0.05);
+      return razao < 4.5 ? [`${e.className} ${getComputedStyle(e).color} ${razao.toFixed(2)}`] : [];
+    });
+    expect(fracos).toEqual([]);
+    // inteira na tela, com todas as trocas dentro dela
+    const r = lista.getBoundingClientRect();
+    expect([r.left >= 0, r.top >= 0, r.right <= w, r.bottom <= h]).toEqual([true, true, true, true]);
+    const itens = [...lista.querySelectorAll('li')].map((li) => li.getBoundingClientRect());
+    expect(itens.length).toBe(n);
+    expect(itens.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5)).toEqual([]);
+    // embaixo do botão, sem cobri-lo, e nada acima do topo da barra (a arena, onde a heroína luta)
+    const b = botao.getBoundingClientRect();
+    const bloco = document.querySelector<HTMLElement>('.bloco')!.getBoundingClientRect();
+    expect(r.top).toBeGreaterThanOrEqual(b.bottom - 0.5);
+    expect(r.top).toBeGreaterThanOrEqual(bloco.top - 0.5);
+    // o mouse vai do botão até o meio da lista sem sair dela (WCAG 1.4.13: o que aparece ao passar o mouse aceita o mouse)
+    const x = (Math.max(b.left, r.left) + Math.min(b.right, r.right)) / 2;
+    const fora = [b.bottom + 0.5, (b.bottom + r.top) / 2, r.top + 1, (r.top + r.bottom) / 2]
+      .filter((y) => !document.elementFromPoint(x, y)?.closest('.acoes'));
+    expect(fora).toEqual([]);
   });
 });
 
