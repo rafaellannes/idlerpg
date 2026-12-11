@@ -144,7 +144,7 @@ export class Sfx {
    * gatilhos e fim de cadeia, `layers.ts`) e "sala limpa" na troca de fase.
    */
   playFrame(f: { fx: readonly FrameFx[]; phase: RunPhase }): void {
-    for (const l of layerSounds(f.fx, this.bursts)) this.play(l.name, l.delay, l.semis);
+    for (const l of layerSounds(f.fx, this.bursts, performance.now() / 1000)) this.play(l.name, l.delay, l.semis);
     const clear = phaseSound(this.lastPhase, f.phase);
     this.lastPhase = f.phase;
     if (clear) this.play(clear);

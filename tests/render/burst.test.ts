@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { BURST_FULL_START, BURST_MIN, BurstTracker, FIRST_BIG, FULL_SHARE } from '../../src/render/burst';
+import { BURST_FULL_START, BURST_MIN, BurstTracker, FIRST_BIG, FULL_COOLDOWN, FULL_SHARE } from '../../src/render/burst';
 
 describe('BurstTracker', () => {
   it('não deve tratar poucas mortes juntas como estouro', () => {
@@ -47,6 +47,17 @@ describe('BurstTracker', () => {
 
     // Assert
     expect([first.firstBig, first.tier, again.firstBig]).toEqual([true, 'full', false]);
+  });
+
+  it('deve rebaixar para médio um completo que vem logo depois de outro (numa horda que morre a cada tick)', () => {
+    // Arrange
+    const t = new BurstTracker();
+
+    // Act
+    const tiers = [t.call(10, 0).tier, t.call(10, 0.1).tier, t.call(10, FULL_COOLDOWN + 0.2).tier];
+
+    // Assert
+    expect(tiers).toEqual(['full', 'medium', 'full']);
   });
 
   it('nunca deve dar o completo a mais que ~5% dos estouros de uma build estável (mais o recorde)', async () => {

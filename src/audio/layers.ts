@@ -23,7 +23,7 @@ const SEMIS_MAX = 12;
  * `bursts`: a mesma regra do estouro em massa da arena (render/burst.ts), contada aqui com o histórico do som: o completo
  * toca o estouro grave (`mass`), o médio, um estouro mais curto (`boom` grave).
  */
-export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker): Layer[] {
+export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?: number): Layer[] {
   const out: Layer[] = [];
   let deaths = 0;
   let better = false;
@@ -46,7 +46,7 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker): Laye
   }
   for (const [name, d] of trig) out.push({ name, delay: 0, semis: Math.min(SEMIS_MAX, Math.max(0, d) * SEMIS_PER_LINK) });
   if (chain >= 3) out.push({ name: 'chain', delay: 0.05, semis: Math.min(SEMIS_MAX, (chain - 1) * SEMIS_PER_LINK) });
-  const call = bursts && deaths > 0 ? bursts.call(deaths) : null;
+  const call = bursts && deaths > 0 ? bursts.call(deaths, now) : null;
   if (call?.tier === 'full') out.push({ name: 'mass', delay: 0, semis: call.record || call.firstBig ? 3 : 0 });
   else if (call?.tier === 'medium') out.push({ name: 'boom', delay: 0, semis: -5 });
   return out;

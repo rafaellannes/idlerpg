@@ -31,13 +31,19 @@ export const FULL_SHARE = 0.05;
 export const MEDIUM_SHARE = 0.3;
 /** Histórico mínimo para o limiar relativo valer (antes disso, o absoluto). */
 const MIN_HISTORY = 20;
+/**
+ * Segundos entre dois completos (o recorde e o primeiro grande passam sempre): numa horda que morre a cada tick, o completo
+ * saía 14 vezes em 10 s no banco "pico"; raro também no tempo.
+ */
+export const FULL_COOLDOWN = 1.5;
 
 export class BurstTracker {
   private readonly sizes: number[] = [];
   private bigSeen = false;
+  private lastFull = -Infinity;
 
-  /** Classifica um estouro de `n` mortes e o guarda no histórico. */
-  call(n: number): BurstCall {
+  /** Classifica um estouro de `n` mortes no instante `now` (segundos) e o guarda no histórico. */
+  call(n: number, now = Infinity): BurstCall {
     if (n < BURST_MIN) return { tier: 'none', record: false, firstBig: false };
     const enough = this.sizes.length >= MIN_HISTORY;
     const best = this.sizes.length ? Math.max(...this.sizes) : 0;
@@ -49,7 +55,9 @@ export class BurstTracker {
     else if (record || n >= Math.max(BURST_FULL_START, quantile(this.sizes, 1 - FULL_SHARE))) tier = 'full';
     else if (n >= quantile(this.sizes, 1 - MEDIUM_SHARE)) tier = 'medium';
     else tier = 'light';
+    if (tier === 'full' && !record && !firstBig && now - this.lastFull < FULL_COOLDOWN) tier = 'medium';
     if (firstBig) tier = 'full';
+    if (tier === 'full') this.lastFull = now;
     this.sizes.push(n);
     if (this.sizes.length > BURST_WINDOW) this.sizes.shift();
     return { tier, record, firstBig };

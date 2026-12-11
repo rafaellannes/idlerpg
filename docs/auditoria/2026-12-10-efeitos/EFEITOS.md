@@ -197,6 +197,53 @@ Capturas (antes = `master` `c5d43e0`; depois = este branch), em `screens/lado/`:
 
 **Banco pendente.** A máquina ficou com a CPU entre 60% e 85% (outras frentes) durante toda a parte; o banco do pico com CPU 4× (pares antes/depois, `BENCH_CPU=4 BENCH_SCENES=pico`, VRAM livre, mediana) precisa ser rodado com a máquina calma. Na parte 6, o mesmo cenário deu 64,5 no 1% pior; esta parte troca anéis por um sprite por gatilho (o teto de 24 por frame continua) e tira números (somas por aglomerado), então não deve custar mais, mas não está medido.
 
+## Parte 7b: a build explode a tela (estouro em massa), aba escondida, intensidade, Abrasado
+
+Pilar do usuário (`docs/DECISOES.md`): "é satisfatório a build explodindo a tela assim, é uma meta do nosso game"; números e
+proposta em `docs/estudo-survivors.md`, seção 5c. Commits `5ef4d73`, `30f3c95` e o da recarga entre completos.
+
+**Estouro em massa relativo** (`src/render/burst.ts`, testado com propriedade):
+- tamanho = mortes no mesmo frame da simulação; abaixo de 5, não é estouro;
+- histórico dos últimos 150 estouros da própria build: completo para os maiores ~5% ou um novo recorde; médio para os
+  maiores ~30%; o resto, leve (sem nada a mais). Sem histórico (início), completo a partir de 8;
+- completo: explosão de brasa grande no centro das mortes, onda em duas voltas, faíscas, clarão curto, pausa de 60 ms,
+  tremida (recarga de 0,6 s), "×N" grande acima do contador de abates e o ícone da skill que fez o estouro ao lado dele;
+  médio: explosão menor e "×N" normal;
+- primeiro estouro de 20+ e cada recorde: "×N!" em dourado;
+- som: o completo toca um estouro grave próprio (`mass`, mais agudo no recorde); o médio, um estouro curto e grave;
+- frequência: a vitrine e o banco contam os estouros por tratamento (`debugInfo().burstLight/Medium/Full`).
+
+**Aba escondida:** teto de 900 efeitos vivos e 60 corpos (os mais antigos acabam na hora). As mortes que chegam com a aba
+escondida somam num estouro da volta, que toca uma vez, completo e com "!", quando a aba volta, e fica fora do histórico.
+A vitrine força `document.hidden` por 40 frames de 25 mortes: efeitos e corpos ficam no teto e o estouro da volta toca uma vez.
+
+**Intensidade dos efeitos** (`ArenaOptions.fxIntensity`, 0 a 1): opacidade da luz e da poeira e quantidade de partículas.
+Combinado com a F10c: a preferência vai para `prefs.value.fxIntensity` e o `App.tsx` passa para a arena.
+
+**Abrasado:** luz em espiral de brasa por 0,9 s com um aro apertando no chão; na revelação, explosão de brasa, anel, tremida
+e pausa de 100 ms (acima do Primoroso), e som próprio (`drop3`, sino grave e arpejo de brasa) no instante da revelação. O
+item já caiu quando a cena começa; não há sorteio escondido.
+
+**Pedidos da F4:** todo aviso no chão ganhou um contorno escuro por baixo, e o de frio passou para um azul mais saturado (o
+azul-claro sumia no gelo do Salão). As doenças na heroína (buffs `ail_*` da F4 parte C) tingem o corpo e soltam partículas,
+como nos monstros.
+
+**Crédito da fonte:** hoje o ícone é da skill que a heroína lançou por último. O evento `die` não diz quem matou, então
+um estouro feito pelo Estopim (Insígnia) ou por um Abrasado ainda credita a skill. Pedir à frente de combate a fonte da
+morte (ou um evento de estouro com a fonte) para o ícone certo.
+
+Capturas (antes = `master` `b2215d7`; depois = este branch), em `screens/lado/`:
+- `p7-estouro-02.png`, `p7-estouro-07.png`, `p7-estouro-13.png`: 6, 14 e 40 mortes de uma vez (antes, só os corpos);
+- `p7-abrasado.png` e `p7-abrasado-revela.png`: a antecipação e a revelação do Abrasado;
+- `p7-aviso-frio.png`: o aviso da Castelã no gelo;
+- `estouro-volta.png` (em `art/raw/fx-vitrine`): o estouro da volta da aba.
+
+**Banco "pico" com CPU 4×: não medido de forma válida.** A máquina ficou com a CPU entre 28% e 88% (outras frentes) durante
+toda a parte; esperei 10 min por ela acalmar e rodei os pares mesmo assim: até a arena do `master` deu 7,1 fps no 1% pior
+(`logs/p7b-A1.json`), e duas rodadas nem terminaram. Precisa ser refeito com a máquina calma, aos pares, com a mediana.
+A rodada que terminou mostrou um defeito, corrigido: no pico, o tratamento completo saía 14 vezes em 10 s (sem histórico,
+todo estouro de 8+ era completo). Agora há recarga de 1,5 s entre completos (o recorde e o primeiro grande passam sempre).
+
 ## Revisão adversarial
 
 Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`, `systematic-debugging` e

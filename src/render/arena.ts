@@ -792,7 +792,7 @@ export class Arena {
       this.hiddenDeaths = 0;
       this.hiddenAt = null;
       if (bn > 0) {
-        const call = this.bursts.call(bn);
+        const call = this.bursts.call(bn, this.time);
         if (call.tier !== 'none') this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
       }
     }
