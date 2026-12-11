@@ -17,12 +17,18 @@ export function Objective({ state }: { state: StateSnapshot }) {
   if (typeof params.boss === 'string') params.boss = names.mon(params.boss);
   if (typeof params.slot === 'string') params.slot = t(`slot.${params.slot}`);
   if (o.key.startsWith('obj.circle') && typeof params.n === 'number') params.n = roman(params.n);
+  if (o.key === 'obj.zoneHeld' && typeof o.params.zone === 'string') params.to = t(`zone.to.${o.params.zone}`);
+  // A dica vem pronta do worker (o que fazer para passar nos checks); aqui só os nomes do espaço e da resistência.
+  const hintParams: Record<string, string | number> = { ...o.hint?.params };
+  if (typeof hintParams.slot === 'string') hintParams.slot = t(`slot.${hintParams.slot}`);
+  if (typeof hintParams.res === 'string') hintParams.res = t(`resName.${hintParams.res}`);
+  const hint = o.hint ? ` — ${t(o.hint.key, hintParams)}` : '';
   return (
     <div class={`objective ${o.short ? 'objective-curta' : ''}`} aria-live="polite">
       <span class="objective-label">{t(o.short ? 'hud.shortGoal' : 'hud.objective')}:</span> {t(o.key, params)}
       {o.missing.length ? (
         <span class="objective-falta">
-          {t('hud.missing')}: {o.missing.map((m) => t(`maps.check.${m.key}`, { have: fmt(m.have), need: fmt(m.need) })).join(' · ')}
+          {t('hud.missing')}: {o.missing.map((m) => t(`maps.check.${m.key}`, { have: fmt(m.have), need: fmt(m.need) })).join(' · ')}{hint}
         </span>
       ) : null}
       {o.bar ? <Bar value={o.bar.have} max={o.bar.need} color="var(--violet)" segments={4} glowAt={0.9} slim /> : null}

@@ -502,7 +502,8 @@ small { font-size: var(--fs-s); }
    já diz qual é a atual) e o ritmo, e o objetivo fica em 2 linhas (antes o objetivo ia para baixo da barra de skills) */
 .retrato .sala-rotulo, .retrato .trilha-ritmo { display: none; }
 .retrato .trilha { padding-bottom: 0; }
-.retrato .objetivo-hud .objective { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* 4 linhas: rótulo, destino, o que falta e a dica do que fazer (teste do usuário, 1b: com 3 a dica sumia) */
+.retrato .objetivo-hud .objective { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .retrato .cronica, .retrato .heroi-stats, .retrato .globo { display: none; }
 .retrato .heroi-vida { display: block; }
 .retrato .heroi { left: 8px; top: 8px; transform: scale(calc(var(--k) * 1.4)); }

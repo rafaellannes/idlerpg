@@ -515,6 +515,8 @@ export interface StateSnapshot {
     missing: Need[];
     bar: { have: number; need: number } | null;
     short: boolean;
+    /** Quando checks seguram o herói: o que dá para fazer agora (equipar, pontos, forja, espaço vazio, resistência, jogar). */
+    hint: { key: string; params: Record<string, string | number> } | null;
   };
   filter: FilterView;
   settings: GameSettings;

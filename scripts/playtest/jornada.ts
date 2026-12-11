@@ -32,6 +32,7 @@ for (const p of ['passivo', 'guiado', 'veterano'] as Persona[]) {
     for (const st of g.s.onboarding.done) marca(`passo feito: ${st}`, t);
     for (const u of g.s.onboarding.unlocked) marca(`liberado: ${u}`, t);
     if (c.progress.cleared.includes('z1')) marca('Pátio vencido', t);
+    if (c.mapChoice.zone === 'z2' && ![...marcos.keys()].some((k) => k.startsWith('entra no Salão'))) marca(`entra no Salão (${c.progress.zoneMaps.z1 ?? 0} mapas no Pátio, nível ${c.level})`, t);
     if (c.progress.cleared.includes('z2')) marca('Salão vencido', t);
     if (c.stats.deaths > mortes) { mortes = c.stats.deaths; marca(`morte ${mortes}`, t); }
   }

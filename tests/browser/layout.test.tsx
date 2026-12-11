@@ -263,6 +263,49 @@ describe('HUD no celular em pé', () => {
   });
 });
 
+describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () => {
+  afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  it.each([
+    { tela: 'celular', w: 375, h: 812, retrato: true },
+    { tela: 'computador', w: 1280, h: 720, retrato: false },
+  ])('a dica do que fazer aparece inteira, sem corte, e o objetivo segue acima da barra de skills ($tela)', async ({ tela, w, h, retrato }) => {
+    // Arrange
+    await page.viewport(w, h);
+    if (retrato) {
+      document.documentElement.classList.add('retrato');
+      document.documentElement.style.setProperty('--k', String(portraitScale(w)));
+    }
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.progress.cleared.push('z1');
+    g.char!.awaitChecks = 'z1';
+    g.tick();
+    const c = client();
+    c.hud.value = buildFrame(g)!;
+    const state = buildState(g, []);
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz"><RightColumn state={state} /><BottomBlock state={state} /></div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const box = (await waitFor(() => document.querySelector<HTMLElement>('.objetivo-hud .objective')))!;
+    const bar = (await waitFor(() => document.querySelector<HTMLElement>('.barra-skills, .hab')))!.getBoundingClientRect();
+    await page.screenshot({ path: `../../art/raw/telas2/objetivo-preso-${tela}.png`, element: document.querySelector<HTMLElement>('.objetivo-hud')! });
+
+    // Assert
+    expect(state.objective.key).toBe('obj.zoneHeld');
+    expect(box.textContent).toMatch(/Para ir ao Salão da Geada/);
+    expect(box.textContent).toMatch(/—/);
+    expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
+    expect(document.querySelector<HTMLElement>('.objetivo-hud')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar.top);
+  });
+});
+
 
 describe('HUD no celular em pé com 9 ou mais telas (o Mercador na barra, com a marca do Errante)', () => {
   afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });

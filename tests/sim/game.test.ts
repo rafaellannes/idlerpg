@@ -359,8 +359,8 @@ describe('Game: limite de zonas desta versão', () => {
     // Act
     const obj = buildState(g, []).objective;
 
-    // Assert
-    expect(obj).toMatchObject({ key: 'obj.zone', params: { zone: 'z3' } });
+    // Assert: o herói novo ainda não passa nos checks da zona 3, então o objetivo diz o que falta para ir até ela
+    expect(obj).toMatchObject({ key: 'obj.zoneHeld', params: { zone: 'z3' } });
   });
 
   it('sem limite (simulador de balanceamento) deve liberar a campanha inteira', () => {

@@ -4,6 +4,9 @@ import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import type { StateSnapshot } from '../../src/bridge/snapshots';
+import type { SlotId } from '../../src/data/schemas';
+import { generateItem } from '../../src/sim/items';
+import { EQUIP_SLOTS } from '../../src/sim/state';
 
 /**
  * Objetivo que anda (auditoria de diversão, D5: o mesmo texto ficava 65–333 min na tela): mostra o que falta no check
@@ -106,9 +109,10 @@ describe('objetivo', () => {
 
   it('deve ter texto para toda chave que o objetivo pode mostrar e para cada check que pode faltar', () => {
     // Arrange
-    const keys = ['obj.zone', 'obj.zoneScout', 'obj.circle', 'obj.circleReady', 'obj.circleManual', 'obj.versionDone', 'obj.useHeart',
+    const keys = ['obj.zone', 'obj.zoneHeld', 'obj.zoneScout', 'obj.circle', 'obj.circleReady', 'obj.circleManual', 'obj.versionDone', 'obj.useHeart',
       'obj.shards', 'obj.lair', 'obj.short.heart', 'obj.short.lairReady', 'obj.short.socket', 'obj.short.forge',
-      'maps.check.life', 'maps.check.dps', 'maps.check.resFire', 'maps.check.resCold', 'maps.check.resLight', 'maps.check.level'];
+      'maps.check.life', 'maps.check.dps', 'maps.check.resFire', 'maps.check.resCold', 'maps.check.resLight', 'maps.check.level',
+      ...HINT_KEYS, ...(DATA.zones.acts[0]?.zones ?? []).map((z) => `zone.to.${z}`)];
     const dict = ptBR as Record<string, unknown>;
 
     // Act
@@ -119,7 +123,160 @@ describe('objetivo', () => {
   });
 });
 
+/**
+ * Teste do usuário (2026-12-10, `docs/analise-teste-2026-12-10.md`, 1b): "ficamos muito tempo presos no mapa 1 sem entender
+ * por que não podemos avançar". Depois do chefe do Pátio o herói espera os checks do Salão; o objetivo diz isso, com os
+ * números, e o que fazer agora.
+ */
+describe('objetivo quando a próxima área segura o herói', () => {
+  it('deve dizer para onde o herói vai e o que falta nos checks, com quanto tem e quanto precisa', () => {
+    // Arrange
+    const g = heldInPatio();
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj).toMatchObject({ key: 'obj.zoneHeld', params: { zone: 'z2' }, short: false });
+    expect(obj.missing.map((m) => m.key)).toEqual(expect.arrayContaining(['life', 'dps']));
+    for (const m of obj.missing) expect(m.have).toBeLessThan(m.need);
+  });
+
+  it('não deve trocar a explicação por meta curta enquanto a próxima área segura o herói', () => {
+    // Arrange
+    const g = heldInPatio();
+    g.eco.grant('ascension', 1, 'teste');
+    g.eco.grant('gold', 10_000, 'teste');
+
+    // Act
+    const keys = new Set(acrossMaps(g, 4).map((o) => o.key));
+
+    // Assert
+    expect([...keys]).toEqual(['obj.zoneHeld']);
+  });
+
+  it('deve sugerir equipar quando a bolsa tem peça melhor que a equipada, dizendo o espaço', () => {
+    // Arrange
+    const g = heldInPatio();
+    g.char!.inventory.push(generateItem({ id: 'melhor', seed: 9, ilvl: 20, rarity: 2, slot: 'weapon', src: 'teste', tick: 0, era: 1 }));
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj.hint).toEqual({ key: 'hint.equip', params: { slot: 'weapon' } });
+  });
+
+  it('deve sugerir distribuir os pontos quando sobra ponto e não há peça melhor na bolsa', () => {
+    // Arrange
+    const g = heldInPatio();
+    g.char!.attrPoints = 2;
+    g.char!.skillPoints = 1;
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj.hint).toEqual({ key: 'hint.points', params: { n: 3 } });
+  });
+
+  it('deve sugerir a Têmpera na Bancada quando dá para temperar e as ordens de forja não fazem sozinhas', () => {
+    // Arrange
+    const g = heldInPatio();
+    g.apply({ type: 'setSettings', settings: { autoForge: false } });
+    g.eco.grant('ash', 1000, 'teste');
+    g.eco.grant('gold', 100_000, 'teste');
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj.hint).toEqual({ key: 'hint.temper', params: { slot: 'weapon' } });
+  });
+
+  it('deve apontar o espaço vazio quando não há o que equipar, distribuir nem forjar', () => {
+    // Arrange
+    const g = heldInPatio();
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    const empty = EQUIP_SLOTS.filter((slot) => !g.char!.equipment[slot]);
+    expect(obj.hint?.key).toBe('hint.empty');
+    expect(empty).toContain(obj.hint?.params.slot);
+  });
+
+  it('deve mandar continuar jogando quando todo espaço tem peça e não há nada a fazer agora', () => {
+    // Arrange
+    const g = heldInPatio();
+    fillAllSlots(g);
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj.hint).toEqual({ key: 'hint.play', params: {} });
+  });
+
+  it('deve sugerir peça com a resistência que falta no Círculo', () => {
+    // Arrange
+    const g = circlesGame();
+    fillAllSlots(g);
+    const st = g.statsWithExtra({ life: 100000, physAdd: 5000, resAll: -100 });
+    g.stats = () => st;
+    g.char!.level = 60;
+    const res = objectiveOf(g).missing.find((m) => m.key.startsWith('res'));
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(res).toBeDefined();
+    expect(obj.key).toBe('obj.circle');
+    expect(obj.hint).toEqual({ key: 'hint.res', params: { res: res!.key } });
+  });
+
+  it('não deve ter dica no objetivo que não está bloqueado por checks', () => {
+    // Arrange
+    const g = new Game(newGameState(5), { zoneLimit: 2 });
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+
+    // Act
+    const obj = objectiveOf(g);
+
+    // Assert
+    expect(obj.key).toBe('obj.zoneScout');
+    expect(obj.hint).toBeNull();
+  });
+});
+
 // Helpers
+
+const HINT_KEYS = ['hint.equip', 'hint.points', 'hint.ascend', 'hint.temper', 'hint.empty', 'hint.res', 'hint.play', 'resName.resFire', 'resName.resCold', 'resName.resLight'];
+
+/** Herói novo que acabou de vencer o Pátio e ainda não passa nos checks do Salão (o caso do teste do usuário). */
+function heldInPatio(): Game {
+  const g = new Game(newGameState(5), { zoneLimit: 2 });
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  const c = g.char!;
+  c.progress.cleared.push('z1');
+  c.progress.zoneMaps.z1 = 6;
+  c.awaitChecks = 'z1';
+  return g;
+}
+
+/** Uma peça comum de nível 1 em todo espaço vazio (o herói novo tem só a arma). */
+function fillAllSlots(g: Game): void {
+  const c = g.char!;
+  let n = 0;
+  for (const slot of EQUIP_SLOTS) {
+    if (c.equipment[slot]) continue;
+    const base = slot.startsWith('ring') ? 'ring' : slot;
+    c.equipment[slot] = generateItem({ id: `f${n++}`, seed: 77 + n, ilvl: 1, rarity: 0, slot: base as SlotId, src: 'teste', tick: 0, era: 1 });
+  }
+}
 
 /** Herói fraco (nível 1, espada inicial) com os Círculos abertos, no Círculo I. */
 function circlesGame(): Game {

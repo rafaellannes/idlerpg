@@ -22,7 +22,7 @@ import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
-import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game } from './game';
+import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game, type Need } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -878,7 +878,7 @@ function automationView(g: Game): StateSnapshot['automation'] {
 type Objective = StateSnapshot['objective'];
 
 function goal(key: string, params: Objective['params'] = {}, extra: Partial<Omit<Objective, 'key' | 'params'>> = {}): Objective {
-  return { key, params, missing: [], bar: null, short: false, ...extra };
+  return { key, params, missing: [], bar: null, short: false, hint: null, ...extra };
 }
 
 /** Objetivo principal: a próxima zona ou o próximo Círculo, com o que falta nos checks (auditoria de diversão, D5). */
@@ -888,12 +888,16 @@ function mainObjective(g: Game, c: Character): Objective {
   // Zona fora desta versão não vira objetivo: o jogador não teria como cumprir.
   if (next && g.inLimit(next)) {
     const z = DATA.zoneById.get(next);
-    // Antes do mapa do chefe (Pátio): explorar, com a contagem até ele aparecer.
+    const missing = g.readiness(contentFor(next, 0, g.s.tick, g.s.seed, g.circleZones())).missing;
+    const there = c.mapChoice.zone === next;
+    // A próxima área segura o herói onde ele está (teste do usuário, 1b): diz para onde vai, o que falta e o que fazer.
+    // Antes o objetivo dizia "explore o Salão" ao herói preso no Pátio, porque ele ainda não tinha mapa no Salão.
+    if (missing.length && !there) return goal('obj.zoneHeld', { zone: next }, { missing, hint: heldHint(g, c, missing) });
+    // Na área, antes do mapa do chefe: explorar, com a contagem até ele aparecer.
     const seen = c.progress.zoneMaps[next] ?? 0;
-    if (z?.bossFromMap && seen < z.bossFromMap - 1) {
+    if (there && z?.bossFromMap && seen < z.bossFromMap - 1) {
       return goal('obj.zoneScout', { zone: next, boss: z.boss, n: seen + 1, need: z.bossFromMap });
     }
-    const missing = g.readiness(contentFor(next, 0, g.s.tick, g.s.seed, g.circleZones())).missing;
     return goal('obj.zone', { zone: next, boss: z?.boss ?? '', level: z?.level ?? 0 }, { missing });
   }
   // Campanha da versão vencida: os Círculos abrem (a zona seguinte, fora da versão, não vira objetivo).
@@ -904,7 +908,7 @@ function mainObjective(g: Game, c: Character): Objective {
     const zone = zones.includes(c.mapChoice.zone) ? c.mapChoice.zone : zones[0] ?? 'z1';
     const n = nextCircle.n;
     const missing = g.readiness(contentFor(zone, n, g.s.tick, g.s.seed, zones)).missing;
-    if (missing.length) return goal('obj.circle', { n }, { missing });
+    if (missing.length) return goal('obj.circle', { n }, { missing, hint: heldHint(g, c, missing) });
     if (c.autoMode !== 'advance') return goal('obj.circleManual', { n });
     // Pronto: o avanço automático sobe depois de N mapas seguidos sem morrer (a barra anda a cada mapa).
     const need = DATA.config.autoProgress.advanceAfter;
@@ -917,14 +921,33 @@ function mainObjective(g: Game, c: Character): Objective {
 }
 
 /** Primeiro equipado que dá para forjar agora (Ascensão com Pedra na bolsa; Têmpera se as ordens de forja não fazem). */
-function forgeableSlot(g: Game, c: Character): string | null {
+function forgeable(g: Game, c: Character): { slot: string; recipe: 'ascension' | 'temper' } | null {
   for (const slot of EQUIP_SLOTS) {
     const it = c.equipment[slot];
     if (!it) continue;
-    if (checkCraft('ascension', it, g.eco).ok) return slot;
-    if (!g.autoOn('autoForge') && checkCraft('temper', it, g.eco).ok) return slot;
+    if (checkCraft('ascension', it, g.eco).ok) return { slot, recipe: 'ascension' };
+    if (!g.autoOn('autoForge') && checkCraft('temper', it, g.eco).ok) return { slot, recipe: 'temper' };
   }
   return null;
+}
+
+/**
+ * O que dá para fazer agora para passar nos checks que seguram o herói (teste do usuário, 1b), na ordem do que mais ajuda:
+ * equipar a peça melhor da bolsa, distribuir pontos, forjar um equipado, achar peça para um espaço vazio, buscar a
+ * resistência que falta; sem nada disso, jogar mais mapas (cada nível dá vida e dano).
+ */
+function heldHint(g: Game, c: Character, missing: readonly Need[]): Objective['hint'] {
+  const better = c.inventory.find((it) => g.isBetter(it));
+  if (better) return { key: 'hint.equip', params: { slot: g.compare(better).slot } };
+  const points = c.attrPoints + c.skillPoints;
+  if (points > 0) return { key: 'hint.points', params: { n: points } };
+  const forge = g.unlockedTabs(c).has('bench') ? forgeable(g, c) : null;
+  if (forge) return { key: forge.recipe === 'ascension' ? 'hint.ascend' : 'hint.temper', params: { slot: forge.slot } };
+  const empty = EQUIP_SLOTS.find((slot) => !c.equipment[slot]);
+  if (empty) return { key: 'hint.empty', params: { slot: empty } };
+  const res = missing.find((m) => m.key === 'resFire' || m.key === 'resCold' || m.key === 'resLight');
+  if (res) return { key: 'hint.res', params: { res: res.key } };
+  return { key: 'hint.play', params: {} };
 }
 
 /** Metas curtas: o que dá para fazer agora com o que o jogador já tem (Covil, Insígnia, forja). */
@@ -940,8 +963,8 @@ function shortGoals(g: Game, c: Character): Objective[] {
       { missing: g.readiness(lair).missing, short: true }));
   }
   if (tabs.has('skills') && g.hasFittingInsignia(c)) out.push(goal('obj.short.socket', {}, { short: true }));
-  const slot = tabs.has('bench') ? forgeableSlot(g, c) : null;
-  if (slot) out.push(goal('obj.short.forge', { slot }, { short: true }));
+  const forge = tabs.has('bench') ? forgeable(g, c) : null;
+  if (forge) out.push(goal('obj.short.forge', { slot: forge.slot }, { short: true }));
   return out;
 }
 
@@ -951,7 +974,8 @@ function shortGoals(g: Game, c: Character): Objective[] {
  */
 function objective(g: Game, c: Character): Objective {
   const main = mainObjective(g, c);
-  if (g.s.pendingLair) return main;
+  // Preso por checks da próxima área: a explicação fica na tela (a dica já diz o que fazer, inclusive forjar).
+  if (g.s.pendingLair || main.key === 'obj.zoneHeld') return main;
   const all = [main, ...shortGoals(g, c)];
   return all[g.s.mapCounter % all.length] ?? main;
 }
