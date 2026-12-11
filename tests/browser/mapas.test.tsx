@@ -24,6 +24,30 @@ afterEach(() => {
   document.documentElement.classList.remove('retrato');
 });
 
+describe('Mapas no navegador: segunda regra do Círculo valendo', () => {
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-1280', w: 1280, h: 720 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('o destino cabe sem rolar com as duas regras ($tela)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mount(circlesState(true));
+
+    // Act
+    await waitFor(() => document.querySelector('.mp-destino h3'));
+    await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 200));
+    const dest = document.querySelector<HTMLElement>('.mp-destino')!;
+    const portrait = document.documentElement.classList.contains('retrato');
+
+    // Assert
+    expect(document.body.textContent).toContain('Agora também');
+    expect(portrait ? 0 : dest.scrollHeight - dest.clientHeight).toBeLessThanOrEqual(1);
+  });
+});
+
 describe('Mapas no navegador (rota, poço, destino, Covil)', () => {
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
@@ -129,7 +153,7 @@ describe('Mapas no navegador (rota, poço, destino, Covil)', () => {
 });
 
 /** Heroína com os Círculos abertos, no Círculo III com Fervor 2, Lascas e um Coração, e as Rupturas liberadas. */
-function circlesState(): StateSnapshot {
+function circlesState(lateOn = false): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3), { zoneLimit: DATA.flags.content.zoneLimit });
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -146,6 +170,7 @@ function circlesState(): StateSnapshot {
   ch.fervor.best['3'] = 4;
   g.eco.grant('shard', 186, 'teste');
   g.eco.grant('heart', 1, 'teste');
+  if (lateOn) ch.progress.circleMaps['3'] = 99;
   g.touch();
   return buildState(g, []);
 }

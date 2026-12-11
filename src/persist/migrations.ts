@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 export interface SaveFile {
   version: number;
@@ -203,6 +203,14 @@ export const MIGRATIONS: Record<number, Migration> = {
     const settings = (state.settings ?? {}) as Json;
     return { ...state, settings: { ...settings, shopList: { ...((settings.shopList ?? {}) as Json), shelf: true } } };
   },
+  // 21 → 22: contador de mapas por Círculo (a segunda regra), começando do zero.
+  21: (state) => ({
+    ...state,
+    characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+      const c = ch as Json;
+      return { ...c, progress: { ...(c.progress as Json), circleMaps: {} } };
+    }),
+  }),
 };
 
 function migrateTalents(c: Json): Json {
@@ -239,7 +247,7 @@ function migrateSlots(c: Json): Json {
   const view: SlotView = {
     classId: cls.id,
     level: typeof c.level === 'number' ? c.level : 1,
-    progress: { cleared: list(p.cleared), bosses: list(p.bosses), circles: p.circles === true, zoneMaps },
+    progress: { cleared: list(p.cleared), bosses: list(p.bosses), circles: p.circles === true, zoneMaps, circleMaps: {} },
     mapChoice: { zone: typeof (c.mapChoice as Json | undefined)?.zone === 'string' ? String((c.mapChoice as Json).zone) : 'z1', circle: 0 },
   };
   const oldSpent = Object.entries(tree).reduce((n, [id, r]) => n + r - (V8_START[id] ?? 0), 0);

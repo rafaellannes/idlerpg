@@ -395,6 +395,8 @@ export interface MapsView {
   circles: {
     n: number; level: number; resPenalty: number; quant: number; rarity: number; zones: ZoneCard[]; checks: CheckResult[]; worst: ResCheckKey | null;
     rule: string | null; ruleParams: Record<string, number>;
+    /** Segunda regra do Círculo; `mapsLeft` 0: já vale. */
+    late: { rule: string; ruleParams: Record<string, number>; mapsLeft: number } | null;
   }[];
   /** O que a zona com bônus dá a mais (fração de monstros e de raridade). */
   bonusGain: { quant: number; rarity: number };

@@ -4,7 +4,7 @@ import type { Checks, DmgType, InsigniaFamily, SlotId, StatKey, TradeId } from '
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import type { HeroAilment } from './heroAilments';
-import { circleRule } from './circleRules';
+import { circleRule, lateRule } from './circleRules';
 import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { EMPTY_SEL, checkCrucible, crucibleRng, rollCrucible, type CruciblePiece, type CrucibleResult, type CrucibleSel } from './crucible';
@@ -165,6 +165,7 @@ export class Game {
   death: DeathSummary | null = null;
   /** Círculo do último aviso de regra (só nesta sessão). */
   private ruleCircle = 0;
+  private lateNoticed = 0;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
   /** Crisol: seleção da tela (só na sessão, como a peça da Bancada) e o resultado da última fusão. */
@@ -282,7 +283,17 @@ export class Game {
       const zones = DATA.zones.acts[0]?.zones ?? [];
       c.mapChoice = { zone: zones[Math.min(zones.length, this.zoneLimit) - 1] ?? 'z1', circle: 0 };
     }
-    return contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed, this.circleZones(), this.fervorOf(c, c.mapChoice.circle));
+    const content = contentFor(c.mapChoice.zone, c.mapChoice.circle, this.s.tick, this.s.seed, this.circleZones(), this.fervorOf(c, c.mapChoice.circle));
+    return { ...content, late: this.isLate(c, content.circle) };
+  }
+
+  /** Mapas que faltam neste Círculo para a segunda regra entrar (0: já vale). */
+  lateMapsLeft(c: Character, circle: number): number {
+    return Math.max(0, DATA.circleRules.late.afterMaps - (c.progress.circleMaps[String(circle)] ?? 0));
+  }
+
+  private isLate(c: Character, circle: number): boolean {
+    return circle > 0 && lateRule({ circle, lair: false }) !== null && this.lateMapsLeft(c, circle) === 0;
   }
 
   // ───────────────────────────── Fervor do mapa ─────────────────────────────
@@ -440,10 +451,18 @@ export class Game {
    * o 1º mapa avisa de novo. Ir ao Covil e voltar ao mesmo Círculo não repete o aviso.
    */
   private noticeRule(content: ContentInfo): void {
-    if (content.circle <= 0 || content.lair || content.circle === this.ruleCircle) return;
-    this.ruleCircle = content.circle;
-    const rule = circleRule(content);
-    if (rule) this.toast(`toast.rule.${rule.id}`, 'info');
+    if (content.circle <= 0 || content.lair) return;
+    if (content.circle !== this.ruleCircle) {
+      this.ruleCircle = content.circle;
+      const rule = circleRule(content);
+      if (rule) this.toast(`toast.rule.${rule.id}`, 'info');
+    }
+    // A segunda regra avisa à parte, na primeira vez que o mapa sai com ela.
+    const add = content.late && content.circle !== this.lateNoticed ? lateRule(content) : null;
+    if (add) {
+      this.lateNoticed = content.circle;
+      this.toast(`toast.rule.${add.id}`, 'info');
+    }
   }
 
   /** Reaplica stats no mapa em andamento depois de equipar/alocar algo. */
@@ -1145,6 +1164,7 @@ export class Game {
     c.streak++;
     let firstClear = false;
     if (content.circle === 0 && !content.lair) c.progress.zoneMaps[content.zone.id] = (c.progress.zoneMaps[content.zone.id] ?? 0) + 1;
+    if (content.circle > 0 && !content.lair) c.progress.circleMaps[String(content.circle)] = (c.progress.circleMaps[String(content.circle)] ?? 0) + 1;
     const mapGift = content.circle === 0 && !content.lair ? content.zone.mapInsignia : undefined;
     if (mapGift && c.progress.zoneMaps[content.zone.id] === mapGift.map) this.giftFamily(mapGift.family, content.zone.id, 'toast.gotInsigniaMap');
     const hadBoss = run.plan.rooms.some((r) => r.boss);
@@ -1784,7 +1804,7 @@ export class Game {
       ai: { order: [3, 1, 2, 0], potionAt: 0.45, mode: 'aggressive', potions: [] },
       equipment: {},
       inventory: [],
-      progress: { cleared: [], bosses: [], circles: skipCampaign, zoneMaps: {} },
+      progress: { cleared: [], bosses: [], circles: skipCampaign, zoneMaps: {}, circleMaps: {} },
       mapChoice: { zone: 'z1', circle: 0 },
       autoMode: 'advance',
       preset: PRESETS.find((p) => p.classId === cls.id)?.id ?? '',

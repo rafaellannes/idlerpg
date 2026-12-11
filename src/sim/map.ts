@@ -17,6 +17,8 @@ export interface ContentInfo {
   checks: Checks;
   bonus: boolean;
   lair: boolean;
+  /** A segunda regra do Círculo já vale (mapas concluídos nele). Quem monta é o jogo, que tem o contador. */
+  late?: boolean;
   rooms: [number, number];
   packs: [number, number];
   packSize: [number, number];

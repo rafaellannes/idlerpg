@@ -2339,7 +2339,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .mp-retrato { width: 72px; height: 72px; }
   .mp-cab { grid-template-columns: 72px minmax(0, 1fr); }
   .mp-ir { min-height: 44px; }
-  .mp-destino { gap: 5px; }
+  .mp-destino { gap: 3px; }
   .mp-check { padding: 4px 6px; }
   .mp-regra { font-size: var(--fs-s); padding: 3px 8px; }
   .mp-fervor { gap: 2px; }

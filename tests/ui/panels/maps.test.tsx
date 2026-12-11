@@ -157,6 +157,40 @@ describe('MapsPanel: regra do Círculo', () => {
   });
 });
 
+describe('MapsPanel: segunda regra do Círculo', () => {
+  it('mostra a segunda regra com quantos mapas faltam, e passa a dizer que já vale', () => {
+    // Arrange
+    const { state } = hero({ circles: true });
+    const c = state.maps!.circles.find((x) => x.late)!;
+    c.late = { ...c.late!, mapsLeft: 3 };
+    const { unmount } = renderMaps(state, fakeClient().client);
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(c.n)},`) }));
+
+    // Assert: falta
+    const soon = screen.getByText(/Em mais 3 mapas aqui soma/);
+    expect(soon.textContent).toContain(t(`rule.${c.late.rule}`));
+    expect(soon.textContent).not.toMatch(/\{\w+\}/);
+    unmount();
+
+    // Act: já vale
+    c.late = { ...c.late, mapsLeft: 0 };
+    renderMaps(state, fakeClient().client);
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(c.n)},`) }));
+
+    // Assert
+    expect(screen.getByText(/Agora também:/).textContent).not.toMatch(/\{\w+\}/);
+  });
+
+  it('não mostra segunda regra num Círculo que não tem', () => {
+    const { state } = hero({ circles: true });
+    const first = state.maps!.circles[0]!;
+    renderMaps(state, fakeClient().client);
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^Círculo ${roman(first.n)},`) }));
+
+    expect(screen.queryByText(/Agora também:|mapas? aqui soma/)).toBeNull();
+  });
+});
+
 describe('MapsPanel: Covil e Rupturas (antiga janela da Ruptura)', () => {
   it('antes de as Rupturas abrirem, diz que vêm mais adiante, sem botões do Covil', () => {
     // Arrange

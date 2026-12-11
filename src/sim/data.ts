@@ -217,6 +217,20 @@ function loadData() {
   if (circleRules.byCircle.length !== zones.circles.length) throw new Error(`Regras dos Círculos: ${circleRules.byCircle.length} regras para ${zones.circles.length} Círculos`);
   if (new Set(circleRules.byCircle).size !== circleRules.byCircle.length) throw new Error('Regras dos Círculos: dois Círculos com a mesma regra');
   for (const id of circleRules.byCircle) if (!circleRuleById.has(id)) throw new Error(`Regras dos Círculos: regra desconhecida ${id}`);
+  const late = circleRules.late.byCircle;
+  if (late.length !== zones.circles.length) throw new Error(`Segunda regra: ${late.length} entradas para ${zones.circles.length} Círculos`);
+  const lateIds = late.filter((id) => id !== null);
+  if (new Set(lateIds).size !== lateIds.length) throw new Error('Segunda regra: dois Círculos com a mesma');
+  late.forEach((id, i) => {
+    if (id === null) return;
+    const add = circleRuleById.get(id);
+    const base = circleRuleById.get(circleRules.byCircle[i]!);
+    if (!add || !base) throw new Error(`Segunda regra: regra desconhecida ${id}`);
+    if (circleRules.byCircle.includes(id)) throw new Error(`Segunda regra: ${id} já é a regra de um Círculo`);
+    for (const k of Object.keys(add) as (keyof typeof add)[]) {
+      if (k !== 'id' && base[k] !== undefined) throw new Error(`Segunda regra ${id}: repete o efeito ${k} da regra do Círculo ${i + 1}`);
+    }
+  });
   for (const r of circleRules.rules) {
     const k = r.bossAbility?.kind;
     if (k && !monsterById.has(k)) throw new Error(`Regra ${r.id}: monstro desconhecido ${k}`);

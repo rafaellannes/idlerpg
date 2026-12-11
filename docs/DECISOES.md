@@ -1384,3 +1384,15 @@ Formato: data — decisão — por quê.
     teste de navegador mede os pontos de referência e o contraste de cada texto contra o que está atrás dele: a cor de
     fundo, o miolo da peça nine-slice ou a cena do canvas, com as camadas translúcidas compostas por cima. Segue o
     `contraste-botoes` da F10c. O axe rodou à parte, de uma cópia local em `art/raw/axe/` (fora do git).
+- **Segunda regra no meio do Círculo (2026-12-11, F1, aprovada pela coordenação)**: `circleRules.json → late` (`afterMaps` 10 e
+  `byCircle`, uma regra a mais para cada Círculo de III a X, só de um efeito, sem repetir o da regra do Círculo: `data.ts` confere).
+  Conta de mapas concluídos por Círculo em `progress.circleMaps` (save 22; a migração zera). `circleRule(content)` junta as
+  duas (o `combat.ts` não mudou); aviso `toast.rule.<id>` quando entra; a janela de Mapas ganha a linha ("Depois de mais N mapas
+  aqui, soma…" e "Segunda regra: …"). Regras novas: Marcha, Cinzeiro, Fio em brasa, Vigília, Alarido, Faíscas, Estouro, Rescaldo.
+  - **Medida** (`diversao.ts`, 180 min, 12 sementes × parado/ativo = 24 corridas, maior buraco sem nada novo entre 2 e 3 h):
+    sem a regra mediana 23 min, p90 30, máximo 36, 16 de 24 acima de 20; com N = 4 / 6 / 8 / 10: mediana 20 / 20 / 21 / 20,
+    p90 28 / 26 / 28 / 25, máximo 35 / 31 / 31 / 28, acima de 20: 12 / 13 / 12 / 13. N = 10 tem a menor cauda.
+  - **Meta não batida** (todas as corridas abaixo de 20 min): os buracos são estadias de 30–55 min num Círculo, e um evento
+    por Círculo não cobre. Só III–X tem a regra; um 2º degrau (ex.: N e 2N) ou conteúdo novo fecharia o resto.
+  - **Sem custo no ritmo** (N = 10): personas iguais (0 morte, Pátio 7 min, campanha aos 17 min); `balance` 10 h nível 30 em
+    4,2–5,0 h, mortes 0–0,3/h (0–0,2 no tier certo).

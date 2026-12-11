@@ -109,6 +109,8 @@ export const characterSchema = z.object({
     cleared: z.array(z.string()), bosses: z.array(z.string()), circles: z.boolean(),
     /** Mapas concluídos por zona da campanha (o chefe do Pátio só aparece no 3º). */
     zoneMaps: z.record(z.string(), z.number().int().min(0)),
+    /** Mapas concluídos por Círculo (chave: o número): liga a segunda regra dele. */
+    circleMaps: z.record(z.string(), z.number().int().min(0)),
   }),
   mapChoice: z.object({ zone: z.string(), circle: z.number().int().min(0) }),
   autoMode: z.enum(['repeat', 'advance']),

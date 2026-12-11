@@ -382,3 +382,18 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
   });
 });
 
+
+describe('migração 21 → 22', () => {
+  it('deve abrir um save da versão 21 com o contador de mapas por Círculo zerado', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    delete (save.state.characters[0]!.progress as unknown as Record<string, unknown>).circleMaps;
+    const raw = { ...save, version: 21 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.characters[0]!.progress.circleMaps).toEqual({});
+  });
+});

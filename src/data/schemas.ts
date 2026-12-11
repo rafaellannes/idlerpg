@@ -627,7 +627,11 @@ export type CircleRuleDef = z.infer<typeof circleRuleSchema>;
  * `byCircle[n - 1]`: a regra do Círculo n (todos diferentes; a referência cruzada está em `sim/data.ts`). `maxPools`: teto
  * de poças de fogo deixadas ao morrer (no chão e avisadas), pela leitura da sala e pelo FPS no pico.
  */
-export const circleRulesSchema = z.object({ maxPools: z.number().int().min(1), rules: z.array(circleRuleSchema).min(1), byCircle: z.array(z.string()).min(1) });
+export const circleRulesSchema = z.object({
+  maxPools: z.number().int().min(1), rules: z.array(circleRuleSchema).min(1), byCircle: z.array(z.string()).min(1),
+  /** Segunda regra, no meio do Círculo: depois de `afterMaps` mapas concluídos nele, soma `byCircle[n - 1]` (null: nenhuma). */
+  late: z.object({ afterMaps: z.number().int().min(1), byCircle: z.array(z.string().nullable()).min(1) }),
+});
 
 const checks = z.object({
   life: z.number().optional(), dps: z.number().optional(),

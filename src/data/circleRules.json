@@ -19,6 +19,16 @@
     { "id": "doom", "ward": { "radius": 3, "reduce": 0.25 }, "hitAdds": { "type": "cold", "frac": 0.2 },
       "deathBurst": { "chance": 0.2, "radius": 1.6, "delay": 0.8, "mult": 0.8, "type": "light" },
       "bossAbility": { "type": "pools", "cooldown": 14.3, "count": 4, "dist": 2.2, "radius": 1.1, "delay": 1, "stagger": 0.2, "duration": 4, "mult": 0.45 } }
+,
+    { "id": "late_march", "haste": { "speed": 15 } },
+    { "id": "late_cinders", "deathPool": { "chance": 0.2, "radius": 0.9, "delay": 0.4, "seconds": 3, "mult": 0.3 } },
+    { "id": "late_brand", "hitAdds": { "type": "fire", "frac": 0.15 } },
+    { "id": "late_vigil", "ward": { "radius": 3, "reduce": 0.2 } },
+    { "id": "late_clamor", "rally": { "radius": 2.5, "seconds": 3, "speed": 25 } },
+    { "id": "late_sparks", "hitAdds": { "type": "light", "frac": 0.15 } },
+    { "id": "late_stampede", "haste": { "speed": 15 } },
+    { "id": "late_pyre", "deathPool": { "chance": 0.2, "radius": 0.9, "delay": 0.4, "seconds": 3, "mult": 0.3 } }
   ],
+  "late": { "afterMaps": 10, "byCircle": [null, null, "late_march", "late_cinders", "late_brand", "late_vigil", "late_clamor", "late_sparks", "late_stampede", "late_pyre"] },
   "byCircle": ["vengeful", "embers", "frost", "volatile", "warded", "swift", "storm", "inferno", "hunt", "doom"]
 }

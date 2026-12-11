@@ -127,6 +127,15 @@ function ruleText(c: MapsView['circles'][number]): string {
   return c.rule ? t('maps.rule', { name: t(`rule.${c.rule}`), desc: t(`rule.${c.rule}.desc`, c.ruleParams) }) : '';
 }
 
+/** A segunda regra: já valendo, ou depois de quantos mapas neste Círculo. */
+function lateText(c: MapsView['circles'][number]): string {
+  const l = c.late;
+  if (!l) return '';
+  const name = t(`rule.${l.rule}`);
+  // Falta: só o nome, para a regra não crescer a ponto de empurrar o botão (o texto inteiro vem quando ela vale).
+  return l.mapsLeft === 0 ? t('maps.late.on', { name, desc: t(`rule.${l.rule}.desc`, l.ruleParams) }) : t(l.mapsLeft === 1 ? 'maps.late.next' : 'maps.late.soon', { name, n: l.mapsLeft });
+}
+
 /** O que a zona da campanha é para a heroína agora (vencida, aberta, bloqueada ou fora desta versão). */
 function destNote(z: ZoneCard): string {
   return z.state === 'soon' ? t('maps.soon') : t(`maps.dest.${z.state}`, { level: z.level });
@@ -162,7 +171,7 @@ function Pit({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (s: Sel) 
     const failed = c.checks.filter((k) => !k.ok).length;
     return {
       key: `anel-${c.n}`, at, color: '#f07a24', title: t('maps.circle', { n: roman(c.n) }), base: t('maps.ring.card', { level: c.level, best }),
-      rows: [t('maps.ring.text', { q: pct(c.quant), r: pct(c.rarity), p: c.resPenalty }), ...(c.rule ? [ruleText(c)] : []),
+      rows: [t('maps.ring.text', { q: pct(c.quant), r: pct(c.rarity), p: c.resPenalty }), ...(c.rule ? [ruleText(c)] : []), ...(c.late ? [lateText(c)] : []),
         !m.circlesUnlocked ? t(m.circlesSoon ? 'maps.circlesSoon' : 'maps.dest.circlesLocked') : failed ? t('maps.ring.fail', { n: failed }) : t('maps.ring.pass')],
     };
   };
@@ -258,7 +267,7 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
       {circle ? (
         <>
           {/* a regra do Círculo antes de entrar (achado D1, frente F4) */}
-          {circle.rule ? <p class="mp-regra">{ruleText(circle)}</p> : null}
+          {circle.rule ? <p class="mp-regra">{ruleText(circle)}{circle.late ? ` ${lateText(circle)}` : ''}</p> : null}
           <div class="mp-ganhos">
             <span>{t('maps.gain.quant', { v: pct(circle.quant) })}</span>
             <span>{t('maps.gain.rarity', { v: pct(circle.rarity) })}</span>

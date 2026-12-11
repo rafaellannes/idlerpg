@@ -1878,3 +1878,8 @@ são da F10b).
   (5891,4 KB de 6144).
 - **Decisão pendente do usuário:** um teste com o axe de verdade pede `axe-core` (MPL-2.0) como dependência de
   desenvolvimento.
+
+## F1: segunda regra do Círculo (2026-12-11)
+
+`circleRules.json → late` (save 22), regras de III a X, linha na janela de Mapas. Maior buraco de novidade às 2–3 h: mediana
+23 → 20 min, 16 → 13 de 24 corridas acima de 20 (meta de todas abaixo de 20 não batida; ver DECISOES).

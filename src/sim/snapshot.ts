@@ -1,5 +1,5 @@
 import { DATA } from './data';
-import { circleRule, ruleParams } from './circleRules';
+import { circleRule, lateRule, ruleParams } from './circleRules';
 import type { AffixView, BagMarkedView, BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef, VowDef } from '../data/schemas';
 import type { MapRun } from './combat';
@@ -693,6 +693,7 @@ function mapsView(g: Game, c: Character): MapsView {
       return {
         n: ci.n, level: ci.level, resPenalty: ci.resPenalty, quant: ci.quant, rarity: ci.rarity,
         ...ruleView(circleRule({ circle: ci.n, lair: false })),
+        late: lateView(g, c, ci.n),
         zones: g.circleZones().map((z) => zoneCard(g, c, z, ci.n)), checks, worst: worstRes(checks),
       };
     }),
@@ -1150,6 +1151,12 @@ function tradesView(g: Game): StateSnapshot['trades'] {
 }
 
 /** Regra do Círculo para a janela de Mapas: id e números do texto. */
+/** A segunda regra do Círculo e quantos mapas faltam para ela. */
+function lateView(g: Game, c: Character, circle: number): MapsView['circles'][number]['late'] {
+  const r = lateRule({ circle, lair: false });
+  return r ? { rule: r.id, ruleParams: ruleParams(r), mapsLeft: g.lateMapsLeft(c, circle) } : null;
+}
+
 function ruleView(r: CircleRuleDef | null): { rule: string | null; ruleParams: Record<string, number> } {
   return r ? { rule: r.id, ruleParams: ruleParams(r) } : { rule: null, ruleParams: {} };
 }
