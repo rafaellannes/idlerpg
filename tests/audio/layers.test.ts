@@ -16,6 +16,20 @@ describe('layerSounds', () => {
     expect(names).toEqual(['elite', 'rare']);
   });
 
+  it('deve tocar o som próprio do Mercador Errante quando ele aparece na sala, e não quando o herói chega até ele', () => {
+    // Arrange
+    const appear: FrameFx[] = [{ t: 'event', id: 'merchant', state: 'appear', x: 5, y: 5 }];
+    const met: FrameFx[] = [{ t: 'event', id: 'merchant', state: 'met', x: 5, y: 5 }];
+
+    // Act
+    const a = layerSounds(appear).map((l) => l.name);
+    const m = layerSounds(met).map((l) => l.name);
+
+    // Assert
+    expect(a).toEqual(['merchant']);
+    expect(m).toEqual([]);
+  });
+
   it('deve tocar "melhor que o equipado" uma vez, logo depois do som do drop', () => {
     // Arrange
     const fx: FrameFx[] = [

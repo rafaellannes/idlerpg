@@ -296,6 +296,11 @@ small { font-size: var(--fs-s); }
 .ponto { position: absolute; right: -6px; top: -6px; width: 8px; height: 8px; border-radius: 50%; background: var(--brasa); box-shadow: 0 0 6px var(--brasa); }
 .ponto-good { background: #7cf08a; box-shadow: 0 0 6px #7cf08a; }
 .ponto-warn { background: #ff5a4a; box-shadow: 0 0 6px #ff5a4a; }
+/* marca acesa com um número (ofertas do Mercador Errante): brasa com o número em osso, no canto do botão. Acesa e
+   parada: o contrato ético da retenção não deixa marca piscando sem parar para puxar o clique. */
+.selo { position: absolute; right: -8px; top: -8px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; z-index: 2;
+  font: 700 var(--fs-s)/1 var(--t-titulo); color: #fff2b0; background: #b8361a; border: 1px solid #ffc04a; box-shadow: 0 0 10px #f07a24; pointer-events: none; }
+.trilho .selo { right: 2px; top: 2px; }
 
 /* heroína, superior esquerdo */
 .heroi { position: absolute; left: 18px; top: 14px; display: grid; grid-template-columns: 76px auto; gap: 12px; align-items: center; padding: 8px 18px 8px 8px;
@@ -513,7 +518,18 @@ small { font-size: var(--fs-s); }
 .retrato .dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 3px 6px calc(4px + env(safe-area-inset-bottom)); background: #0b090ef0; box-shadow: 0 -1px 0 #3a3038; }
 .retrato .moedas { font-size: var(--fs-s); gap: 12px; }
-.retrato .menu { grid-template-columns: repeat(8, 44px); gap: 2px; }
+.retrato .menu { grid-template-columns: repeat(var(--abas, 8), 44px); gap: 2px; }
+/* 9 ou 10 botões não cabem numa fileira a 44 px no celular estreito: duas fileiras de 5, todos à vista. A barra de
+   skills e os cartões sobem junto (--nav-h) e a arena cede a altura da fileira a mais (46 px), para a rota e o objetivo
+   não ficarem embaixo da barra de skills (medido em 360 e 375 px) */
+@media (max-width: 423px) {
+  .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 44px); }
+  .retrato:has(.menu[data-abas="9"]) { --nav-h: 110px; --arena-h: calc(46vh - 46px); }
+}
+@media (max-width: 469px) {
+  .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 44px); }
+  .retrato:has(.menu[data-abas="10"]) { --nav-h: 110px; --arena-h: calc(46vh - 46px); }
+}
 .retrato .menu button { width: 44px; height: 44px; border-width: 7px; }
 .retrato .menu button img { max-width: 28px; max-height: 28px; }
 .retrato .menu kbd { display: none; }

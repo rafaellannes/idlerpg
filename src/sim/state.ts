@@ -166,6 +166,18 @@ export const settingsSchema = z.object({
 });
 export type GameSettings = z.infer<typeof settingsSchema>;
 
+/** Oferta do Mercador Errante: um item (Encantado ou Primoroso do nível do mapa) ou um saco de Cinza Arcana. */
+export const merchantOfferSchema = z.object({
+  index: z.number().int().min(0),
+  kind: z.enum(['item', 'ash']),
+  item: itemSchema.nullable(),
+  /** Cinza Arcana no saco (0 nas ofertas de item). */
+  amount: z.number().int().min(0),
+  price: z.number().int().min(1),
+  bought: z.boolean(),
+});
+export type MerchantOffer = z.infer<typeof merchantOfferSchema>;
+
 export const gameStateSchema = z.object({
   seed: z.number().int(),
   tick: z.number().int().min(0),
@@ -212,5 +224,10 @@ export const gameStateSchema = z.object({
     /** Apostas feitas por área na renovação atual (o limite volta quando o estoque renova). */
     gambles: z.record(z.string(), z.number().int().min(0)),
   }),
+  /**
+   * Ofertas do Mercador Errante depois de o herói chegar até ele: ficam no Mercador por `mapsLeft` mapas (contando o
+   * atual), mesmo depois de o mapa acabar (decisão de 2026-12-10: não punir quem não estava olhando). null sem Errante.
+   */
+  wanderer: z.object({ offers: z.array(merchantOfferSchema), mapsLeft: z.number().int().min(0) }).nullable(),
 });
 export type GameStateData = z.infer<typeof gameStateSchema>;

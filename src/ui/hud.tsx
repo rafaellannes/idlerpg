@@ -5,6 +5,10 @@ import { Bar, Button } from './kit';
 import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import type { Toast } from '../sim/game';
+import { shortcutLabel } from './hotkeys';
+import { TAB_ORDER, type TabId } from './nav';
+import { prefs } from './prefs';
+import { isTouch } from './touch';
 
 export function Objective({ state }: { state: StateSnapshot }) {
   const o = state.objective;
@@ -100,7 +104,7 @@ export function Toasts() {
     <div class="toasts" aria-live="polite">
       {list.map((x) => (
         <div key={x.id} class={`toast toast-${x.kind}`}>
-          <span>{t(x.key, toastParams(x.params))}</span>
+          <span>{toastText(x.key, x.params)}</span>
           {x.kind === 'tip' ? (
             <Button small onClick={() => {
               toastList.value = toastList.value.filter((y) => y.id !== x.id);
@@ -124,7 +128,15 @@ export function toastParams(params: Toast['params']): Record<string, string | nu
   if (typeof p.rarity === 'number') p.rarity = t(`rarity.${p.rarity}`);
   if (typeof p.base === 'string') p.base = names.base(p.base);
   if (typeof p.unique === 'string') p.unique = t(`unique.${p.unique}.name`);
+  // atalho de uma tela (ex.: "V" ou "Shift+V"), pela preferência de teclas do jogador
+  if (typeof p.shortcut === 'string' && (TAB_ORDER as readonly string[]).includes(p.shortcut)) p.shortcut = shortcutLabel(p.shortcut as TabId, prefs.peek().singleKey);
   return p;
+}
+
+/** Texto de um aviso (e da linha dele na Crônica): no toque, a variante `<chave>.touch` quando existe (sem tecla). */
+export function toastText(key: string, params: Toast['params']): string {
+  const touch = `${key}.touch`;
+  return t(isTouch() && t(touch) !== touch ? touch : key, toastParams(params));
 }
 
 /**

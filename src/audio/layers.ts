@@ -39,6 +39,8 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
     // Um "melhor que o equipado" por quadro, logo depois do som do drop.
     else if (e.t === 'drop' && e.better && e.r >= 0 && !better) { better = true; out.push({ name: 'better', delay: 0.12, semis: 0 }); }
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
+    // Mercador Errante chegou à sala: som próprio (moedas e sino), para quem não estava olhando.
+    else if (e.t === 'event' && e.id === 'merchant' && e.state === 'appear') out.push({ name: 'merchant', delay: 0, semis: 0 });
     else if (e.t === 'trig') {
       const name = TRIG_SOUND[e.e];
       if (name) trig.set(name, Math.max(trig.get(name) ?? 0, e.d));

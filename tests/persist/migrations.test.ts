@@ -283,5 +283,25 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(out.state.era.burst).toEqual({ record: 0, first20Tick: null });
     expect(out.state.era.id).toBe(save.state.era.id);
   });
+
+  it('deve abrir um save da versão 15 sem Mercador Errante, e manter as ofertas dele na ida e volta do save', () => {
+    // Arrange: save v15 não conhece o Errante salvo; um save novo com ofertas guardadas
+    const old = structuredClone(playedSave());
+    const { wanderer: _drop, ...v15 } = old.state;
+    const fresh = structuredClone(playedSave());
+    const item = fresh.state.characters[0]!.equipment.weapon ?? null;
+    fresh.state.wanderer = { mapsLeft: 2, offers: [
+      { index: 0, kind: 'item', item, amount: 0, price: 300, bought: false },
+      { index: 1, kind: 'ash', item: null, amount: 30, price: 240, bought: true },
+    ] };
+
+    // Act
+    const migrated = migrateSave(JSON.parse(JSON.stringify({ ...old, version: 15, state: v15 })));
+    const kept = migrateSave(JSON.parse(JSON.stringify(fresh)));
+
+    // Assert
+    expect(migrated.state.wanderer).toBeNull();
+    expect(kept.state.wanderer).toEqual(fresh.state.wanderer);
+  });
 });
 

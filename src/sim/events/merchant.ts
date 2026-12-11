@@ -3,25 +3,17 @@ import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
 import { generateItem } from '../items';
 import { shopPrice } from '../shop';
-import type { Item, Rarity } from '../state';
+import type { MerchantOffer, Rarity } from '../state';
 import type { EventView, MapEvent } from './types';
 
-/** Oferta do Mercador Errante: um item (Encantado ou Primoroso do nível do mapa) ou um saco de Cinza Arcana. */
-export interface MerchantOffer {
-  index: number;
-  kind: 'item' | 'ash';
-  item: Item | null;
-  /** Cinza Arcana no saco (0 nas ofertas de item). */
-  amount: number;
-  price: number;
-  bought: boolean;
-}
+export type { MerchantOffer } from '../state';
 
 /**
  * Mercador Errante (nome provisório; adendo da auditoria de diversão, seção 2): numa sala do mapa, com 3 ofertas com
  * preço à vista e sem sorteio na compra (o item mostrado é o que se leva). O herói anda até ele quando a sala está
- * limpa. O jogo lê as ofertas pelo mapa em andamento (compra à mão enquanto o mapa dura) e, no modo automático, a lista
- * de compras compra no fim do mapa pelas regras do jogador.
+ * limpa. Quando ele chega, as ofertas passam para o estado do jogo (`wanderer`) e ficam no Mercador por alguns mapas
+ * (`events.json → merchant.offerMaps`); no modo automático, a lista de compras compra no fim de cada mapa pelas regras
+ * do jogador. A sala do Errante anuncia a chegada dele (luz e som na arena) quando o herói entra nela.
  */
 export class MerchantEvent implements MapEvent {
   readonly id = 'merchant';
@@ -31,6 +23,8 @@ export class MerchantEvent implements MapEvent {
   private readonly rng: Rng;
   met = false;
   private announced = false;
+  /** As ofertas já passaram para o estado do jogo (`wanderer`). */
+  absorbed = false;
   offers: MerchantOffer[] = [];
 
   /** `room`: sala escolhida (sem ela, sorteia uma que não seja a última). */
@@ -60,7 +54,10 @@ export class MerchantEvent implements MapEvent {
     });
   }
 
-  onRoomStart(): void {}
+  /** Na sala do Errante: luz e som de chegada (efeito só de aparência; a arena e o som leem o `event` "appear"). */
+  onRoomStart(run: MapRun, room: number): void {
+    if (room === this.room && !this.met) run.pushFx({ t: 'event', id: this.id, state: 'appear', x: this.x, y: this.y });
+  }
 
   onTick(run: MapRun): void {
     if (this.met || run.roomIndex !== this.room) return;

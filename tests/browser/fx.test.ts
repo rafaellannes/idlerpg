@@ -4,6 +4,7 @@ import { Arena, MAX_CORPSES, MAX_EFFECTS } from '../../src/render/arena';
 import type { FrameFx, MapRun } from '../../src/sim/combat';
 import { DATA } from '../../src/sim/data';
 import { CofferEvent } from '../../src/sim/events/coffer';
+import { MerchantEvent } from '../../src/sim/events/merchant';
 import { Game, newGameState } from '../../src/sim/game';
 import type { MonsterTier } from '../../src/sim/map';
 import { EV_NONE } from '../../src/sim/monsters';
@@ -610,6 +611,26 @@ describe('vitrine de estados', () => {
 
     // Assert
     expect(errors).toEqual([]);
+  });
+
+  it('Mercador Errante: luz dourada e moedas ao aparecer, a lanterna no chão antes e depois de o herói chegar', async () => {
+    // Arrange: o Errante na sala atual; o herói longe, depois ao lado dele
+    const s = await stage('z1');
+    const m = new MerchantEvent(13, s.run.plan.rooms.length, s.g.s.era.id, s.run.roomIndex);
+    m.onMapStart(s.run);
+    s.run.events.push(m);
+    const spot = m.attractPoint(s.run)!;
+    const walk = (t: number) => {
+      if (t === 0) m.onRoomStart(s.run, s.run.roomIndex);
+      if (t === 8) { s.run.hero.x = spot.x; s.run.hero.y = spot.y; }
+    };
+
+    // Act
+    await play(s, 'mercador-errante', 14, [0, 1, 3, 6, 9, 12], walk);
+
+    // Assert
+    expect(errors).toEqual([]);
+    expect(m.met).toBe(true);
   });
 });
 

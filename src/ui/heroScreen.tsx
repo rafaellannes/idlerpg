@@ -16,19 +16,23 @@ import { shortcutLabel } from './hotkeys';
 /** Telas já refeitas na linguagem nova: usam a área toda, sem a coluna de ferro das antigas. */
 const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character', 'skills', 'bench', 'merchant', 'maps']);
 
-export function HeroScreen({ tabs, dots, children, subtitle }: {
+export function HeroScreen({ tabs, dots, children, subtitle, counts = {} }: {
   tabs: readonly TabId[];
   dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>;
   children: (id: TabId) => ComponentChildren;
   /** Ao lado do nome da tela (ex.: o nível em Atributos, os materiais na Bancada). */
   subtitle?: (id: TabId) => ComponentChildren;
+  /** Marca acesa com um número no botão da tela (ex.: as ofertas do Mercador Errante). */
+  counts?: Partial<Record<TabId, number>>;
 }) {
   const id = openWindow.value;
   if (!id) return null;
-  return <Open id={id} tabs={tabs} dots={dots} sub={subtitle?.(id) ?? null}>{children(id)}</Open>;
+  return <Open id={id} tabs={tabs} dots={dots} counts={counts} sub={subtitle?.(id) ?? null}>{children(id)}</Open>;
 }
 
-function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; sub: ComponentChildren; children: ComponentChildren }) {
+function Open({ id, tabs, dots, counts, sub, children }: {
+  id: TabId; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; counts: Partial<Record<TabId, number>>; sub: ComponentChildren; children: ComponentChildren;
+}) {
   const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const single = prefs.value.singleKey;
 
@@ -60,7 +64,7 @@ function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly Tab
             const on = tab === id;
             return (
               <button key={tab} ref={(el) => { refs.current[tab] = el; }} type="button" role="tab" aria-selected={on} aria-controls="tela-painel"
-                aria-label={t(`tab.${tab}`)} title={`${t(`tab.${tab}`)} (${shortcutLabel(tab, single)})`} tabIndex={on ? 0 : -1} class={on ? 'ativo' : ''}
+                aria-label={tabLabel(tab, counts[tab] ?? 0)} title={`${t(`tab.${tab}`)} (${shortcutLabel(tab, single)})`} tabIndex={on ? 0 : -1} class={on ? 'ativo' : ''}
                 onClick={() => selectTab(tab)}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(tab, 1); }
@@ -69,6 +73,7 @@ function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly Tab
                 {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${tab}`).slice(0, 2)}</span>}
                 <span class="rotulo" aria-hidden="true">{t(`tab.${tab}`)}</span>
                 {dots[tab] ? <span class={`ponto ponto-${dots[tab]}`} title={t(`hud.attention.${tab}.${dots[tab]}`)} /> : null}
+                {counts[tab] ? <span class="selo num" aria-hidden="true">{counts[tab]}</span> : null}
               </button>
             );
           })}
@@ -84,4 +89,9 @@ function Open({ id, tabs, dots, sub, children }: { id: TabId; tabs: readonly Tab
       </div>
     </section>
   );
+}
+
+/** Nome do botão de uma tela; com marca acesa, diz o número (ex.: "Mercador, 2 ofertas do Mercador Errante"). */
+export function tabLabel(tab: TabId, count: number): string {
+  return count > 0 ? `${t(`tab.${tab}`)}, ${t(`hud.count.${tab}`, { n: count })}` : t(`tab.${tab}`);
 }

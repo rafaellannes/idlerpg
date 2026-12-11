@@ -116,7 +116,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
         <div class="mc-esquerda">
           {state.merchant ? (
             <section class="mc-errante" aria-labelledby="mc-errante-titulo">
-              <div class="mc-topo"><h3 id="mc-errante-titulo">{t('merchant.wanderer')}</h3><span class="mc-sub">{t('merchant.wanderer.sub')}</span></div>
+              <div class="mc-topo"><h3 id="mc-errante-titulo">{t('merchant.wanderer')}</h3><span class="mc-sub mc-some">{state.merchant.mapsLeft <= 1 ? t('merchant.wanderer.sub1') : t('merchant.wanderer.sub', { n: state.merchant.mapsLeft })}</span></div>
               <div class="mc-ofertas">
                 {state.merchant.offers.map((o) => {
                   const cant = o.bought || gold < o.price;

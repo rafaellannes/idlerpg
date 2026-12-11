@@ -105,6 +105,97 @@ describe('Mercador Errante', () => {
     expect(m.offers.some((o) => o.kind === 'item' && o.bought)).toBe(true);
     expect(g.lastReport?.rewards).toContainEqual({ key: 'event.merchant', amount: expect.any(Number) });
   });
+
+  it('as ofertas ficam no Mercador depois do fim do mapa e somem no fim do 3º mapa (contando o mapa em que o herói chegou)', () => {
+    // Arrange
+    const g = hero();
+    const m = merchantIn(g, 9);
+    meet(g, m);
+    g.tick();
+    const left: (number | null)[] = [buildState(g, []).merchant?.mapsLeft ?? null];
+
+    // Act: termina 3 mapas; depois de cada um, o próximo começa
+    for (let i = 0; i < DATA.events.merchant.offerMaps; i++) {
+      finishMap(g);
+      g.tick();
+      left.push(buildState(g, []).merchant?.mapsLeft ?? null);
+    }
+
+    // Assert
+    expect(DATA.events.merchant.offerMaps).toBe(3);
+    expect(left).toEqual([3, 2, 1, null]);
+  });
+
+  it('depois do fim do mapa, ainda dá para comprar a oferta pelo Mercador', () => {
+    // Arrange
+    const g = hero();
+    const m = merchantIn(g, 9);
+    meet(g, m);
+    g.tick();
+    finishMap(g);
+    g.tick();
+    const offer = buildState(g, []).merchant!.offers[0]!;
+    g.eco.grant('gold', offer.price, 'teste');
+
+    // Act
+    const r = g.apply({ type: 'merchantBuy', index: offer.index });
+
+    // Assert
+    expect(r.ok).toBe(true);
+    expect(buildState(g, []).merchant!.offers[0]!.bought).toBe(true);
+    expect(buildState(g, []).merchant!.left).toBe(DATA.events.merchant.offers - 1);
+  });
+
+  it('a lista de compras continua comprando nos mapas seguintes, enquanto as ofertas ficam', () => {
+    // Arrange: no fim do 1º mapa não há ouro; no 2º, há
+    const g = hero({ skip: true });
+    const m = merchantWithUpgrade(g);
+    meet(g, m);
+    g.tick();
+    finishMap(g);
+    const firstMap = m.offers.some((o) => o.bought);
+    g.tick();
+    g.eco.grant('gold', 10_000_000, 'teste');
+
+    // Act
+    finishMap(g);
+
+    // Assert
+    expect(firstMap).toBe(false);
+    expect(m.offers.some((o) => o.kind === 'item' && o.bought)).toBe(true);
+  });
+
+  it('o aviso diz por quantos mapas as ofertas ficam e onde (a tecla do Mercador vem da interface)', () => {
+    // Arrange
+    const g = hero();
+    const m = merchantIn(g, 5);
+
+    // Act
+    meet(g, m);
+    g.tick();
+
+    // Assert
+    expect(g.toasts.find((x) => x.key === 'toast.merchant')?.params).toEqual({ n: DATA.events.merchant.offerMaps, shortcut: 'merchant' });
+  });
+
+  it('a sala do Errante anuncia a chegada dele uma vez, com o efeito "appear" para a luz e o som da arena', () => {
+    // Arrange
+    const g = hero();
+    const run = g.run!;
+    const m = new MerchantEvent(13, run.plan.rooms.length, g.s.era.id, run.roomIndex + 1);
+    m.onMapStart(run);
+    run.events.push(m);
+    const seen: string[] = [];
+    const push = run.pushFx.bind(run);
+    run.pushFx = (e) => { if (e.t === 'event' && e.id === 'merchant') seen.push(e.state); push(e); };
+
+    // Act
+    m.onRoomStart(run, run.roomIndex);
+    m.onRoomStart(run, run.roomIndex + 1);
+
+    // Assert
+    expect(seen).toEqual(['appear']);
+  });
 });
 
 // Helpers

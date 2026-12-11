@@ -166,6 +166,54 @@ describe('HUD no celular em pé', () => {
 });
 
 
+describe('HUD no celular em pé com 9 ou mais telas (o Mercador na barra, com a marca do Errante)', () => {
+  afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  it.each([
+    { tela: '360', w: 360, h: 780 },
+    { tela: '375', w: 375, h: 812 },
+  ])('a barra vira duas fileiras, todo botão cabe e recebe o toque, e a rota, a barra de skills e a barra do menu não se cobrem ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.add('retrato');
+    document.documentElement.style.setProperty('--k', String(portraitScale(w)));
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const c = client();
+    c.hud.value = buildFrame(g)!;
+    const state = buildState(g, []);
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz">
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{ merchant: 3 }} /><RightColumn state={state} /><BottomBlock state={state} />
+        </div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await fontsLoaded();
+    const buttons = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('nav.menu button')]; return l.length === TAB_ORDER.length ? l : null; });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/hud-9-telas-${tela}.png` });
+    const route = document.querySelector<HTMLElement>('.objetivo-hud')!.getBoundingClientRect();
+    const bar = document.querySelector<HTMLElement>('.barra-skills, .hab')!.getBoundingClientRect();
+    const dock = document.querySelector<HTMLElement>('nav.menu')!.getBoundingClientRect();
+    const seal = document.querySelector<HTMLElement>('nav.menu .selo')!.getBoundingClientRect();
+
+    // Assert
+    expect(TAB_ORDER.length).toBeGreaterThanOrEqual(9);
+    expect(outside(buttons)).toEqual([]);
+    expect(covered(buttons)).toEqual([]);
+    expect(Math.round(dock.height)).toBeGreaterThan(80);
+    expect(route.bottom).toBeLessThanOrEqual(bar.top);
+    expect(bar.bottom).toBeLessThanOrEqual(dock.top);
+    expect(seal.right).toBeLessThanOrEqual(innerWidth);
+  });
+});
+
 describe('rota do mapa no navegador', () => {
   it('as marcas de raro e de evento de cada sala cabem na caixa da rota', async () => {
     // Arrange

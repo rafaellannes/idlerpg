@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export interface SaveFile {
   version: number;
@@ -169,6 +169,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** 14 → 15: recorde de estouro da Era (F4, para a F3 celebrar o estouro em massa), zerado. */
   14: (state) => ({ ...state, era: { ...((state.era ?? {}) as Json), burst: { record: 0, first20Tick: null } } }),
+  /** 15 → 16 (F10b, Mercador Errante): as ofertas do Errante ficam salvas por alguns mapas; save antigo começa sem Errante. */
+  15: (state) => ({ ...state, wanderer: null }),
 };
 
 /** Rank que vinha de graça na versão 8 (`startSkills` da classe, que saiu dos dados). */

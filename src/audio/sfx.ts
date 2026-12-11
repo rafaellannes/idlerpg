@@ -14,24 +14,24 @@ export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
   | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
   | 'elite' | 'rare' | 'better' | 'burst'
-  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3';
+  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
 type Wave = OscillatorType;
 interface Note { f: number; t: number; d: number; wave?: Wave; to?: number; g?: number }
 
-const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'material', 'level', 'unlock', 'better', 'clear']);
+const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'material', 'level', 'unlock', 'better', 'clear', 'merchant']);
 /** Intervalo mínimo entre repetições do mesmo som (evita metralhadora de bipes em hordas). */
 const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
-  zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000, mass: 500, drop3: 1000,
+  zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000, mass: 500, drop3: 1000, merchant: 2000,
 };
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
 export const PRIORITY: Readonly<Record<SfxName, number>> = {
   boss: 5, death: 5, drop3: 5, mass: 4,
-  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4,
+  drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4,
   elite: 3, kill: 3, burst: 3, material: 3, chain: 3,
   crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2,
   hit: 1, click: 1,
@@ -72,6 +72,12 @@ function sound(name: SfxName, rnd: number): Note[] {
     case 'rare': return [
       { f: 150, to: 60, t: 0, d: 0.2, wave: 'sawtooth', g: 0.45 }, { f: 988, t: 0.04, d: 0.16, wave: 'triangle', g: 0.35 },
       { f: 1319, t: 0.12, d: 0.28, wave: 'sine', g: 0.35 },
+    ];
+    // Mercador Errante chegou: moedas tilintando (duas notas altas curtas) e um sino de loja que fica soando.
+    case 'merchant': return [
+      { f: 2093, t: 0, d: 0.05, wave: 'triangle', g: 0.3 }, { f: 2637, t: 0.07, d: 0.05, wave: 'triangle', g: 0.3 },
+      { f: 2349, t: 0.14, d: 0.05, wave: 'triangle', g: 0.25 }, { f: 880, t: 0.2, d: 0.6, wave: 'sine', g: 0.4 },
+      { f: 1320, t: 0.2, d: 0.5, wave: 'sine', g: 0.2 },
     ];
     // Melhor que o equipado: três notas claras subindo (diferente do arpejo do Primoroso e do sino do Encantado).
     case 'better': return [

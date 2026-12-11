@@ -1227,7 +1227,27 @@ export class Arena {
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
         break;
       case 'event': {
-        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : 0x9ff3ff;
+        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : e.id === 'merchant' ? 0xffc04a : 0x9ff3ff;
+        if (e.id === 'merchant' && e.state === 'appear') {
+          // Mercador Errante chegou à sala: coluna de luz dourada e moedas subindo (o som próprio sai de src/audio/layers.ts),
+          // para quem não estava olhando perceber; sem tremida (não é perigo).
+          const mx = e.x * TILE;
+          const my = e.y * TILE;
+          const lh = 120 / this.fxArt.beam.height;
+          this.addSprite(this.fxArt.beam, mx, my, 0xffc04a, 1.6, (s, k) => {
+            s.anchor.set(0.5, 1);
+            s.scale.set(lh * 1.4, lh * (0.3 + k * 0.9));
+            s.alpha = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
+          });
+          const cs = 32 / this.fxArt.coins.width;
+          this.addSprite(this.fxArt.coins, mx, my - 6, 0xffffff, 1.2, (s, k) => {
+            s.scale.set(cs * (0.5 + k * 0.6));
+            s.position.set(mx, my - 6 - k * 22);
+            s.alpha = k < 0.4 ? 1 : 1 - (k - 0.4) / 0.6;
+          });
+          this.burst(mx, my - 8, 0xffe08a, 18, 50);
+          break;
+        }
         if (e.id === 'wave') {
           // Reforço entrando pela porta: nuvem de poeira e brasas na entrada (antes, um anel que passava por cima da parede).
           this.dustPuff(e.x * TILE, e.y * TILE, 60, 0.7);
@@ -2250,6 +2270,25 @@ export class Arena {
         chest.tint = 0xffffff;
         chest.position.set(x, y + 4);
         this.groundInUse.push(chest);
+      } else if (ev.id === 'merchant') {
+        // Mercador Errante: a luz da lanterna no chão (respira devagar; mais fraca depois de o herói chegar) e, no lugar
+        // dele, a pilha de moedas. A figura do Mercador entra aqui quando a arte existir (pedido à F8): mesmo ponto,
+        // âncora nos pés (0.5, 1), por cima da luz.
+        const glow = this.groundPool.take();
+        glow.texture = this.fx.disc;
+        glow.anchor.set(0.5);
+        glow.tint = 0xffc04a;
+        glow.alpha = (ev.state === 'met' ? 0.14 : 0.26) + 0.06 * Math.sin(this.time * 2.2);
+        glow.scale.set((TILE * 2.6) / 64, (TILE * 2.6) / 64 * 0.6);
+        glow.position.set(x, y);
+        const stand = this.groundPool.take();
+        stand.texture = this.fxArt.coins;
+        stand.anchor.set(0.5, 1);
+        stand.tint = 0xffffff;
+        stand.alpha = 1;
+        stand.scale.set(24 / this.fxArt.coins.width);
+        stand.position.set(x, y + 4);
+        this.groundInUse.push(glow, stand);
       }
     }
   }

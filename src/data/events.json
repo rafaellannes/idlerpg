@@ -20,6 +20,6 @@
   },
   "merchant": {
     "chance": 0.12, "triggerDistance": 1.8, "offers": 3, "exquisiteChance": 0.5, "priceMult": 0.75,
-    "ashChance": 0.34, "ashAmount": [20, 40], "ashPrice": 8
+    "ashChance": 0.34, "ashAmount": [20, 40], "ashPrice": 8, "offerMaps": 3
   }
 }

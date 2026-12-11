@@ -812,10 +812,12 @@ function objective(g: Game, c: Character): Objective {
 }
 
 function merchantView(g: Game): StateSnapshot['merchant'] {
-  const m = g.metMerchant();
-  if (!m) return null;
+  const w = g.wanderer();
+  if (!w) return null;
   return {
-    offers: m.offers.map((o) => ({ index: o.index, kind: o.kind, item: o.item ? itemView(g, o.item, true) : null, amount: o.amount, price: o.price, bought: o.bought })),
+    offers: w.offers.map((o) => ({ index: o.index, kind: o.kind, item: o.item ? itemView(g, o.item, true) : null, amount: o.amount, price: o.price, bought: o.bought })),
+    mapsLeft: w.mapsLeft,
+    left: w.offers.filter((o) => !o.bought).length,
   };
 }
 

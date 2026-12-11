@@ -11,8 +11,9 @@ import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
 import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from './icons';
-import { MapReportCard, Objective, toastParams } from './hud';
+import { MapReportCard, Objective, toastText } from './hud';
 import { KEY_OF, openWindow, toggleWindow, type TabId } from './nav';
+import { tabLabel } from './heroScreen';
 import { portraitStyle } from './portrait';
 import { prefs } from './prefs';
 import { shortcutLabel } from './hotkeys';
@@ -67,7 +68,9 @@ export function GuideBubble({ state, tabs = [] }: { state: StateSnapshot; tabs?:
 // ─────────────────────────────── menu de janelas (canto inferior direito) ───────────────────────────────
 
 /** Moedas (com o ouro por hora) sobre uma grade de botões de ícone com a tecla no canto, como no PoE e no Hero Siege. */
-export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> }) {
+export function MenuDock({ state, tabs, dots, counts = {} }: {
+  state: StateSnapshot; tabs: readonly TabId[]; dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>>; counts?: Partial<Record<TabId, number>>;
+}) {
   const open = openWindow.value;
   const single = prefs.value.singleKey;
   const w = state.wallet;
@@ -79,15 +82,16 @@ export function MenuDock({ state, tabs, dots }: { state: StateSnapshot; tabs: re
         <span class={`m-cinza ${matIcon('ash') ? 'com-icone' : ''}`} title={names.mat('ash')}><CoinIcon kind="ash" />{fmt(w.ash ?? 0)}</span>
         <span class={`m-lascas ${matIcon('shard') ? 'com-icone' : ''}`} title={names.mat('shard')}><CoinIcon kind="shard" />{fmt(w.shard ?? 0)}</span>
       </div>
-      <nav class="menu" aria-label={t('hud.windows')}>
+      <nav class="menu" aria-label={t('hud.windows')} data-abas={tabs.length} style={{ '--abas': String(tabs.length) }}>
         {tabs.map((id) => {
           const icon = menuIcon(id);
           return (
-            <button key={id} type="button" aria-pressed={open === id} aria-label={t(`tab.${id}`)} title={`${t(`tab.${id}`)} (${shortcutLabel(id, single)})`}
+            <button key={id} type="button" aria-pressed={open === id} aria-label={tabLabel(id, counts[id] ?? 0)} title={`${t(`tab.${id}`)} (${shortcutLabel(id, single)})`}
               class={`${open === id ? 'ativo' : ''} ${state.guide?.target === id ? 'guia-alvo' : ''}`} onClick={() => toggleWindow(id)}>
               {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${id}`).slice(0, 2)}</span>}
               {single ? <kbd>{KEY_OF[id]}</kbd> : null}
               {dots[id] ? <span class={`ponto ponto-${dots[id]}`} title={t(`hud.attention.${id}.${dots[id]}`)} /> : null}
+              {counts[id] ? <span class="selo num" aria-hidden="true">{counts[id]}</span> : null}
             </button>
           );
         })}
@@ -337,7 +341,7 @@ export function chronText(e: ChronEntry): string {
     case 'chron.drop': return t(e.key, { base: names.base(String(p.base)), rarity: t(`rarity.${p.rarity}`) });
     case 'chron.boss': return t(e.key, { boss: names.mon(String(p.kind)) });
     case 'chron.event.shrine': return t(e.key, { shrine: t(`buff.shrine_${p.kind}`) });
-    default: return t(e.key, toastParams(p));
+    default: return toastText(e.key, p);
   }
 }
 

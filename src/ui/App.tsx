@@ -160,6 +160,8 @@ function GameScreen({ state }: { state: StateSnapshot }) {
   useEffect(() => { primeSeen(state.inventory.map((i) => i.id)); }, []);
   const visibleTabs = TAB_ORDER.filter((id) => state.tabs.includes(TAB_UNLOCK[id]) || id === 'settings');
   const dots: Partial<Record<TabId, 'dot' | 'good' | 'warn'>> = state.attention;
+  // marca acesa com o número de ofertas do Mercador Errante enquanto elas durarem (no trilho e na barra do HUD)
+  const counts: Partial<Record<TabId, number>> = { merchant: state.merchant?.left ?? 0 };
   const menuOpen = openWindow.value !== null;
   return (
     <main class={`jogo ${state.guide ? `guia-${state.guide.id}` : ''}`}>
@@ -169,8 +171,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <ArenaView />
       </section>
       <div class="hud-raiz" inert={menuOpen}>
-        {/* o Mercador abre pelo trilho da Tela do Herói e pela tecla V: a barra do HUD em pé só cabe 8 botões de 44 px */}
-        <MenuDock state={state} tabs={visibleTabs.filter((id) => id !== 'merchant')} dots={dots} />
+        <MenuDock state={state} tabs={visibleTabs} dots={dots} counts={counts} />
         <GuideBubble state={state} tabs={visibleTabs} />
         <HeroCard state={state} />
         <ZoneBoss />
@@ -181,7 +182,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <SaveWarning />
         <SaveNoticeCard />
       </div>
-      <HeroScreen tabs={visibleTabs} dots={dots} subtitle={(id) => subtitleOf(id, state)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
+      <HeroScreen tabs={visibleTabs} dots={dots} counts={counts} subtitle={(id) => subtitleOf(id, state)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
       <Toasts />
       <ConfirmHost />
     </main>

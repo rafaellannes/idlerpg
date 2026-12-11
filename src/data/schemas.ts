@@ -800,6 +800,8 @@ export const eventsSchema = z.object({
     chance: z.number().min(0).max(1), triggerDistance: z.number().positive(), offers: z.number().int().min(1),
     exquisiteChance: z.number().min(0).max(1), priceMult: z.number().positive(),
     ashChance: z.number().min(0).max(1), ashAmount: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'), ashPrice: z.number().positive(),
+    /** Por quantos mapas as ofertas ficam no Mercador depois de o herói chegar ao Errante (contando o mapa em que chegou). */
+    offerMaps: z.number().int().min(1),
   }),
 });
 
