@@ -18,12 +18,21 @@ let rooms = new RoomSender();
 let arena: Arena | null = null;
 let host: HTMLDivElement | null = null;
 
+const decodeOriginal = HTMLImageElement.prototype.decode;
 afterEach(() => {
+  HTMLImageElement.prototype.decode = decodeOriginal;
   arena?.destroy(); arena = null;
   host?.remove(); host = null;
 });
 
 const SIZES = [{ name: '1440', w: 1440, h: 810 }, { name: '360', w: 360, h: 216 }] as const;
+
+/** Máquina carregada: o kit da sala (imagem decodificada) chega `ms` depois do pedido, bem depois da primeira sala. */
+function atrasarKit(ms: number): void {
+  HTMLImageElement.prototype.decode = function (this: HTMLImageElement) {
+    return new Promise<void>((r) => setTimeout(r, ms)).then(() => decodeOriginal.call(this));
+  };
+}
 
 async function open(w: number, h: number, reduce = false): Promise<string[]> {
   await page.viewport(Math.max(w, 400), Math.max(h + 20, 300));
@@ -76,9 +85,10 @@ for (const size of SIZES) {
       expect(arena!.debugInfo().stains).toBe(0);
     });
 
-    it('pico: a horda caindo em levas enche o chão até o teto de 120, sem passar', async () => {
+    it.each([{ nota: '', atraso: 0 }, { nota: ' (máquina carregada: kit da sala atrasado)', atraso: 4200 }])('pico: a horda caindo em levas enche o chão até o teto de 120, sem passar$nota', async ({ atraso }) => {
       // Arrange
       const errors = await open(size.w, size.h);
+      if (atraso) atrasarKit(atraso);
       const s = await stage();
       const refill = () => {
         let alive = 0;
@@ -152,7 +162,11 @@ async function stage(): Promise<Stage> {
   run.hero.x = 8; run.hero.y = 7;
   run.skills.length = 0;
   feed(g);
-  await wait(1800);
+  // A arte da zona entra antes da cena, como no jogo. O kit da sala chegando no meio dela remonta a sala (setRoom) e zera
+  // as manchas e os monstros: com a máquina carregada isso acontecia depois de uma espera de parede fixa.
+  await arena!.loadZone('z2');
+  const t0 = arena!.debugInfo().time!;
+  while (arena!.debugInfo().time! < t0 + 0.6) await new Promise(requestAnimationFrame); // a sala acaba de clarear
   return { g, run };
 }
 

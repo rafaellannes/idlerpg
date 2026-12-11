@@ -1342,3 +1342,7 @@ Formato: data — decisão — por quê.
 - **2026-12-11 — A dica do botão "Equipar melhorias" é um `div` com `role=tooltip` e a lista dentro (axe, achado da
   F10c).** `role=tooltip` num `<ul>` não vale: o axe marcava "incompleto" com a lista escondida e violação com ela à
   vista. O `aria-describedby` do botão aponta para o `div`.
+- **2026-12-11 — Vitrine das manchas espera a arte da zona (F3).** O teste do pico falhava de vez em quando com a suíte
+  inteira rodando: a vitrine esperava 1,8 s de parede pelo kit da sala, e o kit chegando no meio da cena remonta a sala
+  (`setRoom`), que zera manchas e monstros (resultado 80 de 120). Agora `stage()` espera `loadZone` e o relógio da arena;
+  caso novo com o kit atrasado em 4,2 s falha sem a correção.
