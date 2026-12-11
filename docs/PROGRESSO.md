@@ -1032,7 +1032,12 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   runas do 1º golpe depois do encaixe. Elementos já trocavam a cor do golpe. No HUD (`src/ui/frame.tsx`): Ritmo faz a vaga
   da skill piscar duas vezes na cor de brasa quando a recarga volta; Constância põe marcas de tempo na barra do efeito da
   skill (`hero.buffs` com o id da skill, como a F13 indicou). As duas seguem "reduzir efeitos" e `prefers-reduced-motion`.
-- Vitrine nova `tests/browser/enxame.test.ts` (enxame, escala, Insígnias), ainda não rodada: pausa de navegador.
+- Vitrine nova `tests/browser/enxame.test.ts` (enxame, escala, Insígnias), rodada e aprovada pela coordenação.
+- **Selo do estouro completo** (`src/render/badge.ts`): o usuário viu "um ícone de espada meio perdido na tela". O ícone da
+  skill nascia no centro das mortes (no alto da sala, longe dela) e durava mais que o "×N", então ficava sozinho num
+  quadrado preto. Agora o ícone e o "×N" formam um selo só, na moldura da célula do kit, preso acima da heroína (o lugar do
+  contador de abates), que entra com um pulo e sai inteiro. O ícone carrega já no golpe (antes, o 1º estouro saía sem ele).
+  Vitrine `tests/browser/selo.test.ts` em 1440 e 360.
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`

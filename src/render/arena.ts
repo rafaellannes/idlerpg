@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
+import { Application, Assets, Container, NineSliceSprite, Sprite, Spritesheet, Texture, TextureStyle, TilingSprite, type SpritesheetData, type Ticker } from 'pixi.js';
 import { hazardStyle, warnStyle, type WarnLayer } from './warnStyle';
 import heroiData from '../assets/sprites/heroi.json';
 import heroiUrl from '../assets/sprites/heroi.png';
@@ -27,6 +27,8 @@ import fxPiraUrl from '../assets/fx/pira.png';
 import fxBloqueioUrl from '../assets/fx/bloqueio.png';
 import fxRachaUrl from '../assets/fx/racha.png';
 import fxSangueUrl from '../assets/fx/sangue.png';
+import celulaUrl from '../assets/ui/celula-bolsa.png';
+import { BADGE_BORDER, BADGE_LIFE, BADGE_LIFT, badgeLayout } from './badge';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -469,6 +471,10 @@ export class Arena {
   /** Segundos em que o contador de combo fica escondido (o estouro completo mostra o seu "×N"). */
   private streakHideT = 0;
   private readonly streakLabel = new Container();
+  /** Selo do estouro completo (ícone da skill + "×N" na moldura do kit), preso acima da heroína enquanto dura. */
+  private badge: Container | null = null;
+  private badgeRise = 0;
+  private badgeFrame: Texture | null = null;
   private time = 0;
   private readonly rng: Rng;
   private readonly observer: ResizeObserver;
@@ -486,6 +492,8 @@ export class Arena {
     this.air = new EraAir(airArt, this.rng);
     this.overlay = new HeroOverlay(heroSheet.textureSource);
     this.pyre = new PyreField({ ember: fxArt.brasa, glow: this.atlas.glow }, TILE);
+    // Moldura do selo do estouro (a célula da bolsa, a mesma do kit), em pixel duro.
+    void Assets.load<Texture>(celulaUrl).then((t) => { t.source.scaleMode = 'nearest'; this.badgeFrame = t; }).catch(() => undefined);
     this.vowMarks = new VowMarks(heroSheet.textureSource, fxArt.racha, fxArt.brasa, (t) => this.overlay.silhouette(t));
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
@@ -737,6 +745,8 @@ export class Arena {
     return {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
+      badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
+      badgeFramed: this.badge?.children[0] instanceof NineSliceSprite ? 1 : 0,
       monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
       trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
@@ -906,7 +916,7 @@ export class Arena {
           bn++; bx += e.x; by += e.y;
           minX = Math.min(minX, e.x); maxX = Math.max(maxX, e.x); minY = Math.min(minY, e.y); maxY = Math.max(maxY, e.y);
         }
-      } else if (e.t === 'cast' && e.skill !== 'fever_burst') this.lastSkill = e.skill;
+      } else if (e.t === 'cast' && e.skill !== 'fever_burst') { this.lastSkill = e.skill; this.iconFor(e.skill); }
     }
     // O estouro em massa é decidido antes de desenhar as mortes: com ele à vista, as comuns não soltam o estouro pequeno
     // (um grande, não trinta). As crias do enxame morrendo juntas garantem um estouro médio ou completo.
@@ -2720,24 +2730,56 @@ export class Arena {
     // ela); grande no completo, com "!" no recorde e no primeiro grande.
     const color = special ? '#ffe28a' : full ? '#ffb040' : '#ffc04a';
     const text = `x${n}${special ? '!' : ''}`;
-    const ly = y - (full ? 54 : 46);
-    this.number(text, x, ly, color, full);
-    if (full) this.streakHideT = 1.1;
-    // Crédito: o ícone da skill que fez o estouro, ao lado do "×N" (no centro ele cobria a cabeça dela).
-    const icon = full && this.lastSkill ? this.iconFor(this.lastSkill) : null;
+    if (!full) { this.number(text, x, y - 46, color, false); return; }
+    // Completo: o "×N" e o ícone da skill num selo só, preso acima da heroína (no alto do mapa, longe dela, o ícone
+    // sozinho lia como erro: "um ícone de espada meio perdido na tela").
+    this.comboBadge(text, color, this.lastSkill ? this.iconFor(this.lastSkill) : null);
+  }
+
+  /** Monta o selo (moldura, ícone e número) e o anima; a posição segue a heroína no passo dela. */
+  private comboBadge(text: string, color: string, icon: Texture | null): void {
+    // O selo anterior some na hora; o efeito dele é quem o destrói (destruir aqui deixava o passo dele num objeto morto).
+    if (this.badge) this.badge.visible = false;
+    const l = badgeLayout(this.res, text.length, icon !== null);
+    const c = new Container();
+    if (this.badgeFrame) {
+      const fr = new NineSliceSprite({ texture: this.badgeFrame, leftWidth: BADGE_BORDER, topHeight: BADGE_BORDER, rightWidth: BADGE_BORDER, bottomHeight: BADGE_BORDER });
+      fr.width = l.w / l.frame; fr.height = l.h / l.frame;
+      fr.scale.set(l.frame);
+      c.addChild(fr);
+    }
     if (icon) {
       const ic = new Sprite(icon);
-      ic.anchor.set(1, 1);
-      const sc = 12 / Math.max(1, icon.width);
-      const half = (text.length * GLYPH7_ADVANCE * glyphScale(this.res, full)) / 2;
-      this.numbers.addChild(ic);
-      ic.position.set(Math.round(x - half - 3), Math.round(ly));
-      this.addEffect(ic, 1.2, (k) => {
-        ic.y = Math.round(ly - 10 * Math.sqrt(k));
-        ic.scale.set(sc);
-        ic.alpha = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-      }, () => ic.destroy());
+      ic.position.set(l.iconX, l.iconY);
+      ic.scale.set(l.icon / Math.max(1, icon.width));
+      c.addChild(ic);
     }
+    let ox = l.textX;
+    for (const ch of text) {
+      const g = new Sprite(glyph7(ch, color));
+      g.position.set(ox, l.textY);
+      g.scale.set(l.px);
+      c.addChild(g);
+      ox += GLYPH7_ADVANCE * l.px;
+    }
+    c.pivot.set(Math.round(l.w / 2), l.h);
+    // Já nasce sobre ela (o passo da heroína só corrige no próximo quadro do ticker).
+    c.position.set(Math.round(this.heroPx), Math.round(this.heroPy - BADGE_LIFT));
+    this.numbers.addChild(c);
+    this.badge = c;
+    this.badgeRise = 0;
+    this.streakHideT = BADGE_LIFE;
+    const base = 1 / this.res;
+    this.addEffect(c, BADGE_LIFE, (k) => {
+      // Entra com um pulo (1,5× → 1), sobe 6 px devagar e some inteiro no fim.
+      c.scale.set(base * (k < 0.1 ? 1.5 - (0.5 * k) / 0.1 : 1));
+      this.badgeRise = 6 * Math.sqrt(k);
+      c.alpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+      if (this.badge !== c) c.visible = false;
+    }, () => {
+      if (this.badge === c) this.badge = null;
+      c.destroy({ children: true });
+    });
   }
 
   private dropFx(x: number, y: number, rarity: number, label: string, better: boolean): void {
@@ -3399,6 +3441,7 @@ export class Arena {
     }
     // Acima da cabeça com folga: os números dos monstros colados sobem até ~hy − 28.
     this.streakLabel.position.set(Math.round(hx), Math.round(hy - 40));
+    this.badge?.position.set(Math.round(hx), Math.round(hy - BADGE_LIFT - this.badgeRise));
     // Durante o estouro completo o "×N" dele manda: o contador de combo some (dois "×N" colados confundiam).
     this.streakHideT = Math.max(0, this.streakHideT - dt);
     this.streakLabel.alpha = this.streakHideT > 0 ? 0 : Math.min(1, this.streakT / 0.4);

@@ -819,3 +819,4 @@ Formato: data — decisão — por quê.
   (6+) ou completo (12+), fora do histórico relativo: a sala é o pilar "a build explode a tela". O estouro de cadáver tem
   teto abaixo do menor fim de cadeia (comum < Insígnia < cadeia < Voto). Tipos novos da F6 sem arte carregada usam a do
   tipo de que derivam (`ART_OF`), para não virar esqueleto.
+- **Selo do estouro preso à heroína (2026-12-11, queixa do usuário: "um ícone de espada meio perdido na tela")**: o estouro completo não põe mais o "×N" e o ícone da skill no centro das mortes. Eles viram um selo só, na moldura `ui/celula-bolsa.png` (nove fatias, metade do tamanho nas telas pequenas), acima da heroína, no lugar do contador de abates, que some enquanto o selo dura (1,2 s). O estouro médio mantém o "×N" solto no centro, como o fim de cadeia. Motivo: o crédito é da skill dela, e um ícone sem moldura num ponto vazio do mapa lia como erro.
