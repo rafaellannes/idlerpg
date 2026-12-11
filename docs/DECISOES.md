@@ -886,3 +886,4 @@ Formato: data — decisão — por quê.
   - A classe da fileira de botões da carta é `ins-acoes`. A classe `acoes` solta já é a fileira absoluta do
     Equipamento, e o botão "Encaixar" saía da carta.
 - 2026-12-11 (usuário): paleta que muda conforme avança (`docs/analise-paletas-2026-12-11.md`); "Sim, faça agora" para os itens 1 e 2 (cor de ambiente por bioma; o Fervor esquenta a sala), entregues à F3. Variantes de cor dos comuns com regra (item 3) ficam para depois da versão de teste; paletas por Círculo e z3–z5 recoloridas, Fase 2.
+- 2026-12-11 04:08 (usuário, ao sair): "ficarei afk, você pode ir decidindo até a versão divertida, caso os tokens acabem retome às 6:10. Caso dê para avançar, pode também." A coordenação decide sozinha até a versão divertida (sem tela nova sem esqueleto aprovado; sem gasto fora do plano do PixelLab; parar antes da Fase 2).
