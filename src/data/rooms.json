@@ -201,18 +201,19 @@
       "####################"
     ]
   },
+  "fervorHeat": { "color": "#ff8a48", "perLevel": 0.08, "max": 0.8, "seconds": 1.5 },
   "atmosphereDefault": { "ash": 50, "embers": 12, "smoke": 22, "ashTint": "#a89c90", "smokeTint": "#2a2430", "darkMax": 0.78, "heroLight": 0.3 },
   "biomes": {
-    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": 0.32,
+    "courtyard": { "rooms": ["garden", "pillars", "debris", "runes", "ring", "lanes", "scattered"], "boss": "boss_pit", "palette": "courtyard", "ambient": { "nivel": 0.32, "cor": "#9cc2ff" },
       "atmosphere": { "ash": 70, "embers": 16, "smoke": 24, "ashTint": "#aca094", "smokeTint": "#2e2834", "darkMax": 0.8, "heroLight": 0.3 },
       "landmark": ["k.r.k", ".ror.", "k.r.k"] },
-    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": 0.3,
+    "hall": { "rooms": ["hall_carpet", "pillars", "runes", "debris", "ring", "lanes", "runic"], "boss": "boss_throne", "palette": "hall", "ambient": { "nivel": 0.3, "cor": "#ffc680" },
       "atmosphere": { "ash": 60, "embers": 8, "smoke": 24, "ashTint": "#aab2c2", "smokeTint": "#262a36", "darkMax": 0.8, "heroLight": 0.32 },
       "landmark": ["k...k", ".cco.", "k...k"] },
-    "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": 0.3 },
-    "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": 0.38 },
-    "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": 0.42 },
-    "rupture": { "rooms": ["runes", "crypt"], "boss": "boss_pit", "palette": "rupture", "ambient": 0.3 }
+    "crypt": { "rooms": ["crypt", "debris", "pillars", "runes"], "boss": "boss_pit", "palette": "crypt", "ambient": { "nivel": 0.3, "cor": "#cfe8d8" } },
+    "forge": { "rooms": ["forge", "lava_pools", "pillars", "debris"], "boss": "boss_pit", "palette": "forge", "ambient": { "nivel": 0.38, "cor": "#ffd4b4" } },
+    "throne": { "rooms": ["hall_carpet", "runes"], "boss": "boss_throne", "palette": "throne", "ambient": { "nivel": 0.42, "cor": "#ead4ff" } },
+    "rupture": { "rooms": ["runes", "crypt"], "boss": "boss_pit", "palette": "rupture", "ambient": { "nivel": 0.3, "cor": "#ff94f0" } }
   },
   "specialPrefabs": {
     "vault": [

@@ -59,7 +59,10 @@ export interface FrameSnapshot {
   /** Segundos de recarga que faltam e por que cada vaga não pode ser usada agora (null = pronta). */
   cdSec: number[];
   block: ('cd' | 'mana' | 'fury' | null)[];
-  map: { content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null;
+  map: {
+    /** Calor da sala pelo Fervor do mapa (0 = só a cor do bioma). */
+    heat: number;
+    content: string; zone: string; circle: number; level: number; room: number; rooms: number; kills: number; seconds: number; boss: { kind: string; frac: number } | null;
     /** Inimigos vivos e o total que entrou na sala atual. */
     foes: { left: number; total: number };
     /** Onda de reforço atual da sala e quantas há (1 de 1 = sem ondas). */
@@ -93,6 +96,8 @@ export interface RoomPlanView { boss: boolean; rares: number; events: string[] }
 /** Enviado só quando a sala muda. `kinds` traduz o índice de tipo de monstro dos arrays de frame. */
 export interface RoomView {
   biome: string; palette: string; tiles: string[]; ambient: number; seed: number; kinds: string[];
+  /** Cor do bioma sobre o chão, e a brasa para a qual o Fervor a puxa (com o tempo da transição). */
+  ambientColor: string; heat: { color: string; seconds: number };
   /** Ar da Era e luz do bioma (rooms.json → atmosphere, ou o padrão). */
   atmosphere: Atmosphere;
 }

@@ -59,6 +59,11 @@ export function clampFervor(f: number): number {
   return Math.max(0, Math.min(DATA.zones.fervor.max, Math.floor(Number.isFinite(f) ? f : 0)));
 }
 
+/** Calor da sala (0 = a cor do bioma, 1 = só brasa) num nível de Fervor: um degrau por nível, até o teto. */
+export function heatLevel(level: number, cfg: { perLevel: number; max: number } = DATA.rooms.fervorHeat): number {
+  return Math.max(0, Math.min(cfg.max, level * cfg.perLevel));
+}
+
 export function fervorEffect(level: number): FervorEffect {
   const F = DATA.zones.fervor;
   const f = clampFervor(level);

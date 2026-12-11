@@ -6,7 +6,7 @@ import type { MapRun } from './combat';
 import { PRESETS } from './bot';
 import { checkCraft, craftPreview, RECIPES } from './crafting';
 import { DMG_CODE, KIND_IDS } from './monsters';
-import { bonusZoneAt, contentFor, fervorEffect, type ContentInfo } from './map';
+import { bonusZoneAt, contentFor, fervorEffect, heatLevel, type ContentInfo } from './map';
 import { attrSourceMods, modSources, originParts, type OriginPart } from './origin';
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, countTierAtMost, isFixedMod, maxAffixes, resolveAffix, sellPrice,
@@ -160,6 +160,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       wave: run.wave,
       rare: rareInRoom(run),
       plan: planView(run),
+      heat: heatLevel(content.fervor),
       goal: goalView(g),
     },
   };
@@ -170,7 +171,8 @@ export function roomView(g: Game): FrameSnapshot['room'] {
   if (!run) return null;
   const biome = DATA.rooms.biomes[run.plan.biome];
   return {
-    biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient ?? 0.4,
+    biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient.nivel ?? 0.4,
+    ambientColor: biome?.ambient.cor ?? '#ffffff', heat: { color: DATA.rooms.fervorHeat.color, seconds: DATA.rooms.fervorHeat.seconds },
     seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS,
     // Cada Círculo tem o seu tom por cima do bioma (proposta de salas, 3.3).
     atmosphere: { ...(biome?.atmosphere ?? DATA.rooms.atmosphereDefault), ...(run.plan.content.circle > 0 ? DATA.rooms.circleAtmosphere[run.plan.content.circle - 1] : {}) },

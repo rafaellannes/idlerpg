@@ -728,7 +728,9 @@ export const roomsSchema = z.object({
   legend: z.record(z.string(), z.string()),
   prefabs: z.record(z.string(), z.array(z.string())),
   biomes: z.record(z.string(), z.object({
-    rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(), ambient: z.number().min(0).max(1),
+    rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(),
+    /** Luz ambiente: `nivel` é o quanto clareia longe das tochas; `cor` multiplica o chão, as paredes e os adereços. */
+    ambient: z.object({ nivel: z.number().min(0).max(1), cor: hexColor }),
     /** Ar da Era e luz (docs/identidade-visual.md): sem o campo, vale `atmosphereDefault`. */
     atmosphere: atmosphereSchema.optional(),
     /**
@@ -741,6 +743,8 @@ export const roomsSchema = z.object({
   specialPrefabs: z.record(z.string(), z.array(z.string())),
   /** Tom de cada Círculo (índice = Círculo − 1), por cima da atmosfera do bioma: os Círculos deixam de ser "o Pátio de novo". */
   circleAtmosphere: z.array(atmosphereSchema.partial()),
+  /** O Fervor do mapa esquenta a sala: a cor do bioma anda um degrau para `color` por nível, até `max`, em `seconds`. */
+  fervorHeat: z.object({ color: hexColor, perLevel: z.number().min(0).max(1), max: z.number().min(0).max(1), seconds: z.number().positive() }),
   /** Atmosfera dos biomas sem a sua (cripta, forja, trono, Ruptura até ganharem a própria). */
   atmosphereDefault: atmosphereSchema,
   /**

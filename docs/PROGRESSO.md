@@ -1181,3 +1181,11 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
 - Na coluna de Insígnias (e na fileira compacta da tela de Skills), cada medalhão que sobe mostra só o ▲ verde; os ícones
   do que sobe aparecem na escolhida e no foco do teclado. Teste no navegador em 1440 e 360 (`tests/browser/insignias.test.tsx`);
   antes e depois em `docs/auditoria/2026-12-11-f10/insignias-setas/`.
+## Cor de ambiente por bioma, frente F3 (2026-12-11)
+
+Cada bioma tem a sua cor sobre o chão e as paredes (`rooms.json → biomes.*.ambient.cor`), e o Fervor do mapa puxa a cor
+para brasa (`fervorHeat`), com transição suave. Vitrine: `tests/browser/ambiente.test.ts` (biomas, pico e Fervor no
+máximo, em 1440 e 360; capturas em `art/raw/ambiente`).
+
+**Falta:** a coordenação escolher entre as cores como pedidas e trocadas (Pátio âmbar, Salão frio) e rodar o banco "pico"
+numa janela calma (GPU com 10,3 de 11 GB ocupados na hora da entrega).

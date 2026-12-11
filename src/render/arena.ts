@@ -48,6 +48,7 @@ import { EXECUTE_BELOW, INS_PER_FRAME, brutalStar, insFamilyTint, leechPath } fr
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
+import { approach, mixColor } from './ambient';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
@@ -429,6 +430,12 @@ export class Arena {
   private lights: { light: Light; glow: Sprite; flame: Sprite | null; seed: number; base: number }[] = [];
   private roomLights: Light[] = [];
   private ambient = 1;
+  /** Cor de ambiente da sala: a do bioma, puxada para brasa pelo calor do Fervor (que muda aos poucos). */
+  private biomeTint = 0xffffff;
+  private emberTint = 0xffffff;
+  private heatSeconds = 1;
+  private heatTarget = 0;
+  private heat: number | null = null;
   /** Tremida por trauma (soma por evento, decai) e pausa de impacto (render/feel.ts). */
   private readonly trauma = new Trauma();
   private readonly stop = new HitStop();
@@ -715,6 +722,13 @@ export class Arena {
     this.backdrop.tilePosition.set(this.ox, this.oy);
   }
 
+  /** Só o chão (com paredes e adereços) e a borda de fora: personagens, números e efeitos não mudam de cor. */
+  private applyAmbient(): void {
+    const tint = mixColor(this.biomeTint, this.emberTint, this.heat ?? 0);
+    this.floor.tint = tint;
+    this.backdrop.tint = tint;
+  }
+
   /** Arte HD da sala em pixel inteiro quando a resolução é múltipla dela; fora disso, suaviza (como a heroína). */
   private applyRoomFilter(): void {
     if (this.roomHd <= 1) return;
@@ -739,6 +753,7 @@ export class Arena {
 
   debugInfo(): Record<string, number> {
     return {
+      floorTint: Number(this.floor.tint), heroTint: Number(this.heroBody.tint), heat: this.heat ?? 0,
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
@@ -788,6 +803,8 @@ export class Arena {
       void this.loadZone(f.map.zone).then(() => (next ? this.loadZone(next) : undefined));
     }
     this.frameStamp++;
+    this.heatTarget = f.map.heat;
+    if (this.heat === null) { this.heat = f.map.heat; this.applyAmbient(); }
     this.marks?.setPhase(f.phase);
     this.auraOn = f.hero.aura;
     const vows = f.hero.vows ?? [];
@@ -1063,6 +1080,9 @@ export class Arena {
     this.roomHd = built.hd;
     this.roomLights = built.lights;
     this.ambient = view.ambient;
+    this.biomeTint = hexNum(view.ambientColor);
+    this.emberTint = hexNum(view.heat.color);
+    this.heatSeconds = view.heat.seconds;
     const floor = Texture.from(built.floor);
     const dark = Texture.from(built.dark);
     const glow = Texture.from(built.glow);
@@ -1075,6 +1095,7 @@ export class Arena {
     this.layoutBackdrop();
     this.dark.texture = dark;
     this.roomGlow.texture = glow;
+    this.applyAmbient();
     this.applyRoomFilter();
     if (hdChanged) this.fit();
     for (const light of built.lights) {
@@ -3223,6 +3244,12 @@ export class Arena {
     this.time += dt;
     const f = this.cur;
     const k = this.opts.testMode ? 1 : Math.min(1, (performance.now() - this.frameAt) / FRAME_MS);
+
+    // Calor do Fervor: a cor da sala anda aos poucos até o alvo (não é flash: "reduzir flashes" não corta).
+    if (this.heat !== null && this.heat !== this.heatTarget) {
+      this.heat = approach(this.heat, this.heatTarget, dt, this.heatSeconds);
+      this.applyAmbient();
+    }
 
     // Efeitos
     stepEffects(this.effects, dt);

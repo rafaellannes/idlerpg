@@ -974,3 +974,10 @@ Formato: data — decisão — por quê.
   da descrição); `trades.insignia.all` passou a trazer a família (o metal do medalhão). A snapshot não diz qual das três foi
   levada, só que a rodada foi (`sold`): as três ficam apagadas com "Levou a da rodada". A "Insígnia aleatória por 2.500"
   saiu dos dados (`economy.json → vendor`), do comando `buy` e do balcão, como a decisão da F1 previa.
+- **Cor de ambiente por bioma e o Fervor esquentando a sala (2026-12-11, `docs/analise-paletas-2026-12-11.md`, itens 1 e
+  2, aprovado pelo usuário)**: `rooms.json → biomes.*.ambient` virou `{ nivel, cor }` (o save não muda). A cor multiplica
+  só a textura do chão (com paredes e adereços) e a borda de fora, por `tint` (sem custo de desenho); heroína, monstros,
+  números, feixes e avisos não recebem. `fervorHeat` (cor de brasa, 0,08 por nível, teto 0,8, transição de 1,5 s): o
+  worker manda o calor pronto em `map.heat` e a arena só anda até ele; "Reduzir tremidas e flashes" não corta (não é
+  flash). O pedido supõe "Pátio de neve, Salão de tochas", mas no jogo o Pátio (z1) é o de tochas e o Salão da Geada (z2)
+  é o de gelo: entrou como pedido, e a troca das duas cores (`#9cc2ff` e `#ffc680`) segue os nomes das zonas.
