@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GoalView, RoomPlanView, StateSnapshot } from '../bridge/snapshots';
 import type { EventView } from '../sim/events/types';
 import { fmt, names, pct, t } from '../i18n';
@@ -263,8 +263,20 @@ export function ZoneBoss() {
 export function RightColumn({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
   const m = client.hud.value?.map;
+  const box = useRef<HTMLElement | null>(null);
+  // Celular em pé: a arena vai até a faixa das salas (--arena-h no styles.css desconta a altura dela). Só medida da caixa,
+  // nenhuma regra de jogo.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const root = document.documentElement.style;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => root.setProperty('--direita-h', `${Math.ceil(el.offsetHeight)}px`));
+    ro.observe(el);
+    root.setProperty('--direita-h', `${Math.ceil(el.offsetHeight)}px`);
+    return () => { ro.disconnect(); root.removeProperty('--direita-h'); };
+  }, []);
   return (
-    <section class="direita" aria-label={t('hud.route')}>
+    <section class="direita" aria-label={t('hud.route')} ref={box}>
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan}
         swarm={swarmCount(client.hud.value?.events ?? [])} /> : null}
       {m?.goal ? <GoalLine goal={m.goal} /> : null}
@@ -323,7 +335,9 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
       ) : null}
       {foes && foes.total > 0 ? (
         <div class="trilha-inimigos" role="meter" aria-valuemin={0} aria-valuemax={foes.total} aria-valuenow={foes.left} aria-label={t('hud.trail.foes', { left: foes.left, total: foes.total })}>
-          <span>{wave && wave.of > 1 ? `${t('hud.trail.wave', { n: wave.n, of: wave.of })} · ` : ''}{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>
+          <span class="trilha-longo">{wave && wave.of > 1 ? `${t('hud.trail.wave', { n: wave.n, of: wave.of })} · ` : ''}{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>
+          {/* Celular em pé: a rota é uma linha só (Sala, losangos e este contador), então o texto curto. */}
+          <span class="trilha-curto">{foes.left > 0 ? t('hud.trail.foesShort', { left: foes.left, total: foes.total }) : t('hud.trail.clearShort')}</span>
           <i style={{ width: `${((1 - foes.left / foes.total) * 100).toFixed(1)}%` }} />
         </div>
       ) : null}

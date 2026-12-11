@@ -1274,3 +1274,24 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   no Git Bash e no PowerShell; antes usava `tar`, que no Git Bash não lê zip. Teste em `tests/scripts/unzip.test.ts`.
 - **Para depois:** as rachaduras da face da muralha se repetem a cada peça (o mesmo traço a cada 64 px), como no Pátio e no
   Salão; pede variação da face (espelhar não basta) ou peças de face extras.
+
+## Arena no celular em pé, frente F10 (2026-12-11)
+
+- Pedido da coordenação: a arena com pelo menos 45% da altura no retrato. Antes, em 360×780, a arena tinha 313 px
+  (40%) e a sala ficava em 1× (192 px de sala, o resto rocha); o cartão das salas tinha 160 px, o objetivo outra moldura
+  e o cartão da heroína 109 px. Na sala de enxame o objetivo cobria a barra de skills, e a barra do chefe ficava
+  escondida atrás do cartão das salas.
+- Agora (medido na vitrine, `tests/browser/layout.test.tsx`, "arena no celular em pé"): 360×780 com 443–479 px
+  (57–61%), 375×812 com 471–507 px (58–62%), as duas com a sala em 2×; 768×1024 com 698–714 px (68–70%) e a sala em 3×.
+  A arena desce até a faixa das salas (`--direita-h`, medida pela `RightColumn`); a faixa é uma linha com "Sala 1 de 4",
+  os losangos e "Faltam 13 de 14" (no tablet, o texto inteiro com a onda), e o objetivo embaixo em até 2 linhas (4 quando
+  falta algo). A barra do chefe e a do raro sobem para cima do nome da área, na borda de baixo da arena. O cartão da
+  heroína ficou com ~70 px: retrato e moldura pela metade, nome, vida e dois efeitos, sem a linha da classe. O cartão de
+  morte em pé fica logo acima da barra de skills (a arena agora ocupa o lugar onde ele ficava).
+- Testes: vitrine com arena e HUD juntos (Pátio, sala de enxame e chefe do Covil, em 360×780, 375×812 e 768×1024): arena
+  ≥ 45% e sala em 2× ou mais, faixa numa linha, objetivo em até 2 linhas, cartão da heroína menor, faixa encostada na
+  barra de skills e barra do chefe à vista. A rota mais longa (6 salas, chefe, onda) cabe numa linha em 360 com o
+  contador inteiro. `debugInfo().view` da arena diz a escala.
+- No jogo de verdade com devicePixelRatio 2 (360×780): arena com 460 px e a sala em 2× com o pixel nítido; axe sem
+  violações em 360, 375 e 768.
+- Capturas antes e depois: `docs/auditoria/2026-12-11-f10/arena-retrato/`.

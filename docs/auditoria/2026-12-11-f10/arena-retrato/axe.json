@@ -1,0 +1,167 @@
+[
+ {
+  "tela": "360x780@2",
+  "medidas": {
+   "view": 2,
+   "mundo": [
+    0,
+    460,
+    460
+   ],
+   "faixa": [
+    474,
+    557,
+    83
+   ],
+   "cartao": [
+    478,
+    510,
+    32
+   ],
+   "heroi": [
+    6,
+    76,
+    70
+   ],
+   "bloco": [
+    565,
+    664,
+    99
+   ],
+   "menu": [
+    686,
+    776,
+    90
+   ]
+  },
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 14,
+    "nodes": [
+     [
+      ".nome-zona > span"
+     ],
+     [
+      ".nome-zona > small"
+     ],
+     [
+      ".trilha-curto"
+     ]
+    ]
+   }
+  ],
+  "passes": 36
+ },
+ {
+  "tela": "375x812@2",
+  "medidas": {
+   "view": 2,
+   "mundo": [
+    0,
+    488,
+    488
+   ],
+   "faixa": [
+    502,
+    585,
+    83
+   ],
+   "cartao": [
+    506,
+    538,
+    32
+   ],
+   "heroi": [
+    6,
+    76,
+    70
+   ],
+   "bloco": [
+    593,
+    696,
+    103
+   ],
+   "menu": [
+    718,
+    808,
+    90
+   ]
+  },
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 14,
+    "nodes": [
+     [
+      ".nome-zona > span"
+     ],
+     [
+      ".nome-zona > small"
+     ],
+     [
+      ".trilha-curto"
+     ]
+    ]
+   }
+  ],
+  "passes": 36
+ },
+ {
+  "tela": "768x1024@1",
+  "medidas": {
+   "view": 3,
+   "mundo": [
+    0,
+    714,
+    714
+   ],
+   "faixa": [
+    728,
+    792,
+    64
+   ],
+   "cartao": [
+    732,
+    764,
+    32
+   ],
+   "heroi": [
+    6,
+    76,
+    70
+   ],
+   "bloco": [
+    800,
+    954,
+    154
+   ],
+   "menu": [
+    976,
+    1020,
+    44
+   ]
+  },
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "color-contrast",
+    "count": 14,
+    "nodes": [
+     [
+      ".nome-zona > span"
+     ],
+     [
+      ".nome-zona > small"
+     ],
+     [
+      ".trilha-longo"
+     ]
+    ]
+   }
+  ],
+  "passes": 36
+ }
+]

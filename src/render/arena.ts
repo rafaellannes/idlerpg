@@ -341,6 +341,8 @@ export class Arena {
   private ox = 0; private oy = 0; private lw: number = ARENA_W; private lh: number = ARENA_H;
   /** Resolução do canvas (escala × devicePixelRatio) e px de arte por px lógico da sala atual (1 ou 4). */
   private res = 1; private roomHd = 1;
+  /** Pixels de tela (CSS) por pixel lógico da sala: 1× ou 2× no celular em pé (ver fitViewport). */
+  private viewScale = 1;
   /** Celular em pé: a sala é mais larga que a tela e a câmera segue a heroína. */
   private pan = false;
   private readonly monsters = new Map<number, MonsterView>();
@@ -732,6 +734,7 @@ export class Arena {
     this.pan = isPortrait(window.innerWidth, window.innerHeight);
     const v = fitViewport(w, h, ARENA_W, ARENA_H, this.roomHd / dpr, this.pan ? 'pan' : 'contain');
     const res = v.scale * dpr;
+    this.viewScale = v.scale;
     this.app.renderer.resize(v.logicalW, v.logicalH, res);
     // Pixel do sprite cai em pixel inteiro só quando a resolução é múltipla de HD; fora disso, suaviza.
     this.res = res;
@@ -813,7 +816,7 @@ export class Arena {
       trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
       bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,
-      heroClip: HERO_CLIPS.indexOf(this.heroClipNow),
+      heroClip: HERO_CLIPS.indexOf(this.heroClipNow), view: this.viewScale,
     };
   }
 

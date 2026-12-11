@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'preact';
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { StateSnapshot } from '../../src/bridge/snapshots';
@@ -10,7 +10,10 @@ import { DATA } from '../../src/sim/data';
 import { generateItem } from '../../src/sim/items';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
-import { buildFrame } from '../../src/sim/snapshot';
+import { buildFrame, roomView } from '../../src/sim/snapshot';
+import { Arena } from '../../src/render/arena';
+import { RoomSender } from '../../src/worker/roomSender';
+import type { FrameSnapshot } from '../../src/bridge/snapshots';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
@@ -377,6 +380,8 @@ describe('HUD no celular em pé com 9 ou mais telas (o Mercador na barra, com a 
 });
 
 describe('rota do mapa no navegador', () => {
+  afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
   it('as marcas de raro e de evento de cada sala cabem na caixa da rota', async () => {
     // Arrange
     await page.viewport(1280, 720);
@@ -399,6 +404,30 @@ describe('rota do mapa no navegador', () => {
     const r = box.getBoundingClientRect();
     expect(marks.length).toBe(5);
     expect(marks.filter((m) => { const q = m.getBoundingClientRect(); return q.left < r.left || q.right > r.right; })).toEqual([]);
+  });
+
+  it.each([
+    { tela: '360', w: 360, h: 780, texto: 'Faltam 23 de 29' },
+    { tela: '768', w: 768, h: 1024, texto: 'Onda 2 de 3 · Faltam 23 de 29 inimigos nesta sala' },
+  ])('em pé, a rota mais longa (6 salas, chefe, onda) fica numa linha e o contador aparece inteiro ($tela)', async ({ w, h, texto }) => {
+    // Arrange
+    await page.viewport(w, h);
+    portraitFor(w, h);
+    setLang('pt-BR');
+    const plan = Array.from({ length: 6 }, (_, i) => ({ boss: i === 5, rares: i === 3 ? 1 : 0, events: i === 1 ? ['coffer'] : [] }));
+
+    // Act
+    render(<div class="hud-raiz"><div class="direita"><RoomTrail room={2} rooms={6} seconds={95} kills={31} foes={{ left: 23, total: 29 }} wave={{ n: 2, of: 3 }} plan={plan} /></div></div>, host());
+    const box = (await waitFor(() => document.querySelector<HTMLElement>('.trilha-caixa')))!;
+    const meter = box.querySelector<HTMLElement>('.trilha-inimigos')!;
+    await allFonts();
+
+    // Assert
+    expect(box.getBoundingClientRect().height).toBeLessThanOrEqual(36);
+    expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+    expect(meter.scrollWidth).toBeLessThanOrEqual(meter.clientWidth + 1);
+    expect(meter.innerText.trim()).toBe(texto);
+    expect(meter.getAttribute('aria-label')).toBe('Faltam 23 de 29 inimigos nesta sala');
   });
 });
 
@@ -840,6 +869,156 @@ function smallBagState(): StateSnapshot {
 }
 
 /** Bolsa com itens comuns e um Abrasado desperto (nível 2). */
+// ─────────────── arena no celular em pé (cartão das salas em uma linha, objetivo em uma, retrato menor) ───────────────
+
+const SP = DATA.events.special;
+const CHANCES = { coffer: DATA.events.coffer.chance, shrine: DATA.events.shrine.chance, ambush: SP.ambush.chance, treasure: SP.treasure.chance, swarm: SP.swarm.chance };
+type CenaId = 'patio' | 'enxame' | 'covil-chefe';
+
+/** O mesmo arranjo do GameScreen (App.tsx): arena embaixo de tudo e o HUD por cima, com todas as telas na barra. */
+function TelaDoJogo({ st }: { st: Signal<StateSnapshot> }) {
+  const state = st.value;
+  return (
+    <main class="jogo">
+      <section class="mundo"><div class="arena-host" /></section>
+      <div class="hud-raiz">
+        <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} />
+        <HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+      </div>
+    </main>
+  );
+}
+
+/** Classe e variáveis como o useHudBox do App (no celular em pé o HUD ocupa a tela toda). */
+function hudBoxFor(w: number, h: number): void {
+  const st = document.documentElement.style;
+  document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+  st.setProperty('--box-w', `${w}px`);
+  st.setProperty('--box-h', `${h}px`);
+  st.setProperty('--k', String(portraitScale(w)));
+}
+
+function cenaGame(cena: CenaId): Game {
+  if (cena === 'enxame') {
+    DATA.events.coffer.chance = 0; DATA.events.shrine.chance = 0; SP.ambush.chance = 0; SP.treasure.chance = 0; SP.swarm.chance = 1;
+  }
+  const g = new Game(newGameState(cena === 'enxame' ? 31 : 5), { zoneLimit: 2 });
+  g.apply({ type: 'createChar', name: 'Isolde', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  g.apply({ type: 'setAutoMode', mode: 'repeat' });
+  const c = g.char!;
+  c.level = cena === 'patio' ? 6 : 30;
+  if (cena === 'enxame') { c.progress.cleared.push('z1'); c.progress.zoneMaps.z2 = 10; c.mapChoice = { zone: 'z2', circle: 0 }; }
+  if (cena === 'covil-chefe') { c.progress.cleared.push('z1'); g.s.pendingLair = true; }
+  g.tick();
+  return g;
+}
+
+/**
+ * Joga a cena até o momento da captura, com a heroína imortal: no Pátio até o primeiro bando chegar perto; no enxame até
+ * as crias saírem (e ficarem vivas); no Covil até o Arauto aparecer na sala do chefe (os de antes caem com um golpe).
+ */
+async function playCena(cena: CenaId, g: Game, feed: (g: Game) => FrameSnapshot | null): Promise<void> {
+  let after = -1;
+  for (let t = 0; t < 9000 && g.run && after !== 0; t++) {
+    const run = g.run;
+    const m = run.mon;
+    const inSwarm = run.events.some((e) => e.id === 'swarm' && e.room === run.roomIndex);
+    for (let i = 0; i < m.n; i++) {
+      if (!m.alive[i]) continue;
+      if (cena === 'enxame') m.hp[i] = inSwarm ? m.maxHp[i]! : 0.1;
+      if (cena === 'covil-chefe') m.hp[i] = run.roomIndex === run.plan.rooms.length - 1 ? m.maxHp[i]! : 0.1;
+      if (cena === 'patio') m.hp[i] = m.maxHp[i]!;
+    }
+    run.hero.hp = run.stats.life;
+    g.tick();
+    const f = feed(g);
+    if (!f) break;
+    if (after > 0) { after--; await new Promise((r) => setTimeout(r, 60)); continue; }
+    const near = (k: number) => { for (let i = 0; i < m.n; i++) if (m.alive[i] && Math.hypot(m.x[i]! - run.hero.x, m.y[i]! - run.hero.y) < k) return true; return false; };
+    if (cena === 'patio' && near(3)) after = 14;
+    if (cena === 'enxame' && inSwarm && f.fx.some((e) => e.t === 'brood')) after = 24;
+    if (cena === 'covil-chefe' && f.map.boss) after = 30;
+  }
+}
+
+describe('arena no celular em pé (pedido da coordenação: a arena com pelo menos 45% da altura)', () => {
+  let arena: Arena | null = null;
+  afterEach(() => {
+    arena?.destroy();
+    arena = null;
+    DATA.events.coffer.chance = CHANCES.coffer; DATA.events.shrine.chance = CHANCES.shrine;
+    SP.ambush.chance = CHANCES.ambush; SP.treasure.chance = CHANCES.treasure; SP.swarm.chance = CHANCES.swarm;
+    chronicle.value = [];
+    document.documentElement.classList.remove('retrato');
+    for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
+  });
+
+  const TELAS = [{ tela: '360', w: 360, h: 780 }, { tela: '375', w: 375, h: 812 }, { tela: '768', w: 768, h: 1024 }] as const;
+  const CENAS: CenaId[] = ['patio', 'enxame', 'covil-chefe'];
+  it.each(CENAS.flatMap((cena) => TELAS.map((t) => ({ cena, ...t }))))('$cena em $tela: arena grande, sala em 2× ou mais, salas numa linha e objetivo enxuto', async ({ cena, tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    hudBoxFor(w, h);
+    setLang('pt-BR');
+    const g = cenaGame(cena);
+    const c = client();
+    const st = signal(buildState(g, []));
+    c.hud.value = buildFrame(g);
+    render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} /></RuntimeProvider>, host());
+    const el = await waitFor(() => document.querySelector<HTMLElement>('.arena-host'));
+    arena = await Arena.create(el, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
+    const rooms = new RoomSender();
+    const a = arena;
+    const feed = (gg: Game) => {
+      const f = buildFrame(gg);
+      if (!f) return null;
+      rooms.attach(f, () => roomView(gg));
+      a.onFrame(f);
+      c.hud.value = f;
+      return f;
+    };
+
+    // Act
+    await playCena(cena, g, feed);
+    st.value = buildState(g, []);
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 700));
+    await page.screenshot({ path: `../../art/raw/telas2/arena-retrato/${cena}-${tela}.png` });
+    const box = (sel: string) => document.querySelector<HTMLElement>(sel)!.getBoundingClientRect();
+    const mundo = box('.mundo');
+    const faixa = box('.direita');
+    const cartao = box('.trilha-caixa');
+    const objetivo = box('.objetivo-hud .objective');
+    const falta = document.querySelector('.objetivo-hud .objective-falta') !== null;
+    const heroi = box('.heroi');
+    const bloco = box('.bloco');
+    const nome = box('.nome-zona');
+    const chefe = document.querySelector<HTMLElement>('.zona .chefe');
+
+    // Assert: arena com mais de 45% da altura e a sala em 2× (antes 40% e 1×)
+    expect(mundo.height / h).toBeGreaterThanOrEqual(0.45);
+    expect(a.debugInfo().view).toBeGreaterThanOrEqual(2);
+    // as salas numa linha só (o cartão tinha 160 px) e o objetivo em até 2 linhas (4 quando falta algo para passar)
+    expect(cartao.height).toBeLessThanOrEqual(36);
+    expect(objetivo.height).toBeLessThanOrEqual(falta ? 84 : 44);
+    expect(document.querySelector<HTMLElement>('.trilha-caixa')!.scrollWidth).toBeLessThanOrEqual(Math.ceil(cartao.width) + 1);
+    // o cartão da heroína menor (tinha 109 px de altura no celular e 169 no tablet)
+    expect(heroi.height).toBeLessThanOrEqual(w < 700 ? 76 : 112);
+    // de cima para baixo: arena, nome da área na borda dela, a faixa e, logo depois, a barra de skills (sem faixa preta)
+    expect(nome.top).toBeLessThan(mundo.bottom);
+    expect(faixa.top).toBeGreaterThanOrEqual(nome.bottom);
+    expect(faixa.bottom).toBeLessThanOrEqual(bloco.top);
+    expect(bloco.top - faixa.bottom).toBeLessThanOrEqual(16);
+    // a barra do chefe à vista, por cima do nome da área (antes ficava atrás do cartão das salas)
+    if (cena === 'covil-chefe') {
+      const r = chefe!.getBoundingClientRect();
+      expect(r.bottom).toBeLessThanOrEqual(nome.top + 1);
+      expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.chefe')).toBe(chefe);
+    }
+  });
+});
+
 function uniqueBagState(): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));

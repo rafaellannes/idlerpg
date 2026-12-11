@@ -1730,6 +1730,8 @@
   "hud.trail.room": "Sala {n}: {state}",
   "hud.trail.foes": "Faltam {left} de {total} inimigos nesta sala",
   "hud.trail.clear": "Sala limpa: seguindo para a próxima",
+  "hud.trail.foesShort": "Faltam {left} de {total}",
+  "hud.trail.clearShort": "Sala limpa",
   "hud.trail.boss": "Chefe",
   "hud.trail.rare": "{n} raros",
   "hud.trail.rare1": "um raro",

@@ -466,9 +466,10 @@ small { font-size: var(--fs-s); }
   image-rendering: pixelated; border-radius: 0; color: var(--osso); }
 .hud-raiz .death-card h3 { margin: 0 0 4px; font: 600 var(--fs-l) var(--t-titulo); color: #ff8a7a; }
 .hud-raiz .death-card p { margin: 0 0 4px; }
-/* em pé: logo abaixo da arena, por cima da rota e do objetivo, sem chegar à barra de skills (rola se faltar altura) */
-.retrato .hud-raiz .death-card { left: 8px; right: 8px; width: auto; top: calc(var(--arena-h) + 4px); bottom: auto; transform: none; overflow: auto;
-  max-height: calc(100vh - var(--arena-h) - var(--nav-h) - 214px * var(--k) - 12px); }
+/* em pé: logo acima da barra de skills, por cima da faixa das salas e da parte de baixo da arena (a arena desce até a
+   faixa), sem chegar ao centro da arena (rola se faltar altura) */
+.retrato .hud-raiz .death-card { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(var(--nav-h) + 8px + 192px * var(--k)); transform: none; overflow: auto;
+  max-height: calc(70vh - var(--nav-h) - 192px * var(--k) - 8px); }
 .retrato .jogo:has(.death-card) .toasts { display: none; }
 /* relatório do mapa: na coluna da direita, abaixo do objetivo (antes cobria o alto da sala); some em 5 s */
 .hud-raiz .direita .report-card { position: static; left: auto; top: auto; transform: none; max-width: none; background: #292e32 padding-box; padding: 0 4px 2px;
@@ -483,24 +484,70 @@ small { font-size: var(--fs-s); }
 
 /* celular: o HUD encolhe e a janela vira folha de baixo */
 /* ══════════════════ celular em pé (classe .retrato no <html>, ui/layout.ts isPortrait) ══════════════════
-   Arena no topo (52% da altura, câmera seguindo a heroína), logo abaixo a zona e a trilha das salas, embaixo a barra
-   de skills e o menu como barra de navegação (polegar). A vida vai para o cartão (os globos não cabem na largura). */
-.retrato { --arena-h: 46vh; --nav-h: 64px; }
+   Arena no topo (câmera seguindo a heroína), logo abaixo a zona e a faixa das salas com o objetivo, embaixo a barra
+   de skills e o menu como barra de navegação (polegar). A vida vai para o cartão (os globos não cabem na largura).
+   A sala fica em escala inteira (2× a partir de 384 px de altura; ver fitViewport): com 313 px ela ficava em 1× e a
+   heroína sumia no meio das crias. A arena desce até a faixa das salas (--direita-h, medida pela RightColumn; 22 px
+   para o nome da área), sem a faixa preta que sobrava acima da barra de skills; nunca menos que os 46% de antes. */
+.retrato { --arena-base: 46vh; --nav-h: 64px;
+  --arena-h: max(var(--arena-base), calc(100vh - var(--nav-h) - 6px - 192px * var(--k) - var(--direita-h, 136px) - 22px)); }
 .retrato .mundo { bottom: auto; height: var(--arena-h); }
-.retrato .zona { top: calc(var(--arena-h) - 6px); }
-/* em pé, embaixo do nome da área fica o cartão das salas: os avisos de onda e de enxame sobem para a borda de baixo da
+/* o nome da área fica na borda de baixo da arena; a barra do chefe e a do raro sobem para cima dele, dentro da arena
+   (embaixo do nome elas ficavam escondidas atrás da faixa das salas) */
+.retrato .zona { top: auto; bottom: calc(100% - var(--arena-h) - 12px); transform-origin: bottom center; display: flex; flex-direction: column-reverse; align-items: center; }
+.retrato .zona > .chefe, .retrato .zona > .raro-barra { align-self: stretch; }
+.retrato .nome-zona { margin: 0; }
+/* em pé, embaixo do nome da área fica a faixa das salas: os avisos de onda e de enxame sobem para a borda de baixo da
    arena (antes ficavam escondidos atrás do cartão) */
 .retrato .onda-anuncio { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0 auto 2px; }
-.retrato .direita { left: 8px; right: 8px; top: calc(var(--arena-h) + 20px); width: auto; transform: none; gap: 4px; }
-/* em pé sobram ~225 px entre o nome da área e a barra de skills: a rota perde os rótulos embaixo das salas (o destaque
-   já diz qual é a atual) e o ritmo, e o objetivo fica em 2 linhas (antes o objetivo ia para baixo da barra de skills) */
-.retrato .sala-rotulo, .retrato .trilha-ritmo { display: none; }
-.retrato .trilha { padding-bottom: 0; }
-/* 4 linhas: rótulo, destino, o que falta e a dica do que fazer (teste do usuário, 1b: com 3 a dica sumia) */
-.retrato .objetivo-hud .objective { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+/* a faixa: as salas numa linha ("Sala 1 de 2", os losangos e quantos faltam) e o objetivo logo embaixo, num fundo só com
+   o fio de ferro dos medidores, sem as molduras grandes (o cartão das salas tinha 160 px e o objetivo outra moldura) */
+.retrato .direita { left: 8px; right: 8px; top: calc(var(--arena-h) + 14px); width: auto; transform: none; gap: 2px; padding: 3px 8px 5px;
+  background: #0b090ee8; border: 1px solid #3a3038; box-shadow: 0 0 0 1px #000; }
+.retrato .trilha-caixa { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; border-image: none; background: none; }
+.retrato .trilha-titulo { position: static; flex: none; font-size: var(--fs-s); text-align: left; white-space: nowrap; }
+.retrato .trilha { flex: none; gap: 2px; padding: 0; }
+.retrato .sala-col, .retrato .sala-col:first-child, .retrato .sala-col:last-child { flex: 0 0 24px; row-gap: 0; }
+.retrato .sala-col .liga { display: none; }
+.retrato .sala { width: 16px; height: 16px; }
+.retrato .sala.aqui { width: 19px; height: 19px; margin-top: 0; box-shadow: 0 0 8px #f0862acc; }
+.retrato .sala.aqui b { font-size: var(--fs-s); }
+.retrato .sala.aqui::after { display: none; }
+.retrato .sala-chefe b { font-size: var(--fs-s); }
+/* sem rótulos, ritmo e o que vem nas próximas salas (continuam no computador): o destaque diz qual é a atual e o crânio
+   diz onde está o chefe */
+.retrato .sala-rotulo, .retrato .trilha-ritmo, .retrato .sala-conteudo, .retrato .trilha-caixa .trilha-proxima { display: none; }
+.retrato .trilha-inimigos { flex: 1 1 auto; min-width: 0; margin: 0; padding: 2px 6px; font-size: var(--fs-s); white-space: nowrap; text-overflow: ellipsis; }
+.retrato .trilha-crias img { width: 16px; height: 16px; }
+/* na sala de enxame o contador é o das crias (o total de inimigos fica no computador) */
+.retrato .trilha-caixa:has(.trilha-crias) .trilha-inimigos:not(.trilha-crias) { display: none; }
+.trilha-curto { display: none; }
+.retrato .trilha-longo { display: none; }
+.retrato .trilha-curto { display: inline; }
+/* tablet em pé: a faixa é larga e cabe o texto inteiro, com a onda */
+@media (min-width: 600px) { .retrato .trilha-longo { display: inline; } .retrato .trilha-curto { display: none; } }
+.retrato .objetivo-hud { padding: 0; border: 0; border-image: none; background: none; }
+.retrato .objetivo-mapa { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; text-align: left; }
+/* o objetivo em 2 linhas no máximo (uma quando cabe); quem está preso ganha 4: rótulo, destino, o que falta e a dica do
+   que fazer (teste do usuário, 1b: com 3 a dica sumia) */
+.retrato .objetivo-hud .objective { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.retrato .objetivo-hud .objective:has(.objective-falta) { -webkit-line-clamp: 4; }
 .retrato .cronica, .retrato .heroi-stats, .retrato .globo { display: none; }
 .retrato .heroi-vida { display: block; }
-.retrato .heroi { left: 8px; top: 8px; transform: scale(calc(var(--k) * 1.4)); }
+/* o cartão da heroína menor (era 1,4 × --k, ~110 px de altura no celular): o retrato e a moldura pela metade, nome, vida
+   e efeitos em tamanho de leitura (sem escala no cartão todo), sem a linha da classe (o nível fica no selo) */
+.retrato .heroi { left: 6px; top: 6px; transform: none; grid-template-columns: 52px auto; gap: 6px; padding: 0 4px 0 0; border-width: 9px; border-image-width: 9px; }
+.retrato .heroi-retrato { width: 52px; height: 52px; }
+.retrato .heroi-retrato .retrato-moldura, .retrato .heroi-retrato .retrato-img { transform: scale(0.4643); transform-origin: top left; }
+.retrato .heroi-retrato .retrato-img { left: 8px; top: 8px; }
+.retrato .heroi .nivel { left: -5px; bottom: -5px; width: 22px; height: 22px; border-width: 1px; font-size: var(--fs-s); }
+.retrato .heroi .nome { font-size: var(--fs-m); }
+.retrato .heroi .classe { display: none; }
+.retrato .heroi-vida { height: 6px; margin-top: 4px; }
+/* efeitos numa fileira só, os dois primeiros (em duas fileiras o cartão crescia para baixo, sobre a sala) */
+.retrato .heroi .efeitos { flex-wrap: nowrap; max-width: none; gap: 3px; margin-top: 4px; }
+.retrato .heroi .efeito { flex: none; white-space: nowrap; padding: 1px 4px 2px; }
+.retrato .heroi .efeito:nth-child(n+3) { display: none; }
 .retrato .bloco { bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom)); }
 .retrato .xp { left: 0; right: 0; }
 .retrato .dock { left: 0; right: 0; bottom: 0; top: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -512,11 +559,11 @@ small { font-size: var(--fs-s); }
    não ficarem embaixo da barra de skills (medido em 360 e 375 px) */
 @media (max-width: 423px) {
   .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 44px); }
-  .retrato:has(.menu[data-abas="9"]) { --nav-h: 110px; --arena-h: calc(46vh - 46px); }
+  .retrato:has(.menu[data-abas="9"]) { --nav-h: 110px; --arena-base: calc(46vh - 46px); }
 }
 @media (max-width: 469px) {
   .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 44px); }
-  .retrato:has(.menu[data-abas="10"]) { --nav-h: 110px; --arena-h: calc(46vh - 46px); }
+  .retrato:has(.menu[data-abas="10"]) { --nav-h: 110px; --arena-base: calc(46vh - 46px); }
 }
 .retrato .menu button { width: 44px; height: 44px; border-width: 7px; }
 .retrato .menu button img { max-width: 28px; max-height: 28px; }
