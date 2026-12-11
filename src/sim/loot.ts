@@ -47,7 +47,7 @@ export function tierRarityBonus(tier: MonsterTier): number {
 }
 
 /** Loot de um monstro morto. Determinístico pelo rng do mapa. */
-export function rollKillLoot(ctx: LootCtx, tier: MonsterTier, level: number): LootRoll {
+export function rollKillLoot(ctx: LootCtx, tier: MonsterTier, level: number, mult = 1): LootRoll {
   const D = DATA.economy.drops;
   const T = DATA.monsters.tiers[tier];
   const quant = 1 + ctx.content.quant;
@@ -58,17 +58,17 @@ export function rollKillLoot(ctx: LootCtx, tier: MonsterTier, level: number): Lo
   let nItems = 0;
   if (tier === 'boss') nItems = ctx.rng.int(D.bossItems[0], D.bossItems[1]);
   else {
-    let chance = D.itemChance * T.loot * quant;
+    let chance = D.itemChance * T.loot * mult * quant;
     while (chance >= 1) { nItems++; chance -= 1; }
     if (ctx.rng.chance(chance)) nItems++;
   }
   for (let i = 0; i < nItems; i++) out.items.push({ seed: ctx.rng.u32(), ilvl, rarity: rollRarity(ctx, bonus) });
 
-  if (tier === 'boss' || ctx.rng.chance(Math.min(1, D.goldChance * T.loot))) {
+  if (tier === 'boss' || ctx.rng.chance(Math.min(1, D.goldChance * T.loot * mult))) {
     out.gold = goldAmount(ctx, level, tier === 'boss' ? 12 : tier === 'rare' ? 4 : tier === 'elite' ? 2 : 1);
   }
 
-  const lootMult = T.loot * quant;
+  const lootMult = T.loot * mult * quant;
   const m = D.materials;
   const tryMat = (kind: string, p: number) => {
     if (ctx.rng.chance(Math.min(1, p))) out.materials.push({ kind, amount: 1 });

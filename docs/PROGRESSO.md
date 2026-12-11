@@ -902,3 +902,19 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   com a luz de "salvo há N s", salvar, relatório de erros, laboratório (só em dev), atalhos tirados de `SHORTCUTS`, os heróis
   (até a tela de abertura existir) e apagar a Era, que pede para escrever APAGAR (componente novo do kit, `Campo`). O teste de
   navegador achou o campo sem foco ao abrir (o atributo autofocus só vale ao carregar a página): o `Campo` foca por efeito.
+## Salas que não se repetem (2026-12-10, frente F6; `docs/proposta-salas.md`)
+
+Feito:
+- **3.1:** peças que variam nos desenhos do Pátio e do Salão;
+- **3.3:** peça marcante por zona e tom de cada Círculo;
+- **3.2:** Cofre Selado na câmara, Santuário no nicho, Emboscada e Tesouro do chefe;
+- **3.4:** objetivo pequeno quando não dá para avançar, com a recompensa sorteada à vista;
+- **sala de enxame** (2026-12-11): Elite Conjurador e crias fracas para a explosão em massa (`src/sim/events/swarm.ts`,
+  `scripts/auditoria/enxame.ts`); a F3b usa os `FrameFx` `conjure` e `brood`; arte e ícone próprios ficam para a F8;
+- save 16 (a 14 é da F5 e a 15 da F4), testes de propriedade e vitrine `tests/browser/salas.test.ts` (capturas em `art/raw/salas-vitrine`).
+
+Medido em `docs/DECISOES.md`: salas sem nada especial de 43–48% para 30–33%, ritmo e 1ª hora iguais. Pendente:
+- arte da F8 (lista em `docs/proposta-salas.md`, seção 7);
+- o objetivo na linha do objetivo do HUD (F1);
+- formas novas (3.5), depois desta medida;
+- modificador de mapa (3.6), na Fase 2.

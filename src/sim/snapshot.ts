@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -40,6 +40,29 @@ function planView(run: MapRun): RoomPlanView[] {
   }));
   planCache.set(run, view);
   return view;
+}
+
+/** Objetivo pequeno do mapa em andamento, com as chances da recompensa vindas dos dados (`events.goals`). */
+function goalView(g: Game): GoalView | null {
+  const active = g.mapGoal;
+  const c = g.char;
+  if (!active || !c) return null;
+  const G = DATA.events.goals;
+  const share = <T>(list: readonly T[], w: (x: T) => number) => {
+    const total = list.reduce((s, x) => s + w(x), 0);
+    return (x: T) => (total > 0 ? w(x) / total : 0);
+  };
+  const rw = share(G.rewards, (r) => r[1]);
+  const mw = share(G.materials, (m) => m[2]);
+  return {
+    kind: active.kind,
+    room: active.event.room,
+    done: active.event.goalDone?.() ?? false,
+    rewards: G.rewards.map((r) => ({ kind: r[0], chance: rw(r) })),
+    materials: G.materials.map((m) => ({ kind: m[0], amount: m[1], chance: mw(m) })),
+    bar: { have: c.goals.bar, need: G.bar.need, kind: G.bar.kind, amount: G.bar.amount },
+    chestItems: G.chest.items,
+  };
 }
 
 function rareInRoom(run: MapRun): { kind: string; mods: string[]; frac: number } | null {
@@ -132,6 +155,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
       wave: run.wave,
       rare: rareInRoom(run),
       plan: planView(run),
+      goal: goalView(g),
     },
   };
 }
@@ -142,7 +166,9 @@ export function roomView(g: Game): FrameSnapshot['room'] {
   const biome = DATA.rooms.biomes[run.plan.biome];
   return {
     biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient ?? 0.4,
-    seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS, atmosphere: biome?.atmosphere ?? DATA.rooms.atmosphereDefault,
+    seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS,
+    // Cada Círculo tem o seu tom por cima do bioma (proposta de salas, 3.3).
+    atmosphere: { ...(biome?.atmosphere ?? DATA.rooms.atmosphereDefault), ...(run.plan.content.circle > 0 ? DATA.rooms.circleAtmosphere[run.plan.content.circle - 1] : {}) },
   };
 }
 

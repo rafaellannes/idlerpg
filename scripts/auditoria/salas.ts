@@ -14,7 +14,7 @@ const seeds = (process.argv[4] ?? '11,12,13,14,15,16,17,18').split(',').map(Numb
 const zoneLimit = (process.argv[5] ?? 'versao') === 'inf' ? Infinity : DATA.flags.content.zoneLimit;
 const RATE = DATA.config.tickRate;
 
-interface Seen { min: number; area: string; prefab: string; boss: boolean; waves: number; events: string[]; rare: boolean }
+interface Seen { min: number; area: string; prefab: string; layout: string; landmark: boolean; boss: boolean; waves: number; events: string[]; rare: boolean }
 
 function play(seed: number): Seen[] {
   const g = new Game(newGameState(seed), { zoneLimit });
@@ -33,8 +33,9 @@ function play(seed: number): Seen[] {
       const r = run.plan.rooms[run.roomIndex];
       if (r) {
         out.push({
-          min: t / (60 * RATE), area: run.plan.content.circle > 0 ? `Círculo ${run.plan.content.circle}` : run.plan.content.key, prefab: r.prefab, boss: r.boss, waves: r.waves.length,
-          events: run.events.filter((e) => e.room === run.roomIndex).map((e) => e.constructor.name.replace(/Event$/, '').toLowerCase()),
+          min: t / (60 * RATE), area: run.plan.content.circle > 0 ? `Círculo ${run.plan.content.circle}` : run.plan.content.key, prefab: r.prefab,
+          layout: r.tiles.join(''), landmark: r.tiles.join('').includes('o'), boss: r.boss, waves: r.waves.length,
+          events: run.events.filter((e) => e.room === run.roomIndex).map((e) => e.id),
           rare: r.packs.some((p) => p.tier === 'rare'),
         });
       }
@@ -57,7 +58,10 @@ const rows = WINDOWS.map(([a, b]) => {
     janela: `${a}-${Math.min(b, minutes)} min`,
     salas: +avg((rs) => pick(rs).length).toFixed(1),
     desenhos: +avg((rs) => new Set(pick(rs).map((r) => r.prefab)).size).toFixed(1),
+    variacoes: +avg((rs) => new Set(pick(rs).map((r) => r.layout)).size).toFixed(1),
+    marcante: +avg((rs) => pick(rs).filter((r) => r.landmark).length).toFixed(1),
     repetidaSeguida: +avg((rs) => { const p = pick(rs); return p.filter((r, i) => i > 0 && r.prefab === p[i - 1]!.prefab).length; }).toFixed(1),
+    mesmaSalaSeguida: +avg((rs) => { const p = pick(rs); return p.filter((r, i) => i > 0 && r.layout === p[i - 1]!.layout).length; }).toFixed(1),
     comEvento: +avg((rs) => pick(rs).filter((r) => r.events.length > 0).length).toFixed(1),
     comRaro: +avg((rs) => pick(rs).filter((r) => r.rare).length).toFixed(1),
     chefe: +avg((rs) => pick(rs).filter((r) => r.boss).length).toFixed(1),

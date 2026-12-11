@@ -188,6 +188,96 @@ export function mirrorPrefab(rows: readonly string[], flipX: boolean, flipY: boo
   return out.map((r) => r.join(''));
 }
 
+/**
+ * Sorteia as peças variáveis da sala (`rooms.json → variants`): `each` sorteia casa por casa; os outros sorteiam uma vez
+ * por sala para todas as casas daquele caractere. Sorteio à parte do mapa, com semente própria por sala.
+ * Um pilar sorteado nunca encosta em outro pilar (nem na diagonal): dois pilares juntos fazem um canto onde a heroína,
+ * que anda em linha reta até a saída, fica presa. Nesse caso ele vira entulho, que não bloqueia.
+ */
+export function resolveVariants(rows: readonly string[], rng: Rng): string[] {
+  const V = DATA.rooms.variants;
+  const group = new Map<string, string>();
+  const draw = (ch: string): string => rng.weighted(V[ch]!.pick, (p) => p[1])[0];
+  const grid = rows.map((row) => row.split(''));
+  const drawn: [number, number][] = [];
+  grid.forEach((row, y) => row.forEach((ch, x) => {
+    const v = V[ch];
+    if (!v) return;
+    let g = v.each ? undefined : group.get(ch);
+    if (g === undefined) { g = draw(ch); if (!v.each) group.set(ch, g); }
+    row[x] = g;
+    drawn.push([x, y]);
+  }));
+  for (const [x, y] of drawn) {
+    if (grid[y]![x] !== OBSTACLE) continue;
+    let touches = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && grid[y + dy]?.[x + dx] === OBSTACLE) touches = true;
+    if (touches) grid[y]![x] = DEBRIS;
+  }
+  return grid.map((row) => row.join(''));
+}
+
+/**
+ * Troca a sala `i` do plano pelo desenho especial `name` (proposta de salas, 3.2: cofre, nicho, emboscada) e devolve o
+ * ponto `v` (centro da casa), onde fica o baú ou o altar. A peça marcante, se estava nessa sala, vai junto.
+ */
+export function useSpecialPrefab(plan: MapPlan, i: number, name: string): { x: number; y: number } {
+  const room = plan.rooms[i];
+  const raw = DATA.rooms.specialPrefabs[name];
+  if (!room || !raw) throw new Error(`Sala especial ${name} na sala ${i}`);
+  let tiles = resolveVariants(raw, new Rng(hash32(plan.seed, i, 0x73706563)));
+  const landmark = DATA.rooms.biomes[plan.biome]?.landmark;
+  if (landmark && room.tiles.some((r) => r.includes('o'))) tiles = stampLandmark(tiles, landmark);
+  room.prefab = name;
+  room.tiles = tiles;
+  room.obstacles = findObstacles(tiles);
+  const y = tiles.findIndex((r) => r.includes('v'));
+  return { x: (tiles[y]?.indexOf('v') ?? 10) + 0.5, y: Math.max(0, y) + 0.5 };
+}
+
+/** Casas que o carimbo da peça marcante pode cobrir: chão e enfeites rentes (nunca pilar, vela, muralha ou porta). */
+const STAMPABLE = new Set(['.', 'x', 'g', 'c', 'r']);
+
+/**
+ * Põe o carimbo da peça marcante na sala: na janela mais perto do meio, fora das linhas das portas (a passagem da
+ * heroína), cobrindo o mínimo de enfeite. Sem janela livre, a sala fica como está.
+ */
+export function stampLandmark(rows: readonly string[], stamp: readonly string[]): string[] {
+  const H = rows.length;
+  const W = rows[0]?.length ?? 0;
+  const h = stamp.length;
+  const w = stamp[0]?.length ?? 0;
+  const doorRows = new Set<number>();
+  rows.forEach((r, y) => { if (r[0] === 'E' || r[W - 1] === 'D') doorRows.add(y); });
+  let best: { x: number; y: number; score: number } | null = null;
+  for (let y = 2; y + h <= H - 1; y++) {
+    if ([...Array(h).keys()].some((k) => doorRows.has(y + k))) continue;
+    for (let x = 1; x + w <= W - 1; x++) {
+      let covered = 0;
+      let ok = true;
+      for (let j = 0; j < h && ok; j++) for (let i = 0; i < w; i++) {
+        const ch = rows[y + j]![x + i]!;
+        if (!STAMPABLE.has(ch)) { ok = false; break; }
+        if (ch !== '.') covered++;
+      }
+      if (!ok) continue;
+      const score = covered * 4 + Math.abs(x + w / 2 - W / 2) + Math.abs(y + h / 2 - H / 2) * 0.5;
+      if (!best || score < best.score) best = { x, y, score };
+    }
+  }
+  if (!best) return [...rows];
+  const at = best;
+  return rows.map((row, y) => {
+    if (y < at.y || y >= at.y + h) return row;
+    const s = stamp[y - at.y]!;
+    return row.slice(0, at.x) + s + row.slice(at.x + w);
+  });
+}
+
+/** Pilar (obstáculo redondo na luta) e entulho (enfeite que não bloqueia), pela legenda de `rooms.json`. */
+const OBSTACLE = 'p';
+const DEBRIS = 'x';
+
 export function isWalkable(tiles: readonly string[], x: number, y: number): boolean {
   const ch = tiles[Math.floor(y)]?.[Math.floor(x)];
   return ch !== undefined && WALKABLE.has(ch);
@@ -204,16 +294,36 @@ export function buildMapPlan(content: ContentInfo, seed: number, withBoss = true
   if (!biome) throw new Error(`Bioma desconhecido ${zone.biome}`);
   const nRooms = rng.int(content.rooms[0], content.rooms[1]);
   const rooms: RoomPlan[] = [];
+  // Peça marcante da zona (proposta de salas, 3.3): numa sala comum por mapa, com sorteio à parte; se a sala sorteada
+  // não comporta o carimbo (pilares no caminho), vai para a próxima sala comum.
+  const landmarkRoom = biome.landmark && nRooms > 1 ? new Rng(hash32(seed, 0x6c616e64)).int(0, nRooms - 2) : -1;
+  let landmarkDone = false;
   for (let i = 0; i < nRooms; i++) {
     const boss = withBoss && i === nRooms - 1;
     const prefab = boss ? biome.boss : rng.pick(biome.rooms);
     const raw = DATA.rooms.prefabs[prefab];
     if (!raw) throw new Error(`Sala desconhecida ${prefab}`);
-    const tiles = mirrorPrefab(raw, rng.chance(0.5), rng.chance(0.5));
+    const resolved = resolveVariants(mirrorPrefab(raw, rng.chance(0.5), rng.chance(0.5)), new Rng(hash32(seed, i, 0x76617269)));
+    let tiles = resolved;
+    if (biome.landmark && landmarkRoom >= 0 && i >= landmarkRoom && !landmarkDone && !boss) {
+      tiles = stampLandmark(resolved, biome.landmark);
+      landmarkDone = tiles !== resolved && tiles.some((row, y) => row !== resolved[y]);
+    }
     const packs = planPacks(rng, content, tiles, boss);
     const waves = boss ? [] : planWaves(rng, content);
     if (gentle) for (const p of [...packs, ...waves.flat()]) if (p.tier === 'elite' || p.tier === 'rare') { p.tier = 'normal'; p.mods = []; }
     rooms.push({ prefab, tiles, boss, packs, waves, obstacles: findObstacles(tiles) });
+  }
+  // Nenhuma sala do sorteio em diante comportou o carimbo: tenta as de antes (o carimbo não tem pilar, então os
+  // obstáculos e os grupos já sorteados não mudam).
+  if (biome.landmark && landmarkRoom > 0 && !landmarkDone) {
+    for (const r of rooms.slice(0, landmarkRoom)) {
+      if (r.boss) continue;
+      const stamped = stampLandmark(r.tiles, biome.landmark);
+      if (stamped.every((row, y) => row === r.tiles[y])) continue;
+      r.tiles = stamped;
+      break;
+    }
   }
   if (!gentle) addExtraRares(content, seed, rooms);
   return { content, seed, biome: zone.biome, rooms, gentle };

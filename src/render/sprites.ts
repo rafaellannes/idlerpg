@@ -30,6 +30,8 @@ const MONSTER_RECIPES: Record<string, MonsterRecipe> = {
   wraith: { base: WRAITH, elite: (t) => rampSwap(t, 'ice', 'violet'), rare: (t) => rampSwap(t, 'ice', 'gold') },
   gargoyle: { base: GARGOYLE, elite: (t) => rampSwap(t, 'stone', 'ice'), rare: (t) => rampSwap(t, 'stone', 'gold') },
   rupture_spawn: { base: RUPTURE_SPAWN, elite: (t) => rampSwap(t, 'violet', 'ice'), rare: (t) => rampSwap(t, 'violet', 'gold') },
+  conjurer: { base: rampSwap(WRAITH, 'ice', 'violet'), elite: (t) => t, rare: (t) => t, scale: 1.3 },
+  brood: { base: RUPTURE_SPAWN, elite: (t) => t, rare: (t) => t },
   coffer_guard: { base: rampSwap(KNIGHT, 'plate', 'gold'), elite: (t) => t, rare: (t) => t },
   jailer: { base: recolor(rampSwap(SKELETON, 'bone', 'metal'), { '1': 'V' }), elite: (t) => t, rare: (t) => t, scale: 2 },
   frost_lady: { base: recolor(WRAITH, { J: 'h' }), elite: (t) => t, rare: (t) => t, scale: 2 },

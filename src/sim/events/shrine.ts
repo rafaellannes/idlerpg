@@ -1,9 +1,13 @@
 import { DATA } from '../data';
 import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
+import { useSpecialPrefab, type MapPlan } from '../map';
 import type { EventView, MapEvent } from './types';
 
-/** Santuário: buff temporário quando o herói passa perto. Sem escolha. */
+/**
+ * Santuário: buff temporário quando o herói passa perto. Sem escolha. Com o plano do mapa, fica no nicho iluminado do
+ * desenho `events.special.nichePrefab` (proposta de salas, 3.2).
+ */
 export class ShrineEvent implements MapEvent {
   readonly id = 'shrine';
   readonly room: number;
@@ -13,12 +17,17 @@ export class ShrineEvent implements MapEvent {
   private kind: number;
   private readonly rng: Rng;
 
-  constructor(seed: number, roomCount: number) {
+  constructor(seed: number, roomCount: number, plan?: MapPlan) {
     this.rng = new Rng(hash32(seed, 0x73687269));
     this.room = this.rng.int(0, Math.max(0, roomCount - 2));
     this.x = this.rng.range(5, 15);
     this.y = this.rng.range(3.5, 9.5);
     this.kind = this.rng.int(0, DATA.events.shrine.kinds.length - 1);
+    // Sala do chefe ou sala que já virou especial (outro evento): fica como está, na posição sorteada.
+    if (!plan || !plan.rooms[this.room] || plan.rooms[this.room]!.boss || DATA.rooms.specialPrefabs[plan.rooms[this.room]!.prefab]) return;
+    const spot = useSpecialPrefab(plan, this.room, DATA.events.special.nichePrefab);
+    this.x = spot.x;
+    this.y = spot.y + 0.4;
   }
 
   onMapStart(): void {}

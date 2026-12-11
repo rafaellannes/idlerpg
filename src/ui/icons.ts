@@ -26,11 +26,17 @@ export function matIcon(kind: string): string | undefined {
 
 const events = import.meta.glob<string>('../assets/events/*.png', { eager: true, query: '?url', import: 'default' });
 /** Ícone de cada evento de mapa na rota das salas (os mesmos desenhos da arena). */
-const EVENT_ART: Readonly<Record<string, string>> = { coffer: 'bau-fechado', shrine: 'santuario', rupture: 'fenda' };
+const EVENT_ART: Readonly<Record<string, string>> = { coffer: 'bau-fechado', shrine: 'santuario', rupture: 'fenda', treasure: 'bau-fechado' };
 const EVENT_ICON: Readonly<Record<string, string>> = byName(events);
 export function eventIcon(id: string): string | undefined {
   // Mercador Errante: a moeda de ouro até ganhar desenho próprio (o mesmo da arena, que ainda não o desenha).
   if (id === 'merchant') return MAT_ICON.gold;
+  // Emboscada: o glifo da Fúria até ganhar ícone próprio (lista de arte da F8, proposta de salas).
+  if (id === 'ambush') return GLYPH_ICON.fury;
+  // Elite marcado do objetivo pequeno: o glifo de alvo até ganhar ícone próprio.
+  if (id === 'marked') return GLYPH_ICON.targets;
+  // Sala de enxame: o glifo de área até ganhar ícone próprio (arte da F8).
+  if (id === 'swarm') return GLYPH_ICON.targets;
   const art = EVENT_ART[id];
   return art ? EVENT_ICON[art] : undefined;
 }

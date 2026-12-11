@@ -190,6 +190,7 @@ export function buildRoom(view: RoomView): BuiltRoom {
           lights.push(lightFor(ch, ox, oy, false)!);
           break;
         }
+        case 'o': // peça marcante sem arte própria ainda: o desenho da runa, com a luz dela
         case 'r': {
           const v = PALETTES.rupture!.accent;
           g.strokeStyle = v[2]!;
@@ -290,6 +291,8 @@ function lightFor(ch: string, ox: number, oy: number, hd: boolean): Light | null
     case 'l': return { x: ox + 8, y: oy + 8, r: hd ? 48 : 42, i: hd ? 0.8 : 0.55, color: '#ff6a20', kind: 'lava', fall };
     case 'r': return { x: ox + 8, y: oy + 8, r: hd ? 34 : 30, i: 0.4, color: hd ? '#ff7a30' : '#b070ff', kind: 'rune', fall };
     case 'k': return { x: ox + 8, y: oy + 6, r: hd ? 44 : 36, i: hd ? 0.8 : 0.55, color: '#ffb060', kind: 'candle', fall };
+    // Peça marcante da zona (poço, trono): a luz mais forte da sala, para ser vista de longe.
+    case 'o': return { x: ox + 8, y: oy + 8, r: hd ? 70 : 60, i: hd ? 1.1 : 0.8, color: '#ffc070', kind: 'rune', fall };
     case 't': return hd
       ? { x: ox + 8, y: oy + 18, r: 82, i: 1.25, color: '#ffa850', kind: 'torch', fall }
       : { x: ox + 8, y: oy + 12, r: 84, i: 0.95, color: '#ffa850', kind: 'torch' };
@@ -365,8 +368,11 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
   const spots: number[] = [];
   for (let x = 2; x < W - 2; x++) if (plain(x - 1) && plain(x) && plain(x + 1)) spots.push(x);
   let gateAt = -1;
-  if (left && right && spots.length && (isBoss || rng.chance(0.35))) {
-    gateAt = isBoss ? spots.reduce((a, b) => (Math.abs(b - W / 2) < Math.abs(a - W / 2) ? b : a)) : spots[rng.int(0, spots.length - 1)]!;
+  // Sala especial com o baú ou o altar junto da muralha (ponto 'v' logo abaixo da face): o portão fica atrás dele.
+  const vCol = tiles[2]?.indexOf('v') ?? -1;
+  const nearest = (to: number) => spots.reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a));
+  if (left && right && spots.length && (isBoss || vCol >= 0 || rng.chance(0.35))) {
+    gateAt = isBoss ? nearest(W / 2) : vCol >= 0 ? nearest(vCol) : spots[rng.int(0, spots.length - 1)]!;
     blit(left, gateAt * S - S / 2, S / 2);
     blit(right, gateAt * S + S / 2, S / 2);
   }
@@ -393,7 +399,8 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
       const ch = at(tiles, x, y);
       const light = lightFor(ch, x * TILE, y * TILE, true);
       if (light) lights.push(light);
-      const m = data.chars[ch];
+      // Peça marcante sem arte própria no kit ainda (a F8 desenha o poço e o trono): usa o piso de runa da zona.
+      const m = data.chars[ch] ?? (ch === 'o' ? data.chars.r : undefined);
       if (!m) continue;
       const floorTile = m.floor ? data.floor.find((f) => f.name === m.floor) : undefined;
       if (floorTile) blit(floorTile, x * S, y * S);

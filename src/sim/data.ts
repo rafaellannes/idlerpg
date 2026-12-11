@@ -144,6 +144,28 @@ function loadData() {
     if (!rooms.biomes[z.biome]) throw new Error(`Zona ${z.id}: bioma desconhecido ${z.biome}`);
   }
   for (const [id, b] of Object.entries(rooms.biomes)) {
+    const lm = b.landmark;
+    if (!lm) continue;
+    if (lm.some((row) => row.length !== lm[0]!.length)) throw new Error(`Bioma ${id}: carimbo com linhas de tamanhos diferentes`);
+    for (const ch of lm.join('')) if (!rooms.legend[ch]) throw new Error(`Bioma ${id}: carimbo com ${ch} fora da legenda`);
+  }
+  if (rooms.circleAtmosphere.length < zones.circles.length) throw new Error('rooms.circleAtmosphere: falta o tom de algum Círculo');
+  const SP = events.special;
+  for (const name of [SP.vaultPrefab, SP.nichePrefab, SP.ambush.prefab]) {
+    const p = rooms.specialPrefabs[name];
+    if (!p) throw new Error(`Sala especial desconhecida: ${name}`);
+    if (p.length !== config.room.h || p.some((row) => row.length !== config.room.w)) throw new Error(`Sala especial ${name}: tamanho errado`);
+    if (p.join('').split('v').length !== 2) throw new Error(`Sala especial ${name}: precisa de exatamente um ponto v`);
+    for (const ch of p.join('')) if (!rooms.legend[ch] && !rooms.variants[ch]) throw new Error(`Sala especial ${name}: ${ch} fora da legenda`);
+  }
+  for (const id of [SP.swarm.leader, SP.swarm.brood]) {
+    if (!monsters.kinds.some((k) => k.id === id)) throw new Error(`Sala de enxame: monstro desconhecido ${id}`);
+  }
+  for (const [ch, v] of Object.entries(rooms.variants)) {
+    if (rooms.legend[ch]) throw new Error(`Peça variável ${ch}: já é um caractere da legenda`);
+    for (const [to] of v.pick) if (!rooms.legend[to]) throw new Error(`Peça variável ${ch}: ${to} não está na legenda`);
+  }
+  for (const [id, b] of Object.entries(rooms.biomes)) {
     for (const r of [...b.rooms, b.boss]) {
       const p = rooms.prefabs[r];
       if (!p) throw new Error(`Bioma ${id}: sala desconhecida ${r}`);

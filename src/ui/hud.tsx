@@ -130,6 +130,8 @@ export function toastParams(params: Toast['params']): Record<string, string | nu
   if (typeof p.unique === 'string') p.unique = t(`unique.${p.unique}.name`);
   // atalho de uma tela (ex.: "V" ou "Shift+V"), pela preferência de teclas do jogador
   if (typeof p.shortcut === 'string' && (TAB_ORDER as readonly string[]).includes(p.shortcut)) p.shortcut = shortcutLabel(p.shortcut as TabId, prefs.peek().singleKey);
+  if (typeof p.mat === 'string') p.mat = t(`mat.${p.mat}`);
+  if (typeof p.goal === 'string') p.goal = t(`goal.${p.goal}`);
   return p;
 }
 

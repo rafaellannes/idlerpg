@@ -12,8 +12,15 @@ import { activeFilter, decideDrop, type FilterAction } from './filter';
 import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, sellPrice, slotOf } from './items';
 import { awakenLevel, recordUnique, rollBossUnique, rollGlobalUnique, globalUniqueChance, GAMBLE_PITY, gambleCandidates } from './uniques';
 import { PITY_KEYS, rollKillLoot, rollRarity, tierRarityBonus, type LootCtx } from './loot';
-import { bonusZoneAt, buildMapPlan, clampFervor, contentFor, type ContentInfo, type MonsterTier } from './map';
+import { bonusZoneAt, buildMapPlan, clampFervor, contentFor, type ContentInfo, type MapPlan, type MonsterTier } from './map';
+
+/** Tipos do objetivo pequeno (proposta de salas, 3.4; `events.goals.kinds`). */
+export type GoalKind = 'marked' | 'vault' | 'ambush';
 import { rollEvents } from './events';
+import { AmbushEvent } from './events/ambush';
+import { CofferEvent } from './events/coffer';
+import { MarkedEvent } from './events/marked';
+import type { MapEvent } from './events/types';
 import { MerchantEvent, type MerchantOffer } from './events/merchant';
 import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
 import {
@@ -361,6 +368,7 @@ export class Game {
       this.absorbMerchant(run);
       for (const e of run.events) {
         if (e instanceof MerchantEvent && e.takeMet()) this.toast('toast.merchant', 'info', { n: DATA.events.merchant.offerMaps, shortcut: 'merchant' });
+        else if (e instanceof AmbushEvent && e.takeSealed()) this.toast('toast.ambush', 'warn');
       }
     }
   }
@@ -388,6 +396,8 @@ export class Game {
     const plan = buildMapPlan(content, seed, !bossLater, gentle);
     const tabs = this.unlockedTabs(c);
     const events = rollEvents(plan, () => this.s.settings.ruptureChoice, tabs.has('league'), tabs.has('bench'), this.s.era.id);
+    this.mapGoal = this.rollGoal(c, plan, events);
+    if (this.mapGoal) this.toast('toast.goal', 'info', { goal: this.mapGoal.kind });
     this.lootRng = new Rng(hash32(seed, 0x6c6f6f74));
     this.uRng = null;
     this.dropped.clear();
@@ -447,6 +457,83 @@ export class Game {
     },
   };
 
+  /**
+   * Objetivo pequeno do mapa em andamento (proposta de salas, 3.4): o tipo e o evento que diz se foi cumprido. Só existe
+   * quando a heroína está presa (`goals.stuck`); não vai para o save (o mapa em andamento também não).
+   */
+  mapGoal: { kind: GoalKind; event: MapEvent } | null = null;
+
+  /**
+   * Sorteia o objetivo do mapa quando a heroína venceu `events.goals.afterMaps` mapas seguidos sem poder avançar, e
+   * garante o evento dele (usa o do mapa quando já existe). Sem sala livre para o tipo sorteado, vira o elite marcado.
+   */
+  private rollGoal(c: Character, plan: MapPlan, events: MapEvent[]): { kind: GoalKind; event: MapEvent } | null {
+    const G = DATA.events.goals;
+    if (c.goals.stuck < G.afterMaps || plan.gentle || plan.content.lair) return null;
+    const rng = new Rng(hash32(plan.seed, 0x676f616c));
+    let kind: GoalKind = rng.weighted(G.kinds, (k) => k[1])[0];
+    if (kind === 'ambush' && plan.content.level < DATA.events.special.ambush.minLevel) kind = 'marked';
+    const taken = new Set(events.map((e) => e.room));
+    let event: MapEvent | null = null;
+    if (kind === 'vault') {
+      event = events.find((e) => e.id === 'coffer') ?? null;
+      if (!event) {
+        const room = new CofferEvent(hash32(plan.seed, 0x676f6131), plan.rooms.length);
+        // Sorteia a sala sem mexer no plano; só monta a câmara se a sala estiver livre.
+        if (!taken.has(room.room) && !plan.rooms[room.room]?.boss) event = new CofferEvent(hash32(plan.seed, 0x676f6131), plan.rooms.length, plan);
+      }
+    } else if (kind === 'ambush') {
+      event = events.find((e) => e.id === 'ambush') ?? AmbushEvent.create(hash32(plan.seed, 0x676f6132), plan, taken);
+    }
+    if (!event) {
+      kind = 'marked';
+      event = MarkedEvent.create(hash32(plan.seed, 0x676f6133), plan, taken);
+    }
+    if (!event) return null;
+    if (!events.includes(event)) events.push(event);
+    return { kind, event };
+  }
+
+  /** Fim do mapa com o objetivo cumprido: sorteia a recompensa (material, ponto na barra ou baú), com as chances dos dados. */
+  private goalReward(c: Character, run: MapRun): void {
+    const goal = this.mapGoal;
+    if (!goal || !goal.event.goalDone?.()) return;
+    const G = DATA.events.goals;
+    const rng = new Rng(hash32(run.plan.seed, 0x72657764));
+    const kind = rng.weighted(G.rewards, (r) => r[1])[0];
+    if (kind === 'material') {
+      const [mat, n] = rng.weighted(G.materials, (m) => m[2]);
+      this.eco.grant(mat, n, 'goal');
+      this.toast('toast.goalDone.material', 'good', { mat, n });
+    } else if (kind === 'bar') {
+      c.goals.bar++;
+      if (c.goals.bar >= G.bar.need) {
+        c.goals.bar = 0;
+        this.eco.grant(G.bar.kind, G.bar.amount, 'goal');
+        this.toast('toast.goalDone.barFull', 'good', { mat: G.bar.kind, n: G.bar.amount });
+      } else this.toast('toast.goalDone.bar', 'good', { have: c.goals.bar, need: G.bar.need });
+    } else {
+      this.dropFromEvent(run, { x: run.hero.x, y: run.hero.y, items: G.chest.items, rarityBonus: G.chest.rarityBonus });
+      this.toast('toast.goalDone.chest', 'good', { n: G.chest.items });
+    }
+    this.lastReport?.rewards.push({ key: `goal.reward.${kind}`, amount: 1 });
+  }
+
+  /**
+   * Conta os mapas vencidos seguidos sem poder avançar: a área seguinte existe e a build não passa no que ela pede (a
+   * mesma regra do avanço automático). Mudar de área, ou não ter área acima, zera.
+   */
+  private updateStuck(c: Character, content: ContentInfo): void {
+    const moved = c.mapChoice.zone !== content.zone.id || c.mapChoice.circle !== content.circle;
+    const next = moved || content.lair ? null : this.nextArea(c, content);
+    // Sem área acima, ou a "próxima" é esta mesma (zona da campanha ainda não vencida): não está presa.
+    const same = next !== null && next.zone === content.zone.id && next.circle === content.circle;
+    if (!next || same) { if (!content.lair) c.goals.stuck = 0; return; }
+    const need = this.readiness(contentFor(next.zone, next.circle, this.s.tick, this.s.seed));
+    const ready = !need.levelShort && need.failed.length <= DATA.config.autoProgress.maxFailedChecks;
+    c.goals.stuck = ready ? 0 : c.goals.stuck + 1;
+  }
+
   /** Usos de cada skill nesta sessão (só medição: personas e testes; não vai para o save). */
   readonly skillUse: Record<string, number> = {};
 
@@ -464,7 +551,7 @@ export class Game {
     const xp = info.xp * mult * run.stats.xpMult * run.plan.content.xpMult;
     run.xpGained += xp;
     this.addXp(c, xp);
-    const loot = rollKillLoot(this.lootCtx(run), info.tier, info.level);
+    const loot = rollKillLoot(this.lootCtx(run), info.tier, info.level, DATA.monsterById.get(info.kind)?.loot ?? 1);
     if (loot.gold > 0) {
       this.eco.grant('gold', loot.gold, 'drop');
       run.goldGained += loot.gold;
@@ -844,14 +931,9 @@ export class Game {
     this.toast('toast.fallback', 'warn');
   }
 
-  /** Avanço automático: zona nova logo após o 1º clear; conteúdo já visto depois de N mapas seguidos sem morrer. */
-  private tryAdvance(c: Character, content: ContentInfo, firstClear: boolean): void {
-    if (c.autoMode !== 'advance' || content.lair) return;
-    const AP = DATA.config.autoProgress;
-    const waiting = content.circle === 0 && c.awaitChecks === content.zone.id;
-    const ready = firstClear || waiting || c.streak >= AP.advanceAfter;
-    if (!ready) return;
-    let next: { zone: string; circle: number } | null = null;
+  /** A área para onde o avanço automático iria depois de `content` (null no topo desta versão). */
+  nextArea(c: Character, content: ContentInfo): { zone: string; circle: number } | null {
+    if (content.lair) return null;
     if (content.circle === 0) {
       const z = this.nextCampaignZone(c);
       // Sobe uma zona por vez: depois de recuar por mortes, a zona já vencida logo acima vem antes da próxima da
@@ -859,16 +941,26 @@ export class Game {
       const actZones = DATA.zones.acts[0]?.zones ?? [];
       const up = actZones[actZones.indexOf(content.zone.id) + 1];
       const climb = up !== undefined && up !== z && c.progress.cleared.includes(up) && this.zoneUnlocked(c, up) ? up : null;
-      if (z) next = { zone: climb ?? z, circle: 0 };
-      else if (c.progress.circles && this.circlesAvailable) {
+      if (z) return { zone: climb ?? z, circle: 0 };
+      if (c.progress.circles && this.circlesAvailable) {
         const zones = this.circleZones();
         const zone = zones.includes(content.zone.id) ? content.zone.id : zones[0] ?? 'z1';
-        next = { zone, circle: 1 };
+        return { zone, circle: 1 };
       }
-    } else {
-      const nc = DATA.zones.circles.find((x) => x.n === content.circle + 1);
-      if (nc) next = { zone: content.zone.id, circle: nc.n };
+      return null;
     }
+    const nc = DATA.zones.circles.find((x) => x.n === content.circle + 1);
+    return nc ? { zone: content.zone.id, circle: nc.n } : null;
+  }
+
+  /** Avanço automático: zona nova logo após o 1º clear; conteúdo já visto depois de N mapas seguidos sem morrer. */
+  private tryAdvance(c: Character, content: ContentInfo, firstClear: boolean): void {
+    if (c.autoMode !== 'advance' || content.lair) return;
+    const AP = DATA.config.autoProgress;
+    const waiting = content.circle === 0 && c.awaitChecks === content.zone.id;
+    const ready = firstClear || waiting || c.streak >= AP.advanceAfter;
+    if (!ready) return;
+    const next = this.nextArea(c, content);
     if (!next) return;
     const nextContent = contentFor(next.zone, next.circle, this.s.tick, this.s.seed);
     // Primeira vitória também respeita nível e checks (antes passava direto e o herói morria na zona seguinte).
@@ -935,6 +1027,8 @@ export class Game {
         name: this.mapBest.item.name, better: this.mapBest.better, unique: this.mapBest.item.unique?.id ?? null,
       } : null,
     };
+    this.goalReward(c, run);
+    this.mapGoal = null;
     for (const k of PITY_KEYS) this.s.pity[k] = this.dropped.has(k) ? 0 : (this.s.pity[k] ?? 0) + 1;
     c.fails = 0;
     c.streak++;
@@ -971,6 +1065,7 @@ export class Game {
     this.allocateWaitedPoints(c);
     this.forgeOrders(c);
     this.tryAdvance(c, content, firstClear);
+    this.updateStuck(c, content);
     this.fervorOrders(c, content);
     this.lairOrders(c, content);
     refreshOnboarding(this.onbHost(), c);
@@ -1539,6 +1634,7 @@ export class Game {
       bagSold: 0,
       lairWait: 0,
       fervor: { auto: true, level: {}, best: {}, wait: 0 },
+      goals: { stuck: 0, bar: 0 },
       stats: { kills: 0, deaths: 0, maps: 0, createdTick: this.s.tick },
       recentMaps: [],
     };

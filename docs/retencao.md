@@ -332,3 +332,20 @@ perto da meta.
 - [ ] **Nenhum ponto inútil**: 6 raízes úteis no nível 2, pontos de Talento separados dos de skill (decisão D1 pendente).
 - Contrato ético: o reset da árvore continua barato e nada na árvore custa dinheiro ou tempo de espera; o Voto que se arrepende
   volta no reset.
+
+## Etapa das salas (2026-12-10, frente F6)
+
+Referências desta etapa (`docs/proposta-salas.md`, seção 2):
+- salas especiais que se anunciam pela porta, no Binding of Isaac ([wiki](https://bindingofisaacrebirth.wiki.gg/wiki/Rooms));
+- objetivo sorteado por eco, mostrado antes de entrar, no Last Epoch ([Maxroll](https://maxroll.gg/last-epoch/monolith/beginner-guide));
+- moldes à mão com peças que variam, no Spelunky ([Kazemi](https://tinysubversions.com/spelunkyGen2/)).
+
+O que entrou:
+- [x] **A repetição ganha propósito**: preso numa área, cada mapa traz um objetivo pequeno que a heroína cumpre sozinha;
+      sem prazo, e não cumprir não custa nada.
+- [x] **Chance à vista**: a recompensa do objetivo é sorteada, e a rota mostra as três possibilidades com a chance de cada uma
+      e a barra da Pedra (item 3 do contrato).
+- [x] **Surpresa anunciada**: as salas especiais aparecem na rota antes de a heroína chegar; nada de armadilha escondida.
+- Contrato ético: a emboscada prende a heroína na sala, mas o recuo por mortes vale ali como em qualquer sala, e quem fica
+  parado não perde nada.
+- Sala de enxame (2026-12-11): o estouro em massa é o momento de recompensa que o usuário apontou ("a build explodindo a tela"); é anunciada na rota, não tem prazo nem castigo por perder e o drop vem do Conjurador, à vista.

@@ -303,5 +303,18 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(migrated.state.wanderer).toBeNull();
     expect(kept.state.wanderer).toEqual(fresh.state.wanderer);
   });
+
+  it('deve abrir um save da versão 16 com o objetivo pequeno zerado (sem mapas presos e barra vazia)', () => {
+    // Arrange
+    const save = structuredClone(playedSave());
+    delete (save.state.characters[0] as unknown as Record<string, unknown>).goals;
+    const raw = { ...save, version: 16 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.characters[0]!.goals).toEqual({ stuck: 0, bar: 0 });
+  });
 });
 

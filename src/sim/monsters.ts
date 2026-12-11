@@ -51,6 +51,10 @@ export function dmgTypeOf(code: number): DmgType {
 export const EV_NONE = 0;
 export const EV_RUPTURE = 1;
 export const EV_COFFER = 2;
+/** Elite marcado do objetivo pequeno (proposta de salas, 3.4). */
+export const EV_MARK = 3;
+/** Conjurador e crias da sala de enxame (ficam fora da medida de tempo para matar). */
+export const EV_BROOD = 4;
 
 /** Monstros da sala em struct-of-arrays (aguenta centenas sem alocar objetos por tick). */
 export class MonsterPool {

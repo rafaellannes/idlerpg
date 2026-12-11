@@ -126,6 +126,11 @@ export const characterSchema = z.object({
    * (escolher à mão desliga); `best`: recorde de Fervor vencido por Círculo (telemetria); `wait`: mapas limpos até o
    * automático poder subir de novo.
    */
+  /**
+   * Objetivo pequeno (proposta de salas, 3.4): mapas vencidos seguidos sem poder avançar (`stuck`) e a barra que dá uma
+   * Pedra de Ascensão (`bar`, de 0 a `events.goals.bar.need`).
+   */
+  goals: z.object({ stuck: z.number().int().min(0), bar: z.number().int().min(0) }),
   fervor: z.object({
     auto: z.boolean(),
     level: z.record(z.string(), z.number().int().min(0)),

@@ -44,6 +44,12 @@ export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; 
   rupture_spawn: { data: criaData, url: criaUrl, scale: 0.85 },
 };
 
+/** Tipos sem atlas próprio que usam o desenho de outro em outro tamanho (sala de enxame, até a arte da F8). */
+export const MONSTER_ALIAS: Readonly<Record<string, { of: string; scale: number }>> = {
+  conjurer: { of: 'wraith', scale: 1.2 },
+  brood: { of: 'rupture_spawn', scale: 0.6 },
+};
+
 /** O que cada zona precisa (paleta da sala, famílias e chefe), na ordem da campanha. */
 export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: readonly string[] }>> = {
   z1: { palette: 'courtyard', monsters: ['skeleton', 'imp', 'jailer'] },
@@ -52,7 +58,7 @@ export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: read
 export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
 
 /** Monstros dos eventos (baú e Ruptura): podem aparecer em qualquer zona, então entram com a zona 1. */
-export const EVENT_MONSTERS: readonly string[] = ['coffer_guard', 'rupture_spawn'];
+export const EVENT_MONSTERS: readonly string[] = ['coffer_guard', 'rupture_spawn', 'conjurer', 'brood'];
 
 /** Próxima zona da campanha (para pré-carregar enquanto o herói ainda está na atual). */
 export function nextZone(zone: string): string | null {

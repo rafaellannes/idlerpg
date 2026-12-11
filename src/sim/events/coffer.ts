@@ -1,12 +1,17 @@
 import { DATA } from '../data';
 import { Rng, hash32 } from '../rng';
 import type { MapRun } from '../combat';
+import { useSpecialPrefab, type MapPlan } from '../map';
 import { EV_COFFER } from '../monsters';
 import type { EventView, MapEvent } from './types';
 
 type State = 'idle' | 'guarded' | 'open';
 
-/** Cofre Selado: ao se aproximar, guardas aparecem; com os guardas mortos, o cofre abre e solta itens. */
+/**
+ * Cofre Selado: ao se aproximar, guardas aparecem; com os guardas mortos, o cofre abre e solta itens. Com o plano do mapa,
+ * o cofre fica na câmara do desenho `events.special.vaultPrefab` (proposta de salas, 3.2), guardada por elites: a heroína
+ * só vai até ele com a sala limpa, então os elites são a "chave".
+ */
 export class CofferEvent implements MapEvent {
   readonly id = 'coffer';
   readonly room: number;
@@ -14,13 +19,29 @@ export class CofferEvent implements MapEvent {
   private y: number;
   private state: State = 'idle';
   private items = 0;
+  /**
+   * Guardas surgem ao chegar perto. Na câmara do cofre com guardiões, os guardiões já são a luta (a "chave"): somar os
+   * dois deixava a sala-cofre com 2,1% de mortes por sala, contra 0,37% da sala comum (revisão das salas).
+   */
+  private guarded = true;
   private readonly rng: Rng;
 
-  constructor(seed: number, roomCount: number) {
+  constructor(seed: number, roomCount: number, plan?: MapPlan) {
     this.rng = new Rng(hash32(seed, 0x636f6666));
     this.room = this.rng.int(0, Math.max(0, roomCount - 2));
     this.x = this.rng.range(8, 16);
     this.y = this.rng.range(3.5, 9.5);
+    // Sala do chefe ou sala que já virou especial (outro evento): fica como está, na posição sorteada.
+    if (!plan || !plan.rooms[this.room] || plan.rooms[this.room]!.boss || DATA.rooms.specialPrefabs[plan.rooms[this.room]!.prefab]) return;
+    const SP = DATA.events.special;
+    const spot = useSpecialPrefab(plan, this.room, SP.vaultPrefab);
+    this.x = spot.x;
+    this.y = spot.y + 0.4;
+    const room = plan.rooms[this.room]!;
+    if (!plan.gentle && SP.vaultKeepers > 0) {
+      room.packs.push({ kind: this.rng.pick(plan.content.zone.families), tier: 'elite', count: SP.vaultKeepers, x: spot.x, y: spot.y + 2.5, mods: [] });
+      this.guarded = false;
+    }
   }
 
   onMapStart(): void {}
@@ -31,6 +52,7 @@ export class CofferEvent implements MapEvent {
     const C = DATA.events.coffer;
     if (this.state === 'idle' && Math.hypot(run.hero.x - this.x, run.hero.y - this.y) < C.triggerDistance) {
       this.state = 'guarded';
+      if (!this.guarded) return; // sem guardas: abre no próximo passo (a sala já está limpa)
       const n = this.rng.int(C.guards[0], C.guards[1]);
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2;
@@ -66,5 +88,9 @@ export class CofferEvent implements MapEvent {
 
   rewards(): { key: string; amount: number }[] {
     return this.items > 0 ? [{ key: 'event.coffer', amount: this.items }] : [];
+  }
+
+  goalDone(): boolean {
+    return this.state === 'open';
   }
 }

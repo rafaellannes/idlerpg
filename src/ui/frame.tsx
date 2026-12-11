@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { RoomPlanView, StateSnapshot } from '../bridge/snapshots';
+import type { GoalView, RoomPlanView, StateSnapshot } from '../bridge/snapshots';
 import { fmt, names, pct, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
 import globoUrl from '../assets/ui/globo.png';
@@ -232,6 +232,7 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   return (
     <section class="direita" aria-label={t('hud.route')}>
       {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan} /> : null}
+      {m?.goal ? <GoalLine goal={m.goal} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
     </section>
@@ -284,6 +285,24 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
       {aheadText ? <p class="trilha-proxima">{t('hud.trail.ahead', { list: aheadText })}</p> : null}
       <div class="trilha-ritmo num"><span>{t('hud.trail.time', { t: clock(seconds) })}</span><span>{t('hud.trail.kills', { n: fmt(kills) })}</span></div>
     </section>
+  );
+}
+
+/**
+ * Objetivo pequeno do mapa (proposta de salas, 3.4): o que fazer e a recompensa sorteada ao cumprir, com a chance de
+ * cada uma à vista (contrato ético). Os materiais possíveis e as chances deles ficam na dica. Forma mínima até a F1
+ * levar o objetivo para a linha do objetivo do HUD.
+ */
+export function GoalLine({ goal }: { goal: GoalView }) {
+  const p = (x: number) => Math.round(x * 100);
+  const odds = goal.rewards.map((r) => (r.kind === 'bar'
+    ? t('hud.goal.bar', { p: p(r.chance), have: goal.bar.have, need: goal.bar.need, mat: t(`mat.${goal.bar.kind}`) })
+    : r.kind === 'chest' ? t('hud.goal.chest', { p: p(r.chance), n: goal.chestItems }) : t('hud.goal.material', { p: p(r.chance) }))).join(' · ');
+  const mats = goal.materials.map((m) => `${m.amount} ${t(`mat.${m.kind}`)} ${p(m.chance)}%`).join(' · ');
+  return (
+    <p class={`trilha-proxima objetivo-mapa ${goal.done ? 'feito' : ''}`} title={t('hud.goal.materials', { list: mats })}>
+      <b>{goal.done ? t('hud.goal.done') : t('hud.goal', { goal: t(`goal.${goal.kind}`) })}</b> {t('hud.goal.reward', { list: odds })}
+    </p>
   );
 }
 

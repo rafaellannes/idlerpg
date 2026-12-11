@@ -208,3 +208,25 @@ Ordem recomendada:
 2. A emboscada com portas que fecham combina com o idle? A heroína luta sozinha, mas é a única sala que prende.
 3. Qual a recompensa do objetivo pequeno: material, barra para uma Pedra, ou só um baú?
 4. O modificador de mapa entra agora ou fica para o Selo de Mapa da Fase 2?
+
+## 7. Implementado (2026-12-10) e arte para a F8
+
+Entraram 3.1, 3.3, 3.2 e 3.4 (decisões e medidas em `docs/DECISOES.md`).
+
+Desvios desta proposta:
+- **Tesouro do chefe:** virou um baú no altar da sala do chefe, e não uma câmara depois dela, porque a sala do chefe termina o mapa e não tem saída.
+- **Chave do cofre:** são dois guardiões elite perto do baú; a heroína só abre o cofre com a sala limpa.
+- **Emboscada:** ficou com 2 ondas e chance de 25%. Com 3 ondas, os mapas da Muralha ficavam 16–24% mais longos.
+
+Lugares prontos à espera da arte (FLUX local, sem PixelLab), por kit (Pátio `patio.json`, Salão `salao.json`):
+
+| Peça | Onde entra | Hoje, até a arte chegar |
+| --- | --- | --- |
+| Poço quebrado (Pátio), trono vazio ou candelabro caído (Salão) | `chars.o` do kit (objeto) | Piso de runa e luz própria, com 4 velas em volta |
+| Grade de ferro das portas laterais, aberta e fechada | Arena, nas portas da Emboscada (estado `sealed`) | Brilho vermelho nas duas portas |
+| Grade da câmara do cofre, aberta | Portão do fundo quando o cofre abre | Portão do kit sempre fechado |
+| Nicho de parede com luz (altar) | Desenho `niche`, atrás do santuário | Portão do kit e velas |
+| Baú do chefe (mais ornado que o do cofre) | Evento `treasure` na arena | Baú do cofre |
+| Coroa ou marca do elite marcado | Monstro com `EV_MARK` | Elite comum (o ícone de alvo na rota) |
+| Ícones da rota: Emboscada e Elite marcado | `ui/icons.ts → eventIcon` | Glifos da Fúria e de alvo |
+| Número do Círculo gravado no chão | Marca em brasa da 1ª sala | Só o tom do Círculo |

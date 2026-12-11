@@ -3,6 +3,8 @@ import * as fc from 'fast-check';
 import patio from '../../src/assets/rooms/patio.json';
 import salao from '../../src/assets/rooms/salao.json';
 import rooms from '../../src/data/rooms.json';
+import { DATA } from '../../src/sim/data';
+import { resolveVariants } from '../../src/sim/map';
 import { Rng } from '../../src/sim/rng';
 import {
   FACE, PISO, QUALQUER, TOPO, layoutPieces, matchPiece, mirrorable, pickWeighted, placeBlocks, rockBlock, terrainOf, type KitPiece,
@@ -59,9 +61,10 @@ describe('matchPiece', () => {
 });
 
 describe('layoutPieces', () => {
-  it.each([['Pátio', patio], ['Salão da Geada', salao]])('deve achar peça do kit do %s para toda posição de toda sala pré-desenhada', (_kit, kit) => {
-    for (const [name, tiles] of Object.entries(rooms.prefabs)) {
+  it.each([['Pátio', patio], ['Salão da Geada', salao]])('deve achar peça do kit do %s para toda posição de toda sala pré-desenhada, com as peças variáveis sorteadas', (_kit, kit) => {
+    for (const [name, raw] of Object.entries(rooms.prefabs)) for (let seed = 0; seed < 8; seed++) {
       // Act
+      const tiles = resolveVariants(raw, new Rng(seed));
       const placed = layoutPieces(terrainOf(tiles), kit.walls);
 
       // Assert
@@ -75,7 +78,9 @@ describe('layoutPieces', () => {
     // Arrange: salas e sala do chefe de todo bioma que usa a paleta; muralha, face, chão e passagens não são objetos
     const biomes = Object.values(rooms.biomes).filter((b) => b.palette === palette);
     const prefabs = biomes.flatMap((b) => [...b.rooms, b.boss]) as (keyof typeof rooms.prefabs)[];
-    const used = new Set(prefabs.flatMap((n) => rooms.prefabs[n]).join('').split(''));
+    // As peças variáveis valem por tudo o que podem virar.
+    const variants = DATA.rooms.variants;
+    const used = new Set(prefabs.flatMap((n) => rooms.prefabs[n]).join('').split('').flatMap((c) => variants[c]?.pick.map(([to]) => to) ?? [c]));
 
     // Act
     const missing = [...used].filter((c) => !'#w.ED'.includes(c) && !(c in kit.chars));

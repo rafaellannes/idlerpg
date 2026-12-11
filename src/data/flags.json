@@ -3,7 +3,10 @@
     "rupture": true,
     "shrine": true,
     "coffer": true,
-    "merchant": true
+    "merchant": true,
+    "ambush": true,
+    "swarm": true,
+    "treasure": true
   },
   "content": {
     "zoneLimit": 2

@@ -21,5 +21,23 @@
   "merchant": {
     "chance": 0.12, "triggerDistance": 1.8, "offers": 3, "exquisiteChance": 0.5, "priceMult": 0.75,
     "ashChance": 0.34, "ashAmount": [20, 40], "ashPrice": 8, "offerMaps": 3
+  },
+  "special": {
+    "vaultPrefab": "vault",
+    "vaultKeepers": 2,
+    "nichePrefab": "niche",
+    "ambush": { "chance": 0.25, "minLevel": 4, "prefab": "ambush", "waves": 2, "waveSize": [3, 5],
+      "items": 1, "rarityBonus": 1, "goldMult": 4, "triggerDistance": 1.6 },
+    "swarm": { "chance": 0.25, "minLevel": 4, "leader": "conjurer", "brood": "brood", "initial": 20, "wave": 8, "interval": 3, "cast": 0.8,
+      "maxAlive": 28, "total": 52, "radius": 2.2, "x": 13.5, "y": 6, "items": 2, "rarityBonus": 1, "goldMult": 4 },
+    "treasure": { "chance": 0.35, "items": 1, "rarityBonus": 0, "goldMult": 3, "triggerDistance": 1.6, "x": 10, "y": 3.2 }
+  },
+  "goals": {
+    "afterMaps": 3,
+    "kinds": [["marked", 2], ["vault", 1], ["ambush", 1]],
+    "rewards": [["material", 40], ["bar", 35], ["chest", 25]],
+    "materials": [["polish", 1, 3], ["reforge", 1, 2], ["ascension", 1, 1], ["ash", 25, 3]],
+    "bar": { "need": 5, "kind": "ascension", "amount": 1 },
+    "chest": { "items": 2, "rarityBonus": 1 }
   }
 }

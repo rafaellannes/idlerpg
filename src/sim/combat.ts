@@ -39,6 +39,10 @@ export type FrameFx =
   | { t: 'slam'; x: number; y: number; r: number; dt: DmgType }
   | { t: 'spawn'; x: number; y: number; kind: string }
   | { t: 'event'; id: string; state: string; x: number; y: number }
+  /** Sala de enxame: o Elite Conjurador começou a conjurar (`wind` s até as crias surgirem), para o aviso visual. */
+  | { t: 'conjure'; x: number; y: number; wind: number }
+  /** Sala de enxame: `n` crias surgiram em volta de (x, y). */
+  | { t: 'brood'; x: number; y: number; n: number }
   | { t: 'level'; level: number }
   | { t: 'pickup'; x: number; y: number }
   /** Golpe corpo a corpo de monstro (a arena desenha garra ou corte na direção da heroína). */
@@ -1717,7 +1721,8 @@ export class MapRun implements TrigHost {
   private ruleOnDeath(i: number, kind: string, tier: MonsterTier): void {
     const r = this.rule;
     const m = this.mon;
-    if (!r) return;
+    // As crias do Conjurador não estouram nem deixam poça: morrem aos montes no mesmo instante.
+    if (!r || kind === DATA.events.special.swarm.brood) return;
     const x = m.x[i];
     const y = m.y[i];
     if (r.rally) {

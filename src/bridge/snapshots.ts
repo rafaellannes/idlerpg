@@ -58,7 +58,23 @@ export interface FrameSnapshot {
     /** O mapa termina num chefe? (no Pátio, só a partir do 3º mapa) */
     bossRoom: boolean;
     /** O que há em cada sala (rota do mapa): chefe, quantos raros e os eventos (cofre, santuário, Ruptura). */
-    plan: RoomPlanView[] };
+    plan: RoomPlanView[];
+    /** Objetivo pequeno do mapa (quando a heroína não consegue avançar), com as chances da recompensa à vista. */
+    goal: GoalView | null };
+}
+
+/**
+ * Objetivo pequeno (proposta de salas, 3.4): tipo, sala, se foi cumprido e a recompensa sorteada ao cumprir, com a
+ * chance de cada uma (contrato ético: chance à vista) e a barra da Pedra de Ascensão.
+ */
+export interface GoalView {
+  kind: 'marked' | 'vault' | 'ambush';
+  room: number;
+  done: boolean;
+  rewards: { kind: 'material' | 'bar' | 'chest'; chance: number }[];
+  materials: { kind: string; amount: number; chance: number }[];
+  bar: { have: number; need: number; kind: string; amount: number };
+  chestItems: number;
 }
 
 export interface RoomPlanView { boss: boolean; rares: number; events: string[] }

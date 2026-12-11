@@ -42,7 +42,7 @@ import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } f
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
-import { EVENT_MONSTERS, KIT_ART, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
+import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
@@ -77,7 +77,7 @@ const FRAME_MS = 100;
 const ELEMENTS = ['phys', 'fire', 'cold', 'light'] as const;
 const KIND_PARTICLE: Record<string, number> = {
   skeleton: 0xc4b896, imp: 0xc8382a, knight: 0x6a6378, wraith: 0xa8dcff, gargoyle: 0x8a869c, rupture_spawn: 0xc07af0,
-  coffer_guard: 0xe8b84a, jailer: 0xb0b0c8, frost_lady: 0xa8dcff, elder_gargoyle: 0x8a869c, forge_master: 0xf07a24,
+  coffer_guard: 0xe8b84a, conjurer: 0xff8a3a, brood: 0xc07af0, jailer: 0xb0b0c8, frost_lady: 0xa8dcff, elder_gargoyle: 0x8a869c, forge_master: 0xf07a24,
   ember_lord: 0xffc04a, rupture_herald: 0xc07af0,
 };
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
@@ -322,6 +322,9 @@ export class Arena {
   private shotsInUse: Sprite[] = [];
   private groundInUse: Sprite[] = [];
   private warnInUse: Sprite[] = [];
+  /** Barreira da Emboscada: por cima da escuridão da sala (camada de luz), para ser lida de longe. */
+  private readonly barrierPool: Pool<Sprite>;
+  private barrierInUse: Sprite[] = [];
   private readonly hero = new Container();
   private readonly heroBody = new Sprite();
   private readonly heroClips: HeroClips;
@@ -430,6 +433,7 @@ export class Arena {
     this.addPool = new Pool(this.fxAdd, () => new Sprite());
     this.groundPool = new Pool(this.ground, () => new Sprite());
     this.warnPool = new Pool(this.warnings, () => new Sprite());
+    this.barrierPool = new Pool(this.lightAdd, () => new Sprite());
     this.shotPool = new Pool(this.shots, () => new Sprite());
     this.dustPool = new Pool(this.dust, () => new Sprite());
     this.trailPool = new Pool(this.shots, () => new Sprite());
@@ -558,6 +562,16 @@ export class Arena {
   loadMonsterArt(kind: string): Promise<void> { return this.loadMonster(kind); }
 
   private loadMonster(kind: string): Promise<void> {
+    const alias = MONSTER_ALIAS[kind];
+    if (alias) {
+      return this.loadMonster(alias.of).then(() => {
+        const sheet = this.monsterSheets[alias.of];
+        if (sheet) {
+          this.monsterSheets[kind] = sheet;
+          this.monsterArt[kind] = monsterArtOf(sheet, alias.scale);
+        }
+      });
+    }
     const src = MONSTER_ART[kind];
     if (!src) return Promise.resolve();
     return this.once(`mon:${kind}`, async () => {
@@ -697,6 +711,10 @@ export class Arena {
       if (!v) {
         v = this.makeMonster(kind, m[i + 2]!, m[i + 7]!);
         v.px = m[i + 3]!; v.py = m[i + 4]!;
+        // Posição já na criação: quem morre antes do 1º quadro desenhado (crias do Conjurador) viraria um corpo no
+        // canto (0,0) da arena.
+        v.root.position.set(Math.round(v.px * TILE), Math.round(v.py * TILE + 3));
+        v.shadow.position.set(v.root.x, v.root.y);
         this.monsters.set(id, v);
       } else {
         v.px = v.x; v.py = v.y;
@@ -1191,7 +1209,7 @@ export class Arena {
         break;
       case 'matk': {
         // Golpe de monstro: garra (Aparição, Cria da Ruptura) ou corte curto; perto do monstro, na direção da heroína.
-        const claw = e.kind === 'wraith' || e.kind === 'rupture_spawn';
+        const claw = e.kind === 'wraith' || e.kind === 'rupture_spawn' || e.kind === 'brood';
         const mx = e.x * TILE + Math.cos(e.a) * TILE * 0.6;
         const my = e.y * TILE - 8 + Math.sin(e.a) * TILE * 0.4;
         const tex = claw ? this.fxArt.claw : this.fxArt.slash;
@@ -1226,8 +1244,21 @@ export class Arena {
       case 'spawn':
         this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, 6, 30);
         break;
+      case 'conjure': {
+        // Aviso da conjuração: anel que se fecha sobre o Conjurador enquanto ele prepara as crias.
+        this.addSprite(this.fx.ringThin, e.x * TILE, e.y * TILE, 0xc07af0, Math.max(0.2, e.wind), (s, k) => {
+          s.scale.set((1 - k) * 1.8 + 0.3, ((1 - k) * 1.8 + 0.3) * 0.75);
+          s.alpha = 0.4 + k * 0.6;
+        });
+        break;
+      }
+      case 'brood':
+        this.burst(e.x * TILE, e.y * TILE - 4, 0xc07af0, Math.min(18, e.n * 2), 45);
+        this.dustPuff(e.x * TILE, e.y * TILE, 40, 0.5);
+        break;
       case 'event': {
-        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'coffer' ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : e.id === 'merchant' ? 0xffc04a : 0x9ff3ff;
+        const chestLike = e.id === 'coffer' || e.id === 'treasure' || e.id === 'ambush';
+        const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'ambush' && e.state === 'sealed' ? 0xff3a2a : chestLike ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : e.id === 'merchant' ? 0xffc04a : 0x9ff3ff;
         if (e.id === 'merchant' && e.state === 'appear') {
           // Mercador Errante chegou à sala: coluna de luz dourada e moedas subindo (o som próprio sai de src/audio/layers.ts),
           // para quem não estava olhando perceber; sem tremida (não é perigo).
@@ -1259,8 +1290,8 @@ export class Arena {
           s.alpha = 1 - k;
         });
         this.burst(e.x * TILE, e.y * TILE, col, 16, 55);
-        if (e.id === 'coffer' && e.state === 'open') {
-          // Baú aberto: coluna de luz dourada (a arte do drop), estouro grande e um tremor curto.
+        if (chestLike && e.state === 'open') {
+          // Baú aberto (cofre, emboscada vencida, tesouro do chefe): coluna de luz dourada (a arte do drop), estouro grande e um tremor curto.
           const bx = e.x * TILE;
           const by = e.y * TILE;
           const lh = 90 / this.fxArt.beam.height;
@@ -2124,6 +2155,8 @@ export class Arena {
     this.groundInUse = [];
     for (const s of this.warnInUse) this.warnPool.give(s);
     this.warnInUse = [];
+    for (const s of this.barrierInUse) this.barrierPool.give(s);
+    this.barrierInUse = [];
     const t = f.tele;
     const reduce = this.opts.reduceFx();
     for (let i = 0; i + 5 < t.length + 1; i += 6) {
@@ -2254,8 +2287,43 @@ export class Arena {
         crystal.tint = ev.state === 'used' ? 0x5e5a70 : ev.state === 'fury' ? 0xff5a4a : ev.state === 'haste' ? 0xffe866 : 0x7ad8ff;
         crystal.position.set(x, y - 14);
         this.groundInUse.push(pillar, crystal);
-      } else if (ev.id === 'coffer' && this.eventArt) {
-        // Baú em HD: fechado com o cadeado dourado; aberto (vazio) depois de vencer os guardas.
+      } else if (ev.id === 'ambush' && ev.state === 'sealed') {
+        // Emboscada: as duas passagens fecham até a última onda morrer. Até a grade de ferro da F8 (proposta de salas),
+        // a barreira é uma faixa de runas vermelhas (o círculo dos avisos de golpe) sobre um brilho, em cada porta.
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 5);
+        for (const dx of [1.3, 18.7]) {
+          const seal = this.groundPool.take();
+          seal.texture = this.fx.disc;
+          seal.anchor.set(0.5);
+          seal.rotation = 0;
+          seal.tint = 0xff2a1a;
+          seal.alpha = 0.35 + 0.12 * pulse;
+          seal.scale.set((TILE * 1.8) / 64, (TILE * 3.2) / 64);
+          seal.position.set(dx * TILE, 6 * TILE);
+          this.groundInUse.push(seal);
+          for (const dy of [4.8, 6, 7.2]) {
+            const rune = this.barrierPool.take();
+            rune.texture = this.fxArt.warn;
+            rune.anchor.set(0.5);
+            rune.rotation = this.time * 0.6 * (dx < 10 ? 1 : -1);
+            rune.tint = 0xff4a2a;
+            rune.alpha = 1;
+            rune.scale.set((TILE * 1.6) / this.fxArt.warn.width);
+            rune.position.set(dx * TILE, dy * TILE);
+            const ring = this.barrierPool.take();
+            ring.texture = this.fx.ringThin;
+            ring.anchor.set(0.5);
+            ring.rotation = 0;
+            ring.tint = 0xff6a3a;
+            ring.alpha = 0.6 + 0.35 * pulse;
+            ring.scale.set((TILE * 1.4) / 64);
+            ring.position.set(dx * TILE, dy * TILE);
+            this.barrierInUse.push(rune, ring);
+          }
+        }
+      } else if ((ev.id === 'coffer' || ev.id === 'treasure' || (ev.id === 'ambush' && ev.state !== 'idle')) && this.eventArt) {
+        // Baú em HD: fechado com o cadeado dourado; aberto (vazio) depois de vencer os guardas. A emboscada e o tesouro
+        // do chefe usam o mesmo baú.
         const chest = this.groundPool.take();
         chest.texture = ev.state === 'open' ? this.eventArt.chestOpen : this.eventArt.chestClosed;
         chest.anchor.set(0.5, 1);
@@ -2263,7 +2331,7 @@ export class Arena {
         chest.tint = 0xffffff;
         chest.position.set(x, y + 4);
         this.groundInUse.push(chest);
-      } else if (ev.id === 'coffer' && ev.state !== 'open') {
+      } else if ((ev.id === 'coffer' || ev.id === 'treasure' || (ev.id === 'ambush' && ev.state === 'chest')) && ev.state !== 'open') {
         const chest = this.groundPool.take();
         chest.texture = this.atlas.chest;
         chest.anchor.set(0.5, 1);

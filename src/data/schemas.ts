@@ -202,7 +202,7 @@ export const configSchema = z.object({
 });
 
 export const flagsSchema = z.object({
-  events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean(), merchant: z.boolean() }),
+  events: z.object({ rupture: z.boolean(), shrine: z.boolean(), coffer: z.boolean(), merchant: z.boolean(), ambush: z.boolean(), swarm: z.boolean(), treasure: z.boolean() }),
   /** Conteúdo desta versão: quantas zonas da campanha estão abertas (as outras e os Círculos aparecem "em breve"). */
   content: z.object({ zoneLimit: z.number().int().min(1) }),
 });
@@ -516,6 +516,8 @@ const monsterKind = z.object({
   res: z.object({ fire: z.number().optional(), cold: z.number().optional(), light: z.number().optional() }).optional(),
   abilities: z.array(ability).optional(),
   moves: z.array(move).optional(),
+  /** Multiplicador do drop (item, ouro e materiais) deste monstro; sem o campo, 1. As crias do Conjurador dão pouco. */
+  loot: z.number().min(0).optional(),
 });
 export type MonsterKindDef = z.infer<typeof monsterKind>;
 const tierMult = z.object({ hp: z.number(), dmg: z.number(), xp: z.number(), scale: z.number(), loot: z.number() });
@@ -655,9 +657,27 @@ export const roomsSchema = z.object({
     rooms: z.array(z.string()).min(1), boss: z.string(), palette: z.string(), ambient: z.number().min(0).max(1),
     /** Ar da Era e luz (docs/identidade-visual.md): sem o campo, vale `atmosphereDefault`. */
     atmosphere: atmosphereSchema.optional(),
+    /**
+     * Peça marcante da zona (proposta de salas, 3.3): carimbo com caracteres da legenda, posto numa sala comum de cada
+     * mapa, perto do meio e fora da passagem entre as portas. `o` é a peça central (poço, trono) que a arte da F8 desenha.
+     */
+    landmark: z.array(z.string().min(1)).min(1).optional(),
   })),
+  /** Desenhos das salas especiais (proposta de salas, 3.2): fora do sorteio dos biomas; o ponto `v` marca o baú ou o altar. */
+  specialPrefabs: z.record(z.string(), z.array(z.string())),
+  /** Tom de cada Círculo (índice = Círculo − 1), por cima da atmosfera do bioma: os Círculos deixam de ser "o Pátio de novo". */
+  circleAtmosphere: z.array(atmosphereSchema.partial()),
   /** Atmosfera dos biomas sem a sua (cripta, forja, trono, Ruptura até ganharem a própria). */
   atmosphereDefault: atmosphereSchema,
+  /**
+   * Peças que variam dentro do desenho (proposta de salas, 3.1; os moldes do Spelunky): cada caractere daqui, num desenho,
+   * vira um caractere da legenda sorteado pelo peso. `each`: cada casa sorteia sozinha; sem ele, todas as casas daquele
+   * caractere na sala sorteiam juntas (uma fileira de velas aparece ou some inteira).
+   */
+  variants: z.record(z.string().length(1), z.object({
+    each: z.boolean().optional(),
+    pick: z.array(z.tuple([z.string().length(1), z.number().positive()])).min(1),
+  })),
 });
 
 export const MATERIAL_IDS = ['gold', 'ascension', 'reforge', 'polish', 'ash', 'shard', 'heart'] as const;
@@ -823,6 +843,51 @@ export const eventsSchema = z.object({
     ashChance: z.number().min(0).max(1), ashAmount: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'), ashPrice: z.number().positive(),
     /** Por quantos mapas as ofertas ficam no Mercador depois de o herói chegar ao Errante (contando o mapa em que chegou). */
     offerMaps: z.number().int().min(1),
+  }),
+  /**
+   * Salas especiais (proposta de salas, 3.2): o Cofre Selado vai para a sala `vaultPrefab` (câmara com grade, a chave é o
+   * elite da sala) e o Santuário para o nicho `nichePrefab`; o ponto `v` do desenho diz onde fica o baú ou o altar.
+   */
+  special: z.object({
+    vaultPrefab: z.string(),
+    /** Elites que guardam a câmara do cofre (a "chave"): um grupo a mais perto do baú, fora dos mapas de aprendizado. */
+    vaultKeepers: z.number().int().min(0).max(4),
+    nichePrefab: z.string(),
+    /** Emboscada: a sala fecha as portas e vem `waves` ondas, cada uma com um grupo elite; no fim, um baú. */
+    ambush: z.object({
+      chance: z.number().min(0).max(1), minLevel: z.number().int().min(1), prefab: z.string(),
+      waves: z.number().int().min(1).max(6), waveSize: z.tuple([z.number().int().min(1), z.number().int().min(1)]).refine(([a, b]) => a <= b, 'faixa invertida'),
+      items: z.number().int().min(1), rarityBonus: z.number().int().min(0), goldMult: z.number().min(0), triggerDistance: z.number().positive(),
+    }),
+    /**
+     * Sala de enxame: um Elite Conjurador (`leader`) já cercado de `initial` crias (`brood`, monstros fracos) que conjura
+     * mais `wave` a cada `interval` s (com `cast` s de aviso), até `maxAlive` vivas e `total` no mapa. Matá-lo encerra.
+     */
+    swarm: z.object({
+      chance: z.number().min(0).max(1), minLevel: z.number().int().min(1), leader: z.string(), brood: z.string(),
+      initial: z.number().int().min(1), wave: z.number().int().min(1), interval: z.number().positive(), cast: z.number().min(0),
+      maxAlive: z.number().int().min(1).max(60), total: z.number().int().min(1).max(200), radius: z.number().positive(),
+      x: z.number(), y: z.number(), items: z.number().int().min(1), rarityBonus: z.number().int().min(0), goldMult: z.number().min(0),
+    }).refine((s) => s.initial <= s.maxAlive && s.initial <= s.total, 'enxame: initial acima do teto'),
+    /** Tesouro do chefe: depois do chefe, um baú no altar, em frente ao portão do fundo da sala dele. */
+    treasure: z.object({
+      chance: z.number().min(0).max(1), items: z.number().int().min(1), rarityBonus: z.number().int().min(0), goldMult: z.number().min(0),
+      triggerDistance: z.number().positive(), x: z.number(), y: z.number(),
+    }),
+  }),
+  /**
+   * Objetivo pequeno quando não dá para avançar (proposta de salas, 3.4; decisão do usuário): depois de `afterMaps` mapas
+   * vencidos sem passar no que a próxima área pede, cada mapa traz um objetivo (`kinds`, por peso) que a heroína cumpre
+   * sozinha. Cumprido, sorteia a recompensa (`rewards`, por peso, com as chances à vista): um material da lista, um
+   * ponto na barra que dá `bar.amount` de `bar.kind` ao chegar a `bar.need`, ou um baú. Sem prazo e sem castigo.
+   */
+  goals: z.object({
+    afterMaps: z.number().int().min(1),
+    kinds: z.array(z.tuple([z.enum(['marked', 'vault', 'ambush']), z.number().positive()])).min(1),
+    rewards: z.array(z.tuple([z.enum(['material', 'bar', 'chest']), z.number().positive()])).min(1),
+    materials: z.array(z.tuple([materialId, z.number().int().min(1), z.number().positive()])).min(1),
+    bar: z.object({ need: z.number().int().min(1), kind: materialId, amount: z.number().int().min(1) }),
+    chest: z.object({ items: z.number().int().min(1), rarityBonus: z.number().int().min(0) }),
   }),
 });
 

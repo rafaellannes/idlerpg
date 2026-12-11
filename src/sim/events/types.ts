@@ -29,4 +29,6 @@ export interface MapEvent {
   view(run: MapRun): EventView | null;
   /** Resumo do que o evento rendeu neste mapa (chave i18n + quantidade). */
   rewards(): { key: string; amount: number }[];
+  /** Só nos eventos que servem de objetivo pequeno (proposta de salas, 3.4): o objetivo foi cumprido neste mapa. */
+  goalDone?(): boolean;
 }
