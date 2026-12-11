@@ -70,6 +70,7 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
     };
     const idx = f6Kinds();
     let killedBrood = 0;
+    let corpsesAfter = -1;
     const patch = (f: FrameSnapshot) => {
       for (let i = 0; i + 8 < f.mons.length + 1; i += 9) {
         if (f.mons[i] === conjId) f.mons[i + 1] = idx.conjurer;
@@ -89,6 +90,8 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
           if (s.run.mon.alive[i] && brood.has(s.run.mon.id[i]!)) { s.run.kill(i); killedBrood++; }
         }
       }
+      // 0,7 s depois do estouro: os corpos das crias já sumiram (não escondem a heroína atrás de uma pilha).
+      if (t === 29) corpsesAfter = arena.debugInfo().corpses;
       if (t === 30) {
         for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i] && s.run.mon.id[i] === conjId) s.run.kill(i);
         out.push({ t: 'event', id: 'swarm', state: 'done', x: cx, y: cy });
@@ -97,6 +100,8 @@ describe('vitrine da sala de enxame (F6): Elite Conjurador, ondas de crias e o e
 
     // Assert
     expect(killedBrood).toBe(28);
+    expect(corpsesAfter).toBeGreaterThanOrEqual(0);
+    expect(corpsesAfter).toBeLessThan(5);
     const info = arena.debugInfo();
     expect(info.burstFull + info.burstMedium).toBeGreaterThan(0);
     expect(errors).toEqual([]);

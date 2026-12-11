@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { chainEndDiameter, corpseBurstDiameter, quietCommonDeaths, runePoints, swarmCall, SWARM_FULL, SWARM_MEDIUM } from '../../src/render/swarm';
+import { chainEndDiameter, corpseBurstDiameter, corpseFade, quietCommonDeaths, runePoints, swarmCall, SWARM_FULL, SWARM_MEDIUM } from '../../src/render/swarm';
 import type { BurstCall } from '../../src/render/burst';
 
 const call = (tier: BurstCall['tier']): BurstCall => ({ tier, record: false, firstBig: false });
@@ -65,5 +65,20 @@ describe('runePoints', () => {
         expect(step).toBeCloseTo((2 * Math.PI) / n, 6);
       }),
     );
+  });
+});
+
+describe('corpseFade', () => {
+  it('o corpo de uma comum morta num estouro grande some antes do corpo normal, a qualquer tempo e clipe', () => {
+    fc.assert(fc.property(fc.double({ min: 0, max: 5, noNaN: true }), fc.double({ min: 0, max: 2, noNaN: true }), (t, end) => {
+      const fast = corpseFade(t, end, true);
+      const slow = corpseFade(t, end, false);
+      expect(fast).toBeGreaterThanOrEqual(slow);
+      expect(fast).toBeGreaterThanOrEqual(0);
+      expect(fast).toBeLessThanOrEqual(1);
+    }));
+    expect(corpseFade(0.6, 1, true)).toBe(1);
+    expect(corpseFade(0.1, 1, true)).toBe(0);
+    expect(corpseFade(2.2, 1, false)).toBe(1);
   });
 });

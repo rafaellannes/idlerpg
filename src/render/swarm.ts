@@ -42,3 +42,13 @@ export function runePoints(n: number, r: number, phase: number): { x: number; y:
     return { x: Math.cos(a) * r, y: Math.sin(a) * r };
   });
 }
+
+/**
+ * Quanto o corpo já sumiu (0–1), `t` segundos depois da morte, com o clipe de morte de `end` segundos. Normal: toca a
+ * morte, fica 0,6 s e some em 0,6 s. Rápido (comum morta num estouro médio ou completo): pisca e some até 0,6 s, para a
+ * pilha de crias não cobrir a heroína depois do estouro.
+ */
+export function corpseFade(t: number, end: number, fast: boolean): number {
+  const k = fast ? (t - 0.3) / 0.3 : (t - end - 0.6) / 0.6;
+  return Math.max(0, Math.min(1, k));
+}

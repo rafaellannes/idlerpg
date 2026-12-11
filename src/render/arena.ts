@@ -41,7 +41,7 @@ import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
 import { VOW, VowMarks } from './vows';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
-import { chainEndDiameter, corpseBurstDiameter, quietCommonDeaths, runePoints, swarmCall } from './swarm';
+import { chainEndDiameter, corpseBurstDiameter, corpseFade, quietCommonDeaths, runePoints, swarmCall } from './swarm';
 import { EXECUTE_BELOW, INS_PER_FRAME, brutalStar, insFamilyTint, leechPath } from './insigniaFx';
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
@@ -175,7 +175,7 @@ interface MonsterView {
 }
 
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
-interface Corpse { v: MonsterView; at: number }
+interface Corpse { v: MonsterView; at: number; fast: boolean }
 
 /**
  * Teto de efeitos pequenos por frame da simulação (estrela de golpe conta 1, estouro de morte comum conta 3). Com 200
@@ -337,6 +337,8 @@ export class Arena {
   private readonly effects: Effect[] = [];
   private readonly sparkPool: Pool<Sprite>;
   private readonly addPool: Pool<Sprite>;
+  /** Efeitos escuros (sangue, estrela da Brutalidade) em mistura normal por cima dos personagens: somar cor escura não aparece. */
+  private readonly darkPool: Pool<Sprite>;
   private readonly groundPool: Pool<Sprite>;
   private readonly warnPool: Pool<Sprite>;
   /** Luz no chão, embaixo dos personagens (chão rachado do Passo Sísmico e da Réplica). */
@@ -403,6 +405,8 @@ export class Arena {
   private stunRings = 0;
   /** O estouro em massa deste quadro cala os estouros pequenos das mortes comuns. */
   private quietDeaths = false;
+  /** Corpos que entraram neste quadro (com estouro médio ou completo, somem logo: um estouro, não uma pilha). */
+  private frameCorpses: Corpse[] = [];
   /** Sala de enxame: conjuração com crias neste quadro, crias mortas desde o início da sala e se ela está ativa. */
   private broodNow = false;
   private swarmKills = 0;
@@ -513,6 +517,7 @@ export class Arena {
     this.shotPool = new Pool(this.shots, () => new Sprite());
     this.dustPool = new Pool(this.dust, () => new Sprite());
     this.trailPool = new Pool(this.shots, () => new Sprite());
+    this.darkPool = new Pool(this.shots, () => new Sprite());
     this.feverMist.anchor.set(0.5);
     this.feverMist.visible = false;
     this.leapMark.anchor.set(0.5);
@@ -869,7 +874,9 @@ export class Arena {
         v.aura?.destroy(); v.aura = null;
         v.rune?.destroy({ children: true }); v.rune = null;
         if (v.skull) v.skull.visible = false;
-        this.corpses.push({ v, at: this.time });
+        const c: Corpse = { v, at: this.time, fast: false };
+        this.corpses.push(c);
+        this.frameCorpses.push(c);
         if (this.corpses.length > MAX_CORPSES) {
           const old = this.corpses.shift()!;
           old.v.root.destroy({ children: true });
@@ -906,6 +913,8 @@ export class Arena {
     const hidden = typeof document !== 'undefined' && document.hidden;
     const call = !hidden && bn > 0 ? swarmCall(this.bursts.call(bn, this.time), broodDeaths) : null;
     this.quietDeaths = call !== null && quietCommonDeaths(call.tier);
+    if (this.quietDeaths) for (const c of this.frameCorpses) c.fast = c.v.tier < 1;
+    this.frameCorpses.length = 0;
     this.framePyre.length = 0;
     this.frameTrigs.length = 0;
     for (const e of f.fx) this.spawnFx(e, f);
@@ -1144,6 +1153,34 @@ export class Arena {
       s.position.set(Math.round(px), Math.round(py));
       s.alpha = 0.85 * (1 - k * k);
     }, () => this.sparkPool.give(s));
+  }
+
+  /** Gota escura (sangue): como a faísca, mas em mistura normal, para a cor escura aparecer sobre o chão e os corpos. */
+  private darkDrop(x: number, y: number, color: number, vx: number, vy: number, life: number, gravity = 30): void {
+    if (!this.sparkFx.take()) return;
+    const s = this.darkPool.take();
+    s.texture = this.fxArt.hit;
+    s.anchor.set(0.5);
+    s.scale.set((2.5 + this.rng.next()) / this.fxArt.hit.width);
+    s.rotation = this.rng.next() * Math.PI;
+    s.tint = color;
+    s.position.set(x, y);
+    let px = x; let py = y; let pvy = vy;
+    this.addEffect(s, life, (k, dt) => {
+      px += vx * dt; pvy += gravity * dt; py += pvy * dt;
+      s.position.set(Math.round(px), Math.round(py));
+      s.alpha = 0.95 * (1 - k * k);
+    }, () => this.darkPool.give(s));
+  }
+
+  private darkSprite(tex: Texture, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
+    const s = this.darkPool.take();
+    s.texture = tex;
+    s.anchor.set(0.5);
+    s.tint = tint;
+    s.position.set(x, y);
+    step(s, 0);
+    this.addEffect(s, life, (k) => step(s, k), () => this.darkPool.give(s));
   }
 
   private burst(x: number, y: number, color: number, n: number, speed: number): void {
@@ -1908,6 +1945,15 @@ export class Arena {
       s.alpha = k < until ? 0.15 + 0.4 * (k / until) : 0.55 * (1 - (k - until) / (1 - until));
     });
     const calm = this.opts.reduceFx() || this.opts.testMode;
+    // Borda clara que se fecha até o círculo das crias: separa o aviso do brilho violeta da sala (mesma cor).
+    const rd = (R * 2) / 64;
+    this.addSprite(this.fx.ring, x, y, CONJURER_RUNE, life, (s, k) => {
+      const g = Math.min(1, k / until);
+      const sc = rd * (1.2 - 0.2 * g);
+      s.scale.set(sc, sc * 0.5);
+      const pulse = calm ? 1 : 0.8 + 0.2 * Math.sin(k * life * 14);
+      s.alpha = (k < until ? 0.25 + 0.3 * g : 0.55 * (1 - (k - until) / (1 - until))) * pulse;
+    });
     const sz = 9 / this.fx.star.width;
     for (let i = 0; i < 8; i++) {
       const on = (i / 8) * until;
@@ -1996,18 +2042,24 @@ export class Arena {
       const st = brutalStar(14);
       const sz = st.size / this.fxArt.hit.width;
       const rot = this.rng.next() * Math.PI;
-      this.addSprite(this.fxArt.hit, x, y, st.tint, 0.2, (s, k) => {
+      // Estrela escura em mistura normal (a cor escura somada some) com o miolo quente aceso por cima.
+      this.darkSprite(this.fxArt.hit, x, y, st.tint, 0.22, (s, k) => {
         s.rotation = rot;
         s.scale.set(sz * (0.7 + k * 0.6));
         s.alpha = 0.9 * (1 - k * k);
       });
-      for (let i = 0; i < 3; i++) this.spark(x, y, 0x7a1010, (this.rng.next() - 0.5) * 50, -20 - this.rng.next() * 25, 0.35, 80);
+      this.addSprite(this.fxArt.hit, x, y, 0xff5a30, 0.16, (s, k) => {
+        s.rotation = rot + 0.4;
+        s.scale.set(sz * 0.45 * (0.8 + k * 0.4));
+        s.alpha = 0.8 * (1 - k);
+      });
+      for (let i = 0; i < 3; i++) this.darkDrop(x, y, 0x5a0808, (this.rng.next() - 0.5) * 50, -20 - this.rng.next() * 25, 0.35, 80);
       for (const v of this.monsters.values()) {
         if (Math.abs(v.x * TILE - x) + Math.abs(v.y * TILE - (y + 6)) < TILE * 0.7) { v.brutalUntil = this.time + 0.15; break; }
       }
     }
     if (ins.includes('bleed')) {
-      for (let i = 0; i < 3; i++) this.spark(x + (this.rng.next() - 0.5) * 6, y - 2, 0xb01020, (this.rng.next() - 0.5) * 14, -8, 0.5, 120);
+      for (let i = 0; i < 3; i++) this.darkDrop(x + (this.rng.next() - 0.5) * 6, y - 2, 0xa01020, (this.rng.next() - 0.5) * 14, -8, 0.5, 120);
     }
     if (ins.includes('vamp')) {
       const sz = 4 / this.fxArt.hit.width;
@@ -3222,7 +3274,7 @@ export class Arena {
       c.v.flash.alpha = Math.max(0, 0.8 - t * 5);
       this.setMonsterScale(c.v, pose.mirror);
       const end = deathSeconds(art.counts);
-      const fade = Math.max(0, Math.min(1, (t - end - 0.6) / 0.6));
+      const fade = corpseFade(t, end, c.fast);
       c.v.root.alpha = 1 - fade;
       c.v.shadow.alpha = 1 - fade;
       if (fade >= 1) {

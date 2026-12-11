@@ -403,7 +403,7 @@ describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () =
         const pts = [s.run.hero.x + 1, s.run.hero.y, s.run.hero.x + 2.5, s.run.hero.y - 1.2, s.run.hero.x + 3.8, s.run.hero.y + 0.4];
         s.run.pushFx({ t: 'trig', e: 'arc', x: pts[0]!, y: pts[1]!, r: 2.5, d: 2, el: 'light', pts });
         s.run.pushFx({ t: 'chain', x: s.run.hero.x + 3.8, y: s.run.hero.y + 0.4, n: 5 });
-        // 40 ondas no mesmo frame: a arena desenha no máximo 24 e mostra só os números do resto.
+        // 40 ondas no mesmo frame: as coladas viram uma (agrupadas) e a arena desenha no máximo 24; o resto só soma número.
         // Espalhadas pela horda (posições fixas, profundidades 0 a 3), como num pico de verdade.
         for (let k = 0; k < 40; k++) {
           const a = k * 2.399;
@@ -418,7 +418,8 @@ describe('vitrine das reações em cadeia (gatilhos da frente de combate)', () =
 
     // Assert
     expect(errors).toEqual([]);
-    expect(drawnMax).toBe(24);
+    expect(drawnMax).toBeLessThanOrEqual(24);
+    expect(drawnMax).toBeGreaterThanOrEqual(12);
     expect(labels).toBeGreaterThan(0);
   });
 });
