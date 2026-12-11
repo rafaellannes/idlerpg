@@ -134,3 +134,31 @@ export const FEEL = {
   coffer: { trauma: 0.35 },
   primoroso: { stop: 0.06 },
 } as const;
+
+/** Um efeito na fila da arena (o que o laço do quadro precisa dele). */
+export interface FxEntry {
+  t: number;
+  life: number;
+  step: (k: number, dt: number) => void;
+  done?: () => void;
+}
+
+/**
+ * Avança a fila de efeitos `dt` segundos e tira os que acabaram, chamando o fim de cada um. O efeito sai da fila antes
+ * do fim: um fim pode abrir efeitos e, com a fila cheia, aposentar os mais antigos (o estouro da Pira faz isso), o que
+ * muda os índices; tirar depois removia outro efeito (que nunca terminava) e terminava este de novo no quadro seguinte.
+ */
+export function stepEffects(list: FxEntry[], dt: number): void {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i]!;
+    e.t += dt;
+    const kk = Math.min(1, e.t / e.life);
+    e.step(kk, dt);
+    if (kk >= 1) {
+      list.splice(i, 1);
+      e.done?.();
+      // O fim encolheu a fila pela frente: segue do que sobrou (os pulados andam no próximo quadro).
+      if (i > list.length) i = list.length;
+    }
+  }
+}

@@ -88,13 +88,13 @@ describe('layerSounds nos gatilhos e nas cadeias', () => {
     expect(five[0]!.semis).toBeGreaterThan(three[0]!.semis);
   });
 
-  it('nunca deve subir mais de uma oitava, por mais fundo que seja o elo', async () => {
+  it('nunca deve subir mais de 16 semitons (o 8º elo da Ruína em Cadeia), por mais fundo que seja o elo', async () => {
     await fc.assert(fc.property(fc.nat(), fc.integer({ min: 3 }), (d, n) => {
       // Act
       const layers = layerSounds([{ t: 'trig', e: 'explode', x: 0, y: 0, r: 1, d, el: 'fire' }, { t: 'chain', x: 0, y: 0, n }]);
 
       // Assert
-      for (const l of layers) expect(l.semis).toBeLessThanOrEqual(12);
+      for (const l of layers) expect(l.semis).toBeLessThanOrEqual(16);
     }));
   });
 });
@@ -127,5 +127,41 @@ describe('layerSounds no estouro em massa e no Abrasado', () => {
 
     // Assert
     expect(layers).toEqual([{ name: 'drop3', delay: 0.9, semis: 0 }]);
+  });
+});
+
+describe('layerSounds nos Votos (frente F3b)', () => {
+  it('deve subir 2 semitons por elo até o 8º (Ruína em Cadeia), sem passar de 16', () => {
+    // Arrange
+    const boom = (d: number): FrameFx => ({ t: 'trig', e: 'explode', x: 1, y: 1, r: 1, d, el: 'phys' });
+
+    // Act + Assert
+    expect(layerSounds([boom(8)])).toEqual([{ name: 'boom', delay: 0, semis: 8 * SEMIS_PER_LINK }]);
+    expect(layerSounds([boom(12)])).toEqual([{ name: 'boom', delay: 0, semis: 16 }]);
+    expect(layerSounds([{ t: 'chain', x: 1, y: 1, n: 8 }])).toEqual([{ name: 'chain', delay: 0.05, semis: 7 * SEMIS_PER_LINK }]);
+  });
+
+  it('deve tocar a Pira uma vez no quadro em que ela detona, no lugar do estouro em massa, e calar a brasa guardada', () => {
+    // Arrange
+    const bursts = new BurstTracker();
+    const pyre = (x: number): FrameFx => ({ t: 'trig', e: 'pyre', x, y: 1, r: 1.6, d: 0, el: 'phys' });
+    const deaths: FrameFx[] = Array.from({ length: 30 }, (_, i) => ({ t: 'die', x: i, y: 1, kind: 'skeleton', tier: 0 }));
+
+    // Act
+    const names = layerSounds([pyre(1), pyre(2), pyre(3), ...deaths], bursts, 10).map((l) => l.name);
+    const banked = layerSounds([{ t: 'trig', e: 'bank', x: 1, y: 1, r: 0.4, d: 0, el: 'fire' }]);
+
+    // Assert
+    expect(names).toEqual(['pyre']);
+    expect(banked).toEqual([]);
+  });
+
+  it('deve tocar um tinido de bloqueio por quadro, por mais bloqueios que haja', () => {
+    // Arrange
+    const block: FrameFx = { t: 'miss', x: 1, y: 1, kind: 'block' };
+
+    // Act + Assert
+    expect(layerSounds([block, block, block])).toEqual([{ name: 'block', delay: 0, semis: 0 }]);
+    expect(layerSounds([{ t: 'miss', x: 1, y: 1, kind: 'evade' }])).toEqual([]);
   });
 });

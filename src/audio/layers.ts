@@ -6,7 +6,8 @@ import type { SfxName } from './sfx';
  * Sons em camada por cima do som base de cada evento (o som base vem da interface: golpe, abate, drop). Skill
  * `game-feel`: elite e raro morrem com som próprio, o item "melhor que o equipado" tem o seu, o Estouro de Sangue estoura,
  * cada efeito de gatilho tem o seu som e sobe ~2 semitons por elo da cadeia (`d`), e o fim de uma cadeia de 3+ elos toca
- * uma fanfarra curta que sobe com o número de elos.
+ * uma fanfarra curta que sobe com o número de elos (até o 8º, da Ruína em Cadeia). Votos (F3b): a Pira Adormecida detona
+ * com som próprio no lugar do estouro em massa, a brasa guardada não faz som e o bloqueio tem um tinido por quadro.
  */
 export interface Layer { name: SfxName; delay: number; semis: number }
 
@@ -15,9 +16,9 @@ const TRIG_SOUND: Readonly<Record<string, SfxName>> = {
   arc: 'zap', explode: 'boom', shockwave: 'boom', shards: 'shard', embers: 'ember', summon: 'summon',
 };
 
-/** Semitons por elo da cadeia e teto (uma oitava). */
+/** Semitons por elo da cadeia e teto (8 elos do Voto Ruína em Cadeia: 2 por elo, até 16). */
 export const SEMIS_PER_LINK = 2;
-const SEMIS_MAX = 12;
+const SEMIS_MAX = 16;
 
 /**
  * `bursts`: a mesma regra do estouro em massa da arena (render/burst.ts), contada aqui com o histórico do som: o completo
@@ -31,6 +32,8 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
   // Um som por tipo de efeito de gatilho por frame, no tom do elo mais fundo; e uma fanfarra pela maior cadeia.
   const trig = new Map<SfxName, number>();
   let chain = 0;
+  let pyre = false;
+  let block = false;
   for (const e of fx) {
     if (e.t === 'die' && e.tier >= 0) deaths++;
     if (e.t === 'die' && (e.tier === 1 || e.tier === 2)) out.push({ name: e.tier === 2 ? 'rare' : 'elite', delay: 0, semis: 0 });
@@ -41,6 +44,8 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
     // Mercador Errante chegou à sala: som próprio (moedas e sino), para quem não estava olhando.
     else if (e.t === 'event' && e.id === 'merchant' && e.state === 'appear') out.push({ name: 'merchant', delay: 0, semis: 0 });
+    else if (e.t === 'miss' && e.kind === 'block') block = true;
+    else if (e.t === 'trig' && e.e === 'pyre') pyre = true;
     else if (e.t === 'trig') {
       const name = TRIG_SOUND[e.e];
       if (name) trig.set(name, Math.max(trig.get(name) ?? 0, e.d));
@@ -48,8 +53,11 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
   }
   for (const [name, d] of trig) out.push({ name, delay: 0, semis: Math.min(SEMIS_MAX, Math.max(0, d) * SEMIS_PER_LINK) });
   if (chain >= 3) out.push({ name: 'chain', delay: 0.05, semis: Math.min(SEMIS_MAX, (chain - 1) * SEMIS_PER_LINK) });
+  if (block) out.push({ name: 'block', delay: 0, semis: 0 });
+  // A Pira detonando é o estouro do quadro: o som dela no lugar do estouro em massa (a regra continua contando a morte).
   const call = bursts && deaths > 0 ? bursts.call(deaths, now) : null;
-  if (call?.tier === 'full') out.push({ name: 'mass', delay: 0, semis: call.record || call.firstBig ? 3 : 0 });
+  if (pyre) out.push({ name: 'pyre', delay: 0, semis: 0 });
+  else if (call?.tier === 'full') out.push({ name: 'mass', delay: 0, semis: call.record || call.firstBig ? 3 : 0 });
   else if (call?.tier === 'medium') out.push({ name: 'boom', delay: 0, semis: -5 });
   return out;
 }

@@ -22,6 +22,11 @@ import markDoorSheetUrl from '../assets/marca/marca-acende-128.png';
 import markAltarColdUrl from '../assets/marca/marca-sulco-192.png';
 import markAltarSheetUrl from '../assets/marca/marca-acende-192.png';
 import { BrandMarks, sliceSheet, type BrandTextures, type MarkTextures } from './brandMark';
+import fxBrasaUrl from '../assets/fx/brasa.png';
+import fxPiraUrl from '../assets/fx/pira.png';
+import fxBloqueioUrl from '../assets/fx/bloqueio.png';
+import fxRachaUrl from '../assets/fx/racha.png';
+import fxSangueUrl from '../assets/fx/sangue.png';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
 import evShrineUrl from '../assets/events/santuario.png';
@@ -32,9 +37,11 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
+import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
+import { VOW, VowMarks } from './vows';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
 import { skillIcon } from '../ui/icons';
-import { FEEL, FrameBudget, HitStop, Trauma, shakeNoise } from './feel';
+import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
@@ -59,6 +66,11 @@ interface FxArt {
   blade: Texture;
   /** Explosão de brasa (FLUX local, lote 23): gatilhos de estouro e onda e o fim de cadeia, tingida pelo elo. */
   boom: Texture;
+  /**
+   * Frente F3b (lote24-votos): brasa guardada da Pira Adormecida, coluna de fogo da detonação, arco do bloqueio, chão
+   * rachado (Passo Sísmico, Réplica; também os veios da Ruína em Cadeia na heroína) e estouro de sangue (Hemorragia).
+   */
+  brasa: Texture; pira: Texture; bloqueio: Texture; racha: Texture; sangue: Texture;
 }
 /** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
 interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
@@ -106,6 +118,10 @@ export interface ArenaOptions {
  * travamento na volta). Acima do teto, os mais antigos acabam na hora; o estouro da volta continua, com os mais novos.
  */
 export const MAX_EFFECTS = 900;
+/** Ângulo do arco na arte `fx/bloqueio.png` (o lado de fora do escudo para a direita = 0). */
+const BLOCK_ART_ANGLE = 0;
+/** Segundos de cada coluna de fogo da Pira Adormecida (depois do atraso da onda). */
+const PILLAR_LIFE = 0.8;
 export const MAX_CORPSES = 60;
 
 /** Monstro em alta definição (atlas do PixelLab): clipes por direção desenhada, altura e largura lógicas. */
@@ -183,12 +199,8 @@ function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
   };
 }
 
-interface Effect {
+interface Effect extends FxEntry {
   obj: Container | null;
-  t: number;
-  life: number;
-  step: (k: number, dt: number) => void;
-  done?: () => void;
 }
 
 class Pool<T extends Container> {
@@ -299,6 +311,9 @@ export class Arena {
   private readonly addPool: Pool<Sprite>;
   private readonly groundPool: Pool<Sprite>;
   private readonly warnPool: Pool<Sprite>;
+  /** Luz no chão, embaixo dos personagens (chão rachado do Passo Sísmico e da Réplica). */
+  private readonly groundAdd = new Container();
+  private readonly groundAddPool: Pool<Sprite>;
   private readonly numberPool: Pool<Container>;
   /** Sprites de algarismo livres (reaproveitados entre números). */
   private readonly glyphPool: Sprite[] = [];
@@ -345,6 +360,18 @@ export class Arena {
   private readonly air: EraAir;
   /** A heroína por cima dos próprios efeitos, contorno no pico e brilhos no corpo (render/heroOverlay.ts). */
   private readonly overlay: HeroOverlay;
+  /** Pira Adormecida: brasas guardadas no chão (estado do quadro) e o que detonou neste quadro (pares x, y). */
+  private readonly pyre: PyreField;
+  private readonly framePyre: number[] = [];
+  private pyreCount = 0;
+  private pyreSparkT = 0;
+  /** Votos da heroína (marcas no corpo, bloqueio do Bastião, golpe da Mão Firme). */
+  private readonly vowMarks: VowMarks;
+  private vowSet: ReadonlySet<string> = new Set();
+  private vowKey = '';
+  /** Bloqueios desenhados (o arco do escudo vive 0,3 s, no máximo um a cada 0,1 s) e o último. */
+  private blockCount = 0;
+  private blockAt = -Infinity;
   private hx = 0; private hy = 0; private hpx = 0; private hpy = 0;
   private cur: FrameSnapshot | null = null;
   private frameAt = 0;
@@ -409,9 +436,11 @@ export class Arena {
     for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
     this.air = new EraAir(airArt, this.rng);
     this.overlay = new HeroOverlay(heroSheet.textureSource);
+    this.pyre = new PyreField({ ember: fxArt.brasa, glow: this.atlas.glow }, TILE);
+    this.vowMarks = new VowMarks(heroSheet.textureSource, fxArt.racha, fxArt.brasa, (t) => this.overlay.silhouette(t));
     // Personagens acima da escuridão e do brilho da sala: a luz chega a eles por tinta (shadeAt).
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
-    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.warnings, this.entities, this.shots,
+    this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.pyre.layer, this.groundAdd, this.warnings, this.entities, this.shots,
       this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
     this.lightAdd.addChild(this.roomGlow);
     this.fade.tint = 0x050208;
@@ -434,6 +463,8 @@ export class Arena {
     this.groundPool = new Pool(this.ground, () => new Sprite());
     this.warnPool = new Pool(this.warnings, () => new Sprite());
     this.barrierPool = new Pool(this.lightAdd, () => new Sprite());
+    this.groundAdd.blendMode = 'add';
+    this.groundAddPool = new Pool(this.groundAdd, () => new Sprite());
     this.shotPool = new Pool(this.shots, () => new Sprite());
     this.dustPool = new Pool(this.dust, () => new Sprite());
     this.trailPool = new Pool(this.shots, () => new Sprite());
@@ -459,7 +490,7 @@ export class Arena {
     this.heroBody.texture = this.heroClips.parada.south[0] ?? Texture.EMPTY;
     this.heroBody.anchor.set(HERO_FOOT.x, HERO_FOOT.y);
     this.heroBody.scale.set(1 / HD);
-    this.hero.addChild(this.overlay.aura, this.heroBody);
+    this.hero.addChild(this.overlay.aura, this.vowMarks.back, this.heroBody, this.vowMarks.front);
     this.entities.addChild(this.hero);
     this.heroLight = new Sprite(this.atlas.glow);
     this.heroLight.anchor.set(0.5);
@@ -495,6 +526,9 @@ export class Arena {
       fireball: await Assets.load<Texture>(fxFireballUrl), iceshard: await Assets.load<Texture>(fxIceshardUrl),
       icespikes: await Assets.load<Texture>(fxIcespikesUrl), warn: await Assets.load<Texture>(fxWarnUrl),
       blade: await Assets.load<Texture>(fxBladeUrl), boom: await Assets.load<Texture>(fxBoomUrl),
+      brasa: await Assets.load<Texture>(fxBrasaUrl), pira: await Assets.load<Texture>(fxPiraUrl),
+      bloqueio: await Assets.load<Texture>(fxBloqueioUrl), racha: await Assets.load<Texture>(fxRachaUrl),
+      sangue: await Assets.load<Texture>(fxSangueUrl),
     };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
@@ -599,6 +633,7 @@ export class Arena {
     this.res = res;
     this.heroSheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.overlay.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
+    this.vowMarks.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
@@ -655,6 +690,7 @@ export class Arena {
       monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
       trigDrawn: this.trigFx.spent, chainLabels: this.chainLabels.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
+      bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,
     };
   }
 
@@ -663,6 +699,8 @@ export class Arena {
     this.app.ticker.remove(this.update, this);
     for (const t of this.roomTextures) t.destroy(true);
     this.overlay.destroy();
+    this.vowMarks.destroy();
+    this.pyre.destroy();
     this.app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
     // Atlas carregado pelo Assets: destruir só os quadros e descarregar a imagem (permite recriar a arena).
     this.heroSheet.destroy();
@@ -696,6 +734,10 @@ export class Arena {
     this.frameStamp++;
     this.marks?.setPhase(f.phase);
     this.auraOn = f.hero.aura;
+    const vows = f.hero.vows ?? [];
+    const vowKey = vows.join(',');
+    if (vowKey !== this.vowKey) { this.vowKey = vowKey; this.vowSet = new Set(vows); }
+    this.pyre.set(f.bank, f.hero.bankMax, this.time);
     // Herói
     this.hpx = this.cur ? this.hx : f.hero.x;
     this.hpy = this.cur ? this.hy : f.hero.y;
@@ -802,7 +844,10 @@ export class Arena {
         }
       } else if (e.t === 'cast' && e.skill !== 'fever_burst') this.lastSkill = e.skill;
     }
+    this.framePyre.length = 0;
     for (const e of f.fx) this.spawnFx(e, f);
+    const pyreNow = this.framePyre.length > 0;
+    if (pyreNow) this.pyreDetonate(this.framePyre);
     // Estouro em massa: muitas mortes no mesmo frame viram um evento só, no centro delas, medido contra a própria build.
     // Com a aba escondida, cada frame traz ~10 ticks de mortes: elas somam num estouro da volta, que toca uma vez,
     // completo, quando a aba volta, e fica fora do histórico (senão os "recordes" da aba escondida apagavam os ao vivo).
@@ -818,7 +863,8 @@ export class Arena {
       this.hiddenAt = null;
       if (bn > 0) {
         const call = this.bursts.call(bn, this.time);
-        if (call.tier !== 'none') this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
+        // A Pira detonando já é o estouro do quadro (com o "×N" das brasas): as mortes dela entram no histórico só.
+        if (call.tier !== 'none' && !pyreNow) this.massBurst(bn, (bx / bn) * TILE, (by / bn) * TILE, Math.max(maxX - minX, maxY - minY) * TILE, call);
       }
     }
     this.cur = f;
@@ -1183,9 +1229,12 @@ export class Arena {
         // Numa horda (200 golpes num frame) a estrela de cada golpe some na sopa: teto por frame; crítico sempre tem a sua.
         if (e.who === 'm' && (e.crit || this.minorFx.take(1))) {
           // Estrela de luz na cor do elemento (antes: três quadradinhos brancos).
-          const col = ELEMENT_COLOR[e.dt] ?? 0xffffff;
-          const size = (e.crit ? 28 : 14) / this.fxArt.hit.width;
-          const rot = this.rng.next() * Math.PI;
+          // Mão Firme (Voto: nunca critica, 40% mais dano): a estrela do golpe sai maior, reta e fria, sempre no mesmo
+          // ângulo (a firmeza contra o giro solto do golpe comum); nada de faísca ou pausa de crítico.
+          const steady = !e.crit && this.vowSet.has(VOW.steady);
+          const col = steady ? mixTint(ELEMENT_COLOR[e.dt] ?? 0xffffff, 0xe0ecff) : ELEMENT_COLOR[e.dt] ?? 0xffffff;
+          const size = (e.crit ? 28 : steady ? 18 : 14) / this.fxArt.hit.width;
+          const rot = steady ? Math.PI / 4 : this.rng.next() * Math.PI;
           this.addSprite(this.fxArt.hit, px, py + 8, col, e.crit ? 0.26 : 0.16, (s, k) => {
             s.rotation = rot;
             s.scale.set(size * (0.7 + k * 0.6));
@@ -1204,6 +1253,7 @@ export class Arena {
         break;
       }
       case 'miss': {
+        if (e.kind === 'block') this.blockFx(e.x * TILE, e.y * TILE, f);
         // Esquiva/bloqueio: no máximo um texto por meio segundo no mesmo lugar (empilhava "BLQ" sobre a heroína).
         const mx = e.x * TILE; const my = e.y * TILE - 16;
         if ((this.opts.damageNumbers?.() ?? 'all') !== 'all' || !numberAllowed('info', false, this.liveNumbers)) break;
@@ -1370,12 +1420,20 @@ export class Arena {
    * elo. No máximo TRIG_PER_FRAME por frame: acima disso, só os números.
    */
   private trigEffect(e: Extract<FrameFx, { t: 'trig' }>): void {
+    // Pira Adormecida: a brasa guardada é estado (PyreField) e a detonação é um estouro só, fora do teto por quadro.
+    if (e.e === 'bank') return;
+    if (e.e === 'pyre') { this.framePyre.push(e.x, e.y); return; }
     if (!this.trigFx.take()) return;
     const x = e.x * TILE;
     const y = e.y * TILE;
     const warm = chainColor(e.d);
     const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xffffff;
-    const grow = 1 + Math.min(4, Math.max(0, e.d)) * 0.1;
+    // Cresce 10% por elo até o 4º e 6% por elo do 5º ao 8º (Ruína em Cadeia): o 8º é 1,64× o direto, sem tomar a tela.
+    const dd = Math.max(0, Math.min(8, e.d));
+    const grow = 1 + Math.min(4, dd) * 0.1 + Math.max(0, dd - 4) * 0.06;
+    // Notável da árvore que disparou (`src`, id do gatilho; a F11 manda): efeito próprio por cima do genérico.
+    const src = (e as { src?: string }).src;
+    if (src && this.notableFx(src, e, x, y, col, grow)) return;
     switch (e.e) {
       case 'arc': {
         // Raio em zigue-zague de alvo em alvo (pares x, y em `pts`), com brilho largo por baixo e estalo em cada alvo.
@@ -1397,7 +1455,7 @@ export class Arena {
         // Explosão de brasa em pixel art (antes, um anel dourado chapado igual para tudo): cresce e esquenta com o elo;
         // a onda sai achatada pela câmera, com poeira; o estouro, redondo, com clarão no miolo e faíscas.
         const blast = e.e !== 'shockwave';
-        this.explosion(x, blast ? y - 6 : y, Math.max(0.6, e.r) * TILE * 2 * grow, col, blast ? 0.8 : 0.6, 0.4 + Math.min(3, e.d) * 0.05);
+        this.explosion(x, blast ? y - 6 : y, Math.max(0.6, e.r) * TILE * 2 * grow, col, blast ? 0.8 : 0.6, 0.4 + Math.min(3, dd) * 0.05 + Math.max(0, dd - 3) * 0.02);
         if (blast) {
           const core = 16 / this.fxArt.hit.width;
           this.addSprite(this.fxArt.hit, x, y - 6, 0xffffff, 0.12, (s, k) => {
@@ -1458,6 +1516,268 @@ export class Arena {
   }
 
   /**
+   * Efeito próprio do notável da árvore que disparou o gatilho (`src` = id do gatilho em classes.json, F11). Devolve
+   * true quando desenhou tudo; false para o efeito genérico do tipo vir por baixo (o notável só soma uma camada).
+   */
+  private notableFx(src: string, e: Extract<FrameFx, { t: 'trig' }>, x: number, y: number, col: number, grow: number): boolean {
+    const r = Math.max(0.6, e.r) * TILE;
+    switch (src) {
+      case 'node_hemorrhage':
+      case 'node_keen_bleed': {
+        // Sangue em vez de brasa: quem morre sangrando espalha o sangramento (Hemorragia, com o anel do alcance); o
+        // crítico que faz sangrar (Gume Afiado) é um respingo pequeno no alvo.
+        const big = src === 'node_hemorrhage';
+        // O respingo do Gume Afiado nunca menor que 1,6 tile (o alcance dele é pequeno; menor que isso, some no golpe).
+        const sc = Math.max(r * 2 * (big ? 0.9 : 0.7), big ? 0 : TILE * 1.6) * grow / this.fxArt.sangue.width;
+        const rot = this.rng.next() * Math.PI * 2;
+        this.groundSprite(this.fxArt.sangue, x, y - 2, 0xffffff, big ? 0.6 : 0.5, (s, k) => {
+          const g = k < 0.25 ? 0.4 + 0.6 * (k / 0.25) : 1 + (k - 0.25) * 0.1;
+          s.rotation = rot;
+          s.scale.set(sc * g, sc * g * 0.7);
+          s.alpha = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
+        });
+        this.burst(x, y - 8, 0xc01828, big ? 6 : 3, big ? 55 : 40);
+        if (big) {
+          const d = (r * 2 * grow) / 64;
+          this.addSprite(this.fx.ring, x, y, 0xd02040, 0.4, (s, k) => {
+            s.scale.set(d * (0.3 + k * 0.7), d * 0.55 * (0.3 + k * 0.7));
+            s.alpha = 0.6 * (1 - k);
+          });
+        }
+        return true;
+      }
+      case 'node_corpse_burst':
+        // Corpos que Estouram: a explosão genérica com ossos e carne voando (o corpo é que estoura).
+        this.burst(x, y - 6, 0xeadfc4, 4, 75);
+        this.burst(x, y - 6, 0x8a2a20, 3, 50);
+        return false;
+      case 'node_bone_shards':
+        this.shardsFx(x, y, grow, 0xf2e6c8, 0xe0d2b0);
+        return true;
+      case 'node_killer_shards':
+        this.shardsFx(x, y, grow, 0xfff0b0, 0xffd870);
+        return true;
+      case 'node_vengeance_barbs':
+        this.shardsFx(x, y, grow, 0xd8e4f4, 0xa8b8d0);
+        return true;
+      case 'node_chain_reaction': {
+        // Reação em Cadeia: a onda corre como um anel na cor do elo (é ela que leva a cadeia adiante).
+        const d = (r * 2.2 * grow) / 64;
+        this.addSprite(this.fx.ring, x, y, col === 0xffffff ? 0xffc04a : col, 0.4, (s, k) => {
+          s.scale.set(d * (0.25 + k * 0.75), d * 0.55 * (0.25 + k * 0.75));
+          s.alpha = 0.55 * (1 - k);
+        });
+        return false;
+      }
+      case 'node_concussion': {
+        // Concussão: pancada seca, sem brasa: anel branco curto e rápido e poeira (o atordoado aparece no monstro).
+        const d = (r * 2 * grow) / 64;
+        this.addSprite(this.fx.ring, x, y, 0xf0f0ff, 0.22, (s, k) => {
+          s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.addSprite(this.fxArt.hit, x, y - 8, 0xffffff, 0.14, (s, k) => {
+          s.scale.set((18 / this.fxArt.hit.width) * (0.6 + k * 0.6));
+          s.alpha = 1 - k;
+        });
+        this.dustPuff(x, y, r * 1.4, 0.4, 0xc8c0b0, 0.45);
+        return true;
+      }
+      case 'node_quake_step':
+      case 'node_aftershock': {
+        // Passo Sísmico e Réplica: o chão racha e brilha onde o tremor nasce, com poeira e pedras; a Réplica (elite ou
+        // maior morto) é maior, treme a tela e abre um anel de poeira.
+        const big = src === 'node_aftershock';
+        this.crackFx(x, y, r * 2 * grow * (big ? 1.2 : 1), big ? 0.9 : 0.65);
+        this.dustPuff(x, y, r * (big ? 2.4 : 1.6), big ? 0.7 : 0.5, 0xb0a088, 0.55);
+        this.debris(x, y, big ? 10 : 5, big ? 80 : 55);
+        if (big) {
+          const d = (r * 2.4 * grow) / 64;
+          this.groundSprite(this.fx.ring, x, y, 0x8a7a64, 0.5, (s, k) => {
+            s.scale.set(d * (0.3 + k * 0.7), d * 0.55 * (0.3 + k * 0.7));
+            s.alpha = 0.7 * (1 - k);
+          });
+          this.kick(FEEL.chain.trauma, FEEL.chain.cap, 'aftershock', FEEL.chain.cooldown);
+        }
+        return true;
+      }
+      case 'node_retaliate': {
+        // Retaliação: o bloqueio devolve uma onda de aço a partir dela (não de brasa).
+        const d = (r * 2 * grow) / 64;
+        this.addSprite(this.fx.ring, x, y, 0xb8d4ff, 0.32, (s, k) => {
+          s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
+          s.alpha = 0.9 * (1 - k);
+        });
+        this.dustPuff(x, y, r * 1.5, 0.4, 0xb8b0a8, 0.4);
+        this.burst(x, y - 8, 0xd8e8ff, 5, 70);
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  /** Estilhaços na cor da fonte (osso, lâmina, farpa): estalo no ponto de saída e lascas voando. */
+  private shardsFx(x: number, y: number, grow: number, tint: number, chip: number): void {
+    // Maior e mais longo que o estalo genérico (os estilhaços em si voam como projéteis): estrela, anel curto na cor do
+    // notável e lascas, para o "de onde saiu" ler mesmo de longe.
+    const sz = (20 / this.fxArt.hit.width) * grow;
+    this.addSprite(this.fxArt.hit, x, y - 8, tint, 0.22, (s, k) => {
+      s.rotation = Math.PI / 4;
+      s.scale.set(sz * (0.6 + k * 0.6));
+      s.alpha = 1 - k;
+    });
+    const d = (TILE * 1.6 * grow) / 64;
+    this.addSprite(this.fx.ring, x, y - 4, tint, 0.26, (s, k) => {
+      s.scale.set(d * (0.3 + k * 0.7), d * 0.6 * (0.3 + k * 0.7));
+      s.alpha = 0.7 * (1 - k);
+    });
+    this.burst(x, y - 8, chip, 7, 90);
+  }
+
+  /** Chão rachado (arte do FLUX `fx/racha.png`): abre rápido, brilha e apaga, embaixo dos personagens. */
+  private crackFx(x: number, y: number, diameter: number, life: number): void {
+    const sc = diameter / this.fxArt.racha.width;
+    const rot = this.rng.next() * Math.PI * 2;
+    const s = this.groundAddPool.take();
+    s.texture = this.fxArt.racha;
+    s.anchor.set(0.5);
+    s.tint = 0xffa060;
+    s.position.set(x, y);
+    const step = (k: number) => {
+      const g = k < 0.15 ? 0.5 + 0.5 * (k / 0.15) : 1;
+      s.rotation = rot;
+      s.scale.set(sc * g, sc * g * 0.55);
+      s.alpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7;
+    };
+    step(0);
+    this.addEffect(s, life, step, () => this.groundAddPool.give(s));
+  }
+
+  /**
+   * Bloqueio da heroína (o Bastião bloqueia até 75%): arco de escudo do lado de quem bateu, faíscas de metal e um brilho
+   * curto no corpo. Com o Bastião, o arco é de bronze e maior. No máximo um a cada 0,1 s (três de cada quatro golpes
+   * numa horda são bloqueados: o arco é curto e não empilha).
+   */
+  private blockFx(hx: number, hy: number, f: FrameSnapshot): void {
+    if (this.time - this.blockAt < 0.1) return;
+    this.blockAt = this.time;
+    this.blockCount++;
+    // Quem bateu: o golpe de monstro do quadro mais perto dela; sem ele, o monstro vivo mais perto.
+    let best = Infinity; let ax = hx; let ay = hy;
+    for (const e of f.fx) {
+      if (e.t !== 'matk') continue;
+      const d = (e.x * TILE - hx) ** 2 + (e.y * TILE - hy) ** 2;
+      if (d < best) { best = d; ax = e.x * TILE; ay = e.y * TILE; }
+    }
+    if (best === Infinity) {
+      for (const v of this.monsters.values()) {
+        const d = (v.x * TILE - hx) ** 2 + (v.y * TILE - hy) ** 2;
+        if (d < best) { best = d; ax = v.x * TILE; ay = v.y * TILE; }
+      }
+    }
+    const a = best === Infinity ? 0 : Math.atan2(ay - hy, ax - hx);
+    const bastion = this.vowSet.has(VOW.bastion);
+    const tint = bastion ? 0xffe2b0 : 0xcfe0ff;
+    // Na borda do corpo, do lado de quem bateu (mais perto, a cópia dela por cima dos efeitos escondia o arco).
+    const cx = hx + Math.cos(a) * 13;
+    const cy = hy - 10 + Math.sin(a) * 8;
+    const sc = (bastion ? 24 : 18) / this.fxArt.bloqueio.height;
+    this.addSprite(this.fxArt.bloqueio, cx, cy, tint, 0.3, (s, k) => {
+      s.rotation = a + BLOCK_ART_ANGLE;
+      s.scale.set(sc * (0.85 + k * 0.3));
+      s.alpha = 1 - k * k;
+    });
+    for (let i = 0; i < 3; i++) {
+      const sa = a + (this.rng.next() - 0.5) * 1.6;
+      this.spark(cx, cy, bastion ? 0xffd890 : 0xe8f0ff, Math.cos(sa) * 70, Math.sin(sa) * 50 - 20, 0.3, 120);
+    }
+    this.overlay.flash(tint, 0.3, 0.15);
+  }
+
+  /**
+   * Pira Adormecida detonando (a suprema, Voto da Fúria): as brasas acendem brancas todas juntas (`PYRE_INHALE`, o mesmo
+   * tempo da inspiração do som), e então cada uma vira uma coluna de fogo com explosão, numa onda do centro da pira para
+   * fora; no centro, o estouro em massa completo com o "×N" das brasas (onda, clarão, pausa, tremida, ícone da suprema).
+   * Tudo agendado agora, sem callback por brasa (com 100 brasas, a fila de efeitos não pode encher no meio do laço).
+   */
+  private pyreDetonate(pts: readonly number[]): void {
+    const n = Math.floor(pts.length / 2);
+    if (n === 0) return;
+    this.pyreCount++;
+    const delays = rippleDelays(pts);
+    // Com "Reduzir tremidas e flashes", metade das colunas (as explosões no chão ficam todas).
+    const picks = pillarPicks(n, this.opts.reduceFx() ? PYRE_MAX_PILLARS / 2 : PYRE_MAX_PILLARS);
+    // Lugar para tudo de uma vez (inspiração, coluna e explosão por brasa, mais o estouro do centro).
+    const need = n * 3 + 40;
+    if (this.effects.length + need > MAX_EFFECTS) this.retireOldest(this.effects.length + need - MAX_EFFECTS);
+    let cx = 0; let cy = 0; let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
+    const emberSc = 8 / this.fxArt.brasa.width;
+    const pillarSc = 46 / this.fxArt.pira.height;
+    const boomSc = (TILE * 2.4) / this.fxArt.boom.width;
+    for (let i = 0; i < n; i++) {
+      const x = Math.round(pts[i * 2]! * TILE);
+      const y = Math.round(pts[i * 2 + 1]! * TILE + 2);
+      cx += x; cy += y;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      const at = PYRE_INHALE + delays[i]!;
+      // Inspiração: a brasa cresce e fica branca até estourar.
+      this.addSprite(this.fxArt.brasa, x, y, 0xffe8b0, at, (s, k) => {
+        const t = k * at;
+        const kk = Math.min(1, t / PYRE_INHALE);
+        s.scale.set(emberSc * (1 + kk * 1.4), emberSc * 0.8 * (1 + kk * 1.4));
+        s.alpha = 0.7 + 0.3 * kk;
+      });
+      // Explosão no chão (mais baixa que a da cadeia, para a coluna ler por cima).
+      const rot = this.rng.next() * Math.PI * 2;
+      const boomLife = at + 0.45;
+      this.addSprite(this.fxArt.boom, x, y - 2, 0xffa040, boomLife, (s, k) => {
+        const t = k * boomLife - at;
+        if (t < 0) { s.alpha = 0; return; }
+        const q = t / 0.45;
+        const g = q < 0.3 ? 0.35 + 0.65 * (1 - (1 - q / 0.3) ** 2) : 1 + (q - 0.3) * 0.15;
+        s.rotation = rot;
+        s.scale.set(boomSc * g, boomSc * g * 0.6);
+        s.alpha = q < 0.45 ? 1 : 1 - (q - 0.45) / 0.55;
+      });
+      if (!picks[i]) continue;
+      // Coluna de fogo subindo do lugar da brasa (altura variando ±15% para a fileira não sair igual): sobe em 0,13 s,
+      // fica acesa até a metade e apaga encolhendo um pouco.
+      const pillarLife = at + PILLAR_LIFE;
+      const tall = pillarSc * (0.85 + this.rng.next() * 0.3);
+      this.addSprite(this.fxArt.pira, x, y + 2, 0xffe0a0, pillarLife, (s, k) => {
+        const t = k * pillarLife - at;
+        s.anchor.set(0.5, 1);
+        if (t < 0) { s.alpha = 0; return; }
+        const q = t / PILLAR_LIFE;
+        const rise = q < 0.16 ? 0.3 + 0.7 * (q / 0.16) : 1 + (q - 0.16) * 0.08;
+        s.scale.set(pillarSc * (1 - q * 0.2), tall * rise);
+        s.alpha = q < 0.55 ? 0.85 : 0.85 * (1 - (q - 0.55) / 0.45);
+      });
+    }
+    cx /= n; cy /= n;
+    this.overlay.flash(0xffc070, 0.6, PYRE_INHALE + 0.3);
+    this.lightBoost = 1;
+    const spread = Math.max(maxX - minX, maxY - minY);
+    this.addEffect(null, PYRE_INHALE, () => undefined, () => {
+      this.massBurst(n, cx, cy, spread, { tier: 'full', record: false, firstBig: false });
+    });
+  }
+
+  /** Pira quase cheia: faíscas subindo das brasas (o "está quase"), mais frequentes quanto mais cheia. */
+  private stepPyre(dt: number): void {
+    const calm = this.opts.reduceFx();
+    this.pyre.step(this.time, calm, this.intensity());
+    const fill = this.pyre.fraction;
+    if (calm || this.opts.testMode || fill < PYRE_RESTLESS || this.pyre.count === 0) return;
+    this.pyreSparkT -= dt;
+    if (this.pyreSparkT > 0) return;
+    this.pyreSparkT = 0.2 - (fill - PYRE_RESTLESS) * 0.5;
+    const at = this.pyre.at(Math.floor(this.rng.next() * this.pyre.count));
+    if (at) this.spark(at.x + (this.rng.next() - 0.5) * 3, at.y - 2, fill >= 1 ? 0xffd070 : 0xff8a3a, (this.rng.next() - 0.5) * 8, -28 - this.rng.next() * 18, 0.7, -6);
+  }
+
+  /**
    * Explosão de brasa (arte do FLUX, `fx/boom.png`): abre rápido de 35% a 100% do diâmetro, segue crescendo um pouco e
    * some na segunda metade. `squash` achata na vertical (chão visto de cima); `tint` esquenta pelo elo da cadeia.
    */
@@ -1511,10 +1831,19 @@ export class Arena {
     if (!this.chainLabels.take()) return;
     const x = e.x * TILE;
     const y = e.y * TILE;
-    const color = chainColor(Math.max(1, e.n - 2)) ?? '#ffc04a';
+    // A cor do contador é a do elo mais fundo (a mesma dos números dele): "×8" sai azul, como o 8º elo.
+    const color = chainColor(e.n) ?? '#ffc04a';
     this.number(`x${e.n}`, x, y - 22, color, true);
     // Explosão de brasa maior no fim da cadeia, na cor do contador (mais elos, mais quente e maior).
-    this.explosion(x, y - 4, TILE * (2.6 + Math.min(4, e.n - 3) * 0.5), hexNum(color), 0.75, 0.55);
+    this.explosion(x, y - 4, TILE * (2.6 + Math.min(5, e.n - 3) * 0.5), hexNum(color), 0.75, 0.55);
+    if (e.n >= 6) {
+      // Cadeia longa (só com a Ruína em Cadeia): um anel na cor do elo corre para fora, marcando o fim.
+      const d = (TILE * (4 + (e.n - 6))) / 64;
+      this.addSprite(this.fx.ring, x, y, hexNum(color), 0.45, (s, k) => {
+        s.scale.set(d * (0.3 + k * 0.7), d * 0.55 * (0.3 + k * 0.7));
+        s.alpha = 0.8 * (1 - k);
+      });
+    }
     if (e.n >= 4) {
       this.stop.request(FEEL.chain.stop, this.time, 'chain', FEEL.chain.cooldown);
       this.kick(FEEL.chain.trauma, FEEL.chain.cap, 'chain', FEEL.chain.cooldown);
@@ -2468,19 +2797,11 @@ export class Arena {
     const k = this.opts.testMode ? 1 : Math.min(1, (performance.now() - this.frameAt) / FRAME_MS);
 
     // Efeitos
-    for (let i = this.effects.length - 1; i >= 0; i--) {
-      const e = this.effects[i]!;
-      e.t += dt;
-      const kk = Math.min(1, e.t / e.life);
-      e.step(kk, dt);
-      if (kk >= 1) {
-        e.done?.();
-        this.effects.splice(i, 1);
-      }
-    }
+    stepEffects(this.effects, dt);
 
     this.air.update(dt, this.time);
     this.marks?.update(dt);
+    this.stepPyre(dt);
 
     // Luzes: chamas e tremulação em degraus
     for (const l of this.lights) {
@@ -2621,6 +2942,9 @@ export class Arena {
     this.overlay.setAura(awake ? this.awakenColor : fever ? 0xff2040 : guard ? 0xb8d4ff : null,
       awake ? 1 : fever ? 0.45 + 0.35 * pulse : 0.55 + 0.15 * Math.sin(this.time * 5));
     this.overlay.sync(this.heroBody, this.fxNearHero(), this.monstersNearHero(hx, hy), dt, this.res, this.time, dead, this.opts.reduceFx());
+    this.vowMarks.sync(this.heroBody, {
+      vows: this.vowSet, pyreFill: this.pyre.fraction, time: this.time, res: this.res, calm: this.opts.reduceFx(), intensity: this.intensity(), dead,
+    });
     this.syncSkillStates(hx, hy, h.air, fever && !dead, pulse, dt);
     this.modeSparkT -= dt;
     if ((awake || fever) && !dead && this.modeSparkT <= 0 && !this.opts.testMode) {

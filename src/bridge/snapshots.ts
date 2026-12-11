@@ -29,9 +29,12 @@ export interface FrameSnapshot {
     air: number;
     /** Guarda do Revide armada (o próximo golpe recebido é revidado): a arena acende a silhueta de aço. */
     guard: boolean;
-    /** Votos feitos (ids dos nós), para a arena marcar a heroína; [] sem Voto. */
+    /**
+     * Votos feitos (ids dos nós: vow_blood_pact, vow_fuse, vow_bastion, vow_steady_hand, vow_banked_ember): a arena
+     * desenha a marca de cada um na heroína. Opcional até a simulação da árvore nova (F11) mandar.
+     */
     vows?: string[];
-    /** Teto de brasas da Pira Adormecida (0 sem ela). */
+    /** Teto de brasas da Pira Adormecida (0 ou ausente sem o Voto). */
     bankMax?: number;
   };
   /** Brasas guardadas pela Pira: pares x, y (estado, não evento: a arena as desenha enquanto existirem). */
@@ -50,6 +53,11 @@ export interface FrameSnapshot {
   haz: number[];
   /** Invocações de gatilho: x, y, tipo (índice em triggers.json → summons), fração do tempo que falta. */
   summons: number[];
+  /**
+   * Pira Adormecida: brasas guardadas no chão (pares x, y), até `hero.bankMax`. Estado, não evento: a arena desenha o que
+   * vier, então sobrevive à aba escondida e à troca de sala.
+   */
+  bank?: number[];
   events: EventView[];
   fx: FrameFx[];
   cds: number[];

@@ -5,6 +5,8 @@
  * morrem e são repostos a cada tick, Redemoinho no rank 10: o máximo de mortes, números e partículas por segundo),
  * 'regra' (o pico com a regra Inferno) e 'ruina' (o pico com o sub-ramo de explosões da árvore, o Voto Ruína em Cadeia,
  * até 8 elos sem perder chance, e as 4 Insígnias de cadeia nas duas skills: o pior caso de gatilhos da F11).
+ * 'votos' (F3b): o pico com os 5 Votos na heroína, a Pira Adormecida guardando cada abate (até 100 brasas) e detonando a
+ * cada 6 s, e os gatilhos levados até o 8º elo (Ruína em Cadeia, com um "×8" por segundo), postos no quadro pelo worker.
  */
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildFrame, roomView } from '../../../src/sim/snapshot';
@@ -18,9 +20,11 @@ let timer: ReturnType<typeof setInterval> | null = null;
 const tickMs: number[] = [];
 
 ctx.addEventListener('message', (e: MessageEvent) => {
-  const { scenario: raw, count } = e.data as { scenario: 'normal' | 'horda' | 'pico' | 'regra' | 'ruina'; count: number };
+  const { scenario: raw, count } = e.data as { scenario: 'normal' | 'horda' | 'pico' | 'regra' | 'ruina' | 'votos'; count: number };
   // "regra": o pico com a regra de Círculo que mais deixa coisa no chão (Inferno: poças ao morrer), o pior caso da parte C da F4.
-  const scenario = raw === 'regra' || raw === 'ruina' ? 'pico' : raw;
+  const scenario = raw === 'regra' || raw === 'ruina' || raw === 'votos' ? 'pico' : raw;
+  const bank: number[] = [];
+  let ticks = 0;
   if (timer) clearInterval(timer);
   tickMs.length = 0;
   const g = new Game(newGameState(5));
@@ -62,6 +66,22 @@ ctx.addEventListener('message', (e: MessageEvent) => {
     const f = buildFrame(g);
     if (!f) return;
     rooms.attach(f, () => roomView(g));
+    if (raw === 'votos') {
+      ticks++;
+      f.hero.vows = ['vow_blood_pact', 'vow_fuse', 'vow_bastion', 'vow_steady_hand', 'vow_banked_ember'];
+      f.hero.bankMax = 100;
+      for (const x of f.fx) {
+        if (x.t === 'die' && bank.length < 200) { bank.push(x.x, x.y); }
+        if (x.t === 'trig') x.d = (x.d + ticks) % 9;
+        if (x.t === 'hit' && x.who === 'm' && x.d !== undefined) x.d = (x.d + ticks) % 9;
+      }
+      if (ticks % 10 === 0) f.fx.push({ t: 'chain', x: f.hero.x + 2, y: f.hero.y, n: 8 });
+      if (ticks % 60 === 0) {
+        for (let i = 0; i + 1 < bank.length; i += 2) f.fx.push({ t: 'trig', e: 'pyre', x: bank[i]!, y: bank[i + 1]!, r: 1.6, d: 0, el: 'phys' });
+        bank.length = 0;
+      }
+      f.bank = bank.slice();
+    }
     ctx.postMessage({ type: 'frame', frame: f, mons: f.mons.length / 9, fx: f.fx.length });
   }, 100);
   setTimeout(() => {

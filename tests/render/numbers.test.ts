@@ -93,14 +93,44 @@ describe('chainColor', () => {
     expect(chainColor(0)).toBeNull();
   });
 
-  it('deve esquentar a cor a cada elo da cadeia (amarelo → laranja → vermelho) e parar no 3º', () => {
+  it('deve esquentar a cor nos 3 primeiros elos (amarelo → laranja → vermelho)', () => {
     // Act
-    const greens = [1, 2, 3, 4].map((d) => parseInt(chainColor(d)!.slice(3, 5), 16));
+    const greens = [1, 2, 3].map((d) => parseInt(chainColor(d)!.slice(3, 5), 16));
 
     // Assert
     expect(greens[0]!).toBeGreaterThan(greens[1]!);
     expect(greens[1]!).toBeGreaterThan(greens[2]!);
-    expect(greens[3]).toBe(greens[2]);
+  });
+
+  it('deve dar uma cor própria a cada um dos 8 elos (Ruína em Cadeia) e parar no 8º', () => {
+    // Act
+    const colors = [1, 2, 3, 4, 5, 6, 7, 8].map((d) => chainColor(d)!);
+
+    // Assert
+    expect(new Set(colors).size).toBe(8);
+    expect([chainColor(9), chainColor(40)]).toEqual([colors[7], colors[7]]);
+  });
+
+  it('não deve deixar dois elos vizinhos parecidos (sem sopa: distância de cor ≥ 50 entre elo e o seguinte)', () => {
+    // Arrange
+    const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+    // Act
+    const gaps = [1, 2, 3, 4, 5, 6, 7].map((d) => {
+      const a = rgb(chainColor(d)!); const b = rgb(chainColor(d + 1)!);
+      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+    });
+
+    // Assert
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(50);
+  });
+
+  it('não deve confundir o elo com o golpe direto de um elemento nem com o crítico', () => {
+    // Arrange
+    const others = new Set([...(['phys', 'fire', 'cold', 'light'] as const).map((dt) => numberStyle(dt, false, 'm').color), numberStyle('phys', true, 'm').color]);
+
+    // Act + Assert
+    for (let d = 1; d <= 8; d++) expect(others.has(chainColor(d)!)).toBe(false);
   });
 
   it('deve pintar o golpe em cadeia pela profundidade, mas o crítico continua dourado e grande', () => {
@@ -125,7 +155,7 @@ describe('contrastRatio', () => {
     const colors = [
       ...(['phys', 'fire', 'cold', 'light'] as const).map((dt) => numberStyle(dt, false, 'm').color),
       numberStyle('phys', true, 'm').color, numberStyle('phys', false, 'h').color,
-      ...[1, 2, 3].map((d) => chainColor(d)!), ...Object.values(INFO_COLORS),
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((d) => chainColor(d)!), ...Object.values(INFO_COLORS),
     ];
 
     // Act

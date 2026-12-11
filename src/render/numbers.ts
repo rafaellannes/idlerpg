@@ -31,11 +31,14 @@ export const NUMBER_OUTLINE = '#140a08';
 export const INFO_COLORS = { heal: '#7cf08a', info: '#dcd6f0', level: '#ffd84a' } as const;
 
 /**
- * Golpe em cadeia (um gatilho disparado por outro, frente de combate): o número esquenta a cada elo — amarelo, laranja,
- * vermelho — e para no 3º (skill game-feel; o vermelho escuro #b8361a da proposta ficava sem contraste com o contorno,
- * por isso o vermelho aqui é mais claro).
+ * Golpe em cadeia (um gatilho disparado por outro, frente de combate): o número esquenta a cada elo e para no 8º, o teto
+ * do Voto Ruína em Cadeia. Do 1º ao 3º, o fogo (amarelo, laranja, vermelho; o vermelho escuro #b8361a da proposta ficava
+ * sem contraste com o contorno); do 4º ao 8º, a chama passa do ponto: carmim, magenta, violeta e, no último, azul (a
+ * chama mais quente). Um passo de matiz de ~25–40° por elo, para dois elos vizinhos nunca se confundirem, e todas com
+ * contraste ≥ 4,5 contra o contorno (tests/render/numbers.test.ts).
  */
-const CHAIN = ['#ffc04a', '#ff8a2a', '#ff5a3a'] as const;
+export const CHAIN_COLORS = ['#ffc04a', '#ff8a2a', '#ff5a3a', '#ff3a64', '#ff42b0', '#d84cff', '#a070ff', '#6a9cff'] as const;
+const CHAIN = CHAIN_COLORS;
 export function chainColor(depth: number): string | null {
   if (!(depth >= 1)) return null;
   return CHAIN[Math.min(CHAIN.length, Math.floor(depth)) - 1] ?? null;

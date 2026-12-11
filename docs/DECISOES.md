@@ -799,3 +799,17 @@ Formato: data — decisão — por quê.
     ponto de Talento e um nó aberto.
   - **Ícones**: o ícone próprio de cada nó, Votos incluídos (`talentIcon(id)`, os 66 da F8 em `src/assets/talents`); o
     glifo do 1º efeito ou do sub-ramo fica só para um nó novo ainda sem ícone. Nada de emoji.
+- **Visual dos Votos (2026-12-11, frente F3b; usuário: "passa os visuais dos Votos")**: (1) As brasas da Pira Adormecida são
+  **estado do quadro** (`FrameSnapshot.bank`), não evento: sobrevivem à aba escondida e à troca de sala, e a arena não
+  precisa contar abates. (2) A detonação é **sempre o estouro completo**, fora da regra relativa do estouro em massa: uma
+  carga longa que libera pouco é pior do que nenhuma (padrão "carregar e liberar", `docs/retencao.md`); as mortes dela entram
+  no histórico do estouro, mas o desenho e o som são os da Pira. (3) A cadeia vai a **8 cores** e para no 8º elo: depois do
+  vermelho, carmim → magenta → violeta → azul ("a chama mais quente"), com passo de cor ≥ 50 entre vizinhos e contraste ≥ 4,5
+  contra o contorno; o "×N" do fim de cadeia passa a usar a cor do elo mais fundo (antes, `n − 2`). O teto do tom sobe de 12
+  para 16 semitons. (4) As marcas dos Votos ficam **atrás do corpo ou em linha fina** e cada uma tem um ritmo próprio
+  (coração, reflexo, parado, respiração, órbita), para não confundir com a Febre e a Marca; os veios da Ruína são um atlas
+  feito uma vez (silhueta ∩ rachadura), sem máscara por quadro (máscara de sprite custa um passe de filtro). (5) A arena dá
+  efeito próprio ao notável pelo id do gatilho (`src` no `trig`, pedido à F11); sem o campo, cai no efeito genérico do tipo.
+  (6) A detonação desenha no máximo 32 colunas de fogo (16 com "Reduzir tremidas e flashes"): com 60 a sala inteira virava
+  fogo e a heroína só se achava pela silhueta; as outras brasas explodem no chão. (7) Os veios ficam só nos pixels escuros
+  dela (armadura): somado sobre o cabelo branco, o laranja virava mancha.

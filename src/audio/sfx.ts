@@ -14,7 +14,7 @@ export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
   | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
   | 'elite' | 'rare' | 'better' | 'burst'
-  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant';
+  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
@@ -26,19 +26,20 @@ const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'material
 const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
   zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000, mass: 500, drop3: 1000, merchant: 2000,
+  pyre: 1500, block: 110,
 };
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
 export const PRIORITY: Readonly<Record<SfxName, number>> = {
-  boss: 5, death: 5, drop3: 5, mass: 4,
+  boss: 5, death: 5, drop3: 5, pyre: 5, mass: 4,
   drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4,
   elite: 3, kill: 3, burst: 3, material: 3, chain: 3,
-  crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2,
+  crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2, block: 2,
   hit: 1, click: 1,
 };
 
 /** Variação de tom (± semitons sorteados) nos sons que se repetem muito. */
-const JITTER: Partial<Record<SfxName, number>> = { kill: 3, crit: 2, material: 2, click: 1, burst: 2, elite: 1, rare: 1, hit: 1, zap: 1, boom: 1, shard: 1 };
+const JITTER: Partial<Record<SfxName, number>> = { kill: 3, crit: 2, material: 2, click: 1, burst: 2, elite: 1, rare: 1, hit: 1, zap: 1, boom: 1, shard: 1, block: 1 };
 
 function sound(name: SfxName, rnd: number): Note[] {
   switch (name) {
@@ -99,6 +100,18 @@ function sound(name: SfxName, rnd: number): Note[] {
     case 'mass': return [
       { f: 90, to: 38, t: 0, d: 0.55, wave: 'sawtooth', g: 0.55 }, { f: 180, to: 70, t: 0, d: 0.3, wave: 'square', g: 0.3 },
       { f: 60, t: 0.05, d: 0.6, wave: 'sine', g: 0.5 },
+    ];
+    // Pira Adormecida: a pira puxa o ar (0,14 s, o tempo das brasas acenderem na arena) e detona num estrondo grave,
+    // com estalos de brasa caindo por cima.
+    case 'pyre': return [
+      { f: 70, to: 240, t: 0, d: 0.14, wave: 'sawtooth', g: 0.25 },
+      { f: 110, to: 36, t: 0.14, d: 0.7, wave: 'sawtooth', g: 0.6 }, { f: 55, t: 0.16, d: 0.8, wave: 'sine', g: 0.55 },
+      { f: 900, to: 300, t: 0.18, d: 0.25, wave: 'square', g: 0.12 }, { f: 1300, to: 500, t: 0.3, d: 0.2, wave: 'square', g: 0.08 },
+    ];
+    // Bloqueio: tinido curto de metal com um baque por baixo (o Bastião bloqueia 3 de cada 4: curto e sem cauda).
+    case 'block': return [
+      { f: 1250, to: 900, t: 0, d: 0.05, wave: 'square', g: 0.16 }, { f: 2500, t: 0, d: 0.08, wave: 'triangle', g: 0.1 },
+      { f: 180, to: 90, t: 0, d: 0.06, wave: 'square', g: 0.2 },
     ];
     // Abrasado: sino grave e um arpejo de brasa subindo (acima do arpejo do Primoroso).
     case 'drop3': return [

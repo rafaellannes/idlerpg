@@ -1,0 +1,62 @@
+{
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    {
+      "id": "vfx_brasa_chao",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8401,
+      "count": 2,
+      "prompt": "a single small smoldering ember coal lying on the floor seen from slightly above, a dark cracked lump with glowing orange cracks inside and a faint warm glow around it, a couple of tiny sparks",
+      "uso": "Pira Adormecida (Voto): a brasa guardada no chão a cada abate; tingida de apagada (vermelho escuro) a viva (laranja) conforme a pira enche",
+      "processo": "semente 1; fx.mjs --height 32 --gray 1 → src/assets/fx/brasa.png"
+    },
+    {
+      "id": "vfx_pira",
+      "style": "vfx",
+      "w": 512,
+      "h": 768,
+      "seed": 8411,
+      "count": 2,
+      "prompt": "a tall eruption of fire bursting straight up from the ground, a geyser column of bright flame with a white-hot base, jagged tongues of flame and ember sparks flying upward, narrow at the base and widening at the top",
+      "uso": "Pira Adormecida: cada brasa guardada vira esta coluna de fogo quando a suprema detona a pira",
+      "processo": "semente 1; fx.mjs --height 96 → src/assets/fx/pira.png"
+    },
+    {
+      "id": "vfx_bloqueio",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8421,
+      "count": 2,
+      "prompt": "a curved arc of bright steel blue and white light shaped like the edge of a round shield, a deflection flash with a few metal sparks bouncing off the outer side of the arc",
+      "uso": "bloqueio da heroína (Bastião deixa o bloqueio em 75%): arco de escudo do lado de quem atacou",
+      "processo": "semente 1 (as duas saíram como anel inteiro); scripts/art/votos.mjs arco (terço direito, traço engrossado) e fx.mjs --height 48 --gray 1 → src/assets/fx/bloqueio.png"
+    },
+    {
+      "id": "vfx_racha",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8431,
+      "count": 2,
+      "prompt": "jagged cracks radiating outward in the ground from a central point seen from above, the cracks glowing with orange molten light from inside, star shaped fracture pattern, thin lines",
+      "uso": "Passo Sísmico e Réplica: o chão racha e brilha onde o tremor nasce",
+      "processo": "uma imagem só, semente 8431 (o lote foi interrompido por outra sessão e a racha refeita sozinha em vfx_racha.png); scripts/art/votos.mjs racha (só as linhas quentes, miolo apagado) → src/assets/fx/racha.png 64×64"
+    },
+    {
+      "id": "vfx_sangue",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8441,
+      "count": 2,
+      "prompt": "a burst splash of dark crimson blood droplets exploding outward in all directions from a center, round droplets and thin streaks, a bright red core",
+      "uso": "Hemorragia e Gume Afiado: estouro de sangue de quem morre sangrando ou do crítico que faz sangrar",
+      "processo": "semente 1; fx.mjs --height 64 → src/assets/fx/sangue.png"
+    }
+  ]
+}

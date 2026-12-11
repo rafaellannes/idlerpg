@@ -981,3 +981,40 @@ Medido em `docs/DECISOES.md`: salas sem nada especial de 43–48% para 30–33%,
 - Capturas em `docs/auditoria/2026-12-10-f10/capturas-talentos/`: vazia, com pontos (4 larguras), com Voto, aviso de
   conflito (carta e confirmação) e tirar ponto bloqueado.
 - Sobre o master 25111ff (com a F11 e a F6, save 18), com a pilha de Esc da F10 e os 66 ícones dos nós (F8).
+
+## Visual dos Votos e dos notáveis, frente F3b (2026-12-11)
+
+Branch `claude/f3b-votos-visual-5b1e22`. Só `src/render`, `src/audio`, o tipo do quadro (`src/bridge/snapshots.ts`, campos
+opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é da F11 (fora do master): a vitrine
+(`tests/browser/votos.test.ts`) e a cena `votos` do banco põem no quadro o que ela vai mandar.
+
+- **Pira Adormecida** (`src/render/pyre.ts`): as brasas guardadas são estado do quadro (`bank`, `hero.bankMax`), desenhadas
+  no chão embaixo dos personagens; apagadas com a pira vazia, acendem juntas conforme ela enche e soltam faíscas a partir de
+  75%. A detonação (`trig` com `e: 'pyre'`) é um estouro só: as brasas acendem brancas por 0,14 s, viram colunas de fogo
+  (arte nova `fx/pira.png`) numa onda do centro para fora e o centro recebe o estouro em massa completo com o "×N" das brasas
+  e o som `pyre` (no lugar do `mass`). No máximo 32 colunas (16 com "Reduzir tremidas e flashes"); as demais brasas só
+  explodem no chão. Vitrine: 60 brasas com 150 monstros, legível.
+- **Ruína em Cadeia**: 8 cores de elo (`CHAIN_COLORS` em `numbers.ts`: amarelo, laranja, vermelho, carmim, magenta,
+  violeta, azul), explosão crescendo até 1,64× no 8º elo, som subindo 2 semitons por elo até 16, contador "×N" na cor do elo
+  mais fundo e anel extra no fim de cadeias de 6+.
+- **Votos na heroína** (`src/render/vows.ts`): Pacto (halo carmim batendo como coração), Bastião (borda de bronze com
+  reflexo), Mão Firme (halo frio parado), Ruína (veios de brasa recortados pela silhueta, arte `fx/racha.png`), Pira (brasas
+  orbitando a cintura, mais vivas com a pira cheia). Tudo atrás do corpo ou em linha fina; nada cobre a heroína. Os veios
+  ficam só na armadura escura (`veinPixels`) e o atlas deles é feito na primeira vez que a Ruína aparece.
+- **Bloqueio** (o Bastião bloqueia até 75%): arco de escudo (`fx/bloqueio.png`) do lado de quem bateu, faíscas de metal,
+  brilho curto no corpo e o som `block`; de bronze e maior com o Bastião; no máximo um a cada 0,1 s.
+- **Mão Firme no golpe**: estrela do golpe maior, fria e sempre no mesmo ângulo; sem crítico, não há pausa nem tremida.
+- **Notáveis com gatilho**: efeito próprio pelo id do gatilho (`src` no `trig`, pedido à F11): Hemorragia e Gume Afiado
+  (sangue, `fx/sangue.png`), Corpos que Estouram (ossos e carne), Estilhaços de Osso / Instinto Assassino / Desforra
+  (lascas de osso, ouro e aço), Reação em Cadeia (anel na cor do elo), Concussão (anel branco seco), Passo Sísmico e Réplica
+  (chão rachado e brilhando, poeira, pedras; a Réplica treme), Retaliação (onda de aço). Condutor e Tormenta já tinham raio
+  e brasas próprios.
+- **Fila de efeitos** (`stepEffects` em `feel.ts`): o efeito sai da fila antes de o fim dele rodar. O estouro da Pira
+  roda no fim de um efeito e, com a fila cheia, aposenta os mais antigos; tirar depois removia outro efeito (sprite
+  preso na tela) e terminava este duas vezes. Teste de propriedade em `tests/render/effectQueue.test.ts`.
+- Arte: lote24 do FLUX local (`docs/arte.md`, "Efeitos dos Votos e dos notáveis"), refazível por `scripts/art/votos.mjs`.
+  Antes e depois de cada item em `art/raw/fx-vitrine/f3b-comparacao/`.
+
+**Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
+`src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`
+numa janela calma.

@@ -424,3 +424,29 @@ Gasto da zona: ~175 gerações (saldo de 1726 para 1551). Peças brutas em `art/
 - **Lição:** o kit precisa ter laje simples **e** bloco 2×2 sorteáveis. Sem bloco, a montagem da sala lançava erro
   e a zona inteira ficava sem arena; agora um teste confere cada kit registrado e a montagem pula os blocos se
   faltarem.
+
+## Efeitos dos Votos e dos notáveis, lote24 (2026-12-11, frente F3b)
+
+FLUX local, estilo `vfx` em fundo preto (`art/prompts/lote24-votos.json`, com o processamento de cada um no campo
+`processo`); sem PixelLab. Cinco texturas novas em `src/assets/fx/`:
+
+- `brasa.png` (32×32, cinza): a brasa guardada da Pira Adormecida no chão e as que orbitam a heroína; a arena tinge de
+  apagada (vermelho escuro) a viva (laranja) conforme a pira enche.
+- `pira.png` (63×96): a coluna de fogo de cada brasa quando a suprema detona a pira; âncora no pé, altura variando ±15%.
+  No máximo 32 colunas por detonação (16 com "Reduzir tremidas e flashes"): com 60 a sala virava uma parede de fogo.
+- `bloqueio.png` (21×48, cinza): as duas sementes vieram como **anel inteiro**; fica só o terço direito, com o traço
+  engrossado (`scripts/art/votos.mjs arco`), girado na arena para o lado de quem bateu. Fica a 13 px do centro da
+  heroína: mais perto, a cópia dela que a mantém legível por cima dos efeitos cobria o arco.
+- `racha.png` (64×64, cinza): o FLUX desenhou um estouro de pedra com miolo de lava; a luz simples do `fx.mjs` deixava
+  um miolo branco e as linhas sumiam. `scripts/art/votos.mjs racha` guarda só as linhas quentes (vermelho bem acima do
+  azul), apaga o miolo e reduz pelo máximo de cada bloco (a linha de 1 px sobrevive). Usada no chão rachado (Passo
+  Sísmico, Réplica) e nos veios da Ruína em Cadeia na heroína.
+- `sangue.png` (67×64): estouro de sangue da Hemorragia e do Gume Afiado (camada do chão, mistura normal).
+
+**Veios na heroína:** atlas feito uma vez, na primeira vez que a Ruína em Cadeia aparece: a rachadura repetida pelo
+atlas inteiro numa tela própria e recortada pelos pixels **escuros** da heroína (`veinPixels`): somado em cima do cabelo
+branco e da lâmina clara, o laranja virava mancha. Lição: `source-in` no canvas apaga a tela inteira a cada
+`drawImage`, então o recorte tem de ser um desenho só (a primeira versão só guardava o último ladrilho).
+
+Antes e depois de cada item: `art/raw/fx-vitrine/f3b-comparacao/` (capturas da vitrine `tests/browser/votos.test.ts`,
+nas mesmas condições: ticker parado na captura, IA da heroína sem skills).

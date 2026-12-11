@@ -349,3 +349,24 @@ O que entrou:
 - Contrato ético: a emboscada prende a heroína na sala, mas o recuo por mortes vale ali como em qualquer sala, e quem fica
   parado não perde nada.
 - Sala de enxame (2026-12-11): o estouro em massa é o momento de recompensa que o usuário apontou ("a build explodindo a tela"); é anunciada na rota, não tem prazo nem castigo por perder e o drop vem do Conjurador, à vista.
+## Etapa do visual dos Votos (2026-12-11, frente F3b)
+
+Referências desta etapa: o padrão "carregar e liberar" do catálogo de *game juice*
+([Charge and release](https://gamejuice.pages.dev/patterns/charge-and-release): a antecipação aumenta o valor percebido da
+liberação, a liberação cresce com a carga, e **entregar pouco depois de uma carga forte é pior do que não carregar**); o
+princípio de antecipação aplicado a jogo ([Adding weight, part 2: anticipation](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-2-anticipation));
+e o levantamento sobre *juice* de Pichlmair e Johansen ([arXiv 2011.09201](https://arxiv.org/abs/2011.09201)): feedback
+demais esconde o que importa na mecânica, então a carga precisa continuar legível.
+
+- [x] **Carga à vista o tempo todo** (Pira Adormecida): cada abate deixa uma brasa no chão, apagada no começo e cada vez
+      mais viva; perto do teto (75%) as brasas soltam faíscas. Quem joga vê a pira encher sem abrir tela nenhuma (gradiente
+      da meta da etapa anterior, agora no chão da arena).
+- [x] **A liberação nunca entrega pouco**: a detonação é sempre o tratamento completo (inspiração de 0,14 s com as brasas
+      acendendo brancas, colunas de fogo do centro para fora, onda, clarão, pausa, tremida, "×N" das brasas e som próprio),
+      fora da regra relativa do estouro em massa, que podia rebaixá-la a "médio".
+- [x] **Cadeia que cresce até o fim**: os 8 elos da Ruína em Cadeia têm cor, tamanho e tom próprios (o 8º é azul, a chama
+      mais quente), para o elo mais fundo valer mais que o 4º.
+- [x] **Escolha visível no corpo**: cada Voto deixa uma marca discreta e permanente na heroína (a decisão de build aparece
+      na arena, não só na ficha).
+- Contrato ético: nenhum efeito novo esconde a heroína nem pisca forte ("Reduzir tremidas e flashes" para o pulso, o reflexo
+      e as faíscas; a intensidade dos efeitos apaga as brasas só até a metade, porque elas são informação).
