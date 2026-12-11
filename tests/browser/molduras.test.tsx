@@ -16,7 +16,7 @@ import { openWindow, TAB_ORDER } from '../../src/ui/nav';
 import { BenchPanel, BenchPocket, resetBenchTool } from '../../src/ui/panels/bench';
 import { pushToasts, toastList } from '../../src/ui/toasts';
 import { chronicle } from '../../src/ui/chronicle';
-import { isPortrait, portraitScale } from '../../src/ui/layout';
+import { hudLayout, isPortrait } from '../../src/ui/layout';
 import { RuntimeProvider, type GameClient } from '../../src/ui/runtime';
 import { makeItem } from '../sim/helpers';
 
@@ -32,8 +32,8 @@ afterEach(() => {
   openWindow.value = null;
   chronicle.value = [];
   resetBenchTool();
-  document.documentElement.classList.remove('retrato');
-  document.documentElement.style.removeProperty('--k');
+  document.documentElement.classList.remove('retrato', 'hud-estreito');
+  for (const v of ['--k', '--box-w', '--box-h']) document.documentElement.style.removeProperty(v);
 });
 
 describe('molduras do kit no navegador (lote C da F8)', () => {
@@ -187,8 +187,7 @@ describe('abas e menu do HUD com a peça do botão (lote C2 da F8)', () => {
     // Assert
     expect(unreachable(buttons)).toEqual([]);
     expect(buttons.map(frame)).toEqual(TAB_ORDER.map((id) => (id === 'inventory' ? 'botao-aceso' : 'botao')));
-    // em pé o ícone fica na caixa de 28 px de antes (fora da escala inteira): ícones nativos de 28 px ficam para depois
-    if (tela === '1440') expect(blurred(buttons)).toEqual([]);
+    expect(blurred(buttons)).toEqual([]);
     expect(onRim(buttons)).toEqual([]);
     expect(badgesOut(buttons)).toEqual([]);
   });
@@ -222,9 +221,14 @@ describe('abas e menu do HUD com a peça do botão (lote C2 da F8)', () => {
 async function arrange(w: number, h: number): Promise<void> {
   await page.viewport(w, h);
   setLang('pt-BR');
-  const portrait = isPortrait(w, h);
+  // o arranjo do HUD como o App monta (F10: escala inteira); o celular em pé com a densidade 2 dele, como no layout.test
+  const { portrait, box, k, wide } = hudLayout(w, h, isPortrait(w, h) ? 2 : 1);
+  const st = document.documentElement.style;
   document.documentElement.classList.toggle('retrato', portrait);
-  document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+  document.documentElement.classList.toggle('hud-estreito', !wide);
+  st.setProperty('--box-w', `${box.width}px`);
+  st.setProperty('--box-h', `${box.height}px`);
+  st.setProperty('--k', String(k));
 }
 
 async function hud(w: number, h: number): Promise<{ c: GameClient; state: StateSnapshot }> {

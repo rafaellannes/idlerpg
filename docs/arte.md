@@ -607,3 +607,5 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
     mesma peça;
   - ícones de menu de 28 px;
   - a janela em pé usa a moldura a 14 px (1×), mas os botões dentro dela estão a 2×.
+- **Depois do HUD em escala inteira da F10:** o menu em pé tem 56 px, e os ícones ficam no tamanho nativo também ali.
+  A caixa de 28 px saiu.

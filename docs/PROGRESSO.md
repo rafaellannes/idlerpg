@@ -1523,3 +1523,10 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   - `.escolha`, `.passo` e as abas de dentro das telas com a mesma peça;
   - ícones de menu de 28 px;
   - a janela em pé a 1×, com os botões a 2×.
+- **Rebase do C2 sobre o HUD em escala inteira da F10 (bec5e2f):**
+  - mantidos o `--k` inteiro, o menu em 5 colunas e a faixa de avisos da F10;
+  - o menu em pé passou a ter 56 px, com os ícones no tamanho nativo. A caixa de 28 px e a borda zerada que o C2
+    punha em pé saíram;
+  - a vitrine monta o arranjo como o App (`hudLayout`, com a densidade 2 no celular em pé);
+  - verificação: typecheck, lint, `npm test` (1763), `test:browser` 350 de 350 (com o "HUD em escala inteira", 30 de
+    30) e build (4441,9 KB no download inicial; 5755,6 de 6144 KB no total).
