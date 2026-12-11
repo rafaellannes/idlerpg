@@ -10,7 +10,7 @@ import { DATA } from '../../src/sim/data';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
-import { BottomBlock, Chronicle, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, RoomTrail, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { openWindow, TAB_ORDER, type TabId } from '../../src/ui/nav';
@@ -987,6 +987,61 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     // Assert
     expect(sent[0]).toEqual({ type: 'setLoadout', slot: 0, skillId: other.id });
     expect(sent[1]).toMatchObject({ type: 'setInsignia', index: 1, skillId: other.id }); // depois da troca, a tela mostra a skill que entrou
+  });
+});
+
+describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('no nível 3 com 1 ponto: o guia aponta para Talentos e a tela de Skills diz o motivo e leva até lá ($tela)', async ({ tela, w, h }) => {
+    // Arrange: heroína nova (guia ligado), nível 3, 1 ponto de skill e nenhum de atributo
+    await page.viewport(w, h);
+    const portrait = isPortrait(w, h);
+    document.documentElement.classList.toggle('retrato', portrait);
+    document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.level = 3;
+    g.char!.skillPoints = 1;
+    g.char!.attrPoints = 0;
+    g.apply({ type: 'setAi', ai: g.char!.ai }); // um comando qualquer atualiza o guia e libera Skills e Talentos, como subir de nível
+    const state = buildState(g, []);
+    const tabs = TAB_ORDER.filter((id) => state.tabs.includes(id === 'talents' ? 'skills' : id) || id === 'settings');
+
+    // Act: o HUD com o balão do guia
+    render(
+      <RuntimeProvider value={{ client: client(), sfx: null }}>
+        <div class={`jogo guia-${state.guide?.id}`}><div class="hud-raiz">
+          <MenuDock state={state} tabs={tabs} dots={{}} /><GuideBubble state={state} tabs={tabs} /><HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+        </div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const bubble = (await waitFor(() => document.querySelector<HTMLElement>('.guia-balao')))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/ponto-sem-destino-guia-${tela}.png` });
+    const target = document.querySelector<HTMLElement>('.menu button.guia-alvo');
+    const bubbleText = bubble.textContent ?? '';
+    render(null, host());
+    // e a tela de Skills
+    mountSkillScreen(state);
+    const go = (await waitFor(() => [...document.querySelectorAll<HTMLElement>('.skl .sem-destino .btn')][0]))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/ponto-sem-destino-skills-${tela}.png` });
+
+    // Assert
+    expect(state.guide).toMatchObject({ id: 'skillsTalents', target: 'talents' });
+    expect(target?.getAttribute('aria-label')).toBe('Talentos');
+    expect(bubbleText).toContain('Talentos');
+    expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. Gaste o ponto em Talentos.');
+    expect(outside([go])).toEqual([]);
+    expect(covered([go])).toEqual([]);
   });
 });
 
