@@ -463,7 +463,8 @@ export function UpgradeButton({ state }: { state: StateSnapshot }) {
       <button type="button" class="melhorias" aria-describedby="melhorias-lista" onClick={() => void act({ type: 'equipUpgrades' })}>
         {t('hud.equipUpgrades')}<b class="num">{state.upgrades}</b>
       </button>
-      <ul id="melhorias-lista" class="melhorias-lista" role="tooltip">
+      {/* a dica é um div: role=tooltip não cabe num <ul> (axe, achado da F10c); a lista vai dentro */}
+      <div id="melhorias-lista" class="melhorias-lista" role="tooltip"><ul>
         {state.upgradePlan.map((p) => {
           const it = byId.get(p.itemId);
           return (
@@ -474,7 +475,7 @@ export function UpgradeButton({ state }: { state: StateSnapshot }) {
             </li>
           );
         })}
-      </ul>
+      </ul></div>
     </div>
   );
 }

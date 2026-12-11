@@ -1337,7 +1337,18 @@ describe('arena no celular em pé (pedido da coordenação: a arena com pelo men
 // ─────────────── HUD em escala inteira (pedido da coordenação, achado da F8: 0,84 em 1440×900 borrava a pixel art) ───────────────
 
 /** Uma peça de pixel art do HUD e quantos pixels CSS cada pixel da arte ocupa (com os transforms de todos os ancestrais). */
-interface PecaPx { el: Element; nome: string; sx: number; sy: number }
+/** `de`: de onde veio a escala (tamanho natural, caixa, atributos, carregada, transforms dos ancestrais), para a falha dizer a causa. */
+interface PecaPx { el: Element; nome: string; sx: number; sy: number; de: string }
+
+/** Os transforms do elemento e dos ancestrais que têm algum (a escala acumulada vem deles). */
+function transformsDe(e: Element): string {
+  const out: string[] = [];
+  for (let a: Element | null = e; a; a = a.parentElement) {
+    const t = getComputedStyle(a).transform;
+    if (t && t !== 'none') out.push(`${a.tagName.toLowerCase()}.${String(a.className).split(' ')[0]}=${t}`);
+  }
+  return out.join(' < ') || 'sem transform';
+}
 
 /** Escala acumulada dos transforms do elemento e dos ancestrais, sem a rotação (módulo da 1ª coluna de cada matriz). */
 function escalaAcumulada(e: Element): number {
@@ -1375,6 +1386,16 @@ async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
   };
   const urlDe = (v: string) => /url\("?([^")]+)"?\)/.exec(v)?.[1] ?? null;
   const nomeDe = (e: Element, fonte: string) => `${e.parentElement?.className ?? ''} > ${e.tagName.toLowerCase()}.${e.className} [${fonte.split('/').pop()}]`;
+  // Espera toda <img> da raiz terminar de carregar: a que ainda carregava ficava fora da conta, sem aviso (máquina
+  // carregada; caso "máquina carregada" no HUD em escala inteira). Uma que não carrega nunca vira erro com o nome dela.
+  const fim = performance.now() + 5000;
+  for (;;) {
+    const faltam = [...raiz.querySelectorAll('img')].filter((i) => !(i.complete && i.naturalWidth > 0));
+    if (faltam.length === 0) break;
+    if (performance.now() > fim) throw new Error(`imagens sem carregar: ${faltam.map((i) => i.getAttribute('src') ?? '(sem endereço)').join(', ')}`);
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  await new Promise((r) => requestAnimationFrame(r));
   const out: PecaPx[] = [];
   for (const e of raiz.querySelectorAll('*')) {
     if (!visivel(e)) continue;
@@ -1385,13 +1406,15 @@ async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
       const ch = e.offsetHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
       // object-fit contain/scale-down: a arte cabe inteira, na mesma escala nos dois eixos
       const fit = s.objectFit === 'contain' || s.objectFit === 'scale-down' ? Math.min(cw / e.naturalWidth, ch / e.naturalHeight, s.objectFit === 'scale-down' ? 1 : Infinity) : null;
-      out.push({ el: e, nome: nomeDe(e, e.currentSrc), sx: (fit ?? cw / e.naturalWidth) * k, sy: (fit ?? ch / e.naturalHeight) * k });
+      const de = `natural ${e.naturalWidth}×${e.naturalHeight}, caixa ${cw}×${ch}, atributos ${e.getAttribute('width')}×${e.getAttribute('height')}, ajuste ${s.objectFit}, ${transformsDe(e)}`;
+      out.push({ el: e, nome: nomeDe(e, e.currentSrc), sx: (fit ?? cw / e.naturalWidth) * k, sy: (fit ?? ch / e.naturalHeight) * k, de });
     }
     if (s.borderImageSource && s.borderImageSource !== 'none') {
       const slice = parseFloat(s.borderImageSlice);
       const w = s.borderImageWidth.split(' ')[0]!;
       const px = w.endsWith('px') ? parseFloat(w) : parseFloat(w) * parseFloat(s.borderTopWidth);
-      out.push({ el: e, nome: `${nomeDe(e, urlDe(s.borderImageSource) ?? '')} (moldura)`, sx: (px / slice) * k, sy: (px / slice) * k });
+      out.push({ el: e, nome: `${nomeDe(e, urlDe(s.borderImageSource) ?? '')} (moldura)`, sx: (px / slice) * k, sy: (px / slice) * k,
+        de: `fatia ${s.borderImageSlice}, largura ${s.borderImageWidth}, ${transformsDe(e)}` });
     }
     const fundo = urlDe(s.backgroundImage);
     if (fundo && s.imageRendering === 'pixelated') {
@@ -1399,7 +1422,7 @@ async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
       const [bx, by] = s.backgroundSize.split(' ');
       const sx = bx?.endsWith('px') ? parseFloat(bx) / nw : 1;
       const sy = by?.endsWith('px') ? parseFloat(by) / nh : sx;
-      out.push({ el: e, nome: `${nomeDe(e, fundo)} (fundo)`, sx: sx * k, sy: sy * k });
+      out.push({ el: e, nome: `${nomeDe(e, fundo)} (fundo)`, sx: sx * k, sy: sy * k, de: `natural ${nw}×${nh}, tamanho ${s.backgroundSize}, ${transformsDe(e)}` });
     }
   }
   return out;
@@ -1407,6 +1430,8 @@ async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
 
 /* As moedas, a aba do Mercador e o conteúdo das salas na rota, que esperavam arte na densidade do HUD, ganharam ícones à
    mão em 1× (F8): agora contam como qualquer outra peça. */
+/** Atraso de cada <img> no caso da máquina carregada (o teste não espera esse tempo: espera as imagens carregarem). */
+const IMG_ATRASO_MS = 400;
 
 /** Os grupos do HUD na paisagem; os globos saem da barra, então contam à parte. */
 const GRUPOS_HUD = ['.heroi', '.zona', '.direita', '.cronica', '.g-vida', '.bloco', '.g-furia', '.g-mana', '.dock', '.hud-raiz .death-card', '.toast'];
@@ -1445,8 +1470,9 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
   const RESUMO: MapReport = { content: 'z1', ticks: 1240, kills: 41, xp: 5120, gold: 312, items: 4, rewards: [],
     best: { id: 'melhor', baseId: 'broadsword', rarity: 1, name: null, better: true, unique: null } };
   it.each(CENAS_HUD.flatMap((cena) => TELAS_HUD.map((t) => ({ cena, ...t }))))('$cena em $tela: toda pixel art do HUD em escala inteira na tela, sem grupo sobre outro', async ({ cena, tela, w, h, dpr }) => {
-    // Arrange
+    // Arrange: a janela de verdade com o tamanho do caso antes de montar (as regras @media seguem ela, não o hudBoxFor)
     await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
     const k = hudBoxFor(w, h, dpr);
     const low = document.documentElement.classList.contains('hud-baixo');
     setLang('pt-BR');
@@ -1487,7 +1513,9 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
     const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 0.02 && v > 0.98;
     expect(inteiro(k * dpr)).toBe(true);
     const fracionarias = pecas.filter((p) => !(inteiro(p.sx * dpr) && inteiro(p.sy * dpr)))
-      .map((p) => `${p.nome} ${(p.sx * dpr).toFixed(3)}×${(p.sy * dpr).toFixed(3)}`);
+      .map((p) => `${p.nome} ${(p.sx * dpr).toFixed(3)}×${(p.sy * dpr).toFixed(3)} (${p.de}; janela ${innerWidth}×${innerHeight})`);
+    // (falhou 1 vez em 397 na suíte inteira da F10c, sem a lista guardada; não se repetiu em 197 rodadas com a máquina
+    // ocupada: a mensagem leva a origem de cada escala para a próxima vez dizer a causa)
     expect(fracionarias).toEqual([]);
     expect(pecas.length).toBeGreaterThan(cena === 'covil-chefe' ? 20 : 12);
     expect(pecas.filter((p) => p.el.matches('.moeda-icone')).length).toBe(3); // as moedas entram na conta (esperavam arte 1×)
@@ -1530,6 +1558,40 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       }
     }
     expect(sobre).toEqual([]);
+  });
+
+  // Máquina carregada: as <img> do HUD ainda carregavam na hora da medida, e ela pulava, sem dizer, toda imagem sem
+  // carregar ("morte em 768×1024" com 3 peças em 1 de 4 rodadas; a medida da escala inteira passava sem medir as imagens).
+  // Aqui cada imagem recebe o endereço só depois de um atraso, como numa máquina ocupada; a medida espera todas.
+  it('máquina carregada: a medida espera as imagens do HUD carregarem e mede todas', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    await waitFor(() => (innerWidth === 1440 && innerHeight === 900 ? true : null));
+    hudBoxFor(1440, 900);
+    setLang('pt-BR');
+    const g = cenaGame('patio');
+    const c = client();
+    c.hud.value = buildFrame(g);
+    await playCena('patio', g, (gg) => { const f = buildFrame(gg); if (f) c.hud.value = f; return f; }, 0);
+    const st = signal<StateSnapshot>(buildState(g, []));
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+    const atraso = vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLImageElement, v: string) {
+      setTimeout(() => src.set!.call(this, v), IMG_ATRASO_MS);
+    });
+    try {
+      // Act
+      render(<RuntimeProvider value={{ client: c, sfx: null }}><TelaDoJogo st={st} /></RuntimeProvider>, host());
+      await allFonts();
+      await new Promise((r) => requestAnimationFrame(r));
+      const pecas = await pecasPixelArt(document.querySelector('.hud-raiz')!);
+
+      // Assert: toda <img> à vista no HUD entrou na conta
+      const imgs = [...document.querySelectorAll<HTMLImageElement>('.hud-raiz img')].filter(visivel);
+      expect(imgs.length).toBeGreaterThan(10);
+      expect(imgs.filter((i) => !pecas.some((p) => p.el === i)).map((i) => i.src.split('/').pop())).toEqual([]);
+    } finally {
+      atraso.mockRestore();
+    }
   });
 });
 
@@ -2460,6 +2522,42 @@ describe('Skills no navegador (barra, trilha de ranks, Insígnias)', () => {
     // Assert
     expect(sent[0]).toEqual({ type: 'setLoadout', slot: 0, skillId: other.id });
     expect(sent[1]).toMatchObject({ type: 'setInsignia', index: 1, skillId: other.id }); // depois da troca, a tela mostra a skill que entrou
+  });
+});
+
+// F10c (axe): o <ul id="melhorias-lista" role="tooltip"> do botão "Equipar melhorias" punha num <ul> um papel que ele não
+// aceita ("incompleto" com a lista escondida, violação com ela à vista).
+describe('botão de melhorias: a dica tem um papel que o elemento aceita', () => {
+  afterEach(() => { document.documentElement.style.removeProperty('--k'); });
+
+  it('o alvo do aria-describedby é a dica (role=tooltip) e não é ul, ol nem li; a lista dentro dela segue sem marcador', async () => {
+    // Arrange: dois peitos na bolsa, um deles melhor que o equipado
+    await page.viewport(1440, 900);
+    hudBoxFor(1440, 900);
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.char!.inventory.push(...[20, 30].map((ilvl) => makeItem({ baseId: 'cuirass', rarity: 1, ilvl })));
+    const state = buildState(g, []);
+
+    // Act: o teclado chega ao botão
+    render(<RuntimeProvider value={{ client: client(), sfx: null }}><div class="jogo"><div class="hud-raiz"><BottomBlock state={state} /></div></div></RuntimeProvider>, host());
+    const botao = (await waitFor(() => document.querySelector<HTMLButtonElement>('.melhorias')))!;
+    botao.focus();
+    await new Promise((r) => requestAnimationFrame(r));
+
+    // Assert
+    const dica = document.getElementById(botao.getAttribute('aria-describedby') ?? '')!;
+    expect(dica).not.toBeNull();
+    expect(dica.getAttribute('role')).toBe('tooltip');
+    expect(['UL', 'OL', 'LI']).not.toContain(dica.tagName);
+    expect(visivel(dica)).toBe(true);
+    expect(dica.textContent).toMatch(/Peito/);
+    const lista = dica.querySelector('ul')!;
+    expect(getComputedStyle(lista).listStyleType).toBe('none');
+    expect(getComputedStyle(lista).marginTop).toBe('0px');
+    expect(getComputedStyle(lista).paddingLeft).toBe('0px');
+    expect(dica.querySelectorAll('li').length).toBe(state.upgradePlan.length);
   });
 });
 

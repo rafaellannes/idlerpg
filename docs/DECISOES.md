@@ -1327,3 +1327,18 @@ Formato: data — decisão — por quê.
     para as letras de Alegreya), não estimado pelo número de letras.
   - **"OK" escolhido no desenho** (a classe `.retrato` lida a cada segundo), e não por CSS com os dois rótulos: o nome
     acessível fica igual ao texto visível, e os testes de componente sem CSS seguem lendo "Entendi".
+- **2026-12-11 — A medida da pixel art espera as imagens carregarem (teste intermitente do HUD em escala inteira, pedido
+  da coordenação).** A F10c viu "morte em 1840×1035" falhar 1 vez em 397, na checagem de escala inteira, sem a lista
+  guardada. A causa demonstrada: a medida (`pecasPixelArt`) corria depois das fontes e de 1 quadro, mas não esperava as
+  `<img>` do HUD, e pulava sem aviso toda imagem que ainda carregava.
+  - Na repetição com a máquina ocupada, "morte em 768×1024" e mais 2 casos ficaram com 3 a 6 peças. Todas as `<img>`
+    estavam sem carregar.
+  - **Correção.** A medida espera toda `<img>` da raiz carregar (até 5 s; a que não carrega vira erro com o endereço).
+  - **Teste novo, "máquina carregada".** Cada imagem recebe o endereço 400 ms depois de montar. Falhava sem a correção
+    (12 imagens fora da conta).
+  - **Na falha,** a mensagem leva a origem de cada escala (tamanho natural, caixa, atributos, transforms) e a janela.
+  - **Espera por condição.** O caso só monta quando a janela já tem o tamanho dele (as regras `@media` seguem a janela).
+  - A escala fracionária de 1840 não se repetiu em 197 rodadas; não se provou que era a mesma janela de tempo.
+- **2026-12-11 — A dica do botão "Equipar melhorias" é um `div` com `role=tooltip` e a lista dentro (axe, achado da
+  F10c).** `role=tooltip` num `<ul>` não vale: o axe marcava "incompleto" com a lista escondida e violação com ela à
+  vista. O `aria-describedby` do botão aponta para o `div`.

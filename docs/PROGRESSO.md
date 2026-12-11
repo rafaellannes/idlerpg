@@ -1790,5 +1790,28 @@ nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora 
   Falhava antes nos três casos.
 - **Jogo de verdade** (`docs/auditoria/2026-12-11-f10/guia-em-pe/`): 0% da arena coberta em todas as fases, axe sem
   violação e nenhum erro de página.
-- **Resultados:** RESULTADOS
+- **Resultados:** typecheck e lint limpos; unitários 1770 de 1770; navegador 461 de 462 (a falha é a de
+  `manchas.test.ts`, da seção abaixo).
 - **Resolvido junto:** o texto em 1,3× já não leva a dica até o meio da arena em pé.
+
+## Dica do botão de melhorias e teste intermitente do HUD, frente F10 (2026-12-11)
+
+- **Dica de "Equipar melhorias"** (achado da F10c no axe): `<div role="tooltip">` com o `<ul>` dentro, sem margem nem
+  marcador. Teste de navegador: o alvo do `aria-describedby` do botão tem `role=tooltip`, não é `ul`, `ol` nem `li`,
+  aparece com o foco e a lista segue sem marcador. Falhava antes.
+- **Teste intermitente "morte em 1840×1035"** (1 falha em 397 na suíte da F10c, na checagem de escala inteira):
+  - a medida da pixel art não esperava as `<img>` do HUD carregarem, e pulava sem aviso as que ainda carregavam. Na
+    repetição com a máquina ocupada, 3 casos ficaram com 3 a 6 peças e todas as imagens sem carregar;
+  - agora ela espera toda `<img>` carregar. O caso novo "máquina carregada" (imagens com 400 ms de atraso) falhava sem a
+    correção;
+  - o caso só monta com a janela já no tamanho dele;
+  - a falha diz a origem de cada escala.
+  - **Medido:**
+    - antes, 52 casos × 13 rodadas deram 3 falhas;
+    - depois, 676 de 676;
+    - a escala fracionária de 1840 não se repetiu em 197 rodadas (104 neste branch e 93 na árvore do master a56c77d2).
+- **Achado para outra frente:** `tests/browser/manchas.test.ts`, "pico: a horda caindo em levas…", falhou 1 vez na
+  suíte inteira ("quadro 18: selo e mais 0 solto(s), contador 1"). Passou 2 de 2 sozinho. É da arena (6c25d8a1), fora
+  desta frente.
+- **Resultados:** typecheck e lint limpos; unitários 1770 de 1770; navegador 463 de 464. A falha é de novo a de
+  `manchas.test.ts`: caiu nas duas suítes inteiras desta frente e passa sozinha.
