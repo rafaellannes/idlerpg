@@ -469,6 +469,18 @@ Formato: data — decisão — por quê.
   - **Regra** (`src/sim/crucible.ts`): a base (bolsa ou equipada) e 1 ou 2 doadoras do mesmo tipo, sem Abrasado nem Comum; a doadora não pode estar travada. A base dá tipo, nível, raridade, Têmpera e número de afixos (no mínimo os marcados, no teto da raridade). Cada marcado vem com a chance da tabela pelo número de marcados (`economy.json → crucible.keepChance`: 85, 65, 45, 30 e 20%) e mantém tier e valor. O resto é sorteado no pool da peça, sem repetir afixo nem stat, no tier do nível da base, com peso ×3 (`familyBias`) nas famílias de afixo que as peças de entrada tinham (`affixes.json → families`: ataque físico, fogo, frio, raio, defesa, resistência e utilidade). As doadoras somem e a equipada deixa o espaço vazio. Custo: 30 de Cinza por peça × o nível do item, como a Têmpera. Sorteio pela semente e pelas ações da base e pelas sementes das doadoras.
   - **Comandos:** `crucibleSet` guarda a seleção da tela, só na sessão, como o `benchSelect`. `recombine` leva base, doadoras e marcados nos campos e é validado pela mesma função da prévia; pede confirmação (`confirm.crucible`) quando uma doadora é Primorosa ou está equipada.
   - **Snapshot** `crucible`, na raiz: a seleção, as peças que entram com o motivo, os afixos para manter (marcado ou bloqueado, com o motivo), a prévia (chance de cada marcado e de todos, sorteados no mínimo e no máximo, teto de marcados, custo, e de que família vem o resto) e a última fusão (item novo, "veio", "novo" ou "caiu" por afixo, e a diferença dos três números com a base equipada). Formato combinado com a F10b.
+  - **Mira medida** (Primoroso no nível 44; chance de sair uma peça com 2 stats úteis à build; 20 mil sorteios por casa):
+
+    | Espaço / build | Drop ou Reforja | Grampo (1 útil preso) | Crisol, 1 marcado | Crisol, 2 marcados |
+    | --- | --- | --- | --- | --- |
+    | Arma / Sangue | 50% | 73% | 74% | 85% |
+    | Arma / Martelo | 17% | 43% | 42% | 67% |
+    | Amuleto / Sangue | 16% | 43% | 43% | 67% |
+    | Amuleto / Martelo | 11% | 36% | 34% | 61% |
+    | Anel / Sangue | 8% | 29% | 30% | 59% |
+    | Anel / Martelo | 5% | 23% | 23% | 56% |
+
+    Com 1 marcado, o Crisol empata com o Grampo: perde os 15% de chance de o marcado não vir e recupera com o peso das famílias. O ganho próprio dele é juntar 2 peças, cada uma com um afixo bom: 56–85%, contra 5–50% no drop.
   - **Medido** (bot que funde só peças da bolsa e veste o resultado se for melhor; 10 h, sementes 1 e 3; `botOptions.crucible`, desligado no simulador padrão):
     - consumo: 3,5–9,6 fusões por hora, uma doadora cada, e 1,1–3,2 mil de Cinza por hora;
     - a Cinza no fim de 10 h cai de 19–40 mil para 4–26 mil: o Crisol é o destino da Cinza parada;
