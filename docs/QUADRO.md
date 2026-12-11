@@ -144,6 +144,10 @@ As configurações 5176–5179 estão no branch da coordenação; uma frente que
 - 2026-12-10: F0b terminou (`87ee534`, `bdefd73`); `combat.ts` livre, F4 parte A aberta. F3 segue esperando a F0a
   (`arena.ts`, `room.ts`, `rooms.json`, `snapshot.ts`, `snapshots.ts` e `schemas.ts` ainda sem commit na pasta principal).
 
+## Pendência de navegador (pausa da F8, 2026-12-11)
+
+- Filtro (4d7e2bd) integrado sem `test:browser` durante a pausa pedida pela F8 (VRAM). Rodar `npm run test:browser` no master assim que a F8 liberar, antes da próxima integração de tela.
+
 ## Versão de teste para o usuário (2026-12-11, usuário: "sem pressa, quero uma versão divertida")
 
 Não sai versão parcial. A versão só vai para o usuário com tudo abaixo no master, conferido pela coordenação jogando e medindo:
