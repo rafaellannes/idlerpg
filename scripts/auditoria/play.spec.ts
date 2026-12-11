@@ -66,9 +66,28 @@ async function advance(page: Page, ticks: number): Promise<void> {
 }
 
 /** Abre uma janela pelo botão do menu (funciona no celular, onde não há teclado). */
+/**
+ * Telas que não estão na barra do HUD (o Mercador: em pé a barra só cabe 8): abre a Tela do Herói pelo Equipamento e
+ * troca pelo trilho.
+ */
+async function openFromRail(page: Page, label: string): Promise<boolean> {
+  const tab = page.locator(`.tela-heroi .trilho button[aria-label="${label}"]`);
+  if (!(await tab.count())) {
+    const first = page.locator('nav.menu button[aria-label="Equipamento"]');
+    if (!(await first.count())) return false;
+    await first.click();
+    await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
+  }
+  if (!(await tab.count())) return false;
+  await tab.click();
+  await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
+  await new Promise((r) => setTimeout(r, 200));
+  return true;
+}
+
 async function openTab(page: Page, label: string): Promise<boolean> {
   const btn = page.locator(`nav.menu button[aria-label="${label}"]`);
-  if (!(await btn.count())) return false;
+  if (!(await btn.count())) return openFromRail(page, label);
   if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
   await page.locator('.janela').waitFor({ timeout: 3000 });
   await sleep(150);
@@ -199,7 +218,7 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
   });
 
   await step('todas as janelas (estado normal)', async () => {
-    for (const [label, tela] of [['Equipamento', 'inventario'], ['Atributos', 'atributos'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
+    for (const [label, tela] of [['Equipamento', 'inventario'], ['Atributos', 'atributos'], ['Skills', 'skills'], ['Filtro', 'filtro'], ['Bancada', 'bancada'], ['Mercador', 'mercador'], ['Mapas', 'mapas'], ['Ruptura', 'ruptura'], ['Opções', 'opcoes']] as const) {
       // Janela ainda trancada pelo progresso (a Ruptura só abre depois do Salão) não é falha: fica anotada.
       if (!(await openTab(page, label))) { m[`trancada:${label}`] = true; continue; }
       await shot(page, tela, w, 'normal');
@@ -240,10 +259,11 @@ async function testRun(browser: Browser, base: string, w: number): Promise<void>
       await shot(page, 'bancada', w, tool);
     }
     m.crafted = crafted;
-    // Mercador provisório dentro da Bancada (até a tela própria do Mercador no trilho)
-    await page.locator('.bc-mercador-abrir').click();
+    await closeTab(page);
+    // Mercador: tela própria no trilho (esqueleto aprovado)
+    await openTab(page, 'Mercador');
     await sleep(150);
-    await shot(page, 'bancada-mercador', w, 'normal');
+    await shot(page, 'mercador', w, 'normal');
     await closeTab(page);
   });
 

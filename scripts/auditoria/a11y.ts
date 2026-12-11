@@ -22,7 +22,7 @@ if (!AXE) throw new Error('defina AXE_PATH com o caminho do axe.min.js (pacote a
 const axeSource = readFileSync(AXE, 'utf8');
 const OUT = outDir('a11y');
 const SHOTS = outDir('screens');
-const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Talentos', 'Filtro', 'Bancada', 'Mapas', 'Ruptura', 'Opções'];
+const WINDOWS = ['Equipamento', 'Atributos', 'Skills', 'Talentos', 'Filtro', 'Bancada', 'Mercador', 'Mapas', 'Ruptura', 'Opções'];
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -45,9 +45,28 @@ async function runAxe(page: Page, screen: string): Promise<ScreenResult> {
   return { screen, violations: trim(r.violations), incomplete: r.incomplete.map((i) => ({ id: i.id, count: i.nodes.length })), passes: r.passes.length };
 }
 
+/**
+ * Telas que não estão na barra do HUD (o Mercador: em pé a barra só cabe 8): abre a Tela do Herói pelo Equipamento e
+ * troca pelo trilho.
+ */
+async function openFromRail(page: Page, label: string): Promise<boolean> {
+  const tab = page.locator(`.tela-heroi .trilho button[aria-label="${label}"]`);
+  if (!(await tab.count())) {
+    const first = page.locator('nav.menu button[aria-label="Equipamento"]');
+    if (!(await first.count())) return false;
+    await first.click();
+    await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
+  }
+  if (!(await tab.count())) return false;
+  await tab.click();
+  await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
+  await new Promise((r) => setTimeout(r, 200));
+  return true;
+}
+
 async function openWindow(page: Page, label: string): Promise<boolean> {
   const btn = page.locator(`nav.menu button[aria-label="${label}"]`);
-  if (!(await btn.count())) return false;
+  if (!(await btn.count())) return openFromRail(page, label);
   if ((await btn.getAttribute('aria-pressed')) !== 'true') await btn.click();
   await page.locator('.tela-heroi').waitFor({ timeout: 3000 });
   await sleep(200);

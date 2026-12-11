@@ -79,6 +79,29 @@ describe('Mercador: garantia de Primoroso da aposta', () => {
   });
 });
 
+describe('Mercador: a peça da última aposta', () => {
+  it('a aposta diz qual peça saiu e conta as apostas; uma peça que chega depois não toma o lugar dela', () => {
+    // Arrange
+    const g = makeGame(5);
+    g.char!.progress.cleared.push('z1');
+    g.eco.grant('gold', 10000, 'teste');
+
+    // Act
+    g.apply({ type: 'gamble', area: 'z1', slot: 'ring' });
+    const first = buildState(g, []).shop.gamble!.last!;
+    g.char!.inventory.push(makeItem({ rarity: 1 }));
+    g.apply({ type: 'gamble', area: 'z1', slot: 'helm' });
+    const second = buildState(g, []).shop.gamble!.last!;
+
+    // Assert
+    expect(first.n).toBe(1);
+    expect(first.item.slot).toBe('ring');
+    expect(g.char!.inventory.some((i) => i.id === first.item.id)).toBe(true);
+    expect(second.n).toBe(2);
+    expect(second.item.slot).toBe('helm');
+  });
+});
+
 // Helpers
 
 /** Bolsa com Comuns e Encantados soltos (rendem) e um Primoroso (não entra em nenhum dos dois lotes). */

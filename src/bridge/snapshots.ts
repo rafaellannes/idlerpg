@@ -422,6 +422,8 @@ export interface StateSnapshot {
       price: number; left: number; max: number; chances: { rarity: number; chance: number }[]; slots: SlotId[]; exquisiteIn: number | null;
       /** A proteção contra azar garante Primoroso na aposta de número `exquisiteAt` sem Primoroso (os gomos da tela). */
       exquisiteAt: number;
+      /** A peça da última aposta (em qualquer área) e um contador: a tela gira e revela a peça quando `n` muda. */
+      last: { item: ItemView; n: number } | null;
       /** Tabela por espaço (com a linha do Abrasado quando o espaço pode dar um) e em até quantas apostas ele sai garantido (0 = não dá). */
       bySlot: Partial<Record<SlotId, { chances: { rarity: number; chance: number }[]; uniqueGuaranteeIn: number }>>;
     } | null;

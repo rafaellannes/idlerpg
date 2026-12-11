@@ -68,19 +68,18 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
   const [hover, setHover] = useState<Hover | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [reveal, setReveal] = useState<{ item: ItemView; spinning: boolean; n: number } | null>(null);
-  const before = useRef<Set<string> | null>(null);
   const gold = state.wallet.gold ?? 0;
   const s = state.shop;
 
-  // A peça da aposta: a que entrou na bolsa depois do comando (a tela só compara as listas, o sorteio é do worker).
+  // A peça da aposta vem do worker (`gamble.last`, com um contador): a cada aposta nova ela gira e para na raridade.
+  // Ao abrir a tela, a aposta antiga não gira de novo.
+  const last = s.gamble?.last ?? null;
+  const seen = useRef(last?.n ?? null);
   useEffect(() => {
-    const prev = before.current;
-    if (!prev) return;
-    const item = state.inventory.find((i) => !prev.has(i.id));
-    if (!item) return;
-    before.current = null;
-    setReveal((r) => ({ item, spinning: true, n: (r?.n ?? 0) + 1 }));
-  }, [state.rev]);
+    if (!last || last.n === seen.current) return;
+    seen.current = last.n;
+    setReveal({ item: last.item, spinning: true, n: last.n });
+  }, [last?.n]);
   useEffect(() => {
     if (!reveal?.spinning) return;
     const id = setTimeout(() => {
@@ -185,12 +184,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
         </div>
 
         {s.gamble ? <Gamble state={state} reveal={reveal} onHover={enter} onLeave={leave} hover={hover}
-          onBet={async (slot) => {
-            before.current = new Set(state.inventory.map((i) => i.id));
-            setReveal(null);
-            const r = await act({ type: 'gamble', area: s.area, slot });
-            if (!r.ok) before.current = null;
-          }} /> : null}
+          onBet={async (slot) => { await act({ type: 'gamble', area: s.area, slot }); }} /> : null}
       </section>
 
       {st ? (

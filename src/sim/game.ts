@@ -161,6 +161,8 @@ export class Game {
    * Última forja na bancada: o item antes, o ganho em fração (DPS e vida efetiva) e, com o item equipado, as diferenças
    * absolutas dos três números da Tela do Herói (Dano, Vida, Defesa), como `compare().abs`.
    */
+  /** Última aposta do Mercador nesta sessão: a peça que saiu e um contador (a tela revela a peça a cada aposta nova). */
+  gambleLast: { item: Item; n: number } | null = null;
   benchLast: { recipe: RecipeId; itemId: string; before: Item; dps: number | null; ehp: number | null; delta: AbsDelta | null; n: number } | null = null;
   /** Últimos comandos aplicados (tick + comando), para reproduzir bugs. Não vai para o save. */
   readonly commandLog: { tick: number; cmd: Command; ok: boolean }[] = [];
@@ -1692,10 +1694,12 @@ export class Game {
     if (unique) {
       const item = generateUnique({ id: this.nextId(), uniqueId: unique, seed, level: area.level, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
       this.receiveUnique(null, c, item, 0, 0);
+      this.gambleLast = { item, n: (this.gambleLast?.n ?? 0) + 1 };
       return { ok: true };
     }
     const item = generateItem({ id: this.nextId(), seed, ilvl: area.level, rarity, slot, src: `gamble:${key}`, tick: this.s.tick, era: this.s.era.id });
     c.inventory.push(item);
+    this.gambleLast = { item, n: (this.gambleLast?.n ?? 0) + 1 };
     this.toast('toast.gamble', rarity >= 2 ? 'good' : 'info', { rarity, base: item.baseId });
     return { ok: true };
   }

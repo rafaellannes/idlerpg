@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
 import { setLang, t } from '../../../src/i18n';
 import { DATA } from '../../../src/sim/data';
-import { MerchantEvent } from '../../../src/sim/events/merchant';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { BenchPanel, resetBenchTool } from '../../../src/ui/panels/bench';
@@ -327,21 +326,6 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
     expect(sent).toContainEqual({ type: 'craft', recipe: 'kindle', itemId: weaponId });
   });
 
-  it('o botão Mercador abre o Mercador (provisório) e Voltar à forja volta', () => {
-    // Arrange
-    const { state } = forge();
-    renderBench(state, fakeClient().client);
-
-    // Act
-    openVendor();
-    const vendor = !!document.querySelector('.bc-mercador');
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar à forja' }));
-
-    // Assert
-    expect(vendor).toBe(true);
-    expect(document.querySelector('.forja')).toBeTruthy();
-  });
-
   it('toda ferramenta tem nome, texto do botão e material com texto (chaves montadas em tempo de execução)', () => {
     // Arrange
     const tools = ['polish', 'temper', 'ascension', 'reforge', 'refine'];
@@ -354,154 +338,13 @@ describe('BenchPanel: a forja (esqueleto aprovado, docs/auditoria/2026-12-10-ui/
   });
 });
 
-describe('BenchPanel: Mercador provisório', () => {
-  it('o Mercador vende os materiais e mostra a carteira', () => {
-    // Arrange
-    const { state } = forge();
-    renderBench(state, fakeClient().client);
-
-    // Act
-    openVendor();
-
-    // Assert
-    expect(screen.getAllByRole('button', { name: /Comprar/ }).length).toBeGreaterThan(0);
-  });
-
-  it('o Mercador mostra a taxa fixa de cada troca e troca tudo de uma vez', () => {
-    // Arrange
-    const { state } = forge(false, (g) => g.eco.grant('ascension', 4, 'teste'));
-    const { client, sent } = fakeClient();
-    renderBench(state, client);
-    openVendor();
-    const row = screen.getByText('1 Pedra de Ascensão → 8 Cinza Arcana').closest('li')!;
-
-    // Act
-    fireEvent.click(within(row).getByRole('button', { name: 'Trocar tudo (4)' }));
-
-    // Assert
-    expect(sent).toContainEqual({ type: 'trade', id: 'ascensionAsh', times: 4 });
-  });
-
-  it('o Mercador mostra o estoque da área e compra a peça escolhida pelo preço dela', () => {
-    // Arrange
-    const { state } = forge(false);
-    const second = state.shop.items[1]!;
-    const { client, sent } = fakeClient();
-    renderBench(state, client);
-    openVendor();
-
-    // Act
-    fireEvent.click(document.querySelectorAll<HTMLElement>('.bc-estoque-grade .slot')[1]!);
-    fireEvent.click(screen.getByRole('button', { name: `Comprar por ${second.price.toLocaleString('pt-BR')} Ouro` }));
-
-    // Assert
-    expect(screen.getByText('Estoque: Pátio em Cinzas')).toBeTruthy();
-    expect(sent).toContainEqual({ type: 'shopBuy', area: 'z1', index: 1 });
-  });
-
-  it('o Mercador mostra as ofertas do Mercador Errante do mapa e compra a escolhida', () => {
-    // Arrange
-    const { state } = forge(false, (g) => {
-      g.tick();
-      const m = new MerchantEvent(11, g.run!.plan.rooms.length, 1, g.run!.roomIndex);
-      m.onMapStart(g.run!);
-      m.met = true;
-      g.run!.events.push(m);
-    });
-    const { client, sent } = fakeClient();
-    renderBench(state, client);
-    openVendor();
-    const offer = state.merchant!.offers[0]!;
-
-    // Act
-    fireEvent.click(within(document.querySelector<HTMLElement>('.bc-errante')!).getAllByRole('button')[0]!);
-
-    // Assert
-    expect(screen.getByText('Mercador Errante (neste mapa)')).toBeTruthy();
-    expect(sent).toContainEqual({ type: 'merchantBuy', index: offer.index });
-  });
-
-  it('a aposta mostra a chance de cada raridade antes e aposta no espaço escolhido', () => {
-    // Arrange
-    const { state } = forge(false, (g) => g.char!.progress.cleared.push('z1'));
-    const { client, sent } = fakeClient();
-    renderBench(state, client);
-    openVendor();
-    const box = document.querySelector<HTMLElement>('.bc-aposta')!;
-
-    // Act
-    fireEvent.click(within(box).getByRole('radio', { name: 'Anel' }));
-    fireEvent.click(within(box).getByRole('button', { name: /^Apostar em Anel/ }));
-
-    // Assert
-    for (const c of state.shop.gamble!.chances) expect(within(box).getByText(`${(Math.round(c.chance * 1000) / 10).toLocaleString('pt-BR')}%`)).toBeTruthy();
-    expect(sent).toContainEqual({ type: 'gamble', area: state.shop.area, slot: 'ring' });
-  });
-
-  it('a aposta mostra quantas apostas faltam para o Primoroso garantido', () => {
-    // Arrange
-    const { state } = forge(false, (g) => {
-      g.char!.progress.cleared.push('z1');
-      g.apply({ type: 'shopView', area: 'z2' });
-      g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 3;
-    });
-    const { client } = fakeClient();
-
-    // Act
-    renderBench(state, client);
-    openVendor();
-
-    // Assert
-    expect(within(document.querySelector<HTMLElement>('.bc-aposta')!).getByText('Primoroso garantido em até 3 apostas')).toBeTruthy();
-  });
-
-  it('a aposta avisa quando a próxima é a garantida e não fala em garantia no Pátio', () => {
-    // Arrange
-    const ready = forge(false, (g) => {
-      g.char!.progress.cleared.push('z1');
-      g.apply({ type: 'shopView', area: 'z2' });
-      g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 1;
-    }).state;
-    const patio = forge(false, (g) => { g.s.pity['gamble:exquisite'] = DATA.economy.gamble.exquisite.guaranteeAt - 1; }).state;
-    const { client } = fakeClient();
-
-    // Act
-    const { unmount } = renderBench(ready, client);
-    openVendor();
-    const now = within(document.querySelector<HTMLElement>('.bc-aposta')!).queryByText('Primoroso garantido nesta aposta');
-    unmount();
-    renderBench(patio, client);
-    openVendor();
-
-    // Assert
-    expect(now).toBeTruthy();
-    expect(within(document.querySelector<HTMLElement>('.bc-aposta')!).queryByText(/Primoroso garantido/)).toBeNull();
-  });
-
-  it('o Mercador troca 3 Insígnias iguais pela escolhida', () => {
-    // Arrange
-    const { state } = forge(false, (g) => g.eco.grant('ins:brutality', 5, 'teste'));
-    const { client, sent } = fakeClient();
-    renderBench(state, client);
-    openVendor();
-
-    // Act
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Receber 1' })).getByRole('radio', { name: 'Insígnia do Sangramento' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Trocar 3 por 1' }));
-
-    // Assert
-    expect(sent).toContainEqual({ type: 'trade', id: 'insignia', times: 1, from: 'brutality', to: 'bleed' });
-  });
-});
-
 describe('BenchPanel: títulos em sequência (achado A5, heading-order)', () => {
-  it.each(['forja', 'Mercador'])('na tela %s nenhum título pula de nível abaixo do título da tela (h2)', (view) => {
+  it('na forja nenhum título pula de nível abaixo do título da tela (h2)', () => {
     // Arrange
     const { state } = forge(true, (g) => { g.apply({ type: 'craft', recipe: 'temper', itemId: g.char!.equipment.weapon!.id }); });
     renderBench(state, fakeClient().client);
 
     // Act
-    if (view === 'Mercador') openVendor();
     const levels = [2, ...[...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].map((h) => Number(h.tagName[1]))];
 
     // Assert
@@ -532,9 +375,6 @@ function forge(select = true, after: (g: Game) => void = () => undefined, baseId
   return { state: buildState(g, []), weaponId: g.char!.equipment.weapon!.id };
 }
 
-function openVendor(): void {
-  fireEvent.click(screen.getByRole('button', { name: 'Mercador' }));
-}
 
 function fakeClient(reply: CommandResult = { ok: true }): { client: GameClient; sent: Command[] } {
   const sent: Command[] = [];

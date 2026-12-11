@@ -814,6 +814,7 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
       chances: gambleChances(area, g.s), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
       exquisiteIn: exquisiteIn(g.s, area),
       exquisiteAt: DATA.economy.gamble.exquisite.guaranteeAt,
+      last: g.gambleLast ? { item: itemView(g, g.gambleLast.item, true), n: g.gambleLast.n } : null,
       // Com o Abrasado (especificação 3.11): a tabela muda por espaço, e a linha dele diz "garantido em até N apostas".
       bySlot: Object.fromEntries((Object.keys(DATA.items.slotWeights) as SlotId[]).map((sl) => [sl, {
         chances: gambleChances(area, g.s, sl), uniqueGuaranteeIn: gambleUniqueChance(g.s, sl, area.level).guaranteeIn,
