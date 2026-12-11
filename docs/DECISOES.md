@@ -1068,3 +1068,5 @@ Formato: data — decisão — por quê.
   - **Atordoado em três estrelas que andam numa elipse, sem girar:** girar pixel art borra a grade.
   - **Ícone do app no desenho de 32 px ampliado em escala inteira:** a marca de 128 px tem traço de 1 px, que some no
     lançador.
+
+- 2026-12-11 (F3): a seta "melhor que o equipado" segue a regra de escala dos sprites (nearest só em resolução múltipla de 4).

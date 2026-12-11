@@ -68,3 +68,28 @@ describe('drop por raridade', () => {
 function wait(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
+
+describe('seta "melhor que o equipado"', () => {
+  it('deve usar nearest só quando a resolução é múltipla de 4, como os sprites, também ao redimensionar', async () => {
+    // Arrange
+    await page.viewport(1440, 810);
+    host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:0;top:0;width:1440px;height:810px;background:#000';
+    document.body.append(host);
+    arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
+    const inside = arena as unknown as { res: number; fxArt: { better: { source: { scaleMode: string } } } };
+    const read = () => [inside.res % 4, inside.fxArt.better.source.scaleMode];
+
+    // Act: escala 4× (1440) e depois uma janela que cai em 3×
+    const at4 = read();
+    await page.viewport(1000, 600);
+    host.style.width = '1000px';
+    host.style.height = '600px';
+    for (let k = 0; k < 40 && inside.res % 4 === 0; k++) await wait(50);
+    const at3 = read();
+
+    // Assert
+    expect([at4, at3]).toEqual([[0, 'nearest'], [inside.res % 4, 'linear']]);
+    expect(inside.res % 4).not.toBe(0);
+  });
+});

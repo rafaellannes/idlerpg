@@ -679,7 +679,6 @@ export class Arena {
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido). A estrela do atordoado (pixel art em densidade
     // HD) segue a regra dos sprites no redimensionamento: nítida na escala múltipla de 4, suavizada fora dela.
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
-    fxArt.better.source.scaleMode = 'nearest';
     const airArt: AirTextures = {
       ash: await Assets.load<Texture>(fxAshUrl), ember: await Assets.load<Texture>(fxEmberUrl), smoke: await Assets.load<Texture>(fxSmokeUrl),
     };
@@ -786,6 +785,8 @@ export class Arena {
     for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     // A estrela do atordoado é pixel art em densidade HD como os sprites: em nearest fora da escala inteira, virava pontinhos.
     this.fxArt.stunStar.source.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    // A seta é pixel art em densidade HD como os sprites: em nearest fora da escala inteira, perde linhas.
+    this.fxArt.better.source.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
