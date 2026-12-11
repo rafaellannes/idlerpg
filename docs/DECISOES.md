@@ -864,3 +864,7 @@ Formato: data — decisão — por quê.
   no ouro e mais soma no que falta). O worker escolhe tudo (`objective.paths`); o toque abre a tela na peça. Fechadas a
   Bancada e o Mercador, nada é citado. A Reforja e a Ascensão vão na peça vestida que menos soma; a Têmpera, na que mais
   sobe com um nível.
+- **Golden de 10 min gerado de novo sobre as salas (F6) e a árvore (F11) (2026-12-11, F1)**: nível 4 → 6, mapas 7 → 6,
+  abates 445 → 516, ouro 411 → 537, bolsa 13 → 10. Toda a diferença vem das duas alavancas do Pátio (experiência em dobro e
+  peça para espaço vazio): desligadas, o golden do master passa sem mudança. A prateleira de Insígnias virou a migração
+  18 → 19 (a 16 → 17 é da F6 e a 17 → 18 da F11).

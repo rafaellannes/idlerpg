@@ -1060,7 +1060,7 @@ teste `tests/sim/botSalvage.test.ts`). Em aberto: Cinza de quem desmancha tudo e
 ### F1: prateleira de Insígnias, simulação (2026-12-11)
 
 Pronta no worker, sem tela: comando `buyShelf`, `snapshot.shop.shelf` (ofertas com família, preço, se já levou a deste
-mapa) e as garantias da 1ª Insígnia de cada família (save 17). Falta a tela do Mercador (F10b, pelo esqueleto da
+mapa) e as garantias da 1ª Insígnia de cada família (save 19). Falta a tela do Mercador (F10b, pelo esqueleto da
 coordenação), que também tira a Insígnia aleatória do vendedor.
 
 ### F1: caminhos da dica (Bancada e Mercador) (2026-12-11)
