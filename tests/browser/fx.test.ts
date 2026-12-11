@@ -348,6 +348,20 @@ describe('vitrine de peso e legibilidade (crítico, mortes por tipo, nível, dro
     expect(shook(13, 16)).toBeGreaterThan(shook(9, 13));
   });
 
+  it('auras de elite, raro, chefe e Conjurador, e as estrelas do atordoado girando acima da cabeça', async () => {
+    // Arrange
+    const s = await stage('z2');
+    const ids = [['skeleton', 'elite'], ['skeleton', 'rare'], ['conjurer', 'elite'], ['frost_lady', 'boss']].map(([kind, tier], k) =>
+      foe(s.run, kind!, tier as MonsterTier, -3 + k * 2.4, 1.4));
+    const hold = (): void => { for (const i of ids) s.run.mon.stun[i] = 50; };
+
+    // Act: todos atordoados e presos; capturas em pontos diferentes da volta das estrelas
+    await play(s, 'aura-atordoado', 9, [2, 4, 8], () => { pin(s, ids); hold(); });
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+
   it('subida de nível: coluna de luz e brilho na heroína', async () => {
     // Arrange
     const s = await stage('z2');

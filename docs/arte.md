@@ -465,3 +465,36 @@ branco e da lâmina clara, o laranja virava mancha. Lição: `source-in` no canv
 
 Antes e depois de cada item: `art/raw/fx-vitrine/f3b-comparacao/` (capturas da vitrine `tests/browser/votos.test.ts`,
 nas mesmas condições: ticker parado na captura, IA da heroína sem skills).
+
+## Lote A da F8: efeitos dos casts, seta, atordoado e ícone do app (2026-12-11)
+
+Pedido da coordenação, a partir do levantamento do que ainda era desenhado por código na primeira hora.
+
+- **Efeitos dos casts** (FLUX local, `art/prompts/lote26-casts.json`, 15 imagens, 0 gerações; cada item diz a semente
+  escolhida e o processamento). Substituem os anéis e discos por código de `castFx`:
+  - `onda.png`: aro crepitante (Golpe Pesado, pouso do Salto, Febre, Despertar, Réplica, Grito, Libertar);
+  - `clarao.png`: clarão no chão com degradê (Sísmico, Salto, Febre, Libertar, fim do Despertar);
+  - `grito.png`: estouro de linhas de força douradas em volta da heroína. O Grito de Guerra só tinha anéis;
+  - `libertar.png`: anel de chamas com o centro vazio, na cor própria. O Libertar só tinha anel e disco;
+  - `aura.png`: fiapos de energia sob elite (azul), raro (dourado), chefe (vermelho) e Conjurador.
+- **Por que o centro vazio:** o Grito sai da heroína e o Libertar cai perto dela. As sementes com miolo cheio a
+  apagariam, então ficaram as de centro vazio. O Grito tinha raios batendo na borda da imagem e passou por uma máscara
+  redonda; o clarão, com o miolo saturado, virava um disco chapado e ganhou um degradê radial
+  (`scripts/art/casts.mjs redondo|degrade`, antes do `fx.mjs`).
+- **Tamanho igual ao de antes:** as contas da arena supõem a textura de 64 px com o efeito até a borda. A fração do lado
+  que cada desenho ocupa fica em `CAST_ART_SPAN` (`src/render/castArt.ts`), e `castArtScale` corrige a escala.
+  O teste mede as frações nos PNGs.
+- **Aura na luz somada do chão** (`groundAdd`, alfa 0,48 ± 0,1): em camada normal, embaixo da escuridão, o fiapo fino
+  sumia longe das tochas.
+- **Estrela do atordoado à mão** (`src/assets/ui/estrela-atordoado.png`, 17 px em densidade HD, `art/prompts/estrela-atordoado.json`):
+  três estrelas andam numa elipse acima da cabeça, sem girar o sprite, e passam mais fracas por trás. As versões de
+  9 e 13 px viravam pontinhos. O filtro segue o dos sprites: nítido na escala múltipla de 4, suavizado fora dela.
+- **Seta "melhor que o equipado" à mão** (`src/assets/ui/seta-melhor.png`, 21×22, `art/prompts/seta-melhor.json`):
+  verde do `--good` com contorno escuro e aro claro, em camada normal e sem tint. A F3 liga no drop.
+- **Favicon e ícones do PWA à mão** a partir da marca da Era (`art/prompts/icone-16.json`, `icone-32.json`): anel de
+  brasa com entalhes de runa, rachaduras tortas e a gota. O de 16 px foi redesenhado no tamanho; o de 32 px também sai
+  em 192 (6×) e 512 (16×). O quadro de 128 px da marca, com runas de 1 px, sumia no lançador do celular. Sai o elmo de
+  olhos ciano (`public/icon.svg`).
+- **Peças à mão:** `scripts/art/mapa-px.mjs` desenha a partir de um mapa de caracteres, com aro automático e várias
+  escalas. O teste confere que cada PNG em `src/assets` e `public` sai exatamente do seu mapa.
+- **Antes e depois:** `art/raw/fx-vitrine/f8-loteA-antes/` contra a vitrine atual, mais a cena nova `aura-atordoado`.

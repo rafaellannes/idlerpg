@@ -1,0 +1,30 @@
+{
+  "nota": "Estrela do atordoado à mão (no lugar da cruz de 5×5 desenhada por código que girava sobre a cabeça): quatro pontas, miolo branco, amarelo com a ponta de cima clara e as de baixo e da direita em ocre, contorno marrom escuro para ler sobre qualquer chão e monstro. Densidade HD (4 px de arte por pixel lógico; 17 px = ~4 px lógicos, o tamanho da cruz antiga: as de 9 e 13 px viravam pontinhos sobre a cabeça, e os braços ficam com 3 px até perto da ponta para a forma sobreviver à escala suavizada); a arena põe três girando em elipse acima da cabeça, sem rotação do sprite (girar pixel art borra a grade). node scripts/art/mapa-px.mjs art/prompts/estrela-atordoado.json",
+  "saida": "src/assets/ui/estrela-atordoado.png",
+  "cores": {
+    "K": "#2a1a08",
+    "H": "#fffbe0",
+    "Y": "#ffe866",
+    "W": "#ffffff",
+    "O": "#d9a62e"
+  },
+  "mapa": [
+    "........K........",
+    ".......KHK.......",
+    ".......KHK.......",
+    "......KYYYK......",
+    "......KHYYK......",
+    "......KYYYK......",
+    "...KKKHYYYYKKK...",
+    ".KKYHYYWWWYYOOKK.",
+    "KHHYYYYWWWYYOOOOK",
+    ".KKYYYYWWWYYOOKK.",
+    "...KKKYYYYOKKK...",
+    "......KYYYK......",
+    "......KOOOK......",
+    "......KOOOK......",
+    ".......KOK.......",
+    ".......KOK.......",
+    "........K........"
+  ]
+}

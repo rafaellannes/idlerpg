@@ -27,9 +27,16 @@ import fxPiraUrl from '../assets/fx/pira.png';
 import fxBloqueioUrl from '../assets/fx/bloqueio.png';
 import fxRachaUrl from '../assets/fx/racha.png';
 import fxSangueUrl from '../assets/fx/sangue.png';
+import fxOndaUrl from '../assets/fx/onda.png';
+import fxClaraoUrl from '../assets/fx/clarao.png';
+import fxGritoUrl from '../assets/fx/grito.png';
+import fxLibertarUrl from '../assets/fx/libertar.png';
+import fxAuraUrl from '../assets/fx/aura.png';
+import stunStarUrl from '../assets/ui/estrela-atordoado.png';
 import celulaUrl from '../assets/ui/celula-bolsa.png';
 import setaMelhorUrl from '../assets/ui/seta-melhor.png';
 import { BADGE_BORDER, BADGE_LIFE, BADGE_LIFT, badgeLayout } from './badge';
+import { CAST_ART_SPAN, castArtScale, stunOrbit, type CastArt } from './castArt';
 import { STAIN_BURST, STAIN_COLOR, STAIN_DEFAULT, STAIN_SCORCH, StainField, stainTexture } from './stains';
 import evChestUrl from '../assets/events/bau-fechado.png';
 import evChestOpenUrl from '../assets/events/bau-aberto.png';
@@ -83,6 +90,14 @@ interface FxArt {
    * rachado (Passo Sísmico, Réplica; também os veios da Ruína em Cadeia na heroína) e estouro de sangue (Hemorragia).
    */
   brasa: Texture; pira: Texture; bloqueio: Texture; racha: Texture; sangue: Texture;
+  /**
+   * Lote A da F8 (lote26-casts), no lugar dos anéis e discos desenhados por código dos casts: onda de impacto e clarão
+   * no chão (cinza, tingidos), estouro de linhas de força do Grito de Guerra (cinza), erupção de fúria do Libertar (cor
+   * própria) e a aura de elite, raro e chefe no chão (cinza, tingida pelo tipo).
+   */
+  onda: Texture; clarao: Texture; grito: Texture; libertar: Texture; aura: Texture;
+  /** Estrela do atordoado (à mão, ui/estrela-atordoado.png): três andam em elipse acima da cabeça, sem girar o sprite. */
+  stunStar: Texture;
 }
 /** Objetos dos eventos em HD (baú fechado e aberto, santuário, fenda da Ruptura). */
 interface EventArt { chestClosed: Texture; chestOpen: Texture; shrine: Texture; rift: Texture }
@@ -106,6 +121,10 @@ const KIND_PARTICLE: Record<string, number> = {
 };
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
 const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
+/** Estrelas do atordoado: quantas e os raios da elipse acima da cabeça, em pixels lógicos. */
+const STUN_STARS = 3;
+const STUN_RX = 7;
+const STUN_RY = 2;
 /** Elite Conjurador (sala de enxame, F6): violeta no corpo, na aura e nas runas que giram nos pés dele. */
 const CONJURER_AURA = 0xa050ff;
 const CONJURER_RUNE = 0xc890ff;
@@ -163,7 +182,8 @@ interface MonsterView {
   brutalUntil: number;
   skull: Sprite | null;
   stunPrev: boolean;
-  stun: Sprite;
+  /** Três estrelas do atordoado (à mão) andando em elipse acima da cabeça. */
+  stun: Container;
   skin: MonsterSkin;
   /** Arte HD do tipo (null = sprite desenhado por código). */
   art: MonsterArt | null;
@@ -530,6 +550,8 @@ export class Arena {
   private time = 0;
   private readonly rng: Rng;
   private readonly observer: ResizeObserver;
+  /** Correção da conta de tamanho da aura (escrita para o disco de 64 px por código) para o desenho do FLUX. */
+  private readonly auraK: number;
 
   private constructor(app: Application, private readonly host: HTMLElement, private readonly opts: ArenaOptions, private readonly heroSheet: Spritesheet,
     /** Efeitos desenhados (FLUX local + pixelate, fundo preto: somam luz no fxAdd). Ver docs/arte.md → Efeitos. */
@@ -540,6 +562,7 @@ export class Arena {
     this.rng = new Rng(opts.testMode ? 7 : (Date.now() & 0xffffffff));
     this.atlas = buildAtlas();
     this.fx = buildFxTextures();
+    this.auraK = castArtScale(fxArt.aura.width, CAST_ART_SPAN.aura);
     for (const blendAdd of [this.lightAdd, this.fxAdd]) blendAdd.blendMode = 'add';
     this.air = new EraAir(airArt, this.rng);
     this.overlay = new HeroOverlay(heroSheet.textureSource);
@@ -649,8 +672,12 @@ export class Arena {
       brasa: await Assets.load<Texture>(fxBrasaUrl), pira: await Assets.load<Texture>(fxPiraUrl),
       bloqueio: await Assets.load<Texture>(fxBloqueioUrl), racha: await Assets.load<Texture>(fxRachaUrl),
       sangue: await Assets.load<Texture>(fxSangueUrl), better: await Assets.load<Texture>(setaMelhorUrl),
+      onda: await Assets.load<Texture>(fxOndaUrl), clarao: await Assets.load<Texture>(fxClaraoUrl),
+      grito: await Assets.load<Texture>(fxGritoUrl), libertar: await Assets.load<Texture>(fxLibertarUrl),
+      aura: await Assets.load<Texture>(fxAuraUrl), stunStar: await Assets.load<Texture>(stunStarUrl),
     };
-    // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido).
+    // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido). A estrela do atordoado (pixel art em densidade
+    // HD) segue a regra dos sprites no redimensionamento: nítida na escala múltipla de 4, suavizada fora dela.
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
     fxArt.better.source.scaleMode = 'nearest';
     const airArt: AirTextures = {
@@ -757,6 +784,8 @@ export class Arena {
     this.overlay.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     this.vowMarks.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    // A estrela do atordoado é pixel art em densidade HD como os sprites: em nearest fora da escala inteira, virava pontinhos.
+    this.fxArt.stunStar.source.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     this.applyRoomFilter();
     this.app.canvas.style.width = `${w}px`;
     this.app.canvas.style.height = `${h}px`;
@@ -1080,10 +1109,14 @@ export class Arena {
     hpFill.height = 1;
     hpFill.x = -6; hpFill.y = barY + 1;
     hpBg.visible = false; hpFill.visible = false;
-    const stun = new Sprite(this.fx.star);
-    stun.anchor.set(0.5);
-    stun.tint = 0xffe866;
-    stun.y = barY - 2;
+    const stun = new Container();
+    for (let i = 0; i < STUN_STARS; i++) {
+      const star = new Sprite(this.fxArt.stunStar);
+      star.anchor.set(0.5);
+      star.scale.set(1 / HD);
+      stun.addChild(star);
+    }
+    stun.y = barY - 3;
     stun.visible = false;
     root.addChild(body, flash, hpBg, hpFill, stun);
     const v: MonsterView = {
@@ -1098,17 +1131,19 @@ export class Arena {
     this.shadows.addChild(v.shadow);
     const auraColor = AURA[tier];
     if (auraColor !== undefined) {
-      const aura = new Sprite(this.fx.disc);
+      // Aura de fiapos de energia (FLUX, lote26-casts) tingida pelo tipo; a conta de tamanho é a do antigo disco de 64 px.
+      const aura = new Sprite(this.fxArt.aura);
       aura.anchor.set(0.5);
       aura.tint = auraColor;
       aura.alpha = 0.35;
-      aura.scale.set(w / 40, w / 80);
-      this.ground.addChild(aura);
+      aura.scale.set((w / 40) * this.auraK, (w / 80) * this.auraK);
+      // Luz somada acima da escuridão da sala: em camada normal, o fiapo fino sumia longe das tochas (o disco cheio não).
+      this.groundAdd.addChild(aura);
       v.aura = aura;
     }
     if (kind === 'conjurer') {
       // Conjurador: aura violeta maior e um círculo de seis runas girando nos pés (reconhecível no meio das crias).
-      if (v.aura) { v.aura.tint = CONJURER_AURA; v.aura.scale.set(w / 26, w / 52); }
+      if (v.aura) { v.aura.tint = CONJURER_AURA; v.aura.scale.set((w / 26) * this.auraK, (w / 52) * this.auraK); }
       const rune = new Container();
       const ring = new Sprite(this.fx.ring);
       ring.anchor.set(0.5);
@@ -2387,6 +2422,21 @@ export class Arena {
     }
   }
 
+  /**
+   * Efeito desenhado dos casts (FLUX, lote26-casts) na camada de luz somada. O passo dá a escala como se a textura fosse a
+   * antiga de 64 px por código (aro na borda); aqui ela vira a do desenho, que ocupa só `CAST_ART_SPAN` do lado. A escala
+   * volta a 1 antes de cada passo: um passo que não a dê fica no tamanho do desenho, sem acumular a correção.
+   */
+  private castArt(kind: CastArt, x: number, y: number, tint: number, life: number, step: (s: Sprite, k: number) => void): void {
+    const tex = this.fxArt[kind];
+    const f = castArtScale(tex.width, CAST_ART_SPAN[kind]);
+    this.addSprite(tex, x, y, tint, life, (s, k) => {
+      s.scale.set(1);
+      step(s, k);
+      s.scale.set(s.scale.x * f, s.scale.y * f);
+    });
+  }
+
   private castFx(e: Extract<FrameFx, { t: 'cast' }>, f: FrameSnapshot): void {
     this.iconFor(e.skill);
     const x = e.x * TILE;
@@ -2416,7 +2466,7 @@ export class Arena {
           });
         }
         if (e.w > 0) {
-          this.addSprite(this.fx.ring, x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, 0xffb060, 0.25, (s, k) => {
+          this.castArt('onda', x + Math.cos(e.a) * TILE, y + Math.sin(e.a) * TILE, 0xffb060, 0.25, (s, k) => {
             s.scale.set(((e.w * TILE * 2) / 64) * (0.5 + k * 0.5));
             s.alpha = 1 - k;
           });
@@ -2460,7 +2510,7 @@ export class Arena {
           const py = y + 8 + Math.sin(e.a) * d + Math.cos(e.a) * side * 0.75;
           const at = (i / n) * 0.55; // fração da vida em que este ponto estoura
           const size = (e.w * TILE * 0.9) / 64;
-          this.addSprite(this.fx.disc, px, py, 0xffa040, 0.5, (s, k) => {
+          this.castArt('clarao', px, py, 0xffa040, 0.5, (s, k) => {
             const kk = k < at ? -1 : (k - at) / 0.35;
             s.scale.set(size * (0.5 + Math.min(1, kk) * 0.5), size * 0.6 * (0.5 + Math.min(1, kk) * 0.5));
             s.alpha = kk < 0 || kk > 1 ? 0 : 0.85 * (1 - kk);
@@ -2478,13 +2528,21 @@ export class Arena {
         break;
       }
       case 'unleash': {
-        this.addSprite(this.fx.ring, x, y + 8, 0xff7a3a, 0.45, (s, k) => {
+        this.castArt('onda', x, y + 8, 0xff7a3a, 0.45, (s, k) => {
           s.scale.set(((e.r * TILE * 2) / 64) * (0.3 + k * 0.8));
           s.alpha = 1 - k;
         });
-        this.addSprite(this.fx.disc, x, y + 8, 0xffc04a, 0.3, (s, k) => {
+        this.castArt('clarao', x, y + 8, 0xffc04a, 0.3, (s, k) => {
           s.scale.set(((e.r * TILE * 2) / 64) * (0.5 + k * 0.5));
           s.alpha = 0.7 * (1 - k);
+        });
+        // A erupção de fúria (cor própria do fogo): abre rápido, segura e some. Espelho sorteado para não repetir igual
+        // (girar inclinaria a elipse achatada do chão).
+        const flip = this.rng.next() < 0.5 ? -1 : 1;
+        this.castArt('libertar', x, y + 6, 0xffffff, 0.5, (s, k) => {
+          const g = Math.min(1, k / 0.25);
+          s.scale.set(flip * ((e.r * TILE * 2) / 64) * (0.45 + g * 0.6), ((e.r * TILE * 2) / 64) * 0.62 * (0.45 + g * 0.6));
+          s.alpha = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
         });
         this.burst(x, y + 8, 0xffc04a, 20, 80);
         this.kick(FEEL.unleash.trauma);
@@ -2536,7 +2594,7 @@ export class Arena {
         }
         this.kick(FEEL.counter.trauma, FEEL.counter.cap, 'counter', FEEL.counter.cooldown);
         if (e.w > 0) {
-          this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, 0xc8d8f0, 0.3, (s, k) => {
+          this.castArt('onda', this.heroPx, this.heroPy + 2, 0xc8d8f0, 0.3, (s, k) => {
             s.scale.set(((e.w * TILE * 2) / 64) * (0.4 + k * 0.6), ((e.w * TILE * 2) / 64) * (0.4 + k * 0.6) * 0.6);
             s.alpha = 0.8 * (1 - k);
           });
@@ -2553,11 +2611,11 @@ export class Arena {
         const ly = y + 8;
         const tint = e.el && e.el !== 'phys' ? EL_TINT[e.el] : 0xffd8a0;
         const d = (e.r * TILE * 2) / 64;
-        this.addSprite(this.fx.ring, x, ly, tint, 0.4, (s, k) => {
+        this.castArt('onda', x, ly, tint, 0.4, (s, k) => {
           s.scale.set(d * (0.3 + k * 0.8), d * 0.55 * (0.3 + k * 0.8));
           s.alpha = 0.9 * (1 - k);
         });
-        this.addSprite(this.fx.disc, x, ly, tint, 0.22, (s, k) => {
+        this.castArt('clarao', x, ly, tint, 0.22, (s, k) => {
           s.scale.set(d * 0.7 * (0.6 + k * 0.4), d * 0.35 * (0.6 + k * 0.4));
           s.alpha = 0.5 * (1 - k);
         });
@@ -2588,7 +2646,7 @@ export class Arena {
         });
         this.overlay.flash(0xff3048, 0.6, 0.4);
         for (const [delay, a0] of [[0, 1], [0.2, 0.7]] as const) {
-          this.addSprite(this.fx.ring, wx, wy, 0xff3048, 0.5, (s, k) => {
+          this.castArt('onda', wx, wy, 0xff3048, 0.5, (s, k) => {
             const kk = Math.max(0, (k - delay) / (1 - delay));
             s.scale.set(((TILE * 3.4) / 64) * (0.4 + kk * 0.6), ((TILE * 3.4) / 64) * (0.4 + kk * 0.6) * 0.75);
             s.alpha = k < delay ? 0 : a0 * (1 - kk);
@@ -2606,11 +2664,11 @@ export class Arena {
           s.scale.set(core * (0.6 + k * 0.9));
           s.alpha = 1 - k;
         });
-        this.addSprite(this.fx.ring, x, y + 8, 0xff3040, 0.3, (s, k) => {
+        this.castArt('onda', x, y + 8, 0xff3040, 0.3, (s, k) => {
           s.scale.set(d * (0.2 + k * 0.8), d * 0.55 * (0.2 + k * 0.8));
           s.alpha = 0.95 * (1 - k * k);
         });
-        this.addSprite(this.fx.disc, x, y + 6, 0xe02038, 0.2, (s, k) => {
+        this.castArt('clarao', x, y + 6, 0xe02038, 0.2, (s, k) => {
           s.scale.set(d * 0.6 * (0.5 + k * 0.5), d * 0.35 * (0.5 + k * 0.5));
           s.alpha = 0.6 * (1 - k);
         });
@@ -2620,16 +2678,19 @@ export class Arena {
           const sp = 40 + this.rng.next() * 35;
           this.spark(x, y + 2, i % 3 ? 0xc01830 : 0xff5060, Math.cos(a) * sp, Math.sin(a) * sp * 0.6 - 45, 0.5, 170);
         }
-        // Mancha no chão: uma poça e três respingos em volta, que ficam um pouco e somem.
+        // Mancha no chão: uma poça e três respingos em volta, que ficam um pouco e somem. O estouro de sangue da Hemorragia
+        // (FLUX, lote24) no lugar do disco por código; espelho sorteado para os quatro não saírem iguais.
+        const pool = 64 / this.fxArt.sangue.width;
         for (let i = 0; i < 4; i++) {
           const a = this.rng.next() * Math.PI * 2;
           const off = i === 0 ? 0 : e.r * TILE * (0.35 + this.rng.next() * 0.3);
           const sz = ((i === 0 ? 1.3 : 0.45) * e.r * TILE) / 64;
           const sx = x + Math.cos(a) * off;
           const sy = y + 9 + Math.sin(a) * off * 0.55;
-          this.groundSprite(this.fx.disc, sx, sy, 0x5a0810, 1.8, (s, k) => {
+          const flip = this.rng.next() < 0.5 ? -pool : pool;
+          this.groundSprite(this.fxArt.sangue, sx, sy, 0xb04050, 1.8, (s, k) => {
             const grow = k < 0.08 ? k / 0.08 : 1;
-            s.scale.set(sz * grow, sz * 0.55 * grow);
+            s.scale.set(sz * grow * flip, sz * 0.55 * grow * pool);
             s.alpha = 0.65 * (k < 0.6 ? 1 : (1 - k) / 0.4);
           });
         }
@@ -2647,7 +2708,7 @@ export class Arena {
           sp.scale.set(lh * 0.9, lh * (0.3 + Math.min(1, k * 5) * 0.7));
           sp.alpha = k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9;
         });
-        this.addSprite(this.fx.ring, this.heroPx, this.heroPy + 2, col, 0.5, (s, k) => {
+        this.castArt('onda', this.heroPx, this.heroPy + 2, col, 0.5, (s, k) => {
           s.scale.set(((TILE * 4) / 64) * (0.2 + k * 0.8), ((TILE * 4) / 64) * 0.6 * (0.2 + k * 0.8));
           s.alpha = 0.9 * (1 - k);
         });
@@ -2660,12 +2721,12 @@ export class Arena {
         // Fim da Marca: a brasa explode em volta (disco, dois anéis e pedras).
         const col = e.el === 'light' ? 0xfff29a : 0xff8a3a;
         const d = (e.r * TILE * 2) / 64;
-        this.addSprite(this.fx.disc, x, y + 8, col, 0.3, (s, k) => {
+        this.castArt('clarao', x, y + 8, col, 0.3, (s, k) => {
           s.scale.set(d * (0.5 + k * 0.5), d * 0.55 * (0.5 + k * 0.5));
           s.alpha = 0.7 * (1 - k);
         });
         for (const [delay, a0] of [[0, 1], [0.15, 0.6]] as const) {
-          this.addSprite(this.fx.ring, x, y + 8, col, 0.5, (s, k) => {
+          this.castArt('onda', x, y + 8, col, 0.5, (s, k) => {
             const kk = Math.max(0, (k - delay) / (1 - delay));
             s.scale.set(d * (0.3 + kk * 0.8), d * 0.55 * (0.3 + kk * 0.8));
             s.alpha = k < delay ? 0 : a0 * (1 - kk);
@@ -2682,12 +2743,16 @@ export class Arena {
         const wy = this.heroPy - 4;
         const reach = Math.max(2, e.r) * TILE * 2;
         for (const [delay, a0] of [[0, 1], [0.18, 0.6]] as const) {
-          this.addSprite(this.fx.ring, wx, wy, 0xffd84a, 0.55, (s, k) => {
+          this.castArt('onda', wx, wy, 0xffd84a, 0.55, (s, k) => {
             const kk = Math.max(0, (k - delay) / (1 - delay));
             s.scale.set((reach / 64) * (0.15 + kk * 0.85), (reach / 64) * (0.15 + kk * 0.85) * 0.75);
             s.alpha = k < delay ? 0 : a0 * (1 - kk);
           });
         }
+        this.castArt('grito', wx, wy, 0xffd84a, 0.4, (s, k) => {
+          s.scale.set((reach / 64) * (0.3 + k * 0.75), (reach / 64) * (0.3 + k * 0.75) * 0.75);
+          s.alpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+        });
         this.dustPuff(wx, wy + 6, reach * 0.8, 0.5);
         for (let i = 0; i < 12; i++) this.spark(wx + (this.rng.next() - 0.5) * 20, wy + 4, 0xffc04a, (this.rng.next() - 0.5) * 30, -45 - this.rng.next() * 40, 0.7, -8);
         break;
@@ -3437,10 +3502,18 @@ export class Arena {
       v.shadow.position.set(Math.round(x), Math.round(y + 3));
       if (v.aura) {
         v.aura.position.set(Math.round(x), Math.round(y + 2));
-        v.aura.alpha = (v.rune ? 0.42 : 0.28) + Math.sin(this.time * 4 + v.x) * 0.08;
+        v.aura.alpha = (v.rune ? 0.6 : 0.48) + Math.sin(this.time * 4 + v.x) * 0.1;
       }
       if (v.rune) this.stepRune(v.rune, x, y + 2, v.body.width);
-      if (v.stun.visible) v.stun.rotation = this.time * 6;
+      if (v.stun.visible) {
+        // Sem girar o sprite (pixel art girada borra): cada estrela anda na elipse e passa atrás da cabeça na volta de cima.
+        const orbit = stunOrbit(this.time, STUN_STARS, STUN_RX, STUN_RY);
+        v.stun.children.forEach((c, i) => {
+          const o = orbit[i]!;
+          c.position.set(o.x, o.y);
+          c.alpha = o.front ? 1 : 0.55;
+        });
+      }
       if (v.art) {
         const pose = monsterFrame({
           face: v.face, moving: moving && !v.iced, time: this.time + v.x, frozen: this.opts.testMode || v.iced, deadFor: null,

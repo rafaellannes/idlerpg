@@ -1321,3 +1321,23 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - A captura do Covil entregue com a arena em pé tinha o kit antigo: foi tirada antes do rebase sobre o kit novo da F8
   (ba8ba6b). A cena do teste já usa o Covil certo (`pendingLair`, bioma do `ruptureBoss`); as capturas foram refeitas.
 - Capturas: `docs/auditoria/2026-12-11-f10/camera-chefe/`.
+## Lote A da F8: efeitos dos casts, atordoado, seta e ícone do app (2026-12-11)
+
+- **Feito:**
+  - os anéis e discos por código dos casts viraram efeitos do FLUX (`onda`, `clarao`, `grito`, `libertar`;
+    lote26-casts, 0 gerações). O Grito de Guerra e o Libertar ganharam efeito próprio;
+  - aura de elite, raro, chefe e Conjurador (`aura`, na luz somada do chão);
+  - a poça de sangue da Febre usa o estouro de sangue da Hemorragia;
+  - estrelas do atordoado à mão (três em elipse);
+  - seta de "melhor que o equipado" à mão (`src/assets/ui/seta-melhor.png`), entregue à F3, que liga no drop;
+  - favicon de 16 e 32 px e ícones de 192 e 512 do PWA à mão a partir da marca da Era. Sai o elmo ciano.
+- **Testes:**
+  - `tests/render/castArt.test.ts`: as frações medidas nos PNGs, a correção de escala e a órbita das estrelas;
+  - `tests/scripts/mapaPx.test.ts`: o aro e cada peça à mão saindo do seu mapa;
+  - `tests/scripts/casts.test.ts`;
+  - `tests/ui/appIcons.test.ts`: o manifest, o HTML e a saída do `icon.svg`;
+  - vitrine nova `aura-atordoado` em `tests/browser/fx.test.ts`.
+- **Orçamento:** download inicial 4377,8 KB (eram 4339,9); total 5685,6 de 6144 KB.
+- **Para depois (lotes B e C da coordenação):** poço, trono e Mercador no PixelLab; botões, avisos e modal em nine-slice;
+  o logo; ícones de abas e eventos; aviso no chão; projétil físico e de raio; anel do Conjurador; ícones dos Abrasados.
+  O anel dourado grande das réplicas do Libertar é o aviso no chão desenhado por código (item 11 do levantamento).

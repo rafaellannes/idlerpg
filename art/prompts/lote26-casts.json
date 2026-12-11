@@ -1,0 +1,63 @@
+{
+  "nota": "Lote A da F8 (2026-12-11): texturas no lugar dos anéis e discos desenhados por código nos casts (Golpe Pesado, Sísmico, Salto, Febre, Despertar, Réplica), o Grito de Guerra e o Libertar (que só tinham anel e disco por código) e a aura de elite e de raro. FLUX local, estilo vfx em fundo preto; cinza quando o jogo tinge (cor do elemento ou do tipo de monstro).",
+  "styles": {
+    "vfx": "pixel art visual effect sprite for a 16-bit action RPG, single effect centered, crisp pixel clusters, limited palette, glowing, on a pure flat black background, nothing else in the image, no text, no character, no ground"
+  },
+  "items": [
+    {
+      "id": "vfx_onda",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8601,
+      "count": 3,
+      "prompt": "a flat circular shockwave ring seen from directly above, a thick bright white ring of force with jagged crackling energy along its edge, a faint glow fading toward the empty dark center, small debris sparks flying off the outer rim",
+      "uso": "onda de impacto dos casts (Golpe Pesado, pouso do Salto, Febre, Despertar, Réplica, Grito de Guerra, Libertar): aro que abre, tingido na cor do elemento; achatado na arena (perspectiva)",
+      "processo": "semente 2 (a 1 e a 3 eram anéis grossos e peludos, de eclipse); fx.mjs --height 96 --gray 1 → src/assets/fx/onda.png (aro em 73% do lado)"
+    },
+    {
+      "id": "vfx_clarao_chao",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8611,
+      "count": 3,
+      "prompt": "a round burst of light flashing on the ground seen from directly above, a white hot core fading outward in jagged rays and flickering energy tongues, star shaped radiating edge, sparks scattered around",
+      "uso": "clarão no chão dos casts (Sísmico, pouso do Salto, Febre, Libertar, fim do Despertar): disco que acende e some, tingido",
+      "processo": "semente 2 (a 3 saiu apagada); degradê radial antes (scripts/art/casts.mjs degrade 0.25: 1 no centro, 0,25 na borda; sem ele o miolo saturado virava alfa 1 por igual e o clarão ficava chapado) e fx.mjs --height 96 --gray 1 --smooth 1 → src/assets/fx/clarao.png (85% da luz em 60% do lado)"
+    },
+    {
+      "id": "vfx_grito",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8621,
+      "count": 3,
+      "prompt": "a battle cry shockwave seen from directly above, many sharp radial streaks of golden force bursting outward in all directions from an empty center, like a roar made visible, two thin concentric sound wave rings among the streaks",
+      "uso": "Grito de Guerra: estouro de linhas de força douradas em volta da heroína, junto das ondas",
+      "processo": "semente 1 (centro vazio; a 2 tinha um medalhão e a 3 um miolo cheio, que apagariam a heroína); máscara redonda antes (scripts/art/casts.mjs redondo 0.55: escurece de 55% do raio até a borda; os raios batiam na borda e o efeito saía quadrado) e fx.mjs --height 112 --gray 1 → src/assets/fx/grito.png"
+    },
+    {
+      "id": "vfx_libertar",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8631,
+      "count": 3,
+      "prompt": "an eruption of fiery rage energy bursting from the ground in a full circle seen from above, a ring of jagged orange and red flame spikes radiating outward around a blinding white yellow core, embers and sparks flying",
+      "uso": "Libertar (suprema): explosão de fúria em volta da heroína, na cor própria do fogo",
+      "processo": "semente 3 (anel de chamas com o centro vazio onde a heroína fica; a 1 e a 2 tinham miolo branco cheio); fx.mjs --height 112, cor própria → src/assets/fx/libertar.png"
+    },
+    {
+      "id": "vfx_aura",
+      "style": "vfx",
+      "w": 512,
+      "h": 512,
+      "seed": 8641,
+      "count": 3,
+      "prompt": "a flat circular aura on the floor seen from directly above, a ring of swirling ghostly energy wisps curling around an empty dark center, soft glow, brighter toward the rim, thin flame like tendrils",
+      "uso": "aura de elite (azul), raro (dourado) e chefe (vermelho) no chão, sob o monstro; tingida pelo tipo",
+      "processo": "semente 3 (fiapos nítidos e centro vazio; a 2 era fumaça cinza e a 1, apagada); fx.mjs --height 64 --gray 1 → src/assets/fx/aura.png (aro em 72% do lado). Vai na luz somada do chão (acima da escuridão), alfa 0,48 ± 0,1"
+    }
+  ]
+}
