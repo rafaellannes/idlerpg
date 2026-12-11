@@ -911,7 +911,7 @@ Feito:
 - **3.4:** objetivo pequeno quando não dá para avançar, com a recompensa sorteada à vista;
 - **sala de enxame** (2026-12-11): Elite Conjurador e crias fracas para a explosão em massa (`src/sim/events/swarm.ts`,
   `scripts/auditoria/enxame.ts`); a F3b usa os `FrameFx` `conjure` e `brood`; arte e ícone próprios ficam para a F8;
-- save 16 (a 14 é da F5 e a 15 da F4), testes de propriedade e vitrine `tests/browser/salas.test.ts` (capturas em `art/raw/salas-vitrine`).
+- save 17 (a 14 é da F5, a 15 da F4 e a 16 do Mercador), testes de propriedade e vitrine `tests/browser/salas.test.ts` (capturas em `art/raw/salas-vitrine`).
 
 Medido em `docs/DECISOES.md`: salas sem nada especial de 43–48% para 30–33%, ritmo e 1ª hora iguais. Pendente:
 - arte da F8 (lista em `docs/proposta-salas.md`, seção 7);
