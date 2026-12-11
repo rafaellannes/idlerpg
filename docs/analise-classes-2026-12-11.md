@@ -123,27 +123,51 @@ design.
 
 ### Caçador (DES) — Foco
 
-- **Fantasia**: precisão; nunca erra o que importa.
-- **Assinatura**: o Foco enche a cada ataque; cheio, o próximo tiro é crítico garantido e atravessa tudo. Armadilhas não
-  usam Foco: assim as duas especializações jogam diferente.
-- **IA**: mantém distância e se reposiciona; arma armadilhas no caminho dos grupos.
-- **Fraqueza**: alvo único bom, mas pouca defesa; armadilhas sofrem com monstro rápido.
-- **Especializações**: Atirador (projéteis múltiplos e crítico) e Armadilheiro (armadilhas; as torretas esperam os lacaios).
+Arco e adagas na mesma classe (usuário, 2026-12-11: "adicione arqueiros/adagas também"). As duas especializações viram
+as duas armas: quem gosta de distância vai de arco, quem gosta de entrar e sair rápido vai de adagas. As armadilhas
+ficam com as adagas (emboscada).
+
+- **Fantasia**: precisão; nunca erra o que importa, de longe ou de perto.
+- **Assinatura**: o Foco enche a cada ataque. Cheio, o próximo golpe é crítico garantido: no arco, a flecha atravessa
+  tudo; nas adagas, o golpe aplica todo o veneno de uma vez. Uma regra só, dois "momentos" diferentes.
+- **IA**: com arco, mantém distância e se reposiciona; com adagas, entra, golpeia e recua (sem mobilidade controlada
+  pelo jogador: a IA decide).
+- **Fraqueza**: pouca vida e pouca defesa. O arco sofre com monstro que chega perto; as adagas sofrem com dano em área
+  e com chefe imune a veneno.
+- **Especializações**:
+  - **Atirador** (arco): projéteis múltiplos, perfurar, crítico.
+  - **Emboscador** (adagas): veneno que acumula, armadilhas, golpes rápidos pelas costas.
+- **Skills**: 12, como nas outras classes. A vaga principal tem uma de arco, uma de adaga e uma que serve às duas; as
+  outras vagas misturam. Skill de flecha pede arco; skill de adaga pede adaga; as armadilhas não pedem arma.
 
 | Vaga | Skills | Formas |
 |---|---|---|
-| Principal | Flecha Certeira (alvo único, a que mais usa o Foco); Leque de Flechas (3 projéteis); Disparo Perfurante (linha) | projectile, projectile, projectile |
-| Área | Chuva de Flechas (área no chão, com aviso); Armadilha de Estilhaços; Salva de Recuo (atira e a IA recua) | rain, trap, projectile |
-| Buff/aura | Olho Atento (crítico); Armadilha de Rede (prende o grupo por 2 s); Passo Leve (esquiva) | buff, trap, buff |
-| Suprema | Tempestade de Flechas; Campo Minado (6 armadilhas de uma vez); Marca da Presa (o chefe marcado recebe mais dano) | rain, trap, buff |
+| Principal | Flecha Certeira (arco, alvo único, a que mais usa o Foco); Golpe Duplo (adagas, dois golpes rápidos que aplicam veneno); Leque (arco: 3 flechas; adagas: 3 facas arremessadas) | projectile, melee, projectile |
+| Área | Chuva de Flechas (arco, área no chão com aviso); Armadilha de Estilhaços; Rodopio de Lâminas (adagas, corta em volta e recua) | rain, trap, nova |
+| Buff/aura | Olho Atento (crítico); Armadilha de Rede (prende o grupo por 2 s); Lâminas Envenenadas (mais veneno por golpe) | buff, trap, buff |
+| Suprema | Tempestade de Flechas (arco); Campo Minado (6 armadilhas de uma vez); Marca da Presa (o chefe marcado recebe mais dano, as duas armas) | rain, trap, buff |
 
-- **Itens**: arco (2 mãos) e aljava (mão secundária com implícito de projétil); afixos `projectileCount` (raro, alto
-  tier), `trapDamageInc`, `trapCdr`, `projectileSpeedInc`.
-- **Votos que combinam**: Mão Firme (sem crítico: conflito proposital com o Foco, para quem vai de armadilha),
-  Eco.
-- **Efeitos**: rastro curto em cada flecha, o tiro com Foco cheio tem som e brilho próprios (o "momento" da classe),
-  armadilha visível no chão antes de explodir.
-- **Presets**: Chuva de Flechas, Campo Minado e Armadilha Gélida (era Torreta Gélida no design; a torreta espera os lacaios).
+- **Sistemas novos**:
+  - **Veneno**: estado novo que acumula (várias cargas, cada uma com duração própria), ao lado de sangramento,
+    queimadura, choque e congelamento. Com teto de cargas por monstro e o número de dano agrupado por tique, para não
+    encher a tela.
+  - **Duas armas na mão**: adaga na mão principal e adaga na secundária, golpes alternados. Se ficar caro, a mão
+    secundária vira "lâmina de arremesso" (implícito de veneno), sem alternar golpes.
+- **Itens**: arco (2 mãos) e aljava (mão secundária com implícito de projétil); adaga (1 mão, crítico alto) e adaga
+  secundária ou lâmina de arremesso. Afixos `projectileCount` (raro, alto tier), `projectileSpeedInc`, `poisonChance`,
+  `poisonDamageInc`, `trapDamageInc`, `trapCdr`.
+- **Votos que combinam**: Mão Firme (sem crítico: conflito proposital com o Foco, para o Emboscador de veneno e
+  armadilha), Eco.
+- **Insígnias**: veneno ganha lugar nas Insígnias (uma de veneno como o Sangramento, e o Estopim pode estourar
+  venenos); conferir as regras de encaixe para `dagger` e `trap`.
+- **Efeitos**: rastro curto em cada flecha; adaga com corte rápido e gotas verdes; o golpe com Foco cheio tem som e
+  brilho próprios; veneno como nuvem verde fina sobre o monstro, mais densa com mais cargas; armadilha visível no chão
+  antes de explodir.
+- **Presets**:
+  - **Chuva de Flechas** (Atirador): forte em limpar rápido, fraco em pouca vida.
+  - **Veneno Rápido** (Emboscador): Golpe Duplo + Lâminas Envenenadas; forte em chefe, fraco em dano em área.
+  - **Campo Minado** (Emboscador): armadilhas; forte em chefe parado, fraco em monstro rápido.
+  - A Armadilha Gélida entra como variante do Campo Minado (conversão em frio pela Insígnia).
 
 ### Flagelante (FOR/INT) — Culpa
 
@@ -190,7 +214,7 @@ Guerreiro já trazem.
 |---|---|---|---|---|
 | 0 | Preparação (seção 3) | Destrava tudo; o Guerreiro não muda | Recurso genérico, escolha de classe, tipo de arma, afixo com dono, loot inteligente | Médio |
 | 1 | **Mago** | Reaproveita projétil, elementos, conversões das Insígnias e cadeias de gatilho | Corrente, chão que queima, tag de feitiço, IA à distância | Médio |
-| 2 | Caçador | Reaproveita a IA à distância do Mago | Armadilha, projétil múltiplo | Médio |
+| 2 | Caçador | Reaproveita a IA à distância do Mago | Armadilha, projétil múltiplo, veneno, duas armas na mão | Médio-alto |
 | 3 | Flagelante | Reaproveita o corpo a corpo do Guerreiro e o chão que queima do Mago | Gatilho "ao ser atingido", recurso que enche com dano recebido | Baixo-médio |
 
 Arte é o maior custo de cada classe (sprite com animações, 12 ícones de skill, ~46 de talento, efeitos). O caminho
@@ -219,6 +243,7 @@ abaixo de 16,7 ms por quadro (lições do PoE 2 na seção 4).
 ## 8. Perguntas para o usuário
 
 1. A ordem Mago → Caçador → Flagelante está boa? (O Flagelante é o mais barato dos três; pode vir em segundo.)
+   O Flagelante foi aprovado (usuário, 2026-12-11: "Apoio esse").
 2. As assinaturas (Carga Arcana, Foco, Culpa) e as especializações do design continuam valendo?
 3. Cada classe com herói próprio (sprite e nome) ou a mesma heroína trocando de equipamento?
 
