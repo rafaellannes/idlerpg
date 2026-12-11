@@ -300,10 +300,12 @@ const rankStep = z.object({
 });
 export const skillKind = z.enum(['main', 'area', 'buff', 'ultimate']);
 export type SkillKind = z.infer<typeof skillKind>;
+const SKILL_SHAPES = ['melee', 'nova', 'wave', 'buff', 'aura', 'slam', 'projectile', 'leap'] as const;
+
 export const skillDef = z.object({
   id: z.string(),
   kind: skillKind,
-  shape: z.enum(['melee', 'nova', 'wave', 'buff', 'aura', 'slam', 'projectile', 'leap']),
+  shape: z.enum(SKILL_SHAPES),
   role: z.enum(['single', 'clear', 'survive']),
   tags: z.array(z.string()),
   cooldown: z.number(),
@@ -419,6 +421,11 @@ export const INSIGNIA_FAMILIES = ['force', 'element', 'trigger'] as const;
 export type InsigniaFamily = (typeof INSIGNIA_FAMILIES)[number];
 
 const insigniaDef = z.object({
+  /**
+   * Skills em que ela não faria nada, mesmo com as tags certas (por tag ou por forma); `reason` é a chave do motivo
+   * (`ins.no.<reason>`).
+   */
+  exclude: z.object({ tags: z.array(z.string()).optional(), shapes: z.array(z.enum(SKILL_SHAPES)).optional(), reason: z.string() }).optional(),
   /** Força muda números; elemento converte o dano (uma por skill); gatilho faz algo acontecer. */
   family: z.enum(INSIGNIA_FAMILIES),
   id: z.string(),

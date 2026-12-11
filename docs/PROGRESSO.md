@@ -14,7 +14,7 @@ pedir revisão antes da Fase 2.
 - o quadro da arena marca `ins`, `fresh`, `exec` e `extra` para a F3b.
 
 Falta: a tela (F10: mostrar família, motivo, aviso e os três números; a seta ainda olha só `single`), a prateleira (F1) e os
-efeitos (F3b). Achado em aberto: a Corrente cabe em Redemoinho, Onda Sísmica, Salto e Desencadear e não faz nada neles.
+efeitos (F3b). Corrente, Pressa e Impacto deixaram de caber onde não faziam nada (DECISOES).
 
 ## Plano (atualizado em 2026-12-09)
 

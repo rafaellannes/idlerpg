@@ -3,8 +3,8 @@ import * as fc from 'fast-check';
 import ptBR from '../../src/i18n/pt-BR.json';
 import { DATA } from '../../src/sim/data';
 import { buildState } from '../../src/sim/snapshot';
-import { insigniaRefusal, loadoutSkills, resolveSkill, socketPlan } from '../../src/sim/skills';
-import { gainOf, measure, referenceLife } from '../../src/sim/insigniaPreview';
+import { insigniaFits, insigniaRefusal, loadoutSkills, resolveSkill, socketPlan } from '../../src/sim/skills';
+import { gainOf, insigniaNeed, measure, referenceLife } from '../../src/sim/insigniaPreview';
 import { classOf, computeStats, skillDef } from '../../src/sim/stats';
 import type { FrameFx, MapRun } from '../../src/sim/combat';
 import type { Game } from '../../src/sim/game';
@@ -40,6 +40,28 @@ describe('insigniaRefusal: cabe ou dá motivo', () => {
     expect(reason('stun', 'blades')).toBe('só corpo a corpo');
     expect(reason('duration', 'cleave')).toBe('só buffs');
     expect(reason('brutality', 'ironskin')).toBe('auras não recebem Insígnias');
+  });
+
+  it.each([
+    ['chain', 'whirlwind', 'ins.no.has_area'], ['chain', 'seismic', 'ins.no.has_area'], ['chain', 'leap', 'ins.no.has_area'],
+    ['chain', 'unleash', 'ins.no.has_area'], ['chain', 'blades', 'ins.no.melee'], ['haste', 'whirlwind', 'ins.no.fixed_time'],
+    ['haste', 'leap', 'ins.no.fixed_time'], ['stun', 'leap', 'ins.no.always_stuns'],
+  ])('should refuse %s on %s, where it would do nothing', (ins, skill, reason) => {
+    expect(insigniaRefusal(DATA.insigniaById.get(ins)!, skillDef(skill))).toBe(reason);
+  });
+
+  it('should change some number of every attack skill it fits, unless the skill lacks what it needs', () => {
+    const idle: string[] = [];
+    for (const def of SKILLS.filter((s) => s.tags.includes('attack'))) {
+      for (const ins of DATA.insignias.insignias.filter((i) => insigniaFits(i, def))) {
+        const stats = computeStats(makeGame().char!);
+        const current = resolveSkill(def, 1, [null, null]);
+        const g = preview(def.id, ins.id);
+        const lacks = insigniaNeed(stats, current, ins.id)?.chance === 0;
+        if (!lacks && !g.single && !g.clear && !g.defense) idle.push(`${ins.id} + ${def.id}`);
+      }
+    }
+    expect(idle).toEqual([]);
   });
 
   it('should list every Insígnia with family and reason in each skill of the snapshot', () => {

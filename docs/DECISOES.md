@@ -593,3 +593,9 @@ Formato: data — decisão — por quê.
   - **Presente**: o Estopim fixo de `onboarding.json` não muda; só o sorteio sem ele passou a escolher por `clear`.
   - **Quadro**: `ins` (ids) no `cast` e no `hit` direto; `fresh` no 1º uso depois de um encaixe (só da sessão); `exec` no golpe com o bônus do Carrasco; `extra` no alvo que só a Corrente alcança. Nada disso muda o RNG: o golden de 10 min não mudou. Save não mudou.
   - **Em `src/ui`**: só o mínimo para não quebrar: a seta lê `gain.single` e o `useAct` confirma o `setInsignia`.
+  - **Insígnia que não faria nada não encaixa (2026-12-11, coordenação)**: `insignias.json → exclude` (por tag ou forma, com o motivo). Revisadas as 17:
+    - Corrente: só corpo a corpo sem área (Cutelo, Golpe Pesado, Revide). Nas de área todos já são atingidos; nas Lâminas, que atravessam 99, não somava nada.
+    - Pressa: fora do Redemoinho e do Salto, de tempo fixo. Na Onda Sísmica, no Desencadear e nas Lâminas continua: só encurta o gesto (pouco, e a prévia do alvo superestima, porque o `mainDps` ignora a recarga).
+    - Impacto: fora do Salto, que já atordoa sempre.
+    - Não coberto, porque depende do marco escolhido e não da skill: converter para um elemento diferente com o mesmo percentual do marco (vale o do marco; a Brasa sobre o Trovão do marco não converte nada); Impacto no Desencadear do rank 5 (o atordoar geral já é maior).
+    - O preset da Muralha troca a Corrente das Lâminas pelo Carrasco.

@@ -139,6 +139,8 @@ export function insigniaRefusal(ins: InsigniaDef, def: SkillDef): string | null 
   if (ins.cooldownOnly) return def.cooldown > 0 ? null : 'ins.no.cooldown';
   if (ins.allTags && !ins.allTags.every((t) => def.tags.includes(t))) return `ins.no.${ins.allTags.join('_')}`;
   if (ins.anyTags && !ins.anyTags.some((t) => def.tags.includes(t))) return `ins.no.${ins.anyTags.join('_')}`;
+  const x = ins.exclude;
+  if (x && (x.tags?.some((t) => def.tags.includes(t)) || x.shapes?.includes(def.shape))) return `ins.no.${x.reason}`;
   return null;
 }
 
