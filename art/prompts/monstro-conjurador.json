@@ -1,0 +1,28 @@
+{
+  "personagem": "Elite Conjurador da sala de enxame (PixelLab e7a48100-fbd4-469e-9b4c-c424e27e4844, semente 41, 128 px, estilo da heroína): sacerdote da fenda que invoca as crias; mitra com chifres, máscara de osso, runas em brasa, cajado com cristal violeta. Golpe refeito sem projétil pintado (o jogo desenha a bola de fogo); impacto no quadro 6 (preparação 0,5 s × 13/s).",
+  "saida": "src/assets/sprites/conjurador",
+  "tela": 176,
+  "pe": [88, 160],
+  "contorno": { "cor": [30, 16, 27], "limite": 40 },
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/conjurador-s41/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/conjurador-s41/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/conjurador-s41/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/conjurador-s41/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/conjurador-s41/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/conjurador-s41/ataque2/ataque2/south",
+      "south-east": { "pasta": "art/raw/pl/monstros/conjurador-s41/ataque2/ataque2/south-east", "quadros": [0, 1, 2, 3, 3, 5, 6, 7, 8] },
+      "east": { "pasta": "art/raw/pl/monstros/conjurador-s41/ataque2/ataque2/east", "quadros": [0, 1, 2, 3, 4, 5, 6, 6, 6] },
+      "north-east": { "pasta": "art/raw/pl/monstros/conjurador-s41/ataque2-ne/ataque2-ne/north-east", "quadros": [0, 1, 2, 3, 4, 4, 4, 3, 2] },
+      "north": "art/raw/pl/monstros/conjurador-s41/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/conjurador-s41/morte/morte/south",
+      "east": "art/raw/pl/monstros/conjurador-s41/morte/morte/east",
+      "north": "art/raw/pl/monstros/conjurador-s41/morte/morte/north"
+    }
+  }
+}

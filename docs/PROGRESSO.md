@@ -1125,3 +1125,12 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
 - **Feito:** Esqueleto, Diabrete, Cria, Cavaleiro e Espectro com contorno escuro de 1 px assado no atlas
   (`personagem.mjs`, campo `contorno`, um matiz por família); o Cavaleiro tinha perdido o contorno no ajuste de gama.
   Teste `tests/render/spriteOutline.test.ts`. Antes e depois em `art/raw/contorno/` (fora do git).
+
+### Elite Conjurador em HD (F8, 2026-12-11)
+
+- **Feito:** atlas `src/assets/sprites/conjurador` (102 quadros, 222 KB), `conjurer` com 0,9 no `MONSTER_ART` (132 px
+  na tela como elite), fora do `MONSTER_ALIAS`; contorno e golpe com impacto no quadro 6. Folhas em
+  `art/raw/conjurador-pacote/` (fora do git).
+- **Pendente (arena, fora da F8):** o tom azulado de elite (`TIER_TINT`) e a sombra da sala escurecem muito quem tem
+  paleta escura (o Conjurador vira silhueta quase preta longe da luz da heroína); a barra de vida dos monstros HD não
+  conta a escala de tamanho (`setMonsterScale`) e cai dentro da cabeça de elites e de quem tem tamanho > 1.

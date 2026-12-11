@@ -22,6 +22,8 @@ import esqueletoData from '../assets/sprites/esqueleto.json';
 import esqueletoUrl from '../assets/sprites/esqueleto.png';
 import guardaData from '../assets/sprites/guarda.json';
 import guardaUrl from '../assets/sprites/guarda.png';
+import conjuradorData from '../assets/sprites/conjurador.json';
+import conjuradorUrl from '../assets/sprites/conjurador.png';
 import criaData from '../assets/sprites/cria.json';
 import criaUrl from '../assets/sprites/cria.png';
 import espectroData from '../assets/sprites/espectro.json';
@@ -46,11 +48,13 @@ export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; 
   rupture_spawn: { data: criaData, url: criaUrl, scale: 0.85 },
   // 1,15: na escala 1 o Arauto tinha o peso de corpo do Carcereiro (84×152 contra 106×130); ver DECISOES.
   rupture_herald: { data: arautoData, url: arautoUrl, scale: 1.15 },
+  // 0,9: com a escala de elite do jogo (tamanho 1,25 × 1,2, limitado a 1,35) fica com 132 px, 16% acima do Cavaleiro
+  // comum (114 px) e 1,47× a heroína; como Aparição ×1,2 ficava com 159 px.
+  conjurer: { data: conjuradorData, url: conjuradorUrl, scale: 0.9 },
 };
 
-/** Tipos sem atlas próprio que usam o desenho de outro em outro tamanho (sala de enxame, até a arte da F8). */
+/** Tipos sem atlas próprio que usam o desenho de outro em outro tamanho (as crias da sala de enxame são Crias menores). */
 export const MONSTER_ALIAS: Readonly<Record<string, { of: string; scale: number }>> = {
-  conjurer: { of: 'wraith', scale: 1.2 },
   brood: { of: 'rupture_spawn', scale: 0.6 },
 };
 

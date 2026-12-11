@@ -912,3 +912,12 @@ Formato: data — decisão — por quê.
 - **2026-12-11 — Contorno também no Carcereiro e no Guarda do Cofre** (opcional pedido pela coordenação): borda escura
   76% → 100% e 84% → 100% (capa cinza, chave e ouro na borda). Matizes 22,17,25 e 17,11,19, da borda que já existia.
   O Arauto fica fora de propósito: a luz de borda lavanda é o que o separa do chão roxo do Covil.
+- **2026-12-11 — Elite Conjurador em HD.** Sacerdote da fenda que invoca as crias: mitra de ferro com chifres, máscara
+  de osso, manto carmim e cinza com runas em brasa (dano de fogo), cajado com cristal violeta engaiolado (a Ruptura).
+  PixelLab semente 41 (de 41 e 42), 128 px, estilo da heroína; 79 gerações (2 bases, 23 do lote, 6 do golpe refeito).
+  O golpe saiu com bola de fogo pintada no sul, sudeste e leste (o jogo já desenha o projétil) e com o corpo estourado
+  em laranja no leste e nordeste: refeito pedindo a chama só na palma, e reordenado com `quadros` para o impacto cair no
+  quadro 6 (preparação 0,5 s × 13/s). Escala 0,9 no `MONSTER_ART`: o jogo aumenta todo monstro pelo tamanho (elite 1,25
+  × 1,2, limitado a 1,35), então ele fica com 132 px, 16% acima do Cavaleiro comum (114 px, tamanho 1,25) e 1,47× a
+  heroína; como Aparição ×1,2 ficava com 159 px. Contorno 30,16,27. Sai do `MONSTER_ALIAS`. Na sala de enxame a capa
+  da heroína segue destacada ao lado dele (o carmim não precisou ir para o cinza).
