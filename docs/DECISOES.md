@@ -771,3 +771,4 @@ Formato: data — decisão — por quê.
   .cadeado`; ▲, Têmpera e novo ocupam os outros cantos), no `ItemSlot` e no botão Travar/Destravar da carta (antes o escudo).
   A imagem é `alt=""`: o nome acessível "… · Travado" fica no rótulo do botão (o `ItemSlot` não dizia). O teste confere os
   16 × 16, a escala inteira e o `pixelated`.
+- 2026-12-11 (usuário): marcar várias peças na bolsa para vender ou desmontar (pedido do usuário); esqueleto da F10 (`f8bca25`, `prototipo-marcar/`) "Aprovado". Decisões: Desfazer devolve o lote inteiro (uma linha na Lixeira); "Tudo pior que o equipado" inclui Primorosos, com confirmação; toque longo de 0,5 s parado entra no modo, mexer o dedo continua sendo arrastar.
