@@ -865,7 +865,6 @@
   "bench.tradeIns": "{n} Insígnias iguais → 1 à escolha",
   "bench.tradeIns.give": "Dar {n}",
   "bench.tradeIns.get": "Receber 1",
-  "bench.tradeIns.do": "Trocar {n} por 1",
   "bench.tradeIns.none": "Junte {n} Insígnias iguais para trocar por uma à escolha.",
   "err.sameInsignia": "Escolha outra Insígnia para receber",
   "bench.prev.temper": "Têmpera +{from} → +{to}: os stats base sobem 4%. Nunca falha.",

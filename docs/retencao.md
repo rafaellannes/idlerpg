@@ -288,6 +288,22 @@ monetização), com timers e diárias tirando do jogador o controle da agenda ([
 - [x] **Marca parada**: o número de ofertas fica aceso no botão do Mercador, sem piscar nem pulsar; o aviso aparece uma vez.
 - [x] **Sem pressão de compra**: as ofertas são só ouro do jogo, a lista de compras automática pode comprar por quem não olha.
 
+### Prateleira de Insígnias na tela: escolha por rodada (2026-12-11)
+
+Referências: escolher 1 entre 3 é o padrão dos roguelikes, e a escolha só pesa se cada opção tem custo e consequência que o
+jogador enxerga ([Slay the Spire: Player control](https://buymeacoffee.com/lunajavier/slay-spire-player-control)); escolha
+com sentido é a que o jogador acredita que muda algo de que ele gosta, com informação bastante para decidir
+([Game Developer, ilusão de escolha](https://gamedeveloper.com/design/illusion-of-choice-is-better-than-choice-choices-and-illusions-as-narrative-mechanics));
+opções demais tiram a variedade em vez de dar ([Game Developer, quando a escolha atrapalha](https://gamedeveloper.com/design/when-choice-is-bad-finding-the-sweet-spot-for-player-agency)).
+
+- [x] **Uma por rodada, entre três**: uma oferta de cada família por mapa; levar uma apaga as outras até o próximo mapa (o
+      custo da escolha é a que ficou), e perder a rodada não perde nada (o drop continua dando todas).
+- [x] **Informação para decidir**: cada oferta diz o que faz e "Cabe em" pelas skills da barra (do worker, a mesma regra dos
+      encaixes); a que não cabe em nenhuma diz isso em vez de esconder.
+- [x] **Sem relógio**: a rodada é o mapa jogado; nada pisca nem conta tempo.
+- [ ] Medir com `npm run personas` se a escolha muda o que a heroína encaixa na 1ª hora (hoje a lista de compras não usa a
+      prateleira).
+
 ## Etapa do Fervor do mapa (2026-12-10, frente F6)
 
 Referências desta etapa: a Corrupção dos Monólitos do Last Epoch, que sobe vida e dano dos monstros junto com XP e raridade,
