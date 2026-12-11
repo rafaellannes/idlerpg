@@ -6,7 +6,9 @@ import { itemTitle, roman } from './format';
 import { useAct, useRuntime } from './runtime';
 import type { Toast } from '../sim/game';
 import { shortcutLabel } from './hotkeys';
-import { TAB_ORDER, type TabId } from './nav';
+import { TAB_ORDER, selectTab, type TabId } from './nav';
+import { pickTool } from './panels/bench';
+import { merchantFocus } from './panels/merchant';
 import { prefs } from './prefs';
 import { isTouch } from './touch';
 
@@ -24,6 +26,7 @@ export function Objective({ state }: { state: StateSnapshot }) {
   if (typeof hintParams.res === 'string') hintParams.res = t(`resName.${hintParams.res}`);
   const hint = o.hint ? ` — ${t(o.hint.key, hintParams)}` : '';
   return (
+    <>
     <div class={`objective ${o.short ? 'objective-curta' : ''}`} aria-live="polite">
       <span class="objective-label">{t(o.short ? 'hud.shortGoal' : 'hud.objective')}:</span> {t(o.key, params)}
       {o.missing.length ? (
@@ -32,6 +35,38 @@ export function Objective({ state }: { state: StateSnapshot }) {
         </span>
       ) : null}
       {o.bar ? <Bar value={o.bar.have} max={o.bar.need} color="var(--violet)" segments={4} glowAt={0.9} slim /> : null}
+    </div>
+    {o.paths && (o.paths.bench || o.paths.shop) ? <ObjectivePaths paths={o.paths} /> : null}
+    </>
+  );
+}
+
+/** Os caminhos para ficar mais forte, prontos do worker; o toque abre a Bancada na peça ou o Mercador na oferta. */
+function ObjectivePaths({ paths }: { paths: NonNullable<StateSnapshot['objective']['paths']> }) {
+  const act = useAct();
+  const { bench, shop } = paths;
+  const openBench = (tool: 'reforge' | 'temper' | 'ascension', itemId: string) => {
+    pickTool(tool);
+    void act({ type: 'benchSelect', itemId });
+    selectTab('bench');
+  };
+  const openShop = (s: NonNullable<typeof shop>) => {
+    if (s.src === 'stock') void act({ type: 'shopView', area: s.area });
+    merchantFocus.value = { src: s.src, index: s.index };
+    selectTab('merchant');
+  };
+  return (
+    <div class="objetivo-caminhos">
+      {bench && bench.tool ? (
+        <button type="button" class="objetivo-caminho" onClick={() => openBench(bench.tool, bench.itemId)}>
+          {t('hint.bench', { tool: t(`recipe.${bench.tool}`), slot: t(`slot.${bench.slot}`), mat: t(`hint.mat.${bench.tool}`), n: fmt(bench.have) })}
+        </button>
+      ) : bench ? <span class="objetivo-fonte">{t('hint.bench.none')}</span> : null}
+      {shop ? (
+        <button type="button" class="objetivo-caminho" onClick={() => openShop(shop)}>
+          {t('hint.shop', { item: itemTitle(shop.item), n: fmt(shop.gain), stat: t(`hint.stat.${shop.stat}`), price: fmt(shop.price) })}
+        </button>
+      ) : null}
     </div>
   );
 }

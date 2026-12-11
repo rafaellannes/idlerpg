@@ -858,3 +858,9 @@ Formato: data — decisão — por quê.
   - Medido e não mexido: o drop sozinho já dá 8 a 12 dos 17 tipos na 1ª hora e os 17 em 10 h, então a prateleira vale para
     escolher cedo, não é um escoadouro de ouro. Se ela deve importar mais, a alavanca é o drop de Insígnia.
   - A "aleatória por 2.500" continua nos dados e na tela até a prateleira ter tela; sai junto com ela.
+- **Caminhos da dica de quem está preso (2026-12-11, F1; pedido do usuário: "na reforja você pode melhorar seus itens, ou
+  comprando no NPC")**: quando falta Vida ou DPS, além da dica, o HUD mostra a Bancada (Reforja se há Martelo, senão
+  Têmpera se há Cinza, senão Ascensão se há Pedra; sem nada, de onde vêm os Martelos) e o Mercador (a peça à venda que cabe
+  no ouro e mais soma no que falta). O worker escolhe tudo (`objective.paths`); o toque abre a tela na peça. Fechadas a
+  Bancada e o Mercador, nada é citado. A Reforja e a Ascensão vão na peça vestida que menos soma; a Têmpera, na que mais
+  sobe com um nível.

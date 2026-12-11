@@ -15,13 +15,14 @@ import { activeFilter, deadConditions, decideDrop } from './filter';
 import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, resolveSkill, skillRankCap, socketPlan } from './skills';
 import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigniaPreview';
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shelfOffers, shopAreas, stockOf } from './shop';
-import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
+import { armorReduction, classOf, computeEhp, computeStats, effectiveRes, skillDef, type HeroStats } from './stats';
+import { equipSlotsFor, slotOf } from './items';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
-import { EQUIP_SLOTS, type AttrKey, type Character, type Item } from './state';
+import { EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type Item } from './state';
 import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game, type Need } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -878,7 +879,7 @@ function automationView(g: Game): StateSnapshot['automation'] {
 type Objective = StateSnapshot['objective'];
 
 function goal(key: string, params: Objective['params'] = {}, extra: Partial<Omit<Objective, 'key' | 'params'>> = {}): Objective {
-  return { key, params, missing: [], bar: null, short: false, hint: null, ...extra };
+  return { key, params, missing: [], bar: null, short: false, hint: null, paths: null, ...extra };
 }
 
 /** Objetivo principal: a próxima zona ou o próximo Círculo, com o que falta nos checks (auditoria de diversão, D5). */
@@ -892,7 +893,7 @@ function mainObjective(g: Game, c: Character): Objective {
     const there = c.mapChoice.zone === next;
     // A próxima área segura o herói onde ele está (teste do usuário, 1b): diz para onde vai, o que falta e o que fazer.
     // Antes o objetivo dizia "explore o Salão" ao herói preso no Pátio, porque ele ainda não tinha mapa no Salão.
-    if (missing.length && !there) return goal('obj.zoneHeld', { zone: next }, { missing, hint: heldHint(g, c, missing) });
+    if (missing.length && !there) return held(g, c, 'obj.zoneHeld', { zone: next }, missing);
     // Na área, antes do mapa do chefe: explorar, com a contagem até ele aparecer.
     const seen = c.progress.zoneMaps[next] ?? 0;
     if (there && z?.bossFromMap && seen < z.bossFromMap - 1) {
@@ -908,7 +909,7 @@ function mainObjective(g: Game, c: Character): Objective {
     const zone = zones.includes(c.mapChoice.zone) ? c.mapChoice.zone : zones[0] ?? 'z1';
     const n = nextCircle.n;
     const missing = g.readiness(contentFor(zone, n, g.s.tick, g.s.seed, zones)).missing;
-    if (missing.length) return goal('obj.circle', { n }, { missing, hint: heldHint(g, c, missing) });
+    if (missing.length) return held(g, c, 'obj.circle', { n }, missing);
     if (c.autoMode !== 'advance') return goal('obj.circleManual', { n });
     // Pronto: o avanço automático sobe depois de N mapas seguidos sem morrer (a barra anda a cada mapa).
     const need = DATA.config.autoProgress.advanceAfter;
@@ -936,18 +937,92 @@ function forgeable(g: Game, c: Character): { slot: string; recipe: 'ascension' |
  * equipar a peça melhor da bolsa, distribuir pontos, forjar um equipado, achar peça para um espaço vazio, buscar a
  * resistência que falta; sem nada disso, jogar mais mapas (cada nível dá vida e dano).
  */
-function heldHint(g: Game, c: Character, missing: readonly Need[]): Objective['hint'] {
+function heldHint(g: Game, c: Character, missing: readonly Need[], benchShown: boolean): Objective['hint'] {
   const better = c.inventory.find((it) => g.isBetter(it));
   if (better) return { key: 'hint.equip', params: { slot: g.compare(better).slot } };
   const points = c.attrPoints + c.skillPoints;
   if (points > 0) return { key: 'hint.points', params: { n: points } };
-  const forge = g.unlockedTabs(c).has('bench') ? forgeable(g, c) : null;
+  // Com o caminho da Bancada à parte, a dica principal não repete a forja.
+  const forge = !benchShown && g.unlockedTabs(c).has('bench') ? forgeable(g, c) : null;
   if (forge) return { key: forge.recipe === 'ascension' ? 'hint.ascend' : 'hint.temper', params: { slot: forge.slot } };
   const empty = EQUIP_SLOTS.find((slot) => !c.equipment[slot]);
   if (empty) return { key: 'hint.empty', params: { slot: empty } };
   const res = missing.find((m) => m.key === 'resFire' || m.key === 'resCold' || m.key === 'resLight');
   if (res) return { key: 'hint.res', params: { res: res.key } };
   return { key: 'hint.play', params: {} };
+}
+
+type Paths = NonNullable<Objective['paths']>;
+
+/** O objetivo de quem os checks seguram: o que falta, a dica e os caminhos da Bancada e do Mercador. */
+function held(g: Game, c: Character, key: string, params: Objective['params'], missing: Need[]): Objective {
+  const paths = heldPaths(g, c, missing);
+  return goal(key, params, { missing, hint: heldHint(g, c, missing, !!paths?.bench), paths });
+}
+
+/** Vida ou DPS, o que estiver mais longe do check (em proporção); null quando nenhum dos dois falta. */
+function lackingStat(missing: readonly Need[]): 'life' | 'dps' | null {
+  const short = missing.filter((m): m is Need & { key: 'life' | 'dps' } => m.key === 'life' || m.key === 'dps')
+    .toSorted((a, b) => (b.need - b.have) / b.need - (a.need - a.have) / a.need);
+  return short[0]?.key ?? null;
+}
+
+/**
+ * Os caminhos para ficar mais forte no que falta (teste do usuário: "na reforja você pode melhorar seus itens, ou
+ * comprando no NPC"). Só com a Bancada e o Mercador já abertos (os dois abrem juntos). Na Bancada, a Reforja quando há
+ * Martelo, senão a Têmpera quando há Cinza, senão a Ascensão quando há Pedra; a Reforja e a Ascensão vão na peça que menos
+ * contribui para o stat, a Têmpera na que mais sobe a Vida ou o DPS que faltam com um nível (sem nenhuma, não é citada). No Mercador, a peça à venda que cabe no ouro e mais soma.
+ */
+function heldPaths(g: Game, c: Character, missing: readonly Need[]): Paths | null {
+  const stat = lackingStat(missing);
+  if (!stat) return null;
+  if (!g.unlockedTabs(c).has('bench')) return { bench: null, shop: null };
+  const statsWith = (equipment: Character['equipment']) => {
+    const st = computeStats(c, { equipment });
+    return { life: st.life, dps: mainDps(st, loadoutSkills(c)[0] ?? null) };
+  };
+  const value = (equipment: Character['equipment']): number => statsWith(equipment)[stat];
+  const base = statsWith(c.equipment);
+  // Quanto uma troca sobe, somando o que falta em Vida e em DPS (cada um em proporção ao que o check pede).
+  const raises = (equipment: Character['equipment']): number => {
+    const next = statsWith(equipment);
+    return missing.reduce((n, m) => (m.key === 'life' || m.key === 'dps' ? n + (next[m.key] - base[m.key]) / m.need : n), 0);
+  };
+  return { bench: benchPath(g, c, value, raises), shop: shopPath(g, c, stat, value, value(c.equipment)) };
+}
+
+function benchPath(g: Game, c: Character, value: (eq: Character['equipment']) => number, raises: (eq: Character['equipment']) => number): Paths['bench'] {
+  const now = value(c.equipment);
+  const worn = EQUIP_SLOTS.flatMap((slot) => (c.equipment[slot] ? [{ slot, it: c.equipment[slot] }] : []));
+  const pick = (recipe: 'reforge' | 'temper' | 'ascension', score: (w: (typeof worn)[number]) => number) =>
+    worn.filter((w) => checkCraft(recipe, w.it, g.eco).ok).map((w) => ({ ...w, score: score(w) })).toSorted((a, b) => b.score - a.score)[0];
+  // Quanto menos a peça soma hoje, mais vale refazê-la.
+  const weakest = (w: (typeof worn)[number]) => value({ ...c.equipment, [w.slot]: undefined }) - now;
+  const tempered = (w: (typeof worn)[number]) => raises({ ...c.equipment, [w.slot]: { ...w.it, temper: w.it.temper + 1 } });
+  const reforge = pick('reforge', weakest);
+  if (reforge) return { tool: 'reforge', itemId: reforge.it.id, slot: reforge.slot, have: g.eco.balance('reforge') };
+  const temper = pick('temper', tempered);
+  if (temper && temper.score > 0) return { tool: 'temper', itemId: temper.it.id, slot: temper.slot, have: g.eco.balance('ash') };
+  const ascension = pick('ascension', weakest);
+  if (ascension) return { tool: 'ascension', itemId: ascension.it.id, slot: ascension.slot, have: g.eco.balance('ascension') };
+  return g.eco.balance('reforge') === 0 && g.eco.balance('ascension') === 0 ? { tool: null } : null;
+}
+
+function shopPath(g: Game, c: Character, stat: 'life' | 'dps', value: (eq: Character['equipment']) => number, now: number): Paths['shop'] {
+  const gold = g.eco.balance('gold');
+  const forSale = shopAreas(g, c).flatMap((area) => stockOf(g.s, area).filter((e) => !e.bought)
+    .map((e) => ({ src: 'stock' as const, area: area.key, index: e.index, price: e.price, item: e.item })));
+  const wanderer = (g.wanderer()?.offers ?? []).flatMap((o) => (!o.bought && o.item
+    ? [{ src: 'wanderer' as const, area: '', index: o.index, price: o.price, item: o.item }] : []));
+  let best: (typeof forSale[number] | typeof wanderer[number]) & { gain: number; slot: EquipSlot } | null = null;
+  for (const sale of [...forSale, ...wanderer]) {
+    if (sale.price > gold) continue;
+    for (const slot of equipSlotsFor(slotOf(sale.item))) {
+      const gain = Math.round(value({ ...c.equipment, [slot]: sale.item }) - now);
+      if (gain > 0 && (!best || gain > best.gain)) best = { ...sale, gain, slot };
+    }
+  }
+  return best ? { src: best.src, area: best.area, index: best.index, price: best.price, stat, gain: best.gain, item: itemView(g, best.item, false) } : null;
 }
 
 /** Metas curtas: o que dá para fazer agora com o que o jogador já tem (Covil, Insígnia, forja). */

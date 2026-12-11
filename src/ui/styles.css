@@ -858,6 +858,11 @@ small { font-size: var(--fs-s); }
 .save-copias { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .save-copias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: #0e0b10; border: 1px solid #3a3038; }
 /* objetivo: o que falta nos checks numa linha própria; meta curta com o rótulo em brasa */
+.objetivo-caminhos { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: var(--fs-s); pointer-events: auto; }
+.objetivo-caminho { padding: 2px 0; border: 0; background: none; color: var(--osso); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.objetivo-caminho:focus-visible { outline: 2px solid #7fe0ff; outline-offset: 1px; }
+.objetivo-fonte { color: var(--po); }
+@media (pointer: coarse) { .objetivo-caminho { min-height: 44px; } }
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
 /* regras da lista de compras: chaves recuadas logo abaixo da automação */

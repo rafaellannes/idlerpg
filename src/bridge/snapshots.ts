@@ -517,6 +517,14 @@ export interface StateSnapshot {
     short: boolean;
     /** Quando checks seguram o herói: o que dá para fazer agora (equipar, pontos, forja, espaço vazio, resistência, jogar). */
     hint: { key: string; params: Record<string, string | number> } | null;
+    /**
+     * Junto da dica: o caminho da Bancada (ferramenta, peça e quanto o jogador tem do material; `tool` null = não há
+     * material) e o do Mercador (a peça à venda que mais soma no que falta e cabe no ouro). Cada um null se fechado.
+     */
+    paths: {
+      bench: { tool: 'reforge' | 'temper' | 'ascension'; itemId: string; slot: EquipSlot; have: number } | { tool: null } | null;
+      shop: { src: 'stock' | 'wanderer'; area: string; index: number; price: number; stat: 'life' | 'dps'; gain: number; item: ItemView } | null;
+    } | null;
   };
   filter: FilterView;
   settings: GameSettings;

@@ -32,6 +32,10 @@ const RESULT_MS = 2600;
 
 /** A última ferramenta usada fica escolhida na próxima vez (preferência da tela, não estado de jogo). */
 const lastTool = signal<Tool>('polish');
+/** A dica do objetivo abre a Bancada já na ferramenta sugerida. */
+export function pickTool(tool: Tool): void {
+  lastTool.value = tool;
+}
 /** Para testes: volta à ferramenta inicial. */
 export function resetBenchTool(): void {
   lastTool.value = 'polish';

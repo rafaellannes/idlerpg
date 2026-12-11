@@ -191,7 +191,8 @@ describe('objetivo quando a próxima área segura o herói', () => {
     const obj = objectiveOf(g);
 
     // Assert
-    expect(obj.hint).toEqual({ key: 'hint.temper', params: { slot: 'weapon' } });
+    expect(obj.paths?.bench).toMatchObject({ tool: 'temper', slot: 'weapon' });
+    expect(obj.hint?.key).not.toBe('hint.temper');
   });
 
   it('deve apontar o espaço vazio quando não há o que equipar, distribuir nem forjar', () => {

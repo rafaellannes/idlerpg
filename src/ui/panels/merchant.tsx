@@ -61,12 +61,21 @@ interface Pick { src: 'stock' | 'wanderer'; index: number }
 /** Peça sob o mouse (ou em foco): a carta abre ao lado e os três números mostram a prévia. */
 interface Hover { item: ItemView; at: DOMRect }
 
+/** A dica do objetivo abre o Mercador já com a peça sugerida escolhida. */
+export const merchantFocus = signal<Pick | null>(null);
+
 export function MerchantPanel({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const { sfx } = useRuntime();
   const touch = isTouch();
   const [hover, setHover] = useState<Hover | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
+  const focus = merchantFocus.value;
+  useEffect(() => {
+    if (!focus) return;
+    setPick(focus);
+    merchantFocus.value = null;
+  }, [focus]);
   const [reveal, setReveal] = useState<{ item: ItemView; spinning: boolean; n: number } | null>(null);
   const gold = state.wallet.gold ?? 0;
   const s = state.shop;
