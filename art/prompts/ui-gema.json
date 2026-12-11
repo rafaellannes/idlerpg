@@ -1,0 +1,26 @@
+{
+  "nota": "Gema do tipo de aviso, à mão (lote C da F8): 8×8 a 2 px de tela por pixel (16 px), no lugar da faixa de 3 px colorida. Luz de cima à esquerda, contorno preto. Ouro do Primoroso para o bom, sangue para o alerta, azul do Encantado para a dica e osso com bronze para o aviso comum. node scripts/art/mapa-px.mjs art/prompts/ui-gema.json",
+  "saida": "src/assets/ui/gema-info.png",
+  "cores": {
+    "k": "#000000",
+    "H": "#fff2d8",
+    "L": "#e8d8bc",
+    "M": "#c4894a",
+    "D": "#5a4432"
+  },
+  "mapa": [
+    "..kkkk..",
+    ".kHLLMk.",
+    "kHLLMMDk",
+    "kLLMMMDk",
+    "kLMMMDDk",
+    "kMMMDDDk",
+    ".kMDDDk.",
+    "..kkkk.."
+  ],
+  "variantes": [
+    { "arquivo": "src/assets/ui/gema-bom.png", "cores": { "H": "#fff2b0", "L": "#ffd84a", "M": "#e9b64c", "D": "#8a5a1a" } },
+    { "arquivo": "src/assets/ui/gema-alerta.png", "cores": { "H": "#ffc0b0", "L": "#ff8a7a", "M": "#b3312c", "D": "#5a1010" } },
+    { "arquivo": "src/assets/ui/gema-dica.png", "cores": { "H": "#d8e8ff", "L": "#8ab8ff", "M": "#4a7ae0", "D": "#1a2050" } }
+  ]
+}

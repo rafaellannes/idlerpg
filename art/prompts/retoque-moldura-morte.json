@@ -1,0 +1,62 @@
+{
+  "peca": "Moldura do cartão de morte (lote C da F8): a moldura das janelas (janela.png, PixelLab) com o bronze trocado por sangue seco e as brasas dos cantos por gotas de sangue, cor a cor. Mesma densidade das janelas (fatia de 14 px a 2 px de tela por pixel; 1 px em pé). O cartão de morte deixa de usar a célula do HUD: um papel, uma borda.",
+  "entrada": "src/assets/ui/janela.png",
+  "saida": "src/assets/ui/morte.png",
+  "ops": [
+    {
+      "op": "cor",
+      "de": "#443223",
+      "para": "#3a1010"
+    },
+    {
+      "op": "cor",
+      "de": "#5a4432",
+      "para": "#4a1414"
+    },
+    {
+      "op": "cor",
+      "de": "#624c35",
+      "para": "#561818"
+    },
+    {
+      "op": "cor",
+      "de": "#6f573a",
+      "para": "#6a1c18"
+    },
+    {
+      "op": "cor",
+      "de": "#836a45",
+      "para": "#86261f"
+    },
+    {
+      "op": "cor",
+      "de": "#8a714b",
+      "para": "#962c24"
+    },
+    {
+      "op": "cor",
+      "de": "#927b54",
+      "para": "#b3312c"
+    },
+    {
+      "op": "cor",
+      "de": "#992c21",
+      "para": "#4a0a0a"
+    },
+    {
+      "op": "cor",
+      "de": "#d14920",
+      "para": "#8a1a1a"
+    },
+    {
+      "op": "cor",
+      "de": "#f06a24",
+      "para": "#c42a2a"
+    },
+    {
+      "op": "cor",
+      "de": "#fbaa57",
+      "para": "#ff7a6a"
+    }
+  ]
+}

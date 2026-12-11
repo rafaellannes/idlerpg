@@ -1,0 +1,36 @@
+{
+  "nota": "Plaqueta dos avisos (toasts), à mão (lote C da F8): nove-fatias de 16×12 (fatias: 6 dos lados, 4 em cima e embaixo) a 2 px de tela por pixel, a densidade dos botões e das janelas. Uma placa escura presa por duas braçadeiras de bronze, uma em cada ponta, com dois cravos cada; a braçadeira passa 1 px acima e abaixo da placa. Sem os cantos do botão, para não parecer clicável, e sem os rebites da célula do HUD (um papel, uma borda). O tipo do aviso vai na gema (ui-gema.json), não na cor da borda. node scripts/art/mapa-px.mjs art/prompts/ui-aviso.json",
+  "saida": "src/assets/ui/aviso.png",
+  "fatia": [
+    4,
+    6,
+    4,
+    6
+  ],
+  "cores": {
+    "k": "#000000",
+    "K": "#927b54",
+    "L": "#836a45",
+    "c": "#443223",
+    "O": "#c4894a",
+    "P": "#2a1e14",
+    "B": "#5a4432",
+    "d": "#14151b",
+    "n": "#1f2126",
+    "C": "#443223"
+  },
+  "mapa": [
+    "kkkkkk....kkkkkk",
+    "kKKKckkkkkkKKKck",
+    "kKOOckBBBBkKOOck",
+    "kKOPckddddkKOPck",
+    "kKLLcknnnnkKLLck",
+    "kKLLcknnnnkKLLck",
+    "kKLLcknnnnkKLLck",
+    "kKLLcknnnnkKLLck",
+    "kKOOckddddkKOOck",
+    "kKOPckCCCCkKOPck",
+    "kKccckkkkkkKccck",
+    "kkkkkk....kkkkkk"
+  ]
+}

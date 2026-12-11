@@ -2587,3 +2587,58 @@ button.ins-encaixe { cursor: pointer; }
 .retrato .ins-corpo:has(.ins-carta.aberta) { padding-bottom: 62vh; }
 .retrato .ins-carta .so-retrato { display: contents; }
 @media (prefers-reduced-motion: reduce) { .ins-encaixe.pulsa img { animation: none; } }
+
+/* ── Lote C da F8: nove-fatias à mão (art/prompts/ui-*.json, scripts/art/mapa-px.mjs), a 2 px de tela por pixel de arte,
+   a densidade da moldura das janelas. Um papel, uma borda: botão (ferro com aro de bronze e cravos), aviso (plaqueta lisa
+   com a gema do tipo), janela e modal (janela.png), morte (a janela com sangue seco). A moldura do botão é uma camada
+   atrás do texto (::before): o tamanho dos botões fica o mesmo, sem a borda de 2 px de antes. */
+.btn, .acao-btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar,
+.janela .btn, .janela .btn-primary, .toasts .toast .btn, .mp-covil .btn {
+  isolation: isolate; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.acao-btn, .bc-ferr, .bc-avivar, .tela-topo .fechar { position: relative; }
+/* :where na base e nos estados (especificidade 0): os papéis (brasa, sangue, escolhido) ganham só pela classe */
+:where(.btn, .acao-btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border: 14px solid transparent; border-image: url('../assets/ui/botao.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
+:where(.btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar):hover:not(:disabled)::before { border-image-source: url('../assets/ui/botao-claro.png'); }
+:where(.btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar):active:not(:disabled)::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
+:is(.btn, .acao-btn, .bc-avivar):disabled { opacity: 1; color: #6e5f80; }
+.btn:disabled::before, .acao-btn:disabled::before, .bc-avivar:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
+.bc-avivar:disabled { border-style: none; }
+/* ação principal: aro e face em brasa */
+.btn-primary::before, .acao-btn::before { border-image-source: url('../assets/ui/botao-brasa.png'); }
+.btn-primary:hover:not(:disabled)::before, .acao-btn:hover:not(:disabled)::before { border-image-source: url('../assets/ui/botao-brasa-claro.png'); }
+.btn-primary:active:not(:disabled)::before, .acao-btn:active:not(:disabled)::before { border-image-source: url('../assets/ui/botao-brasa-baixo.png'); }
+.btn-primary, .janela .btn-primary, .acao-btn { color: #fff0dc; text-shadow: 1px 1px 0 #2a0e08; }
+.acao-btn:hover:not(:disabled) { background: none; }
+/* perigo: aro de sangue */
+.btn-danger::before { border-image-source: url('../assets/ui/botao-sangue.png'); }
+.btn-danger:hover:not(:disabled)::before { border-image-source: url('../assets/ui/botao-sangue-claro.png'); }
+.btn-danger { color: #ffb0a8; }
+/* escolhido (a ferramenta da Bancada, o botão que liga): aro em brasa sobre o ferro */
+.bc-ferr.on::before, .btn[aria-pressed='true']::before { border-image-source: url('../assets/ui/botao-aceso.png'); }
+.bc-ferr.on { background: none; box-shadow: 0 0 14px #f07a2455; }
+.bc-ferr { padding: 4px 14px 4px 10px; grid-template-columns: 44px minmax(0, 1fr); }
+.bc-avivar { padding: 2px 16px; }
+.btn { padding: 6px 16px; }
+.btn-small { padding: 4px 14px; min-height: 32px; }
+/* fechar: o X de osso à mão no lugar do caractere; no cartão, só o X, sem a placa */
+.tela-topo .fechar, .modal .modal-fechar, .carta-fechar { color: transparent; text-shadow: none; background: none; border: 0; } /* o × fica no texto (tamanho da escala), invisível */
+.tela-topo .fechar::after, .modal .modal-fechar::after, .carta-fechar::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  background: url('../assets/ui/fechar.png') 0 0 / 20px 20px no-repeat; image-rendering: pixelated; pointer-events: none; }
+:is(.tela-topo .fechar, .modal .modal-fechar, .carta-fechar):hover::after { background-image: url('../assets/ui/fechar-claro.png'); }
+/* avisos: plaqueta presa por duas braçadeiras e a gema do tipo no lugar da faixa colorida */
+.hud-raiz ~ .toasts .toast, .toasts .toast {
+  border-style: solid; border-width: 8px 12px; border-image: url('../assets/ui/aviso.png') 4 6 fill / 8px 12px / 0 stretch; background: none; padding: 4px 6px; margin: 0; }
+.toasts .toast::before { align-self: center; width: 16px; height: 16px; margin-right: 6px; background: url('../assets/ui/gema-info.png') 0 0 / 16px 16px no-repeat; image-rendering: pixelated; }
+.toasts .toast-good::before { background-image: url('../assets/ui/gema-bom.png'); }
+.toasts .toast-warn::before { background-image: url('../assets/ui/gema-alerta.png'); }
+.toasts .toast-tip::before { background-image: url('../assets/ui/gema-dica.png'); }
+/* modal de confirmação: a moldura das janelas (o mesmo papel) */
+.modal { border: 28px solid; border-image: url('../assets/ui/janela.png') 14 fill / 28px / 0 stretch; image-rendering: pixelated; background: none; border-radius: 0; padding: 4px 8px; }
+.modal .modal-fechar { right: 0; top: 0; }
+/* cartão de morte: a janela com sangue seco, a caveira ao lado do título */
+.hud-raiz .death-card { border: 28px solid; border-image: url('../assets/ui/morte.png') 14 fill / 28px / 0 stretch; background: none; padding: 0 4px 2px; }
+.hud-raiz .death-card h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xl); }
+.hud-raiz .death-card h3::before { content: ''; flex: none; width: 18px; height: 18px; background: url('../assets/ui/caveira.png') 0 0 / 18px 18px no-repeat; image-rendering: pixelated; }

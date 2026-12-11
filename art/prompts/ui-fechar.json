@@ -1,0 +1,23 @@
+{
+  "nota": "X do botão de fechar, à mão (lote C da F8): 8×8 com aro preto de 1 px (10×10), a 2 px de tela por pixel, em osso, no lugar do caractere ×. Vai sobre o botão de ferro. node scripts/art/mapa-px.mjs art/prompts/ui-fechar.json",
+  "saida": "src/assets/ui/fechar.png",
+  "aro": "k",
+  "cores": {
+    "k": "#000000",
+    "o": "#e8d8bc",
+    "s": "#9a8aa6"
+  },
+  "mapa": [
+    "oo....os",
+    "ooo..oos",
+    ".oooooo.",
+    "..ooos..",
+    "..ooos..",
+    ".oooooo.",
+    "ooo..oos",
+    "os....os"
+  ],
+  "variantes": [
+    { "arquivo": "src/assets/ui/fechar-claro.png", "cores": { "o": "#ffc04a", "s": "#f07a24" } }
+  ]
+}

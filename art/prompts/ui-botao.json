@@ -1,0 +1,159 @@
+{
+  "nota": "Botão de ferro do kit, à mão pixel a pixel (lote C da F8): nove-fatias de 16×16 com fatia de 7 px, mostrado a 2 px de tela por pixel (borda de 14 px), a densidade da moldura das janelas (janela.png). O motivo é o da janela em ponto pequeno: uma placa triangular de ferro com borda de bronze em cada canto e um cravo de 2×2 no meio dela; entre os cantos, contorno preto, aro de bronze (claro em cima e à esquerda, escuro embaixo e à direita), sulco escuro e a face de ferro com a linha clara em cima e a sombra embaixo. Cores tiradas da janela.png. Os estados e os papéis são o mesmo mapa com as cores trocadas (variantes): claro no hover, apertado (luz invertida), apagado, brasa (ação principal: aro e cravos em brasa, face de brasa escura), sangue (perigo) e escolhido (a ferramenta da Bancada, o botão ligado: aro e cravos em brasa sobre o ferro). node scripts/art/mapa-px.mjs art/prompts/ui-botao.json",
+  "saida": "src/assets/ui/botao.png",
+  "fatia": [
+    7,
+    7,
+    7,
+    7
+  ],
+  "cores": {
+    "k": "#000000",
+    "K": "#927b54",
+    "g": "#3e4751",
+    "O": "#c4894a",
+    "P": "#6f573a",
+    "L": "#8a714b",
+    "c": "#443223",
+    "d": "#14151b",
+    "h": "#353b43",
+    "f": "#24272d",
+    "n": "#17181c"
+  },
+  "mapa": [
+    ".kkkkkkkkkkkkkk.",
+    "kKKKKKKLLKKKKKKk",
+    "kKOOgKddddKgOOKk",
+    "kKOPKhhhhhhKOPKk",
+    "kKgKffffffffKgKk",
+    "kKKffffffffffKKk",
+    "kKdffffffffffdKk",
+    "kLdffffffffffdck",
+    "kLdffffffffffdck",
+    "kKdffffffffffdKk",
+    "kKKffffffffffKKk",
+    "kKgKffffffffKgKk",
+    "kKOOKnnnnnnKOOKk",
+    "kKOPgKddddKgOPKk",
+    "kKKKKKKccKKKKKKk",
+    ".kkkkkkkkkkkkkk."
+  ],
+  "variantes": [
+    {
+      "arquivo": "src/assets/ui/botao-claro.png",
+      "cores": {
+        "K": "#c4894a",
+        "L": "#c4894a",
+        "c": "#5a4432",
+        "O": "#fbaa57",
+        "P": "#c4894a",
+        "g": "#4d5761",
+        "h": "#4d5761",
+        "f": "#2e333b"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-baixo.png",
+      "cores": {
+        "L": "#443223",
+        "c": "#8a714b",
+        "h": "#14151b",
+        "n": "#2e333b",
+        "f": "#202328"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-off.png",
+      "cores": {
+        "K": "#4a3a28",
+        "g": "#24272c",
+        "O": "#5a4432",
+        "P": "#3a2c20",
+        "L": "#3a2c20",
+        "c": "#241a12",
+        "h": "#202226",
+        "f": "#1a1b1f",
+        "n": "#141518"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-brasa.png",
+      "cores": {
+        "K": "#d14920",
+        "g": "#5a2210",
+        "O": "#fbaa57",
+        "P": "#d14920",
+        "L": "#f06a24",
+        "c": "#992c21",
+        "h": "#6a2a14",
+        "f": "#3a160c",
+        "n": "#2a0e08"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-brasa-claro.png",
+      "cores": {
+        "K": "#f06a24",
+        "g": "#6a2a14",
+        "O": "#fff2b0",
+        "P": "#f06a24",
+        "L": "#fbaa57",
+        "c": "#d14920",
+        "h": "#8a3a18",
+        "f": "#4e1e0e",
+        "n": "#3a140a"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-brasa-baixo.png",
+      "cores": {
+        "K": "#992c21",
+        "g": "#4a1a0c",
+        "O": "#f06a24",
+        "P": "#992c21",
+        "L": "#992c21",
+        "c": "#f06a24",
+        "h": "#2a0e08",
+        "f": "#341409",
+        "n": "#6a2a14"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-sangue.png",
+      "cores": {
+        "K": "#8a2a24",
+        "O": "#e05a48",
+        "P": "#8a2a24",
+        "L": "#b3312c",
+        "c": "#5a1414"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-sangue-claro.png",
+      "cores": {
+        "K": "#b3312c",
+        "O": "#ff8a7a",
+        "P": "#b3312c",
+        "L": "#e05a48",
+        "c": "#6a1a10",
+        "g": "#4d5761",
+        "h": "#4d5761",
+        "f": "#2e333b"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-aceso.png",
+      "cores": {
+        "K": "#d14920",
+        "O": "#fbaa57",
+        "P": "#d14920",
+        "L": "#f06a24",
+        "c": "#992c21",
+        "g": "#4a2c1c",
+        "h": "#3e2a1e",
+        "f": "#2a1a12",
+        "n": "#1c110b"
+      }
+    }
+  ]
+}

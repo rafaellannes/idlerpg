@@ -1,0 +1,21 @@
+{
+  "nota": "Caveira do cartão de morte, à mão (lote C da F8): 9×9 a 2 px de tela por pixel (18 px), ao lado de 'Você caiu'. Osso com sombra à direita, órbitas em brasa apagada. node scripts/art/mapa-px.mjs art/prompts/ui-caveira.json",
+  "saida": "src/assets/ui/caveira.png",
+  "cores": {
+    "k": "#000000",
+    "O": "#e8d8bc",
+    "P": "#a8977a",
+    "e": "#b3312c"
+  },
+  "mapa": [
+    "..kkkkk..",
+    ".kOOOOPk.",
+    "kOOOOOOPk",
+    "kOeeOeePk",
+    "kOekOekPk",
+    "kOOOkOOPk",
+    ".kOOOOPk.",
+    "..kOkPk..",
+    "..kkkkk.."
+  ]
+}

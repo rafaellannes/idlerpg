@@ -4,6 +4,8 @@
 // "aro": letra de uma cor da paleta; acrescenta 1 px de borda em volta do desenho (vizinhos de cima, baixo e lados
 // de todo pixel pintado), para a peça ler sobre chão escuro e claro. A tela cresce 1 px de cada lado.
 // "saidas": lista de { "arquivo", "escala" } em vez de "saida", para tirar a mesma peça em tamanhos inteiros.
+// "variantes": lista de { "arquivo", "cores", "escala"? }: o mesmo mapa com algumas cores trocadas (os estados de um
+// botão: aceso, apertado, apagado; as gemas de cada tipo de aviso). As cores que a variante não diz são as da peça.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,8 +48,12 @@ export function pintar(cfg, escala = 1) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const cfg = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  for (const { arquivo, escala } of cfg.saidas ?? [{ arquivo: cfg.saida, escala: 1 }]) {
-    const png = pintar(cfg, escala);
+  const saidas = [
+    ...(cfg.saidas ?? (cfg.saida ? [{ arquivo: cfg.saida, escala: 1 }] : [])).map((s) => ({ ...s, cores: cfg.cores })),
+    ...(cfg.variantes ?? []).map((v) => ({ arquivo: v.arquivo, escala: v.escala ?? 1, cores: { ...cfg.cores, ...v.cores } })),
+  ];
+  for (const { arquivo, escala, cores } of saidas) {
+    const png = pintar({ ...cfg, cores }, escala);
     mkdirSync(dirname(arquivo), { recursive: true });
     writeFileSync(arquivo, PNG.sync.write(png));
     console.log(`${arquivo}: ${png.width}×${png.height}`);
