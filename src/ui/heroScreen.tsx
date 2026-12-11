@@ -14,7 +14,7 @@ import { shortcutLabel } from './hotkeys';
  * Esc fecha (App), os atalhos de teclado trocam de tela, as setas andam pelo trilho.
  */
 /** Telas já refeitas na linguagem nova: usam a área toda, sem a coluna de ferro das antigas. */
-const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character', 'skills', 'bench', 'merchant', 'maps', 'filter']);
+const FULL: ReadonlySet<TabId> = new Set(['inventory', 'character', 'skills', 'bench', 'merchant', 'maps', 'filter', 'settings']);
 
 export function HeroScreen({ tabs, dots, children, subtitle, counts = {} }: {
   tabs: readonly TabId[];

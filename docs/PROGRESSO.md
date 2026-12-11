@@ -875,3 +875,11 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   personagem em jogo) e `StateSnapshot.filter` (destino, quem decidiu, tier, valor e o rendimento por hora da amostra).
   Revisão: desligar a raridade do meio não fazia nada (a regra guarda uma faixa) e a queda do item que mudou de destino
   era cortada pelo snapshot de 250 ms; os dois com teste.
+- **F10c, Opções (2026-12-11, esqueleto `docs/auditoria/2026-12-10-ui/prototipo-opcoes/`; branch `claude/f10c-opcoes`, aguarda
+  aprovação do usuário):** tela cheia em três colunas (`src/ui/panels/settings.tsx`): as automações como selos (o ícone acende
+  quando ligada; trancada, os gomos e o que fazer à mão), com o critério de "melhor" e as regras da lista de compras em fichas;
+  som e tela só com controles do kit (correntes de volume, interruptores, "Aa" em três tamanhos, números de dano, idioma) e a
+  **intensidade dos efeitos** (`prefs.fxIntensity`, 0–100% de 10 em 10, passada à arena no `Arena.create`, pedido da F3); a Era
+  com a luz de "salvo há N s", salvar, relatório de erros, laboratório (só em dev), atalhos tirados de `SHORTCUTS`, os heróis
+  (até a tela de abertura existir) e apagar a Era, que pede para escrever APAGAR (componente novo do kit, `Campo`). O teste de
+  navegador achou o campo sem foco ao abrir (o atributo autofocus só vale ao carregar a página): o `Campo` foca por efeito.

@@ -36,6 +36,17 @@ describe('initialPrefs (achado A4: o jogo seguia tremendo com "reduzir movimento
     expect(saved.singleKey).toBe(false);
   });
 
+  it('intensidade dos efeitos: o save antigo sem ela começa em 100%, a guardada vale, e um valor fora de 0 a 1 volta para dentro', () => {
+    // Act
+    const old = initialPrefs(JSON.stringify({ textScale: 2 }), false).fxIntensity;
+    const kept = initialPrefs(JSON.stringify({ fxIntensity: 0.4 }), false).fxIntensity;
+    const tooHigh = initialPrefs(JSON.stringify({ fxIntensity: 7 }), false).fxIntensity;
+    const notNumber = initialPrefs(JSON.stringify({ fxIntensity: 'muito' }), false).fxIntensity;
+
+    // Assert
+    expect({ old, kept, tooHigh, notNumber }).toEqual({ old: 1, kept: 0.4, tooHigh: 1, notNumber: 1 });
+  });
+
   it('um valor guardado estragado volta ao padrão', () => {
     // Act
     const p = initialPrefs('{não é json', true);

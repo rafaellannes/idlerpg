@@ -782,7 +782,6 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
 /* regras da lista de compras: chaves recuadas logo abaixo da automação */
-.regras-lista { display: grid; gap: 2px; margin: 4px 0 0 18px; padding-left: 10px; border-left: 1px solid #3a3038; }
 
 /* ══════════════════ Tela do Herói: menu de tela cheia no lugar das janelas soltas ══════════════════
    Decisão de 2026-12-10 ("estrutura de jogo, não de site"; esqueleto em docs/auditoria/2026-12-10-ui/prototipo-equipamento).
@@ -2057,3 +2056,80 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .fl-resto .fl-acoes { grid-area: acoes; }
 .retrato .fl-base { padding: 10px 8px 14px; }
 
+/* ══════════════════ Opções (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
+   docs/auditoria/2026-12-10-ui/prototipo-opcoes: automações como selos, som e tela com os controles do kit, a Era com
+   salvar, erros, laboratório, atalhos, heróis e apagar (pede APAGAR). Classes com prefixo op-. */
+.tela-corpo.tela-cheia.janela-settings > .janela-corpo { padding: 0; }
+.opcoes { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.85fr); gap: 28px; padding: 16px 28px 24px; align-items: start; }
+.op-coluna { min-width: 0; display: grid; gap: 10px; align-content: start; }
+.op-coluna h3 { margin: 0; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); }
+.op-coluna h4 { margin: 0; font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); }
+.op-sub { margin: 0; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
+.op-coluna .chave-texto b { display: block; font: 700 var(--fs-l)/1.2 var(--t-titulo); color: var(--osso); }
+.op-coluna .chave-texto small { display: block; margin-top: 2px; font: var(--fs-m)/1.35 var(--t-texto); color: var(--pedra); }
+.op-coluna .chave:disabled .chave-texto b { color: var(--pedra); }
+/* selos: ícone redondo, nome e descrição com o interruptor à direita; trancado, os gomos do que falta */
+.op-selos { display: grid; gap: 10px; }
+.op-selo { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-items: center; padding: 12px 14px;
+  background: #120e18; border: 2px solid #3b3248; }
+.op-selo.ligado { border-color: #a0521e; background: linear-gradient(90deg, #2a1408, #120e18 70%); }
+.op-icone { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: #0e0c12; border: 2px solid #3b3248; }
+.op-icone img { max-width: 40px; max-height: 40px; filter: grayscale(1) brightness(0.55); }
+.op-selo.ligado .op-icone { border-color: var(--brasa); box-shadow: 0 0 12px #f07a2466; }
+.op-selo.ligado .op-icone img { filter: none; }
+.op-coluna .chave { flex-direction: row-reverse; justify-content: space-between; gap: 14px; }
+.op-selo .chave { padding: 0; }
+.op-falta, .op-subop { grid-column: 2; margin: 0; }
+.op-falta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: var(--fs-m)/1.3 var(--t-texto); color: var(--pedra); }
+.op-gomos { display: flex; gap: 3px; }
+.op-gomos i { width: 16px; height: 8px; background: #2e2440; border: 1px solid #4a3d5c; }
+.op-gomos i.cheio { background: var(--bronze); border-color: #e0a860; }
+.op-subop .escolha { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: none; }
+.op-subop .escolha button, .op-par .escolha button { min-height: 36px; padding: 0 12px; border: 2px solid #3b3248; background: #15111b; color: var(--osso); font: 700 var(--fs-m) var(--t-titulo); }
+.op-subop .escolha button.on, .op-par .escolha button.on { border-color: var(--brasa); color: #ffc04a; box-shadow: 0 0 10px #f07a2444; }
+.op-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-ficha { min-height: 36px; padding: 0 10px; cursor: pointer; color: var(--pedra); background: #0e0c12; border: 2px dashed #3b3248; font: var(--fs-m) var(--t-titulo); }
+.op-ficha.on { color: var(--osso); border-style: solid; border-color: var(--bronze); }
+.op-ficha:hover, .op-subop .escolha button:hover, .op-par .escolha button:hover { border-color: #ffc04a; }
+.op-ficha:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* blocos de som, tela e Era */
+.op-bloco { display: grid; gap: 10px; padding: 12px 14px; background: #120e18; border: 2px solid #3b3248; }
+.op-par { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-l) var(--t-texto); color: var(--osso); }
+.op-par .escolha { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; border: 0; background: none; }
+.op-volume { display: grid; grid-template-columns: 96px minmax(0, 1fr) 48px; }
+/* rótulo em cima quando as escolhas não cabem ao lado (números de dano) */
+.op-par.op-empilha { flex-direction: column; align-items: flex-start; gap: 6px; }
+.op-par.op-empilha .escolha { justify-content: flex-start; }
+.op-volume .num { text-align: right; font: var(--fs-l) var(--t-num); color: var(--osso); }
+.op-aa .escolha button { width: 48px; padding: 0; }
+.op-aa .aa1 { font-size: var(--fs-m); }
+.op-aa .aa2 { font-size: var(--fs-l); }
+.op-aa .aa3 { font-size: var(--fs-xl); }
+.op-salvo { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--fs-l) var(--t-titulo); color: var(--osso); }
+.op-luz { width: 10px; height: 10px; border-radius: 50%; background: var(--po); }
+.op-salvo.ok .op-luz { background: var(--good); box-shadow: 0 0 6px var(--good); }
+.op-salvo.erro .op-luz { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.op-era .btn { width: 100%; min-height: 44px; font: 700 var(--fs-m) var(--t-titulo); }
+.op-erros { max-height: 120px; margin: 0; overflow: auto; padding: 6px; white-space: pre-wrap; font: var(--fs-s) var(--t-texto); background: #0d0915; }
+.op-lab { border-style: dashed; border-color: #8a6a2a; background: #17110a; }
+.op-lab h4 { color: #e0a860; }
+.op-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-lab .btn { width: auto; }
+.op-atalhos { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.op-atalhos kbd { display: inline-block; min-width: 22px; padding: 1px 5px; text-align: center; font: var(--fs-m) var(--t-num); color: var(--osso); background: #0e0b10; border: 1px solid #4a4250; }
+.op-era .panel { margin: 0; }
+.op-apagar { margin-top: 14px; }
+.op-apagar .btn { border-color: #8a2a2a; }
+/* campo de texto do kit */
+.campo { display: grid; gap: 6px; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.campo input { min-height: 44px; padding: 0 12px; color: var(--osso); background: #0e0c12; border: 2px solid #4a3d5c; font: var(--fs-l) var(--t-titulo); letter-spacing: 1px; }
+.campo input:focus { outline: none; border-color: var(--bronze); box-shadow: 0 0 0 2px #6fe3ff; }
+/* em pé: uma coluna, rola na vertical */
+.retrato .opcoes { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 12px 12px 24px; }
+.retrato .op-volume { grid-template-columns: 72px minmax(0, 1fr) 44px; }
+.retrato .op-par { flex-wrap: wrap; }
+.retrato .op-falta, .retrato .op-subop { grid-column: 1 / -1; }
+@media (max-width: 1180px) and (min-width: 901px) {
+  .opcoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px 16px 20px; gap: 18px; }
+  .op-era { grid-column: 1 / -1; }
+}
