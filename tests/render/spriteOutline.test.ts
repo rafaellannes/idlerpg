@@ -7,7 +7,7 @@ import { PNG } from 'pngjs';
  * atlas pelo `personagem.mjs` (campo "contorno"); este teste pega um atlas refeito sem ele, ou um ajuste de tom que
  * volte a clarear a borda (o gama do Cavaleiro deixava só 2% da borda escura).
  */
-const HORDE = ['esqueleto', 'diabrete', 'cria', 'cavaleiro'];
+const HORDE = ['esqueleto', 'diabrete', 'cria', 'cavaleiro', 'espectro'];
 const DARK = 40;
 
 interface Frame { frame: { x: number; y: number; w: number; h: number } }

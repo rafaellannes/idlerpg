@@ -6,6 +6,14 @@
     94,
     166
   ],
+  "contorno": {
+    "cor": [
+      17,
+      24,
+      41
+    ],
+    "limite": 40
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/espectro/andar-south/andar-south/south",
