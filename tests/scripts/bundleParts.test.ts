@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { packsFromZoneArt, partOf, pngSize } from '../../scripts/bundleParts';
 
@@ -58,11 +59,15 @@ describe('partOf com caminho do Windows', () => {
 
 describe('pngSize', () => {
   it('deve ler largura e altura do cabeçalho do PNG', () => {
+    // Arrange: o tamanho de verdade, pela imagem decodificada (o atlas muda de altura quando o kit ganha peça)
+    const file = readFileSync('src/assets/rooms/salao.png');
+    const png = PNG.sync.read(file);
+
     // Act
-    const size = pngSize(readFileSync('src/assets/rooms/salao.png'));
+    const size = pngSize(file);
 
     // Assert
-    expect(size).toEqual({ w: 1024, h: 323 });
+    expect(size).toEqual({ w: png.width, h: png.height });
   });
 
   it('deve devolver null para o que não é PNG', () => {

@@ -1357,3 +1357,22 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - **Para depois (lotes B e C da coordenação):** poço, trono e Mercador no PixelLab; botões, avisos e modal em nine-slice;
   o logo; ícones de abas e eventos; aviso no chão; projétil físico e de raio; anel do Conjurador; ícones dos Abrasados.
   O anel dourado grande das réplicas do Libertar é o aviso no chão desenhado por código (item 11 do levantamento).
+
+## Lote B da F8: poço do Pátio, trono do Salão e Mercador Errante (2026-12-11)
+
+- **Feito:**
+  - o poço (Pátio) e o trono com geada (Salão) são a peça marcante `o` dos kits, no lugar do piso de runa;
+  - a luz da peça marcante ficou mais fraca e mais larga no kit;
+  - o carimbo do Salão ficou simétrico;
+  - o Mercador Errante tem figura (parado e aceno quando a heroína chega) no lugar da pilha de moedas. As moedas ficam
+    só até o atlas carregar.
+- **Testes:**
+  - `tests/render/merchantView.test.ts`: quadro do parado e do aceno; o atlas tem os dois clipes com os pés na âncora;
+  - `tests/render/roomKit.test.ts`: os kits do Pátio e do Salão desenham a peça marcante, e o carimbo do Salão é
+    simétrico;
+  - `tests/scripts/retoque.test.ts`;
+  - o tamanho do PNG em `bundleParts` é conferido com a imagem decodificada (o atlas do Salão cresceu);
+  - na vitrine do Mercador, a heroína fica ao lado dele, dentro da distância de encontro.
+- **Orçamento:** download inicial 4412,4 KB (eram 4382,7); total 5723,5 de 6144 KB.
+- **Para depois:** a pasta principal ainda tem o `m5.png` novo do Salão (ver DECISOES). Lote C: nine-slice das telas,
+  logo, FLUX 9/10/11/15/16 e, por último, o 17.

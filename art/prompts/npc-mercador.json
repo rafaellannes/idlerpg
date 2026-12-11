@@ -1,0 +1,10 @@
+{
+  "personagem": "Mercador Errante (NPC do evento do mapa), escolhido pela coordenação no lote B da F8: imagem Pro Flash do PixelLab (semente 4301, 144 px, com a heroína 6d73adeb-3ec8-4016-baab-9d042dfd783a como referência de estilo), recortada em 73×112 (art/raw/pl/mercador/m4301-corte.png). Só olha para o sul. Parado: animate-pixminimax semente 1, 8 quadros em laço (lanterna balançando). Aceno: semente 2 (a 1 pintava dois olhos amarelos no rolo da mochila), cumprimenta erguendo a lanterna. O 9º quadro de cada um repete o 1º e fica de fora.",
+  "saida": "src/assets/sprites/mercador",
+  "tela": 128,
+  "pe": [64, 122],
+  "clipes": {
+    "parado": { "south": { "pasta": "art/raw/pl/mercador/anim/parado1", "quadros": [0, 1, 2, 3, 4, 5, 6, 7] } },
+    "aceno": { "south": { "pasta": "art/raw/pl/mercador/anim/aceno2", "quadros": [0, 1, 2, 3, 4, 5, 6, 7] } }
+  }
+}

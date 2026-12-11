@@ -162,6 +162,10 @@
     "estandarte": {
       "src": "art/raw/pl/salas/patio/obj/estandarte.png",
       "anchor": "centro"
+    },
+    "poco": {
+      "src": "art/raw/pl/pecas/obj/poco4-limpo.png",
+      "anchor": "centro"
     }
   },
   "chars": {
@@ -191,6 +195,14 @@
     },
     "c": {
       "floor": "brasas"
+    },
+    "o": {
+      "obj": "poco",
+      "light": {
+        "r": 84,
+        "i": 0.75,
+        "glow": 0.5
+      }
     }
   },
   "gate": {

@@ -1,0 +1,10 @@
+{
+  "peca": "Poço do Pátio (peça marcante 'o'): objeto de mapa do PixelLab poco4 (semente 4104, art/raw/pl/pecas/poco.json, cores do kit do Pátio), escolhido pela coordenação. Retoque: some a corrente que descia do nada até o fundo (acima da borda fica transparente; na borda e no poço, a pedra e o escuro da coluna 11 px à esquerda; no brilho do fundo, o da coluna 3 px à esquerda).",
+  "entrada": "art/raw/pl/pecas/obj/poco4.png",
+  "saida": "art/raw/pl/pecas/obj/poco4-limpo.png",
+  "ops": [
+    { "op": "apagar", "ret": [58, 6, 15, 16] },
+    { "op": "copiar", "ret": [60, 22, 11, 37], "dx": -11 },
+    { "op": "copiar", "ret": [64, 59, 3, 14], "dx": -3 }
+  ]
+}

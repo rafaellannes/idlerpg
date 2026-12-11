@@ -141,6 +141,10 @@
     "estandarte": {
       "src": "art/raw/pl/salas/salao/obj/estandarte.png",
       "anchor": "centro"
+    },
+    "trono": {
+      "src": "art/raw/pl/pecas/obj/trono3-geada.png",
+      "anchor": "pes"
     }
   },
   "chars": {
@@ -164,6 +168,14 @@
     },
     "c": {
       "floor": "gelo"
+    },
+    "o": {
+      "obj": "trono",
+      "light": {
+        "r": 84,
+        "i": 0.75,
+        "glow": 0.5
+      }
     }
   },
   "gate": {

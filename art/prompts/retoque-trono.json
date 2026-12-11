@@ -1,0 +1,10 @@
+{
+  "peca": "Trono do Salão (peça marcante 'o'): objeto de mapa do PixelLab trono3 (semente 4203, art/raw/pl/pecas/trono.json, cores do kit do Salão), escolhido pela coordenação. Retoque à mão pedido por ela: geada nos degraus e no espaldar, porque o trono fica sobre o gelo do Salão. Cores tiradas do chão do kit (aresta clara #96b3cb a #9dbad1 e salpicos quase brancos).",
+  "entrada": "art/raw/pl/pecas/obj/trono3.png",
+  "saida": "art/raw/pl/pecas/obj/trono3-geada.png",
+  "ops": [
+    { "op": "geada", "ret": [36, 2, 56, 32], "cores": ["#b4cde0", "#dcebf5"], "semente": 41, "salpico": 0.07 },
+    { "op": "geada", "ret": [28, 56, 72, 18], "cores": ["#b4cde0", "#dcebf5"], "semente": 42, "salpico": 0.05 },
+    { "op": "geada", "ret": [12, 94, 104, 34], "cores": ["#b4cde0", "#dcebf5"], "semente": 43, "salpico": 0.1 }
+  ]
+}

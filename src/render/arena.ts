@@ -66,7 +66,8 @@ import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panFocus, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
 import { DROP_REVEAL } from './dropLook';
-import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
+import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, NPC_ART, ZONE_ART, nextZone } from './zoneArt';
+import { merchantFrame } from './merchantView';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
 /**
@@ -433,6 +434,12 @@ export class Arena {
   /** Clipe que a heroína tocou no último quadro (o teste de navegador confere o golpe de cada skill). */
   private heroClipNow: HeroClip = 'parada';
   private readonly heroShadow: Sprite;
+  /** Mercador Errante (atlas do lote B da F8): parado e aceno, só ao sul. Até o atlas chegar, a pilha de moedas. */
+  private merchantArt: { sheet: Spritesheet; idle: Texture[]; greet: Texture[] } | null = null;
+  private readonly merchant = new Sprite();
+  private readonly merchantShadow: Sprite;
+  /** Tempo da arena em que a heroína chegou ao Mercador (o aceno toca uma vez a partir daí). */
+  private merchantGreetAt: number | null = null;
   /** Aro da aura ligada (Pele de Ferro): gira devagar nos pés da heroína enquanto a aura estiver equipada. */
   private readonly heroAura: Sprite;
   /** Contorno escuro do aro (o aro claro some no chão de gelo sem ele). */
@@ -621,6 +628,13 @@ export class Arena {
     this.heroShadow = new Sprite(this.atlas.shadow);
     this.heroShadow.anchor.set(0.5);
     this.shadows.addChild(this.heroShadow);
+    this.merchantShadow = new Sprite(this.atlas.shadow);
+    this.merchantShadow.anchor.set(0.5);
+    this.merchantShadow.scale.set(1.3);
+    this.merchantShadow.visible = false;
+    this.shadows.addChild(this.merchantShadow);
+    this.merchant.visible = false;
+    this.entities.addChild(this.merchant);
     this.heroAuraShade = new Sprite(this.fx.ring);
     this.heroAuraShade.anchor.set(0.5);
     this.heroAuraShade.tint = 0x1a2234;
@@ -702,7 +716,7 @@ export class Arena {
     });
     // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
     await arena.loadZone('z1');
-    await Promise.all(EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)));
+    await Promise.all([...EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)), arena.loadMerchantArt()]);
     return arena;
   }
 
@@ -736,6 +750,23 @@ export class Arena {
         this.setRoom(last.view);
         this.roomKey = last.key;
       }
+    });
+  }
+
+  /** Carrega o atlas do Mercador Errante (evento de qualquer zona: entra com a zona 1). */
+  loadMerchantArt(): Promise<void> {
+    return this.once('npc:merchant', async () => {
+      const src = NPC_ART.merchant;
+      const sheet = new Spritesheet({ texture: await Assets.load<Texture>(src.url), data: src.data as SpritesheetData });
+      await sheet.parse();
+      sheet.textureSource.scaleMode = this.res % HD === 0 ? 'nearest' : 'linear';
+      const idle = sheet.animations['parado/south'];
+      const greet = sheet.animations['aceno/south'];
+      if (!idle?.length || !greet?.length) throw new Error('atlas do Mercador sem parado/south ou aceno/south');
+      const foot = (sheet.data.frames[Object.keys(sheet.data.frames)[0]!] as { anchor?: { x: number; y: number } }).anchor ?? { x: 0.5, y: 1 };
+      this.merchant.anchor.set(foot.x, foot.y);
+      this.merchant.scale.set(1 / HD);
+      this.merchantArt = { sheet, idle, greet };
     });
   }
 
@@ -783,6 +814,7 @@ export class Arena {
     this.overlay.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     this.vowMarks.setScaleMode(res % HD === 0 ? 'nearest' : 'linear');
     for (const sh of Object.values(this.monsterSheets)) sh.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
+    if (this.merchantArt) this.merchantArt.sheet.textureSource.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     // A estrela do atordoado é pixel art em densidade HD como os sprites: em nearest fora da escala inteira, virava pontinhos.
     this.fxArt.stunStar.source.scaleMode = res % HD === 0 ? 'nearest' : 'linear';
     // A seta é pixel art em densidade HD como os sprites: em nearest fora da escala inteira, perde linhas.
@@ -883,6 +915,8 @@ export class Arena {
     void Assets.unload(heroiUrl);
     for (const sh of Object.values(this.monsterSheets)) sh.destroy();
     for (const a of Object.values(MONSTER_ART)) void Assets.unload(a.url);
+    this.merchantArt?.sheet.destroy();
+    void Assets.unload(NPC_ART.merchant.url);
   }
 
   /** Brilho de um personagem na posição (pixels lógicos) pela luz da sala e pela luz que a heroína carrega. */
@@ -1614,6 +1648,7 @@ export class Arena {
         if (e.id === 'swarm') { this.swarmEvent(e.state, e.x * TILE, e.y * TILE); break; }
         const chestLike = e.id === 'coffer' || e.id === 'treasure' || e.id === 'ambush';
         const col = e.id === 'rupture' ? 0xc07af0 : e.id === 'ambush' && e.state === 'sealed' ? 0xff3a2a : chestLike ? 0xffd84a : e.id === 'wave' ? 0xff6a3a : e.id === 'merchant' ? 0xffc04a : 0x9ff3ff;
+        if (e.id === 'merchant' && e.state === 'met') this.merchantGreetAt = this.time;
         if (e.id === 'merchant' && e.state === 'appear') {
           // Mercador Errante chegou à sala: coluna de luz dourada e moedas subindo (o som próprio sai de src/audio/layers.ts),
           // para quem não estava olhando perceber; sem tremida (não é perigo).
@@ -3253,6 +3288,7 @@ export class Arena {
         px = qx; py = qy;
       }
     }
+    let merchantSeen = false;
     for (const ev of f.events) {
       const x = ev.x * TILE;
       const y = ev.y * TILE;
@@ -3358,9 +3394,9 @@ export class Arena {
         chest.position.set(x, y + 4);
         this.groundInUse.push(chest);
       } else if (ev.id === 'merchant') {
-        // Mercador Errante: a luz da lanterna no chão (respira devagar; mais fraca depois de o herói chegar) e, no lugar
-        // dele, a pilha de moedas. A figura do Mercador entra aqui quando a arte existir (pedido à F8): mesmo ponto,
-        // âncora nos pés (0.5, 1), por cima da luz.
+        // Mercador Errante: a luz da lanterna no chão (respira devagar; mais fraca depois de o herói chegar) e a figura
+        // dele de pé entre os personagens (anima em `animateMerchant`). Antes de o atlas chegar, a pilha de moedas.
+        merchantSeen = true;
         const glow = this.groundPool.take();
         glow.texture = this.fx.disc;
         glow.anchor.set(0.5);
@@ -3368,16 +3404,37 @@ export class Arena {
         glow.alpha = (ev.state === 'met' ? 0.14 : 0.26) + 0.06 * Math.sin(this.time * 2.2);
         glow.scale.set((TILE * 2.6) / 64, (TILE * 2.6) / 64 * 0.6);
         glow.position.set(x, y);
-        const stand = this.groundPool.take();
-        stand.texture = this.fxArt.coins;
-        stand.anchor.set(0.5, 1);
-        stand.tint = 0xffffff;
-        stand.alpha = 1;
-        stand.scale.set(24 / this.fxArt.coins.width);
-        stand.position.set(x, y + 4);
-        this.groundInUse.push(glow, stand);
+        this.groundInUse.push(glow);
+        if (this.merchantArt) {
+          this.merchant.position.set(Math.round(x), Math.round(y + 3));
+          this.merchant.zIndex = y;
+          this.merchantShadow.position.set(Math.round(x), Math.round(y + 3));
+        } else {
+          const stand = this.groundPool.take();
+          stand.texture = this.fxArt.coins;
+          stand.anchor.set(0.5, 1);
+          stand.tint = 0xffffff;
+          stand.alpha = 1;
+          stand.scale.set(24 / this.fxArt.coins.width);
+          stand.position.set(x, y + 4);
+          this.groundInUse.push(stand);
+        }
       }
     }
+    // Sem Mercador na sala (ou antes de o atlas chegar): figura escondida; o aceno vale só para este encontro.
+    const showMerchant = merchantSeen && this.merchantArt !== null;
+    this.merchant.visible = showMerchant;
+    this.merchantShadow.visible = showMerchant;
+    if (!merchantSeen) this.merchantGreetAt = null;
+  }
+
+  /** Quadro e luz do Mercador Errante: parado em laço; ao chegar a heroína, o aceno uma vez (merchantView.ts). */
+  private animateMerchant(): void {
+    const art = this.merchantArt;
+    if (!art || !this.merchant.visible) return;
+    const { clip, i } = merchantFrame(this.time, this.merchantGreetAt, art.idle.length, art.greet.length);
+    this.merchant.texture = (clip === 'greet' ? art.greet : art.idle)[i]!;
+    this.merchant.tint = mulTint(0xffffff, this.shadeAt(this.merchant.x, this.merchant.y, HD_SHADE_FLOOR));
   }
 
   // ─────────────────────────────── por frame ───────────────────────────────
@@ -3470,6 +3527,8 @@ export class Arena {
       this.heat = approach(this.heat, this.heatTarget, dt, this.heatSeconds);
       this.applyAmbient();
     }
+
+    this.animateMerchant();
 
     // Efeitos
     stepEffects(this.effects, dt);

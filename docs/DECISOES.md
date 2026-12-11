@@ -1079,3 +1079,16 @@ Formato: data — decisão — por quê.
   prévia em 1440; ficou a troca no lugar (a linha à espera mostra o que havia ali) e uma linha só para os que saíram. Passo
   de 150 ms (a skill pede 120–180), pular com qualquer tecla ou toque, nada disso com movimento reduzido.
 - 2026-12-11 ~04:50 (usuário): "pode desfazer essas alterações, foram só análise" — monetização, CREDITOS.txt e art/third-party saíram da pasta principal para `C:\Users\Rafael\Projetos\idlerpg-descartado-2026-12-11` (nada apagado). Depois: "os tokens vão terminar em breve, volte às 6:10; caso precise gerar mais alguma coisa que julgar necessário também pode" — a coordenação pode gastar gerações do PixelLab da assinatura além do plano, quando julgar necessário, sempre com folha de revisão antes do lote (crédito em dólar continua pedindo aprovação).
+- **2026-12-11 — Lote B da F8 (poço, trono e Mercador).**
+  - **Peça marcante como objeto do kit, com luz mais fraca:** a força 1,1 servia para o piso de runa; sobre um objeto,
+    lavava a pedra. Agora é 0,75, com raio maior (84) e halo pela metade, e continua visível de longe.
+  - **Carimbo do Salão simétrico** (`k...k / .coc. / k...k`): com `.cco.` o trono ficava fora do meio, colado num par
+    de candelabros.
+  - **Mercador só ao sul, com dois clipes** (parado e aceno): ele não anda, então outras direções seriam gasto à toa.
+    Fica na camada dos personagens, ordenado pela altura, para a heroína passar na frente ou atrás dele.
+  - **Retoque à mão descrito em JSON** (`scripts/art/retoque.mjs`): a peça pode ser refeita a partir da bruta.
+  - **O chão de sangue do Salão no repositório é a versão anterior.** O `m5.png` bruto da pasta principal foi refeito
+    27 s antes do commit do kit, e o atlas commitado guarda o anterior. A remontagem do lote B usou a peça do atlas, para
+    o chão não mudar. Quem remontar o Salão a partir da pasta principal vai trocar essa mancha.
+  - **A paleta do Salão está no limite de 255 cores:** com o trono, 16 cores a mais se fundem. Nas velas e no
+    estandarte, ~80 px mudam até 23/255; na muralha, poucos px, até 28.

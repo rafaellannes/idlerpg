@@ -672,7 +672,7 @@ describe('vitrine de estados', () => {
     expect(errors).toEqual([]);
   });
 
-  it('Mercador Errante: luz dourada e moedas ao aparecer, a lanterna no chão antes e depois de o herói chegar', async () => {
+  it('Mercador Errante: luz dourada e moedas ao aparecer, a figura dele com a lanterna, e o aceno quando o herói chega', async () => {
     // Arrange: o Errante na sala atual; o herói longe, depois ao lado dele
     const s = await stage('z1');
     const m = new MerchantEvent(13, s.run.plan.rooms.length, s.g.s.era.id, s.run.roomIndex);
@@ -681,7 +681,8 @@ describe('vitrine de estados', () => {
     const spot = m.attractPoint(s.run)!;
     const walk = (t: number) => {
       if (t === 0) m.onRoomStart(s.run, s.run.roomIndex);
-      if (t === 8) { s.run.hero.x = spot.x; s.run.hero.y = spot.y; }
+      // Ao lado dele, dentro da distância de encontro (1,8 casa), como no jogo: o herói para antes de chegar à figura.
+      if (t === 8) { s.run.hero.x = spot.x + 1.5; s.run.hero.y = spot.y; }
     };
 
     // Act

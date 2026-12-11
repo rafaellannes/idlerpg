@@ -6,6 +6,8 @@
  */
 import covilData from '../assets/rooms/covil.json';
 import covilUrl from '../assets/rooms/covil.png';
+import mercadorData from '../assets/sprites/mercador.json';
+import mercadorUrl from '../assets/sprites/mercador.png';
 import patioData from '../assets/rooms/patio.json';
 import patioUrl from '../assets/rooms/patio.png';
 import salaoData from '../assets/rooms/salao.json';
@@ -73,6 +75,9 @@ export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
 
 /** Monstros dos eventos (baú e Ruptura): podem aparecer em qualquer zona, então entram com a zona 1. */
 export const EVENT_MONSTERS: readonly string[] = ['coffer_guard', 'rupture_spawn', 'conjurer', 'brood'];
+
+/** Personagens que não lutam (o Mercador Errante, F8 lote B): evento de qualquer zona, entram com a zona 1. */
+export const NPC_ART = { merchant: { data: mercadorData as unknown, url: mercadorUrl } } as const;
 
 /** Próxima zona da campanha (para pré-carregar enquanto o herói ainda está na atual). */
 export function nextZone(zone: string): string | null {

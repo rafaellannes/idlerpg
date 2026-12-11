@@ -498,3 +498,25 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
 - **Peças à mão:** `scripts/art/mapa-px.mjs` desenha a partir de um mapa de caracteres, com aro automático e várias
   escalas. O teste confere que cada PNG em `src/assets` e `public` sai exatamente do seu mapa.
 - **Antes e depois:** `art/raw/fx-vitrine/f8-loteA-antes/` contra a vitrine atual, mais a cena nova `aura-atordoado`.
+
+## Lote B da F8: poço do Pátio, trono do Salão e Mercador Errante (2026-12-11)
+
+- **Bases** (folha `bases-loteB.png` nas notas da coordenação): 4 poços e 4 tronos como objeto de mapa do PixelLab,
+  com as cores do kit (`art/raw/pl/pecas/poco.json` e `trono.json`, ~1 geração cada), e 3 Mercadores em Pro Flash
+  144 px com a heroína como referência de estilo (6 gerações cada). Escolhidos pela coordenação: poço 4, trono 3 e
+  Mercador 1. O Mercador 3 tinha o rosto sem olhos e sem boca.
+- **Retoque à mão** (`scripts/art/retoque.mjs`, operações em `art/prompts/retoque-poco.json` e `retoque-trono.json`):
+  - no poço, some a corrente que descia do nada;
+  - no trono, geada nos degraus e no espaldar, com as cores do gelo do kit: a linha logo abaixo do contorno de cima e
+    a aresta de cada degrau ficam claras, e o contorno continua escuro. Na 1ª tentativa o contorno clareava e virava um
+    aro de luz. O pano, o ouro e o sangue ficam sem geada.
+- **Nos kits:** `chars.o` do Pátio é o poço (âncora no centro) e o do Salão é o trono (âncora nos pés). A luz da peça
+  marcante no kit é r 84, força 0,75, halo 0,5: com a força 1,1 de antes, a cor somada lavava a pedra de laranja e o
+  poço perdia o preto.
+- **Mercador:** recorte 73×112, `animate-pixminimax` em 8 quadros, parado (semente 1, lanterna balançando) e aceno
+  (semente 2, ergue a lanterna; a semente 1 pintava dois olhos amarelos no rolo da mochila). Atlas de 20 KB em
+  `src/assets/sprites/mercador` (`art/prompts/npc-mercador.json`). Fica entre os personagens, com sombra e a luz da
+  sala.
+- **Gasto do lote:** 30 gerações (bases 26, animações 4). Saldo 377,75.
+- **Antes e depois:** `art/raw/f8-loteB-antes/` contra `art/raw/salas-vitrine` (`depois-marcante-*`) e
+  `art/raw/fx-vitrine` (`mercador-errante-*`).

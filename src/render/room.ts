@@ -416,7 +416,7 @@ export function buildRoomHD(view: RoomView, kit: RoomKit): BuiltRoom {
       const ch = at(tiles, x, y);
       const light = charLight(ch, x * TILE, y * TILE, data.chars[ch]);
       if (light) lights.push(light);
-      // Peça marcante sem arte própria no kit ainda (a F8 desenha o poço e o trono): usa o piso de runa da zona.
+      // Peça marcante: o poço do Pátio e o trono do Salão vêm do kit (`chars.o`); um kit sem ela usa o piso de runa.
       const m = data.chars[ch] ?? (ch === 'o' ? data.chars.r : undefined);
       if (!m) continue;
       const floorTile = m.floor ? data.floor.find((f) => f.name === m.floor) : undefined;

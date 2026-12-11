@@ -194,3 +194,35 @@ describe('placeBlocks', () => {
 function pattern(r0: number[], r1: number[], r2: number[], r3: number[]): number[] {
   return [r0, r1, r2, r3].flatMap((r) => [QUALQUER, r[0]!, r[1]!, QUALQUER]);
 }
+
+describe('peça marcante nos kits', () => {
+  it('o Pátio e o Salão devem desenhar a peça marcante (poço e trono) com objeto próprio, e o carimbo do bioma deve tê-la', () => {
+    // Arrange: bioma de cada kit (a paleta do kit é a do bioma)
+    const kits = [
+      { biome: 'courtyard', kit: patio, obj: 'poco' },
+      { biome: 'hall', kit: salao, obj: 'trono' },
+    ] as const;
+
+    for (const { biome, kit, obj } of kits) {
+      // Act
+      const o = (kit.chars as Record<string, { obj?: string }>).o;
+      const piece = (kit.objects as Record<string, { w: number; h: number }>)[obj];
+      const stamp = DATA.rooms.biomes[biome]!.landmark!;
+
+      // Assert
+      expect(o?.obj, biome).toBe(obj);
+      expect(piece, biome).toBeDefined();
+      expect(piece!.w).toBeGreaterThan(64);
+      expect(stamp.join('').split('o').length - 1, biome).toBe(1);
+    }
+  });
+
+  it('o carimbo do Salão deve ser simétrico, com o trono no meio', () => {
+    // Act
+    const stamp = DATA.rooms.biomes.hall!.landmark!;
+
+    // Assert
+    for (const row of stamp) expect(row).toBe([...row].toReversed().join(''));
+    expect(stamp[1]!.indexOf('o')).toBe(Math.floor(stamp[1]!.length / 2));
+  });
+});
