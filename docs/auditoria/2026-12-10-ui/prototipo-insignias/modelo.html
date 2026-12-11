@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto das Insígnias</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --violeta: #c07af0; --forca: #c07af0; --elem: #8ab8ff; --gat: #f07a24; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.35 'Alegreya', Georgia, serif; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 2px; }
+.aviso-prot { position: fixed; right: 14px; top: 10px; font: 13px 'Alegreya SC'; color: var(--pedra); opacity: .8; z-index: 40; }
+
+#tela { display: grid; grid-template-columns: 92px 1fr; min-height: 100vh;
+  background: radial-gradient(ellipse 50% 50% at 35% 45%, #2a1418 0%, #160f14 50%, var(--fundo) 85%); }
+nav.trilho { display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; background: linear-gradient(90deg, #07060a, #0e0c12cc); border-right: 2px solid #2e2440; }
+nav.trilho button { width: 68px; height: 68px; display: grid; place-items: center; background: #15111b; border: 2px solid #2e2440; padding: 0; }
+nav.trilho img { width: 44px; filter: grayscale(.5) brightness(.8); }
+nav.trilho .ativo { border-color: var(--brasa); box-shadow: 0 0 14px #f07a2466, inset 0 0 12px #f07a2433; }
+nav.trilho .ativo img { filter: none; }
+main { padding: 18px 28px 28px; min-width: 0; }
+.titulo { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.titulo h1 { margin: 0; font: 400 48px 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.vistas { margin-left: auto; display: flex; gap: 6px; }
+.vistas button { background: #15111b; border: 2px solid #4a3d5c; padding: 8px 14px; font: 17px 'Alegreya SC'; min-height: 44px; }
+.vistas button[aria-pressed="true"] { border-color: var(--bronze); color: var(--ouro); box-shadow: inset 0 0 12px #c4894a33; }
+
+/* skills da barra */
+.barra { display: flex; gap: 10px; margin: 14px 0 18px; flex-wrap: wrap; }
+.barra button { display: flex; align-items: center; gap: 10px; background: #15111b; border: 2px solid #2e2440; padding: 6px 14px 6px 6px; min-height: 60px; }
+.barra button img { width: 48px; height: 48px; }
+.barra button[aria-pressed="true"] { border-color: var(--brasa); box-shadow: 0 0 12px #f07a2444; }
+.barra .nome { font: 18px 'Alegreya SC'; }
+.barra .pips { display: flex; gap: 4px; }
+.barra .pips i { width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid #4a3d5c; }
+.barra .pips i.cheia { background: var(--violeta); border-color: var(--violeta); }
+
+.corpo { display: grid; grid-template-columns: minmax(300px, 380px) 1fr 340px; gap: 22px; align-items: start; }
+.painel { background: #0e0c12e6; border: 3px solid #4a3d5c; box-shadow: inset 0 0 0 2px #1b1424, 0 8px 24px #0009; padding: 16px 18px; }
+.painel h2 { margin: 0 0 10px; font: 400 24px 'Jacquard 12'; color: var(--bronze); }
+
+/* a skill e os dois encaixes */
+.skill-foco { display: flex; gap: 14px; align-items: center; }
+.skill-foco img { width: 72px; height: 72px; border: 2px solid #4a3d5c; }
+.skill-foco .n { font: 700 24px 'Alegreya SC'; }
+.skill-foco .t { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.encaixes { display: flex; gap: 22px; margin: 18px 0 10px; }
+.encaixe { width: 96px; display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 0; }
+.encaixe .gem { width: 72px; height: 72px; }
+.encaixe .rot { font: 14px 'Alegreya SC'; color: var(--pedra); text-align: center; min-height: 36px; }
+.encaixe.pulsa .gem { animation: pulsa .9s ease-out; }
+@keyframes pulsa { 0% { filter: brightness(2.2) drop-shadow(0 0 14px var(--cor)); transform: scale(1.18); } 100% { filter: none; transform: none; } }
+.na-arena { margin-top: 8px; border-top: 2px solid #2e2440; padding-top: 10px; font-size: 15px; }
+.na-arena b { font: 700 15px 'Alegreya SC'; color: var(--bronze); }
+.na-arena ul { margin: 4px 0 0; padding-left: 18px; }
+.aura-msg { padding: 18px 0 6px; color: var(--pedra); font-size: 16px; }
+
+/* gemas: forma pela família */
+.gem { position: relative; display: grid; place-items: center; }
+.gem::before { content: ''; position: absolute; inset: 14%; background: #120e18; border: 3px solid var(--cor, #4a3d5c); box-shadow: inset 0 0 10px #000, 0 0 10px color-mix(in srgb, var(--cor) 45%, transparent); }
+.gem.force::before { transform: rotate(45deg); }
+.gem.element::before { border-radius: 50%; inset: 10%; }
+.gem.trigger::before { inset: 0; clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); border: 0; box-shadow: none;
+  background: var(--cor); filter: drop-shadow(0 0 6px var(--cor)); }
+.gem.trigger::after { content: ''; position: absolute; inset: 9%; clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); background: #2a120c; }
+.gem img { z-index: 1; }
+.gem.vazia::before { border-style: dashed; border-color: #4a3d5c; box-shadow: none; transform: rotate(45deg); }
+.gem img { position: relative; width: 30px; height: 30px; }
+.force { --cor: var(--forca); } .element { --cor: var(--elem); } .trigger { --cor: var(--gat); }
+.e-fire { --cor: #f07a24; } .e-light { --cor: #fff2b0; } .e-cold { --cor: #6fe3ff; }
+
+/* sacola por família */
+.familia { margin-bottom: 14px; }
+.legenda { margin: -4px 0 12px; font-size: 14px; color: var(--pedra); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.legenda img { width: 14px; height: 14px; }
+.familia h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 18px 'Alegreya SC'; }
+.familia h3 .gem { width: 26px; height: 26px; }
+.familia h3 small { font: 15px 'Alegreya'; color: var(--pedra); font-weight: 400; }
+.gemas { display: flex; flex-wrap: wrap; gap: 6px; }
+.gema { width: 64px; height: 64px; background: none; border: 2px solid transparent; padding: 0; position: relative; }
+.gema .gem { width: 60px; height: 60px; }
+.gema[aria-pressed="true"] { border-color: var(--ouro); background: #ffc04a14; }
+.gema.nao-cabe { opacity: .38; filter: grayscale(.8); }
+.gema .seta img { width: 12px; height: 12px; }
+.gema .qt { position: absolute; right: 2px; bottom: 0; font: 700 14px 'Alegreya SC'; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.gema .seta { position: absolute; left: 0; top: -2px; display: flex; align-items: center; gap: 1px; background: #0e0c12cc; padding: 0 2px; font: 700 12px 'Alegreya SC'; color: var(--bom); text-shadow: 0 1px 0 #000; }
+
+/* carta fixa (serve para toque) */
+.carta .faixa { margin: -16px -18px 10px; padding: 12px 18px 10px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 30%, #0e0c12), #0e0c12); display: flex; gap: 12px; align-items: center; }
+.carta .faixa .gem { width: 52px; height: 52px; flex: none; }
+.carta .nome { font: 700 21px 'Alegreya SC'; color: var(--cor); }
+.carta .fam { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.carta p { margin: 0 0 10px; }
+.precisa { border: 2px solid #4a3d5c; padding: 6px 10px; margin-bottom: 10px; font-size: 15px; }
+.precisa.falta { border-color: var(--ruim); color: #ffc2ba; }
+.precisa.ok { border-color: #3c6e46; }
+.motivo { border: 2px solid #6e5f80; padding: 6px 10px; margin-bottom: 10px; color: var(--pedra); }
+.previa { display: grid; grid-template-columns: 80px 1fr 64px; gap: 6px 10px; align-items: center; margin: 4px 0 10px; font: 15px 'Alegreya SC'; }
+.previa .barra-p { height: 10px; background: #1b1424; border: 1px solid #2e2440; position: relative; }
+.previa .barra-p i { position: absolute; inset: 0 auto 0 0; background: var(--bom); }
+.previa .v { text-align: right; color: var(--bom); font-weight: 700; }
+.previa .v.zero { color: var(--pedra); font-weight: 400; }
+.efeito { font-size: 15px; border-top: 2px solid #2e2440; padding-top: 8px; margin-bottom: 12px; }
+.efeito b { font: 700 15px 'Alegreya SC'; color: var(--bronze); }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: linear-gradient(#3a2a1c, #1f150f); border: 2px solid var(--bronze); padding: 9px 16px; font: 17px 'Alegreya SC'; color: var(--osso); min-height: 44px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.sec { border-color: #4a3d5c; background: #15111b; }
+.vazio-carta { color: var(--pedra); }
+.so-cel { display: none; }
+
+/* confirmação */
+.veu { position: fixed; inset: 0; background: #000a; display: none; place-items: center; z-index: 30; }
+.veu.ve { display: grid; }
+.conf { width: min(440px, 92vw); }
+.conf p { margin: 0 0 14px; font-size: 17px; }
+
+/* prateleira do Mercador */
+.prateleira { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 16px; }
+.oferta { text-align: center; display: grid; gap: 8px; justify-items: center; }
+.oferta .gem { width: 80px; height: 80px; }
+.oferta .nome { font: 700 19px 'Alegreya SC'; color: var(--cor); }
+.oferta .fam { font: 14px 'Alegreya SC'; color: var(--pedra); }
+.oferta .preco { font: 700 18px 'Alegreya SC'; color: var(--ouro); }
+.oferta.comprada { opacity: .5; }
+.oferta .serve { margin: 0; font-size: 14px; color: var(--pedra); }
+.rodada { margin: 10px 0 18px; color: var(--pedra); }
+.troca { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.troca .seta-t { font: 700 28px 'Alegreya SC'; color: var(--bronze); }
+.troca select { display: none; }
+.escolha { display: flex; gap: 6px; flex-wrap: wrap; max-width: 520px; }
+.escolha .gema { width: 52px; height: 52px; }
+.escolha .gema .gem { width: 48px; height: 48px; }
+.mvazia { color: var(--pedra); }
+#vista-mercador { display: none; }
+body.mercador #vista-skills { display: none; }
+body.mercador #vista-mercador { display: block; }
+
+@media (max-width: 1180px) { .corpo { grid-template-columns: 1fr 1fr; } .carta { grid-column: 1 / -1; } }
+@media (max-width: 900px) {
+  #tela { grid-template-columns: 1fr; }
+  nav.trilho { flex-direction: row; overflow-x: auto; padding: 8px; position: sticky; top: 0; z-index: 5; }
+  nav.trilho button { width: 52px; height: 52px; flex: none; } nav.trilho img { width: 34px; }
+  main { padding: 12px; }
+  .titulo h1 { font-size: 36px; }
+  .corpo { grid-template-columns: 1fr; }
+  .prateleira { grid-template-columns: 1fr; }
+  .carta { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 62vh; overflow: auto; background: #0e0c12; border-width: 3px 0 0; box-shadow: 0 -10px 30px #000c; }
+  .carta.aberta { display: block; }
+  .carta .so-cel { display: inline-block; }
+  .barra { flex-wrap: nowrap; overflow-x: auto; }
+  .barra button { flex: none; min-height: 52px; } .barra button img { width: 36px; height: 36px; }
+  .aviso-prot { top: auto; bottom: 4px; z-index: 1; }
+}
+</style>
+</head>
+<body>
+<div class="aviso-prot">esqueleto · dados fictícios · nada é salvo</div>
+<div id="tela">
+  <nav class="trilho" aria-label="Telas">
+    <button aria-label="Equipamento"><img src="{{menu:inventory}}" alt=""></button>
+    <button aria-label="Atributos"><img src="{{menu:character}}" alt=""></button>
+    <button class="ativo" id="nav-skills" aria-label="Skills" aria-current="page"><img src="{{menu:skills}}" alt=""></button>
+    <button aria-label="Bancada"><img src="{{menu:bench}}" alt=""></button>
+    <button id="nav-merc" aria-label="Mercador"><img src="{{material:gold}}" alt=""></button>
+    <button aria-label="Mapas"><img src="{{menu:maps}}" alt=""></button>
+  </nav>
+  <main>
+    <div class="titulo">
+      <h1 id="titulo">Insígnias</h1>
+      <div class="vistas" role="group" aria-label="Vista">
+        <button id="v-skills" aria-pressed="true">Skills · Insígnias</button>
+        <button id="v-merc" aria-pressed="false">Mercador · Prateleira</button>
+      </div>
+    </div>
+
+    <section id="vista-skills">
+      <div class="barra" id="barra" role="group" aria-label="Skills da barra"></div>
+      <div class="corpo">
+        <section class="painel" aria-labelledby="h-skill">
+          <h2 id="h-skill">Encaixes</h2>
+          <div class="skill-foco" id="skill-foco"></div>
+          <div id="encaixes-box"></div>
+        </section>
+        <section class="painel" aria-labelledby="h-sacola">
+          <h2 id="h-sacola">Insígnias guardadas</h2>
+          <p class="legenda">▲ sobe nesta skill: <img src="{{glyph:boss}}" alt=""> alvo · <img src="{{glyph:area}}" alt=""> limpeza · <img src="{{glyph:shield}}" alt=""> defesa</p>
+          <div id="sacola"></div>
+        </section>
+        <section class="painel carta" id="carta" aria-live="polite"></section>
+      </div>
+    </section>
+
+    <section id="vista-mercador">
+      <p class="rodada" id="rodada"></p>
+      <section class="painel" aria-labelledby="h-prat">
+        <h2 id="h-prat">Prateleira de Insígnias</h2>
+        <div class="prateleira" id="prateleira"></div>
+      </section>
+      <section class="painel" style="margin-top:18px" aria-labelledby="h-troca">
+        <h2 id="h-troca">Troca: 3 iguais por 1 à escolha</h2>
+        <div class="troca" id="troca"></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="veu" id="veu" role="dialog" aria-modal="true" aria-labelledby="conf-t">
+  <div class="painel conf">
+    <h2 id="conf-t">Trocar o elemento?</h2>
+    <p id="conf-texto"></p>
+    <div class="acoes"><button class="btn" id="conf-sim">Trocar</button><button class="btn sec" id="conf-nao">Manter</button></div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const G = { power: '{{glyph:power}}', area: '{{glyph:area}}', blood: '{{glyph:blood}}', light: '{{glyph:light}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}',
+  targets: '{{glyph:targets}}', speed: '{{glyph:speed}}', time: '{{glyph:time}}', boss: '{{glyph:boss}}', stun: '{{glyph:stun}}', crit: '{{glyph:crit}}', shield: '{{glyph:shield}}', fury: '{{glyph:fury}}' };
+const SOBE = { alvo: 'boss', limpeza: 'area', defesa: 'shield' };
+const FAM = {
+  force: { nome: 'Força', diz: 'mudam os números da skill' },
+  element: { nome: 'Elemento', diz: 'trocam o tipo do dano · uma por skill' },
+  trigger: { nome: 'Gatilho', diz: 'fazem algo acontecer' },
+};
+// Regras de encaixe em palavras (o worker manda o motivo pronto).
+const SÓ = { area: 'Só skills de área', cd: 'Só skills com recarga', melee: 'Só skills corpo a corpo', buff: 'Só buffs', attack: 'Só skills de ataque' };
+// pv = prévia fictícia contra o Redemoinho/Fender como estão: [alvo %, limpeza %, defesa texto]
+const INS = {
+  brutality: { nome: 'Insígnia da Brutalidade', fam: 'force', g: 'power', regra: 'attack', desc: '+30% mais dano físico.', pv: [30, 30, ''],
+    efeito: 'estrela de impacto maior e mais escura, faíscas vermelho-escuras.' },
+  wide: { nome: 'Insígnia da Vastidão', fam: 'force', g: 'area', regra: 'area', desc: '+40% mais área.', pv: [0, 36, ''], efeito: 'borda de runas violeta no anel da área.' },
+  bleed: { nome: 'Insígnia do Sangramento', fam: 'force', g: 'blood', regra: 'attack', desc: '+60% de chance de fazer sangrar.', pv: [14, 14, ''], efeito: 'gotas de sangue no golpe; números do sangramento em vermelho-escuro.' },
+  chain: { nome: 'Insígnia da Corrente', fam: 'force', g: 'targets', regra: 'attack', desc: '+1 alvo atingido.', pv: [0, 18, ''], efeito: 'uma linha curta de luz até o alvo extra.' },
+  haste: { nome: 'Insígnia da Pressa', fam: 'force', g: 'speed', regra: 'attack', desc: '+20% mais velocidade da skill.', pv: [20, 20, ''], efeito: 'rastro (imagem fantasma) no golpe da heroína.' },
+  quick_cd: { nome: 'Insígnia do Ritmo', fam: 'force', g: 'time', regra: 'cd', desc: '−25% de recarga.', pv: [0, 22, ''], efeito: 'o ícone da skill pisca no HUD quando a recarga volta.' },
+  execute: { nome: 'Insígnia do Carrasco', fam: 'force', g: 'boss', regra: 'attack', desc: '+50% mais dano em inimigos abaixo de 35% de vida.', pv: [12, 8, ''], efeito: 'caveira pequena sobre quem está abaixo de 35%; corte vermelho na execução.' },
+  stun: { nome: 'Insígnia do Impacto', fam: 'force', g: 'stun', regra: 'melee', desc: '+20% de chance de atordoar.', pv: [0, 0, 'atordoa 20%'], efeito: 'anel de choque no chão quando atordoa.' },
+  vamp: { nome: 'Insígnia do Vampiro', fam: 'force', g: 'shield', regra: 'attack', desc: '+2% do dano vira vida.', pv: [0, 0, '+38 vida/s'], efeito: 'partículas vermelhas indo do alvo até a heroína.' },
+  duration: { nome: 'Insígnia da Constância', fam: 'force', g: 'time', regra: 'buff', desc: '+40% mais duração.', pv: [0, 0, '+40% duração'], efeito: 'marcas de tempo no anel do buff, que se apagam.' },
+  conv_fire: { nome: 'Insígnia da Brasa', fam: 'element', el: 'e-fire', g: 'fire', regra: 'attack', desc: '60% do dano vira fogo, +10% mais dano de fogo e +25% de chance de queimar.', pv: [6, 9, ''], efeito: 'o golpe inteiro fica laranja; monstros queimando.' },
+  conv_light: { nome: 'Insígnia do Trovão', fam: 'element', el: 'e-light', g: 'light', regra: 'attack', desc: '60% do dano vira raio e +10% de chance de chocar.', pv: [4, 6, ''], efeito: 'o golpe fica branco-azulado; faíscas nos chocados.' },
+  conv_cold: { nome: 'Insígnia do Inverno', fam: 'element', el: 'e-cold', g: 'cold', regra: 'attack', desc: '60% do dano vira frio, +10% mais dano de frio e +15% de chance de congelar.', pv: [5, 7, 'inimigos lentos'], efeito: 'o golpe fica ciano; geada nos lentos.' },
+  fuse: { nome: 'Insígnia do Estopim', fam: 'trigger', g: 'fury', regra: 'attack', desc: 'Ao matar: 50% de chance de quem morreu explodir (100% da vida dele, raio 2,2). A explosão pode encadear.', pv: [0, 48, ''], efeito: 'explosão em brasa; em cadeia, o estouro cresce a cada elo.' },
+  spark: { nome: 'Insígnia da Fagulha', fam: 'trigger', g: 'light', regra: 'attack', desc: 'Ao chocar: 50% de chance de um arco de raio que salta 2 vezes (30% do golpe).', pv: [0, 14, ''], precisa: 'shock', efeito: 'raio saltando de alvo em alvo.' },
+  shatter: { nome: 'Insígnia do Estilhaço', fam: 'trigger', g: 'crit', regra: 'attack', desc: 'Ao acertar crítico: 50% de chance de soltar 4 estilhaços (25% do golpe).', pv: [0, 9, ''], precisa: 'crit', efeito: 'leque de estilhaços a partir do alvo.' },
+  embers: { nome: 'Insígnia do Rescaldo', fam: 'trigger', g: 'fire', regra: 'attack', desc: 'Ao matar: 35% de chance de deixar brasas no chão por 3 s (8% da vida de quem morreu por segundo, em fogo).', pv: [0, 15, ''], efeito: 'brasas no chão onde o monstro caiu.' },
+};
+const SK = {
+  whirlwind: { nome: 'Redemoinho', img: '{{skill:whirlwind}}', tipo: 'ataque · corpo a corpo · área · recarga 4,5 s', tags: ['attack', 'melee', 'area', 'cd'], crit: 8, ins: ['brutality', null] },
+  cleave: { nome: 'Fender', img: '{{skill:cleave}}', tipo: 'ataque · corpo a corpo', tags: ['attack', 'melee'], crit: 11, ins: [null, null] },
+  warcry: { nome: 'Grito de Guerra', img: '{{skill:warcry}}', tipo: 'buff · recarga 14 s', tags: ['buff', 'cd'], crit: 0, ins: [null, null] },
+  ironskin: { nome: 'Pele de Ferro', img: '{{skill:ironskin}}', tipo: 'aura', tags: ['aura'], crit: 0, ins: [null, null] },
+};
+const sacola = { wide: 1, bleed: 1, chain: 3, haste: 1, quick_cd: 1, execute: 1, stun: 1, vamp: 1, duration: 1, conv_fire: 2, conv_light: 1, spark: 1, shatter: 1, fuse: 1, embers: 1 };
+let vendo = 'whirlwind', escolhida = innerWidth > 900 ? { id: 'fuse' } : null, pulsar = -1;
+
+const gemHtml = (id, extra = '') => { const i = INS[id]; return `<span class="gem ${i.fam} ${i.el ?? ''} ${extra}"><img src="${G[i.g]}" alt=""></span>`; };
+function motivo(id, s) {
+  const i = INS[id], sk = SK[s];
+  if (sk.tags.includes('aura')) return 'Auras não recebem Insígnias';
+  if (i.regra === 'attack' && !sk.tags.includes('attack')) return SÓ.attack;
+  if (i.regra === 'area' && !sk.tags.includes('area')) return SÓ.area;
+  if (i.regra === 'cd' && !sk.tags.includes('cd')) return SÓ.cd;
+  if (i.regra === 'melee' && !sk.tags.includes('melee')) return SÓ.melee;
+  if (i.regra === 'buff' && !sk.tags.includes('buff')) return SÓ.buff;
+  return null;
+}
+const choque = (s) => SK[s].ins.includes('conv_light') ? 10 : 0;
+function previa(id, s) {
+  if (motivo(id, s)) return [0, 0, ''];
+  const p = [...INS[id].pv];
+  if (id === 'spark' && choque(s) === 0) { p[1] = 0; }
+  if (SK[s].tags.includes('buff') && id === 'quick_cd') return [0, 0, 'buff ativo +18% do tempo'];
+  return p;
+}
+
+function desenhaBarra() {
+  const b = $('#barra'); b.innerHTML = '';
+  for (const [id, s] of Object.entries(SK)) {
+    const bt = document.createElement('button');
+    bt.setAttribute('aria-pressed', String(id === vendo));
+    bt.innerHTML = `<img src="${s.img}" alt=""><span><span class="nome">${s.nome}</span><span class="pips" aria-hidden="true">${s.tags.includes('aura') ? '' : s.ins.map((g) => `<i class="${g ? 'cheia' : ''}"></i>`).join('')}</span></span>`;
+    bt.setAttribute('aria-label', `${s.nome}, ${s.ins.filter(Boolean).length} de 2 encaixes cheios`);
+    bt.onclick = () => { vendo = id; escolhida = null; tudo(); };
+    b.append(bt);
+  }
+}
+function desenhaFoco() {
+  const s = SK[vendo];
+  $('#skill-foco').innerHTML = `<img src="${s.img}" alt=""><div><div class="n">${s.nome}</div><div class="t">${s.tipo}</div></div>`;
+  const box = $('#encaixes-box');
+  if (s.tags.includes('aura')) { box.innerHTML = `<p class="aura-msg">Auras não recebem Insígnias. Os encaixes ficam nas skills de ataque e nos buffs.</p>`; return; }
+  box.innerHTML = `<div class="encaixes">${s.ins.map((g, i) => `<button class="encaixe ${pulsar === i ? 'pulsa' : ''}" data-i="${i}" aria-label="${g ? INS[g].nome + '. Clique para ver; botão direito tira' : 'Encaixe vazio'}">
+      ${g ? gemHtml(g) : '<span class="gem vazia"></span>'}<span class="rot">${g ? INS[g].nome.replace(/^Insígnia d[ao] /, '') : 'vazio'}</span></button>`).join('')}</div>
+    <div class="na-arena"><b>Na arena</b>${s.ins.some(Boolean) ? `<ul>${s.ins.filter(Boolean).map((g) => `<li>${INS[g].efeito}</li>`).join('')}</ul>` : '<div class="vazio-carta">Sem Insígnia: o golpe sai sem marca.</div>'}</div>`;
+  pulsar = -1;
+  box.querySelectorAll('.encaixe').forEach((b) => {
+    const i = Number(b.dataset.i);
+    b.onclick = () => { const g = s.ins[i]; if (g) { escolhida = { id: g, socket: i }; desenhaCarta(); } };
+    b.oncontextmenu = (e) => { e.preventDefault(); tira(i); };
+  });
+}
+function desenhaSacola() {
+  const c = $('#sacola'); c.innerHTML = '';
+  for (const [f, info] of Object.entries(FAM)) {
+    const ids = Object.keys(INS).filter((id) => INS[id].fam === f && (sacola[id] ?? 0) > 0);
+    const sec = document.createElement('div'); sec.className = 'familia';
+    sec.innerHTML = `<h3><span class="gem ${f}"></span>${info.nome} <small>${info.diz}</small></h3><div class="gemas"></div>`;
+    const gemas = sec.querySelector('.gemas');
+    if (!ids.length) gemas.innerHTML = '<span class="mvazia">Nenhuma guardada. O Mercador tem ofertas a cada mapa.</span>';
+    for (const id of ids) {
+      const m = motivo(id, vendo), p = previa(id, vendo);
+      const b = document.createElement('button');
+      b.className = `gema ${m ? 'nao-cabe' : ''}`;
+      b.setAttribute('aria-pressed', String(escolhida?.id === id && escolhida.socket === undefined));
+      const sobe = [p[0] > 0 ? 'alvo' : '', p[1] > 0 ? 'limpeza' : '', p[2] ? 'defesa' : ''].filter(Boolean);
+      b.setAttribute('aria-label', `${INS[id].nome}, ${sacola[id]} guardada${sacola[id] > 1 ? 's' : ''}${m ? '. ' + m : sobe.length ? '. Sobe: ' + sobe.join(', ') : ''}`);
+      b.innerHTML = gemHtml(id) + (sacola[id] > 1 ? `<b class="qt">${sacola[id]}</b>` : '') + (!m && sobe.length ? `<span class="seta" aria-hidden="true">▲${sobe.map((k) => `<img src="${G[SOBE[k]]}" alt="">`).join('')}</span>` : '');
+      b.onclick = () => { escolhida = { id }; desenhaSacola(); desenhaCarta(); };
+      b.ondblclick = () => encaixa(id);
+      gemas.append(b);
+    }
+    c.append(sec);
+  }
+}
+function linhaPrevia(rot, v, max = 50) {
+  const txt = typeof v === 'number' ? (v > 0 ? `+${v}%` : '—') : (v || '—');
+  const larg = typeof v === 'number' ? Math.min(100, (v / max) * 100) : (v ? 60 : 0);
+  return `<span>${rot}</span><span class="barra-p"><i style="width:${larg}%"></i></span><span class="v ${txt === '—' ? 'zero' : ''}">${txt}</span>`;
+}
+function desenhaCarta() {
+  const c = $('#carta');
+  c.classList.toggle('aberta', !!escolhida);
+  if (!escolhida) { c.className = 'painel carta'; c.innerHTML = `<h2>Insígnia</h2><p class="vazio-carta">Escolha uma Insígnia guardada para ver o que ela faz nesta skill. Duplo clique encaixa direto.</p>`; return; }
+  const id = escolhida.id, i = INS[id], s = SK[vendo], m = motivo(id, vendo), p = previa(id, vendo), noEncaixe = escolhida.socket !== undefined;
+  c.className = `painel carta aberta ${i.fam} ${i.el ?? ''}`;
+  let precisa = '';
+  if (i.precisa === 'shock') { const v = choque(vendo); precisa = `<div class="precisa ${v ? 'ok' : 'falta'}">Precisa de choque: ${s.nome} choca ${v}%.${v ? '' : ' Sem choque ela não faz nada; a Insígnia do Trovão dá 10%.'}</div>`; }
+  if (i.precisa === 'crit') precisa = `<div class="precisa ${s.crit ? 'ok' : 'falta'}">Precisa de crítico: ${s.nome} acerta crítico ${s.crit}% das vezes.</div>`;
+  const livre = s.ins.indexOf(null);
+  c.innerHTML = `<div class="faixa">${gemHtml(id)}<div><div class="nome">${i.nome}</div><div class="fam">${FAM[i.fam].nome} · ${noEncaixe ? 'encaixada' : (sacola[id] ?? 0) + ' guardada' + ((sacola[id] ?? 0) > 1 ? 's' : '')}</div></div></div>
+    <p>${i.desc}</p>
+    ${m ? `<div class="motivo">${m}.</div>` : `${precisa}<div class="previa" aria-label="O que muda em ${s.nome}">${linhaPrevia('Alvo', p[0])}${linhaPrevia('Limpeza', p[1])}${linhaPrevia('Defesa', p[2])}</div>`}
+    <div class="efeito"><b>Na arena:</b> ${i.efeito}</div>
+    <div class="acoes"><button class="btn sec so-cel" id="b-fechar">Fechar</button>${noEncaixe ? `<button class="btn sec" id="b-tirar">Tirar</button>` : m ? '' : `<button class="btn" id="b-enc">${livre >= 0 ? 'Encaixar em ' + s.nome : 'Trocar pela do 2º encaixe'}</button>`}</div>`;
+  $('#b-enc')?.addEventListener('click', () => encaixa(id));
+  $('#b-fechar')?.addEventListener('click', () => { escolhida = null; desenhaSacola(); desenhaCarta(); });
+  $('#b-tirar')?.addEventListener('click', () => tira(escolhida.socket));
+}
+function encaixa(id) {
+  const s = SK[vendo];
+  if (motivo(id, vendo) || !(sacola[id] > 0)) return;
+  const outroEl = INS[id].fam === 'element' ? s.ins.findIndex((g) => g && INS[g].fam === 'element') : -1;
+  if (outroEl >= 0) {
+    $('#conf-texto').textContent = `Cada skill aceita uma Insígnia de Elemento. Trocar a ${INS[s.ins[outroEl]].nome} pela ${INS[id].nome} no ${s.nome}? A outra volta para a sacola.`;
+    $('#veu').classList.add('ve'); $('#conf-sim').focus();
+    $('#conf-sim').onclick = () => { fecha(); poe(id, outroEl); };
+    return;
+  }
+  const i = s.ins.indexOf(null); poe(id, i >= 0 ? i : 1);
+}
+function poe(id, i) { const s = SK[vendo], velha = s.ins[i]; s.ins[i] = id; sacola[id]--; if (velha) sacola[velha] = (sacola[velha] ?? 0) + 1; pulsar = i; escolhida = innerWidth > 900 ? { id, socket: i } : null; tudo(); }
+function tira(i) { const s = SK[vendo], g = s.ins[i]; if (!g) return; s.ins[i] = null; sacola[g] = (sacola[g] ?? 0) + 1; escolhida = { id: g }; tudo(); }
+function fecha() { $('#veu').classList.remove('ve'); }
+$('#conf-nao').onclick = fecha;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); });
+
+// Mercador
+let ouro = 6400, mapasFaltam = 2;
+const ofertas = [{ id: 'conv_cold', preco: 1800 }, { id: 'execute', preco: 1400 }, { id: 'embers', preco: 2200 }];
+let trocaDe = 'chain', trocaPara = null;
+function serveEm(id) {
+  const ok = Object.keys(SK).filter((k) => !motivo(id, k));
+  return ok.length ? 'Cabe em: ' + ok.map((k) => SK[k].nome).join(', ') : 'Não cabe em nenhuma skill da sua barra';
+}
+function desenhaMercador() {
+  $('#rodada').textContent = `Ouro ${ouro.toLocaleString('pt-BR')} · novas ofertas em ${mapasFaltam} mapa${mapasFaltam > 1 ? 's' : ''} · escolha uma por rodada`;
+  const comprou = ofertas.some((o) => o.ok);
+  $('#prateleira').innerHTML = ofertas.map((o, k) => { const i = INS[o.id]; return `<div class="painel oferta ${i.fam} ${i.el ?? ''} ${o.ok ? 'comprada' : ''}">
+    ${gemHtml(o.id)}<div class="nome">${i.nome}</div><div class="fam">${FAM[i.fam].nome}</div><p style="margin:0;font-size:15px">${i.desc}</p>
+    <p class="serve">${serveEm(o.id)}</p>
+    <div class="preco">${o.preco.toLocaleString('pt-BR')} de ouro</div>
+    <button class="btn" data-k="${k}" ${comprou || ouro < o.preco ? 'disabled' : ''}>${o.ok ? 'Comprada' : comprou ? 'Já escolheu nesta rodada' : 'Comprar ' + i.nome.replace(/^Insígnia d[ao] /, '')}</button></div>`; }).join('');
+  $('#prateleira').querySelectorAll('button[data-k]').forEach((b) => b.onclick = () => { const o = ofertas[Number(b.dataset.k)]; o.ok = true; ouro -= o.preco; sacola[o.id] = (sacola[o.id] ?? 0) + 1; desenhaMercador(); });
+  const tres = Object.keys(sacola).filter((id) => sacola[id] >= 3);
+  const t = $('#troca');
+  if (!tres.length) { t.innerHTML = '<span class="mvazia">Junte 3 Insígnias iguais para trocar por uma à escolha.</span>'; return; }
+  t.innerHTML = `<div><div class="fam" style="font:14px 'Alegreya SC';color:var(--pedra)">Dar 3</div><div class="escolha">${tres.map((id) => `<button class="gema" data-de="${id}" aria-pressed="${trocaDe === id}" aria-label="${INS[id].nome}, ${sacola[id]}">${gemHtml(id)}<b class="qt">${sacola[id]}</b></button>`).join('')}</div></div>
+    <span class="seta-t" aria-hidden="true">→</span>
+    <div><div style="font:14px 'Alegreya SC';color:var(--pedra)">Receber 1</div><div class="escolha">${Object.keys(INS).filter((id) => id !== trocaDe).map((id) => `<button class="gema" data-para="${id}" aria-pressed="${trocaPara === id}" aria-label="${INS[id].nome}">${gemHtml(id)}</button>`).join('')}</div></div>
+    <button class="btn" id="b-troca" ${trocaPara ? '' : 'disabled'}>${trocaPara ? `Trocar 3 ${INS[trocaDe].nome.replace(/^Insígnia d[ao] /, '')} por 1 ${INS[trocaPara].nome.replace(/^Insígnia d[ao] /, '')}` : 'Escolha o que receber'}</button>`;
+  t.querySelectorAll('[data-de]').forEach((b) => b.onclick = () => { trocaDe = b.dataset.de; trocaPara = null; desenhaMercador(); });
+  t.querySelectorAll('[data-para]').forEach((b) => b.onclick = () => { trocaPara = b.dataset.para; desenhaMercador(); });
+  $('#b-troca')?.addEventListener('click', () => { sacola[trocaDe] -= 3; sacola[trocaPara] = (sacola[trocaPara] ?? 0) + 1; trocaPara = null; desenhaMercador(); });
+}
+function vista(m) {
+  document.body.classList.toggle('mercador', m);
+  $('#v-skills').setAttribute('aria-pressed', String(!m)); $('#v-merc').setAttribute('aria-pressed', String(m));
+  $('#nav-skills').classList.toggle('ativo', !m); $('#nav-merc').classList.toggle('ativo', m);
+  $('#titulo').textContent = m ? 'Mercador' : 'Insígnias';
+  m ? desenhaMercador() : tudo();
+}
+$('#v-skills').onclick = () => vista(false); $('#v-merc').onclick = () => vista(true);
+$('#nav-skills').onclick = () => vista(false); $('#nav-merc').onclick = () => vista(true);
+function tudo() { desenhaBarra(); desenhaFoco(); desenhaSacola(); desenhaCarta(); }
+tudo();
+</script>
+</body>
+</html>
