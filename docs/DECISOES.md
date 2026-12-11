@@ -544,3 +544,8 @@ Formato: data — decisão — por quê.
   Redistribuir é um `ActionButton` com a ampulheta e o texto "Redistribuir · 1 grátis nesta Era" (ou "· custa N de
   ouro"); a carta de ajuda continua ao passar o mouse. O `ActionButton` passou a aceitar os atributos de botão
   (eventos, `aria-describedby`). No celular o texto quebra linha.
+- **Explosão em massa mais cedo: sala de enxame e gatilho cedo na árvore (2026-12-11, usuário: "Sim, os dois", depois de perguntar pelos "gatilhos efeitos em massa, mais hordas")**: a meta da F4 (10+ abates em 1 s, ≥ 1 por mapa a partir de 30 min) só chega depois de 2–3 h (0,1 por mapa aos 30–60 min), porque os grupos do começo têm 5–9 monstros; grupos maiores já foram testados e aceleravam o nível. Entram duas peças:
+  - **Sala de enxame (F6)**: sala especial com 20–30 monstros fracos (vida ~25–35% do comum) bem juntos, a partir da 2ª zona, dentro do teto de especiais (≤ 30%), com XP e drop por monstro reduzidos para o ritmo não mudar.
+  - **Gatilho cedo (F11)**: talento notável nos primeiros 5 pontos de cada ramo, "ao matar: explode" com chance e dano baixos, crescendo com os nós seguintes e a Ruína em Cadeia.
+  - **Visual (F3b)**: estouro agrupado e legível no enxame, leitura antes da luta, e o gatilho cedo menor que o fim de cadeia (comum < cadeia < Voto).
+  - **Medir**: `diversao.ts` (sementes 11–14) e `npm run personas`; nível 30 continua em 4–4,5 h.
