@@ -55,7 +55,7 @@ describe('dados de balanceamento', () => {
     const pt = (await import('../src/i18n/pt-BR.json')).default as Record<string, unknown>;
 
     // Act
-    const missing = [...new Set([...DATA.affixes.affixes, ...DATA.affixes.implicits].map((a) => a.stat))].filter((st) => !pt[`stat.${st}`]);
+    const missing = [...new Set(DATA.affixes.affixes.map((a) => a.stat))].filter((st) => !pt[`stat.${st}`]);
 
     // Assert
     expect(missing).toEqual([]);

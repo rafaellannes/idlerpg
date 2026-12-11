@@ -236,7 +236,6 @@ export type AffixDef = z.infer<typeof affixDef>;
 export const affixesSchema = z.object({
   tierIlvl: z.array(z.number().int()).length(5),
   affixes: z.array(affixDef),
-  implicits: z.array(affixDef),
 });
 
 const baseDef = z.object({
@@ -250,7 +249,12 @@ const baseDef = z.object({
   block: z.number().optional(),
   life: z.number().optional(),
   special: z.string().optional(),
-  fixedImplicits: z.array(z.object({ stat: statKey, range })).optional(),
+  /**
+   * Implícito da base: a identidade dela (espada curta: crítico; machado: dano físico; anel de ferro: resistência a fogo),
+   * fixo como nos jogos de referência, com o percentil sorteado ao nascer (`fx0`, `fx1`...). O stat precisa estar na
+   * lista da peça (os afixos do espaço, `src/sim/data.ts`), menos nas bases especiais (o anel da Ruptura).
+   */
+  fixedImplicits: z.array(z.object({ stat: statKey, range })).min(1),
 });
 export type BaseDef = z.infer<typeof baseDef>;
 
@@ -260,7 +264,6 @@ export const itemsSchema = z.object({
   affixCount: z.object({ common: range, enchanted: range, exquisite: range }),
   /** Por raridade [Comum, Encantado, Primoroso, Abrasado]; o Abrasado não ganha afixo novo (0). */
   maxAffixes: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-  implicitCount: range,
   temper: z.object({ max: z.number().int(), basePctPerLevel: z.number() }),
   /** Calor do item (orçamento das ações dirigidas): base por raridade, mais por nível do item, com variação ± spread. */
   heat: z.object({ rarity: z.tuple([z.number(), z.number(), z.number(), z.number()]), perIlvl: z.number(), spread: z.number().min(0).max(1) }),

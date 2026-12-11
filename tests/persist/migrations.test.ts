@@ -248,4 +248,26 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(out.state.characters[0]!.equipment.helm).toEqual(it);
     expect(out.state.uniqueLog.bellringer).toEqual({ found: 2, firstTick: 5, bestLevel: 20, maxKills: 777 });
   });
+
+  it('deve abrir um save da versão 13 com o implícito antigo trocado pelo da base (a arma perde a resistência; o Abrasado fica igual)', async () => {
+    // Arrange: arma com o implícito sorteado do pool antigo (resistência a fogo) e um Abrasado sem implícito
+    const { generateUnique } = await import('../../src/sim/items');
+    const save = structuredClone(playedSave());
+    const c = save.state.characters[0]!;
+    const weapon = c.equipment.weapon!;
+    weapon.implicits = [{ id: 'impResFire', tier: 3, roll: 0.5 }];
+    const uq = generateUnique({ id: 'uq1', uniqueId: 'phlegethon', seed: 3, level: 20, src: 'test', tick: 0, era: 1 });
+    c.inventory.push(uq);
+    const raw = { ...save, version: 13 };
+
+    // Act
+    const out = migrateSave(JSON.parse(JSON.stringify(raw)));
+
+    // Assert
+    const oc = out.state.characters[0]!;
+    const base = DATA.baseById.get(weapon.baseId)!;
+    expect(oc.equipment.weapon!.implicits.map((a) => a.id)).toEqual(base.fixedImplicits.map((_, i) => `fx${i}`));
+    expect(oc.inventory.find((i) => i.id === 'uq1')).toEqual(uq);
+  });
 });
+

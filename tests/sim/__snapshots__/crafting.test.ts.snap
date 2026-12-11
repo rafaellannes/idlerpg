@@ -6,31 +6,26 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
+        "id": "str",
+        "roll": 0.696,
+        "tier": 5,
+      },
+      {
         "id": "dex",
         "roll": 0.274,
         "tier": 5,
       },
       {
-        "id": "resLight",
-        "roll": 0.697,
-        "tier": 5,
-      },
-      {
-        "id": "igniteChance",
-        "roll": 0.621,
-        "tier": 5,
-      },
-      {
-        "id": "lightAdd",
+        "id": "coldAdd",
         "roll": 0.834,
         "tier": 4,
       },
     ],
     "implicits": [
       {
-        "id": "impPhys",
-        "roll": 0.075,
-        "tier": 3,
+        "id": "fx0",
+        "roll": 0.191,
+        "tier": 1,
       },
     ],
     "rarity": 2,
@@ -40,26 +35,21 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 0,
     "affixes": [
       {
+        "id": "str",
+        "roll": 0.696,
+        "tier": 5,
+      },
+      {
         "id": "dex",
         "roll": 0.274,
-        "tier": 5,
-      },
-      {
-        "id": "resLight",
-        "roll": 0.697,
-        "tier": 5,
-      },
-      {
-        "id": "igniteChance",
-        "roll": 0.621,
         "tier": 5,
       },
     ],
     "implicits": [
       {
-        "id": "impPhys",
-        "roll": 0.075,
-        "tier": 3,
+        "id": "fx0",
+        "roll": 0.191,
+        "tier": 1,
       },
     ],
     "rarity": 1,
@@ -69,26 +59,21 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
-        "id": "dex",
+        "id": "str",
         "roll": 0.109,
         "tier": 5,
       },
       {
-        "id": "resLight",
+        "id": "dex",
         "roll": 0.548,
-        "tier": 5,
-      },
-      {
-        "id": "igniteChance",
-        "roll": 0.537,
         "tier": 5,
       },
     ],
     "implicits": [
       {
-        "id": "impPhys",
+        "id": "fx0",
         "roll": 0.642,
-        "tier": 3,
+        "tier": 1,
       },
     ],
     "rarity": 1,
@@ -98,26 +83,21 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
-        "id": "dex",
-        "roll": 0.274,
+        "id": "str",
+        "roll": 0.696,
         "tier": 4,
       },
       {
-        "id": "resLight",
-        "roll": 0.697,
-        "tier": 5,
-      },
-      {
-        "id": "igniteChance",
-        "roll": 0.621,
+        "id": "dex",
+        "roll": 0.274,
         "tier": 5,
       },
     ],
     "implicits": [
       {
-        "id": "impPhys",
-        "roll": 0.075,
-        "tier": 3,
+        "id": "fx0",
+        "roll": 0.191,
+        "tier": 1,
       },
     ],
     "rarity": 1,
@@ -139,9 +119,9 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     ],
     "implicits": [
       {
-        "id": "impPhys",
-        "roll": 0.075,
-        "tier": 3,
+        "id": "fx0",
+        "roll": 0.191,
+        "tier": 1,
       },
     ],
     "rarity": 1,
@@ -151,26 +131,21 @@ exports[`crafting: regras > golden: receitas com entrada fixa geram saída fixa 
     "actions": 1,
     "affixes": [
       {
+        "id": "str",
+        "roll": 0.696,
+        "tier": 5,
+      },
+      {
         "id": "dex",
         "roll": 0.274,
-        "tier": 5,
-      },
-      {
-        "id": "resLight",
-        "roll": 0.697,
-        "tier": 5,
-      },
-      {
-        "id": "igniteChance",
-        "roll": 0.621,
         "tier": 5,
       },
     ],
     "implicits": [
       {
-        "id": "impPhys",
-        "roll": 0.075,
-        "tier": 3,
+        "id": "fx0",
+        "roll": 0.191,
+        "tier": 1,
       },
     ],
     "rarity": 1,

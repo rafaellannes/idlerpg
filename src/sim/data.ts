@@ -20,7 +20,7 @@ import circleRulesJson from '../data/circleRules.json';
 import {
   affixesSchema, circleRulesSchema, classesSchema, configSchema, economySchema, eventsSchema, filtersSchema, flagsSchema,
   insigniasSchema, itemsSchema, monstersSchema, onboardingSchema, potionsSchema, triggersDataSchema, progressionSchema, roomsSchema, uniquesSchema, zonesSchema,
-  type AffixDef, type BaseDef, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type UniqueDef, type ZoneDef,
+  SLOT_IDS, type AffixDef, type BaseDef, type SlotId, type StatKey, type TriggerDef, type ClassDef, type InsigniaDef, type MonsterKindDef, type SkillDef, type UniqueDef, type ZoneDef,
 } from '../data/schemas';
 import { raritySchema } from './state';
 import { checkAwaken } from './awaken';
@@ -40,6 +40,14 @@ export function indexTriggers(sources: readonly TriggerSource[], summonIds: Read
     for (const sid of [t.when?.skill, t.when?.heroBuff]) if (sid && !skillIds.has(sid)) throw new Error(`Gatilho ${t.id}: skill desconhecida ${sid}`);
   }
   return out;
+}
+
+/** O implícito de cada base precisa estar na lista da peça (a arma nunca tem resistência); bases especiais ficam de fora. */
+export function checkBaseImplicits(bases: readonly BaseDef[], slotStats: ReadonlyMap<SlotId, ReadonlySet<StatKey>>): void {
+  for (const b of bases) {
+    if (b.special) continue;
+    for (const fx of b.fixedImplicits) if (!slotStats.get(b.slot)?.has(fx.stat)) throw new Error(`Base ${b.id}: implícito ${fx.stat} fora da lista da peça ${b.slot}`);
+  }
 }
 
 /** Ids dos presets de build (`presets.json`), só para conferir as referências dos Abrasados. */
@@ -112,8 +120,12 @@ function loadData() {
   const uniques = parse('uniques', uniquesSchema, uniquesJson);
 
   const affixById = new Map<string, AffixDef>();
-  for (const a of [...affixes.affixes, ...affixes.implicits]) affixById.set(a.id, a);
+  for (const a of affixes.affixes) affixById.set(a.id, a);
+  // Lista da peça: os stats que os afixos de cada espaço podem dar. O implícito da base precisa estar nela (a arma nunca
+  // tem resistência); as bases especiais (o anel da Ruptura) e os Abrasados têm identidade própria e ficam de fora.
+  const slotStats = new Map<SlotId, ReadonlySet<StatKey>>(SLOT_IDS.map((sl) => [sl, new Set(affixes.affixes.filter((a) => a.slots.includes(sl)).map((a) => a.stat))]));
   const baseById = new Map<string, BaseDef>(items.bases.map((b) => [b.id, b]));
+  checkBaseImplicits(items.bases, slotStats);
   const classById = new Map<string, ClassDef>(classes.classes.map((c) => [c.id, c]));
   const skillById = new Map<string, SkillDef>();
   for (const c of classes.classes) for (const s of c.skills) skillById.set(s.id, s);
@@ -188,7 +200,7 @@ function loadData() {
   return {
     config, flags, progression, affixes, items, classes, insignias, monsters, zones, rooms, economy, filters, events, onboarding, potions,
     affixById, baseById, classById, skillById, insigniaById, monsterById, zoneById, potionTypeById, potionTriggerById,
-    triggers, triggerById, uniques, uniqueById, circleRules, circleRuleById,
+    triggers, triggerById, uniques, uniqueById, circleRules, circleRuleById, slotStats,
   };
 }
 

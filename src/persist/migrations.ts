@@ -1,11 +1,12 @@
 import { DATA } from '../sim/data';
-import { heatFor } from '../sim/items';
+import { baseImplicits, heatFor } from '../sim/items';
+import { Rng, hash32 } from '../sim/rng';
 import { pointsSpent, slotOpenNow, type SlotView } from '../sim/slots';
 import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export interface SaveFile {
   version: number;
@@ -140,6 +141,29 @@ export const MIGRATIONS: Record<number, Migration> = {
         const c = ch as Json;
         const eq = (c.equipment ?? {}) as Json;
         return { ...c, inventory: list(c.inventory), equipment: Object.fromEntries(Object.entries(eq).map(([k, v]) => [k, plain(v)])) };
+      }),
+    };
+  },
+  // v13 → v14 (frente F5, implícito por base): o implícito deixa de ser sorteado de um pool por espaço (55% das armas
+  // nasciam com resistência) e passa a ser a identidade da base (items.json → fixedImplicits). Item antigo ganha o
+  // implícito da base dele, com o percentil sorteado pela semente do item; o Abrasado continua sem implícito.
+  13: (state) => {
+    const rebased = (it: unknown): unknown => {
+      if (!it || typeof it !== 'object') return it;
+      const o = it as Json;
+      const base = DATA.baseById.get(String(o.baseId));
+      if (!base || o.unique) return o;
+      return { ...o, implicits: baseImplicits(base, new Rng(hash32(Number(o.seed ?? 0), 0x696d706c))) };
+    };
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(rebased) : v);
+    return {
+      ...state,
+      chest: Array.isArray(state.chest) ? state.chest.map(list) : state.chest,
+      trash: Array.isArray(state.trash) ? state.trash.map((e) => ({ ...(e as Json), item: rebased((e as Json).item) })) : state.trash,
+      characters: (Array.isArray(state.characters) ? state.characters : []).map((ch) => {
+        const c = ch as Json;
+        const eq = (c.equipment ?? {}) as Json;
+        return { ...c, inventory: list(c.inventory), equipment: Object.fromEntries(Object.entries(eq).map(([k, v]) => [k, rebased(v)])) };
       }),
     };
   },

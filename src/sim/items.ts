@@ -54,7 +54,7 @@ export function resolveAffix(roll: AffixRoll, item: Item): { stat: StatKey; rang
   }
   if (roll.id.startsWith('fx')) {
     const idx = Number(roll.id.slice(2));
-    const fx = baseOf(item).fixedImplicits?.[idx];
+    const fx = baseOf(item).fixedImplicits[idx];
     if (!fx) throw new Error(`Implícito fixo inválido ${roll.id} em ${item.baseId}`);
     return { stat: fx.stat, range: fx.range, int: true };
   }
@@ -154,13 +154,8 @@ export function generateItem(o: GenerateOpts): Item {
   if (!base) throw new Error(`Base desconhecida: ${o.baseId}`);
   const ilvl = Math.max(1, Math.floor(o.ilvl));
   const heat = heatFor(o.seed, o.rarity, ilvl);
-  let implicits: AffixRoll[];
-  if (base.fixedImplicits) {
-    implicits = base.fixedImplicits.map((_, i) => ({ id: `fx${i}`, tier: 1, roll: Math.round(rng.next() * 1000) / 1000 }));
-  } else {
-    const n = rng.int(DATA.items.implicitCount[0], DATA.items.implicitCount[1]);
-    implicits = pickAffixes(rng, base.slot, n, ilvl, [], DATA.affixes.implicits);
-  }
+  // Implícito da base (identidade fixa, items.json → fixedImplicits): só o percentil é sorteado.
+  const implicits: AffixRoll[] = baseImplicits(base, rng);
   const affixes = pickAffixes(rng, base.slot, affixCountFor(rng, o.rarity), ilvl, []);
   return {
     id: o.id,
@@ -241,6 +236,11 @@ export function heatFor(seed: number, rarity: Rarity, ilvl: number): number {
   const H = DATA.items.heat;
   const u = new Rng(hash32(seed, 0x68656174)).next();
   return Math.max(1, Math.round((H.rarity[rarity] ?? 0) * (1 + H.spread * (u * 2 - 1)) + ilvl * H.perIlvl));
+}
+
+/** Implícitos da base com os percentis sorteados (`fx0`, `fx1`...), na ordem dos dados. */
+export function baseImplicits(base: BaseDef, rng: Rng): AffixRoll[] {
+  return base.fixedImplicits.map((_, i) => ({ id: `fx${i}`, tier: 1, roll: Math.round(rng.next() * 1000) / 1000 }));
 }
 
 /** Multiplicador da Têmpera sobre stats base (+4% por nível). */

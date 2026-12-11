@@ -123,19 +123,5 @@
       "tiers": [[1, 1], [1, 1], [1, 1], [1, 1], [1, 2]] },
     { "id": "xpGain", "stat": "xpGainInc", "int": true, "weight": 20, "slots": ["helm", "amulet", "ring"],
       "tiers": [[2, 3], [3, 4], [4, 5], [5, 6], [6, 8]] }
-  ],
-  "implicits": [
-    { "id": "impLife", "stat": "life", "int": true, "weight": 100, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield", "amulet", "ring"],
-      "tiers": [[3, 7], [8, 14], [15, 24], [25, 36], [37, 50]] },
-    { "id": "impArmor", "stat": "armor", "int": true, "weight": 100, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield"],
-      "tiers": [[3, 6], [7, 13], [14, 24], [25, 39], [40, 60]] },
-    { "id": "impPhys", "stat": "physAdd", "weight": 100, "slots": ["weapon", "ring", "gloves", "amulet"],
-      "tiers": [[1, 2], [2, 4], [4, 7], [7, 11], [11, 16]] },
-    { "id": "impResFire", "stat": "resFire", "int": true, "weight": 40, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield", "amulet", "ring", "weapon"],
-      "tiers": [[3, 6], [7, 10], [11, 14], [15, 19], [20, 24]] },
-    { "id": "impResCold", "stat": "resCold", "int": true, "weight": 40, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield", "amulet", "ring", "weapon"],
-      "tiers": [[3, 6], [7, 10], [11, 14], [15, 19], [20, 24]] },
-    { "id": "impResLight", "stat": "resLight", "int": true, "weight": 40, "slots": ["helm", "chest", "gloves", "boots", "belt", "shield", "amulet", "ring", "weapon"],
-      "tiers": [[3, 6], [7, 10], [11, 14], [15, 19], [20, 24]] }
   ]
 }
