@@ -1,0 +1,1780 @@
+{
+ "_leia": "Proposta F11 (docs/proposta-arvore.md). Mesmo formato de classes.json → nodes, mais: sub (sub-ramo), ring (anel: quantos pontos no RAMO abrem o nó, ver rules.ringPoints), pos [coluna, linha] aproximada para o esqueleto, name/text em PT-BR, reqAny (basta um), vow (Voto) e novo (chaves que ainda não existem na simulação).",
+ "rules": {
+  "ringPoints": [
+   0,
+   3,
+   8,
+   14,
+   22
+  ],
+  "ringBy": "pontos gastos no próprio ramo (hoje: total gasto na árvore inteira, com as skills)",
+  "pool": "pontos de Talento separados dos ranks de skill: 1 por nível a partir do 2 + 1 por Renome",
+  "maxVows": "sem limite fixo; o custo (24 pontos no ramo + o caminho) deixa 1 Voto na Fase 1 e 2 no nível 100"
+ },
+ "branches": {
+  "blood": {
+   "name": "Sangue",
+   "subs": {
+    "bleed": "Sangramento",
+    "sustain": "Sustento",
+    "gore": "Carniça (cadeia de explosões)"
+   }
+  },
+  "iron": {
+   "name": "Ferro",
+   "subs": {
+    "wall": "Muralha",
+    "thorns": "Revide",
+    "quake": "Abalo"
+   }
+  },
+  "fury": {
+   "name": "Fúria",
+   "subs": {
+    "crit": "Crítico",
+    "rhythm": "Ritmo (elemental)",
+    "rage": "Ira (Fúria e suprema)"
+   }
+  }
+ },
+ "vows": {
+  "vow_blood_pact": {
+   "more": {
+    "physDamage": 0.3,
+    "leech": 1
+   },
+   "less": {
+    "potionHeal": 0.6,
+    "lifeRegen": 1
+   },
+   "text": "30% mais dano físico e o roubo de vida vale o dobro. Fraqueza: poções curam 60% menos e não há regeneração de vida."
+  },
+  "vow_fuse": {
+   "rules": {
+    "maxDepth": 8
+   },
+   "more": {
+    "perChainLink": 0.15
+   },
+   "less": {
+    "life": 0.3
+   },
+   "text": "Cadeias de gatilho vão até 8 elos (o teto por tick continua) e cada elo causa 15% mais dano que o anterior. Fraqueza: 30% menos vida máxima."
+  },
+  "vow_bastion": {
+   "rules": {
+    "blockCap": 75
+   },
+   "more": {
+    "armor": 0.3
+   },
+   "less": {
+    "attackSpeed": 0.2
+   },
+   "text": "Teto de bloqueio sobe de 50% para 75% e 30% mais armadura. Fraqueza: 20% menos velocidade de ataque."
+  },
+  "vow_steady_hand": {
+   "rules": {
+    "noCrit": true
+   },
+   "more": {
+    "hitDamage": 0.4
+   },
+   "text": "40% mais dano de acerto. Fraqueza: nunca causa crítico (o crítico da tela vira 0%)."
+  },
+  "vow_banked_ember": {
+   "rules": {
+    "bankKills": true,
+    "bankMax": 60,
+    "bankEff": 0.4
+   },
+   "more": {
+    "perBankedEmber": 0.02
+   },
+   "text": "Todo abate guarda uma brasa no chão (até 60) em vez de disparar os gatilhos de abate. Ao usar a suprema, todas detonam juntas: cada uma com 40% do golpe principal, 2% mais por brasa guardada. Fraqueza: nada que dispara no abate funciona fora da suprema."
+  }
+ },
+ "nodes": [
+  {
+   "id": "thick",
+   "branch": "blood",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    1,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "lifeInc": 4
+   },
+   "name": "Couro Grosso",
+   "text": "+4% vida por ponto"
+  },
+  {
+   "id": "open_wounds",
+   "branch": "blood",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    3,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "physInc": 3,
+    "bleedChance": 3
+   },
+   "name": "Feridas Abertas",
+   "text": "+3% dano físico e +3% chance de sangrar por ponto"
+  },
+  {
+   "id": "deep_cuts",
+   "branch": "blood",
+   "sub": "bleed",
+   "ring": 1,
+   "pos": [
+    0,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "bleedChance": 4,
+    "ailingDamageInc": 4
+   },
+   "req": {
+    "open_wounds": 2
+   },
+   "name": "Cortes Fundos",
+   "text": "+4% chance de sangrar e +4% dano contra quem tem doença"
+  },
+  {
+   "id": "hemorrhage",
+   "branch": "blood",
+   "sub": "bleed",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    0,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "bleedChance": 6
+   },
+   "req": {
+    "deep_cuts": 1
+   },
+   "triggers": [
+    {
+     "id": "node_hemorrhage",
+     "on": "kill",
+     "when": {
+      "victim": [
+       "bleed"
+      ]
+     },
+     "effect": "explode",
+     "dmg": {
+      "from": "main",
+      "eff": 1,
+      "type": "phys",
+      "apply": "ailmentOnly"
+     },
+     "addAilment": {
+      "bleed": 1
+     },
+     "radius": 1.6,
+     "chance": 1,
+     "fixedChance": true,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Hemorragia",
+   "text": "Quem morre sangrando passa o sangramento a todos perto (raio 1,6)"
+  },
+  {
+   "id": "lacerate",
+   "branch": "blood",
+   "sub": "bleed",
+   "ring": 2,
+   "pos": [
+    0,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "ailingDamageInc": 6
+   },
+   "req": {
+    "hemorrhage": 1
+   },
+   "name": "Lacerar",
+   "text": "+6% dano contra quem tem doença"
+  },
+  {
+   "id": "blood_feast",
+   "branch": "blood",
+   "sub": "bleed",
+   "notable": true,
+   "ring": 2,
+   "pos": [
+    0,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "lifeOnKill": 6,
+    "ailingDamageInc": 15
+   },
+   "req": {
+    "lacerate": 1
+   },
+   "triggers": [
+    {
+     "id": "node_blood_feast_fury",
+     "on": "kill",
+     "when": {
+      "victim": [
+       "bleed"
+      ]
+     },
+     "effect": "grant",
+     "grant": {
+      "fury": 4
+     },
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Banquete de Sangue",
+   "text": "+6 vida por abate, +15% dano contra doença; abate de quem sangra dá 4 de Fúria"
+  },
+  {
+   "id": "exsanguinate",
+   "branch": "blood",
+   "sub": "bleed",
+   "ring": 3,
+   "pos": [
+    0,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "ailingDamageInc": 5,
+    "bleedChance": 2
+   },
+   "req": {
+    "blood_feast": 1
+   },
+   "name": "Sangrar até o Fim",
+   "text": "+5% dano contra doença e +2% chance de sangrar"
+  },
+  {
+   "id": "hemophilia",
+   "branch": "blood",
+   "sub": "bleed",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    0,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "ailingDamageInc": 10
+   },
+   "novo": {
+    "bleedMaxStacks": 3
+   },
+   "req": {
+    "exsanguinate": 1
+   },
+   "name": "Hemofilia",
+   "text": "O sangramento acumula até 8 vezes (era 5); +10% dano contra doença"
+  },
+  {
+   "id": "bloodlust",
+   "branch": "blood",
+   "sub": "sustain",
+   "ring": 1,
+   "pos": [
+    2,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "lifeLeech": 0.4
+   },
+   "req": {
+    "thick": 2
+   },
+   "name": "Sede de Sangue",
+   "text": "+0,4% roubo de vida"
+  },
+  {
+   "id": "wild_heart",
+   "branch": "blood",
+   "sub": "sustain",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    2,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "lifeInc": 10,
+    "lifeRegenPct": 0.4
+   },
+   "req": {
+    "bloodlust": 1
+   },
+   "triggers": [
+    {
+     "id": "node_wild_heart_heal",
+     "on": "kill",
+     "effect": "grant",
+     "grant": {
+      "heal": 0.03
+     },
+     "chance": 0.1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Coração Selvagem",
+   "text": "+10% vida, +0,4% vida/s; 1 em cada 10 abates cura 3% da vida"
+  },
+  {
+   "id": "recovery",
+   "branch": "blood",
+   "sub": "sustain",
+   "ring": 2,
+   "pos": [
+    2,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "lifeRegenPct": 0.3
+   },
+   "req": {
+    "wild_heart": 1
+   },
+   "name": "Recuperação",
+   "text": "+0,3% da vida regenerada por segundo"
+  },
+  {
+   "id": "thick_blood",
+   "branch": "blood",
+   "sub": "sustain",
+   "ring": 2,
+   "pos": [
+    2,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "lifeInc": 8,
+    "potionHealInc": 25,
+    "potionCharges": 1
+   },
+   "req": {
+    "wild_heart": 1
+   },
+   "name": "Sangue Espesso",
+   "text": "+8% vida, poções curam 25% mais e +1 carga de poção",
+   "notable": true
+  },
+  {
+   "id": "vigor",
+   "branch": "blood",
+   "sub": "sustain",
+   "ring": 3,
+   "pos": [
+    2,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "lifeInc": 3,
+    "lifeLeech": 0.2
+   },
+   "req": {
+    "recovery": 1
+   },
+   "name": "Vigor",
+   "text": "+3% vida e +0,2% roubo de vida"
+  },
+  {
+   "id": "undying_thirst",
+   "branch": "blood",
+   "sub": "sustain",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    2,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "lifeLeech": 1,
+    "damageTakenRed": 3
+   },
+   "req": {
+    "vigor": 1
+   },
+   "triggers": [
+    {
+     "id": "node_undying_potion",
+     "on": "kill",
+     "when": {
+      "minTier": "elite"
+     },
+     "effect": "grant",
+     "grant": {
+      "potion": 1
+     },
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Sede Imortal",
+   "text": "+1% roubo de vida, 3% menos dano recebido; elite ou maior morto devolve 1 carga de poção"
+  },
+  {
+   "id": "gore",
+   "branch": "blood",
+   "sub": "gore",
+   "ring": 1,
+   "pos": [
+    4,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "areaInc": 4,
+    "physInc": 2
+   },
+   "req": {
+    "open_wounds": 1
+   },
+   "name": "Carniceiro",
+   "text": "+4% área e +2% dano físico"
+  },
+  {
+   "id": "corpse_burst",
+   "branch": "blood",
+   "sub": "gore",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    4,
+    1.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "gore": 2
+   },
+   "triggers": [
+    {
+     "id": "node_corpse_burst",
+     "on": "kill",
+     "effect": "explode",
+     "dmg": {
+      "from": "victimLife",
+      "eff": 0.5,
+      "type": "phys"
+     },
+     "radius": 1.4,
+     "chance": 0.2,
+     "icd": 0,
+     "procCoef": 0.6
+    }
+   ],
+   "name": "Corpos que Estouram",
+   "text": "1 em cada 5 abates explode com metade da vida de quem morreu (raio 1,4); a explosão pode matar e estourar outro"
+  },
+  {
+   "id": "short_fuse",
+   "branch": "blood",
+   "sub": "gore",
+   "ring": 2,
+   "pos": [
+    4,
+    2
+   ],
+   "max": 5,
+   "mods": {},
+   "novo": {
+    "triggerDamageInc": 10
+   },
+   "req": {
+    "corpse_burst": 1
+   },
+   "name": "Pavio Curto",
+   "text": "+10% dano de gatilhos (explosões, ondas, faíscas)"
+  },
+  {
+   "id": "blast_wave",
+   "branch": "blood",
+   "sub": "gore",
+   "ring": 2,
+   "pos": [
+    4,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "areaInc": 8
+   },
+   "req": {
+    "corpse_burst": 1
+   },
+   "name": "Estilhaços de Osso",
+   "text": "+8% área; 15 em cada 100 abates soltam 4 lascas de osso que atravessam",
+   "notable": true,
+   "triggers": [
+    {
+     "id": "node_bone_shards",
+     "on": "kill",
+     "effect": "shards",
+     "dmg": {
+      "from": "victimLife",
+      "eff": 0.3,
+      "type": "phys"
+     },
+     "count": 4,
+     "speed": 9,
+     "range": 4,
+     "pierce": 1,
+     "chance": 0.15,
+     "icd": 0,
+     "procCoef": 0.5
+    }
+   ]
+  },
+  {
+   "id": "cinder_bones",
+   "branch": "blood",
+   "sub": "gore",
+   "ring": 3,
+   "pos": [
+    4,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "physInc": 2
+   },
+   "novo": {
+    "triggerDamageInc": 8
+   },
+   "req": {
+    "short_fuse": 1
+   },
+   "name": "Ossos em Brasa",
+   "text": "+8% dano de gatilhos e +2% dano físico"
+  },
+  {
+   "id": "chain_reaction",
+   "branch": "blood",
+   "sub": "gore",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    4,
+    3.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "cinder_bones": 1
+   },
+   "triggers": [
+    {
+     "id": "node_chain_reaction",
+     "on": "kill",
+     "effect": "shockwave",
+     "dmg": {
+      "from": "victimLife",
+      "eff": 0.4,
+      "type": "phys"
+     },
+     "radius": 1.8,
+     "stun": 0,
+     "chance": 0.3,
+     "icd": 0,
+     "procCoef": 0.9
+    }
+   ],
+   "name": "Reação em Cadeia",
+   "text": "3 em cada 10 abates soltam uma onda (raio 1,8) que passa quase toda a chance adiante: cadeias longas"
+  },
+  {
+   "id": "vow_blood_pact",
+   "branch": "blood",
+   "sub": "vow",
+   "vow": true,
+   "ring": 4,
+   "pos": [
+    1,
+    4.5
+   ],
+   "max": 1,
+   "mods": {},
+   "reqAny": [
+    "hemophilia",
+    "undying_thirst"
+   ],
+   "name": "Voto: Pacto de Sangue",
+   "text": "Ver vows.vow_blood_pact"
+  },
+  {
+   "id": "vow_fuse",
+   "branch": "blood",
+   "sub": "vow",
+   "vow": true,
+   "ring": 4,
+   "pos": [
+    4,
+    4.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "chain_reaction": 1
+   },
+   "name": "Voto: Estopim",
+   "text": "Ver vows.vow_fuse"
+  },
+  {
+   "id": "plating",
+   "branch": "iron",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    7,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "armorInc": 10
+   },
+   "name": "Placas",
+   "text": "+10% armadura por ponto"
+  },
+  {
+   "id": "iron_will",
+   "branch": "iron",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    9,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "resAll": 3
+   },
+   "name": "Vontade de Ferro",
+   "text": "+3% em todas as resistências por ponto"
+  },
+  {
+   "id": "shield_wall",
+   "branch": "iron",
+   "sub": "wall",
+   "ring": 1,
+   "pos": [
+    6,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "block": 2
+   },
+   "req": {
+    "plating": 2
+   },
+   "name": "Parede de Escudos",
+   "text": "+2% chance de bloqueio"
+  },
+  {
+   "id": "raised_guard",
+   "branch": "iron",
+   "sub": "wall",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    6,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "armorInc": 25,
+    "block": 4
+   },
+   "req": {
+    "shield_wall": 1
+   },
+   "triggers": [
+    {
+     "id": "node_raised_guard_fury",
+     "on": "block",
+     "effect": "grant",
+     "grant": {
+      "fury": 10
+     },
+     "chance": 1,
+     "icd": 2,
+     "procCoef": 0
+    }
+   ],
+   "name": "Guarda Erguida",
+   "text": "+25% armadura, +4% bloqueio; bloquear dá 10 de Fúria (a cada 2 s)"
+  },
+  {
+   "id": "bulwark",
+   "branch": "iron",
+   "sub": "wall",
+   "ring": 2,
+   "pos": [
+    6,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "armorInc": 8,
+    "block": 1
+   },
+   "req": {
+    "raised_guard": 1
+   },
+   "name": "Baluarte",
+   "text": "+8% armadura e +1% bloqueio"
+  },
+  {
+   "id": "stone_skin",
+   "branch": "iron",
+   "sub": "wall",
+   "ring": 2,
+   "pos": [
+    6,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "armorInc": 20,
+    "lifeInc": 5,
+    "block": 2
+   },
+   "req": {
+    "raised_guard": 1
+   },
+   "name": "Pele de Pedra",
+   "text": "+20% armadura, +5% vida e +2% bloqueio (o primeiro salto grande de defesa)",
+   "notable": true
+  },
+  {
+   "id": "firm_stance",
+   "branch": "iron",
+   "sub": "wall",
+   "ring": 3,
+   "pos": [
+    6,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "damageTakenRed": 2
+   },
+   "req": {
+    "bulwark": 1
+   },
+   "name": "Postura Firme",
+   "text": "2% menos dano recebido"
+  },
+  {
+   "id": "living_plate",
+   "branch": "iron",
+   "sub": "wall",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    6,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "resAll": 8,
+    "lifeInc": 8
+   },
+   "req": {
+    "firm_stance": 1
+   },
+   "triggers": [
+    {
+     "id": "node_living_plate_heal",
+     "on": "block",
+     "effect": "grant",
+     "grant": {
+      "heal": 0.02
+     },
+     "chance": 1,
+     "icd": 1,
+     "procCoef": 0
+    }
+   ],
+   "name": "Armadura Viva",
+   "text": "+8% resistências, +8% vida; bloquear cura 2% da vida (a cada 1 s)"
+  },
+  {
+   "id": "spiked_skin",
+   "branch": "iron",
+   "sub": "thorns",
+   "ring": 1,
+   "pos": [
+    8,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "thorns": 4
+   },
+   "req": {
+    "plating": 1
+   },
+   "name": "Pele Cravejada",
+   "text": "+4 de espinhos"
+  },
+  {
+   "id": "retaliate",
+   "branch": "iron",
+   "sub": "thorns",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    8,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "block": 2
+   },
+   "req": {
+    "spiked_skin": 1
+   },
+   "triggers": [
+    {
+     "id": "node_retaliate",
+     "on": "block",
+     "effect": "shockwave",
+     "dmg": {
+      "from": "main",
+      "eff": 0.6
+     },
+     "radius": 1.6,
+     "stun": 0,
+     "chance": 1,
+     "icd": 0.5,
+     "procCoef": 0.5
+    }
+   ],
+   "name": "Retaliação",
+   "text": "Todo bloqueio solta uma onda com 60% do golpe principal (raio 1,6)"
+  },
+  {
+   "id": "barbs",
+   "branch": "iron",
+   "sub": "thorns",
+   "ring": 2,
+   "pos": [
+    8,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "thorns": 5,
+    "physInc": 2
+   },
+   "req": {
+    "retaliate": 1
+   },
+   "name": "Farpas",
+   "text": "+5 de espinhos e +2% dano físico"
+  },
+  {
+   "id": "vengeance",
+   "branch": "iron",
+   "sub": "thorns",
+   "ring": 2,
+   "pos": [
+    8,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "thorns": 8
+   },
+   "req": {
+    "retaliate": 1
+   },
+   "name": "Desforra",
+   "text": "+8 de espinhos; bloquear dispara 4 farpas (a cada 1 s)",
+   "notable": true,
+   "triggers": [
+    {
+     "id": "node_vengeance_barbs",
+     "on": "block",
+     "effect": "shards",
+     "dmg": {
+      "from": "main",
+      "eff": 0.5,
+      "type": "phys"
+     },
+     "count": 4,
+     "speed": 10,
+     "range": 4,
+     "pierce": 2,
+     "chance": 1,
+     "icd": 1,
+     "procCoef": 0.4
+    }
+   ]
+  },
+  {
+   "id": "punisher",
+   "branch": "iron",
+   "sub": "thorns",
+   "ring": 3,
+   "pos": [
+    8,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "thorns": 6,
+    "damageInc": 2
+   },
+   "req": {
+    "barbs": 1
+   },
+   "name": "Punidor",
+   "text": "+6 de espinhos e +2% dano"
+  },
+  {
+   "id": "iron_maiden",
+   "branch": "iron",
+   "sub": "thorns",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    8,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "thorns": 10
+   },
+   "novo": {
+    "thornsArmorPct": 5
+   },
+   "req": {
+    "punisher": 1
+   },
+   "name": "Donzela de Ferro",
+   "text": "Os espinhos somam 5% da armadura; +10 de espinhos"
+  },
+  {
+   "id": "heavy_hand",
+   "branch": "iron",
+   "sub": "quake",
+   "ring": 1,
+   "pos": [
+    10,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "physInc": 3,
+    "bossDamageInc": 3
+   },
+   "req": {
+    "iron_will": 1
+   },
+   "name": "Mão Pesada",
+   "text": "+3% dano físico e +3% dano contra chefes"
+  },
+  {
+   "id": "concussion",
+   "branch": "iron",
+   "sub": "quake",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    10,
+    1.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "heavy_hand": 2
+   },
+   "triggers": [
+    {
+     "id": "node_concussion",
+     "on": "hit",
+     "effect": "shockwave",
+     "dmg": {
+      "from": "hit",
+      "eff": 0.3
+     },
+     "radius": 1.4,
+     "stun": 0.8,
+     "chance": 0.1,
+     "icd": 1,
+     "procCoef": 0.3
+    }
+   ],
+   "name": "Concussão",
+   "text": "1 em cada 10 acertos solta uma onda que atordoa por 0,8 s (raio 1,4)"
+  },
+  {
+   "id": "resolve",
+   "branch": "iron",
+   "sub": "quake",
+   "ring": 2,
+   "pos": [
+    10,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "resAll": 2,
+    "damageTakenRed": 1
+   },
+   "req": {
+    "concussion": 1
+   },
+   "name": "Determinação",
+   "text": "+2% resistências e 1% menos dano recebido"
+  },
+  {
+   "id": "quake_step",
+   "branch": "iron",
+   "sub": "quake",
+   "ring": 2,
+   "pos": [
+    10,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "areaInc": 8
+   },
+   "req": {
+    "concussion": 1
+   },
+   "name": "Passo Sísmico",
+   "text": "+8% área; 15 em cada 100 abates fazem o chão tremer (raio 1,6, atordoa 0,5 s)",
+   "notable": true,
+   "triggers": [
+    {
+     "id": "node_quake_step",
+     "on": "kill",
+     "effect": "shockwave",
+     "dmg": {
+      "from": "victimLife",
+      "eff": 0.35,
+      "type": "phys"
+     },
+     "radius": 1.6,
+     "stun": 0.5,
+     "chance": 0.15,
+     "icd": 0,
+     "procCoef": 0.6
+    }
+   ]
+  },
+  {
+   "id": "titan",
+   "branch": "iron",
+   "sub": "quake",
+   "ring": 3,
+   "pos": [
+    10,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "lifeInc": 3,
+    "bossDamageInc": 4
+   },
+   "req": {
+    "resolve": 1
+   },
+   "name": "Titã",
+   "text": "+3% vida e +4% dano contra chefes"
+  },
+  {
+   "id": "aftershock",
+   "branch": "iron",
+   "sub": "quake",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    10,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "bossDamageInc": 10
+   },
+   "req": {
+    "titan": 1
+   },
+   "triggers": [
+    {
+     "id": "node_aftershock",
+     "on": "kill",
+     "when": {
+      "minTier": "elite"
+     },
+     "effect": "shockwave",
+     "dmg": {
+      "from": "victimLife",
+      "eff": 0.6,
+      "type": "phys"
+     },
+     "radius": 2.2,
+     "stun": 1,
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0.8
+    }
+   ],
+   "name": "Réplica",
+   "text": "Elite ou maior morto solta uma onda grande (raio 2,2) que atordoa 1 s; +10% dano contra chefes"
+  },
+  {
+   "id": "vow_bastion",
+   "branch": "iron",
+   "sub": "vow",
+   "vow": true,
+   "ring": 4,
+   "pos": [
+    6,
+    4.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "living_plate": 1
+   },
+   "name": "Voto: Bastião",
+   "text": "Ver vows.vow_bastion"
+  },
+  {
+   "id": "brute",
+   "branch": "fury",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    13,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "physInc": 6
+   },
+   "name": "Bruto",
+   "text": "+6% dano físico por ponto"
+  },
+  {
+   "id": "rhythm",
+   "branch": "fury",
+   "sub": "root",
+   "ring": 0,
+   "pos": [
+    15,
+    0
+   ],
+   "max": 5,
+   "mods": {
+    "attackSpeedInc": 3
+   },
+   "name": "Ritmo",
+   "text": "+3% velocidade de ataque por ponto"
+  },
+  {
+   "id": "precision",
+   "branch": "fury",
+   "sub": "crit",
+   "ring": 1,
+   "pos": [
+    12,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "critChanceInc": 10
+   },
+   "req": {
+    "brute": 1
+   },
+   "name": "Precisão",
+   "text": "+10% chance de crítico"
+  },
+  {
+   "id": "killer_instinct",
+   "branch": "fury",
+   "sub": "crit",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    12,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "critChanceInc": 15
+   },
+   "req": {
+    "precision": 2
+   },
+   "triggers": [
+    {
+     "id": "node_killer_shards",
+     "on": "crit",
+     "effect": "shards",
+     "dmg": {
+      "from": "hit",
+      "eff": 0.4,
+      "type": "phys"
+     },
+     "count": 3,
+     "speed": 10,
+     "range": 4,
+     "pierce": 1,
+     "chance": 0.25,
+     "icd": 0.3,
+     "procCoef": 0.4
+    }
+   ],
+   "name": "Instinto Assassino",
+   "text": "+15% chance de crítico; 1 em cada 4 críticos solta 3 lâminas"
+  },
+  {
+   "id": "savage",
+   "branch": "fury",
+   "sub": "crit",
+   "ring": 2,
+   "pos": [
+    12,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "critMulti": 8
+   },
+   "req": {
+    "killer_instinct": 1
+   },
+   "name": "Selvageria",
+   "text": "+8% multiplicador de crítico"
+  },
+  {
+   "id": "keen_edge",
+   "branch": "fury",
+   "sub": "crit",
+   "ring": 2,
+   "pos": [
+    12,
+    2.5
+   ],
+   "max": 1,
+   "mods": {
+    "critChanceInc": 20,
+    "critMulti": 10
+   },
+   "req": {
+    "killer_instinct": 1
+   },
+   "name": "Gume Afiado",
+   "text": "+20% chance e +10% multiplicador de crítico; todo crítico faz sangrar quem está colado",
+   "notable": true,
+   "triggers": [
+    {
+     "id": "node_keen_bleed",
+     "on": "crit",
+     "effect": "explode",
+     "dmg": {
+      "from": "main",
+      "eff": 1,
+      "type": "phys",
+      "apply": "ailmentOnly"
+     },
+     "addAilment": {
+      "bleed": 1
+     },
+     "radius": 0.8,
+     "chance": 1,
+     "fixedChance": true,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ]
+  },
+  {
+   "id": "deadly",
+   "branch": "fury",
+   "sub": "crit",
+   "ring": 3,
+   "pos": [
+    12,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "critMulti": 6
+   },
+   "req": {
+    "savage": 1
+   },
+   "name": "Golpe Mortal",
+   "text": "+6% multiplicador de crítico"
+  },
+  {
+   "id": "executioner",
+   "branch": "fury",
+   "sub": "crit",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    12,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "critMulti": 25,
+    "bossDamageInc": 10
+   },
+   "req": {
+    "deadly": 1
+   },
+   "triggers": [
+    {
+     "id": "node_executioner_fury",
+     "on": "crit",
+     "when": {
+      "minTier": "rare"
+     },
+     "effect": "grant",
+     "grant": {
+      "fury": 10
+     },
+     "chance": 1,
+     "icd": 1,
+     "procCoef": 0
+    }
+   ],
+   "name": "Carrasco",
+   "text": "+25% multiplicador de crítico, +10% contra chefes; crítico em raro ou chefe dá 10 de Fúria"
+  },
+  {
+   "id": "quick_hands",
+   "branch": "fury",
+   "sub": "rhythm",
+   "ring": 1,
+   "pos": [
+    14,
+    1
+   ],
+   "max": 4,
+   "mods": {
+    "attackSpeedInc": 3,
+    "castSpeedInc": 3
+   },
+   "req": {
+    "rhythm": 1
+   },
+   "name": "Mãos Ligeiras",
+   "text": "+3% velocidade de ataque e de uso"
+  },
+  {
+   "id": "battle_trance",
+   "branch": "fury",
+   "sub": "rhythm",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    14,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "attackSpeedInc": 8,
+    "furyOnHit": 1
+   },
+   "req": {
+    "quick_hands": 1
+   },
+   "name": "Transe de Batalha",
+   "text": "+8% velocidade de ataque e +1 Fúria por acerto"
+  },
+  {
+   "id": "storm_edge",
+   "branch": "fury",
+   "sub": "rhythm",
+   "ring": 2,
+   "pos": [
+    14,
+    2
+   ],
+   "max": 5,
+   "mods": {
+    "lightInc": 8,
+    "shockChance": 3
+   },
+   "req": {
+    "battle_trance": 1
+   },
+   "name": "Fio da Tempestade",
+   "text": "+8% dano de raio e +3% chance de chocar"
+  },
+  {
+   "id": "ember_edge",
+   "branch": "fury",
+   "sub": "rhythm",
+   "ring": 2,
+   "pos": [
+    14,
+    2.5
+   ],
+   "max": 5,
+   "mods": {
+    "fireInc": 8,
+    "igniteChance": 3
+   },
+   "req": {
+    "battle_trance": 1
+   },
+   "name": "Fio da Brasa",
+   "text": "+8% dano de fogo e +3% chance de queimar"
+  },
+  {
+   "id": "conduit",
+   "branch": "fury",
+   "sub": "rhythm",
+   "notable": true,
+   "ring": 2,
+   "pos": [
+    14,
+    2.75
+   ],
+   "max": 1,
+   "mods": {
+    "eleInc": 15
+   },
+   "reqAny": [
+    "storm_edge",
+    "ember_edge"
+   ],
+   "triggers": [
+    {
+     "id": "node_conduit_arc",
+     "on": "hit",
+     "effect": "arc",
+     "dmg": {
+      "from": "main",
+      "eff": 0.5,
+      "type": "light"
+     },
+     "jumps": 2,
+     "range": 3,
+     "chance": 0.08,
+     "icd": 0.5,
+     "procCoef": 0.5
+    }
+   ],
+   "name": "Condutor",
+   "text": "+15% dano elemental; 8 em cada 100 acertos soltam um raio que salta 2 vezes"
+  },
+  {
+   "id": "momentum",
+   "branch": "fury",
+   "sub": "rhythm",
+   "ring": 3,
+   "pos": [
+    14,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "attackSpeedInc": 4
+   },
+   "name": "Embalo",
+   "text": "+4% velocidade de ataque",
+   "req": {
+    "conduit": 1
+   }
+  },
+  {
+   "id": "tempest",
+   "branch": "fury",
+   "sub": "rhythm",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    14,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "eleInc": 10
+   },
+   "req": {
+    "momentum": 1
+   },
+   "triggers": [
+    {
+     "id": "node_tempest_arc",
+     "on": "shock",
+     "effect": "arc",
+     "dmg": {
+      "from": "hit",
+      "eff": 0.4,
+      "type": "light"
+     },
+     "jumps": 3,
+     "range": 3.5,
+     "chance": 0.3,
+     "icd": 0.2,
+     "procCoef": 0.5
+    },
+    {
+     "id": "node_tempest_embers",
+     "on": "ignite",
+     "effect": "embers",
+     "dmg": {
+      "from": "hit",
+      "eff": 0.15,
+      "type": "fire"
+     },
+     "radius": 1.2,
+     "duration": 2,
+     "chance": 0.3,
+     "icd": 0.2,
+     "procCoef": 0.3
+    }
+   ],
+   "name": "Tormenta",
+   "text": "+10% dano elemental; chocar pode soltar um raio que salta 3 vezes, queimar pode deixar brasas no chão"
+  },
+  {
+   "id": "rage",
+   "branch": "fury",
+   "sub": "rage",
+   "ring": 1,
+   "pos": [
+    16,
+    1
+   ],
+   "max": 3,
+   "mods": {
+    "furyOnHit": 1
+   },
+   "req": {
+    "brute": 2
+   },
+   "name": "Raiva",
+   "text": "+1 Fúria por acerto"
+  },
+  {
+   "id": "veteran",
+   "branch": "fury",
+   "sub": "rage",
+   "notable": true,
+   "ring": 1,
+   "pos": [
+    16,
+    1.5
+   ],
+   "max": 1,
+   "mods": {
+    "furyDamageInc": 20
+   },
+   "req": {
+    "rage": 1
+   },
+   "triggers": [
+    {
+     "id": "node_veteran_fury",
+     "on": "kill",
+     "effect": "grant",
+     "grant": {
+      "fury": 2
+     },
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Veterano",
+   "text": "+20% dano com Fúria alta; todo abate dá 2 de Fúria"
+  },
+  {
+   "id": "contained",
+   "branch": "fury",
+   "sub": "rage",
+   "ring": 2,
+   "pos": [
+    16,
+    2
+   ],
+   "max": 1,
+   "mods": {
+    "furyMax": 40
+   },
+   "req": {
+    "veteran": 1
+   },
+   "name": "Fúria Contida",
+   "text": "+40 de Fúria máxima; elite ou maior morto dá 15 de Fúria",
+   "notable": true,
+   "triggers": [
+    {
+     "id": "node_contained_fury",
+     "on": "kill",
+     "when": {
+      "minTier": "elite"
+     },
+     "effect": "grant",
+     "grant": {
+      "fury": 15
+     },
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ]
+  },
+  {
+   "id": "wrath",
+   "branch": "fury",
+   "sub": "rage",
+   "ring": 2,
+   "pos": [
+    16,
+    2.5
+   ],
+   "max": 5,
+   "mods": {
+    "furyDamageInc": 6
+   },
+   "req": {
+    "veteran": 1
+   },
+   "name": "Ira",
+   "text": "+6% dano com Fúria alta"
+  },
+  {
+   "id": "relentless",
+   "branch": "fury",
+   "sub": "rage",
+   "ring": 3,
+   "pos": [
+    16,
+    3
+   ],
+   "max": 5,
+   "mods": {
+    "cdr": 3
+   },
+   "req": {
+    "wrath": 1
+   },
+   "name": "Implacável",
+   "text": "3% menos recarga"
+  },
+  {
+   "id": "cataclysm",
+   "branch": "fury",
+   "sub": "rage",
+   "notable": true,
+   "ring": 3,
+   "pos": [
+    16,
+    3.5
+   ],
+   "max": 1,
+   "mods": {
+    "cdr": 5,
+    "furyMax": 20
+   },
+   "req": {
+    "relentless": 1
+   },
+   "triggers": [
+    {
+     "id": "node_cataclysm_fury",
+     "on": "kill",
+     "when": {
+      "minTier": "rare"
+     },
+     "effect": "grant",
+     "grant": {
+      "fury": 25
+     },
+     "chance": 1,
+     "icd": 0,
+     "procCoef": 0
+    }
+   ],
+   "name": "Cataclismo",
+   "text": "5% menos recarga, +20 de Fúria máxima; raro ou chefe morto dá 25 de Fúria"
+  },
+  {
+   "id": "vow_steady_hand",
+   "branch": "fury",
+   "sub": "vow",
+   "vow": true,
+   "ring": 4,
+   "pos": [
+    14,
+    4.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "tempest": 1
+   },
+   "name": "Voto: Mão Firme",
+   "text": "Ver vows.vow_steady_hand"
+  },
+  {
+   "id": "vow_banked_ember",
+   "branch": "fury",
+   "sub": "vow",
+   "vow": true,
+   "ring": 4,
+   "pos": [
+    16,
+    4.5
+   ],
+   "max": 1,
+   "mods": {},
+   "req": {
+    "cataclysm": 1
+   },
+   "name": "Voto: Brasa Contida",
+   "text": "Ver vows.vow_banked_ember"
+  }
+ ]
+}
