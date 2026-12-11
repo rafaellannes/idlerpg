@@ -1,0 +1,58 @@
+{
+  "nota": "Favicon de 32 px à mão a partir da marca da Era (src/assets/marca): o anel de brasa com as pontas de rachadura e a gota embaixo, luz de cima à esquerda, sobre o fundo escuro do jogo; no lugar do elmo de olhos ciano da época antiga (public/icon.svg). Também os ícones do app instalado (PWA): 192 (6×) e 512 (16×), o mesmo desenho em escala inteira, com traço grosso que lê no lançador do celular (o quadro de 128 da marca, com runas de 1 px, sumia em 48 dp). node scripts/art/mapa-px.mjs art/prompts/icone-32.json",
+  "cores": {
+    "B": "#0b0710",
+    "E": "#6e2410",
+    "O": "#f07a24",
+    "Y": "#ffc04a",
+    "W": "#fff2b0"
+  },
+  "mapa": [
+    "..BBBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+    ".BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBYBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBOBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBOBBBBBBBBBYBBBBBB",
+    "BBBBBBBYBBBBEEEEEEEEBBBBOBBBBBBB",
+    "BBBBBBBOBBEEWWYYYYYYEEBBOBBBBBBB",
+    "BBBBBBBBOEWWYYYYEYYEYYEOBBBBBBBB",
+    "BBBBBBBBEWYYOOOOOOOOYYYEBBBBBBBB",
+    "BBBBBBBEYYYOOBBBBBBOOYYYEBBBBBBB",
+    "BBBBBBBEYYOBBBBBBBBBBOYYEBBBBBBB",
+    "BBBBBBEYYOOBBBBBBBBBBOOEYEBBBBBB",
+    "BBBBBBEYEOBBBBBBBBBBBBOYYEBBBBBB",
+    "BBBBBBEYYOBBBBBBBBBBBBOYYEBBYBBB",
+    "BBBBBOEYYOBBBBBBBBBBBBOYYEOOBBBB",
+    "BBBBOOEYYOBBBBBBBBBBBBOYYEOBBBBB",
+    "BBBYBBEYYOBBBBBBBBBBBBOYYEBBBBBB",
+    "BBBBBBEYEOBBBBBBBBBBBBOEYEBBBBBB",
+    "BBBBBBEYYOOBBBBBBBBBBOOYYEBBBBBB",
+    "BBBBBBBEYYOBBBBBBBBBBOYYEBBBBBBB",
+    "BBBBBBBEYYYOOBBBBBBOOYYEEBBBBBBB",
+    "BBBBBBBBEYYYOOOOOOOOYYEEBBBBBBBB",
+    "BBBBBBBBOEYYYEYYYYEYYEEBOBBBBBBB",
+    "BBBBBBBOBBEEYYYYYYYYEEBBOBBBBBBB",
+    "BBBBBBBOBBBBEEEEEEEEBBBBBYBBBBBB",
+    "BBBBBBYBBBBBBBBOOBBOBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBOYYOBBYBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBOYOOBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBOOBBBBBBBBBBBBBBB",
+    ".BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.",
+    "..BBBBBBBBBBBBBBBBBBBBBBBBBBBB.."
+  ],
+  "saidas": [
+    {
+      "arquivo": "public/icone-32.png",
+      "escala": 1
+    },
+    {
+      "arquivo": "public/icone-192.png",
+      "escala": 6
+    },
+    {
+      "arquivo": "public/icone-512.png",
+      "escala": 16
+    }
+  ]
+}

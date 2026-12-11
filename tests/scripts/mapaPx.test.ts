@@ -28,14 +28,14 @@ describe('comAro', () => {
   });
 });
 
-/** Peças à mão que saem em src/assets (o PNG do jogo tem de ser exatamente o mapa versionado). */
+/** Peças à mão que saem em src/assets ou public/ (o PNG do jogo tem de ser exatamente o mapa versionado). */
 const PROMPTS = 'art/prompts';
 const pieces = readdirSync(PROMPTS)
   .filter((f) => f.endsWith('.json'))
   .map((f) => ({ file: f, cfg: JSON.parse(readFileSync(join(PROMPTS, f), 'utf8')) as Partial<MapaPx> }))
   .filter(({ cfg }) => Array.isArray(cfg.mapa) && cfg.cores)
   .flatMap(({ file, cfg }) => (cfg.saidas ?? [{ arquivo: cfg.saida ?? '', escala: 1 }])
-    .filter((s) => s.arquivo.startsWith('src/assets/'))
+    .filter((s) => s.arquivo.startsWith('src/assets/') || s.arquivo.startsWith('public/'))
     .map((s) => ({ file, out: s.arquivo, escala: s.escala, cfg: cfg as MapaPx })));
 
 describe('peças desenhadas à mão (scripts/art/mapa-px.mjs)', () => {

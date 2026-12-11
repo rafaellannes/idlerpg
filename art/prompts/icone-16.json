@@ -1,0 +1,29 @@
+{
+  "nota": "Favicon de 16 px à mão (a aba do navegador em tela comum): o anel de 2 px, quatro pontas e a gota da marca de 32 px, redesenhados no tamanho (reduzir o de 32 borrava). node scripts/art/mapa-px.mjs art/prompts/icone-16.json",
+  "saida": "public/icone-16.png",
+  "cores": {
+    "B": "#0b0710",
+    "E": "#6e2410",
+    "O": "#f07a24",
+    "Y": "#ffc04a",
+    "W": "#fff2b0"
+  },
+  "mapa": [
+    "..BBBBBBBBBBBB..",
+    ".BBBBBBBBBBBBBB.",
+    "BBBBBBEEEEBBBYBB",
+    "BBBBEWWYYYEEOBBB",
+    "BBBEYYOOOOYYEBBB",
+    "BBBEYOBBBBOYEBBB",
+    "BBEYOBBBBBBOYEBB",
+    "BYEYOBBBBBBOYEBB",
+    "BBEYOBBBBBBOYEYB",
+    "BBEYOBBBBBBOYEBB",
+    "BBBEYOBBBBOYEBBB",
+    "BBBEYYOOOOYYEBBB",
+    "BBBOEEYYYYEEBBBB",
+    "BBYBBBEOOEBBBBBB",
+    ".BBBBBBYYBBBBBB.",
+    "..BBBBBBBBBBBB.."
+  ]
+}
