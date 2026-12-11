@@ -15,7 +15,8 @@
      "fervor": 0,
      "dps": 100,
      "ehp": 1487,
-     "power": 386,
+     "ehpRef": 1549,
+     "power": 394,
      "killsPerMin": 59.43333333333333,
      "maps": 30,
      "deaths": 0,
@@ -24,7 +25,9 @@
      "chainDepth": 4,
      "treeSpent": 8,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -33,7 +36,8 @@
      "fervor": 1,
      "dps": 184,
      "ehp": 3820,
-     "power": 838,
+     "ehpRef": 3740,
+     "power": 829,
      "killsPerMin": 98.6,
      "maps": 23,
      "deaths": 1,
@@ -42,7 +46,9 @@
      "chainDepth": 3,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -51,7 +57,8 @@
      "fervor": 2,
      "dps": 216,
      "ehp": 5549,
-     "power": 1095,
+     "ehpRef": 5357,
+     "power": 1076,
      "killsPerMin": 125.8,
      "maps": 17,
      "deaths": 1,
@@ -60,7 +67,9 @@
      "chainDepth": 4,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -69,7 +78,8 @@
      "fervor": 0,
      "dps": 266,
      "ehp": 6784,
-     "power": 1343,
+     "ehpRef": 6690,
+     "power": 1334,
      "killsPerMin": 128.63333333333333,
      "maps": 18,
      "deaths": 0,
@@ -78,7 +88,9 @@
      "chainDepth": 4,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -87,7 +99,8 @@
      "fervor": 2,
      "dps": 311,
      "ehp": 7132,
-     "power": 1490,
+     "ehpRef": 7034,
+     "power": 1479,
      "killsPerMin": 145.13333333333333,
      "maps": 14,
      "deaths": 3,
@@ -96,7 +109,9 @@
      "chainDepth": 4,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -105,7 +120,8 @@
      "fervor": 5,
      "dps": 314,
      "ehp": 7259,
-     "power": 1510,
+     "ehpRef": 7158,
+     "power": 1499,
      "killsPerMin": 152.65,
      "maps": 16,
      "deaths": 5,
@@ -114,7 +130,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -123,7 +141,8 @@
      "fervor": 1,
      "dps": 331,
      "ehp": 7296,
-     "power": 1554,
+     "ehpRef": 7487,
+     "power": 1574,
      "killsPerMin": 171.85,
      "maps": 14,
      "deaths": 4,
@@ -132,7 +151,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -141,7 +162,8 @@
      "fervor": 1,
      "dps": 355,
      "ehp": 9178,
-     "power": 1805,
+     "ehpRef": 9319,
+     "power": 1819,
      "killsPerMin": 149.06666666666666,
      "maps": 12,
      "deaths": 6,
@@ -150,7 +172,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -159,7 +183,8 @@
      "fervor": 1,
      "dps": 444,
      "ehp": 8215,
-     "power": 1911,
+     "ehpRef": 9190,
+     "power": 2021,
      "killsPerMin": 151.5,
      "maps": 16,
      "deaths": 1,
@@ -168,7 +193,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -177,7 +204,8 @@
      "fervor": 3,
      "dps": 578,
      "ehp": 8549,
-     "power": 2222,
+     "ehpRef": 9625,
+     "power": 2358,
      "killsPerMin": 214.3,
      "maps": 18,
      "deaths": 4,
@@ -186,7 +214,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ],
    "3": [
@@ -197,7 +227,8 @@
      "fervor": 0,
      "dps": 50,
      "ehp": 1554,
-     "power": 280,
+     "ehpRef": 1306,
+     "power": 256,
      "killsPerMin": 55.45,
      "maps": 29,
      "deaths": 0,
@@ -206,7 +237,9 @@
      "chainDepth": 4,
      "treeSpent": 8,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -215,7 +248,8 @@
      "fervor": 1,
      "dps": 130,
      "ehp": 2809,
-     "power": 604,
+     "ehpRef": 2670,
+     "power": 589,
      "killsPerMin": 95.96666666666667,
      "maps": 31,
      "deaths": 0,
@@ -224,7 +258,9 @@
      "chainDepth": 4,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 1
+     "unspent": 1,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -233,7 +269,8 @@
      "fervor": 2,
      "dps": 383,
      "ehp": 4922,
-     "power": 1373,
+     "ehpRef": 5029,
+     "power": 1388,
      "killsPerMin": 150.81666666666666,
      "maps": 26,
      "deaths": 0,
@@ -242,7 +279,9 @@
      "chainDepth": 4,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -251,7 +290,8 @@
      "fervor": 5,
      "dps": 488,
      "ehp": 6434,
-     "power": 1772,
+     "ehpRef": 6348,
+     "power": 1760,
      "killsPerMin": 239.51666666666668,
      "maps": 27,
      "deaths": 0,
@@ -260,7 +300,9 @@
      "chainDepth": 4,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -269,7 +311,8 @@
      "fervor": 4,
      "dps": 508,
      "ehp": 7588,
-     "power": 1964,
+     "ehpRef": 7833,
+     "power": 1995,
      "killsPerMin": 286.05,
      "maps": 28,
      "deaths": 0,
@@ -278,7 +321,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -287,7 +332,8 @@
      "fervor": 8,
      "dps": 536,
      "ehp": 7879,
-     "power": 2056,
+     "ehpRef": 8134,
+     "power": 2089,
      "killsPerMin": 334.2,
      "maps": 26,
      "deaths": 0,
@@ -296,7 +342,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -305,7 +353,8 @@
      "fervor": 5,
      "dps": 907,
      "ehp": 8147,
-     "power": 2718,
+     "ehpRef": 8727,
+     "power": 2813,
      "killsPerMin": 305.76666666666665,
      "maps": 24,
      "deaths": 0,
@@ -314,7 +363,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -323,7 +374,8 @@
      "fervor": 8,
      "dps": 923,
      "ehp": 10613,
-     "power": 3130,
+     "ehpRef": 11245,
+     "power": 3222,
      "killsPerMin": 363.45,
      "maps": 27,
      "deaths": 0,
@@ -332,7 +384,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -341,7 +395,8 @@
      "fervor": 2,
      "dps": 975,
      "ehp": 11919,
-     "power": 3410,
+     "ehpRef": 12971,
+     "power": 3557,
      "killsPerMin": 351.3333333333333,
      "maps": 24,
      "deaths": 0,
@@ -350,7 +405,9 @@
      "chainDepth": 4,
      "treeSpent": 14,
      "notables": 1,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -359,7 +416,8 @@
      "fervor": 8,
      "dps": 975,
      "ehp": 12185,
-     "power": 3447,
+     "ehpRef": 13260,
+     "power": 3596,
      "killsPerMin": 345.35,
      "maps": 25,
      "deaths": 0,
@@ -368,7 +426,9 @@
      "chainDepth": 4,
      "treeSpent": 15,
      "notables": 1,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ]
   },
@@ -381,7 +441,8 @@
      "fervor": 0,
      "dps": 101,
      "ehp": 2824,
-     "power": 533,
+     "ehpRef": 2496,
+     "power": 501,
      "killsPerMin": 60.36666666666667,
      "maps": 28,
      "deaths": 0,
@@ -390,7 +451,9 @@
      "chainDepth": 3,
      "treeSpent": 9,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -399,7 +462,8 @@
      "fervor": 3,
      "dps": 240,
      "ehp": 5090,
-     "power": 1104,
+     "ehpRef": 4891,
+     "power": 1082,
      "killsPerMin": 110.56666666666666,
      "maps": 23,
      "deaths": 0,
@@ -408,7 +472,9 @@
      "chainDepth": 1,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 1
+     "unspent": 1,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -417,7 +483,8 @@
      "fervor": 5,
      "dps": 300,
      "ehp": 7035,
-     "power": 1454,
+     "ehpRef": 7056,
+     "power": 1456,
      "killsPerMin": 129.48333333333332,
      "maps": 17,
      "deaths": 0,
@@ -426,7 +493,9 @@
      "chainDepth": 1,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -435,7 +504,8 @@
      "fervor": 6,
      "dps": 704,
      "ehp": 8735,
-     "power": 2481,
+     "ehpRef": 9364,
+     "power": 2568,
      "killsPerMin": 200.46666666666667,
      "maps": 23,
      "deaths": 0,
@@ -444,7 +514,9 @@
      "chainDepth": 2,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -453,7 +525,8 @@
      "fervor": 3,
      "dps": 785,
      "ehp": 8666,
-     "power": 2608,
+     "ehpRef": 9403,
+     "power": 2717,
      "killsPerMin": 249.7,
      "maps": 21,
      "deaths": 1,
@@ -462,7 +535,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -471,7 +546,8 @@
      "fervor": 8,
      "dps": 742,
      "ehp": 10567,
-     "power": 2799,
+     "ehpRef": 12010,
+     "power": 2984,
      "killsPerMin": 298.31666666666666,
      "maps": 23,
      "deaths": 1,
@@ -480,7 +556,9 @@
      "chainDepth": 4,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -489,7 +567,8 @@
      "fervor": 5,
      "dps": 779,
      "ehp": 10851,
-     "power": 2907,
+     "ehpRef": 12646,
+     "power": 3138,
      "killsPerMin": 236.13333333333333,
      "maps": 20,
      "deaths": 0,
@@ -498,7 +577,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -507,7 +588,8 @@
      "fervor": 8,
      "dps": 962,
      "ehp": 12076,
-     "power": 3409,
+     "ehpRef": 14055,
+     "power": 3677,
      "killsPerMin": 310.85,
      "maps": 20,
      "deaths": 0,
@@ -516,7 +598,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -525,7 +609,8 @@
      "fervor": 1,
      "dps": 1037,
      "ehp": 13056,
-     "power": 3679,
+     "ehpRef": 15162,
+     "power": 3965,
      "killsPerMin": 329.9166666666667,
      "maps": 25,
      "deaths": 0,
@@ -534,7 +619,9 @@
      "chainDepth": 4,
      "treeSpent": 14,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -543,7 +630,8 @@
      "fervor": 8,
      "dps": 1044,
      "ehp": 16572,
-     "power": 4160,
+     "ehpRef": 18348,
+     "power": 4377,
      "killsPerMin": 310.73333333333335,
      "maps": 21,
      "deaths": 0,
@@ -552,7 +640,9 @@
      "chainDepth": 4,
      "treeSpent": 15,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ],
    "3": [
@@ -563,7 +653,8 @@
      "fervor": 2,
      "dps": 191,
      "ehp": 2572,
-     "power": 702,
+     "ehpRef": 2297,
+     "power": 663,
      "killsPerMin": 68.35,
      "maps": 30,
      "deaths": 2,
@@ -572,7 +663,9 @@
      "chainDepth": 4,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -581,7 +674,8 @@
      "fervor": 4,
      "dps": 284,
      "ehp": 5128,
-     "power": 1208,
+     "ehpRef": 4923,
+     "power": 1183,
      "killsPerMin": 120.11666666666666,
      "maps": 22,
      "deaths": 0,
@@ -590,7 +684,9 @@
      "chainDepth": 1,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 1
+     "unspent": 1,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -599,7 +695,8 @@
      "fervor": 0,
      "dps": 380,
      "ehp": 8484,
-     "power": 1796,
+     "ehpRef": 9025,
+     "power": 1853,
      "killsPerMin": 188.85,
      "maps": 23,
      "deaths": 0,
@@ -608,7 +705,9 @@
      "chainDepth": 1,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -617,7 +716,8 @@
      "fervor": 6,
      "dps": 590,
      "ehp": 11718,
-     "power": 2629,
+     "ehpRef": 12592,
+     "power": 2725,
      "killsPerMin": 165.46666666666667,
      "maps": 18,
      "deaths": 0,
@@ -626,7 +726,9 @@
      "chainDepth": 1,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -635,7 +737,8 @@
      "fervor": 4,
      "dps": 644,
      "ehp": 14775,
-     "power": 3084,
+     "ehpRef": 15990,
+     "power": 3208,
      "killsPerMin": 211.15,
      "maps": 21,
      "deaths": 0,
@@ -644,7 +747,9 @@
      "chainDepth": 2,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -653,7 +758,8 @@
      "fervor": 8,
      "dps": 835,
      "ehp": 15233,
-     "power": 3566,
+     "ehpRef": 17723,
+     "power": 3847,
      "killsPerMin": 245.38333333333333,
      "maps": 20,
      "deaths": 0,
@@ -662,7 +768,9 @@
      "chainDepth": 2,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -671,7 +779,8 @@
      "fervor": 2,
      "dps": 841,
      "ehp": 15422,
-     "power": 3600,
+     "ehpRef": 18663,
+     "power": 3961,
      "killsPerMin": 243.7,
      "maps": 19,
      "deaths": 0,
@@ -680,7 +789,9 @@
      "chainDepth": 2,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -689,7 +800,8 @@
      "fervor": 8,
      "dps": 876,
      "ehp": 15798,
-     "power": 3720,
+     "ehpRef": 19117,
+     "power": 4092,
      "killsPerMin": 233.38333333333333,
      "maps": 19,
      "deaths": 0,
@@ -698,7 +810,9 @@
      "chainDepth": 2,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -707,7 +821,8 @@
      "fervor": 8,
      "dps": 884,
      "ehp": 16273,
-     "power": 3792,
+     "ehpRef": 19499,
+     "power": 4151,
      "killsPerMin": 271.76666666666665,
      "maps": 18,
      "deaths": 1,
@@ -716,7 +831,9 @@
      "chainDepth": 2,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -725,7 +842,8 @@
      "fervor": 8,
      "dps": 884,
      "ehp": 16654,
-     "power": 3836,
+     "ehpRef": 19956,
+     "power": 4199,
      "killsPerMin": 283.23333333333335,
      "maps": 19,
      "deaths": 0,
@@ -734,7 +852,9 @@
      "chainDepth": 2,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ]
   },
@@ -747,7 +867,8 @@
      "fervor": 3,
      "dps": 112,
      "ehp": 1460,
-     "power": 404,
+     "ehpRef": 1287,
+     "power": 380,
      "killsPerMin": 66.5,
      "maps": 29,
      "deaths": 1,
@@ -756,7 +877,9 @@
      "chainDepth": 4,
      "treeSpent": 9,
      "notables": 0,
-     "unspent": 1
+     "unspent": 1,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -765,7 +888,8 @@
      "fervor": 2,
      "dps": 267,
      "ehp": 2916,
-     "power": 882,
+     "ehpRef": 2904,
+     "power": 880,
      "killsPerMin": 120.71666666666667,
      "maps": 29,
      "deaths": 0,
@@ -774,7 +898,9 @@
      "chainDepth": 4,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -783,7 +909,8 @@
      "fervor": 1,
      "dps": 470,
      "ehp": 4926,
-     "power": 1522,
+     "ehpRef": 5206,
+     "power": 1564,
      "killsPerMin": 179.95,
      "maps": 22,
      "deaths": 0,
@@ -792,7 +919,9 @@
      "chainDepth": 3,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -801,7 +930,8 @@
      "fervor": 8,
      "dps": 854,
      "ehp": 6476,
-     "power": 2352,
+     "ehpRef": 6872,
+     "power": 2423,
      "killsPerMin": 235.73333333333332,
      "maps": 23,
      "deaths": 0,
@@ -810,7 +940,9 @@
      "chainDepth": 3,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -819,7 +951,8 @@
      "fervor": 6,
      "dps": 903,
      "ehp": 6444,
-     "power": 2412,
+     "ehpRef": 6997,
+     "power": 2514,
      "killsPerMin": 258.73333333333335,
      "maps": 23,
      "deaths": 0,
@@ -828,7 +961,9 @@
      "chainDepth": 3,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -837,7 +972,8 @@
      "fervor": 8,
      "dps": 981,
      "ehp": 7099,
-     "power": 2639,
+     "ehpRef": 7758,
+     "power": 2758,
      "killsPerMin": 385.1333333333333,
      "maps": 28,
      "deaths": 0,
@@ -846,7 +982,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -855,7 +993,8 @@
      "fervor": 5,
      "dps": 1461,
      "ehp": 8720,
-     "power": 3569,
+     "ehpRef": 10156,
+     "power": 3852,
      "killsPerMin": 352.75,
      "maps": 28,
      "deaths": 0,
@@ -864,7 +1003,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -873,7 +1014,8 @@
      "fervor": 2,
      "dps": 1482,
      "ehp": 8920,
-     "power": 3636,
+     "ehpRef": 10872,
+     "power": 4014,
      "killsPerMin": 403.28333333333336,
      "maps": 31,
      "deaths": 0,
@@ -882,7 +1024,9 @@
      "chainDepth": 4,
      "treeSpent": 14,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -891,7 +1035,8 @@
      "fervor": 2,
      "dps": 1487,
      "ehp": 9151,
-     "power": 3689,
+     "ehpRef": 11153,
+     "power": 4072,
      "killsPerMin": 357.18333333333334,
      "maps": 33,
      "deaths": 0,
@@ -900,7 +1045,9 @@
      "chainDepth": 3,
      "treeSpent": 15,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -909,7 +1056,8 @@
      "fervor": 0,
      "dps": 1583,
      "ehp": 6978,
-     "power": 3324,
+     "ehpRef": 8048,
+     "power": 3570,
      "killsPerMin": 345.6333333333333,
      "maps": 34,
      "deaths": 0,
@@ -918,7 +1066,9 @@
      "chainDepth": 4,
      "treeSpent": 16,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ],
    "3": [
@@ -929,7 +1079,8 @@
      "fervor": 4,
      "dps": 119,
      "ehp": 1447,
-     "power": 415,
+     "ehpRef": 1313,
+     "power": 395,
      "killsPerMin": 69.41666666666667,
      "maps": 32,
      "deaths": 0,
@@ -938,7 +1089,9 @@
      "chainDepth": 4,
      "treeSpent": 9,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 2,
@@ -947,7 +1100,8 @@
      "fervor": 0,
      "dps": 234,
      "ehp": 2177,
-     "power": 713,
+     "ehpRef": 2191,
+     "power": 715,
      "killsPerMin": 144.45,
      "maps": 31,
      "deaths": 1,
@@ -956,7 +1110,9 @@
      "chainDepth": 3,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 1
+     "unspent": 1,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 3,
@@ -965,7 +1121,8 @@
      "fervor": 6,
      "dps": 516,
      "ehp": 4355,
-     "power": 1498,
+     "ehpRef": 4430,
+     "power": 1511,
      "killsPerMin": 184.08333333333334,
      "maps": 24,
      "deaths": 0,
@@ -974,7 +1131,9 @@
      "chainDepth": 3,
      "treeSpent": 10,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 4,
@@ -983,7 +1142,8 @@
      "fervor": 7,
      "dps": 930,
      "ehp": 6392,
-     "power": 2438,
+     "ehpRef": 6832,
+     "power": 2520,
      "killsPerMin": 232.28333333333333,
      "maps": 24,
      "deaths": 0,
@@ -992,7 +1152,9 @@
      "chainDepth": 3,
      "treeSpent": 11,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 5,
@@ -1001,7 +1163,8 @@
      "fervor": 3,
      "dps": 1513,
      "ehp": 5098,
-     "power": 2778,
+     "ehpRef": 5601,
+     "power": 2911,
      "killsPerMin": 299.1,
      "maps": 31,
      "deaths": 0,
@@ -1010,7 +1173,9 @@
      "chainDepth": 3,
      "treeSpent": 12,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 6,
@@ -1019,7 +1184,8 @@
      "fervor": 6,
      "dps": 1615,
      "ehp": 5679,
-     "power": 3029,
+     "ehpRef": 6173,
+     "power": 3158,
      "killsPerMin": 357.95,
      "maps": 32,
      "deaths": 0,
@@ -1028,7 +1194,9 @@
      "chainDepth": 3,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 7,
@@ -1037,7 +1205,8 @@
      "fervor": 8,
      "dps": 1691,
      "ehp": 5915,
-     "power": 3163,
+     "ehpRef": 6430,
+     "power": 3297,
      "killsPerMin": 443.81666666666666,
      "maps": 31,
      "deaths": 0,
@@ -1046,7 +1215,9 @@
      "chainDepth": 4,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 8,
@@ -1055,7 +1226,8 @@
      "fervor": 8,
      "dps": 1701,
      "ehp": 6001,
-     "power": 3195,
+     "ehpRef": 6523,
+     "power": 3331,
      "killsPerMin": 436.9,
      "maps": 31,
      "deaths": 0,
@@ -1064,7 +1236,9 @@
      "chainDepth": 3,
      "treeSpent": 13,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 9,
@@ -1073,7 +1247,8 @@
      "fervor": 0,
      "dps": 1885,
      "ehp": 6018,
-     "power": 3368,
+     "ehpRef": 6935,
+     "power": 3615,
      "killsPerMin": 351.76666666666665,
      "maps": 31,
      "deaths": 0,
@@ -1082,7 +1257,9 @@
      "chainDepth": 3,
      "treeSpent": 14,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     },
     {
      "hour": 10,
@@ -1091,7 +1268,8 @@
      "fervor": 0,
      "dps": 1892,
      "ehp": 6172,
-     "power": 3417,
+     "ehpRef": 7113,
+     "power": 3669,
      "killsPerMin": 304.18333333333334,
      "maps": 33,
      "deaths": 1,
@@ -1100,7 +1278,9 @@
      "chainDepth": 3,
      "treeSpent": 15,
      "notables": 0,
-     "unspent": 0
+     "unspent": 0,
+     "vowDps": 1,
+     "vowEhp": 1
     }
    ]
   }

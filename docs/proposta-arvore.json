@@ -41,18 +41,19 @@
  "vows": {
   "vow_blood_pact": {
    "more": {
-    "physDamage": 0.3,
-    "leech": 1
+    "hitDamage": 0.35,
+    "leech": 1.0
    },
    "less": {
-    "potionHeal": 0.6,
-    "lifeRegen": 1
+    "potionHeal": 0.4,
+    "lifeRegen": 1.0
    },
-   "text": "30% mais dano físico e o roubo de vida vale o dobro. Fraqueza: poções curam 60% menos e não há regeneração de vida."
+   "text": "35% mais dano de acerto e o roubo de vida vale o dobro. Fraqueza: poções curam 40% menos e não há regeneração de vida."
   },
   "vow_fuse": {
    "rules": {
-    "maxDepth": 8
+    "maxDepth": 8,
+    "keepRootCoef": true
    },
    "more": {
     "perChainLink": 0.15
@@ -60,19 +61,22 @@
    "less": {
     "life": 0.3
    },
-   "text": "Cadeias de gatilho vão até 8 elos (o teto por tick continua) e cada elo causa 15% mais dano que o anterior. Fraqueza: 30% menos vida máxima."
+   "text": "Cadeias de gatilho vão até 8 elos sem perder chance pelo caminho (o teto por tick continua) e cada elo causa 15% mais dano que o anterior. Fraqueza: 30% menos vida máxima."
   },
   "vow_bastion": {
    "rules": {
     "blockCap": 75
    },
+   "add": {
+    "block": 15
+   },
    "more": {
     "armor": 0.3
    },
    "less": {
-    "attackSpeed": 0.2
+    "attackSpeed": 0.1
    },
-   "text": "Teto de bloqueio sobe de 50% para 75% e 30% mais armadura. Fraqueza: 20% menos velocidade de ataque."
+   "text": "Teto de bloqueio sobe de 50% para 75%, +15 de bloqueio e 30% mais armadura. Fraqueza: 10% menos velocidade de ataque."
   },
   "vow_steady_hand": {
    "rules": {
@@ -1776,5 +1780,6 @@
    "name": "Voto: Brasa Contida",
    "text": "Ver vows.vow_banked_ember"
   }
- ]
+ ],
+ "_medido": "Os valores de vows são os ajustados depois da medida (docs/proposta-arvore.md, 8b); o protótipo (claude/f11-prototipo) mediu a 1ª versão."
 }

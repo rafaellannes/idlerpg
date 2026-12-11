@@ -12,9 +12,11 @@ export interface HourRow {
   fervor: number;
   /** DPS da skill principal contra alvo único (o número da tela). */
   dps: number;
-  /** Vida efetiva contra o conteúdo em que está. */
+  /** Vida efetiva contra o conteúdo em que está (cai quando o Fervor sobe: mede o que o jogador sente). */
   ehp: number;
-  /** Poder num número só: média geométrica de DPS e vida efetiva. */
+  /** Vida efetiva contra uma referência fixa (monstro de nível fixo, sem penalidade): mede só a build. */
+  ehpRef: number;
+  /** Poder da build num número só: média geométrica do DPS e da vida efetiva de referência. */
   power: number;
   killsPerMin: number;
   maps: number;
@@ -28,6 +30,9 @@ export interface HourRow {
   treeSpent: number;
   notables: number;
   unspent: number;
+  /** Ganho dos Votos comprados na mesma ficha: DPS e vida efetiva de referência com ÷ sem (1 sem Voto). */
+  vowDps: number;
+  vowEhp: number;
 }
 
 /** Percentil `p` (0–1) pelo vizinho mais próximo; 0 numa lista vazia. */

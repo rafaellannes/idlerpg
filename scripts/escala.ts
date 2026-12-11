@@ -1,7 +1,8 @@
 /**
  * Curva de poder por hora de jogo (frente F11, medida permanente): para cada build dos presets e cada semente, no fim de
  * cada hora, o DPS da skill principal, a vida efetiva contra o conteúdo em que está, os abates por minuto da hora, o
- * maior estouro (mortes em 1 s) por mapa, a profundidade das cadeias e quanto da árvore foi comprado.
+ * maior estouro (mortes em 1 s) por mapa, a profundidade das cadeias e quanto da árvore foi comprado. O "poder" usa a
+ * vida efetiva contra uma referência fixa (REF_LEVEL), não a do conteúdo, que endurece com o Fervor.
  *
  * Joga como o simulador de balanceamento (`botStep`, veterano, sem a primeira hora guiada). Metas (docs/analise-teste-
  * 2026-12-10.md, item 4): crescer mais rápido entre 1 h e 3 h do que depois, e as 3 builds com curvas parecidas.
@@ -15,7 +16,7 @@ import { DATA } from '../src/sim/data';
 import { botStep, PRESETS, presetById } from '../src/sim/bot';
 import { Game, newGameState } from '../src/sim/game';
 import { loadoutSkills, mainDps } from '../src/sim/skills';
-import { classOf, computeEhp } from '../src/sim/stats';
+import { classOf, computeEhp, computeStats } from '../src/sim/stats';
 import { bursts } from './auditoria/bursts';
 import { HourAcc, hourlyRate, powerOf, spreadAt, type HourRow } from './escalaCurve';
 
@@ -26,6 +27,9 @@ const zoneLimit = (process.argv[5] ?? 'versao') === 'inf' ? Number.POSITIVE_INFI
 const label = process.argv[6] ?? 'atual';
 const presets = presetArg === 'all' ? PRESETS.map((p) => p.id) : presetArg.split(',');
 const RATE = DATA.config.tickRate;
+/** Referência fixa da vida efetiva do "poder": monstro deste nível, sem penalidade de resistência. Fixa para que o
+ * Fervor (que sobe quando a build fica forte) não faça a build parecer mais fraca. */
+const REF_LEVEL = 30;
 
 function curve(presetId: string, seed: number): HourRow[] {
   const preset = presetById(presetId);
@@ -76,20 +80,44 @@ function curve(presetId: string, seed: number): HourRow[] {
       const content = g.currentContent();
       const dps = mainDps(st, loadoutSkills(c)[0] ?? null);
       const ehp = computeEhp(st, content.level, content.resPenalty).total;
+      const ehpRef = computeEhp(st, REF_LEVEL, 0).total;
       const nodes = classOf(c).nodes;
+      const vow = vowGain(g, REF_LEVEL);
       rows.push({
         hour: t / ticksPerHour, level: c.level, where: `${c.mapChoice.zone}@${c.mapChoice.circle}`, fervor: content.fervor,
-        dps: Math.round(dps), ehp: Math.round(ehp), power: Math.round(powerOf(dps, ehp)),
+        dps: Math.round(dps), ehp: Math.round(ehp), ehpRef: Math.round(ehpRef), power: Math.round(powerOf(dps, ehpRef)),
         ...acc.close(60),
         treeSpent: nodes.reduce((n, nd) => n + (c.tree[nd.id] ?? 0), 0),
         notables: nodes.filter((nd) => nd.notable && (c.tree[nd.id] ?? 0) > 0).length,
         unspent: c.skillPoints,
+        vowDps: vow.dps, vowEhp: vow.ehp,
       });
       acc = new HourAcc();
     }
     if (g.toasts.length > 10) g.toasts.length = 0;
   }
   return rows;
+}
+
+/**
+ * "E se" do Voto na mesma heroína: DPS e vida efetiva de referência com os Votos comprados ÷ sem eles (1 sem Voto). Os
+ * Votos são os nós de id `vow_*` (convenção da proposta, docs/proposta-arvore.md). Compara a mesma ficha, sem o ruído
+ * de duas corridas que divergem nos drops.
+ */
+function vowGain(g: Game, refLevel: number): { dps: number; ehp: number } {
+  const c = g.char!;
+  const vows = classOf(c).nodes.filter((n) => n.id.startsWith('vow_') && (c.tree[n.id] ?? 0) > 0);
+  if (vows.length === 0) return { dps: 1, ehp: 1 };
+  const measure = (): { dps: number; ehp: number } => {
+    const st = computeStats(c);
+    return { dps: mainDps(st, loadoutSkills(c)[0] ?? null), ehp: computeEhp(st, refLevel, 0).total };
+  };
+  const on = measure();
+  const saved = vows.map((n) => [n.id, c.tree[n.id]!] as const);
+  for (const [id] of saved) c.tree[id] = 0;
+  const off = measure();
+  for (const [id, r] of saved) c.tree[id] = r;
+  return { dps: off.dps > 0 ? on.dps / off.dps : 1, ehp: off.ehp > 0 ? on.ehp / off.ehp : 1 };
 }
 
 const pad = (v: string | number, n: number): string => String(v).padStart(n);
@@ -103,9 +131,9 @@ for (const pid of presets) {
     const rows = curve(pid, seed);
     out[pid]![seed] = rows;
     console.log(`\n${pid} · semente ${seed} · ${Number.isFinite(zoneLimit) ? `zonas até ${zoneLimit}` : 'campanha inteira'}`);
-    console.log(' h  nív  onde     Fv    DPS   vidaEf   poder  abt/min mapas mortes estouro p90 cadeia árvore not. parados');
+    console.log(' h  nív  onde     Fv    DPS   vidaEf  vEfRef   poder  abt/min mapas mortes estouro p90 cadeia árvore not. parados votoDPS votoVida');
     for (const r of rows) {
-      console.log(`${pad(r.hour, 2)} ${pad(r.level, 4)}  ${r.where.padEnd(7)} ${pad(r.fervor, 2)} ${pad(r.dps, 6)} ${pad(r.ehp, 8)} ${pad(r.power, 7)} ${pad(r.killsPerMin.toFixed(1), 8)} ${pad(r.maps, 5)} ${pad(r.deaths, 6)} ${pad(r.maxBurst, 7)} ${pad(r.p90Burst, 3)} ${pad(r.chainDepth, 6)} ${pad(r.treeSpent, 6)} ${pad(r.notables, 4)} ${pad(r.unspent, 7)}`);
+      console.log(`${pad(r.hour, 2)} ${pad(r.level, 4)}  ${r.where.padEnd(7)} ${pad(r.fervor, 2)} ${pad(r.dps, 6)} ${pad(r.ehp, 8)} ${pad(r.ehpRef, 7)} ${pad(r.power, 7)} ${pad(r.killsPerMin.toFixed(1), 8)} ${pad(r.maps, 5)} ${pad(r.deaths, 6)} ${pad(r.maxBurst, 7)} ${pad(r.p90Burst, 3)} ${pad(r.chainDepth, 6)} ${pad(r.treeSpent, 6)} ${pad(r.notables, 4)} ${pad(r.unspent, 7)} ${pad(r.vowDps.toFixed(2), 7)} ${pad(r.vowEhp.toFixed(2), 8)}`);
     }
     const last = rows.at(-1)?.hour ?? hours;
     console.log(`  crescimento por hora · 1→3 h: DPS ${fmt(hourlyRate(rows, 'dps', 1, 3))}, poder ${fmt(hourlyRate(rows, 'power', 1, 3))}, abates ${fmt(hourlyRate(rows, 'killsPerMin', 1, 3))}` +

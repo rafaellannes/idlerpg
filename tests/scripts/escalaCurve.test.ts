@@ -111,7 +111,7 @@ describe('spreadAt', () => {
 
 function row(hour: number, over: Partial<HourRow>): HourRow {
   return {
-    hour, level: 1, where: 'z1@0', fervor: 0, dps: 1, ehp: 1, power: 1, killsPerMin: 1, maps: 1, deaths: 0,
-    maxBurst: 1, p90Burst: 1, chainDepth: 0, treeSpent: 0, notables: 0, unspent: 0, ...over,
+    hour, level: 1, where: 'z1@0', fervor: 0, dps: 1, ehp: 1, ehpRef: 1, power: 1, killsPerMin: 1, maps: 1, deaths: 0,
+    maxBurst: 1, p90Burst: 1, chainDepth: 0, treeSpent: 0, notables: 0, unspent: 0, vowDps: 1, vowEhp: 1, ...over,
   };
 }
