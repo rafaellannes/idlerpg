@@ -73,6 +73,8 @@ html = html.replace(/\{\{sprite:([a-z]+)\}\}/g, (_, id) => {
 const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', skill: 'skills', glyph: 'glyphs', fx: 'fx', attr: 'attrs', talent: 'talents' };
 html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx|attr|talent):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
   b64(fs.readFileSync(path.join(A, PASTAS[kind], `${id}.png`)), 'image/png'));
+// {{local:caminho}}: PNG da própria pasta do esqueleto (arte ainda fora de src/assets).
+html = html.replace(/\{\{local:([a-zA-Z0-9_./-]+)\}\}/g, (_, rel) => b64(fs.readFileSync(path.join(DIR, rel)), 'image/png'));
 html = html.replace(/\{\{font:([a-z0-9-]+)\}\}/g, (_, id) => b64(fs.readFileSync(path.join(A, 'fonts', `${id}.woff2`)), 'font/woff2'));
 const sobra = html.match(/\{\{[^}]+\}\}/);
 if (sobra) { console.error('marcador sem arte:', sobra[0]); process.exit(1); }

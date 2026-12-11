@@ -73,6 +73,13 @@ main { padding: 18px 28px 28px; min-width: 0; }
 .gem img { z-index: 1; }
 .gem.vazia::before { border-style: dashed; border-color: #4a3d5c; box-shadow: none; transform: rotate(45deg); }
 .gem img { position: relative; width: 30px; height: 30px; }
+/* medalhões da F8 (arte de verdade, escala inteira) */
+.gem.med::before, .gem.med::after { display: none; }
+.encaixe .gem.vazia::before { transform: none; border-radius: 50%; inset: 6%; border-width: 3px; }
+.gem.med img { width: 100%; height: 100%; image-rendering: pixelated; }
+.encaixe .gem, .gema .gem, .carta .faixa .gem, .oferta .gem, .escolha .gema .gem { width: 64px !important; height: 64px !important; }
+.familia h3 .gem { width: 32px !important; height: 32px !important; }
+.encaixe.pulsa .gem.med img { filter: drop-shadow(0 0 8px var(--cor)); }
 .force { --cor: var(--forca); } .element { --cor: var(--elem); } .trigger { --cor: var(--gat); }
 .e-fire { --cor: #f07a24; } .e-light { --cor: #fff2b0; } .e-cold { --cor: #6fe3ff; }
 
@@ -262,7 +269,9 @@ const SK = {
 const sacola = { wide: 1, bleed: 1, chain: 3, haste: 1, quick_cd: 1, execute: 1, stun: 1, vamp: 1, duration: 1, conv_fire: 2, conv_light: 1, spark: 1, shatter: 1, fuse: 1, embers: 1 };
 let vendo = 'whirlwind', escolhida = innerWidth > 900 ? { id: 'fuse' } : null, pulsar = -1;
 
-const gemHtml = (id, extra = '') => { const i = INS[id]; return `<span class="gem ${i.fam} ${i.el ?? ''} ${extra}"><img src="${G[i.g]}" alt=""></span>`; };
+const M = { bleed: '{{local:medalhoes/bleed.png}}', brutality: '{{local:medalhoes/brutality.png}}', chain: '{{local:medalhoes/chain.png}}', conv_cold: '{{local:medalhoes/conv_cold.png}}', conv_fire: '{{local:medalhoes/conv_fire.png}}', conv_light: '{{local:medalhoes/conv_light.png}}', duration: '{{local:medalhoes/duration.png}}', embers: '{{local:medalhoes/embers.png}}', execute: '{{local:medalhoes/execute.png}}', fuse: '{{local:medalhoes/fuse.png}}', haste: '{{local:medalhoes/haste.png}}', quick_cd: '{{local:medalhoes/quick_cd.png}}', shatter: '{{local:medalhoes/shatter.png}}', spark: '{{local:medalhoes/spark.png}}', stun: '{{local:medalhoes/stun.png}}', vamp: '{{local:medalhoes/vamp.png}}', wide: '{{local:medalhoes/wide.png}}' };
+const M32 = { force: '{{local:medalhoes/brutality-32.png}}', element: '{{local:medalhoes/conv_fire-32.png}}', trigger: '{{local:medalhoes/fuse-32.png}}' };
+const gemHtml = (id, extra = '') => { const i = INS[id]; return `<span class="gem med ${i.fam} ${i.el ?? ''} ${extra}"><img src="${M[id]}" alt=""></span>`; };
 function motivo(id, s) {
   const i = INS[id], sk = SK[s];
   if (sk.tags.includes('aura')) return 'Auras não recebem Insígnias';
@@ -313,7 +322,7 @@ function desenhaSacola() {
   for (const [f, info] of Object.entries(FAM)) {
     const ids = Object.keys(INS).filter((id) => INS[id].fam === f && (sacola[id] ?? 0) > 0);
     const sec = document.createElement('div'); sec.className = 'familia';
-    sec.innerHTML = `<h3><span class="gem ${f}"></span>${info.nome} <small>${info.diz}</small></h3><div class="gemas"></div>`;
+    sec.innerHTML = `<h3><span class="gem med ${f}"><img src="${M32[f]}" alt=""></span>${info.nome} <small>${info.diz}</small></h3><div class="gemas"></div>`;
     const gemas = sec.querySelector('.gemas');
     if (!ids.length) gemas.innerHTML = '<span class="mvazia">Nenhuma guardada. O Mercador tem ofertas a cada mapa.</span>';
     for (const id of ids) {
