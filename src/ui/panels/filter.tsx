@@ -84,7 +84,7 @@ export function FilterPanel({ state }: { state: StateSnapshot }) {
               // a regra toda morta diz só o motivo principal; senão, uma linha por condição morta
               const notes = d.all ? [t(d.better ? 'filter.dead.allBetter' : 'filter.dead.allAbove')]
                 : [...d.rarity.map((q) => t('filter.dead.rarity', { s: RARITY_SHAPE[q.r] ?? '', why: whyText(q.why) })), ...(d.better ? [t('filter.dead.better')] : [])];
-              const sentence = ruleSentence(r);
+              const sentence = ruleSentence(r, d.rarity.map((q) => q.r));
               return (
                 <li key={i} class={`fl-portao ${lit === i ? 'casou' : ''} ${d.all ? 'morta' : ''}`}
                   onMouseEnter={(e) => { if (canHover()) setHover({ key: `regra-${i}`, at: e.currentTarget.getBoundingClientRect(), color: '#c4894a', title: t('filter.rule', { n: i + 1 }), base: sentence, rows: notes }); }}
@@ -279,9 +279,12 @@ function cycleTier(r: FilterRule): FilterRule {
   return { ...r, tierAtMost: undefined, tierCount: undefined };
 }
 
-/** A regra em palavras, para quem não lê fichas: "Encantado com pelo menos 1 afixo T2 ou melhor → Guardar". */
-function ruleSentence(r: FilterRule): string {
-  const on = RARITIES.filter((x) => inRange(r, x)).map((x) => t(`rarity.${x}`));
+/** A regra em palavras, para quem não lê fichas: "Encantado com pelo menos 1 afixo T2 ou melhor → Guardar".
+ * `dead`: raridades que o worker marcou sem efeito; saem da frase (se todas saem, a frase cita as ligadas). */
+function ruleSentence(r: FilterRule, dead: readonly number[] = []): string {
+  const lit = RARITIES.filter((x) => inRange(r, x));
+  const live = lit.filter((x) => !dead.includes(x));
+  const on = (live.length ? live : lit).map((x) => t(`rarity.${x}`));
   const who = on.length === RARITIES.length ? t('filter.say.any') : on.join(t('filter.say.or'));
   const parts = [who, r.tierAtMost !== undefined ? t((r.tierCount ?? 1) === 1 ? 'filter.say.tier1' : 'filter.say.tierN', { n: r.tierCount ?? 1, t: r.tierAtMost }) : t('filter.say.anyTier')];
   if (r.slots?.length) parts.push(t('filter.say.slots', { s: r.slots.map((x) => t(`slot.${x}`)).join(', ') }));

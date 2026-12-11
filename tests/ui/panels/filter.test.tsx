@@ -133,6 +133,18 @@ describe('FilterPanel: regra em palavras e condições mortas', () => {
     expect(gates[1]!.textContent).toContain('★ não muda nada: a regra 1 já pega estes');
     expect([...gates].map((g) => g.classList.contains('morta'))).toEqual([false, false, true]);
     expect(gates[2]!.textContent).toContain('Esta regra nunca decide');
+    expect(gates[2]!.querySelector('.fl-frase > span')!.textContent).toBe('Comum de qualquer tier melhor que o equipado → Guardar');
+  });
+
+  it('a frase cita só as raridades que ficam valendo (as mortas saem dela)', () => {
+    // Arrange: a regra 2 tem as três ligadas, mas ◆ e ★ já são pegos pela regra 1
+    const state = hero((g) => g.apply({ type: 'setFilter', preset: 'custom', custom: { rules: [{ minRarity: 1, action: 'keep' }, { action: 'disenchant' }], fallback: 'sell' } }));
+
+    // Act
+    const { container } = renderPanel(state, fakeClient().client);
+
+    // Assert
+    expect(container.querySelectorAll('.fl-frase > span:first-child')[1]!.textContent).toBe('Comum de qualquer tier → Desmanchar');
   });
 });
 
