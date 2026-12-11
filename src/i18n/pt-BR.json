@@ -611,7 +611,7 @@
   "branch.fev_leech": "Febre Voraz",
   "branch.fev_leech.desc": "+{mod_lifeLeech}% do dano vira vida na Febre",
   "branch.fev_burst": "Estouro de Sangue",
-  "branch.fev_burst.desc": "Quem morre durante a Febre estoura em sangue e faz os vizinhos sangrarem",
+  "branch.fev_burst.desc": "Quem morre durante a Febre estoura em sangue e faz os vizinhos sangrarem; com muitos abates juntos, os estouros saem um de cada vez, com uma pausa curta entre eles",
   "branch.fev_pact": "Pacto da Febre",
   "branch.fev_pact.desc": "Paga {lifeCost}% da vida ao ativar (só acima de {minLifeFrac}% de vida); +{mod_damageInc}% de dano na Febre",
   "branch.fev_stack": "Sede sem Fim",

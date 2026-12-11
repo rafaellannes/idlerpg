@@ -33,7 +33,7 @@
     "ignite": { "seconds": 3, "dpsOfHit": 0.2 },
     "bleed": { "seconds": 3, "dpsOfHit": 0.1 },
     "chill": { "seconds": 2, "slow": 25 },
-    "freeze": { "seconds": 0.6, "hitFrac": 0.12 },
+    "freeze": { "seconds": 0.8, "hitFrac": 0.06 },
     "shock": { "seconds": 2, "takenInc": 15 }
   },
   "combatLogSize": 30,
