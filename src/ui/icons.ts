@@ -86,9 +86,28 @@ export function skillIcon(id: string): string | undefined {
   return SKILL_ICON[id];
 }
 
+const hud = import.meta.glob<string>('../assets/hud/*.png', { eager: true, query: '?url', import: 'default' });
+/**
+ * Ícones à mão na densidade do HUD (1×, F8): as moedas da barra (`moeda-<id da carteira>`, 16 px), a aba do Mercador
+ * (`menu-merchant`, a lanterna dele) e o conteúdo das salas na rota (`sala-<id do evento>`, 20 px). As artes grandes
+ * (41 a 96 px) ficavam reduzidas no CSS e borravam a pixel art.
+ */
+export const HUD_ICON: Readonly<Record<string, string>> = byName(hud);
+
+/** Moeda da barra (ouro, Cinza, Lascas) no tamanho do HUD; sem a peça, o ícone do material. */
+export function coinIcon(kind: string): string | undefined {
+  return HUD_ICON[`moeda-${kind}`] ?? MAT_ICON[kind];
+}
+
+/** O que há na sala, na rota: o tesouro usa o baú do cofre. Sem a peça, o ícone do evento (o mesmo das outras telas). */
+const ROUTE_ART: Readonly<Record<string, string>> = { treasure: 'coffer' };
+export function routeIcon(id: string): string | undefined {
+  return HUD_ICON[`sala-${ROUTE_ART[id] ?? id}`] ?? eventIcon(id);
+}
+
 export function menuIcon(tab: string): string | undefined {
-  // Talentos e Mercador ainda sem ícone de menu: o talento "Coração Selvagem" e a moeda de ouro, como nos esqueletos aprovados
-  return MENU_ICON[tab] ?? (tab === 'talents' ? TALENT_ICON.wild_heart : tab === 'merchant' ? MAT_ICON.gold : undefined);
+  // Talentos ainda sem ícone de menu: o talento "Coração Selvagem", como nos esqueletos aprovados. O Mercador: a lanterna.
+  return MENU_ICON[tab] ?? (tab === 'talents' ? TALENT_ICON.wild_heart : tab === 'merchant' ? HUD_ICON['menu-merchant'] : undefined);
 }
 
 const attrs = import.meta.glob<string>('../assets/attrs/*.png', { eager: true, query: '?url', import: 'default' });

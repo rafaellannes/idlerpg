@@ -1,0 +1,31 @@
+{
+  "nota": "Sala de enxame na rota e no contador de crias: três caveiras. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-swarm.json",
+  "saida": "src/assets/hud/sala-swarm.png",
+  "aro": "k",
+  "cores": {
+    "k": "#100606",
+    "O": "#e8d8bc",
+    "P": "#a8977a",
+    "e": "#2a0806"
+  },
+  "mapa": [
+    "..................",
+    ".......OOOP.......",
+    "......OOOOOP......",
+    "......OeOOeP......",
+    "......OeOOeP......",
+    ".......OOOP.......",
+    ".......OPOP.......",
+    "..................",
+    "..................",
+    "..................",
+    "..OOOP......OOOP..",
+    ".OOOOOP....OOOOOP.",
+    ".OeOOeP....OeOOeP.",
+    ".OeOOeP....OeOOeP.",
+    "..OOOP......OOOP..",
+    "..OPOP......OPOP..",
+    "..................",
+    ".................."
+  ]
+}

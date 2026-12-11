@@ -1,0 +1,31 @@
+{
+  "nota": "Cinza Arcana da barra de moedas: monte de cinza com a faísca violeta. À mão, 1× do HUD (16×16), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-moeda-ash.json",
+  "saida": "src/assets/hud/moeda-ash.png",
+  "aro": "k",
+  "cores": {
+    "k": "#16141c",
+    "g": "#c8c8cc",
+    "W": "#f0f0f0",
+    "G": "#8c8c96",
+    "d": "#55556a",
+    "v": "#7a28b0",
+    "V": "#b048f0",
+    "P": "#f4b0ff"
+  },
+  "mapa": [
+    ".......P......",
+    "......PVP.....",
+    ".......P...v..",
+    "..............",
+    "..........v...",
+    ".....gggg.....",
+    "....gWWggG....",
+    "...gWggvgGGd..",
+    "..gWggvVvgGGd.",
+    ".gWgggvPvgGGdd",
+    ".ggggGgvgGGGdd",
+    "gggGGggGGGGddd",
+    "GGGGddGGGddddd",
+    ".dddddddddddd."
+  ]
+}

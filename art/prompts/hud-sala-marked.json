@@ -1,0 +1,33 @@
+{
+  "nota": "Elite marcado na rota: caveira na mira. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-marked.json",
+  "saida": "src/assets/hud/sala-marked.png",
+  "aro": "k",
+  "cores": {
+    "k": "#100606",
+    "r": "#d03020",
+    "R": "#ff6a40",
+    "O": "#e8d8bc",
+    "P": "#a8977a",
+    "e": "#2a0806"
+  },
+  "mapa": [
+    "........RR........",
+    ".......rRRr.......",
+    ".....rrr..rrr.....",
+    "....r........r....",
+    "...r..........r...",
+    "..r............r..",
+    "..r....OOOOP...r..",
+    ".rr...OOOOOOP..rr.",
+    "RR....OeeOeeP...RR",
+    "RR....OeeOeeP...RR",
+    ".rr....OOeOP...rr.",
+    "..r....OPOPP...r..",
+    "..r............r..",
+    "...r..........r...",
+    "....r........r....",
+    ".....rrr..rrr.....",
+    ".......rRRr.......",
+    "........RR........"
+  ]
+}

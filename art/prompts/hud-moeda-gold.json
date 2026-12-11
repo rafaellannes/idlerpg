@@ -1,0 +1,32 @@
+{
+  "nota": "Moeda de ouro da barra de moedas: pilha com a brasa na face. À mão, 1× do HUD (16×16), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-moeda-gold.json",
+  "saida": "src/assets/hud/moeda-gold.png",
+  "aro": "k",
+  "cores": {
+    "k": "#200a00",
+    "y": "#ffcc20",
+    "Y": "#fff070",
+    "W": "#fff8c8",
+    "o": "#e08a10",
+    "M": "#a85010",
+    "D": "#5a1c00",
+    "r": "#b82010",
+    "R": "#ff6a10"
+  },
+  "mapa": [
+    "....yyyyyy....",
+    "..yYYYYryyyo..",
+    ".yYYyyrRryyoo.",
+    "yYYyyrRWRryyoo",
+    "yYyyyrRWRRryoo",
+    "oyyyyyrrrryyoo",
+    "MooyyyyyyyyooM",
+    "DMooooooooooMD",
+    "DMMMMMMMMMMMMD",
+    "MooyyyyyyyyooM",
+    "DMMMMMMMMMMMMD",
+    "MooyyyyyyyyooM",
+    "DMMMMMMMMMMMMD",
+    ".DDDDDDDDDDDD."
+  ]
+}

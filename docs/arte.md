@@ -614,3 +614,34 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
   - a janela em pé usa a moldura a 14 px (1×), mas os botões dentro dela estão a 2×.
 - **Depois do HUD em escala inteira da F10:** o menu em pé tem 56 px, e os ícones ficam no tamanho nativo também ali.
   A caixa de 28 px saiu.
+
+
+## Ícones 1× do HUD (F8, 2026-12-11)
+
+- **À mão, 0 gerações**, com `mapa-px.mjs` (mapas em `art/prompts/hud-*.json`, PNGs em `src/assets/hud/`). Eram as
+  peças que a F10 marcou como "esperando arte": imagens de 41 a 96 px reduzidas no CSS, que borravam no HUD em escala
+  inteira.
+- **Peças:**
+
+  | Peça | Tamanho | Desenho |
+  | --- | --- | --- |
+  | `moeda-gold` | 16 × 16 | pilha de moedas com a chama |
+  | `moeda-ash` | 16 × 16 | monte de Cinza com uma faísca violeta |
+  | `moeda-shard` | 16 × 16 | lasca de cristal violeta na diagonal |
+  | `menu-merchant` | 28 × 35 | a lanterna do Mercador (ferro, bronze e vidro aceso com a vela) |
+  | `sala-coffer` | 20 × 20 | baú com fecho de ouro (também o tesouro, como antes) |
+  | `sala-shrine` | 20 × 20 | cristal sobre o altar |
+  | `sala-rupture` | 20 × 20 | fenda violeta |
+  | `sala-merchant` | 20 × 20 | a lanterna, pequena |
+  | `sala-ambush` | 20 × 20 | adagas cruzadas |
+  | `sala-marked` | 20 × 20 | caveira num alvo vermelho |
+  | `sala-swarm` | 20 × 20 | três caveiras (também no contador de crias) |
+
+- **No código:** `coinIcon` (moedas da barra), `routeIcon` (conteúdo das salas e crias) e `menuIcon('merchant')`, em
+  `src/ui/icons.ts`. Sem a peça, cada um volta ao ícone de antes.
+- **Tamanho reservado no CSS** (16 px nas moedas, 20 px na rota e nas crias), para a rota não pular quando a imagem
+  chega tarde.
+- **Vitrine:** cena "ícones 1× do HUD" em `tests/browser/molduras.test.tsx` (rota com todos os eventos, crias, moedas e
+  a aba do Mercador aberta, em 1440 e 360). Capturas em `art/raw/molduras/hud-icones-*.png`, o antes em
+  `art/raw/hud-icones-antes/`.
+- **Para depois:** o ouro dentro das janelas (Bancada, bolsa, Filtro, Atributos) ainda usa a arte do material, a 2×.

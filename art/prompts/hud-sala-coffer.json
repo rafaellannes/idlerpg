@@ -1,0 +1,36 @@
+{
+  "nota": "Cofre (e tesouro) na rota das salas: baú de madeira com fecho de ouro. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-coffer.json",
+  "saida": "src/assets/hud/sala-coffer.png",
+  "aro": "k",
+  "cores": {
+    "k": "#0e0808",
+    "W": "#6a4a40",
+    "w": "#4a3028",
+    "d": "#2a1814",
+    "b": "#9a9aa0",
+    "B": "#50505a",
+    "y": "#f0a030",
+    "Y": "#ffd878",
+    "o": "#a05a20"
+  },
+  "mapa": [
+    "..................",
+    "..................",
+    "..................",
+    "..WWWWWWWWWWWWWW..",
+    ".WWWWbWWWWWWbWWWW.",
+    "wwwwwbwwwwwwbwwwww",
+    "wwwwwbwwwwwwbwwwww",
+    "BBBBBBBByyBBBBBBBB",
+    "bbbbbbbbYybbbbbbbb",
+    "wwwwwbwyYyowbwwwww",
+    "wwwwwbwyokowbwwwww",
+    "dwwwwbwoyyowbwwwwd",
+    "ddwwwbwwwwwwbwwwdd",
+    "dddddbddddddbddddd",
+    "BBBBBBBBBBBBBBBBBB",
+    "..................",
+    "..................",
+    ".................."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "nota": "Ruptura na rota: a fenda violeta. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-rupture.json",
+  "saida": "src/assets/hud/sala-rupture.png",
+  "aro": "k",
+  "cores": {
+    "k": "#120020",
+    "d": "#300060",
+    "m": "#601890",
+    "M": "#9030d0",
+    "p": "#d860ff",
+    "P": "#ff9cff",
+    "W": "#fff0ff"
+  },
+  "mapa": [
+    "..................",
+    "..................",
+    "..................",
+    "...mm........mm...",
+    "....mddddddddm....",
+    "..mddMMMMMMMMddm..",
+    ".mdMMppppppppMMdm.",
+    "mdMpPPPPPPPPPPpMdm",
+    "mdMpPWWWWWWWWPpMdm",
+    "mdMpPPWWWWWWPPpMdm",
+    ".mdMpPPPPPPPPpMdm.",
+    "..mdMMppppppMMdm..",
+    "...mmddMMMMddmm...",
+    ".....mmmmmmmm.....",
+    "....m........m....",
+    "..................",
+    "..................",
+    ".................."
+  ]
+}

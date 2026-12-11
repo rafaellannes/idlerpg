@@ -1,0 +1,39 @@
+{
+  "nota": "Mercador Errante na rota: a lanterna dele, pequena. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-merchant.json",
+  "saida": "src/assets/hud/sala-merchant.png",
+  "cores": {
+    "k": "#140c08",
+    "I": "#8a92a6",
+    "i": "#3a3e50",
+    "K": "#6e4e2a",
+    "O": "#a8743c",
+    "g": "#b8641a",
+    "h": "#ffd890",
+    "G": "#ffb040",
+    "W": "#fff2b0",
+    "f": "#ff8a20",
+    "r": "#c03010"
+  },
+  "mapa": [
+    "....................",
+    "........kkkk........",
+    ".......kIkkik.......",
+    "........kIik........",
+    "......kkkkkkkk......",
+    ".....kOOOOOOKKk.....",
+    "....kkkkkkkkkkkk....",
+    "....kIkghggggkik....",
+    "....kIkghgGggkik....",
+    "....kIkghGWGgkik....",
+    "....kIkghWfWGkik....",
+    "....kIkghWrWGkik....",
+    "....kIkghGkGgkik....",
+    "....kIkghIIigkik....",
+    "....kkkkkkkkkkkk....",
+    "....kOOOOOOOOKKk....",
+    ".....kkkkkkkkkk.....",
+    "......kIk..kik......",
+    "......kkk..kkk......",
+    "...................."
+  ]
+}

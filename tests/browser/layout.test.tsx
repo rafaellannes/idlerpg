@@ -1225,13 +1225,8 @@ async function pecasPixelArt(raiz: Element): Promise<PecaPx[]> {
   return out;
 }
 
-/**
- * Peças ainda sem arte na densidade do HUD (pedido à F8): ícones de material, evento e glifo mostrados menores que a
- * arte. As moedas (20 px de lugar para 41 a 44 px de arte), o botão do Mercador (36 px para 44) e o conteúdo das salas no
- * trilho (22 px para os baús, o santuário e a fenda de 64 a 96 px, o ouro de 44 e os glifos de 28). Em escala inteira
- * ficariam grandes demais para o lugar; esperam ícones próprios.
- */
-const AGUARDANDO_ARTE = (e: Element) => e.matches('.moeda-icone, .sala-conteudo img') || (e.matches('.menu button img') && (e as HTMLImageElement).src.includes('/gold'));
+/* As moedas, a aba do Mercador e o conteúdo das salas na rota, que esperavam arte na densidade do HUD, ganharam ícones à
+   mão em 1× (F8): agora contam como qualquer outra peça. */
 
 /** Os grupos do HUD na paisagem; os globos saem da barra, então contam à parte. */
 const GRUPOS_HUD = ['.heroi', '.zona', '.direita', '.cronica', '.g-vida', '.bloco', '.g-furia', '.g-mana', '.dock', '.hud-raiz .death-card', '.toast'];
@@ -1289,10 +1284,11 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
     // Assert: cada pixel da arte vira um número inteiro de pixels da tela (k × densidade inteiro); antes, 0,84 em 1440×900
     const inteiro = (v: number) => Math.abs(v - Math.round(v)) < 0.02 && v > 0.98;
     expect(inteiro(k * dpr)).toBe(true);
-    const fracionarias = pecas.filter((p) => !AGUARDANDO_ARTE(p.el) && !(inteiro(p.sx * dpr) && inteiro(p.sy * dpr)))
+    const fracionarias = pecas.filter((p) => !(inteiro(p.sx * dpr) && inteiro(p.sy * dpr)))
       .map((p) => `${p.nome} ${(p.sx * dpr).toFixed(3)}×${(p.sy * dpr).toFixed(3)}`);
     expect(fracionarias).toEqual([]);
     expect(pecas.length).toBeGreaterThan(cena === 'covil-chefe' ? 20 : 15);
+    expect(pecas.filter((p) => p.el.matches('.moeda-icone')).length).toBe(3); // as moedas entram na conta (esperavam arte 1×)
     if (tela.includes('em pé')) return;
     // na paisagem: os grupos não se cobrem e ficam na tela (a crônica e o menu sobem para cima dos globos quando não cabem
     // ao lado; o cartão de morte fica no lugar da crônica, por cima dela)

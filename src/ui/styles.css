@@ -355,7 +355,7 @@ small { font-size: var(--fs-s); }
 /* o que há em cada sala: losango dourado do raro e o desenho do evento (como no minimapa do PoE 2) */
 .sala-conteudo { display: flex; gap: 3px; align-items: center; justify-content: center; min-height: 22px; }
 .sala-conteudo.vazio { min-height: 22px; }
-.sala-conteudo img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 2px #000); }
+.sala-conteudo img { width: 20px; height: 20px; image-rendering: pixelated; filter: drop-shadow(0 0 2px #000); } /* as peças 20 px à mão (F8), com o tamanho reservado: chegar tarde não empurra a rota */
 .sala-conteudo.feita { opacity: 0.4; filter: grayscale(0.6); }
 .sala-raro { position: relative; flex: none; width: 10px; height: 10px; margin: 0 4px; transform: rotate(45deg); background: #ffd84a; border: 1px solid #6a4a10; box-shadow: 0 0 5px #ffc04a99; }
 .sala-raro b { position: absolute; left: 7px; top: -9px; transform: rotate(-45deg); font: 700 var(--fs-s)/1 var(--t-titulo); color: #ffd84a; text-shadow: 1px 1px 0 #000; }
@@ -369,7 +369,7 @@ small { font-size: var(--fs-s); }
 .trilha-inimigos i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5a2a14aa, #8a4a1caa); transition: width 0.25s; }
 /* Sala de enxame: crias mortas na cor das runas (o violeta do Conjurador na arena), com o ícone do enxame. */
 .trilha-crias { display: flex; align-items: center; gap: 6px; border-color: #4a2a5c; }
-.trilha-crias img { position: relative; z-index: 1; width: 20px; height: 20px; image-rendering: pixelated; }
+.trilha-crias img { position: relative; z-index: 1; width: 20px; height: 20px; image-rendering: pixelated; } /* as três caveiras da rota, no tamanho da arte */
 .trilha-crias i { background: linear-gradient(90deg, #3a1a5aaa, #6a2ab0aa); }
 .enxame-anuncio { color: #d8a8ff; text-shadow: 0 2px 0 #000, 0 0 10px #a050ff88; }
 .trilha-ritmo { display: flex; justify-content: space-between; margin-top: 4px; padding-top: 4px; border-top: 1px solid #3a3038; font-size: var(--fs-s); color: #c9b9a0; }
@@ -519,7 +519,6 @@ small { font-size: var(--fs-s); }
    diz onde está o chefe */
 .retrato .sala-rotulo, .retrato .trilha-ritmo, .retrato .sala-conteudo, .retrato .trilha-caixa .trilha-proxima { display: none; }
 .retrato .trilha-inimigos { flex: 1 1 auto; min-width: 0; margin: 0; padding: 2px 6px; font-size: var(--fs-s); white-space: nowrap; text-overflow: ellipsis; }
-.retrato .trilha-crias img { width: 16px; height: 16px; }
 /* na sala de enxame o contador é o das crias (o total de inimigos fica no computador) */
 .retrato .trilha-caixa:has(.trilha-crias) .trilha-inimigos:not(.trilha-crias) { display: none; }
 .trilha-curto { display: none; }
@@ -876,8 +875,7 @@ html.hud-estreito:not(.retrato) .toasts { max-width: min(560px, calc(var(--box-w
 /* Moedas da barra com o ícone do material (o losango fica só como reserva, sem arte). */
 .moedas .com-icone::before { display: none; }
 .moedas span { display: inline-flex; align-items: center; }
-.moeda-icone { width: 20px; height: 20px; margin-right: 5px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 #000); }
-.retrato .moeda-icone { width: 16px; height: 16px; }
+.moeda-icone { width: 16px; height: 16px; margin-right: 5px; image-rendering: pixelated; filter: drop-shadow(0 1px 0 #000); }
 
 /* Save que não abriu (quarentena): aviso no alto, com a moldura de ferro do jogo. */
 .save-aviso { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 60; width: min(480px, 92vw); padding: 14px 16px 12px;

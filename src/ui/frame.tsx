@@ -11,7 +11,7 @@ import chefePontaE from '../assets/ui/chefe-ponta-e.png';
 import pocao from '../assets/ui/pocao.png';
 import retratoUrl from '../assets/ui/retrato.png';
 import { chronicle, recentDrops, type ChronEntry } from './chronicle';
-import { eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from './icons';
+import { coinIcon, glyphIcon, itemIcon, menuIcon, routeIcon, skillIcon } from './icons';
 import { MapReportCard, Objective, toastText } from './hud';
 import { KEY_OF, openWindow, toggleWindow, type TabId } from './nav';
 import { tabLabel } from './heroScreen';
@@ -101,9 +101,9 @@ export function MenuDock({ state, tabs, dots, counts = {} }: {
   return (
     <section class="dock" ref={box}>
       <div class="moedas num">
-        <span class={`m-ouro ${matIcon('gold') ? 'com-icone' : ''}`} title={t('hud.gold')}><CoinIcon kind="gold" />{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
-        <span class={`m-cinza ${matIcon('ash') ? 'com-icone' : ''}`} title={names.mat('ash')}><CoinIcon kind="ash" />{fmt(w.ash ?? 0)}</span>
-        <span class={`m-lascas ${matIcon('shard') ? 'com-icone' : ''}`} title={names.mat('shard')}><CoinIcon kind="shard" />{fmt(w.shard ?? 0)}</span>
+        <span class={`m-ouro ${coinIcon('gold') ? 'com-icone' : ''}`} title={t('hud.gold')}><CoinIcon kind="gold" />{fmt(w.gold ?? 0)}{goldRate ? <small class="ritmo" title={t('hud.rate.goldTitle')}>{goldRate}</small> : null}</span>
+        <span class={`m-cinza ${coinIcon('ash') ? 'com-icone' : ''}`} title={names.mat('ash')}><CoinIcon kind="ash" />{fmt(w.ash ?? 0)}</span>
+        <span class={`m-lascas ${coinIcon('shard') ? 'com-icone' : ''}`} title={names.mat('shard')}><CoinIcon kind="shard" />{fmt(w.shard ?? 0)}</span>
       </div>
       <nav class="menu" aria-label={t('hud.windows')} data-abas={tabs.length} style={{ '--abas': String(tabs.length) }}>
         {tabs.map((id) => {
@@ -123,9 +123,9 @@ export function MenuDock({ state, tabs, dots, counts = {} }: {
   );
 }
 
-/** Ícone da moeda na barra (arte do material); sem arte, fica o losango do CSS. */
+/** Ícone da moeda na barra (a peça 1× do HUD); sem arte, fica o losango do CSS. */
 function CoinIcon({ kind }: { kind: string }) {
-  const src = matIcon(kind);
+  const src = coinIcon(kind);
   return src ? <img class="moeda-icone" src={src} alt="" /> : null;
 }
 
@@ -311,7 +311,7 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
   /** Sala de enxame: crias mortas e o total (do quadro). */
   swarm?: { n: number; of: number } | null;
 }) {
-  const swarmIcon = eventIcon('swarm');
+  const swarmIcon = routeIcon('swarm');
   const n = Math.max(1, rooms);
   const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
   const bossIcon = glyphIcon('boss_room'); // versão de 20 px do crânio, para o losango (sem escala fracionada)
@@ -384,7 +384,7 @@ function RoomContents({ info, done }: { info: RoomPlanView | undefined; done: bo
   return (
     <span class={`sala-conteudo ${done ? 'feita' : ''}`} aria-label={contentsText(info)}>
       {info.rares > 0 ? <i class="sala-raro" title={rareText(info.rares)}>{info.rares > 1 ? <b>{info.rares}</b> : null}</i> : null}
-      {info.events.map((id) => (eventIcon(id) ? <img key={id} src={eventIcon(id)} alt="" title={t(`event.${id}`)} /> : null))}
+      {info.events.map((id) => (routeIcon(id) ? <img key={id} src={routeIcon(id)} alt="" title={t(`event.${id}`)} /> : null))}
     </span>
   );
 }

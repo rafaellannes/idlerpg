@@ -4,11 +4,11 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
-import type { StateSnapshot } from '../../src/bridge/snapshots';
+import type { RoomPlanView, StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang, t } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
-import { BottomBlock, Chronicle, MenuDock } from '../../src/ui/frame';
+import { BottomBlock, Chronicle, MenuDock, RoomTrail } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { DeathCard, Toasts } from '../../src/ui/hud';
 import { Button, Modal } from '../../src/ui/kit';
@@ -215,6 +215,45 @@ describe('abas e menu do HUD com a peça do botão (lote C2 da F8)', () => {
     expect(blurred(buttons)).toEqual([]);
     expect(onRim(buttons)).toEqual([]);
     expect(badgesOut(buttons)).toEqual([]);
+  });
+});
+
+describe('ícones 1× do HUD desenhados à mão (F8)', () => {
+  // uma sala para cada evento de mapa (o tesouro usa o baú do cofre) e a sala de enxame com o contador de crias
+  const PLAN: RoomPlanView[] = [
+    { boss: false, rares: 0, events: ['coffer', 'shrine'] },
+    { boss: false, rares: 1, events: ['merchant'] },
+    { boss: false, rares: 0, events: ['rupture', 'ambush'] },
+    { boss: false, rares: 2, events: ['marked', 'swarm'] },
+    { boss: false, rares: 0, events: ['treasure'] },
+    { boss: true, rares: 0, events: [] },
+  ];
+
+  it.each(TELAS)('moedas, aba do Mercador e o que há nas salas da rota no tamanho da arte ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    const { c, state } = await hud(w, h);
+    openWindow.value = 'merchant';
+
+    // Act
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz">
+          <section class="direita"><RoomTrail room={1} rooms={PLAN.length} seconds={40} kills={12} plan={PLAN} swarm={{ n: 7, of: 20 }} /></section>
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} />
+        </div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    const [raiz] = await settle('.hud-raiz', 1);
+    await page.screenshot({ path: `${OUT}/hud-icones-${tela}.png` });
+
+    // Assert
+    const route = [...document.querySelectorAll<HTMLImageElement>('.sala-conteudo img')].filter((i) => i.getClientRects().length > 0);
+    expect(route.map((i) => i.src.match(/hud\/(sala-[\w-]+)/)?.[1])).toEqual(tela === '360' ? [] // em pé a rota esconde o conteúdo das salas
+      : ['sala-coffer', 'sala-shrine', 'sala-merchant', 'sala-rupture', 'sala-ambush', 'sala-marked', 'sala-swarm', 'sala-coffer']);
+    expect([...document.querySelectorAll<HTMLImageElement>('.moeda-icone, .trilha-crias img, .menu button.ativo img')].map((i) => i.src.match(/hud\/([\w-]+)/)?.[1]))
+      .toEqual(['sala-swarm', 'moeda-gold', 'moeda-ash', 'moeda-shard', 'menu-merchant']);
+    expect(blurred([raiz!])).toEqual([]);
   });
 });
 

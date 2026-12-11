@@ -1204,3 +1204,12 @@ Formato: data — decisão — por quê.
   `#7d6e90` (3,6:1 sobre a peça apagada; era 2,96:1): o WCAG isenta controle desligado, mas o nome precisa ser legível. O
   `Modal` do kit guarda o foco ao abrir, foca o campo que já se focou ou o ×, nunca a ação perigosa, prende Tab e Shift+Tab
   e devolve o foco a quem abriu ao fechar (não havia helper de foco no projeto; os outros pontos repetem o padrão inline).
+- **2026-12-11 — Ícones 1× do HUD (F8).**
+  - **À mão em vez de gerar:** são peças de 16 e 20 px. Num tamanho tão pequeno, cada pixel é escolhido; reduzir uma
+    arte grande borrava ou perdia o desenho. 0 gerações, como no lote C.
+  - **A aba do Mercador é a lanterna dele,** não o ouro: a pilha de moedas já é a moeda da barra, e duas coisas com o
+    mesmo desenho confundiam. A lanterna da aba tem 28 × 35 px, o porte dos outros ícones do menu (até 36 px); com
+    24 × 29, ficava pequena ao lado deles.
+  - **O tesouro continua com o baú do cofre,** como já era na rota.
+  - **Sai a exceção `AGUARDANDO_ARTE`** do teste "HUD em escala inteira": as moedas e a rota passam a contar como
+    qualquer outra peça.

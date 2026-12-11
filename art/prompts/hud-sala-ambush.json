@@ -1,0 +1,33 @@
+{
+  "nota": "Emboscada na rota: duas adagas cruzadas. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-ambush.json",
+  "saida": "src/assets/hud/sala-ambush.png",
+  "aro": "k",
+  "cores": {
+    "k": "#0c0808",
+    "s": "#ecece8",
+    "S": "#8c8c98",
+    "g": "#c4894a",
+    "r": "#e03020",
+    "h": "#6a3a20"
+  },
+  "mapa": [
+    "sS..............Ss",
+    ".sS............Ss.",
+    "..sS..........Ss..",
+    "...sS........Ss...",
+    "....sS......Ss....",
+    ".....sS....Ss.....",
+    "......sS..Ss......",
+    ".......sSSs.......",
+    "........Ss........",
+    ".......SssS.......",
+    ".....gSs..sSg.....",
+    "......r....r......",
+    ".....h.g..g.h.....",
+    "....h........h....",
+    "...h..........h...",
+    "..g............g..",
+    "..................",
+    ".................."
+  ]
+}

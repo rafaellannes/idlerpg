@@ -1,0 +1,29 @@
+{
+  "nota": "Lascas da barra de moedas: cristal violeta largo na diagonal. À mão, 1× do HUD (16×16), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-moeda-shard.json",
+  "saida": "src/assets/hud/moeda-shard.png",
+  "aro": "k",
+  "cores": {
+    "k": "#0a0420",
+    "W": "#f4f0ff",
+    "l": "#c890ff",
+    "M": "#9048f0",
+    "m": "#5a18d8",
+    "d": "#2a0a80"
+  },
+  "mapa": [
+    "..............",
+    "...........MW.",
+    ".........lMWm.",
+    ".......llMWm..",
+    ".....lllMWmd..",
+    "....lllMWmd...",
+    "....llMMmdd...",
+    "...llMMmdd....",
+    "...lMMmddd....",
+    "..lMMmddd.....",
+    "..MMmdd.......",
+    ".MMmd.........",
+    ".Mm...........",
+    ".............."
+  ]
+}

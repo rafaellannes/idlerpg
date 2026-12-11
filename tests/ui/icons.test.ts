@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import classes from '../../src/data/classes.json';
 import items from '../../src/data/items.json';
-import { ITEM_ICON, LOCK_ICON, MENU_ICON, SKILL_ICON, TALENT_ICON, itemIcon, menuIcon, skillIcon, talentIcon } from '../../src/ui/icons';
+import { HUD_ICON, ITEM_ICON, LOCK_ICON, MENU_ICON, SKILL_ICON, TALENT_ICON, coinIcon, itemIcon, menuIcon, routeIcon, skillIcon, talentIcon } from '../../src/ui/icons';
 import { TAB_ORDER } from '../../src/ui/nav';
 
 const baseIds = new Set(items.bases.map((b) => b.id));
@@ -112,5 +112,49 @@ describe('talentIcon', () => {
 
     // Assert
     expect(orphans).toEqual([]);
+  });
+});
+
+/** Tamanho do PNG em src/assets/hud (largura, altura), pelo cabeçalho. */
+function hudSize(name: string): [number, number] {
+  const png = readFileSync(new URL(`../../src/assets/hud/${name}.png`, import.meta.url));
+  return [png.readUInt32BE(16), png.readUInt32BE(20)];
+}
+
+/** Os ids dos eventos de mapa, lidos das classes do simulador (um evento novo sem ícone na rota falha aqui). */
+const EVENT_IDS = readdirSync(new URL('../../src/sim/events/', import.meta.url))
+  .flatMap((f) => [...readFileSync(new URL(`../../src/sim/events/${f}`, import.meta.url), 'utf8').matchAll(/readonly id = '(\w+)'/g)].map((m) => m[1]!));
+
+describe('ícones 1× do HUD (F8)', () => {
+  it('deve ter as moedas da barra (ouro, Cinza, Lascas) à mão, com 16 × 16 px', () => {
+    // Act
+    const coins = ['gold', 'ash', 'shard'].map((k) => ({ url: coinIcon(k), size: hudSize(`moeda-${k}`) }));
+
+    // Assert
+    for (const c of coins) {
+      expect(c.url).toMatch(/hud\/moeda-/);
+      expect(c.size).toEqual([16, 16]);
+    }
+  });
+
+  it('deve ter um ícone à mão de 20 × 20 px na rota para cada evento de mapa', () => {
+    // Act
+    const missing = EVENT_IDS.filter((id) => !routeIcon(id)?.includes('hud/sala-'));
+    const names = Object.keys(HUD_ICON).filter((k) => k.startsWith('sala-'));
+
+    // Assert
+    expect(EVENT_IDS.length).toBeGreaterThanOrEqual(8);
+    expect(missing).toEqual([]);
+    for (const n of names) expect(hudSize(n)).toEqual([20, 20]);
+  });
+
+  it('deve usar a lanterna do Mercador na aba dele, cabendo nos 36 px dos ícones do menu', () => {
+    // Act
+    const url = menuIcon('merchant');
+    const [w, h] = hudSize('menu-merchant');
+
+    // Assert
+    expect(url).toMatch(/hud\/menu-merchant/);
+    expect(Math.max(w, h)).toBeLessThanOrEqual(36);
   });
 });

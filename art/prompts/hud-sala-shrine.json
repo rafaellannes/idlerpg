@@ -1,0 +1,34 @@
+{
+  "nota": "Santuário na rota: cristal sobre o altar de pedra. À mão, 1× do HUD (20×20), lote dos ícones 1× da F8: node scripts/art/mapa-px.mjs art/prompts/hud-sala-shrine.json",
+  "saida": "src/assets/hud/sala-shrine.png",
+  "aro": "k",
+  "cores": {
+    "k": "#0c0c12",
+    "c": "#ececf4",
+    "C": "#a8a8b8",
+    "s": "#6a6a78",
+    "a": "#9a9aa2",
+    "A": "#64646e",
+    "z": "#34343c"
+  },
+  "mapa": [
+    "........cc........",
+    ".......ccCs.......",
+    "......cccCss......",
+    "......ccCCss......",
+    "......ccCCss......",
+    "......cCCCss......",
+    ".......cCss.......",
+    "........Cs........",
+    "..................",
+    "....aaaaaaaaaa....",
+    "...aAAAAAAAAAAz...",
+    "...zzzzzzzzzzzz...",
+    "....aAAzAAzAAz....",
+    "....aAzzAzzAAz....",
+    "....aAAAAAAAAz....",
+    "...aaaaaaaaaaaz...",
+    "...zzzzzzzzzzzz...",
+    ".................."
+  ]
+}

@@ -1564,3 +1564,16 @@ abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).
   - `tests/browser/modal-foco.test.tsx`: askConfirm e APAGAR (foco entra, Tab preso, Esc fecha, foco volta);
   - **Para depois:** `.bc-afixo.livre span` (`#6e5f80`, Bancada) sem medição; o "incompleto" `aria-allowed-role` do axe
     (um por janela) sem investigar.
+## Ícones 1× do HUD da F8 (2026-12-11)
+
+- **Feito à mão (0 gerações):** as 3 moedas da barra (16 px), a aba do Mercador (a lanterna, 28 × 35) e o conteúdo das
+  salas na rota (20 px, um para cada evento de mapa, também no contador de crias). Lista em `docs/arte.md`, "Ícones 1×
+  do HUD".
+- **Testes:**
+  - `tests/ui/icons.test.ts`: moedas de 16 px; um ícone de 20 px na rota para cada evento do simulador (um evento novo
+    sem ícone falha); a lanterna cabe nos 36 px do menu;
+  - cada PNG contra o seu mapa (`tests/scripts/mapaPx.test.ts`);
+  - vitrine "ícones 1× do HUD" (`tests/browser/molduras.test.tsx`, 1440 e 360): os ícones certos e nada borrado;
+  - "HUD em escala inteira" sem a exceção das peças que esperavam arte, com as 3 moedas na conta.
+- **Verificação:** typecheck e lint passam; `npm test` 1777; `test:browser` 352 de 352; build 4449,2 KB no download
+  inicial e 5762,9 de 6144 KB no total.
