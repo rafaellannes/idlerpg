@@ -37,6 +37,7 @@ import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
 import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
+import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
 import { VOW, VowMarks } from './vows';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
@@ -169,6 +170,11 @@ const MINOR_FX_PER_FRAME = 60;
  * O Redemoinho no rank 5 solta uma onda por abate; numa horda são dezenas por tick.
  */
 export const TRIG_PER_FRAME = 24;
+/**
+ * Faíscas por frame da simulação (todas as fontes: golpe, morte, gatilho, Pira). Uma cadeia de 8 elos com as Insígnias
+ * de cadeia soltava centenas num tick; acima disso a faísca a mais não se vê, só custa.
+ */
+export const SPARKS_PER_FRAME = 160;
 /** Rótulos de fim de cadeia por frame (o maior primeiro). */
 const CHAIN_LABELS_PER_FRAME = 2;
 
@@ -321,6 +327,7 @@ export class Arena {
   private readonly minorFx = new FrameBudget(MINOR_FX_PER_FRAME);
   /** Efeitos de gatilho e rótulos de cadeia desenhados neste frame (tetos por frame). */
   private readonly trigFx = new FrameBudget(TRIG_PER_FRAME);
+  private readonly sparkFx = new FrameBudget(SPARKS_PER_FRAME);
   private readonly chainLabels = new FrameBudget(CHAIN_LABELS_PER_FRAME);
   private readonly shotPool: Pool<Sprite>;
   private readonly dustPool: Pool<Sprite>;
@@ -363,6 +370,9 @@ export class Arena {
   /** Pira Adormecida: brasas guardadas no chão (estado do quadro) e o que detonou neste quadro (pares x, y). */
   private readonly pyre: PyreField;
   private readonly framePyre: number[] = [];
+  /** Gatilhos do quadro, desenhados juntos no fim (agrupados) e quantos chegaram desde o início (vitrine e banco). */
+  private readonly frameTrigs: Extract<FrameFx, { t: 'trig' }>[] = [];
+  private trigMerged = 0;
   private pyreCount = 0;
   private pyreSparkT = 0;
   /** Votos da heroína (marcas no corpo, bloqueio do Bastião, golpe da Mão Firme). */
@@ -688,7 +698,7 @@ export class Arena {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       monsters: this.monsters.size, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
-      trigDrawn: this.trigFx.spent, chainLabels: this.chainLabels.spent,
+      trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
       bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,
     };
@@ -831,6 +841,7 @@ export class Arena {
     this.minorFx.reset();
     this.trigFx.reset();
     this.chainLabels.reset();
+    this.sparkFx.reset();
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
     let bx = 0; let by = 0; let bn = 0; let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
@@ -845,7 +856,14 @@ export class Arena {
       } else if (e.t === 'cast' && e.skill !== 'fever_burst') this.lastSkill = e.skill;
     }
     this.framePyre.length = 0;
+    this.frameTrigs.length = 0;
     for (const e of f.fx) this.spawnFx(e, f);
+    // Gatilhos do quadro agrupados: os colados viram um, e o teto (TRIG_PER_FRAME) corta pelos elos mais fundos.
+    if (this.frameTrigs.length > 0) {
+      const groups = groupTrigs(this.frameTrigs, TRIG_PER_FRAME);
+      this.trigMerged += this.frameTrigs.length;
+      for (const g of groups) if (this.trigFx.take()) this.trigEffect(g.e, g.n);
+    }
     const pyreNow = this.framePyre.length > 0;
     if (pyreNow) this.pyreDetonate(this.framePyre);
     // Estouro em massa: muitas mortes no mesmo frame viram um evento só, no centro delas, medido contra a própria build.
@@ -1041,6 +1059,7 @@ export class Arena {
   }
 
   private spark(x: number, y: number, color: number, vx: number, vy: number, life: number, gravity = 30): void {
+    if (!this.sparkFx.take()) return;
     const s = this.sparkPool.take();
     // O pool volta a escala para 1: a estrela tem ~50 px de arte e a faísca deve ter ~4 px lógicos.
     const size = (2 + this.rng.next() * 1.5) / this.fxArt.hit.width;
@@ -1404,7 +1423,11 @@ export class Arena {
         break;
       }
       case 'trig':
-        this.trigEffect(e);
+        // Pira Adormecida: a brasa guardada é estado (PyreField) e a detonação é um estouro só, fora do teto por quadro.
+        if (e.e === 'bank') break;
+        if (e.e === 'pyre') { this.framePyre.push(e.x, e.y); break; }
+        // Os demais esperam o fim do quadro para serem agrupados (groupTrigs).
+        this.frameTrigs.push(e);
         break;
       case 'chain':
         this.chainEnd(e);
@@ -1417,20 +1440,17 @@ export class Arena {
   /**
    * Efeito de gatilho (frente de combate, `src/sim/triggers.ts`): raio que salta, onda, estouro, estilhaços, brasas no
    * chão, invocação e ganho no bloqueio. Cor pelo elemento (físico esquenta pelo elo da cadeia) e um pouco maior a cada
-   * elo. No máximo TRIG_PER_FRAME por frame: acima disso, só os números.
+   * elo. Chega já agrupado (`groupTrigs`): `merged` é quantos eventos colados este desenho representa.
    */
-  private trigEffect(e: Extract<FrameFx, { t: 'trig' }>): void {
-    // Pira Adormecida: a brasa guardada é estado (PyreField) e a detonação é um estouro só, fora do teto por quadro.
-    if (e.e === 'bank') return;
-    if (e.e === 'pyre') { this.framePyre.push(e.x, e.y); return; }
-    if (!this.trigFx.take()) return;
+  private trigEffect(e: Extract<FrameFx, { t: 'trig' }>, merged = 1): void {
     const x = e.x * TILE;
     const y = e.y * TILE;
     const warm = chainColor(e.d);
     const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xffffff;
     // Cresce 10% por elo até o 4º e 6% por elo do 5º ao 8º (Ruína em Cadeia): o 8º é 1,64× o direto, sem tomar a tela.
     const dd = Math.max(0, Math.min(8, e.d));
-    const grow = 1 + Math.min(4, dd) * 0.1 + Math.max(0, dd - 4) * 0.06;
+    // Estouros colados juntados num só (groupTrigs) saem um pouco maiores, até 1,5×.
+    const grow = (1 + Math.min(4, dd) * 0.1 + Math.max(0, dd - 4) * 0.06) * groupGrow(merged);
     // Notável da árvore que disparou (`src`, id do gatilho; a F11 manda): efeito próprio por cima do genérico.
     const src = (e as { src?: string }).src;
     if (src && this.notableFx(src, e, x, y, col, grow)) return;
