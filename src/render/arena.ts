@@ -395,6 +395,11 @@ export class Arena {
   /** Início do golpe recebido e da morte, no relógio da arena (para tocar os clipes uma vez). */
   private heroHurtAt: number | null = null;
   private heroDeadAt: number | null = null;
+  /** Skill do golpe atual e quando ele começou (o giro do Redemoinho roda em laço a partir daí). */
+  private heroCastSkill: string | null = null;
+  private heroCastAt: number | null = null;
+  /** Clipe que a heroína tocou no último quadro (o teste de navegador confere o golpe de cada skill). */
+  private heroClipNow: HeroClip = 'parada';
   private readonly heroShadow: Sprite;
   /** Aro da aura ligada (Pele de Ferro): gira devagar nos pés da heroína enquanto a aura estiver equipada. */
   private readonly heroAura: Sprite;
@@ -797,6 +802,7 @@ export class Arena {
       trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
       burstLight: this.burstCount.light, burstMedium: this.burstCount.medium, burstFull: this.burstCount.full,
       bank: this.pyre.count, pyre: this.pyreCount, vowMarks: this.vowMarks.count, blocks: this.blockCount,
+      heroClip: HERO_CLIPS.indexOf(this.heroClipNow),
     };
   }
 
@@ -3390,11 +3396,15 @@ export class Arena {
     else this.heroHurtAt = null;
     if (dead) this.heroDeadAt ??= this.time;
     else this.heroDeadAt = null;
+    // Início do golpe atual (o giro conta o laço a partir dele); outra skill logo em seguida recomeça a conta.
+    if (h.cast !== this.heroCastSkill) { this.heroCastSkill = h.cast; this.heroCastAt = h.cast === null ? null : this.time; }
     const pose = heroFrame({
       face: h.face, moving: h.moving, cast: h.cast, castFrac: h.castFrac, time: this.time, frozen: this.opts.testMode,
+      castFor: this.heroCastAt === null ? null : this.time - this.heroCastAt, leapFrac: h.leapFrac,
       hurtFor: this.heroHurtAt === null ? null : this.time - this.heroHurtAt,
       deadFor: this.heroDeadAt === null ? null : this.time - this.heroDeadAt,
     }, this.heroCounts);
+    this.heroClipNow = pose.clip;
     const clip = this.heroClips[pose.clip][pose.dir];
     this.heroBody.texture = clip[pose.frame] ?? clip[0] ?? Texture.EMPTY;
     this.heroBody.scale.set(pose.mirror ? -1 / HD : 1 / HD, 1 / HD);

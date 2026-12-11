@@ -3,7 +3,7 @@
  * Direções: 8 setores do ângulo de visão (0 = leste, PI/2 = sul, y para baixo). O atlas só tem as 5 direções
  * únicas; oeste, sudoeste e noroeste são o leste, o sudeste e o nordeste espelhados.
  */
-export const HERO_CLIPS = ['parada', 'andar', 'ataque', 'dano', 'morte'] as const;
+export const HERO_CLIPS = ['parada', 'andar', 'ataque', 'dano', 'morte', 'giro', 'salto', 'pancada', 'grito'] as const;
 export type HeroClip = (typeof HERO_CLIPS)[number];
 export const HERO_FACINGS = ['south', 'south-east', 'east', 'north-east', 'north'] as const;
 export type HeroFacing = (typeof HERO_FACINGS)[number];
@@ -27,8 +27,16 @@ export function facing8(angle: number): { dir: HeroFacing; mirror: boolean } {
   return SECTORS[sector] ?? { dir: 'south', mirror: false };
 }
 
-/** Quadros por segundo dos ciclos (ataque segue o castFrac; dano e morte tocam uma vez e param no último). */
-export const HERO_FPS = { parada: 5, andar: 10, dano: 20, morte: 10 } as const;
+/**
+ * Quadros por segundo dos ciclos (ataque, pancada e grito seguem o castFrac; o salto segue a fração do voo; dano e morte
+ * tocam uma vez e param no último; o giro roda em laço enquanto o Redemoinho dura).
+ */
+export const HERO_FPS = { parada: 5, andar: 10, dano: 20, morte: 10, giro: 14 } as const;
+
+/** Golpe próprio de cada skill; as que não estão aqui usam o ataque. */
+export const SKILL_CLIP: Readonly<Partial<Record<string, HeroClip>>> = {
+  whirlwind: 'giro', leap: 'salto', seismic: 'pancada', unleash: 'pancada', warcry: 'grito',
+};
 
 export interface HeroPose {
   face: number;
@@ -36,6 +44,10 @@ export interface HeroPose {
   /** Habilidade sendo conjurada (null fora de golpe) e o progresso 0..1. */
   cast: string | null;
   castFrac: number;
+  /** Segundos desde que este golpe começou (null fora de golpe): o giro conta o laço a partir daqui. */
+  castFor: number | null;
+  /** Progresso 0..1 do Salto no ar (null no chão). */
+  leapFrac: number | null;
   /** Segundos desde que levou o golpe (null se não está ferida). */
   hurtFor: number | null;
   /** Segundos desde a morte (null se viva). */
@@ -50,7 +62,7 @@ export interface HeroFrame { clip: HeroClip; dir: HeroFacing; mirror: boolean; f
 
 /**
  * `counts` é o número de quadros de cada clipe (o mesmo em todas as direções).
- * Prioridade: morte > ataque > dano > andar > parada.
+ * Prioridade: morte > salto > golpe (o clipe da skill ou o ataque) > dano > andar > parada.
  */
 export function heroFrame(p: HeroPose, counts: Record<HeroClip, number>): HeroFrame {
   const { dir, mirror } = facing8(p.face);
@@ -61,10 +73,21 @@ export function heroFrame(p: HeroPose, counts: Record<HeroClip, number>): HeroFr
     const n = Math.max(1, counts[clip] - (clip === 'parada' ? 1 : 0));
     return p.frozen ? 0 : Math.floor(Math.max(0, p.time) * HERO_FPS[clip]) % n;
   };
+  // Progresso 0..1 → quadro do clipe, sem passar do último.
+  const byFrac = (clip: HeroClip, frac: number) => Math.min(last(clip), Math.max(0, Math.floor(Math.min(1, frac) * counts[clip])));
   if (p.deadFor !== null) return { clip: 'morte', dir, mirror, frame: once('morte', p.deadFor) };
+  if (p.leapFrac !== null) return { clip: 'salto', dir, mirror, frame: byFrac('salto', p.leapFrac) };
   if (p.cast !== null && p.castFrac > 0) {
-    const f = Math.min(last('ataque'), Math.floor(Math.min(1, p.castFrac) * counts.ataque));
-    return { clip: 'ataque', dir, mirror, frame: f };
+    const own = SKILL_CLIP[p.cast];
+    // O Salto não tem golpe parado: o clipe dele segue o voo (acima).
+    const clip: HeroClip = own !== undefined && own !== 'salto' ? own : 'ataque';
+    if (clip === 'giro' && !p.frozen && p.castFor !== null) {
+      // Uma volta inteira a partir do quadro 0 e depois o laço sem ele (o 0 é a pose de partida, não parte do giro).
+      const n = counts.giro;
+      const i = Math.floor(Math.max(0, p.castFor) * HERO_FPS.giro);
+      return { clip, dir, mirror, frame: n < 2 || i < n ? Math.min(i, last(clip)) : 1 + ((i - 1) % (n - 1)) };
+    }
+    return { clip, dir, mirror, frame: byFrac(clip, p.castFrac) };
   }
   if (p.hurtFor !== null) return { clip: 'dano', dir, mirror, frame: once('dano', p.hurtFor) };
   if (p.moving) return { clip: 'andar', dir, mirror, frame: loop('andar') };

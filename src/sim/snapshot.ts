@@ -135,6 +135,7 @@ export function buildFrame(g: Game): FrameSnapshot | null {
         : h.buffs.map((b) => ({ id: b.id, frac: b.t / b.max })),
       aura: run.skills.find((s) => s?.def.shape === 'aura')?.def.id ?? null,
       air: h.leap ? Math.sin(Math.PI * Math.min(1, h.leap.t / h.leap.max)) : 0,
+      leapFrac: h.leap ? Math.min(1, h.leap.t / h.leap.max) : null,
       guard: h.riposteT > 0,
       vows: st.vow.ids,
       bankMax: st.vow.bank?.max ?? 0,

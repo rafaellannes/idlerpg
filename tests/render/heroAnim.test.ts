@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { HERO_CLIPS, HERO_FACINGS, facing8, heroFrame, type HeroClip, type HeroPose } from '../../src/render/heroAnim';
+import { HERO_CLIPS, HERO_FACINGS, HERO_FPS, SKILL_CLIP, facing8, heroFrame, type HeroClip, type HeroPose } from '../../src/render/heroAnim';
+import { DATA } from '../../src/sim/data';
 import atlas from '../../src/assets/sprites/heroi.json';
 
-const COUNTS: Record<HeroClip, number> = { parada: 5, andar: 8, ataque: 9, dano: 5, morte: 9 };
+const COUNTS: Record<HeroClip, number> = { parada: 5, andar: 8, ataque: 9, dano: 5, morte: 9, giro: 9, salto: 9, pancada: 9, grito: 9 };
 
 describe('facing8', () => {
   it('deve olhar para o leste, sul e norte sem espelhar', () => {
@@ -182,6 +183,93 @@ describe('heroFrame', () => {
   });
 });
 
+describe('golpes próprios das skills', () => {
+  it('deve usar o golpe de cada skill e o ataque nas que não têm golpe próprio', () => {
+    // Arrange
+    const cases: [string, HeroClip][] = [['seismic', 'pancada'], ['unleash', 'pancada'], ['warcry', 'grito'], ['whirlwind', 'giro'], ['heavy', 'ataque'], ['blades', 'ataque']];
+
+    // Act
+    const got = cases.map(([cast]) => heroFrame(pose({ cast, castFrac: 0.5, frozen: true }), COUNTS).clip);
+
+    // Assert
+    expect(got).toEqual(cases.map(([, clip]) => clip));
+  });
+
+  it('deve ligar golpes só a skills que existem nos dados', () => {
+    // Arrange
+    const ids = new Set(DATA.classes.classes.flatMap((c) => c.skills.map((k) => k.id)));
+
+    // Act
+    const unknown = Object.keys(SKILL_CLIP).filter((id) => !ids.has(id));
+
+    // Assert
+    expect(unknown).toEqual([]);
+  });
+
+  it('deve girar uma volta a partir da pose de partida e depois repetir o giro sem ela', () => {
+    // Arrange
+    const n = COUNTS.giro;
+    const at = (i: number) => pose({ cast: 'whirlwind', castFrac: 1, castFor: (i + 0.5) / HERO_FPS.giro });
+
+    // Act
+    const frames = Array.from({ length: 2 * n }, (_, i) => heroFrame(at(i), COUNTS).frame);
+
+    // Assert
+    expect(frames.slice(0, n)).toEqual(Array.from({ length: n }, (_, i) => i));
+    expect(frames.slice(n)).toEqual([...Array.from({ length: n - 1 }, (_, i) => i + 1), 1]);
+  });
+
+  it('deve seguir o castFrac no giro no modo de teste, para a captura ficar estável', () => {
+    // Arrange
+    const p = pose({ cast: 'whirlwind', castFrac: 0.5, castFor: 7.3, frozen: true });
+
+    // Act
+    const f = heroFrame(p, COUNTS);
+
+    // Assert
+    expect([f.clip, f.frame]).toEqual(['giro', Math.floor(0.5 * COUNTS.giro)]);
+  });
+
+  it('deve saltar pela fração do voo, do primeiro ao último quadro, na frente do golpe e do dano', () => {
+    // Arrange
+    const start = pose({ leapFrac: 0, cast: 'heavy', castFrac: 0.5, hurtFor: 0 });
+    const end = pose({ leapFrac: 1, moving: true });
+
+    // Act
+    const a = heroFrame(start, COUNTS);
+    const b = heroFrame(end, COUNTS);
+
+    // Assert
+    expect([a.clip, a.frame]).toEqual(['salto', 0]);
+    expect([b.clip, b.frame]).toEqual(['salto', COUNTS.salto - 1]);
+  });
+
+  it('deve cair morta mesmo no meio do salto', () => {
+    // Arrange
+    const p = pose({ deadFor: 0, leapFrac: 0.5 });
+
+    // Act
+    const f = heroFrame(p, COUNTS);
+
+    // Assert
+    expect(f.clip).toBe('morte');
+  });
+
+  it('nunca deve voltar quadros enquanto o voo avança', async () => {
+    await fc.assert(fc.property(fc.double({ noNaN: true, min: 0, max: 1 }), fc.double({ noNaN: true, min: 0, max: 1 }), (a, b) => {
+      // Arrange
+      const [lo, hi] = a <= b ? [a, b] : [b, a];
+
+      // Act
+      const f1 = heroFrame(pose({ leapFrac: lo }), COUNTS);
+      const f2 = heroFrame(pose({ leapFrac: hi }), COUNTS);
+
+      // Assert
+      expect(f2.frame).toBeGreaterThanOrEqual(f1.frame);
+    }));
+  });
+});
+
 describe('atlas da heroína', () => {
   it('deve ter todos os clipes nas 5 direções, com o mesmo número de quadros em cada direção', () => {
     // Arrange
@@ -218,15 +306,17 @@ describe('atlas da heroína', () => {
 // Helpers
 
 function pose(over: Partial<HeroPose>): HeroPose {
-  return { face: Math.PI / 2, moving: false, cast: null, castFrac: 0, hurtFor: null, deadFor: null, time: 0, frozen: false, ...over };
+  return { face: Math.PI / 2, moving: false, cast: null, castFrac: 0, castFor: null, leapFrac: null, hurtFor: null, deadFor: null, time: 0, frozen: false, ...over };
 }
 
 function arbPose(): fc.Arbitrary<HeroPose> {
   return fc.record({
     face: fc.double({ noNaN: true, noDefaultInfinity: true }),
     moving: fc.boolean(),
-    cast: fc.option(fc.constant('slash')),
+    cast: fc.option(fc.constantFrom('slash', 'whirlwind', 'leap', 'seismic', 'unleash', 'warcry')),
     castFrac: fc.double({ noNaN: true, min: -1, max: 2 }),
+    castFor: fc.option(fc.double({ noNaN: true, min: -1, max: 1e5 })),
+    leapFrac: fc.option(fc.double({ noNaN: true, min: -1, max: 2 })),
     hurtFor: fc.option(fc.double({ noNaN: true, min: 0, max: 100 })),
     deadFor: fc.option(fc.double({ noNaN: true, min: 0, max: 1e4 })),
     time: fc.double({ noNaN: true, min: 0, max: 1e6 }),

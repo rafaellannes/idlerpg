@@ -997,3 +997,21 @@ Formato: data — decisão — por quê.
   a ordem fica; se a forja precisar de prioridade, a alavanca é a prateleira respeitar também `surplusReserve`. Uma oferta
   que a regra levaria conta como tarefa pendente da lista (`taskPending`), como o resto da lista: quem nunca abre o Mercador
   e tem ouro e uma Insígnia boa na prateleira vê a lista ligar sozinha, com o aviso de sempre.
+
+- **2026-12-11 — Golpe próprio das skills da heroína (F8, plano do PixelLab aprovado pela coordenação).** Antes, toda skill
+  tocava o mesmo corte. Agora: Redemoinho gira (`giro`), Salto salta (`salto`), Fissura e Libertar batem no chão
+  (`pancada`) e o Grito de Guerra ruge (`grito`); as outras seguem no `ataque`. A ligação skill → golpe fica no render
+  (`SKILL_CLIP` em `src/render/heroAnim.ts`), porque é arte e não regra.
+  - **Cada golpe tem seu relógio**: pancada e grito seguem o `castFrac` como o ataque; o giro conta o tempo desde o começo
+    do golpe (`castFor`, a arena guarda quando a skill começou) e roda em laço enquanto o Redemoinho dura (no canal o
+    `castFrac` fica em 1); o salto segue a fração do voo, que o snapshot passou a mandar (`leapFrac`), porque no ar o
+    `cast` já é null e o `air` (seno) não diz se ela sobe ou desce. Prioridade: morte > salto > golpe > dano.
+  - **Impacto no quadro 3, como o ataque**: o dano das skills da heroína sai no começo do golpe, então a lâmina da pancada
+    bate no chão cedo e o resto é a pose segurando.
+  - **Sem efeito pintado**: as ordens de quadros tiram as chamas, os arcos e os rastros que o gerador pôs (o brilho do golpe
+    vem do jogo). Ficaram rastros brancos finos no giro, pequenos.
+  - **De costas**: o v3 só varria a espada no giro, e na pancada, no salto e no grito do nordeste ela se virava de lado ou de
+    frente. O giro de costas reaproveita o giro de frente, começando na pose de costas; os outros foram refeitos com uma
+    semente nova pedindo que ela fique de costas. Custo: 52 gerações (40 do plano e 12 da reserva).
+  - **Peso**: o atlas da heroína foi de 258 para 446 KB (280 quadros) e entra no download inicial (4797,8 KB até a z1;
+    total 5537,9 de 6144 KB). Os quadros antigos mudaram 0,07 por pixel em média com a paleta nova.

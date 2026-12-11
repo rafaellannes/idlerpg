@@ -1205,3 +1205,16 @@ e do item. Vitrines: `tests/browser/monstros.test.ts` e `tests/browser/chefe.tes
 (mediana de 3 pares): 4,1 ms por quadro no master e no branch; 1% piores 16,9 ms contra 17,6 ms.
 
 **Falta:** uma faixa quadriculada na abertura da sala de enxame, ainda sem origem achada.
+
+### Golpes das skills da heroína (F8, 2026-12-11)
+
+- **Feito:** clipes `giro`, `salto`, `pancada` e `grito` no atlas `src/assets/sprites/heroi` (5 direções, 9 quadros;
+  mapa `art/prompts/heroina.json`, quadros crus em `art/raw/pl/heroi-golpes`, fora do git). `heroFrame` escolhe o
+  golpe pela skill (`SKILL_CLIP`), o giro roda em laço no canal e o salto segue o `leapFrac` novo do snapshot.
+- **Testes:** `tests/render/heroAnim.test.ts` (golpe por skill, ids que existem nos dados, laço do giro sem a pose de
+  partida, salto pela fração do voo e na frente do golpe e do dano, nunca volta quadro no voo, atlas com os 9 clipes);
+  a vitrine (`tests/browser/fx.test.ts`) confere, com a simulação de verdade, que cada skill toca o próprio golpe
+  (`heroClip` no `debugInfo` da arena, só enquanto a skill está em curso) e que no ar aparece só o `salto`. A cena do
+  Redemoinho passou a pôr a skill no espaço 0: antes o canal pulsava a skill do espaço (o Cutelo) e a cena não mostrava
+  o Redemoinho de verdade.
+- **Pendente:** Febre de Sangue e Marca (buffs) ainda usam o corte do ataque; o Grito serviria para as duas.

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { Arena, MAX_CORPSES, MAX_EFFECTS } from '../../src/render/arena';
+import { HERO_CLIPS, SKILL_CLIP } from '../../src/render/heroAnim';
 import type { FrameFx, MapRun } from '../../src/sim/combat';
 import { DATA } from '../../src/sim/data';
 import { CofferEvent } from '../../src/sim/events/coffer';
@@ -57,19 +58,27 @@ describe('vitrine de efeitos da heroína', () => {
     { skill: 'whirlwind', rank: 3 }, { skill: 'whirlwind', rank: 10 },
     { skill: 'heavy', rank: 10 }, { skill: 'seismic', rank: 10 }, { skill: 'warcry', rank: 10 },
     { skill: 'unleash', rank: 10 }, { skill: 'blades', rank: 10 },
-  ])('$skill no rank $rank desenha sem erro', async ({ skill, rank }) => {
+  ])('$skill no rank $rank desenha sem erro, com o golpe próprio da skill', async ({ skill, rank }) => {
     // Arrange
     const s = await stage('z2');
     const target = foe(s.run, 'skeleton', 'normal', 1.3, 0);
     foe(s.run, 'skeleton', 'normal', 1.0, 1.1);
     foe(s.run, 'skeleton', 'normal', -0.6, -1.2);
     const resolved = resolveSkill(skillDef(skill), rank, [], {});
+    // A skill no próprio espaço, como no jogo: o canal do Redemoinho lê a skill do espaço a cada pulso.
+    s.run.skills[0] = resolved;
+    const clips = new Set<string>();
 
     // Act
-    await play(s, `heroi-${skill}-r${rank}`, 8, [0, 1, 2, 4], (t) => { if (t === 0) s.run.cast(0, resolved, target); });
+    await play(s, `heroi-${skill}-r${rank}`, 8, [0, 1, 2, 4], (t) => {
+      if (t === 0) s.run.cast(0, resolved, target);
+      else if (s.run.hero.castSkill === skill) clips.add(HERO_CLIPS[arena.debugInfo().heroClip ?? -1] ?? '?');
+    });
 
     // Assert
     expect(errors).toEqual([]);
+    // Enquanto a skill está em curso, a heroína toca só o golpe dela (ou o ataque, nas que não têm golpe próprio).
+    expect([...clips]).toEqual([SKILL_CLIP[skill] ?? 'ataque']);
   });
 });
 
@@ -158,11 +167,18 @@ describe('vitrine das skills novas (revide, salto, febre, marca)', () => {
     const leap = resolveSkill(skillDef('leap'), 10, [], {});
     s.run.skills[1] = leap;
 
+    const clips = new Set<string>();
+
     // Act
-    await play(s, 'heroi-leap-r10', 12, [0, 1, 2, 3, 4, 5, 7, 9], (t) => { if (t === 0) s.run.cast(1, leap, target); });
+    await play(s, 'heroi-leap-r10', 12, [0, 1, 2, 3, 4, 5, 7, 9], (t) => {
+      if (t === 0) s.run.cast(1, leap, target);
+      else if (s.run.hero.leap) clips.add(HERO_CLIPS[arena.debugInfo().heroClip ?? -1] ?? '?');
+    });
 
     // Assert
     expect(errors).toEqual([]);
+    // No ar a heroína toca só o golpe de salto (depois de cair ela volta a atacar normalmente).
+    expect([...clips]).toEqual(['salto']);
   });
 
   it('Febre de Sangue: ondas rubras, rubor na heroína e estouro de sangue no abate', async () => {

@@ -27,6 +27,8 @@ export interface FrameSnapshot {
     aura: string | null;
     /** Altura do Salto (0 no chão, 1 no alto do arco): a arena levanta a heroína e deixa a sombra no chão. */
     air: number;
+    /** Progresso 0..1 do voo do Salto (null no chão): escolhe o quadro do golpe de salto da heroína. */
+    leapFrac: number | null;
     /** Guarda do Revide armada (o próximo golpe recebido é revidado): a arena acende a silhueta de aço. */
     guard: boolean;
     /**

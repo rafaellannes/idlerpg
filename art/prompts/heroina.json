@@ -1,5 +1,6 @@
 {
   "personagem": "Heroína (Juramentada), conceito A1 escolhido pelo usuário em 2026-12-09: PixelLab 6d73adeb-3ec8-4016-baab-9d042dfd783a, criada no estilo da versão anterior; aço escuro com bronze, trança cinza-cinza, marca do juramento em brasa no peito e na capa, montante com runas.",
+  "golpes": "Golpes das skills (2026-12-11), PixelLab na personagem 6d73adeb, pastas em art/raw/pl/heroi-golpes: giro (Redemoinho) semente 61, pancada (Fissura e Libertar) 73 de frente e 75 de costas, salto 63 (76 no nordeste), grito 64 (77 no nordeste); frente e lado no pixminimax, costas no v3. As ordens de quadros tiram os efeitos pintados (o brilho do golpe vem do jogo); a pancada bate no chão no quadro 3, como o ataque, porque o dano sai no começo do golpe; de costas o giro reaproveita o giro de frente começando na pose de costas, porque o gerador só varria a espada.",
   "saida": "src/assets/sprites/heroi",
   "tela": 320,
   "pe": [
@@ -41,6 +42,203 @@
       "east": "art/raw/pl/heroina2/a1/morte/east",
       "north-east": "art/raw/pl/heroina2/a1/morte/north-east",
       "north": "art/raw/pl/heroina2/a1/morte/north"
+    },
+    "giro": {
+      "south": "art/raw/pl/heroi-golpes/giro-s/south",
+      "south-east": "art/raw/pl/heroi-golpes/giro-lado/south-east",
+      "east": "art/raw/pl/heroi-golpes/giro-lado/east",
+      "north-east": {
+        "pasta": "art/raw/pl/heroi-golpes/giro-lado/south-east",
+        "quadros": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "north": {
+        "pasta": "art/raw/pl/heroi-golpes/giro-s/south",
+        "quadros": [
+          5,
+          6,
+          7,
+          8,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "pancada": {
+      "south": {
+        "pasta": "art/raw/pl/heroi-golpes/pancada-s73/south",
+        "quadros": [
+          0,
+          2,
+          4,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8
+        ]
+      },
+      "south-east": {
+        "pasta": "art/raw/pl/heroi-golpes/pancada-lado/south-east",
+        "quadros": [
+          0,
+          1,
+          2,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8
+        ]
+      },
+      "east": {
+        "pasta": "art/raw/pl/heroi-golpes/pancada-lado/east",
+        "quadros": [
+          0,
+          1,
+          3,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8
+        ]
+      },
+      "north-east": {
+        "pasta": "art/raw/pl/heroi-golpes/pancada-costas2/north-east",
+        "quadros": [
+          0,
+          2,
+          4,
+          6,
+          6,
+          7,
+          7,
+          8,
+          8
+        ]
+      },
+      "north": {
+        "pasta": "art/raw/pl/heroi-golpes/pancada-costas2/north",
+        "quadros": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          8
+        ]
+      }
+    },
+    "salto": {
+      "south": {
+        "pasta": "art/raw/pl/heroi-golpes/salto-s/south",
+        "quadros": [
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          8,
+          8
+        ]
+      },
+      "south-east": {
+        "pasta": "art/raw/pl/heroi-golpes/salto-lado/south-east",
+        "quadros": [
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          8,
+          8
+        ]
+      },
+      "east": {
+        "pasta": "art/raw/pl/heroi-golpes/salto-lado/east",
+        "quadros": [
+          2,
+          3,
+          4,
+          5,
+          5,
+          6,
+          6,
+          8,
+          8
+        ]
+      },
+      "north-east": {
+        "pasta": "art/raw/pl/heroi-golpes/salto-costas2/north-east",
+        "quadros": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          7
+        ]
+      },
+      "north": {
+        "pasta": "art/raw/pl/heroi-golpes/salto-costas/north",
+        "quadros": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5
+        ]
+      }
+    },
+    "grito": {
+      "south": {
+        "pasta": "art/raw/pl/heroi-golpes/grito-s/south",
+        "quadros": [
+          0,
+          1,
+          2,
+          5,
+          5,
+          6,
+          7,
+          8,
+          8
+        ]
+      },
+      "south-east": "art/raw/pl/heroi-golpes/grito-lado/south-east",
+      "east": "art/raw/pl/heroi-golpes/grito-lado/east",
+      "north-east": "art/raw/pl/heroi-golpes/grito-costas2/north-east",
+      "north": "art/raw/pl/heroi-golpes/grito-costas/north"
     }
   }
 }
