@@ -1549,3 +1549,9 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   - a vitrine monta o arranjo como o App (`hudLayout`, com a densidade 2 no celular em pé);
   - verificação: typecheck, lint, `npm test` (1763), `test:browser` 350 de 350 (com o "HUD em escala inteira", 30 de
     30) e build (4441,9 KB no download inicial; 5755,6 de 6144 KB no total).
+
+## F1: ajuste de ritmo da versão divertida (2026-12-11)
+
+Chefe +20% de vida e `xpCurve.growth` 1,175 (ver DECISOES). Chefe 33–54 s, nível 30 em 4,15–5,01 h, 1ª hora igual.
+Aberto: raro fora de 5–8 s em parte das builds, dreno de ouro 77–96%, `balance` sem Crisol (Cinza inflada), novidade
+abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).

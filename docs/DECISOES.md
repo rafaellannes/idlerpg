@@ -1184,3 +1184,15 @@ Formato: data — decisão — por quê.
   (`width: auto` sem `height: auto`); onde há `max-width` e `max-height`, `object-fit: contain` impede o desenho
   esticado. Preferido a caixas fixas por vaga, que mudariam o desenho dos ícones de tamanhos diferentes (Cinza 42 × 21 ao
   lado da moeda 44 × 39).
+- **Chefe com mais vida e curva de XP mais íngreme (2026-12-11, F1, medição da versão divertida sobre o 7520809)**:
+  `npm run balance -- 10 <semente> all versao` (sementes 1 e 3), `npm run personas` e `diversao.ts` (180 min).
+  - **Alavanca 1** `monsters.json → tiers.boss.hp` 0,78 → 0,94 (×1,2). Chefe: 24,9–45,9 s → 37–45 s (meta 30–60).
+    1ª hora igual (Pátio 7 min, 0 morte). Golden de 10 min de propósito: 7 → 6 mapas, 513 → 485 abates, 404 → 532 de ouro.
+  - **Alavanca 2** `progression.json → xpCurve.growth` 1,17 → 1,175. Nível 30: 3,41–4,33 h → 4,15–5,01 h (meta 4–6).
+    Chefe depois das duas: 33–54 s. Personas e indicadores de diversão iguais; o golden não muda por ela.
+  - **Fora da meta e sem alavanca de dados:** raro (Muralha até 9,0 s, Martelo e Redemoinho 3,3–4,5 s na semente 3: a
+    distância entre builds é maior que a faixa); comum 0,32–0,34 s nas builds de limpeza na semente 3 (borda baixa aceita);
+    dreno de ouro 77–96% (decisão da F11: precisa de sorvedouro, não de preço; varia com a semente).
+  - **Cinza que sobra é do simulador, não do jogo:** o bot do `balance` fica com 10–25 mil porque o filtro `beginner`
+    desmancha as peças comuns e ele não usa o Crisol. Ligando o Crisol (`botOptions.crucible`), sobram 311–771. Nenhum
+    número mudou; falta o `balance` jogar com o Crisol.
