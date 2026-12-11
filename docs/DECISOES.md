@@ -830,3 +830,20 @@ Formato: data — decisão — por quê.
   teto abaixo do menor fim de cadeia (comum < Insígnia < cadeia < Voto). Tipos novos da F6 sem arte carregada usam a do
   tipo de que derivam (`ART_OF`), para não virar esqueleto.
 - **Selo do estouro preso à heroína (2026-12-11, queixa do usuário: "um ícone de espada meio perdido na tela")**: o estouro completo não põe mais o "×N" e o ícone da skill no centro das mortes. Eles viram um selo só, na moldura `ui/celula-bolsa.png` (nove fatias, metade do tamanho nas telas pequenas), acima da heroína, no lugar do contador de abates, que some enquanto o selo dura (1,2 s). O estouro médio mantém o "×N" solto no centro, como o fim de cadeia. Motivo: o crédito é da skill dela, e um ícone sem moldura num ponto vazio do mapa lia como erro.
+- **Cinza e ouro parado (2026-12-11, F1 parte 14), medido antes de mexer (10 h, sementes 11–14, limite desta versão)**:
+  - **Quem forja à mão não empilha Cinza**: termina com 16–116 (filtro padrão) e 36–229 no "equilibrado" (uma semente em
+    quatro chegou a 3.382), gasta quase tudo e chega a Têmpera 40–50 de 50. A Cinza se divide entre Têmpera (6,7–8,4 mil),
+    Afinar (2–3 mil) e Crisol (0,5–1,8 mil). **Nenhum número de Cinza muda.**
+  - Descartado: Têmpera mais barata (6 → 4 de Cinza por nível) tira Cinza do Afinar, leva três de quatro sementes a 49–50
+    de Têmpera (daí em diante a Cinza sobra) e não muda a primeira hora. "Dar mais Cinza" teria o mesmo efeito no teto.
+  - Descartado: Cinza do Encantado desmanchado 6 → 3. Só atingiria o filtro que desmancha Encantado, e atrasa a Têmpera
+    na primeira hora dele (11–16 → 7–11 níveis).
+  - **Só o bot do balance mudou**: desmancha o que não é melhoria apenas enquanto tem menos Cinza que `ashWant` (200); o
+    resto fica para o filtro e a mochila cheia vender. No `npm run balance` a sobra cai de 19–40 mil para 10–14 mil. O que
+    resta vem do filtro "equilibrado" que o simulador usa e de o bot só temperar 4 espaços (temperar todos baixa para
+    5–12 mil e muda o poder do bot; não feito).
+  - **Em aberto**: quem manda o filtro desmanchar tudo termina com 17–22 mil (Têmpera no teto, 50). Aceito por ora: é uma
+    troca escolhida (abre mão das vendas) e criar um escoadouro novo é decisão de desenho.
+  - **Ouro**: o "ouro parado" vem de as personas não apostarem. Apostando a sobra no Mercador (reserva de 20 mil), o dreno
+    vai de ~30% para 93–94% e o fim fica em 22–32 mil. **Nenhum número muda.** Fica em aberto o jogador parado, que não
+    aposta sozinho e termina com 200–300 mil.

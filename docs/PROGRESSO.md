@@ -1051,3 +1051,8 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`
 numa janela calma.
+### F1 parte 14: Cinza e ouro parado (2026-12-11)
+
+Medido: nenhum número do jogo mudou. O bot do balance passou a desmanchar só quando falta Cinza (`src/sim/bot.ts`,
+teste `tests/sim/botSalvage.test.ts`). Em aberto: Cinza de quem desmancha tudo e ouro do jogador parado (ver
+`DECISOES.md`).

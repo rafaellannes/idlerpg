@@ -301,8 +301,12 @@ export function botStep(game: Game, p: BuildPreset): void {
   // O veterano tem a forja automática: o ouro que sobra acima da reserva vira Reforja rumo aos `wants`.
   game.surplusReforge(c);
   if (botOptions.crucible) { useCrucible(game); game.equipUpgrades(); }
-  // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.
+  // Desmancha o que não é melhoria só enquanto falta Cinza (o mesmo `ashWant` do Mercador automático); o resto fica para
+  // o filtro e a mochila cheia vender. Desmanchando tudo, o bot terminava 10 h com 24 a 46 mil de Cinza (F1, parte 14).
   const junk = c.inventory.filter((it) => !it.locked && !game.isBetter(it)).map((it) => it.id);
-  for (const itemId of junk) game.apply({ type: 'disenchant', itemId, confirm: true });
+  for (const itemId of junk) {
+    if (game.eco.balance('ash') >= DATA.economy.shopList.ashWant) break;
+    game.apply({ type: 'disenchant', itemId, confirm: true });
+  }
   // Conteúdo, Coração e Covil: o próprio jogo decide (avanço automático, forja do Coração e Covil automático).
 }
