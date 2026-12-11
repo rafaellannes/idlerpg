@@ -847,3 +847,14 @@ Formato: data — decisão — por quê.
   - **Ouro**: o "ouro parado" vem de as personas não apostarem. Apostando a sobra no Mercador (reserva de 20 mil), o dreno
     vai de ~30% para 93–94% e o fim fica em 22–32 mil. **Nenhum número muda.** Fica em aberto o jogador parado, que não
     aposta sozinho e termina com 200–300 mil.
+- **Prateleira de Insígnias (2026-12-11, F1; análise das Insígnias, parte E, aprovada pelo usuário)**:
+  - 3 ofertas, **uma de cada família**, funções da semente e dos mapas jogados (mudam a cada mapa); a heroína leva uma por
+    mapa (`buyShelf`; `shop.shelfAt`, save 19).
+  - **Preço 800** (`economy.json → insigniaShelf`). A 2.500, quem forja à mão não comprava nenhuma antes de 61 min (o ouro
+    da 1ª hora vai para a forja e termina entre 14 e 3,5 mil); a 800 compra 2 ou 3 na 1ª hora, a 1ª perto dos 20 min.
+  - **A 1ª de cada família é garantida**: Elemento ao concluir o 2º mapa do Pátio (`zones.json → z1.mapInsignia`), Força
+    no chefe do Pátio (`z1.firstClearFamily`), Estopim na 1ª vitória no Salão (como era). `npm run personas`: as três
+    famílias em 16 de 16 corridas, a última no máximo aos 18 min.
+  - Medido e não mexido: o drop sozinho já dá 8 a 12 dos 17 tipos na 1ª hora e os 17 em 10 h, então a prateleira vale para
+    escolher cedo, não é um escoadouro de ouro. Se ela deve importar mais, a alavanca é o drop de Insígnia.
+  - A "aleatória por 2.500" continua nos dados e na tela até a prateleira ter tela; sai junto com ela.

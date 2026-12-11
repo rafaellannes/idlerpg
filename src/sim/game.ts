@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { Rng, hash32 } from './rng';
-import type { Checks, DmgType, SlotId, StatKey, TradeId } from '../data/schemas';
+import type { Checks, DmgType, InsigniaFamily, SlotId, StatKey, TradeId } from '../data/schemas';
 import type { Command, CommandResult } from '../bridge/protocol';
 import { MapRun, type DeathInfo, type KillInfo, type RunHooks } from './combat';
 import type { HeroAilment } from './heroAilments';
@@ -22,7 +22,7 @@ import { CofferEvent } from './events/coffer';
 import { MarkedEvent } from './events/marked';
 import type { MapEvent } from './events/types';
 import { MerchantEvent, type MerchantOffer } from './events/merchant';
-import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shopAreas, stockOf } from './shop';
+import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shelfOffers, shopAreas, stockOf } from './shop';
 import {
   AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
   type Automation, type OnboardingHost,
@@ -142,7 +142,7 @@ export function newGameState(seed: number): GameStateData {
     seenTips: [],
     onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
     pendingLair: false,
-    shop: { maps: 0, gen: 0, bought: {}, gambles: {} },
+    shop: { maps: 0, gen: 0, bought: {}, gambles: {}, shelfAt: -1 },
     wanderer: null,
   };
 }
@@ -1109,12 +1109,15 @@ export class Game {
     c.streak++;
     let firstClear = false;
     if (content.circle === 0 && !content.lair) c.progress.zoneMaps[content.zone.id] = (c.progress.zoneMaps[content.zone.id] ?? 0) + 1;
+    const mapGift = content.circle === 0 && !content.lair ? content.zone.mapInsignia : undefined;
+    if (mapGift && c.progress.zoneMaps[content.zone.id] === mapGift.map) this.giftFamily(mapGift.family, content.zone.id, 'toast.gotInsigniaMap');
     const hadBoss = run.plan.rooms.some((r) => r.boss);
     if (content.lair) {
       this.s.pendingLair = false;
     } else if (content.circle === 0 && hadBoss && !c.progress.cleared.includes(content.zone.id)) {
       firstClear = true;
       if (content.zone.firstClearInsignia) this.grantInsignia('firstClear', content.zone.id);
+      if (content.zone.firstClearFamily) this.giftFamily(content.zone.firstClearFamily, content.zone.id, 'toast.gotInsigniaGift');
       c.progress.cleared.push(content.zone.id);
       // A última zona desta versão também abre os Círculos (a zona 5, que os abre no jogo inteiro, pode estar fora).
       const unlocks = content.zone.id === this.lastVersionZone() && !content.zone.unlocks.includes('circles')
@@ -1597,6 +1600,7 @@ export class Game {
       case 'shopBuy': return this.counted(this.shopBuy(c, cmd.area, cmd.index), 'trade');
       case 'merchantBuy': return this.counted(this.merchantBuy(c, cmd.index), 'trade');
       case 'gamble': return this.counted(this.gamble(c, cmd.area, cmd.slot), 'trade');
+      case 'buyShelf': return this.counted(this.buyShelf(c, cmd.index), 'trade');
       case 'shopView': {
         this.shopArea = cmd.area;
         return { ok: true };
@@ -1790,6 +1794,27 @@ export class Game {
       }
     }
     this.toast('toast.gotInsigniaGift', 'good', { id, zone });
+  }
+
+  /** A primeira Insígnia de uma família: uma que ajude a skill principal; fica na sacola, quem encaixa é o jogador. */
+  private giftFamily(family: InsigniaFamily, zone: string, toast: string): void {
+    const c = this.needChar();
+    const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
+    const id = giftInsignia(c, computeStats(c), rng.next(), family);
+    this.eco.grant(`ins:${id}`, 1, 'gift');
+    this.toast(toast, 'good', { id, zone });
+  }
+
+  /** Leva uma oferta da prateleira de Insígnias: uma por mapa, pelo preço de economy.json. */
+  private buyShelf(c: Character, index: number): CommandResult {
+    const id = shelfOffers(this.s, c)[index];
+    if (id === undefined) return { ok: false, err: 'err.unknown' };
+    if (this.s.shop.shelfAt === c.stats.maps) return { ok: false, err: 'err.soldOut' };
+    if (!this.eco.spend([{ kind: 'gold', amount: DATA.economy.insigniaShelf.price }], 'shelf')) return { ok: false, err: 'err.cost' };
+    this.s.shop.shelfAt = c.stats.maps;
+    this.eco.grant(`ins:${id}`, 1, 'shelf');
+    this.toast('toast.gotInsignia', 'good', { id });
+    return { ok: true };
   }
 
   private buy(id: 'polish' | 'reforge' | 'ascension' | 'insignia'): CommandResult {

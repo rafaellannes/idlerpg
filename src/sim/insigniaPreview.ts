@@ -4,7 +4,7 @@
  * insigniaPreview`.
  */
 import { DATA } from './data';
-import type { SkillDef, TriggerDef } from '../data/schemas';
+import type { InsigniaFamily, SkillDef, TriggerDef } from '../data/schemas';
 import { ailmentChances, attackTime, critFactor, hitDamage, insigniaFits, mainDps, packetTotal, resolveSkill, type ResolvedSkill } from './skills';
 import { skillDef, type HeroStats } from './stats';
 import { TriggerRuntime } from './triggers';
@@ -148,8 +148,8 @@ export function insigniaNeed(stats: HeroStats, s: ResolvedSkill, insId: string):
  * Insígnia de presente para a skill principal: sorteada por `roll` (0–1) entre as que cabem nela e aumentam a limpeza em
  * pelo menos `giftMinGain` agora (a primeira Insígnia tem de mostrar efeito). Sem nenhuma assim, a de maior ganho.
  */
-export function giftInsignia(c: Character, stats: HeroStats, roll: number): string {
-  const all = DATA.insignias.insignias;
+export function giftInsignia(c: Character, stats: HeroStats, roll: number, family?: InsigniaFamily): string {
+  const all = DATA.insignias.insignias.filter((i) => !family || i.family === family);
   const sid = c.loadout[0];
   if (!sid) return all[Math.min(all.length - 1, Math.floor(roll * all.length))]!.id;
   const def: SkillDef = skillDef(sid);

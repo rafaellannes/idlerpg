@@ -664,6 +664,10 @@ const zoneDef = z.object({
   rarityMax: z.number().int().min(0).max(2).optional(),
   /** A primeira vitória na zona garante uma Insígnia (ensina o encaixe). */
   firstClearInsignia: z.boolean().optional(),
+  /** A 1ª vitória na zona dá uma Insígnia desta família (as três famílias aparecem na 1ª hora). */
+  firstClearFamily: z.enum(INSIGNIA_FAMILIES).optional(),
+  /** Concluir o mapa `map` da zona (na campanha) dá uma Insígnia da família `family`, uma vez. */
+  mapInsignia: z.object({ map: z.number().int().min(1), family: z.enum(INSIGNIA_FAMILIES) }).optional(),
   actBoss: z.boolean().optional(),
   resPenalty: z.number().optional(),
 });
@@ -789,6 +793,11 @@ export const economySchema = z.object({
   trades: z.array(z.object({
     id: z.enum(MATERIAL_TRADE_IDS), from: materialId, give: z.number().int().min(1), to: materialId, get: z.number().int().min(1),
   })),
+  /**
+   * Prateleira de Insígnias (análise de 2026-12-11, parte E): uma oferta por família, que muda a cada mapa; a heroína leva
+   * uma por mapa, por `price` de ouro.
+   */
+  insigniaShelf: z.object({ price: z.number().int().positive() }),
   /** N Insígnias iguais viram 1 à escolha. */
   insigniaTrade: z.object({ give: z.number().int().min(2) }),
   /**

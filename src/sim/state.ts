@@ -230,6 +230,8 @@ export const gameStateSchema = z.object({
     bought: z.record(z.string(), z.array(z.number().int().min(0))),
     /** Apostas feitas por área na renovação atual (o limite volta quando o estoque renova). */
     gambles: z.record(z.string(), z.number().int().min(0)),
+    /** Mapas jogados quando a heroína levou a Insígnia da prateleira (-1: nunca); ela vende uma por mapa. */
+    shelfAt: z.number().int().min(-1),
   }),
   /**
    * Ofertas do Mercador Errante depois de o herói chegar até ele: ficam no Mercador por `mapsLeft` mapas (contando o

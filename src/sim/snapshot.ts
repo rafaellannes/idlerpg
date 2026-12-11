@@ -14,7 +14,7 @@ import {
 import { activeFilter, deadConditions, decideDrop } from './filter';
 import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, resolveSkill, skillRankCap, socketPlan } from './skills';
 import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigniaPreview';
-import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
+import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shelfOffers, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
@@ -1003,6 +1003,10 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
     area: key,
     items: area ? stockOf(g.s, area).map((e) => ({ index: e.index, price: e.price, bought: e.bought, item: itemView(g, e.item, true) })) : [],
     refreshIn: DATA.economy.shop.refreshMaps - g.s.shop.maps,
+    shelf: {
+      offers: shelfOffers(g.s, c).map((id) => ({ id, family: DATA.insigniaById.get(id)!.family })),
+      price: DATA.economy.insigniaShelf.price, sold: g.s.shop.shelfAt === c.stats.maps,
+    },
     gamble: area ? {
       price: gamblePrice(area), left: DATA.economy.gamble.perArea - (g.s.shop.gambles[area.key] ?? 0), max: DATA.economy.gamble.perArea,
       chances: gambleChances(area, g.s), slots: Object.keys(DATA.items.slotWeights) as SlotId[],
@@ -1089,7 +1093,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     }) : [],
     trades: tradesView(g),
     merchant: merchantView(g),
-    shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps, gamble: null },
+    shop: c ? shopView(g, c) : { areas: [], area: '', items: [], refreshIn: DATA.economy.shop.refreshMaps, shelf: { offers: [], price: DATA.economy.insigniaShelf.price, sold: false }, gamble: null },
     toasts,
     death: g.death,
     potions: c ? potionsView(g.stats()) : null,

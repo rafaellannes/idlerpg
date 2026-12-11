@@ -1194,6 +1194,7 @@
   "toast.rule.inferno": "Regra deste Círculo, Inferno: fogo no chão quando os monstros morrem, e eles ficam mais rápidos.",
   "toast.rule.hunt": "Regra deste Círculo, Caçada: os vizinhos de quem morre aceleram, e alguns monstros explodem ao morrer.",
   "toast.rule.doom": "Regra deste Círculo, Ruína: guarda dos elites, golpes gelados e raios ao morrer, tudo junto.",
+  "toast.gotInsigniaMap": "Insígnia achada em {zone}: {id}. Encaixe numa skill em Skills (T).",
   "toast.gotInsigniaGift": "Presente pela 1ª vitória em {zone}: {id}. Encaixe na skill principal em Skills (T) para ela bater mais forte.",
   "toast.saved": "Jogo salvo",
   "tip.start": "Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão no canto de baixo.",

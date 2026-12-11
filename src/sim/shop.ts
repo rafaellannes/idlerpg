@@ -12,7 +12,7 @@ import { Rng, hash32 } from './rng';
 import { generateItem } from './items';
 import { contentFor } from './map';
 import type { Character, GameStateData, Item, Rarity } from './state';
-import type { SlotId } from '../data/schemas';
+import { INSIGNIA_FAMILIES, type SlotId } from '../data/schemas';
 import { gambleCandidates, gambleUniqueChance } from './uniques';
 import type { Game } from './game';
 
@@ -77,6 +77,15 @@ export function noteShopMap(s: GameStateData): boolean {
   s.shop.bought = {};
   s.shop.gambles = {};
   return true;
+}
+
+/**
+ * As ofertas da prateleira de Insígnias: uma de cada família, funções puras da semente e dos mapas jogados (mudam a cada
+ * mapa, e a mesma tela mostra sempre as mesmas até o mapa acabar).
+ */
+export function shelfOffers(s: GameStateData, c: Character): string[] {
+  const rng = new Rng(hash32(s.seed, c.stats.maps, 0x7368656c));
+  return INSIGNIA_FAMILIES.map((family) => rng.pick(DATA.insignias.insignias.filter((i) => i.family === family)).id);
 }
 
 /** Preço de uma aposta na área: base × o mesmo crescimento por nível do estoque (economy.json → gamble). */

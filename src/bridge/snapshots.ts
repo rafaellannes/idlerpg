@@ -543,6 +543,8 @@ export interface StateSnapshot {
   /** Estoque do Mercador: áreas com estoque, a mostrada, os itens (com preço e se já foi comprado) e mapas até renovar. */
   shop: {
     areas: { key: string; level: number }[]; area: string; items: { index: number; price: number; bought: boolean; item: ItemView }[]; refreshIn: number;
+    /** Prateleira de Insígnias: uma oferta por família, o preço e se a deste mapa já foi levada. */
+    shelf: { offers: { id: string; family: 'force' | 'element' | 'trigger' }[]; price: number; sold: boolean };
     /**
      * Aposta na área mostrada: preço, apostas que restam até renovar, a chance de cada raridade (soma 1; a mesma do
      * sorteio) e os espaços que dá para escolher.

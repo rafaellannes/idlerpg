@@ -3,7 +3,7 @@
   "zones": [
     { "id": "z1", "biome": "courtyard", "level": 1, "rooms": [4, 5], "packs": [3, 4], "packSize": [3, 6], "waves": [0, 0],
       "families": ["skeleton", "imp"], "boss": "jailer", "eliteChance": 0.1, "rareChance": 0.04,
-      "checks": {}, "unlocks": [], "bossFromMap": 5, "gentleMaps": 2, "rarityMax": 1, "emptySlotDrop": 1, "xpMult": 2 },
+      "checks": {}, "unlocks": [], "bossFromMap": 5, "gentleMaps": 2, "mapInsignia": { "map": 2, "family": "element" }, "firstClearFamily": "force", "rarityMax": 1, "emptySlotDrop": 1, "xpMult": 2 },
     { "id": "z2", "biome": "hall", "level": 4, "rooms": [4, 5], "packs": [3, 4], "packSize": [5, 8], "waves": [1, 1],
       "families": ["skeleton", "knight", "wraith"], "boss": "frost_lady", "eliteChance": 0.12, "rareChance": 0.05,
       "checks": { "life": 260, "resCold": 0, "dps": 28 }, "unlocks": ["league"], "firstClearInsignia": true, "bossFromMap": 3 },

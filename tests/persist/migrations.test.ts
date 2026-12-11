@@ -197,7 +197,7 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(out.state.characters[0]).toMatchObject({ bagSold: 0, lairWait: 0 });
     expect(out.state.settings).toMatchObject({ autoHeart: true, autoShop: true, shopList: { stock: true, insignias: true, shards: true, materials: true } });
     expect(out.state.onboarding.pending).toEqual({});
-    expect(out.state.shop).toEqual({ maps: 0, gen: 0, bought: {}, gambles: {} });
+    expect(out.state.shop).toEqual({ maps: 0, gen: 0, bought: {}, gambles: {}, shelfAt: -1 });
     expect(out.state.characters[0]?.equipment.weapon?.kindled).toBe(0);
   });
 

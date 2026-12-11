@@ -420,3 +420,8 @@ Ideias concretas para o Oathbrand (propostas para a coordenação, em ordem de c
 5. **Barra da horda por tipo** (UI, só se a 1 não bastar): na sala de enxame, uma barra fina como a do chefe, "Conjurador"
    mais "Crias", com o número, para quem joga parado ler o progresso da sala de longe.
 
+
+### Prateleira de Insígnias (F1, 2026-12-11)
+
+Escolha em vez de sorteio na compra, preço à vista, sem relógio: as ofertas mudam por mapa jogado, nunca pelo tempo, e
+perder uma oferta não perde nada (o drop continua dando todas). As três famílias aparecem na 1ª hora, uma de cada vez.

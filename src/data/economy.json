@@ -23,6 +23,7 @@
     { "id": "reforgeAsh", "from": "reforge", "give": 1, "to": "ash", "get": 6 },
     { "id": "polishAsh", "from": "polish", "give": 1, "to": "ash", "get": 2 }
   ],
+  "insigniaShelf": { "price": 800 },
   "insigniaTrade": { "give": 3 },
   "shopList": { "insigniaKeep": 2, "shardReserve": 120, "materialKeep": { "ascension": 5, "reforge": 5, "polish": 10 }, "keepGold": 0.2, "ashWant": 200 },
   "gamble": {
