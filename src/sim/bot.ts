@@ -179,8 +179,8 @@ export function equipUniques(game: Game, p: BuildPreset): void {
   }
 }
 
-/** Opções do jogador automático (só simulador e sondas): o Crisol fica desligado até a medida dele virar regra do bot. */
-export const botOptions = { crucible: false };
+/** Opções do jogador automático (só simulador e sondas): o Crisol é o sorvedouro de Cinza de quem joga, então vem ligado. */
+export const botOptions = { crucible: true };
 /** Medida do Crisol no simulador: fusões, doadoras gastas e Cinza paga. */
 export const botCrucibleStats = { fusions: 0, donors: 0, ash: 0 };
 
