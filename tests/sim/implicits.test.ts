@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { DATA, checkBaseImplicits } from '../../src/sim/data';
 import { generateItem, resolveAffix } from '../../src/sim/items';
+import { ruleMatches } from '../../src/sim/filter';
 import type { Rarity } from '../../src/sim/state';
 
 /**
@@ -52,6 +53,15 @@ describe('implícito por base', () => {
     // Assert
     expect(() => checkBaseImplicits([sword], DATA.slotStats)).toThrow(/resFire fora da lista da peça weapon/);
     expect(() => checkBaseImplicits(DATA.items.bases, DATA.slotStats)).not.toThrow();
+  });
+
+  it('a regra de stats do filtro olha só os afixos: o peitoral não casa com "resistência a fogo" só pelo implícito da base', () => {
+    // Arrange: peitoral Comum (sem afixos), que tem resistência a fogo no implícito
+    const chest = generateItem({ id: 'x', seed: 5, ilvl: 10, rarity: 0, baseId: 'chainmail', src: 'teste', tick: 0, era: 1 });
+    expect(chest.implicits.map((a) => resolveAffix(a, chest).stat)).toContain('resFire');
+
+    // Assert
+    expect(ruleMatches({ action: 'keep', stats: ['resFire'] }, chest, false)).toBe(false);
   });
 
   it('o mesmo item sai igual pela mesma semente (o implícito também)', () => {

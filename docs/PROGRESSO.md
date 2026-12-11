@@ -113,6 +113,10 @@ visual, registros e commit.
    - a arena não pinta a heroína com a doença (F3) e o cartão do HUD não separa efeito ruim de bom (F10);
    - poça de outro elemento pede cor própria na arena (F3); hoje o schema só aceita poça de fogo;
    - a heroína não desvia no meio do próprio golpe (regra antiga; mudar mexe no ritmo).
+3k. [x] **Implícito por base** (2026-12-10, frente F5; `docs/analise-afixos-por-peca.md`): a arma nunca tem resistência; cada
+   base tem o implícito da sua identidade, as armaduras uma resistência fixa por espaço; save 14; propriedade de que
+   nenhum item tem stat fora da lista da peça. Ritmo e 1ª hora iguais. Pendente: afinidade de elemento e recombinador por
+   família (proposta no documento).
 4. [ ] **Identidade visual** (pedido de 2026-12-09: "todo o game tá com uma cara de dungeon crawler genérico"):
    - [x] referências e proposta: `docs/identidade-visual.md` (quadro em `art/raw/telas2/id/`), esperando o usuário;
    - [x] janelas na altura do conteúdo (Skills e Talentos sem o vazio embaixo) e nenhuma peça nativa do navegador

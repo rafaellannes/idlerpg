@@ -16,7 +16,9 @@ export function ruleMatches(rule: FilterRule, item: Item, isBetter: boolean): bo
   if (rule.slots && !rule.slots.includes(slotOf(item))) return false;
   if (rule.tierAtMost !== undefined && countTierAtMost(item, rule.tierAtMost) < (rule.tierCount ?? 1)) return false;
   if (rule.stats && rule.stats.length > 0) {
-    const has = new Set([...item.affixes, ...item.implicits].map((a) => resolveAffix(a, item).stat));
+    // Só os afixos: o implícito é da base (toda peça de armadura tem uma resistência fixa), então contar com ele faria a
+    // regra "tem resistência a fogo" guardar todo peitoral.
+    const has = new Set(item.affixes.map((a) => resolveAffix(a, item).stat));
     if (!rule.stats.some((st) => has.has(st))) return false;
   }
   if (rule.better && !isBetter) return false;
