@@ -28,6 +28,8 @@ export interface FxTextures {
   pillar: Texture;
   flame: Texture[];
   star: Texture;
+  /** Estrela de cinco pontas do drop Primoroso e Abrasado (o Comum é ■ e o Encantado ◆). */
+  dropStar: Texture;
   chevron: Texture;
 }
 
@@ -179,6 +181,11 @@ export function buildFxTextures(): FxTextures {
       x.fillStyle = '#fff2b0';
       x.fillRect(2, 8 - h + 4, 1, Math.max(1, h - 6));
     })),
+    dropStar: canvasTex(9, 9, (x) => {
+      x.fillStyle = '#ffffff';
+      ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.']
+        .forEach((row, py) => [...row].forEach((c, px) => { if (c === '#') x.fillRect(px, py, 1, 1); }));
+    }),
     star: canvasTex(5, 5, (x) => {
       x.fillStyle = '#ffffff';
       x.fillRect(2, 0, 1, 5);

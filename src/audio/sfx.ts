@@ -7,12 +7,12 @@
  */
 import type { FrameFx, RunPhase } from '../sim/combat';
 import { BurstTracker } from '../render/burst';
-import { BOSS_LOOT_HOLD, bossHold, layerSounds, phaseSound } from './layers';
+import { BOSS_LOOT_HOLD, bossHold, drop2Hold, layerSounds, phaseSound } from './layers';
 import { RisingPitch, VoicePool, semitones } from './voices';
 
 export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
-  | 'drop1' | 'drop2' | 'material' | 'level' | 'unlock' | 'click'
+  | 'drop0' | 'drop1' | 'drop2' | 'charge' | 'material' | 'level' | 'unlock' | 'click'
   | 'elite' | 'rare' | 'better' | 'burst'
   | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block' | 'swarm' | 'conjure';
 
@@ -21,12 +21,12 @@ export interface Volumes { master: number; sfx: number; loot: number; muted: boo
 type Wave = OscillatorType;
 interface Note { f: number; t: number; d: number; wave?: Wave; to?: number; g?: number }
 
-const LOOT: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'material', 'level', 'unlock', 'better', 'clear', 'merchant']);
+const LOOT: ReadonlySet<SfxName> = new Set(['drop0', 'drop1', 'drop2', 'drop3', 'charge', 'material', 'level', 'unlock', 'better', 'clear', 'merchant']);
 /** Intervalo mínimo entre repetições do mesmo som (evita metralhadora de bipes em hordas). */
 const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
   zap: 70, boom: 80, shard: 80, ember: 120, summon: 200, chain: 250, clear: 1000, mass: 500, drop3: 1000, merchant: 2000,
-  pyre: 1500, block: 110, swarm: 3000, conjure: 600,
+  drop0: 120, charge: 1000, pyre: 1500, block: 110, swarm: 3000, conjure: 600,
 };
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
@@ -34,7 +34,7 @@ export const PRIORITY: Readonly<Record<SfxName, number>> = {
   boss: 5, death: 5, drop3: 5, pyre: 5, mass: 4,
   drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4, swarm: 4,
   elite: 3, kill: 3, burst: 3, material: 3, chain: 3, conjure: 3,
-  crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2, block: 2,
+  charge: 4, drop0: 2, crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2, block: 2,
   hit: 1, click: 1,
 };
 
@@ -52,6 +52,9 @@ function sound(name: SfxName, rnd: number): Note[] {
     ];
     case 'death': return [{ f: 330, to: 90, t: 0, d: 0.6, wave: 'triangle', g: 0.6 }];
     case 'heal': return [{ f: 520, to: 780, t: 0, d: 0.12, wave: 'sine', g: 0.4 }];
+    // Comum: um toque baixo de madeira. Abrasado: a nota sobe enquanto a luz junta.
+    case 'drop0': return [{ f: 330, to: 440, t: 0, d: 0.05, wave: 'triangle', g: 0.22 }];
+    case 'charge': return [{ f: 150, to: 600, t: 0, d: 0.85, wave: 'triangle', g: 0.22 }, { f: 300, to: 1200, t: 0, d: 0.85, wave: 'sine', g: 0.12 }];
     case 'drop1': return [{ f: 660, t: 0, d: 0.08, wave: 'triangle' }, { f: 880, t: 0.07, d: 0.12, wave: 'triangle' }];
     case 'drop2': return [
       { f: 523, t: 0, d: 0.1, wave: 'triangle' }, { f: 659, t: 0.08, d: 0.1, wave: 'triangle' },
@@ -167,6 +170,8 @@ export class Sfx {
   private lastPhase: RunPhase | null = null;
   /** Até quando (s, relógio da página) os sons de drop esperam a morte do chefe. */
   private lootHeldUntil = 0;
+  /** Vale só para o quadro em curso (o som base do drop chega da interface logo depois de `playFrame`). */
+  private drop2Wait: number | null = 0;
   /** A mesma regra do estouro em massa da arena, com o histórico do som. */
   private readonly bursts = new BurstTracker();
 
@@ -177,6 +182,8 @@ export class Sfx {
   playFrame(f: { fx: readonly FrameFx[]; phase: RunPhase }): void {
     // Vale também para o som base do drop, que a interface toca depois deste (main.tsx assina o quadro primeiro).
     if (f.fx.some((e) => e.t === 'die' && e.tier === 3)) this.lootHeldUntil = performance.now() / 1000 + BOSS_LOOT_HOLD;
+    this.drop2Wait = drop2Hold(f.fx);
+    queueMicrotask(() => { this.drop2Wait = 0; });
     for (const l of layerSounds(f.fx, this.bursts, performance.now() / 1000)) this.play(l.name, l.delay, l.semis);
     const clear = phaseSound(this.lastPhase, f.phase);
     this.lastPhase = f.phase;
@@ -187,6 +194,10 @@ export class Sfx {
   play(name: SfxName, delay = 0, semis = 0): void {
     const v = this.volumes();
     const ctx = this.ctx;
+    if (name === 'drop2') {
+      if (this.drop2Wait === null) return;
+      delay += this.drop2Wait;
+    }
     if (!ctx || v.muted || ctx.state !== 'running') return;
     const vol = v.master * (LOOT.has(name) ? v.loot : v.sfx);
     if (vol <= 0) return;

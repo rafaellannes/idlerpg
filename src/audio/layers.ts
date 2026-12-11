@@ -1,3 +1,4 @@
+import { DROP_REVEAL } from '../render/dropLook';
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { BurstTracker } from '../render/burst';
 import type { SfxName } from './sfx';
@@ -38,10 +39,13 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
     if (e.t === 'die' && e.tier >= 0) deaths++;
     // O Elite Conjurador encerra a sala de enxame: soa como raro (maior que a morte de um elite comum).
     if (e.t === 'die' && (e.tier === 1 || e.tier === 2)) out.push({ name: e.tier === 2 || e.kind === 'conjurer' ? 'rare' : 'elite', delay: 0, semis: 0 });
-    // Abrasado: o som próprio entra na revelação, depois dos 0,9 s de luz juntando (a interface toca o do Primoroso na queda).
-    else if (e.t === 'drop' && e.r === 3) out.push({ name: 'drop3', delay: 0.9, semis: 0 });
-    // Um "melhor que o equipado" por quadro, logo depois do som do drop.
-    else if (e.t === 'drop' && e.better && e.r >= 0 && !better) { better = true; out.push({ name: 'better', delay: 0.12, semis: 0 }); }
+    else if (e.t === 'drop' && e.r >= 0) {
+      // O Comum só tinha o clique da interface; o Abrasado anuncia a luz juntando e toca o sino na revelação.
+      if (e.r === 0) out.push({ name: 'drop0', delay: 0, semis: 0 });
+      if (e.r === 3) out.push({ name: 'charge', delay: 0, semis: 0 }, { name: 'drop3', delay: DROP_REVEAL[3]!, semis: 0 });
+      // Um "melhor que o equipado" por quadro, logo depois de o item aparecer.
+      if (e.better && !better) { better = true; out.push({ name: 'better', delay: (DROP_REVEAL[e.r] ?? 0) + 0.12, semis: 0 }); }
+    }
     else if (e.t === 'cast' && e.skill === 'fever_burst' && !burst) { burst = true; out.push({ name: 'burst', delay: 0, semis: 0 }); }
     // Mercador Errante chegou à sala: som próprio (moedas e sino), para quem não estava olhando.
     else if (e.t === 'event' && e.id === 'merchant' && e.state === 'appear') out.push({ name: 'merchant', delay: 0, semis: 0 });
@@ -71,11 +75,20 @@ export function layerSounds(fx: readonly FrameFx[], bursts?: BurstTracker, now?:
  * de drop esperam junto.
  */
 export const BOSS_LOOT_HOLD = 0.9;
-const DROP_SOUNDS: ReadonlySet<SfxName> = new Set(['drop1', 'drop2', 'drop3', 'better', 'material', 'click']);
+const DROP_SOUNDS: ReadonlySet<SfxName> = new Set(['drop0', 'drop1', 'drop2', 'drop3', 'charge', 'better', 'material', 'click']);
 
 /** Segundos que um som ainda espera pela morte do chefe (`left` = quanto falta; só os de drop). */
 export function bossHold(name: SfxName, left: number): number {
   return DROP_SOUNDS.has(name) ? Math.max(0, left) : 0;
+}
+
+/**
+ * O arpejo do Primoroso sai da interface no quadro da queda; ele espera a revelação (segundos). `null` = não toca: o
+ * quadro só tem Abrasado, que tem som próprio.
+ */
+export function drop2Hold(fx: readonly FrameFx[]): number | null {
+  if (fx.some((e) => e.t === 'drop' && e.r === 2)) return DROP_REVEAL[2]!;
+  return fx.some((e) => e.t === 'drop' && e.r === 3) ? null : 0;
 }
 
 /** "Sala limpa": a luta da sala acabou (o último inimigo caiu e a heroína vai para a porta, ou o mapa terminou). */

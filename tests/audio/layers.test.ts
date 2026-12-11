@@ -42,7 +42,7 @@ describe('layerSounds', () => {
     const layers = layerSounds(fx);
 
     // Assert
-    expect(layers).toEqual([{ name: 'better', delay: 0.12, semis: 0 }]);
+    expect(layers.filter((l) => l.name === 'better')).toEqual([{ name: 'better', delay: 0.12, semis: 0 }]);
   });
 
   it('deve estourar com som o Estouro de Sangue (a reação em cadeia), um por frame', () => {
@@ -126,7 +126,7 @@ describe('layerSounds no estouro em massa e no Abrasado', () => {
     const layers = layerSounds([{ t: 'drop', x: 1, y: 1, r: 3, label: 'item', better: false }]);
 
     // Assert
-    expect(layers).toEqual([{ name: 'drop3', delay: 0.9, semis: 0 }]);
+    expect(layers.filter((l) => l.name !== 'charge')).toEqual([{ name: 'drop3', delay: 0.9, semis: 0 }]);
   });
 });
 

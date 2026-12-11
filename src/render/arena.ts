@@ -57,6 +57,7 @@ import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } f
 import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
+import { DROP_REVEAL } from './dropLook';
 import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, nextZone } from './zoneArt';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
@@ -2871,7 +2872,7 @@ export class Arena {
       // Antecipação: a luz se junta por um instante antes de revelar o Primoroso (o Abrasado junta mais luz, por mais
       // tempo, na cor de brasa; versão provisória até o feixe e o escudete próprios da especificação, 2.2).
       const uq = rarity === 3;
-      const gather = uq ? 0.9 : 0.32;
+      const gather = DROP_REVEAL[rarity]!;
       const color = RARITY_COLOR[rarity] ?? 0xffd84a;
       const n = uq ? 16 : 10;
       for (let i = 0; i < n; i++) {
@@ -2935,10 +2936,10 @@ export class Arena {
       s.scale.set(beamH * (rarity >= 2 ? 1.1 : 0.9), beamH);
       s.alpha = (k < 0.08 ? k / 0.08 : 1 - (k - 0.08) / 0.92) * (rarity === 0 ? 0.45 : 0.95);
     });
-    const iconTex = rarity >= 2 ? this.fx.star : this.fx.spark;
+    const iconTex = rarity >= 2 ? this.fx.dropStar : this.fx.spark;
     this.addSprite(iconTex, x, y - 2, color, 1.6, (s, k) => {
       s.rotation = rarity === 1 ? Math.PI / 4 : 0;
-      s.scale.set(rarity === 3 ? 1.7 : rarity === 2 ? 1.4 : 1.5);
+      s.scale.set(rarity === 3 ? 1.5 : rarity === 2 ? 1.1 : 1.5);
       s.alpha = 1 - k * k;
     });
     if (better) {
