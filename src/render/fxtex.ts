@@ -1,9 +1,10 @@
 import { Texture } from 'pixi.js';
-import { BAYER4, ctx2d, makeCanvas } from './pixel';
+import { discAlpha, shockAlpha } from './bands';
+import { ctx2d, makeCanvas } from './pixel';
 
 /**
  * Texturas de efeito pré-desenhadas (brancas, tingidas por sprite): nada de redesenhar Graphics a cada frame.
- * Bordas em degraus com pontilhado, combinando com a iluminação da sala.
+ * Bordas em degraus de pixel e alfa por faixa (sem pontilhado: ampliado, virava xadrez).
  */
 export interface FxTextures {
   disc: Texture;
@@ -36,35 +37,30 @@ function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => 
   return Texture.from(c);
 }
 
-/** Disco pontilhado: denso no centro, ralo na borda. */
-function ditherDisc(size: number): Texture {
-  return canvasTex(size, size, (x) => {
-    const r = size / 2;
-    x.fillStyle = '#ffffff';
-    for (let py = 0; py < size; py++) {
-      for (let px = 0; px < size; px++) {
-        const d = Math.hypot(px + 0.5 - r, py + 0.5 - r) / r;
-        if (d > 1) continue;
-        const density = d < 0.55 ? 1 : 1 - (d - 0.55) / 0.45;
-        if (density > (BAYER4[(py & 3) * 4 + (px & 3)] ?? 0.5)) x.fillRect(px, py, 1, 1);
-      }
-    }
-  });
+/** Disco em degraus: denso no centro, ralo na borda. */
+function bandDisc(size: number): Texture {
+  const r = size / 2;
+  return radial(size, (d) => discAlpha(d / r));
 }
 
-/** Textura redonda lisa (sem pontilhado): `alpha(d)` pela distância ao centro, 1 na borda. */
-function softRadial(size: number, alpha: (d: number) => number): Texture {
-  const tex = canvasTex(size, size, (x) => {
+/** Textura redonda branca: `alpha` pela distância ao centro, em texels. */
+function radial(size: number, alpha: (d: number) => number): Texture {
+  return canvasTex(size, size, (x) => {
     const r = size / 2;
     const img = x.createImageData(size, size);
     for (let py = 0; py < size; py++) {
       for (let px = 0; px < size; px++) {
-        const a = alpha(Math.hypot(px + 0.5 - r, py + 0.5 - r) / r);
+        const a = alpha(Math.hypot(px + 0.5 - r, py + 0.5 - r));
         img.data.set([255, 255, 255, Math.round(a * 255)], (py * size + px) * 4);
       }
     }
     x.putImageData(img, 0, 0);
   });
+}
+
+/** Textura redonda lisa (filtro linear): `alpha(d)` pela distância ao centro, 1 na borda. */
+function softRadial(size: number, alpha: (d: number) => number): Texture {
+  const tex = radial(size, (d) => alpha(d / (size / 2)));
   tex.source.scaleMode = 'linear';
   return tex;
 }
@@ -96,27 +92,17 @@ function ringTex(size: number, width: number): Texture {
 }
 
 /**
- * Onda de choque: aro cheio na borda e brilho pontilhado que some para dentro. Antes era um traço de 2 px ampliado,
+ * Onda de choque: aro cheio na borda e brilho em faixas que some para dentro. Antes era um traço de 2 px ampliado,
  * que na tela parecia um círculo de depuração (aviso de onda, grito, impacto, baú).
  */
 function shockTex(size: number): Texture {
-  return canvasTex(size, size, (x) => {
-    const r = size / 2;
-    x.fillStyle = '#ffffff';
-    for (let py = 0; py < size; py++) {
-      for (let px = 0; px < size; px++) {
-        const d = r - 0.5 - Math.hypot(px + 0.5 - r, py + 0.5 - r); // distância da borda, para dentro
-        if (d < 0) continue;
-        const density = d < 3 ? 1 : d < 14 ? 0.75 * (1 - (d - 3) / 11) : 0;
-        if (density > (BAYER4[(py & 3) * 4 + (px & 3)] ?? 0.5)) x.fillRect(px, py, 1, 1);
-      }
-    }
-  });
+  const r = size / 2;
+  return radial(size, (d) => shockAlpha(r - 0.5 - d));
 }
 
 export function buildFxTextures(): FxTextures {
   return {
-    disc: ditherDisc(64),
+    disc: bandDisc(64),
     // Disco: cheio até 55% do raio e some até a borda. Onda: aro na borda e brilho que some para dentro.
     discSoft: softRadial(128, (d) => (d > 1 ? 0 : d < 0.55 ? 1 : (1 - d) / 0.45)),
     ringSoft: softRadial(128, (d) => (d > 1 ? 0 : d > 0.94 ? 0.9 : Math.max(0, (d - 0.6) / 0.34) * 0.6)),

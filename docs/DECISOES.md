@@ -1020,3 +1020,4 @@ Formato: data — decisão — por quê.
   a nota de carregar os golpes sob demanda se o orçamento apertar. Rastros do giro consertados à mão, sem gerar de novo
   (apagar pixels de rastro e redesenhar a ponta da lâmina; o arco na capa do leste é a marca do juramento e ficou).
   Febre de Sangue e Marca rugem com o grito, em vez do corte do ataque: são buffs (ela se fortalece, não golpeia), e o grito já existia.
+- 2026-12-11 (F3): anel de choque e disco de efeito em faixas lisas de alfa (`src/render/bands.ts`), sem pontilhado: ampliados sobre a arte HD, viravam xadrez no anel de morte do chefe e na onda da sala de enxame.
