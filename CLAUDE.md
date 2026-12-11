@@ -87,3 +87,17 @@ Modo de teste no navegador: `?test=1` (seed fixa, tempo congelado, `window.__TES
 - `src/persist/` IndexedDB, migrações de save, trava de aba (Web Locks).
 - `src/data/` JSON de balanceamento + schemas zod. `src/i18n/` traduções.
 - `scripts/balance.ts` simulador sem tela.
+
+## Economia de tokens (pedido do usuário, 2026-12-11)
+
+- Saídas longas de Bash/PowerShell são encurtadas por um hook (`.claude/hooks/encurtar-saida.mjs`): o texto inteiro fica em
+  `.claude/saidas/`, e o caminho aparece na saída. Leia o arquivo só se precisar do meio.
+- Tarefa nova começa em sessão nova, com o estado lido de `docs/QUADRO.md`, `docs/DECISOES.md` e `docs/PROGRESSO.md`; nada
+  importante pode existir só na conversa. Ao terminar uma parte, registre ali antes de parar.
+- Testes e simulações com saída filtrada; leitura de arquivos por trecho; relatório final curto.
+
+# Compact instructions
+
+Ao compactar, preserve: o branch e o último commit; a tarefa atual e o que falta; as decisões do usuário desta sessão (com
+as palavras dele); os números medidos que ainda vão ser comparados; os caminhos de capturas e relatórios citados. Pode
+descartar saídas de comando, conteúdo de arquivos já lidos e tentativas que deram errado.
