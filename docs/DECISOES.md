@@ -628,3 +628,4 @@ Formato: data — decisão — por quê.
   que também acontece com quem joga. Por que não era "segurar": o `tap` do Playwright manda o início e o fim do toque
   juntos, e o Chromium trata evento de toque antes do temporizador de 500 ms. O teste do emblema ficou com mensagens
   que separam as duas causas, se a falha voltar.
+- **PixelLab: gastar a cota por análise (2026-12-11, usuário)**: "Temos q usar os créditos lá até terminarem" e "Faça a anaalise antes de gerar para nao gastar a toa". Plano com prioridade e orçamento (695 de 728, com 50 de reserva) em `docs/analise-pixellab-2026-12-11.md`: primeiro o que ainda é desenhado por código na versão de teste (Arauto da Ruptura, Elite Conjurador, golpes das skills, covil), depois a zona 3.
