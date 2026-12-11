@@ -743,8 +743,11 @@ export const roomsSchema = z.object({
   specialPrefabs: z.record(z.string(), z.array(z.string())),
   /** Tom de cada Círculo (índice = Círculo − 1), por cima da atmosfera do bioma: os Círculos deixam de ser "o Pátio de novo". */
   circleAtmosphere: z.array(atmosphereSchema.partial()),
-  /** O Fervor do mapa esquenta a sala: a cor do bioma anda um degrau para `color` por nível, até `max`, em `seconds`. */
-  fervorHeat: z.object({ color: hexColor, perLevel: z.number().min(0).max(1), max: z.number().min(0).max(1), seconds: z.number().positive() }),
+  /**
+   * O Fervor do mapa esquenta a sala, em `seconds`: a cor do bioma anda um degrau para `color` (clara, para não escurecer o
+   * chão) por nível, até `max`; junto cresce a brasa nas bordas (`edge`, somada, com `edge.alpha` no `max`).
+   */
+  fervorHeat: z.object({ color: hexColor, perLevel: z.number().min(0).max(1), max: z.number().positive().max(1), seconds: z.number().positive(), edge: z.object({ color: hexColor, alpha: z.number().min(0).max(1) }) }),
   /** Atmosfera dos biomas sem a sua (cripta, forja, trono, Ruptura até ganharem a própria). */
   atmosphereDefault: atmosphereSchema,
   /**

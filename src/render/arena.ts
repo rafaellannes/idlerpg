@@ -48,7 +48,7 @@ import { EXECUTE_BELOW, INS_PER_FRAME, brutalStar, insFamilyTint, leechPath } fr
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
-import { approach, mixColor } from './ambient';
+import { approach, edgeAlpha, mixColor } from './ambient';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
 import { HERO_CLIPS, HERO_FACINGS, heroFrame, type HeroClip, type HeroFacing } from './heroAnim';
@@ -171,6 +171,27 @@ interface MonsterView {
   tier: number; size: number; seen: number;
   /** Congelado (a doença do frio no máximo): animação parada e gelo forte. */
   iced: boolean;
+}
+
+/** Brasa das bordas: textura de 1 px a cada 4 px lógicos (é um degradê), com `EDGE_MARGIN` para fora da sala. */
+const EDGE_PX = 4;
+const EDGE_MARGIN = TILE;
+function emberEdgeTexture(w: number, h: number): Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((w + EDGE_MARGIN * 2) / EDGE_PX);
+  canvas.height = Math.ceil((h + EDGE_MARGIN * 2) / EDGE_PX);
+  const g = canvas.getContext('2d')!;
+  const img = g.createImageData(canvas.width, canvas.height);
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const a = edgeAlpha((x + 0.5) * EDGE_PX - EDGE_MARGIN, (y + 0.5) * EDGE_PX - EDGE_MARGIN, w, h, EDGE_MARGIN, TILE * 3);
+      img.data.set([255, 255, 255, Math.round(a * 255)], (y * canvas.width + x) * 4);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tex = Texture.from(canvas);
+  tex.source.scaleMode = 'linear';
+  return tex;
 }
 
 /** Corpo de monstro tocando a morte depois de sair da simulação. */
@@ -436,6 +457,10 @@ export class Arena {
   private heatSeconds = 1;
   private heatTarget = 0;
   private heat: number | null = null;
+  private heatMax = 1;
+  private edgeAlphaMax = 0;
+  /** Brasa nas bordas e paredes, somada: cresce com o Fervor. */
+  private readonly emberEdge = new Sprite(Texture.EMPTY);
   /** Tremida por trauma (soma por evento, decai) e pausa de impacto (render/feel.ts). */
   private readonly trauma = new Trauma();
   private readonly stop = new HitStop();
@@ -502,7 +527,11 @@ export class Arena {
     // Fumaça embaixo da sala (só aparece fora dela); cinza e brasas por cima dos personagens.
     this.world.addChild(this.air.smoke, this.floor, this.decor, this.ground, this.shadows, this.dust, this.dark, this.lightAdd, this.pyre.layer, this.groundAdd, this.warnings, this.entities, this.shots,
       this.air.ash, this.air.embers, this.fxAdd, this.overlay.top, this.numbers, this.streakLabel);
-    this.lightAdd.addChild(this.roomGlow);
+    this.lightAdd.addChild(this.roomGlow, this.emberEdge);
+    this.emberEdge.texture = emberEdgeTexture(ARENA_W, ARENA_H);
+    this.emberEdge.position.set(-EDGE_MARGIN, -EDGE_MARGIN);
+    this.emberEdge.scale.set(EDGE_PX);
+    this.emberEdge.visible = false;
     this.fade.tint = 0x050208;
     this.fade.alpha = 0;
     // Rocha fora da sala bem apagada (a fumaça do ar da Era cobre a grade dos blocos); a vinheta do CSS escurece
@@ -722,11 +751,16 @@ export class Arena {
     this.backdrop.tilePosition.set(this.ox, this.oy);
   }
 
-  /** Só o chão (com paredes e adereços) e a borda de fora: personagens, números e efeitos não mudam de cor. */
+  /**
+   * Só o chão (com paredes e adereços) e a borda de fora mudam de cor; a brasa do Fervor é somada nas bordas, abaixo dos
+   * personagens. Heroína, monstros, números e efeitos não mudam.
+   */
   private applyAmbient(): void {
     const tint = mixColor(this.biomeTint, this.emberTint, this.heat ?? 0);
     this.floor.tint = tint;
     this.backdrop.tint = tint;
+    this.emberEdge.alpha = this.edgeAlphaMax * Math.min(1, (this.heat ?? 0) / this.heatMax);
+    this.emberEdge.visible = this.emberEdge.alpha > 0;
   }
 
   /** Arte HD da sala em pixel inteiro quando a resolução é múltipla dela; fora disso, suaviza (como a heroína). */
@@ -753,7 +787,7 @@ export class Arena {
 
   debugInfo(): Record<string, number> {
     return {
-      floorTint: Number(this.floor.tint), heroTint: Number(this.heroBody.tint), heat: this.heat ?? 0,
+      floorTint: Number(this.floor.tint), heroTint: Number(this.heroBody.tint), heat: this.heat ?? 0, emberEdge: this.emberEdge.visible ? this.emberEdge.alpha : 0,
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
@@ -769,6 +803,7 @@ export class Arena {
     this.observer.disconnect();
     this.app.ticker.remove(this.update, this);
     for (const t of this.roomTextures) t.destroy(true);
+    this.emberEdge.texture.destroy(true);
     this.overlay.destroy();
     this.vowMarks.destroy();
     this.pyre.destroy();
@@ -1083,6 +1118,9 @@ export class Arena {
     this.biomeTint = hexNum(view.ambientColor);
     this.emberTint = hexNum(view.heat.color);
     this.heatSeconds = view.heat.seconds;
+    this.heatMax = view.heat.max;
+    this.edgeAlphaMax = view.heat.edge.alpha;
+    this.emberEdge.tint = hexNum(view.heat.edge.color);
     const floor = Texture.from(built.floor);
     const dark = Texture.from(built.dark);
     const glow = Texture.from(built.glow);

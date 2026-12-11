@@ -172,7 +172,7 @@ export function roomView(g: Game): FrameSnapshot['room'] {
   const biome = DATA.rooms.biomes[run.plan.biome];
   return {
     biome: run.plan.biome, palette: biome?.palette ?? run.plan.biome, tiles: run.room.tiles, ambient: biome?.ambient.nivel ?? 0.4,
-    ambientColor: biome?.ambient.cor ?? '#ffffff', heat: { color: DATA.rooms.fervorHeat.color, seconds: DATA.rooms.fervorHeat.seconds },
+    ambientColor: biome?.ambient.cor ?? '#ffffff', heat: { color: DATA.rooms.fervorHeat.color, seconds: DATA.rooms.fervorHeat.seconds, max: DATA.rooms.fervorHeat.max, edge: DATA.rooms.fervorHeat.edge },
     seed: run.plan.seed + run.roomIndex, kinds: KIND_IDS,
     // Cada Círculo tem o seu tom por cima do bioma (proposta de salas, 3.3).
     atmosphere: { ...(biome?.atmosphere ?? DATA.rooms.atmosphereDefault), ...(run.plan.content.circle > 0 ? DATA.rooms.circleAtmosphere[run.plan.content.circle - 1] : {}) },

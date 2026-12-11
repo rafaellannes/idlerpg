@@ -22,9 +22,10 @@ const SCENES = [
   { name: 'salao', zone: 'z2', circle: 0, fervor: 0, lair: false, peak: false },
   { name: 'covil', zone: 'z1', circle: 0, fervor: 0, lair: true, peak: false },
   { name: 'pico', zone: 'z2', circle: 0, fervor: 0, lair: false, peak: true },
-  { name: 'fervor0', zone: 'z1', circle: 1, fervor: 0, lair: false, peak: false },
-  { name: 'fervor-max', zone: 'z1', circle: 1, fervor: DATA.zones.fervor.max, lair: false, peak: false },
-  { name: 'fervor-max-pico', zone: 'z2', circle: 1, fervor: DATA.zones.fervor.max, lair: false, peak: true },
+  { name: 'patio-fervor0-pico', zone: 'z1', circle: 1, fervor: 0, lair: false, peak: true },
+  { name: 'patio-fervor-max-pico', zone: 'z1', circle: 1, fervor: DATA.zones.fervor.max, lair: false, peak: true },
+  { name: 'salao-fervor0-pico', zone: 'z2', circle: 1, fervor: 0, lair: false, peak: true },
+  { name: 'salao-fervor-max-pico', zone: 'z2', circle: 1, fervor: DATA.zones.fervor.max, lair: false, peak: true },
 ] as const;
 type Scene = (typeof SCENES)[number];
 
@@ -85,6 +86,8 @@ describe.each(SIZES)('vitrine da cor de ambiente em $name', ({ name: size, w, h 
     const [, g, b] = channels(info.heroTint!);
     expect(g).toBe(b);
     expect(info.heat).toBeCloseTo(heatLevel(scene.fervor), 2);
+    expect(info.emberEdge! > 0).toBe(scene.fervor > 0);
+    expect(s.run.plan.biome).toBe(scene.lair ? DATA.zones.ruptureBoss.biome : scene.zone === 'z1' ? 'courtyard' : 'hall');
   });
 });
 
@@ -95,9 +98,9 @@ describe('troca de nível do Fervor', () => {
     host.style.width = '960px';
     host.style.height = '540px';
     const arena = await Arena.create(host, { reduceFx: () => true, damageNumbers: () => 'all', testMode: false });
-    const s = await stage(arena, SCENES[4]);
+    const s = await stage(arena, SCENES.find((c) => c.name === 'salao-fervor0-pico')!);
     const cold = arena.debugInfo().floorTint!;
-    const warm = () => { const f = buildFrame(s.g)!; f.map.heat = 0.8; f.roomKey = `${f.roomKey}:${f.map.zone}:${scenes}`; f.room = null; arena.onFrame(f); };
+    const warm = () => { const f = buildFrame(s.g)!; f.map.heat = DATA.rooms.fervorHeat.max; f.roomKey = `${f.roomKey}:${f.map.zone}:${scenes}`; f.room = null; arena.onFrame(f); };
 
     // Act
     warm();
@@ -107,8 +110,9 @@ describe('troca de nível do Fervor', () => {
 
     // Assert
     expect(mid).toBeGreaterThan(0.02);
-    expect(mid).toBeLessThan(0.75);
-    expect(arena.debugInfo().heat).toBeCloseTo(0.8, 2);
+    expect(mid).toBeLessThan(DATA.rooms.fervorHeat.max - 0.02);
+    expect(arena.debugInfo().heat).toBeCloseTo(DATA.rooms.fervorHeat.max, 2);
+    expect(arena.debugInfo().emberEdge).toBeCloseTo(DATA.rooms.fervorHeat.edge.alpha, 2);
     expect(arena.debugInfo().floorTint).not.toBe(cold);
     arena.destroy();
   });
@@ -139,6 +143,7 @@ async function stage(arena: Arena, scene: Scene): Promise<Stage> {
     c.fervor.level[String(scene.circle)] = scene.fervor;
   }
   c.mapChoice = { zone: scene.zone, circle: scene.circle };
+  c.autoMode = 'repeat'; // no "avançar", os Círculos seguem a zona com bônus e a cena trocaria de bioma
   if (scene.lair) g.s.pendingLair = true;
   g.tick();
   const run = g.run!;

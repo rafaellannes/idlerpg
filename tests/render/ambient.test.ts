@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { approach, mixColor } from '../../src/render/ambient';
+import { approach, edgeAlpha, mixColor } from '../../src/render/ambient';
 import { DATA } from '../../src/sim/data';
 import { heatLevel } from '../../src/sim/map';
 
@@ -40,6 +40,22 @@ describe('heatLevel (graus de Fervor para o calor da sala)', () => {
 
     // Assert
     expect(top).toBeGreaterThan(below);
+  });
+});
+
+describe('edgeAlpha (brasa das bordas)', () => {
+  it('deve ser cheia na parede, nula no centro e sumir para fora da sala', () => {
+    // Arrange
+    const at = (x: number, y: number) => edgeAlpha(x, y, 320, 192, 32, 64);
+
+    // Act
+    const [wall, center, out, far] = [at(0, 96), at(160, 96), at(-16, 96), at(-40, 96)];
+
+    // Assert
+    expect(wall).toBe(1);
+    expect(center).toBe(0);
+    expect(out).toBeCloseTo(0.5);
+    expect(far).toBe(0);
   });
 });
 
