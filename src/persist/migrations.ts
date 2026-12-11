@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 export interface SaveFile {
   version: number;
@@ -186,6 +186,17 @@ export const MIGRATIONS: Record<number, Migration> = {
   }),
   /** 18 → 19 (F1, prateleira de Insígnias): nada comprado ainda neste mapa. */
   18: (state) => ({ ...state, shop: { ...((state.shop ?? {}) as Json), shelfAt: -1 } }),
+  // v19 → v20 (F10, marcar várias peças): cada linha da Lixeira guarda uma lista de peças (o lote vendido ou desmanchado
+  // de uma vez vira uma linha, e Desfazer devolve todas). A linha antiga, de uma peça, vira uma lista de uma.
+  19: (state) => ({
+    ...state,
+    trash: Array.isArray(state.trash)
+      ? state.trash.map((e) => {
+        const { item, ...rest } = e as Json;
+        return Array.isArray(rest.items) ? rest : { ...rest, items: [item] };
+      })
+      : state.trash,
+  }),
 };
 
 function migrateTalents(c: Json): Json {

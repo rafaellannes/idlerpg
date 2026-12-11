@@ -45,6 +45,17 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setAi'), ai: aiSchema }),
   z.object({ type: z.literal('setFilter'), preset: z.string(), custom: filterConfigSchema.optional() }),
   z.object({ type: z.literal('undoTrash'), index: z.number().int().min(0) }),
+  /**
+   * Marcar várias peças na bolsa (a marca mora no worker, a prévia vem no snapshot): `itemIds` troca o conjunto marcado;
+   * `toggle` alterna uma peça (o clique: a UI não manda a lista, que pode estar velha); `rule` soma o atalho ("Todos os
+   * Comuns", "Tudo pior que o equipado"). O worker tira as travadas e os ids que sumiram.
+   */
+  z.object({ type: z.literal('bagMark'), itemIds: z.array(z.string()).max(200).optional(), toggle: z.string().optional(), rule: z.enum(['common', 'worse']).optional() }),
+  /**
+   * Vende ou desmonta as marcadas, num lote só (uma linha na Lixeira). Com Primoroso, Abrasado, temperada ou peça melhor
+   * que a equipada no meio, pede confirmação; `only: 'safe'` leva só as outras e deixa essas marcadas.
+   */
+  z.object({ type: z.literal('bagBatch'), action: z.enum(['sell', 'disenchant']), only: z.literal('safe').optional(), confirm: z.boolean().optional() }),
   z.object({ type: z.literal('selectMap'), zone: z.string(), circle: z.number().int().min(0) }),
   z.object({ type: z.literal('setAutoMode'), mode: z.enum(['repeat', 'advance']) }),
   /** Fervor do mapa no Círculo `circle` (0 ao máximo dos dados; o worker confere o máximo). Desliga o automático do Fervor. */

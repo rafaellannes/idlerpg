@@ -66,12 +66,12 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
 
   // Causa achada (F10, 2026-12-10): o clique que o navegador manda depois do toque lento caía na carta recém-aberta
   // sob o dedo (no × ela fechava; num ícone, equipava). Agora esse clique é engolido; ver o teste abaixo.
-  it('um toque lento (dedo parado 600 ms, sem mexer) também seleciona a peça e mostra a carta', async () => {
+  it('um toque lento (dedo parado 450 ms, sem mexer) também seleciona a peça e mostra a carta', async () => {
     // Arrange: com a máquina carregada, o Playwright solta o dedo atrasado e o toque vira "segurar" (o teste falhava assim)
     await mount();
 
     // Act
-    await commands.touchHold('.bolsa-grade .item >> nth=0', 600);
+    await commands.touchHold('.bolsa-grade .item >> nth=0', 450);
     await waitFor(() => document.querySelector('.carta.presa'));
 
     // Assert
@@ -79,7 +79,25 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     expect(document.querySelector('.arrasto')).toBeNull();
   });
 
-  it.each([450, 700])('toque lento (%i ms) numa peça que fica sob as ações da carta: o clique que vem depois não aciona nada e a carta fica', async (ms) => {
+  // Decisão do usuário (2026-12-11): segurar meio segundo parado entra no modo Marcar com a peça marcada; antes, até
+  // 700 ms ainda era "toque lento" e abria a carta. O clique atrasado do toque não pode desmarcar nem abrir a carta.
+  it.each([600, 700])('segurar %i ms parado numa peça entra no modo Marcar com ela marcada (uma vez só), sem carta nem arrasto', async (ms) => {
+    // Arrange
+    const sent = await mount();
+    const id = document.querySelector<HTMLElement>('.bolsa-grade .item')!.dataset.item;
+
+    // Act
+    await commands.touchHold('.bolsa-grade .item >> nth=0', ms);
+    await waitFor(() => document.querySelector('.equip.marcando'));
+    await new Promise((r) => setTimeout(r, 300));
+
+    // Assert
+    expect(sent).toEqual([{ type: 'bagMark', toggle: id }]);
+    expect(document.querySelector('.carta.presa')).toBeNull();
+    expect(document.querySelector('.arrasto')).toBeNull();
+  });
+
+  it.each([450])('toque lento (%i ms) numa peça que fica sob as ações da carta: o clique que vem depois não aciona nada e a carta fica', async (ms) => {
     // Arrange: abre a carta uma vez para saber onde ficam as ações, fecha, e acha uma peça embaixo delas
     const sent = await mount();
     await commands.tap('.bolsa-grade .item >> nth=0');

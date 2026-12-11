@@ -534,7 +534,7 @@ describe('Abrasados: Bancada, filtro e automação', () => {
     // Assert
     expect(g.s.chest.some((t) => t.some((i) => i.unique?.id === 'bellringer'))).toBe(true);
     expect(c.inventory.some((i) => i.unique?.id === 'gate_of_dis')).toBe(true);
-    expect(g.s.trash.some((e) => e.item.rarity === 3)).toBe(false);
+    expect(g.s.trash.some((e) => e.items.some((i) => i.rarity === 3))).toBe(false);
   });
 
   it('em qualquer sequência de comandos e mapas, a automação nunca tira, vende, desmancha nem joga fora um Abrasado', () => {
@@ -559,7 +559,7 @@ describe('Abrasados: Bancada, filtro e automação', () => {
         }
         expect(c.equipment.belt?.id).toBe(worn.id);
         expect(c.inventory.some((i) => i.id === bag.id)).toBe(true);
-        expect(g.s.trash.some((e) => e.item.rarity === 3)).toBe(false);
+        expect(g.s.trash.some((e) => e.items.some((i) => i.rarity === 3))).toBe(false);
       },
     ), { numRuns: 25 });
   });

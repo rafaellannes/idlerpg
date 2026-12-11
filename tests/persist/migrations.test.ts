@@ -175,6 +175,29 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     expect(c.talentPoints).toBe(19 + 2);
   });
 
+  it('deve abrir um save da versão 19 com cada linha da Lixeira virando um lote de uma peça (F10, marcar várias)', () => {
+    // Arrange: duas linhas no formato antigo (uma peça em `item`)
+    const save = structuredClone(playedSave());
+    const weapon = structuredClone(save.state.characters[0]!.equipment.weapon!);
+    const old = [
+      { item: { ...structuredClone(weapon), id: 'lixo1' }, action: 'sell', got: { kind: 'gold', amount: 7 }, tick: 3 },
+      { item: { ...structuredClone(weapon), id: 'lixo2' }, action: 'disenchant', got: { kind: 'ash', amount: 2 }, tick: 5 },
+    ];
+    (save.state as unknown as Record<string, unknown>).trash = old;
+    const raw = { ...save, version: 19 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.version).toBe(20);
+    expect(out.state.trash.map((e) => ({ ids: e.items.map((i) => i.id), action: e.action, got: e.got, tick: e.tick }))).toEqual([
+      { ids: ['lixo1'], action: 'sell', got: { kind: 'gold', amount: 7 }, tick: 3 },
+      { ids: ['lixo2'], action: 'disenchant', got: { kind: 'ash', amount: 2 }, tick: 5 },
+    ]);
+    expect(out.state.trash.every((e) => !('item' in e))).toBe(true);
+  });
+
   it('deve abrir um save da versão 9 com as contas novas zeradas e a forja do Coração como as outras automações', () => {
     // Arrange
     const save = structuredClone(playedSave());
@@ -238,9 +261,12 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     const extra = structuredClone(c.equipment.weapon!);
     c.inventory.push({ ...structuredClone(extra), id: 'inv1' });
     save.state.chest[0]!.push({ ...structuredClone(extra), id: 'chest1' });
-    save.state.trash.push({ item: { ...structuredClone(extra), id: 'trash1' }, action: 'sell', got: { kind: 'gold', amount: 1 }, tick: 0 });
+    // a Lixeira da v12 guardava uma peça por linha (`item`; a lista `items` é da v20)
+    const oldTrash = save.state.trash as unknown as { item: unknown }[];
+    oldTrash.length = 0;
+    oldTrash.push({ item: { ...structuredClone(extra), id: 'trash1' }, action: 'sell', got: { kind: 'gold', amount: 1 }, tick: 0 } as never);
     const strip = (it: unknown) => { delete (it as Record<string, unknown>).unique; };
-    for (const it of [...c.inventory, ...Object.values(c.equipment), ...save.state.chest.flat(), ...save.state.trash.map((e) => e.item)]) strip(it);
+    for (const it of [...c.inventory, ...Object.values(c.equipment), ...save.state.chest.flat(), ...oldTrash.map((e) => e.item)]) strip(it);
     delete st.uniqueLog;
     const raw = { ...save, version: 12 };
 
@@ -249,7 +275,7 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
 
     // Assert
     const oc = out.state.characters[0]!;
-    const all = [...oc.inventory, ...Object.values(oc.equipment), ...out.state.chest.flat(), ...out.state.trash.map((e) => e.item)];
+    const all = [...oc.inventory, ...Object.values(oc.equipment), ...out.state.chest.flat(), ...out.state.trash.flatMap((e) => e.items)];
     expect(all.length).toBeGreaterThanOrEqual(4);
     expect(all.every((it) => it?.unique === null)).toBe(true);
     expect(out.state.uniqueLog).toEqual({});

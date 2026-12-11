@@ -112,6 +112,9 @@ export function batchVictims(c: Character, rarityMax: number): Item[] {
   return c.inventory.filter((i) => !i.locked && i.rarity <= rarityMax && i.rarity !== 3 && i.temper === 0);
 }
 
+/** Por que uma peça marcada pede confirmação antes de ir no lote (a ordem é a da tela). */
+export type BagRisk = 'exquisite' | 'unique' | 'better' | 'tempered';
+
 export function itemRank(it: Item): number {
   // Os modificadores fixos do Abrasado (`uq`) guardam tier 1 só por formato: não contam como afixo T1.
   return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (isFixedMod(a.id) ? 0 : 6 - a.tier), 0);
@@ -161,6 +164,8 @@ export class Game {
   benchItem: string | null = null;
   /** Crisol: seleção da tela (só na sessão, como a peça da Bancada) e o resultado da última fusão. */
   crucibleSel: CrucibleSel = EMPTY_SEL;
+  /** Peças marcadas na bolsa para vender ou desmontar de uma vez (só na sessão, como a seleção do Crisol). */
+  bagMarked: string[] = [];
   crucibleLast: { itemId: string; before: Item; fate: CrucibleResult['fate']; delta: AbsDelta | null; n: number } | null = null;
 
   /** Os últimos itens que caíram (o mais novo primeiro), para a prévia do Filtro; só na sessão e da personagem em jogo. */
@@ -731,11 +736,37 @@ export class Game {
   }
 
   private destroyItem(item: Item, action: 'sell' | 'disenchant'): { kind: string; amount: number } {
-    const got = action === 'sell' ? { kind: 'gold', amount: sellPrice(item) } : { kind: 'ash', amount: ashValue(item) };
+    return this.destroyBatch([item], action);
+  }
+
+  /**
+   * Vende ou desmancha as peças (já fora da bolsa) de uma vez: o total entra na carteira e o lote vira uma linha só na
+   * Lixeira (Desfazer devolve todas). Um lote grande não empurra as linhas antigas para fora (decisão do usuário).
+   */
+  private destroyBatch(items: Item[], action: 'sell' | 'disenchant'): { kind: string; amount: number } {
+    const got = { kind: action === 'sell' ? 'gold' : 'ash', amount: items.reduce((n, it) => n + (action === 'sell' ? sellPrice(it) : ashValue(it)), 0) };
+    if (items.length === 0) return got;
     this.eco.grant(got.kind, got.amount, action === 'sell' ? 'sell' : 'disenchant');
-    this.s.trash.unshift({ item, action, got, tick: this.s.tick });
+    this.s.trash.unshift({ items, action, got, tick: this.s.tick });
     if (this.s.trash.length > DATA.config.trashSize) this.s.trash.length = DATA.config.trashSize;
+    if (this.benchItem !== null && items.some((it) => it.id === this.benchItem)) this.benchItem = null;
     return got;
+  }
+
+  /** As marcadas que ainda estão na bolsa e destravadas, na ordem da bolsa. */
+  markedItems(c: Character): Item[] {
+    const marked = new Set(this.bagMarked);
+    return c.inventory.filter((i) => marked.has(i.id) && !i.locked);
+  }
+
+  /** O que faz a peça pedir confirmação antes de ir num lote (vazio: vai sem perguntar). */
+  bagRisk(it: Item): BagRisk[] {
+    const why: BagRisk[] = [];
+    if (it.rarity === 2) why.push('exquisite');
+    if (it.rarity === 3) why.push('unique');
+    if (this.isBetter(it)) why.push('better');
+    if (it.temper > 0) why.push('tempered');
+    return why;
   }
 
   addXp(c: Character, amount: number): void {
@@ -1552,11 +1583,30 @@ export class Game {
       case 'sellAll': {
         const action = cmd.type === 'sellAll' ? 'sell' : 'disenchant';
         const victims = batchVictims(c, cmd.rarityMax);
-        for (const it of victims) {
-          this.removeFromInventory(c, it.id);
-          this.destroyItem(it, action);
-        }
+        for (const it of victims) this.removeFromInventory(c, it.id);
+        this.destroyBatch(victims, action);
         this.toast('toast.batch', 'info', { n: victims.length });
+        return { ok: true };
+      }
+      case 'bagMark': {
+        const keep = new Set(cmd.itemIds ?? this.bagMarked);
+        const add = cmd.rule === 'common' ? batchVictims(c, 0) : cmd.rule === 'worse' ? batchVictims(c, 2).filter((i) => !this.isBetter(i)) : [];
+        for (const it of add) keep.add(it.id);
+        if (cmd.toggle !== undefined) { if (keep.has(cmd.toggle)) keep.delete(cmd.toggle); else keep.add(cmd.toggle); }
+        this.bagMarked = c.inventory.filter((i) => keep.has(i.id) && !i.locked).map((i) => i.id);
+        return { ok: true };
+      }
+      case 'bagBatch': {
+        const marked = this.markedItems(c);
+        if (marked.length === 0) return { ok: false, err: 'err.bagNoneMarked' };
+        const safe = marked.filter((it) => this.bagRisk(it).length === 0);
+        if (safe.length < marked.length && cmd.only !== 'safe' && !cmd.confirm) return { ok: false, err: 'confirm.bagBatch', needsConfirm: true };
+        const lot = cmd.only === 'safe' ? safe : marked;
+        if (lot.length === 0) return { ok: false, err: 'err.bagNoneSafe' };
+        for (const it of lot) this.removeFromInventory(c, it.id);
+        this.destroyBatch(lot, cmd.action);
+        const gone = new Set(lot.map((i) => i.id));
+        this.bagMarked = this.bagMarked.filter((id) => !gone.has(id));
         return { ok: true };
       }
       case 'lock': {
@@ -1761,11 +1811,12 @@ export class Game {
     const c = this.needChar();
     const e = this.s.trash[index];
     if (!e) return { ok: false, err: 'err.noItem' };
-    if (c.inventory.length >= DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
+    // um lote volta inteiro ou não volta (sem lugar para todas as peças, nenhuma volta)
+    if (c.inventory.length + e.items.length > DATA.config.inventorySize) return { ok: false, err: 'err.invFull' };
     // Devolve o que o jogador recebeu; se já gastou, não dá para desfazer (saldo nunca negativo).
     if (!this.eco.spend([{ kind: e.got.kind, amount: e.got.amount }], 'undo')) return { ok: false, err: 'err.undoCost' };
     this.s.trash.splice(index, 1);
-    c.inventory.push(e.item);
+    c.inventory.push(...e.items);
     return { ok: true };
   }
 

@@ -149,8 +149,9 @@ export type LedgerEvent = z.infer<typeof ledgerEventSchema>;
 export const ledgerSummarySchema = z.object({ day: z.number().int(), k: z.string(), gained: z.number(), spent: z.number() });
 export type LedgerSummary = z.infer<typeof ledgerSummarySchema>;
 
+/** Uma linha da Lixeira: uma peça vendida ou desmanchada, ou um lote inteiro (Desfazer devolve todas; save v19). */
 export const trashEntrySchema = z.object({
-  item: itemSchema,
+  items: z.array(itemSchema).min(1),
   action: z.enum(['sell', 'disenchant']),
   got: z.object({ kind: z.string(), amount: z.number() }),
   tick: z.number(),

@@ -68,7 +68,7 @@ describe('Game: comandos', () => {
     g.apply({ type: 'sell', itemId: it.id });
     const gold = g.eco.balance('gold');
     expect(gold).toBeGreaterThan(0);
-    expect(g.s.trash[0]?.item.id).toBe(it.id);
+    expect(g.s.trash[0]?.items.map((i) => i.id)).toEqual([it.id]);
     expect(g.apply({ type: 'undoTrash', index: 0 }).ok).toBe(true);
     expect(c.inventory.some((i) => i.id === it.id)).toBe(true);
     expect(g.eco.balance('gold')).toBe(0);

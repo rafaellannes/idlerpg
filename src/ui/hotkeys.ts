@@ -22,3 +22,17 @@ export function keyAction(e: KeyInfo, singleKey: boolean): KeyAction {
 export function shortcutLabel(tab: TabId, singleKey: boolean): string {
   return singleKey ? KEY_OF[tab] : `Shift+${KEY_OF[tab]}`;
 }
+
+/**
+ * A tecla do modo Marcar da bolsa (X: o M já abre os Mapas), com as regras dos atalhos de tela: campo de texto, Ctrl,
+ * Alt e Cmd ficam de fora; com os atalhos de uma tecla desligados, só Shift+X.
+ */
+export function isMarkKey(e: KeyInfo, singleKey: boolean): boolean {
+  if (e.tag === 'INPUT' || e.tag === 'SELECT' || e.tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return false;
+  return e.key.toLowerCase() === 'x' && (singleKey || e.shiftKey);
+}
+
+/** O rótulo da tecla do modo Marcar que vale agora ("X" ou "Shift+X"). */
+export function markKeyLabel(singleKey: boolean): string {
+  return singleKey ? 'X' : 'Shift+X';
+}

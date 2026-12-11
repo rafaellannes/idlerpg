@@ -532,7 +532,13 @@ export interface StateSnapshot {
   };
   filter: FilterView;
   settings: GameSettings;
-  trash: { index: number; item: ItemView; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
+  /** Lixeira, a mais nova primeiro. Cada linha é uma peça ou um lote inteiro (`items`), com o total que rendeu. */
+  trash: { index: number; items: ItemView[]; action: 'sell' | 'disenchant'; got: { kind: string; amount: number } }[];
+  /**
+   * Peças marcadas na bolsa (null: nenhuma). `gold` e `ash` são o que o lote rende vendido ou desmontado; `risky`, as que
+   * pedem confirmação e por quê; `safe`, o lote sem elas ("Vender só as outras").
+   */
+  bagMarked: BagMarkedView | null;
   bench: BenchView | null;
   /** Crisol (recombinador): seleção, peças que entram, afixos para manter, prévia e o resultado da última fusão. */
   crucible: CrucibleView;
@@ -627,3 +633,12 @@ export type UiMessage =
   | { type: 'wipe' }
   | { type: 'report' }
   | { type: 'advance'; ticks: number };
+
+export type BagRisk = 'exquisite' | 'unique' | 'better' | 'tempered';
+export interface BagMarkedView {
+  ids: string[];
+  gold: number;
+  ash: number;
+  risky: { id: string; why: BagRisk[] }[];
+  safe: { count: number; gold: number; ash: number };
+}

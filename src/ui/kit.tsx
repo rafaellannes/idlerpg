@@ -11,10 +11,13 @@ import emberUrl from '../assets/fx/ember.png';
 export function Button(p: {
   onClick?: () => void; primary?: boolean; small?: boolean; danger?: boolean; disabled?: boolean;
   title?: string; badge?: string | number | null; children: ComponentChildren; type?: 'button' | 'submit';
+  /** Botão que liga e desliga (aria-pressed). */ pressed?: boolean;
+  /** Classe a mais, para o lugar onde o botão mora. */ cls?: string;
+  /** A tecla do botão, para quem usa leitor de tela (aria-keyshortcuts). */ keys?: string;
 }) {
-  const cls = ['btn', p.primary ? 'btn-primary' : '', p.small ? 'btn-small' : '', p.danger ? 'btn-danger' : ''].filter(Boolean).join(' ');
+  const cls = ['btn', p.primary ? 'btn-primary' : '', p.small ? 'btn-small' : '', p.danger ? 'btn-danger' : '', p.cls ?? ''].filter(Boolean).join(' ');
   return (
-    <button type={p.type ?? 'button'} class={cls} onClick={p.onClick} disabled={p.disabled} title={p.title}>
+    <button type={p.type ?? 'button'} class={cls} onClick={p.onClick} disabled={p.disabled} title={p.title} aria-pressed={p.pressed} aria-keyshortcuts={p.keys}>
       {p.children}
       {p.badge !== undefined && p.badge !== null && p.badge !== 0 ? <span class="btn-badge">{p.badge}</span> : null}
     </button>
@@ -215,15 +218,23 @@ export function closeTopLayer(): boolean {
   return true;
 }
 
-export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
-  // a camada entra na pilha ao abrir e sai ao fechar; o fechamento usa sempre o onClose mais recente
-  const close = useRef(p.onClose);
-  close.current = p.onClose;
+/**
+ * Põe uma camada na pilha do Esc enquanto `active` (uma janela do kit, o modo Marcar da bolsa): o Esc fecha ela antes da
+ * tela. A camada entra ao ligar e sai ao desligar; o fechamento usa sempre o `onClose` mais recente.
+ */
+export function useEscLayer(active: boolean, onClose: () => void): void {
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
+    if (!active) return;
     const layer = { close: () => close.current() };
     layers.push(layer);
     return () => { const i = layers.indexOf(layer); if (i >= 0) layers.splice(i, 1); };
-  }, []);
+  }, [active]);
+}
+
+export function Modal(p: { title: string; children: ComponentChildren; onClose: () => void; actions?: ComponentChildren }) {
+  useEscLayer(true, p.onClose);
   return (
     <div class="modal-backdrop" onClick={p.onClose}>
       <div class="modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={(e) => e.stopPropagation()}>

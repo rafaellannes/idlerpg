@@ -921,3 +921,37 @@ Formato: data — decisão — por quê.
   × 1,2, limitado a 1,35), então ele fica com 132 px, 16% acima do Cavaleiro comum (114 px, tamanho 1,25) e 1,47× a
   heroína; como Aparição ×1,2 ficava com 159 px. Contorno 30,16,27. Sai do `MONSTER_ALIAS`. Na sala de enxame a capa
   da heroína segue destacada ao lado dele (o carmim não precisou ir para o cinza).
+- **Marcar várias peças na bolsa, tela de verdade (F10, 2026-12-11)**, pelo esqueleto aprovado (`prototipo-marcar/`, `f8bca25`)
+  e pelas três decisões do usuário:
+  - **Save 20** (o master está no 19 com a prateleira da F1): a linha da Lixeira guarda `items` (1 ou mais peças) no
+    lugar de `item`. A migração 19 → 20 põe a peça antiga numa lista; ela tolera entrada que já está no formato novo
+    (o save de fixture jogado já nasce assim). Desfazer devolve o lote inteiro, ou nada quando não cabe na bolsa (`err.invFull`).
+  - **Os lotes do Mercador também viram uma linha**: "Vender todos os Comuns" (o ouro) e "Desmanchar Comuns e
+    Encantados" (a fornalha) passaram de uma linha por peça para uma linha só, pelo mesmo `destroyBatch`. Antes, um lote
+    de 30 empurrava para fora as 20 linhas da Lixeira.
+  - **A marca mora no worker, só na sessão** (`Game.bagMarked`, como a escolha do Crisol): `bagMark` com `itemIds`
+    (troca o conjunto), `toggle` (o clique; a UI não manda a lista, que pode estar velha quando dois cliques chegam antes
+    do snapshot) ou `rule` (`common`, `worse`, somando ao que já está marcado). O worker tira travadas e ids que sumiram.
+    A prévia (`bagMarked`: ids, ouro, Cinza, peças de risco com o motivo e o total das outras) vem pronta no snapshot.
+  - **Atalhos pela regra do lote do Mercador** (`batchVictims`: nunca travada, Abrasado nem temperada). "Tudo pior que
+    o equipado" vai até o Primoroso e tira o que é melhor (`isBetter`), como decidido. À mão dá para marcar Abrasado e
+    temperada: aí o lote pede confirmação.
+  - **Risco = Primoroso, Abrasado, melhor que a equipada ou temperada.** `bagBatch` sem `confirm` nem `only: 'safe'`
+    devolve `needsConfirm`; a tela abre a confirmação dela (lista com o motivo; "Voltar", "Vender só as outras N" como
+    principal e "Vender as N" em vermelho) e não a genérica. Depois de "só as outras", as de risco continuam marcadas. O
+    aviso da barra ("12 vendidas: +114 ouro. A Lixeira devolve o lote.") usa a prévia que estava na tela; um teste
+    garante que a carteira sobe exatamente isso.
+  - **Toque longo: 500 ms parado numa peça da bolsa** entra no modo com ela marcada; o clique atrasado do toque é
+    engolido. Mexer o dedo antes continua sendo o arrasto (que arma aos 350 ms). Segurar entre 350 e 500 ms e soltar
+    ainda é o "toque lento" que abre a carta. Os testes de toque que esperavam a carta com o dedo parado 600 e 700 ms
+    passaram a esperar o modo Marcar (decisão do usuário).
+  - **Tecla X** (o M abre os Mapas), com as regras dos atalhos de tela (`isMarkKey`: Shift+X com os atalhos de uma tecla
+    desligados; nunca em campo de texto). Esc sai do modo pela pilha de camadas do kit (`useEscLayer`, que o `Modal`
+    também usa): com a confirmação aberta, o Esc fecha só ela. Sair, trocar de aba ou fechar a tela desmarca tudo.
+  - **"Desmanchar", não "Desmontar"**: o esqueleto dizia "Desmontar", mas o jogo inteiro diz "Desmanchar" (a ação da
+    carta, a fornalha, a Lixeira). Mesma ação, mesma palavra; trocar é uma chave de texto (`bag.disenchant`).
+  - **Marcando, a fornalha e o ouro ficam apagados e desligados** no lugar (a grade não pula sob o dedo do toque longo).
+    Em pé, a barra toma o lugar do trilho (`--trilho-h` maior para a carta e os avisos subirem junto) e a bolsa ganha
+    espaço embaixo para a última fileira rolar acima da barra.
+  - **Foco na confirmação**: entra em "Voltar" e volta, ao fechar, ao botão que a abriu (o `Modal` do kit não move o
+    foco; dívida antiga de todas as janelas do kit).

@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, ruleParams } from './circleRules';
-import type { BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { BagMarkedView, BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef, VowDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -1164,7 +1164,8 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     objective: c ? objective(g, c) : goal('obj.create'),
     filter: filterView(g),
     settings: { ...g.s.settings },
-    trash: g.s.trash.map((t, index) => ({ index, item: itemView(g, t.item, false), action: t.action, got: t.got })),
+    trash: g.s.trash.map((t, index) => ({ index, items: t.items.map((it) => itemView(g, it, false)), action: t.action, got: t.got })),
+    bagMarked: c ? bagMarkedView(g, c) : null,
     bench: benchView(g),
     crucible: crucibleView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
@@ -1198,4 +1199,14 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     },
     seenTips: [...g.s.seenTips],
   };
+}
+
+/** A prévia do lote marcado na bolsa: o que rende e o que pede confirmação (a tela não calcula ouro nem Cinza). */
+function bagMarkedView(g: Game, c: Character): BagMarkedView | null {
+  const items = g.markedItems(c);
+  if (items.length === 0) return null;
+  const sum = (list: Item[]) => ({ gold: list.reduce((n, it) => n + sellPrice(it), 0), ash: list.reduce((n, it) => n + ashValue(it), 0) });
+  const risky = items.map((it) => ({ id: it.id, why: g.bagRisk(it) })).filter((r) => r.why.length > 0);
+  const safe = items.filter((it) => !risky.some((r) => r.id === it.id));
+  return { ids: items.map((i) => i.id), ...sum(items), risky, safe: { count: safe.length, ...sum(safe) } };
 }

@@ -1,0 +1,90 @@
+[
+ {
+  "largura": 1440,
+  "tela": "marcar",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-allowed-role",
+    "count": 1,
+    "nodes": []
+   },
+   {
+    "id": "color-contrast",
+    "count": 20,
+    "nodes": [
+     [
+      ".lote-atalhos > small"
+     ]
+    ]
+   }
+  ],
+  "passes": 40
+ },
+ {
+  "largura": 1440,
+  "tela": "marcar-confirmar",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-allowed-role",
+    "count": 1,
+    "nodes": []
+   },
+   {
+    "id": "color-contrast",
+    "count": 20,
+    "nodes": [
+     [
+      ".lote-atalhos > small"
+     ]
+    ]
+   }
+  ],
+  "passes": 42
+ },
+ {
+  "largura": 360,
+  "tela": "marcar",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-allowed-role",
+    "count": 1,
+    "nodes": []
+   },
+   {
+    "id": "color-contrast",
+    "count": 14,
+    "nodes": [
+     [
+      ".lote-atalhos > small"
+     ]
+    ]
+   }
+  ],
+  "passes": 39
+ },
+ {
+  "largura": 360,
+  "tela": "marcar-confirmar",
+  "violations": [],
+  "incomplete": [
+   {
+    "id": "aria-allowed-role",
+    "count": 1,
+    "nodes": []
+   },
+   {
+    "id": "color-contrast",
+    "count": 14,
+    "nodes": [
+     [
+      ".lote-atalhos > small"
+     ]
+    ]
+   }
+  ],
+  "passes": 41
+ }
+]

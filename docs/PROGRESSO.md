@@ -1134,3 +1134,23 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
 - **Pendente (arena, fora da F8):** o tom azulado de elite (`TIER_TINT`) e a sombra da sala escurecem muito quem tem
   paleta escura (o Conjurador vira silhueta quase preta longe da luz da heroína); a barra de vida dos monstros HD não
   conta a escala de tamanho (`setMonsterScale`) e cai dentro da cabeça de elites e de quem tem tamanho > 1.
+## Marcar várias peças na bolsa, frente F10 (2026-12-11)
+
+- Na bolsa do Equipamento, o botão "Marcar" (tecla X) liga o modo, pelo esqueleto aprovado
+  (`docs/auditoria/2026-12-10-ui/prototipo-marcar/`). No toque, também entra segurando uma peça meio segundo parado.
+  Marcando, o clique marca e desmarca. A peça marcada tem o selo com visto; a travada balança e a barra diz para tirar o
+  cadeado. Os atalhos são "Todos os Comuns", "Tudo pior que o equipado" e "Desmarcar". A barra embaixo mostra a
+  contagem, o ouro e a Cinza que vêm do worker, o aviso e "Vender N", "Desmanchar N" e "Sair (Esc)"; no celular em pé
+  ela fica no lugar do trilho. Com Primoroso, Abrasado, melhor que a equipada ou temperada no lote, abre a confirmação
+  com "só as outras".
+- Worker: comandos `bagMark` e `bagBatch`, prévia `bagMarked` no snapshot. A Lixeira guarda lotes (save 20): o lote é
+  uma linha, e Desfazer devolve todas as peças. Os lotes do Mercador e da fornalha também viram uma linha só.
+- Testes: `tests/sim/bagBatch.test.ts` (propriedades: nunca vende travada; sem confirmar, nunca vende Abrasado, Primoroso,
+  temperada nem a melhor; "só as outras" e Desfazer devolvem exatamente as peças e a carteira; cliques seguidos com
+  `toggle`); `tests/ui/panels/bagMark.test.tsx` (18: modo, X e Shift+X, Esc, travada, atalhos, confirmação e foco,
+  Lixeira, toque longo); `tests/browser/marcar.test.tsx` (1440 e 360: tudo dentro da tela e recebendo o clique, a barra
+  em pé, a última fileira acima dela); migração 19 → 20 em `tests/persist/migrations.test.ts`; testes de toque do
+  Equipamento atualizados para os 500 ms.
+- axe 4.13 no jogo de verdade (modo ligado e confirmação, 1440 e 360): 0 violações. Capturas e relatório em
+  `docs/auditoria/2026-12-11-f10/marcar/`.
+- Pendente: o `Modal` do kit não move o foco (cada janela resolve por conta própria; ver DECISOES).

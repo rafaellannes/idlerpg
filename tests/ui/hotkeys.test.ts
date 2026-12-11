@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyAction, shortcutLabel } from '../../src/ui/hotkeys';
+import { isMarkKey, keyAction, markKeyLabel, shortcutLabel } from '../../src/ui/hotkeys';
 
 const key = (k: string, mods: Partial<{ shiftKey: boolean; ctrlKey: boolean; altKey: boolean; metaKey: boolean; tag: string }> = {}) => ({
   key: k, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, tag: 'BODY', ...mods,
@@ -64,5 +64,18 @@ describe('shortcutLabel', () => {
     // Assert
     expect(on).toBe('I');
     expect(off).toBe('Shift+I');
+  });
+});
+
+describe('isMarkKey: a tecla X do modo Marcar da bolsa', () => {
+  it('segue as regras dos atalhos: X sozinho com uma tecla, Shift+X sem; nunca num campo de texto nem com Ctrl', () => {
+    // Act + Assert
+    expect(isMarkKey(key('x'), true)).toBe(true);
+    expect(isMarkKey(key('x'), false)).toBe(false);
+    expect(isMarkKey(key('X', { shiftKey: true }), false)).toBe(true);
+    expect(isMarkKey(key('x', { tag: 'INPUT' }), true)).toBe(false);
+    expect(isMarkKey(key('x', { ctrlKey: true }), true)).toBe(false);
+    expect(isMarkKey(key('m'), true)).toBe(false);
+    expect([markKeyLabel(true), markKeyLabel(false)]).toEqual(['X', 'Shift+X']);
   });
 });

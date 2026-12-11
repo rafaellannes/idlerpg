@@ -1062,6 +1062,70 @@ small { font-size: var(--fs-s); }
 @keyframes queima0 { 0% { background: #f07a2488; } 100% { background: #0e0c12; } }
 @keyframes queima1 { 0% { background: #f07a2488; } 100% { background: #0e0c12; } }
 .bolsa .trash { max-height: 200px; overflow: auto; }
+/* ══ modo Marcar da bolsa (esqueleto aprovado: docs/auditoria/2026-12-10-ui/prototipo-marcar) ══
+   botão Marcar (tecla X) ao lado dos filtros; marcando, os atalhos tomam o lugar da dica e dos filtros, as peças não
+   marcadas apagam um pouco, a marcada ganha contorno de ouro, fundo de brasa e o selo com visto (desenhado em CSS, sem
+   letra de fonte); a travada fica bem apagada e balança ao ser recusada. A fornalha e o ouro ficam apagados e
+   desligados (no lugar, a grade não pula): o que o lote rende está na barra. */
+.bolsa-direita { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+.bolsa-topo .bolsa-direita .filtros { margin-left: 0; }
+.btn.marcar { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font: var(--fs-l) var(--t-titulo); color: var(--osso); }
+.btn.marcar.on { border-color: var(--brasa); color: #ffc04a; box-shadow: inset 0 0 0 2px #07060a, 0 0 12px #f07a2455; }
+.btn.marcar kbd, .lote-sair kbd { font: var(--fs-s) var(--t-titulo); color: var(--pedra); border: 1px solid #4a3d5c; padding: 0 4px; }
+.lote-atalhos { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lote-atalhos small { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.lote-atalhos .btn { font: var(--fs-m) var(--t-titulo); color: var(--osso); }
+.equip.marcando .bolsa-grade .item { cursor: pointer; filter: brightness(0.72) saturate(0.8); }
+.equip.marcando .bolsa-grade .item.travado { cursor: not-allowed; filter: brightness(0.4) grayscale(0.6); }
+.equip.marcando .bolsa-grade .item.marcado { filter: none; outline: 3px solid #ffc04a; outline-offset: 1px; background: #3a1a10; }
+.equip.marcando .bolsa-grade .item.marcado:focus-visible { outline-color: var(--cyan); }
+.selo-marca { position: absolute; left: -6px; top: -6px; z-index: 1; width: 20px; height: 20px; background: var(--brasa); border: 2px solid #1b0a04; }
+.selo-marca::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #1b0a04; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.item.nega.n0 { animation: nega0 0.3s; } .item.nega.n1 { animation: nega1 0.3s; }
+@keyframes nega0 { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+@keyframes nega1 { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) { .item.nega.n0, .item.nega.n1 { animation: none; } }
+.equip.marcando .alvos { opacity: 0.35; }
+.equip.marcando .fornalha, .equip.marcando .ouro { cursor: default; }
+/* a barra: contagem, o que rende (pronto do worker), o aviso e as ações */
+.lote-barra { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; min-height: 64px; padding: 8px 14px;
+  background: #160f13; border: 2px solid var(--brasa); box-shadow: 0 0 16px #f07a2433, inset 0 0 0 2px #07060a; }
+.lote-conta { display: flex; align-items: baseline; gap: 6px; min-width: 128px; }
+.lote-conta b { font: 700 var(--fs-t)/1 var(--t-titulo); color: #ffc04a; }
+.lote-conta span { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.lote-rende { display: flex; gap: 16px; align-items: center; font: var(--fs-l) var(--t-titulo); }
+.lote-rende.vazia { visibility: hidden; }
+.lote-rende span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lote-rende img { width: auto; height: auto; image-rendering: pixelated; }
+.lote-ouro { color: #ffd84a; } .lote-cinza { color: #d8c8e8; }
+.lote-msg { flex: 1; min-width: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.lote-msg.feito { color: #7cf08a; } .lote-msg.nao { color: #ff8a7a; }
+.lote-acoes { display: flex; gap: 10px; margin-left: auto; }
+.lote-acoes .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: var(--fs-l) var(--t-titulo); color: var(--osso); }
+.lote-acoes .lote-vender { border-color: #a8741a; } .lote-acoes .lote-desmanchar { border-color: #7a5aa8; }
+/* a confirmação: as peças de risco com o motivo */
+.lote-risco { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 6px; max-height: 40vh; overflow: auto; }
+.lote-risco li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; padding: 4px; background: #15111b; }
+.lote-risco .item { width: 44px; height: 44px; cursor: default; }
+.lote-risco b { display: block; font: var(--fs-m) var(--t-titulo); }
+.lote-risco small { font: var(--fs-s) var(--t-titulo); color: #ffc04a; }
+/* os três botões da confirmação não quebram o texto: no celular, o vermelho desce para a linha de baixo */
+.modal:has(.lote-risco) .modal-actions { flex-wrap: wrap; }
+.modal:has(.lote-risco) .modal-actions .btn { white-space: nowrap; }
+/* em pé: a barra toma o lugar do trilho enquanto se marca (o "Sair" dela faz o papel do botão Marcar) */
+.retrato .tela-heroi:has(.equip.marcando) .trilho { display: none; }
+.retrato .jogo:has(.equip.marcando) { --trilho-h: 164px; }
+.retrato .equip.marcando { padding-bottom: 176px; }
+.retrato .equip.marcando .btn.marcar { display: none; }
+.retrato .lote-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; flex-wrap: wrap; gap: 6px 12px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.retrato .lote-conta { min-width: 0; }
+.retrato .lote-rende { gap: 10px; font-size: var(--fs-m); }
+.retrato .lote-msg { flex-basis: 100%; order: 3; }
+.retrato .lote-acoes { order: 4; width: 100%; margin: 0; }
+.retrato .lote-acoes .btn { flex: 1; justify-content: center; padding: 0 8px; font-size: var(--fs-m); }
+.retrato .lote-sair kbd { display: none; }
+@media (pointer: coarse) { .lote-atalhos .btn { min-height: 44px; } }
+.retrato .lote-atalhos .btn { min-height: 44px; }
 /* peça sendo arrastada: o ícone segue o ponteiro */
 .arrasto { position: fixed; z-index: 40; transform: translate(-50%, -50%); pointer-events: none; image-rendering: pixelated;
   filter: drop-shadow(0 4px 6px #000c) drop-shadow(0 0 8px #ffc04a88); }
