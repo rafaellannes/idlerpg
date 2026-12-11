@@ -19,9 +19,14 @@ const DT = 1 / DATA.config.tickRate;
 
 export type FrameFx =
   /** `d`: profundidade do gatilho que causou (número juntado por monstro no tick; sem `d`, golpe direto). */
-  | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h'; d?: number }
+  /**
+   * No golpe direto de uma skill com Insígnias: `ins` (ids), `exec` (levou o bônus do Carrasco) e `extra` (alvo que só a
+   * Corrente alcançou).
+   */
+  | { t: 'hit'; x: number; y: number; v: number; crit: boolean; dt: DmgType; who: 'm' | 'h'; d?: number; ins?: string[]; exec?: boolean; extra?: boolean }
   | { t: 'miss'; x: number; y: number; kind: 'evade' | 'block' }
-  | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean; rk?: number }
+  /** `ins`: Insígnias que a skill carrega; `fresh`: primeiro uso depois de um encaixe. */
+  | { t: 'cast'; skill: string; x: number; y: number; a: number; r: number; len: number; w: number; el?: DmgType; big?: boolean; rk?: number; ins?: string[]; fresh?: boolean }
   /**
    * `by`: quem matou, para o estouro creditar a fonte: `skill:<skill>` (acerto direto ou gatilho de marco da skill),
    * `ins:<Insígnia>`, `u:<Abrasado>`, `node:<talento>`, ou `thorns`, `reflect`, `dot` (doença), `ground` (fenda).
@@ -44,6 +49,8 @@ export type FrameFx =
   | { t: 'chain'; x: number; y: number; n: number }
   /** Gole de poção, com o tipo (a Cura também manda o `heal` com o número). */
   | { t: 'potion'; x: number; y: number; kind: string };
+
+type CastFx = Extract<FrameFx, { t: 'cast' }>;
 
 /** Poção numa vaga do cinto, durante o mapa: cargas, máximo e recarga própria. `when` vem do gatilho escolhido. */
 export interface Flask {
@@ -103,6 +110,8 @@ export interface RunHooks {
   statsWith(extra: Partial<Record<StatKey, number>>): HeroStats;
   /** A heroína usou uma skill (medição: quantas skills diferentes aparecem na primeira hora). */
   onCast(skillId: string): void;
+  /** A skill teve um encaixe desde o último uso? Responde uma vez só por encaixe. */
+  takeFresh?(skillId: string): boolean;
   /** O recorde de estouro da Era subiu (`first20`: foi o 1º estouro de 20+ da Era). */
   onBurstRecord?(run: MapRun, n: number, first20: boolean): void;
 }
@@ -205,6 +214,8 @@ export class MapRun implements TrigHost {
   xpGained = 0;
   goldGained = 0;
   fx: FrameFx[] = [];
+  /** O golpe em curso é num alvo extra da Corrente (marca o número no quadro). */
+  private chainHit = false;
   proj: HeroProj[] = [];
   mproj: MonProj[] = [];
   telegraphs: Telegraph[] = [];
@@ -364,6 +375,14 @@ export class MapRun implements TrigHost {
 
   dropFromEvent(req: { x: number; y: number; items: number; rarityBonus: number; baseId?: string; gold?: number }): void {
     this.hooks.dropFromEvent(this, req);
+  }
+
+  /** Uso de skill no quadro, com o rank, as Insígnias que ela carrega e a marca de encaixe novo. */
+  private pushCast(s: ResolvedSkill, f: Omit<CastFx, 't' | 'rk' | 'skill' | 'ins' | 'fresh'> & { skill?: string }): void {
+    const fx: CastFx = { t: 'cast', rk: rankTier(s.rank), skill: s.def.id, ...f };
+    if (s.insignias.length) fx.ins = s.insignias;
+    if (this.hooks.takeFresh?.(s.def.id)) fx.fresh = true;
+    this.pushFx(fx);
   }
 
   pushFx(f: FrameFx): void {
@@ -741,7 +760,12 @@ export class MapRun implements TrigHost {
         const combo = s.comboEvery > 0 && h.attackCount % s.comboEvery === 0;
         const hitList = this.nearestTargets(target, s.range + 0.6, s.targets);
         const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore: extraMore + (combo ? s.comboMore : 0) });
-        for (const i of hitList) this.hitMonster(i, pk, s, true);
+        // Os últimos da lista são os que só a Corrente alcançou.
+        hitList.forEach((i, k) => {
+          this.chainHit = k >= s.targets - s.addedTargets;
+          this.hitMonster(i, pk, s, true);
+          this.chainHit = false;
+        });
         // Revide: acertar arma a defesa; o próximo golpe recebido em `riposteWindow` s é revidado.
         if (s.riposteWindow > 0 && h.riposteCdT <= 0) h.riposteT = s.riposteWindow;
         if (s.splash > 0) {
@@ -752,7 +776,7 @@ export class MapRun implements TrigHost {
           }
         }
         if (s.fissure > 0) this.ground.push({ x: tx - 0.7, y: ty, x2: tx + 0.7, y2: ty, w: 1.1, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
-        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.range, len: 0, w: s.splash * area, el, big: combo });
+        this.pushCast(s, { x: h.x, y: h.y, a: h.face, r: s.range, len: 0, w: s.splash * area, el, big: combo });
         if (s.projectileEvery > 0 && h.attackCount % s.projectileEvery === 0) {
           this.fireProjectiles(slot, s, h.face, 1, scalePk(pk, 0.8));
         }
@@ -761,7 +785,7 @@ export class MapRun implements TrigHost {
       case 'nova': {
         h.channel = { slot, pulses: s.pulses, t: 0 };
         h.castT = 0;
-        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0, el });
+        this.pushCast(s, { x: h.x, y: h.y, a: h.face, r: s.radius * area, len: s.pulses * s.pulseInterval, w: 0, el });
         if (s.pull) this.pullMonsters(s.radius * area * 1.6);
         if (s.tornado > 0) this.releaseTornadoes(slot, s, this.hitPk(s, { furyHigh, extraMore }));
         break;
@@ -780,7 +804,7 @@ export class MapRun implements TrigHost {
           if (s.fissure > 0) {
             this.ground.push({ x: h.x, y: h.y, x2: h.x + Math.cos(a) * len, y2: h.y + Math.sin(a) * len, w, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
           }
-          this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a, r: 0, len, w, el });
+          this.pushCast(s, { x: h.x, y: h.y, a, r: 0, len, w, el });
         }
         break;
       }
@@ -791,13 +815,13 @@ export class MapRun implements TrigHost {
         for (let k = 0; k < s.aftershocks; k++) {
           this.telegraphs.push({ x: tx, y: ty, r: r + 1 + k * 0.6, t: 0.5 * (k + 1), max: 0.5 * (k + 1), dmg: packetTotal(pk) * 0.5, type: 'phys', kind: 'hero', tier: 'normal', fromHero: true });
         }
-        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: tx, y: ty, a: h.face, r, len: 0, w: 0, el });
+        this.pushCast(s, { x: tx, y: ty, a: h.face, r, len: 0, w: 0, el });
         break;
       }
       case 'projectile': {
         const pk = this.hitPk(s, { furyConsumed, furyHigh, extraMore });
         this.fireProjectiles(slot, s, h.face, s.projectiles, pk);
-        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread, el });
+        this.pushCast(s, { x: h.x, y: h.y, a: h.face, r: 0, len: s.range, w: s.spread, el });
         break;
       }
       case 'leap': {
@@ -828,7 +852,7 @@ export class MapRun implements TrigHost {
           }
         }
         this.cryEffects(s);
-        this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: s.def.id, x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
+        this.pushCast(s, { x: h.x, y: h.y, a: h.face, r: 2.5, len: 0, w: 0 });
         break;
       }
       case 'aura':
@@ -908,7 +932,7 @@ export class MapRun implements TrigHost {
     const h = this.hero;
     h.face = Math.atan2(y - h.y, x - h.x);
     h.leap = { fx: h.x, fy: h.y, tx: x, ty: y, t: 0, max: s.leapTime, slot, chain };
-    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'leap', x: h.x, y: h.y, a: h.face, r: s.radius * this.stats.areaMult, len: Math.hypot(x - h.x, y - h.y), w: 0, el: s.convert?.to });
+    this.pushCast(s, { skill: 'leap', x: h.x, y: h.y, a: h.face, r: s.radius * this.stats.areaMult, len: Math.hypot(x - h.x, y - h.y), w: 0, el: s.convert?.to });
   }
 
   /** Salto no ar: a heroína anda em linha até o ponto e, ao cair, acerta todos em volta. */
@@ -935,7 +959,7 @@ export class MapRun implements TrigHost {
     }
     if (s.furyPerHit > 0) h.fury = Math.min(this.stats.furyMax, h.fury + s.furyPerHit * hits);
     if (s.fissure > 0) this.ground.push({ x: h.x - r * 0.7, y: h.y, x2: h.x + r * 0.7, y2: h.y, w: r * 0.5, dps: packetTotal(pk) * s.fissure, t: 3 + s.fissureDur });
-    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'leap_land', x: h.x, y: h.y, a: h.face, r, len: 0, w: s.fissure > 0 ? r : 0, el: s.convert?.to });
+    this.pushCast(s, { skill: 'leap_land', x: h.x, y: h.y, a: h.face, r, len: 0, w: s.fissure > 0 ? r : 0, el: s.convert?.to });
     if (L.chain > 0) {
       const next = this.leapPoint(s);
       if (next) this.startLeap(L.slot, s, next.x, next.y, L.chain - 1);
@@ -968,7 +992,7 @@ export class MapRun implements TrigHost {
       if (s.ripStun > 0 && m.alive[i] && m.tier[i] < 3) m.stun[i] = Math.max(m.stun[i], s.ripStun);
     }
     this.hooks.onCast('riposte_counter');
-    this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'riposte_counter', x: h.x, y: h.y, a, r: aoe > 0 ? aoe : s.range, len: 0, w: aoe, el: s.convert?.to });
+    this.pushCast(s, { skill: 'riposte_counter', x: h.x, y: h.y, a, r: aoe > 0 ? aoe : s.range, len: 0, w: aoe, el: s.convert?.to });
   }
 
   /** Fim de um buff de skill: a Febre do rank 10 cura por acúmulo; a Marca explode em volta. */
@@ -988,7 +1012,7 @@ export class MapRun implements TrigHost {
       const pk = scalePk(hitDamage(this.stats, main, { convert: s.modeConvert }), s.endEff);
       const r = s.endRadius * this.stats.areaMult;
       this.slamAt(h.x, h.y, r, pk, null);
-      this.pushFx({ t: 'cast', rk: rankTier(s.rank), skill: 'awaken_end', x: h.x, y: h.y, a: h.face, r, len: 0, w: 0, el: s.modeConvert?.to });
+      this.pushCast(s, { skill: 'awaken_end', x: h.x, y: h.y, a: h.face, r, len: 0, w: 0, el: s.modeConvert?.to });
     }
   }
 
@@ -1106,7 +1130,15 @@ export class MapRun implements TrigHost {
     if (!m.aggro[i]) this.aggroPack(m.pack[i]);
     const mainType: DmgType = pk.phys >= Math.max(pk.fire, pk.cold, pk.light) ? 'phys' : pk.fire >= Math.max(pk.cold, pk.light) ? 'fire' : pk.cold >= pk.light ? 'cold' : 'light';
     if (org) this.addTrigNumber(i, dmg, crit, mainType, org.depth);
-    else this.pushFx({ t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' });
+    else {
+      const fx: FrameFx = { t: 'hit', x: m.x[i], y: m.y[i], v: Math.round(dmg), crit, dt: mainType, who: 'm' };
+      if (s?.insignias.length) {
+        fx.ins = s.insignias;
+        if (low && s.executeMore) fx.exec = true;
+        if (this.chainHit) fx.extra = true;
+      }
+      this.pushFx(fx);
+    }
     // Acerto de efeito: roubo de vida, Fúria e chance de doença vêm multiplicados pelo coeficiente.
     const k2 = org ? org.coef : 1;
     const leech = st.noLeech ? 0 : (st.leech + (s?.leech ?? 0)) / 100 * k2;

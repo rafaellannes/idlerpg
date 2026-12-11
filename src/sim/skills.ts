@@ -126,14 +126,36 @@ export interface ResolvedSkill {
   furyFull: boolean;
   awakenStun: number;
   insignias: string[];
+  /** Alvos que só a Insígnia da Corrente somou (a arena desenha a ligação até eles). */
+  addedTargets: number;
+}
+
+/**
+ * Por que a Insígnia não cabe na skill, como chave de texto (`ins.no.*`: "só skills de área", "só com recarga"…), ou
+ * null se cabe. É a única regra de encaixe: o comando recusa com a mesma chave que a tela mostra.
+ */
+export function insigniaRefusal(ins: InsigniaDef, def: SkillDef): string | null {
+  if (def.shape === 'aura') return 'ins.no.aura';
+  if (ins.cooldownOnly) return def.cooldown > 0 ? null : 'ins.no.cooldown';
+  if (ins.allTags && !ins.allTags.every((t) => def.tags.includes(t))) return `ins.no.${ins.allTags.join('_')}`;
+  if (ins.anyTags && !ins.anyTags.some((t) => def.tags.includes(t))) return `ins.no.${ins.anyTags.join('_')}`;
+  return null;
 }
 
 export function insigniaFits(ins: InsigniaDef, def: SkillDef): boolean {
-  if (def.shape === 'aura') return false;
-  if (ins.cooldownOnly) return def.cooldown > 0;
-  if (ins.allTags && !ins.allTags.every((t) => def.tags.includes(t))) return false;
-  if (ins.anyTags && !ins.anyTags.some((t) => def.tags.includes(t))) return false;
-  return true;
+  return insigniaRefusal(ins, def) === null;
+}
+
+export type InsigniaPair = [string | null, string | null];
+
+/**
+ * Onde a Insígnia vai parar. Só um elemento por skill: pedir um segundo no outro encaixe troca o elemento que já está
+ * lá (`swaps` = quem sai), e o encaixe pedido fica como estava. `swaps` null: entra no encaixe `index`.
+ */
+export function socketPlan(pair: Readonly<InsigniaPair>, index: number, insId: string): { index: number; swaps: string | null } {
+  const other = pair[1 - index];
+  const element = (id: string | null | undefined) => !!id && DATA.insigniaById.get(id)?.family === 'element';
+  return element(insId) && element(other) ? { index: 1 - index, swaps: other! } : { index, swaps: null };
 }
 
 const num = (v: number | boolean | undefined, d: number): number => (typeof v === 'number' ? v : d);
@@ -190,6 +212,7 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     executeMoreBelow: 0,
     leech: add('leech'),
     insignias: [],
+    addedTargets: 0,
     critMore: add('critMore'),
     comboEvery: num(sets.comboEvery, 0),
     comboMore: num(sets.comboMore, 0),
@@ -247,6 +270,8 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     if (!id) continue;
     const ins = DATA.insigniaById.get(id);
     if (!ins || !insigniaFits(ins, def)) continue;
+    // Um elemento por skill (o comando já garante; aqui vale para um save antigo com dois).
+    if (ins.family === 'element' && r.insignias.some((x) => DATA.insigniaById.get(x)?.family === 'element')) continue;
     r.insignias.push(id);
     for (const [t, v] of Object.entries(ins.more ?? {})) r.more[t as DmgType] += v ?? 0;
     r.areaMore += ins.areaMore ?? 0;
@@ -257,6 +282,7 @@ export function resolveSkill(def: SkillDef, rank: number, insigniaIds: readonly 
     r.ignite += ins.ignite ?? 0;
     r.shock += ins.shock ?? 0;
     r.targets += ins.addTargets ?? 0;
+    r.addedTargets += ins.addTargets ?? 0;
     r.pierce += ins.addTargets ?? 0;
     r.speedMore += ins.speedMore ?? 0;
     cdMore += ins.cdMore ?? 0;
@@ -426,23 +452,4 @@ export function mainDps(stats: HeroStats, s: ResolvedSkill | null): number {
   // Choque: acúmulos médios num alvo que apanha sem parar.
   const shockStacks = pk.light > 0 ? Math.min(A.shock.maxStacks, (Math.min(1, ch.shock) * A.shock.duration) / time) : 0;
   return ((hit + dots) * (1 + A.shock.takenPerStack * shockStacks)) / time;
-}
-
-/**
- * Insígnia de presente para a skill principal: sorteada por `roll` (0–1) entre as que cabem nela e aumentam o DPS dela
- * em pelo menos 5% agora (a primeira Insígnia tem de mostrar efeito; as de conversão reduziam o dano físico do
- * começo). Sem nenhuma assim, a de maior ganho.
- */
-export function giftInsignia(c: Character, stats: HeroStats, roll: number): string {
-  const all = DATA.insignias.insignias;
-  const sid = c.loadout[0];
-  if (!sid) return all[Math.min(all.length - 1, Math.floor(roll * all.length))]!.id;
-  const def = skillDef(sid);
-  const rank = Math.max(1, c.tree[sid] ?? 1);
-  const base = mainDps(stats, resolveSkill(def, rank, [null, null]));
-  const scored = all.filter((i) => insigniaFits(i, def))
-    .map((i) => ({ id: i.id, gain: base > 0 ? mainDps(stats, resolveSkill(def, rank, [i.id, null])) / base - 1 : 0 }));
-  const good = scored.filter((s) => s.gain >= 0.05);
-  if (good.length) return good[Math.min(good.length - 1, Math.floor(roll * good.length))]!.id;
-  return scored.toSorted((a, b) => b.gain - a.gain)[0]?.id ?? all[0]!.id;
 }

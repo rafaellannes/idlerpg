@@ -313,7 +313,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                   {...tip((at) => ({ color: '#c07af0', title: names.ins(o.id), base: t('skl.stored', { n: o.count }), text: t(`ins.${o.id}.desc`, paramText(o.params)), note: t('skl.gemHelp'), preview: o.preview, at }))}>
                   {insGlyph(o.id) ? <img src={insGlyph(o.id)} alt="" /> : null}
                   {o.count > 1 ? <b class="num">{o.count}</b> : null}
-                  {o.gain > 0 ? <span class="seta" aria-hidden="true">▲</span> : null}
+                  {o.gain.single > 0 ? <span class="seta" aria-hidden="true">▲</span> : null}
                 </button>
               ))}
             </div>

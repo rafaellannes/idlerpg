@@ -586,3 +586,10 @@ Formato: data — decisão — por quê.
   subindo e um som próprio (moeda e sino, `sfx 'merchant'`); no chão fica um brilho de lanterna com uma pilha de moedas no
   lugar reservado para a figura da F8. O Mercador voltou ao menu do HUD; com 9 ou 10 botões o menu do celular em pé fica em
   duas linhas e a arena encolhe 46 px (`--nav-h`, `--arena-h`) para o objetivo continuar à vista.
+- **Insígnias A–D na simulação (2026-12-11, F13)**:
+  - **Motivo**: `insigniaRefusal` é a única regra de encaixe; o comando recusa com a mesma chave `ins.no.*` que a tela mostra (`err.insigniaTags` saiu).
+  - **Um elemento por skill**: o segundo, no outro encaixe, pede `confirm.swapElement` e, confirmado, entra no lugar do primeiro (o outro encaixe fica). O mesmo elemento duas vezes é `err.elementTwice`. Num save antigo com dois, vale o primeiro. A conversão do marco continua pela regra de `mergeConvert`. `CommandResult` ganhou `errParams` (valores são chaves de texto).
+  - **Prévia**: `clear` é uma estimativa média num grupo de referência (`config.json → insigniaPreview`: 8 monstros num raio de 3, cada um com 4 golpes de vida; reencadeamento até 0,8), com área, alvos, recarga, execução (na fração de vida abaixo do limite) e gatilhos (chance × coeficiente da skill, `icd`, encadeamento do abate pelo `procCoef`). `single` e `clear` são relativos; `defense` é diferença de fração (vida roubada por segundo + tempo atordoado). Buffs e auras ficam em 0 (Ritmo e Constância neles não marcam nada).
+  - **Presente**: o Estopim fixo de `onboarding.json` não muda; só o sorteio sem ele passou a escolher por `clear`.
+  - **Quadro**: `ins` (ids) no `cast` e no `hit` direto; `fresh` no 1º uso depois de um encaixe (só da sessão); `exec` no golpe com o bônus do Carrasco; `extra` no alvo que só a Corrente alcança. Nada disso muda o RNG: o golden de 10 min não mudou. Save não mudou.
+  - **Em `src/ui`**: só o mínimo para não quebrar: a seta lê `gain.single` e o `useAct` confirma o `setInsignia`.

@@ -1,4 +1,5 @@
-import type { Atmosphere, DmgType, FilterConfig, SlotId, StatKey, TradeId } from '../data/schemas';
+import type { Atmosphere, DmgType, FilterConfig, InsigniaFamily, SlotId, StatKey, TradeId } from '../data/schemas';
+import type { InsigniaGain } from '../sim/insigniaPreview';
 import type { FrameFx, RunPhase } from '../sim/combat';
 import type { EventView } from '../sim/events/types';
 import type { CheckResult, DeathSummary, MapReport, Need, Toast } from '../sim/game';
@@ -213,8 +214,19 @@ export interface SkillView {
   dps: number;
   milestones: MilestoneView[];
   insignias: [string | null, string | null];
-  /** Insígnias guardadas que cabem na skill, com o ganho de DPS ao encaixar no 1º encaixe livre (fração). */
-  insigniaOptions: { id: string; count: number; gain: number; params: Record<string, number>; preview: { dps: number; life: number; ehp: number } }[];
+  /**
+   * Todas as Insígnias contra esta skill: a família, por que não cabe (chave `ins.no.*`; null = cabe) e do que depende
+   * (a chance atual da skill; `warn` é a chave do aviso quando ela é 0).
+   */
+  insigniaRules: {
+    id: string; family: InsigniaFamily; reason: string | null;
+    need: { kind: 'shock' | 'crit'; chance: number; warn: string | null } | null;
+  }[];
+  /**
+   * Insígnias guardadas que cabem na skill, com o ganho ao encaixar no 1º encaixe livre (`single` e `clear` relativos,
+   * `defense` em fração) e, se for um segundo elemento, o que sai (`swaps`).
+   */
+  insigniaOptions: { id: string; count: number; gain: InsigniaGain; swaps: string | null; params: Record<string, number>; preview: { dps: number; life: number; ehp: number } }[];
   /** Números das Insígnias encaixadas, para descrever o efeito. */
   socketedParams: Record<string, Record<string, number>>;
   /** Como a IA usa a skill e quanto custa (para explicar Área, Buff/Aura e Suprema). */
@@ -487,7 +499,7 @@ export type WorkerMessage =
   | { type: 'ready'; testMode: boolean }
   | { type: 'frame'; frame: FrameSnapshot }
   | { type: 'state'; state: StateSnapshot }
-  | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; needsConfirm?: boolean } }
+  | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; errParams?: Record<string, string>; needsConfirm?: boolean } }
   | { type: 'saved'; at: number }
   | { type: 'saveFailed'; message: string }
   /**

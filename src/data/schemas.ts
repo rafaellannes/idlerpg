@@ -184,6 +184,12 @@ export const configSchema = z.object({
   telemetryMapWindow: z.number().int(),
   bonusZoneMinutes: z.number(),
   aiReactTime: z.number(),
+  /**
+   * Prévia das Insígnias (`sim/insigniaPreview.ts`): grupo de `group` monstros espalhados num círculo de raio `groupRadius`;
+   * cada um morre com `victimHits` golpes da skill como está. `maxChain`: teto do reencadeamento de gatilhos de abate.
+   * `giftMinGain`: ganho mínimo de limpeza para a Insígnia de presente sorteada.
+   */
+  insigniaPreview: z.object({ group: z.number().int().min(1), groupRadius: z.number().positive(), victimHits: z.number().positive(), maxChain: z.number().min(0).max(0.95), giftMinGain: z.number().min(0) }),
   /** Ordens de forja: fração do ouro que a automação nunca gasta. */
   autoForge: z.object({ keepGold: z.number().min(0).max(1) }),
   /** Laboratório de teste: níveis por clique e materiais dados (só no modo de desenvolvimento ou de teste). */
@@ -409,7 +415,12 @@ export const classesSchema = z.object({
   classes: z.array(classDef).min(1),
 });
 
+export const INSIGNIA_FAMILIES = ['force', 'element', 'trigger'] as const;
+export type InsigniaFamily = (typeof INSIGNIA_FAMILIES)[number];
+
 const insigniaDef = z.object({
+  /** Força muda números; elemento converte o dano (uma por skill); gatilho faz algo acontecer. */
+  family: z.enum(INSIGNIA_FAMILIES),
   id: z.string(),
   anyTags: z.array(z.string()).optional(),
   allTags: z.array(z.string()).optional(),
@@ -435,7 +446,10 @@ const insigniaDef = z.object({
   triggers: triggerList,
 });
 export type InsigniaDef = z.infer<typeof insigniaDef>;
-export const insigniasSchema = z.object({ insignias: z.array(insigniaDef) });
+export const insigniasSchema = z.object({
+  insignias: z.array(insigniaDef.refine((i) => (i.family === 'element') === !!i.convert && (i.family === 'trigger') === !!i.triggers?.length,
+    'family não bate com o que a Insígnia faz (elemento converte, gatilho tem triggers)')),
+});
 
 /**
  * Golpe de chefe, sempre com aviso no chão (menos a invocação). slam: pancada onde a heroína está; summon: chama

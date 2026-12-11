@@ -151,7 +151,7 @@ describe('Game: comandos', () => {
     const g = makeGame();
     g.eco.grant('ins:brutality', 1, 'test');
     g.eco.grant('ins:duration', 1, 'test');
-    expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'duration' }).err).toBe('err.insigniaTags');
+    expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'duration' }).err).toBe('ins.no.duration_buff');
     expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' }).ok).toBe(true);
     expect(g.eco.balance('ins:brutality')).toBe(0);
     expect(g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: null }).ok).toBe(true);

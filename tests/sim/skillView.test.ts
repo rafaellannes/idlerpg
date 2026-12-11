@@ -28,7 +28,7 @@ describe('tree.skills (o que a janela de Skills mostra)', () => {
 
     // Assert
     const b = cleave.insigniaOptions.find((o) => o.id === 'brutality')!;
-    expect(b.gain).toBeGreaterThan(0.1);
+    expect(b.gain.single).toBeGreaterThan(0.1);
     expect(b.params.more_phys).toBeCloseTo(0.3);
   });
 

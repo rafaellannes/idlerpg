@@ -21,7 +21,8 @@ import {
   type Automation, type OnboardingHost,
 } from './onboarding';
 import { PRESETS, planAttrSequence, spendAttrs, spendSkills, type BuildPreset } from './bot';
-import { giftInsignia, insigniaFits, loadoutSkills, mainDps, skillRankCap } from './skills';
+import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, skillRankCap, socketPlan } from './skills';
+import { giftInsignia } from './insigniaPreview';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { resolveTriggers } from './triggers';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
@@ -416,6 +417,9 @@ export class Game {
     this.run.trig.setTriggers(resolveTriggers(c, skills));
   }
 
+  /** Skills com encaixe novo: o próximo uso sai marcado no quadro (`fresh`). Só da sessão, não vai para o save. */
+  private readonly freshSockets = new Set<string>();
+
   private readonly hooks: RunHooks = {
     onKill: (run, info) => this.onKill(run, info),
     onDeath: (run, info) => this.onDeath(run, info),
@@ -429,6 +433,7 @@ export class Game {
     ruptureChoice: () => this.s.settings.ruptureChoice,
     statsWith: (extra) => computeStats(this.needChar(), { extraMods: extra }),
     onCast: (skillId) => { this.skillUse[skillId] = (this.skillUse[skillId] ?? 0) + 1; },
+    takeFresh: (skillId) => this.freshSockets.delete(skillId),
     onBurstRecord: (_run, n, first20) => {
       const b = this.s.era.burst;
       b.record = Math.max(b.record, n);
@@ -1426,7 +1431,7 @@ export class Game {
         this.refreshRun();
         return { ok: true };
       }
-      case 'setInsignia': return cmd.insigniaId ? this.counted(this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId), 'socket')
+      case 'setInsignia': return cmd.insigniaId ? this.counted(this.setInsignia(c, cmd.skillId, cmd.index, cmd.insigniaId, cmd.confirm), 'socket')
         : this.setInsignia(c, cmd.skillId, cmd.index, null);
       case 'setAi': {
         c.ai = cmd.ai;
@@ -2044,19 +2049,30 @@ export class Game {
     return { ok: true };
   }
 
-  private setInsignia(c: Character, skillId: string, index: number, insId: string | null): CommandResult {
+  /** Encaixa ou tira uma Insígnia. Um segundo elemento na skill só entra com `confirm`, no lugar do primeiro. */
+  private setInsignia(c: Character, skillId: string, index: number, insId: string | null, confirm = false): CommandResult {
     const def = skillDef(skillId);
     const pair: [string | null, string | null] = c.insignias[skillId] ?? [null, null];
-    const old = pair[index] ?? null;
+    let at = index as 0 | 1;
     if (insId) {
       const ins = DATA.insigniaById.get(insId);
       if (!ins) return { ok: false, err: 'err.unknown' };
-      if (!insigniaFits(ins, def)) return { ok: false, err: 'err.insigniaTags' };
+      const reason = insigniaRefusal(ins, def);
+      if (reason) return { ok: false, err: reason };
+      if (this.eco.balance(`ins:${insId}`) < 1) return { ok: false, err: 'err.noInsignia' };
+      const plan = socketPlan(pair, at, insId);
+      if (plan.swaps === insId) return { ok: false, err: 'err.elementTwice' };
+      if (plan.swaps && !confirm) {
+        return { ok: false, err: 'confirm.swapElement', errParams: { from: `ins.${plan.swaps}`, to: `ins.${insId}` }, needsConfirm: true };
+      }
+      at = plan.index as 0 | 1;
       if (!this.eco.spend([{ kind: `ins:${insId}`, amount: 1 }], 'socketInsignia')) return { ok: false, err: 'err.noInsignia' };
     }
+    const old = pair[at];
     if (old) this.eco.grant(`ins:${old}`, 1, 'unsocketInsignia');
-    pair[index as 0 | 1] = insId;
+    pair[at] = insId;
     c.insignias[skillId] = pair;
+    if (insId) this.freshSockets.add(skillId);
     this.refreshRun();
     return { ok: true };
   }

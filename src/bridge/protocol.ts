@@ -35,7 +35,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('refundSkill'), skillId: z.string() }),
   z.object({ type: z.literal('setLoadout'), slot: z.number().int().min(0).max(3), skillId: z.string().nullable() }),
   z.object({ type: z.literal('chooseBranch'), skillId: z.string(), at: z.number().int(), optionId: z.string() }),
-  z.object({ type: z.literal('setInsignia'), skillId: z.string(), index: z.number().int().min(0).max(1), insigniaId: z.string().nullable() }),
+  z.object({ type: z.literal('setInsignia'), skillId: z.string(), index: z.number().int().min(0).max(1), insigniaId: z.string().nullable(), confirm: z.boolean().optional() }),
   z.object({ type: z.literal('setAi'), ai: aiSchema }),
   z.object({ type: z.literal('setFilter'), preset: z.string(), custom: filterConfigSchema.optional() }),
   z.object({ type: z.literal('undoTrash'), index: z.number().int().min(0) }),
@@ -76,5 +76,7 @@ export type Command = z.infer<typeof commandSchema>;
 export interface CommandResult {
   ok: boolean;
   err?: string;
+  /** Parâmetros do texto de `err`; cada valor é outra chave de texto, que a UI traduz. */
+  errParams?: Record<string, string>;
   needsConfirm?: boolean;
 }

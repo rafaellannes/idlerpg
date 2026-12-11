@@ -71,7 +71,8 @@ export function useAct(): (cmd: Command) => Promise<CommandResult> {
     const r = await client.send(cmd);
     if (!r.ok && r.needsConfirm && r.err) {
       const again = withConfirm(cmd);
-      if (again) askConfirm(t(r.err), () => void client.send(again));
+      const params = Object.fromEntries(Object.entries(r.errParams ?? {}).map(([k, key]) => [k, t(key)]));
+      if (again) askConfirm(t(r.err, params), () => void client.send(again));
     } else if (!r.ok && r.err) {
       pushLocalToast(r.err, 'warn');
     }
@@ -83,6 +84,7 @@ function withConfirm(cmd: Command): Command | null {
   switch (cmd.type) {
     case 'disenchant': return { ...cmd, confirm: true };
     case 'craft': return { ...cmd, confirm: true };
+    case 'setInsignia': return { ...cmd, confirm: true };
     default: return null;
   }
 }

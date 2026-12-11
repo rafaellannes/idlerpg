@@ -42,5 +42,6 @@
   "telemetryMapWindow": 20,
   "bonusZoneMinutes": 30,
   "aiReactTime": 0.5,
+  "insigniaPreview": { "group": 8, "groupRadius": 3, "victimHits": 4, "maxChain": 0.8, "giftMinGain": 0.05 },
   "autoProgress": { "advanceAfter": 8, "fallbackAfter": 2, "maxFailedChecks": 0, "levelSlack": 1, "dpsFloor": 0.8 }
 }

@@ -1,21 +1,21 @@
 {
   "insignias": [
-    { "id": "brutality", "anyTags": ["physical"], "more": { "phys": 0.3 } },
-    { "id": "wide", "anyTags": ["area"], "areaMore": 0.4 },
-    { "id": "bleed", "allTags": ["attack", "physical"], "bleed": 0.6 },
-    { "id": "conv_light", "anyTags": ["attack"], "convert": { "to": "light", "pct": 0.6 }, "shock": 0.1 },
-    { "id": "conv_fire", "anyTags": ["attack"], "convert": { "to": "fire", "pct": 0.6 }, "more": { "fire": 0.1 }, "ignite": 0.25 },
-    { "id": "conv_cold", "anyTags": ["attack"], "convert": { "to": "cold", "pct": 0.6 }, "more": { "cold": 0.1 }, "chill": 0.15 },
-    { "id": "chain", "anyTags": ["melee", "projectile"], "addTargets": 1 },
-    { "id": "haste", "anyTags": ["attack"], "speedMore": 0.2 },
-    { "id": "quick_cd", "cooldownOnly": true, "cdMore": -0.25 },
-    { "id": "execute", "anyTags": ["attack"], "executeMore": 0.5, "executeBelow": 0.35 },
-    { "id": "stun", "anyTags": ["melee"], "stunChance": 0.2 },
-    { "id": "vamp", "anyTags": ["attack"], "leech": 2 },
-    { "id": "duration", "anyTags": ["duration", "buff"], "durationMore": 0.4 },
-    { "id": "spark", "anyTags": ["attack"], "triggers": [{ "id": "ins_spark", "on": "shock", "effect": "arc", "dmg": { "from": "hit", "eff": 0.3, "type": "light" }, "jumps": 2, "range": 2.5, "chance": 0.5, "icd": 0, "procCoef": 0.4 }] },
-    { "id": "shatter", "anyTags": ["attack"], "triggers": [{ "id": "ins_shatter", "on": "crit", "effect": "shards", "dmg": { "from": "hit", "eff": 0.25 }, "count": 4, "speed": 8, "range": 3, "pierce": 0, "chance": 0.5, "icd": 0.3, "procCoef": 0.5 }] },
-    { "id": "embers", "anyTags": ["attack"], "triggers": [{ "id": "ins_embers", "on": "kill", "effect": "embers", "dmg": { "from": "victimLife", "eff": 0.08, "type": "fire" }, "radius": 1.2, "duration": 3, "chance": 0.35, "icd": 0, "procCoef": 0.3 }] },
-    { "id": "fuse", "anyTags": ["attack"], "triggers": [{ "id": "ins_fuse", "on": "kill", "effect": "explode", "dmg": { "from": "victimLife", "eff": 1 }, "radius": 2.2, "chance": 0.5, "icd": 0, "procCoef": 0.85 }] }
+    { "id": "brutality", "family": "force", "anyTags": ["physical"], "more": { "phys": 0.3 } },
+    { "id": "wide", "family": "force", "anyTags": ["area"], "areaMore": 0.4 },
+    { "id": "bleed", "family": "force", "allTags": ["attack", "physical"], "bleed": 0.6 },
+    { "id": "conv_light", "family": "element", "anyTags": ["attack"], "convert": { "to": "light", "pct": 0.6 }, "shock": 0.1 },
+    { "id": "conv_fire", "family": "element", "anyTags": ["attack"], "convert": { "to": "fire", "pct": 0.6 }, "more": { "fire": 0.1 }, "ignite": 0.25 },
+    { "id": "conv_cold", "family": "element", "anyTags": ["attack"], "convert": { "to": "cold", "pct": 0.6 }, "more": { "cold": 0.1 }, "chill": 0.15 },
+    { "id": "chain", "family": "force", "anyTags": ["melee", "projectile"], "addTargets": 1 },
+    { "id": "haste", "family": "force", "anyTags": ["attack"], "speedMore": 0.2 },
+    { "id": "quick_cd", "family": "force", "cooldownOnly": true, "cdMore": -0.25 },
+    { "id": "execute", "family": "force", "anyTags": ["attack"], "executeMore": 0.5, "executeBelow": 0.35 },
+    { "id": "stun", "family": "force", "anyTags": ["melee"], "stunChance": 0.2 },
+    { "id": "vamp", "family": "force", "anyTags": ["attack"], "leech": 2 },
+    { "id": "duration", "family": "force", "anyTags": ["duration", "buff"], "durationMore": 0.4 },
+    { "id": "spark", "family": "trigger", "anyTags": ["attack"], "triggers": [{ "id": "ins_spark", "on": "shock", "effect": "arc", "dmg": { "from": "hit", "eff": 0.3, "type": "light" }, "jumps": 2, "range": 2.5, "chance": 0.5, "icd": 0, "procCoef": 0.4 }] },
+    { "id": "shatter", "family": "trigger", "anyTags": ["attack"], "triggers": [{ "id": "ins_shatter", "on": "crit", "effect": "shards", "dmg": { "from": "hit", "eff": 0.25 }, "count": 4, "speed": 8, "range": 3, "pierce": 0, "chance": 0.5, "icd": 0.3, "procCoef": 0.5 }] },
+    { "id": "embers", "family": "trigger", "anyTags": ["attack"], "triggers": [{ "id": "ins_embers", "on": "kill", "effect": "embers", "dmg": { "from": "victimLife", "eff": 0.08, "type": "fire" }, "radius": 1.2, "duration": 3, "chance": 0.35, "icd": 0, "procCoef": 0.3 }] },
+    { "id": "fuse", "family": "trigger", "anyTags": ["attack"], "triggers": [{ "id": "ins_fuse", "on": "kill", "effect": "explode", "dmg": { "from": "victimLife", "eff": 1 }, "radius": 2.2, "chance": 0.5, "icd": 0, "procCoef": 0.85 }] }
   ]
 }

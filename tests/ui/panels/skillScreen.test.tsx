@@ -306,6 +306,25 @@ describe('Skills: Insígnias', () => {
     expect([...container.querySelectorAll('.encaixe')].map((e) => e.classList.contains('recebe'))).toEqual([true, false]);
   });
 
+  it('um segundo elemento pergunta pelo nome o que sai e o que entra, e reenvia confirmado', async () => {
+    // Arrange
+    const state = hero((g) => { g.eco.grant('ins:conv_fire', 1, 'teste'); });
+    const sent: Command[] = [];
+    const client: GameClient = { ...fakeClient().client, send: (cmd) => { sent.push(cmd); return Promise.resolve(sent.length > 1 ? { ok: true }
+      : { ok: false, err: 'confirm.swapElement', errParams: { from: 'ins.conv_light', to: 'ins.conv_fire' }, needsConfirm: true }); } };
+    mount(state, client);
+
+    // Act
+    fireEvent.dblClick(screen.getByRole('button', { name: /^Insígnia da Brasa, 1/ }));
+    await new Promise((r) => setTimeout(r, 0));
+    const asked = confirmRequest.value!.message;
+    confirmRequest.value!.onYes();
+
+    // Assert
+    expect(asked).toBe('Só cabe um elemento por skill. Trocar Insígnia do Trovão por Insígnia da Brasa?');
+    expect(sent[1]).toEqual({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'conv_fire', confirm: true });
+  });
+
   it('o botão direito (ou Delete) no encaixe tira a Insígnia e guarda', () => {
     // Arrange
     const state = hero((g) => { g.eco.grant('ins:brutality', 1, 'teste'); g.apply({ type: 'setInsignia', skillId: 'cleave', index: 0, insigniaId: 'brutality' }); });
@@ -335,8 +354,8 @@ describe('Skills: Insígnias', () => {
     // Assert
     const gems = [...container.querySelectorAll<HTMLElement>('.gema')];
     expect(gems.length).toBe(options.length);
-    expect(options.some((o) => o.gain > 0)).toBe(true);
-    for (const [i, o] of options.entries()) expect(!!gems[i]!.querySelector('.seta')).toBe(o.gain > 0);
+    expect(options.some((o) => o.gain.single > 0)).toBe(true);
+    for (const [i, o] of options.entries()) expect(!!gems[i]!.querySelector('.seta')).toBe(o.gain.single > 0);
   });
 
   it('com o mouse numa Insígnia, a carta mostra o efeito e a prévia do worker', () => {

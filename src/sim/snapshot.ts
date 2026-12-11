@@ -11,7 +11,8 @@ import { attrSourceMods, modSources, originParts, type OriginPart } from './orig
 import {
   affixValue, ashValue, baseOf, baseStats, bestTierForIlvl, maxAffixes, resolveAffix, sellPrice,
 } from './items';
-import { insigniaFits, loadoutSkills, mainDps, resolveSkill, skillRankCap } from './skills';
+import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, resolveSkill, skillRankCap, socketPlan } from './skills';
+import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigniaPreview';
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, effectiveRes, skillDef, type HeroStats } from './stats';
 import { automationProgress, automationUnlocked, type Automation } from './onboarding';
@@ -392,13 +393,28 @@ function skillViews(g: Game, c: Character): SkillView[] {
     const dpsOf = (ins: readonly (string | null)[]) => (rankWithItems > 0 && def.tags.includes('attack') ? mainDps(stats, resolveSkill(def, rankWithItems, ins, choices)) : 0);
     const dps = dpsOf(pair);
     const free = pair[0] === null ? 0 : pair[1] === null ? 1 : 0;
+    const current = resolveSkill(def, Math.max(1, rankWithItems), pair, choices);
+    const insigniaRules = DATA.insignias.insignias.map((ins) => {
+      const reason = insigniaRefusal(ins, def);
+      const need = reason ? null : insigniaNeed(stats, current, ins.id);
+      return {
+        id: ins.id, family: ins.family, reason,
+        need: need ? { ...need, warn: need.chance > 0 ? null : `ins.needs.${need.kind}.none` } : null,
+      };
+    });
+    const life = referenceLife(stats, current);
+    const before = measure(stats, current, life);
     const insigniaOptions = DATA.insignias.insignias
       .filter((ins) => insigniaFits(ins, def) && g.eco.balance(`ins:${ins.id}`) > 0)
+      // O elemento que já está na skill não é opção de novo.
+      .filter((ins) => socketPlan(pair, free, ins.id).swaps !== ins.id)
       .map((ins) => {
+        const plan = socketPlan(pair, free, ins.id);
         const next: [string | null, string | null] = [...pair];
-        next[free] = ins.id;
+        next[plan.index] = ins.id;
         return {
-          id: ins.id, count: g.eco.balance(`ins:${ins.id}`), gain: dps > 0 ? dpsOf(next) / dps - 1 : 0, params: insigniaParams(ins.id),
+          id: ins.id, count: g.eco.balance(`ins:${ins.id}`), params: insigniaParams(ins.id), swaps: plan.swaps,
+          gain: rankWithItems > 0 ? gainOf(before, measure(stats, resolveSkill(def, rankWithItems, next, choices), life)) : NO_GAIN,
           // os três números da ficha com ela no 1º encaixe livre (tela de Skills)
           preview: g.previewChar((x) => ({ ...x, insignias: { ...x.insignias, [def.id]: next } })),
         };
@@ -412,6 +428,7 @@ function skillViews(g: Game, c: Character): SkillView[] {
         options: r.options ? r.options.map((o, k) => ({ id: o.id, chosen: choices[String(r.at)] ? choices[String(r.at)] === o.id : k === 0, params: stepParams(o) })) : null,
       })),
       insignias: [pair[0], pair[1]],
+      insigniaRules,
       insigniaOptions,
       socketedParams: Object.fromEntries(pair.filter((x): x is string => !!x).map((id) => [id, insigniaParams(id)])),
       use: {

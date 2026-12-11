@@ -7,6 +7,15 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 **Fase 1 (MVP) em construção.** Ordem pedida no design: arquitetura → Fase 1 jogável → simulador → parar e
 pedir revisão antes da Fase 2.
 
+**Insígnias, partes A–D na simulação (F13, 2026-12-11; `docs/analise-insignias-2026-12-11.md`)**:
+- famílias (`force`, `element`, `trigger`) e um elemento por skill, com confirmação para trocar;
+- cada skill do snapshot manda `insigniaRules` (cabe ou o motivo em palavras; dependência de choque ou crítico com a chance atual);
+- `insigniaOptions[].gain` virou `{ single, clear, defense }` (`sim/insigniaPreview.ts`); o presente sorteado escolhe por `clear`;
+- o quadro da arena marca `ins`, `fresh`, `exec` e `extra` para a F3b.
+
+Falta: a tela (F10: mostrar família, motivo, aviso e os três números; a seta ainda olha só `single`), a prateleira (F1) e os
+efeitos (F3b). Achado em aberto: a Corrente cabe em Redemoinho, Onda Sísmica, Salto e Desencadear e não faz nada neles.
+
 ## Plano (atualizado em 2026-12-09)
 
 Ordem combinada com o usuário. Cada etapa termina com testes unitários e de navegador, simulador, personas, teste
