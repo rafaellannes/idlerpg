@@ -370,3 +370,45 @@ demais esconde o que importa na mecânica, então a carga precisa continuar leg�
       na arena, não só na ficha).
 - Contrato ético: nenhum efeito novo esconde a heroína nem pisca forte ("Reduzir tremidas e flashes" para o pulso, o reflexo
       e as faíscas; a intensidade dos efeitos apaga as brasas só até a metade, porque elas são informação).
+
+### Horda legível: How Many Dudes? (referência do usuário, 2026-12-11; só nota, sem código)
+
+Fonte: página da Steam (app 3934270: descrição, trailer e 10 capturas) e a [entrevista na Kotaku](https://kotaku.com/how-many-dudes-crashlands-butterscotch-shenanigans-interview-2000652567).
+Roguelike autobattler de esquadrão (Butterscotch Shenanigans, 2026) em que centenas de unidades brigam numa arena redonda.
+O que mantém a tela legível com 200+ unidades e sangue:
+
+- **A pergunta do jogo é um número.** Antes da luta, o cartão mostra os dois lados contados ("269 Gansos-canadenses" contra
+  "10 Panteras"). Na luta, o HUD conta "53/101 Caras" e tem uma barra de vida por tipo de unidade, com o ícone e a
+  contagem. O número é o gancho e o placar ao mesmo tempo.
+- **Contorno escuro grosso em toda unidade** e uma cor de massa por tipo (os bebês laranja, os vikings vermelhos, os
+  alienígenas verdes). A multidão se lê como manchas de cor separadas, não como indivíduos, e o golpe é uma estrela branca
+  que aparece em qualquer uma delas.
+- **O chão guarda a luta.** As poças de sangue (vermelho saturado sobre um chão claro e liso) ficam a rodada inteira. Na
+  rodada 69 o chão é o registro de onde a briga foi mais feia, sem nenhum texto.
+- **Um evento grande fica em cima da multidão, não sobre ela.** A explosão "cogumelo" sobe acima do bolo de unidades, e
+  um anel vermelho no chão marca a área. As unidades embaixo continuam desenhadas e contornadas.
+- **Onde difere de nós:** eles não têm uma heroína para achar: a câmera é fixa, todas as unidades valem igual e o jogador
+  só assiste ao esquadrão. Também usam um chão claro e liso com arte vetorial cartunesca e cores chapadas. Nós usamos pixel
+  art 16 px em salas escuras, com uma personagem que precisa ficar visível em qualquer quadro. Logo, contraste de valor
+  (claro sobre escuro) e não de matiz, e nada de cobrir o centro.
+
+Ideias concretas para o Oathbrand (propostas para a coordenação, em ordem de custo):
+
+1. **Contagem na sala de enxame** (UI, barato): no trilho das salas, "Crias 28/52" com o ícone, no lugar do "faltam N";
+   o cartão da sala (onda e leitura antes da luta) diz o total que vem. O "×N" do fim continua na arena. Os números vêm do
+   quadro (a F6 já manda `brood` com `n`); a UI só mostra.
+2. **Manchas que ficam no chão até a sala acabar** (arena): cada morte deixa uma mancha pequena na cor do monstro (osso
+   cinza, icor violeta das crias, brasa dos demônios, sangue). Elas ficam na camada do chão, por baixo das sombras, num pool
+   com teto (~120, as mais velhas saem primeiro) e apagam na troca de sala. No chão escuro: valor médio-claro com borda
+   mais escura, para ler sem brilhar. "Reduzir efeitos" corta para a metade. O estouro grande deixa uma mancha maior no
+   centro, como marca do recorde.
+3. **Contorno de 1 px nos monstros de horda** (pipeline de arte): conferir nas capturas de densidade (cena `pico`) se os
+   sprites dos comuns já têm a borda escura do PixelLab. Onde não tiverem, assar o contorno no atlas (`personagem.mjs`),
+   nunca com filtro em tempo real (custo com 200 monstros). Os comuns mantêm um matiz por família, para a horda virar
+   manchas de cor separadas.
+4. **Estouro em massa que sobe** (arena): o completo ganha uma coluna ou nuvem que sobe acima do bolo, mais um anel no
+   chão marcando a área, em vez do clarão redondo sobre o centro. A heroína e os corpos continuam visíveis embaixo,
+   e o tamanho do evento se lê pela altura.
+5. **Barra da horda por tipo** (UI, só se a 1 não bastar): na sala de enxame, uma barra fina como a do chefe, "Conjurador"
+   mais "Crias", com o número, para quem joga parado ler o progresso da sala de longe.
+
