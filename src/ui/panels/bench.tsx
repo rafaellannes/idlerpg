@@ -34,9 +34,10 @@ const RESULT_MS = 2600;
 export const REVEAL_MS = 150;
 /**
  * Sons da forja (skill game-feel, tabela "Forge"): a martelada, cada afixo revelado (o tom sobe 2 semitons por afixo) e o
- * T1. Os nomes vêm da F3 (src/audio/sfx.ts); null usa o som de antes na martelada e fica em silêncio nos outros dois.
+ * T1, com os nomes da F3 (src/audio/sfx.ts). Com movimento reduzido não há sequência: só o T1 toca, uma vez. null cala
+ * (a martelada volta ao som antigo).
  */
-export const FORGE_SFX: { strike: SfxName | null; affix: SfxName | null; top: SfxName | null } = { strike: null, affix: null, top: null };
+export const FORGE_SFX: { strike: SfxName | null; affix: SfxName | null; top: SfxName | null } = { strike: 'forge', affix: 'affix', top: 'forgeT1' };
 
 /** Movimento reduzido: "Reduzir tremidas e flashes" das Opções ou o pedido do sistema. */
 function calm(): boolean {
@@ -123,7 +124,12 @@ function Forge({ state }: { state: StateSnapshot }) {
   useEffect(() => {
     if (!fresh || total === 0) return;
     const fn = fresh.n;
-    if (calm()) { setRev({ n: fn, step: total }); return; }
+    if (calm()) {
+      // tudo de uma vez, sem a sequência: só o T1, se veio, toca o som dele uma vez
+      setRev({ n: fn, step: total });
+      if (FORGE_SFX.top && fresh.reveal.some((r) => r.top)) play(FORGE_SFX.top);
+      return;
+    }
     const list = fresh.reveal;
     let i = 0;
     let timer = 0;

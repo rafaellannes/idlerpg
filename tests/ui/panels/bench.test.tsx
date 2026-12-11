@@ -361,11 +361,31 @@ describe('BenchPanel: títulos em sequência (achado A5, heading-order)', () => 
 });
 
 describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
+  const names = { ...FORGE_SFX };
   afterEach(() => {
     vi.useRealTimers();
     setPrefs({ reduceFx: false });
-    FORGE_SFX.affix = null;
-    FORGE_SFX.top = null;
+    Object.assign(FORGE_SFX, names);
+  });
+
+  it('usa os sons da F3: martelada, afixo revelado e T1', () => {
+    expect(names).toEqual({ strike: 'forge', affix: 'affix', top: 'forgeT1' });
+  });
+
+  it('com movimento reduzido não há sequência de sons: só o T1, uma vez', () => {
+    // Arrange
+    setPrefs({ reduceFx: true });
+    const { before, after, client } = reforged();
+    after.bench!.last!.reveal[1]!.top = true;
+    const calls: string[] = [];
+    const sfx = { play: (name: string) => { calls.push(name); } } as unknown as Sfx;
+    const { rerender } = render(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={before} /></RuntimeProvider>);
+
+    // Act
+    rerender(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={after} /></RuntimeProvider>);
+
+    // Assert
+    expect(calls).toEqual(['forgeT1']);
   });
 
   it('revela os afixos que a forja trouxe um a um, na ordem do worker, e o de antes fica riscado embaixo', () => {
@@ -378,9 +398,11 @@ describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
     // Act
     rerender(<RuntimeProvider value={{ client, sfx: null }}><BenchPanel state={after} /></RuntimeProvider>);
     const waiting = document.querySelectorAll('.bc-espera').length;
-    // à espera, a linha mostra o afixo que havia ali (um dos que saíram), apagado
-    const firstOld = after.bench!.last!.gone[0]!;
-    const waitingText = document.querySelector('.bc-espera')!.textContent;
+    // à espera, a linha mostra o que havia ali, apagado: o mesmo afixo antes, ou (no primeiro que entrou agora) o primeiro
+    // dos que saíram; as linhas à espera estão na ordem da revelação
+    const reveal = after.bench!.last!.reveal;
+    const firstNew = reveal.findIndex((r) => !r.was);
+    const rows = [...document.querySelectorAll('.bc-espera')].map((x) => x.textContent ?? '');
     act(() => { vi.advanceTimersByTime(REVEAL_MS); });
     const one = document.querySelectorAll('.bc-revela').length;
     act(() => { vi.advanceTimersByTime(REVEAL_MS * total); });
@@ -388,7 +410,9 @@ describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
     // Assert
     expect(total).toBeGreaterThan(1);
     expect(waiting).toBe(total);
-    expect(waitingText).toContain(affixText(firstOld));
+    expect(firstNew).toBeGreaterThanOrEqual(0);
+    expect(rows[firstNew]).toContain(affixText(after.bench!.last!.gone[0]!));
+    reveal.forEach((r, i) => { if (r.was) expect(rows[i]).toContain(affixText(r.was)); });
     expect(one).toBe(1);
     expect(document.querySelectorAll('.bc-revela').length).toBe(total);
     expect(document.querySelectorAll('.bc-espera').length).toBe(0);
@@ -439,8 +463,6 @@ describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
     vi.useFakeTimers();
     const { before, after, client } = reforged();
     after.bench!.last!.reveal[1]!.top = true;
-    FORGE_SFX.affix = 'material';
-    FORGE_SFX.top = 'better';
     const calls: [string, number, number][] = [];
     const sfx = { play: (name: string, delay = 0, semis = 0) => { calls.push([name, delay, semis]); } } as unknown as Sfx;
     const { rerender } = render(<RuntimeProvider value={{ client, sfx }}><BenchPanel state={before} /></RuntimeProvider>);
@@ -452,7 +474,7 @@ describe('BenchPanel: revelação da forja (skill game-feel, "Forge")', () => {
     // Assert
     const n = after.bench!.last!.reveal.length;
     expect(document.querySelectorAll('.bc-revela.t1').length).toBe(1);
-    expect(calls.map((c) => c[0])).toEqual(Array.from({ length: n }, (_, i) => (i === 1 ? 'better' : 'material')));
+    expect(calls.map((c) => c[0])).toEqual(Array.from({ length: n }, (_, i) => (i === 1 ? 'forgeT1' : 'affix')));
     expect(calls.map((c) => c[2])).toEqual(Array.from({ length: n }, (_, i) => i * 2));
   });
 });

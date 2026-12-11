@@ -773,8 +773,9 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   revelada, vira o novo com "antes T4 · 14" riscado ao lado; o T1 tem flash e borda dourada; os que saíram são uma linha só
   ("5 afixos saíram", a lista para leitor de tela), para a carta não crescer. Clique ou tecla mostram tudo; "Reduzir tremidas
   e flashes" ou prefers-reduced-motion mostram tudo de uma vez, sem animação (a borda do T1 fica).
-- **Sons:** ponto de chamada em `FORGE_SFX` (`src/ui/panels/bench.tsx`: `strike`, `affix`, `top`), null até a F3 mandar os
-  nomes; o afixo sobe 2 semitons por passo (`useSfx` aceita `semis`).
+- **Sons:** `FORGE_SFX` (`src/ui/panels/bench.tsx`) com os nomes da F3: `forge` (martelada), `affix` (cada afixo, 2
+  semitons acima a cada passo; `useSfx` aceita `semis`) e `forgeT1`; com movimento reduzido não há sequência e só o T1 toca,
+  uma vez. O branch foi rebaseado sobre `claude/f3-feel` (fab0c8f), que tem de entrar antes.
 - **Testes:** `tests/sim/forgeReveal.test.ts`, `tests/ui/panels/bench.test.tsx` (ordem, espera, pular com tecla e clique,
   movimento reduzido, T1 e sons) e `tests/browser/layout.test.tsx` "Bancada: revelação da forja" (1440 e 360, a carta não
   cresce uma linha por afixo que saiu); capturas em `docs/auditoria/2026-12-10-f10b/forja/`.

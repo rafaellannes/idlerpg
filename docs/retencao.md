@@ -458,7 +458,7 @@ do evento lido pelo efeito ("Juice it or lose it", Jonasson e Purho, GDC Europe 
 carta a carta e a raridade alta tem brilho e som próprios. O contrato ético vale: a espera é curta e sempre pode ser pulada.
 
 - [x] **Um a um, curto**: 150 ms por afixo, na ordem da carta; clique ou tecla mostram tudo.
-- [x] **O melhor se destaca**: o T1 tem flash e borda dourada (e o som dele quando a F3 mandar o nome).
+- [x] **O melhor se destaca**: o T1 tem flash, borda dourada e o som `forgeT1` (que toca também com movimento reduzido).
 - [x] **Antes e depois**: a linha troca no lugar; o mesmo afixo mostra o tier e o número de antes riscados.
 - [x] **Sem cobrar paciência de quem pediu calma**: movimento reduzido mostra tudo na hora.
 
