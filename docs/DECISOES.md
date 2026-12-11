@@ -402,3 +402,16 @@ Formato: data — decisão — por quê.
     - cena nova "regra" do banco (o pico com a regra Inferno, poças ao morrer): 33–50.
     - Nem um teto de 16 poças (`circleRules.json → maxPools`) nem tirar a fuga da heroína mudaram a cena da regra. A causa fica para a F3 (avisada por mensagem). O teto fica pela leitura da sala no pico.
   - **Arena**: os avisos e as poças usam o desenho que já existia. Na vitrine (`chefe-golpes-*.png`, cena nova em `tests/browser/fx.test.ts`), a coroa de gelo aparece bem no impacto, mas o aviso de frio quase some no piso de gelo do Salão. Pedido à F3: contraste próprio para o aviso de frio e a heroína pintada com a doença.
+- **Parte C da F4, ajuste final: desafio, estouro da Febre e ritmo (2026-12-10; pedidos da coordenação depois da 2ª medição de diversão, `docs/auditoria/2026-12-10-diversao-2/COMPARACAO.md`)**: medido com `diversao.ts` (sementes 11–14, parado e ativo, 10 h), `npm run balance` nas sementes 1–4 e `npm run personas`, uma alavanca de cada vez em cópias separadas.
+  - **Por que há pouco susto**: a vida mínima de quase todo mapa de Círculo para em ~0,41–0,44, porque a heroína bebe a Cura em 40%. O susto (abaixo de 35%) só vem de um golpe grande que atravessa esse ponto.
+  - **Ficaram:**
+    - estouro da Febre com recarga de 0,35 s, raio 1,6 → 2,0 e 1,3 do golpe (antes um estouro por abate): de 54–68% dos lançamentos depois de 3 h para 28–35%, com o chefe e o nível 30 do Redemoinho iguais. Com chance menor (0,3 ou 0,25), o chefe do Redemoinho ficava 10–24 s mais longo, porque o sangramento dele vem dos invocados que morrem; a recarga só corta a rajada da limpeza em massa;
+    - congelamento a partir de golpe de 6% da vida por 0,8 s (antes 12%, que nunca acontecia);
+    - custo de nível 1,165 → 1,170: nível 30 em 4,02–5,06 h nas 12 corridas (antes 3,75–4,83, com 4 abaixo de 4 h depois dos Abrasados); chefe em 31–62 s.
+  - **Sustos por mapa** (parado / ativo): 1–2 h 0,05 / 0,08; 2–3 h 0,17 / 0,14; 3–6 h 0,15 / 0,17; 6–10 h 0,09 / 0,20. Juntando 1 a 3 h, ~0,10 / ~0,11, no limite de baixo da meta (0,1–0,3). No master antes da parte C: 0,05–0,21 / 0,03–0,08. Mortes de 0 a 1,5 por janela de 3–4 h; no simulador, até 0,6/h no tier certo, menos o Redemoinho da semente 1 (1,4/h, a fraqueza dele contra cavaleiros elite, que já existia).
+  - **Descartados** (medidos um a um, nenhum mexe nos sustos de 1 a 2 h além do ruído de ~100 mapas por janela):
+    - golpe a mais nos chefes dos Círculos I e II: a heroína desvia dos avisos, e o chefe do Redemoinho chegou a 76 s;
+    - fúria do chefe nos Círculos (abaixo de 35% da vida): só dano não mudou nada; dano e velocidade punham os sustos na meta, mas a luta ficava 6–17 s mais longa; com o chefe a 85% da vida, o Martelo chegava ao nível 30 em 3,4 h. O código está em `F4-furia-chefe.patch` na pasta de notas, se a ideia voltar;
+    - Vingança do Círculo I mais forte (50%, raio 3): parado sobe para 0,11 e ativo cai para 0,05, e o ritmo e o chefe pioram.
+  - **1ª hora** igual: parado no nível 13,3, ativo no 13,3, Pátio aos 8 min, campanha aos 24–25 min, 0–0,1 morte. Sem mexer no z1 nem em `affixes.json`/`items.json` (F1 e F5).
+  - **FPS**: nada mudou no desenho e a cena "pico" do banco não usa a Febre; não remedido.

@@ -106,6 +106,8 @@ visual, registros e commit.
    - um golpe próprio por chefe, com aviso no chão (corrente, coroa de gelo, chuva de raios, poças de fogo);
    - uma regra por Círculo (`circleRules.json`), avisada ao entrar e mostrada no cartão do Círculo na janela de Mapas;
    - novidade por 10 min ≥ 1 até 3 h (antes 0,6–0,7 de 2 a 3 h); nível 30 em 4,28–5,27 h; chefe em 46–57 s; 1ª hora igual.
+   - ajuste final: estouro da Febre ≤ 35% dos lançamentos depois de 3 h (antes 54–68%); congelamento que de fato acontece;
+     nível 30 em 4,02–5,06 h (sementes 1–4); sustos de 1 a 3 h ~0,10 por mapa, no limite de baixo da meta (0,1–0,3).
 
    Pendente:
    - a arena não pinta a heroína com a doença (F3) e o cartão do HUD não separa efeito ruim de bom (F10);
