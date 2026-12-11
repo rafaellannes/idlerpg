@@ -689,7 +689,8 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
 - **Feito:** o Mercador pelo esqueleto aprovado (`src/ui/panels/merchant.tsx`, bloco "Mercador (Tela do Herói)" no
   `styles.css`), no trilho logo depois da Bancada (tecla V): carteira ao lado do título (o que muda pisca), o Mercador
   Errante quando passou no mapa, o estoque com as abas das áreas, a prateleira com etiqueta de preço, carta e prévia nos três
-  números ao passar o mouse, um clique escolhe e o botão compra (dois cliques compram direto), a aposta com os 9 espaços, as
+  números ao passar o mouse, o botão "Comprar <peça> por N" sempre à vista (um clique escolhe outra peça; dois cliques
+  compram direto no computador; apagado e com o motivo quando falta ouro), a aposta com os 9 espaços, as
   chances em barras (com o Abrasado quando pode sair), a garantia em gomos e a peça que gira e para na raridade, e o balcão
   (comprar materiais, trocar com taxa fixa em conta de ícones, desmanchar em lote com a Cinza à vista). A Bancada ficou só
   com a forja (o botão provisório saiu).

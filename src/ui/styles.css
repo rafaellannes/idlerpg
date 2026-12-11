@@ -1693,7 +1693,8 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mc-peca:focus-visible .mc-cela { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .mc-peca.vendida { opacity: 0.35; cursor: default; }
 .mc-vazio { grid-column: 1 / -1; margin: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
-.mc-comprar { margin-top: 12px; min-height: 48px; display: flex; align-items: center; }
+.mc-comprar { margin-top: 12px; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.mc-falta { font: var(--fs-m) var(--t-titulo); color: #ff8a7a; }
 .mc-acao { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 18px; cursor: pointer; color: #ffc04a; background: #2a1408;
   border: 2px solid var(--brasa); font: 700 var(--fs-l) var(--t-titulo); box-shadow: 0 0 12px #f07a2455; text-align: left; }
 .mc-acao img { width: auto; height: auto; max-height: 26px; image-rendering: pixelated; }

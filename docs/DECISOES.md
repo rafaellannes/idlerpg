@@ -496,4 +496,7 @@ Formato: data — decisão — por quê.
   kit) até a tela de Skills ter a sacola; (3) desmanchar em lote pede confirmação com o número de peças e a Cinza, como a
   fornalha do Equipamento. A peça da aposta vem do worker (`shop.gamble.last`, com contador): comparar a bolsa antes e
   depois pegaria um drop que chegasse no mesmo instante. O rendimento do desmanche (`disenchantBatch`) usa a mesma regra
-  do comando (`batchVictims`: nunca travadas, temperadas nem Abrasados), com teste de propriedade.
+  do comando (`batchVictims`: nunca travadas, temperadas nem Abrasados), com teste de propriedade. Acerto da coordenação depois das
+  capturas: o botão "Comprar <peça> por N" fica sempre à vista embaixo do estoque (sem escolha, vale a primeira peça à
+  venda; essa reserva não liga a prévia nos três números), apagado e com "Falta ouro: você tem N" quando falta; o duplo
+  clique continua como atalho no computador, e a dica muda com o aparelho (no toque não fala de dois cliques).

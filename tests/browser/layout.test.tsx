@@ -365,6 +365,36 @@ describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', 
     expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBe([d.dps, d.life, d.ehp].filter((v) => v !== 0).length);
   });
 
+  it.each([
+    { tela: 'computador-1366', w: 1366, h: 768 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('o botão "Comprar … por N" está à vista desde o começo e recebe o clique de verdade ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
+    const state = merchantState();
+    mountMerchant(state, c);
+    await fontsLoaded();
+    const first = state.shop.items.find((x) => !x.bought)!;
+    const buy = (await waitFor(() => document.querySelector<HTMLElement>('.mc-comprar .mc-acao')))!;
+
+    // Act
+    const r0 = buy.getBoundingClientRect();
+    const inView = isPortrait(w, h) || (r0.top >= 0 && r0.bottom <= innerHeight && r0.left >= 0 && r0.right <= innerWidth);
+    buy.scrollIntoView({ block: 'center' });
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-comprar-${tela}.png` });
+    await userEvent.click(buy);
+
+    // Assert
+    expect(inView).toBe(true);
+    expect(outside([buy])).toEqual([]);
+    expect(covered([buy])).toEqual([]);
+    expect(sent).toEqual([{ type: 'shopBuy', area: state.shop.area, index: first.index }]);
+  });
+
   it('clique de ponteiro de verdade escolhe a peça do estoque e o botão compra essa peça pelo preço dela', async () => {
     // Arrange
     await page.viewport(1440, 900);

@@ -100,11 +100,14 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
   const enter = (item: ItemView, el: Element) => { if (canHover()) setHover({ item, at: el.getBoundingClientRect() }); };
   const leave = () => setHover(null);
 
-  const stockPick = pick?.src === 'stock' ? s.items.find((e) => e.index === pick.index && !e.bought) ?? null : null;
   const offerPick = pick?.src === 'wanderer' ? state.merchant?.offers.find((o) => o.index === pick.index && !o.bought && o.item) ?? null : null;
+  const picked = pick?.src === 'stock' ? s.items.find((e) => e.index === pick.index && !e.bought) ?? null : null;
+  // o botão de comprar fica sempre à vista: sem escolha (ou com a escolhida vendida), vale a primeira peça à venda
+  const stockPick = picked ?? (offerPick ? null : s.items.find((e) => !e.bought) ?? null);
   const chosen = stockPick ? { item: stockPick.item, price: stockPick.price } : offerPick?.item ? { item: offerPick.item, price: offerPick.price } : null;
-  // prévia nos três números: a peça sob o mouse; sem mouse (toque), a escolhida
-  const preview = (hover?.item ?? chosen?.item ?? null)?.cmp?.delta ?? null;
+  // prévia nos três números: a peça sob o mouse; sem mouse (toque), a que o jogador escolheu (não a primeira de reserva)
+  const preview = (hover?.item ?? (picked || offerPick ? chosen?.item : null) ?? null)?.cmp?.delta ?? null;
+  const short = chosen !== null && gold < chosen.price;
   const st = state.stats;
 
   return (
@@ -173,12 +176,14 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
             </div>
             <div class="mc-comprar">
               {chosen ? (
-                <button type="button" class="mc-acao" disabled={gold < chosen.price}
-                  onClick={() => { if (stockPick) buyStock(stockPick.index); else if (offerPick) buyOffer(offerPick.index); }}>
+                <button type="button" class="mc-acao" disabled={short} aria-describedby={short ? 'mc-falta' : undefined}
+                  onClick={() => { if (offerPick) buyOffer(offerPick.index); else if (stockPick) buyStock(stockPick.index); }}>
                   {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}
                   <span>{t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}</span>
                 </button>
-              ) : <span class="mc-sub">{t(touch ? 'merchant.pick.hint.touch' : 'merchant.pick.hint')}</span>}
+              ) : null}
+              {short ? <span id="mc-falta" class="mc-falta">{t('merchant.buy.short', { gold: fmt(gold) })}</span> : null}
+              {chosen ? <span class="mc-sub">{t(touch ? 'merchant.pick.hint.touch' : 'merchant.pick.hint')}</span> : null}
             </div>
           </section>
         </div>

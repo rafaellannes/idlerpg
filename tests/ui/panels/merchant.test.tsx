@@ -37,6 +37,69 @@ describe('MerchantPanel: estoque e Mercador Errante (esqueleto aprovado, docs/au
     expect(sent).toEqual([{ type: 'shopBuy', area: state.shop.area, index: second.index }]);
   });
 
+  it('o botão de comprar fica à vista desde o começo, com a primeira peça à venda e o preço dela', () => {
+    // Arrange
+    const { state } = shop();
+    const first = state.shop.items.find((e) => !e.bought)!;
+    const { client, sent } = fakeClient();
+    renderMerchant(state, client);
+    const buy = screen.getByRole('button', { name: new RegExp(`^Comprar .* por ${first.price.toLocaleString('pt-BR')}$`) });
+
+    // Act
+    fireEvent.click(buy);
+
+    // Assert
+    expect(sent).toEqual([{ type: 'shopBuy', area: state.shop.area, index: first.index }]);
+  });
+
+  it('sem ouro, o botão de comprar fica apagado e diz o motivo', () => {
+    // Arrange
+    const { state } = shop((g) => g.eco.spend([{ kind: 'gold', amount: g.eco.balance('gold') }], 'teste'));
+
+    // Act
+    renderMerchant(state, fakeClient().client);
+
+    // Assert
+    const buy = document.querySelector<HTMLButtonElement>('.mc-comprar .mc-acao')!;
+    expect(buy.disabled).toBe(true);
+    expect(document.getElementById(buy.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Falta ouro: você tem 0');
+  });
+
+  it('a dica combina com o aparelho: dois cliques no computador, o botão no toque', () => {
+    // Arrange
+    const { state } = shop();
+    const real = window.matchMedia;
+
+    // Act
+    const { unmount } = renderMerchant(state, fakeClient().client);
+    const mouse = screen.getByText(/dois cliques compram direto/).textContent;
+    unmount();
+    window.matchMedia = ((q: string) => ({ matches: q.includes('coarse') || q.includes('hover: none'), media: q, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    renderMerchant(state, fakeClient().client);
+    const touch = document.querySelector('.mc-comprar .mc-sub')?.textContent ?? '';
+    window.matchMedia = real;
+
+    // Assert
+    expect(mouse).toBe('Clique numa peça para escolher; dois cliques compram direto.');
+    expect(touch).toBe('Toque numa peça para ver a carta e os números; o botão compra.');
+  });
+
+  it('a peça de reserva do botão não liga a prévia nos três números; a escolhida liga', () => {
+    // Arrange
+    const { state } = shop();
+    const i = state.shop.items.findIndex((e) => !e.bought && e.item.cmp !== null && e.item.cmp.delta.dps !== 0);
+    renderMerchant(state, fakeClient().client);
+    const before = document.querySelector('.n-dano .delta')!.className;
+
+    // Act
+    fireEvent.click(document.querySelectorAll<HTMLElement>('.mc-peca')[i]!);
+
+    // Assert
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(before).toContain('vazia');
+    expect(document.querySelector('.n-dano .delta')!.className).not.toContain('vazia');
+  });
+
   it('dois cliques numa peça do estoque compram direto', () => {
     // Arrange
     const { state } = shop();
