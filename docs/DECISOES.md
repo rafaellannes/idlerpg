@@ -1057,3 +1057,4 @@ Formato: data — decisão — por quê.
   Primoroso espera a revelação (0,32 s), o Abrasado sobe uma nota enquanto a luz junta e não toca mais o arpejo do
   Primoroso, e o "melhor que o equipado" vem depois de o item aparecer. Os tempos ficam em `src/render/dropLook.ts`.
 - 2026-12-11 (F3): a seta de "melhor que o equipado" no drop é a peça à mão da F8 (`src/assets/ui/seta-melhor.png`), em camada normal acima da luz somada; sai o chevron por código.
+- **Um "×N" à vista por vez (2026-12-11, revisão da coordenação)**: o selo do estouro completo esconde os "×N" soltos ainda vivos (estouro médio, fim de cadeia, fim de enxame), e enquanto ele está à vista nenhum novo nasce, como já valia para o contador de abates; o estouro médio novo tira o do anterior. Cadeias em pontos diferentes continuam podendo ter um "×N" cada fora do selo. O "×N" do fim do enxame some se cair durante o selo, porque a contagem já fica no trilho das salas ("Crias n/total").

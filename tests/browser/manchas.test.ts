@@ -51,9 +51,11 @@ for (const size of SIZES) {
         brood.push(foe(s.run, 'brood', 'normal', cx - s.run.hero.x + Math.cos(a) * d, cy - s.run.hero.y + Math.sin(a) * d * 0.8));
       }
       let mid = -1;
+      const clash: string[] = [];
 
       // Act
       await play(s, `manchas-enxame-${size.name}`, 30, [2, 8, 14, 24, 29], (t, out) => {
+        const c = comboClash(t); if (c) clash.push(c);
         if (t === 0) out.push({ t: 'event', id: 'swarm', state: 'active', x: cx, y: cy });
         if (t === 6) for (const i of brood.slice(0, 8)) if (s.run.mon.alive[i]) s.run.kill(i);
         if (t === 12) for (const i of brood.slice(8)) if (s.run.mon.alive[i]) s.run.kill(i);
@@ -67,6 +69,7 @@ for (const size of SIZES) {
       expect(mid).toBeGreaterThanOrEqual(26);
       expect(d.stains).toBe(mid);
       expect(d.stainsBig).toBeGreaterThan(0);
+      expect(clash).toEqual([]);
       // Sala nova: o chão volta limpo.
       feed(s.g, [], true);
       await wait(150);
@@ -87,8 +90,11 @@ for (const size of SIZES) {
         }
       };
 
+      const clash: string[] = [];
+
       // Act
       await play(s, `manchas-pico-${size.name}`, 24, [3, 9, 15, 23], (t) => {
+        const c = comboClash(t); if (c) clash.push(c);
         refill();
         if (t % 3 === 2) for (let i = 0; i < s.run.mon.n; i++) if (s.run.mon.alive[i]) s.run.kill(i);
       });
@@ -96,6 +102,7 @@ for (const size of SIZES) {
       // Assert
       expect(errors).toEqual([]);
       expect(arena!.debugInfo().stains).toBe(120);
+      expect(clash).toEqual([]);
     });
   });
 }
@@ -119,6 +126,17 @@ describe('manchas com "Reduzir efeitos"', () => {
 });
 
 interface Stage { g: Game; run: MapRun }
+
+/**
+ * Um "×N" por vez (revisão da coordenação, manchas-pico-1440-23: um "x40" pequeno colado em cima do selo "x40"): com o
+ * selo do estouro completo à vista, nenhum "×N" solto nem o contador de abates; e nunca dois "×N" de estouro juntos.
+ */
+function comboClash(t: number): string | null {
+  const d = arena!.debugInfo();
+  if (d.badgeOn && (d.comboLabels || d.comboStreak)) return `quadro ${t}: selo e mais ${d.comboLabels} solto(s), contador ${d.comboStreak}`;
+  if ((d.comboBurst ?? 0) > 1) return `quadro ${t}: ${d.comboBurst} "×N" de estouro juntos`;
+  return null;
+}
 
 async function stage(): Promise<Stage> {
   const g = new Game(newGameState(5));

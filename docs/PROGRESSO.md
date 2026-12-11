@@ -1098,6 +1098,13 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   (`tests/sim/swarm.test.ts`), o aviso some mesmo com um quadro novo a cada 100 ms (`tests/ui/frame.test.tsx`), e no
   navegador em 1440 e 360 (`layout.test.tsx`). Em pé, os avisos de onda e de enxame sobem para a borda da arena: antes
   ficavam atrás do cartão das salas.
+- **Um "×N" por vez** (revisão da coordenação: no pico, um "x40" pequeno colado em cima do selo "x40"). A causa: o "×N"
+  solto do estouro médio de uma leva anterior (vive 0,7 s) seguia subindo quando o estouro completo abria o selo. O mesmo
+  acontecia com o "×N" do fim do enxame e com dois estouros médios seguidos. Agora o selo esconde os "×N" soltos
+  ainda vivos e, enquanto ele está à vista, nenhum novo nasce. O estouro médio novo também tira o do anterior.
+  O teste (`manchas.test.ts`, enxame e pico, 1440 e 360) confere a cada quadro que não há dois juntos. Ele falhou antes
+  da correção (pico: selo com até dois soltos e dois "×N" de estouro juntos; enxame: selo e o "×26"). Capturas em
+  `F3b-capturas/selo-unico-antes|selo-unico-depois` e `selo-unico-zoom-pico-1440-23.png`.
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`

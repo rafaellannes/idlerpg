@@ -515,6 +515,8 @@ export class Arena {
   private readonly streakLabel = new Container();
   /** Selo do estouro completo (ícone da skill + "×N" na moldura do kit), preso acima da heroína enquanto dura. */
   private badge: Container | null = null;
+  /** "×N" soltos vivos (estouro médio, fim de cadeia, fim de enxame), para o selo e o próximo estouro saberem deles. */
+  private readonly comboLabels = new Map<Container, 'burst' | 'chain' | 'swarm'>();
   private badgeRise = 0;
   private badgeFrame: Texture | null = null;
   /** Manchas no chão até a sala acabar (a horda deixa o registro da luta; ver stains.ts). */
@@ -812,6 +814,7 @@ export class Arena {
   }
 
   debugInfo(): Record<string, number> {
+    const combos = this.combosShown();
     return {
       bossDying: Math.max(0, this.bossDyingUntil - this.time),
       beams: this.effects.filter((e) => (e.obj as Sprite | null)?.texture === this.fxArt.beam).length,
@@ -819,7 +822,7 @@ export class Arena {
       time: this.time, fade: this.fade.alpha, effects: this.effects.length,
       fadeEffects: this.effects.filter((e) => e.obj === this.fade).length,
       stains: this.stains.count, stainsBig: this.stainsBig,
-      badgeOn: this.badge ? 1 : 0, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
+      badgeOn: this.badge?.visible ? 1 : 0, comboLabels: combos.labels, comboBurst: combos.burst, comboStreak: combos.streak, badgeDx: this.badge ? this.badge.x - this.heroPx : 0, badgeDy: this.badge ? this.badge.y - this.heroPy : 0,
       badgeFramed: this.badge?.children[0] instanceof NineSliceSprite ? 1 : 0,
       monsters: this.monsters.size, monstersHd: [...this.monsters.values()].filter((v) => v.art).length, corpses: this.corpses.length, roomHd: this.roomHd, hitStop: this.stop.remaining, trauma: this.trauma.value, kicked: this.kicked,
       trigDrawn: this.trigFx.spent, trigSeen: this.trigMerged, chainLabels: this.chainLabels.spent, sparks: this.sparkFx.spent,
@@ -1381,10 +1384,39 @@ export class Arena {
       this.releaseGlyphs(c, 0);
       this.numberPool.give(c);
       this.liveNumbers--;
+      this.comboLabels.delete(c);
       const r = this.recentNumbers.findIndex((n) => n.c === c);
       if (r >= 0) this.recentNumbers.splice(r, 1);
     });
     return c;
+  }
+
+  /**
+   * Um "×N" solto (estouro médio, fim de cadeia, fim de enxame). Um "×N" por vez: com o selo do estouro completo à vista,
+   * o selo manda e o solto nem nasce (a contagem do enxame já fica no trilho das salas); e o estouro novo tira o "×N" do
+   * anterior, que ainda subia no mesmo lugar (no pico, levas a cada 0,3 s deixavam dois "x40" colados).
+   */
+  private comboNumber(kind: 'burst' | 'chain' | 'swarm', text: string, x: number, y: number, color: string, big: boolean): void {
+    if (this.badge?.visible) return;
+    if (kind === 'burst') this.hideCombos('burst');
+    this.comboLabels.set(this.number(text, x, y, color, big), kind);
+  }
+
+  /** Esconde os "×N" soltos vivos (todos, ou só os de um tipo); o efeito de cada um segue e devolve ao pool no fim. */
+  private hideCombos(kind?: 'burst' | 'chain' | 'swarm'): void {
+    for (const [c, k] of this.comboLabels) if (!kind || k === kind) c.visible = false;
+  }
+
+  /** Quantos "×N" estão à vista agora: soltos, o selo e o contador de abates (o teste pede um só por vez). */
+  private combosShown(): { labels: number; burst: number; streak: number } {
+    let labels = 0; let burst = 0;
+    for (const [c, kind] of this.comboLabels) {
+      if (!c.visible || c.alpha <= 0) continue;
+      labels++;
+      if (kind === 'burst') burst++;
+    }
+    const streak = this.streakLabel.children.length > 0 && this.streakLabel.visible && this.streakLabel.alpha > 0 ? 1 : 0;
+    return { labels, burst, streak };
   }
 
   /** Número de golpe: respeita a opção, soma golpes seguidos no mesmo alvo e limita a quantidade na tela. */
@@ -2001,7 +2033,7 @@ export class Arena {
     }
     if (state !== 'done') return;
     this.swarmOn = false;
-    if (this.swarmKills > 0) this.number(`x${this.swarmKills}`, x, y - 34, '#d8a8ff', true);
+    if (this.swarmKills > 0) this.comboNumber('swarm', `x${this.swarmKills}`, x, y - 34, '#d8a8ff', true);
   }
 
   /**
@@ -2329,7 +2361,7 @@ export class Arena {
     const y = e.y * TILE;
     // A cor do contador é a do elo mais fundo (a mesma dos números dele): "×8" sai azul, como o 8º elo.
     const color = chainColor(e.n) ?? '#ffc04a';
-    this.number(`x${e.n}`, x, y - 22, color, true);
+    this.comboNumber('chain', `x${e.n}`, x, y - 22, color, true);
     // Explosão de brasa maior no fim da cadeia, na cor do contador (mais elos, mais quente e maior).
     this.explosion(x, y - 4, TILE * chainEndDiameter(e.n), hexNum(color), 0.75, 0.55);
     if (e.n >= 6) {
@@ -2815,7 +2847,7 @@ export class Arena {
     // ela); grande no completo, com "!" no recorde e no primeiro grande.
     const color = special ? '#ffe28a' : full ? '#ffb040' : '#ffc04a';
     const text = `x${n}${special ? '!' : ''}`;
-    if (!full) { this.number(text, x, y - 46, color, false); return; }
+    if (!full) { this.comboNumber('burst', text, x, y - 46, color, false); return; }
     // A marca do estouro fica no chão até a sala acabar.
     this.stains.add(x, y, STAIN_SCORCH, STAIN_BURST, this.rng.next(), true);
     this.stainsBig++;
@@ -2828,6 +2860,8 @@ export class Arena {
   private comboBadge(text: string, color: string, icon: Texture | null): void {
     // O selo anterior some na hora; o efeito dele é quem o destrói (destruir aqui deixava o passo dele num objeto morto).
     if (this.badge) this.badge.visible = false;
+    // O selo é o único "×N" à vista: os soltos que ainda subiam (estouro médio, cadeia, enxame) saem com ele.
+    this.hideCombos();
     const l = badgeLayout(this.res, text.length, icon !== null);
     const c = new Container();
     if (this.badgeFrame) {
