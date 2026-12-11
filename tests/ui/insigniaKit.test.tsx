@@ -51,7 +51,7 @@ describe('sacolaDaSkill: junta as guardadas com as regras e as opções que o wo
 });
 
 describe('Medalhão de uma Insígnia', () => {
-  it('a que cabe mostra o ▲ com o ícone de cada número que sobe, e o nome diz o que sobe', () => {
+  it('a que cabe tem o ▲ e o ícone de cada número que sobe (à vista só na escolhida e no foco: CSS), e o nome diz o que sobe', () => {
     // Arrange
     render(<Medalhao item={item({ id: 'fuse', family: 'trigger', count: 2, gain: gain(0, 0.31, 0.02) })} />);
 

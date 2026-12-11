@@ -98,6 +98,55 @@ describe('Insígnias no navegador (vista dentro da tela de Skills)', () => {
     // o Dano dos três números ao lado mostra a diferença da escolhida (a primeira diferença é a do dano)
     expect(document.querySelector('.skl .numeros .delta')?.classList.contains('vazia'), 'os três números mostram a prévia da escolhida').toBe(false);
   });
+
+  // Pedido da coordenação (2026-12-11): as plaquinhas com ▲ e dois ícones em cima de quase todo medalhão pesavam a
+  // coluna. Na coluna fica só o ▲ verde; os ícones do que sobe aparecem na escolhida (a carta ao lado diz o resto) e no
+  // foco do teclado. O nome acessível continua dizendo o que sobe.
+  it.each([
+    { tela: '1440', w: 1440, h: 900 },
+    { tela: '360', w: 360, h: 780 },
+  ])('na coluna, só o ▲ verde; os ícones do que sobe aparecem na escolhida e no foco do teclado ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mount(insState());
+    await userEvent.click(await waitFor(() => [...document.querySelectorAll<HTMLElement>('[role=radio]')].find((b) => b.textContent === 'Insígnias')));
+    await waitFor(() => document.querySelector('.ins-corpo'));
+    await allFonts();
+    await Promise.all([...document.querySelectorAll('img')].map((im) => im.decode().catch(() => undefined)));
+    const shelf = () => [...document.querySelectorAll<HTMLElement>('.ins-prateleira .ins-medalhao')];
+    const icons = (m: HTMLElement) => visible([...m.querySelectorAll<HTMLElement>('.sobe img')]).length;
+    const rises = shelf().filter((m) => m.querySelector('.sobe'));
+    expect(rises.length, 'alguma guardada sobe algum número').toBeGreaterThan(2);
+    document.querySelector('.ins-prateleira')!.scrollIntoView({ block: 'start' });
+    await new Promise((r) => setTimeout(r, 150));
+    await page.screenshot({ path: `../../art/raw/telas2/insignias-setas-${tela}.png` });
+
+    // Assert: parada, cada plaquinha é só o ▲
+    expect(rises.map((m) => [m.querySelector('.sobe')!.textContent, icons(m)]), 'plaquinha com mais que o ▲').toEqual(rises.map(() => ['▲', 0]));
+    expect(rises.every((m) => /Sobe: /.test(m.getAttribute('aria-label') ?? '')), 'o nome diz o que sobe').toBe(true);
+
+    // Act: escolher uma mostra os ícones dela (e só dela)
+    const i = shelf().findIndex((m, k, all) => m.querySelector('.sobe') && all[k + 1]?.querySelector('.sobe'));
+    expect(i, 'duas seguidas que sobem').toBeGreaterThanOrEqual(0);
+    await userEvent.click(shelf()[i]!);
+    await waitFor(() => (shelf()[i]!.getAttribute('aria-pressed') === 'true' ? true : null));
+
+    // Assert
+    expect(icons(shelf()[i]!), 'a escolhida mostra os ícones').toBeGreaterThan(0);
+    expect(shelf().filter((_, k) => k !== i && k !== i + 1).map(icons).every((n) => n === 0), 'só a escolhida mostra').toBe(true);
+
+    // Act: Tab leva o foco do teclado à seguinte
+    shelf()[i]!.focus();
+    await userEvent.keyboard('{Tab}');
+    shelf()[i]!.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 150));
+    await page.screenshot({ path: `../../art/raw/telas2/insignias-setas-${tela}-foco.png` });
+
+    // Assert
+    expect(document.activeElement, 'o foco foi à seguinte').toBe(shelf()[i + 1]);
+    expect(icons(shelf()[i + 1]!), 'a em foco mostra os ícones').toBeGreaterThan(0);
+  });
 });
 
 /** Herói no nível 34 com a barra cheia e Insígnias das três famílias (uma que não cabe, uma que depende de choque). */

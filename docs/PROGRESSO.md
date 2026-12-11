@@ -1154,3 +1154,9 @@ caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.
 - axe 4.13 no jogo de verdade (modo ligado e confirmação, 1440 e 360): 0 violações. Capturas e relatório em
   `docs/auditoria/2026-12-11-f10/marcar/`.
 - Pendente: o `Modal` do kit não move o foco (cada janela resolve por conta própria; ver DECISOES).
+
+## Insígnias: só o ▲ verde na coluna, frente F10 (2026-12-11)
+
+- Na coluna de Insígnias (e na fileira compacta da tela de Skills), cada medalhão que sobe mostra só o ▲ verde; os ícones
+  do que sobe aparecem na escolhida e no foco do teclado. Teste no navegador em 1440 e 360 (`tests/browser/insignias.test.tsx`);
+  antes e depois em `docs/auditoria/2026-12-11-f10/insignias-setas/`.

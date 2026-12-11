@@ -65,7 +65,9 @@ export function sacolaDaSkill(view: Pick<SkillView, 'insigniaRules' | 'insigniaO
 /**
  * Uma Insígnia como medalhão: um clique escolhe (a carta mostra), dois cliques usam (encaixar). Pelo teclado, Enter
  * escolhe e o botão de ação da carta usa (a tela que ligar isto precisa ter esse botão). A que não cabe fica apagada e
- * continua clicável, para a carta dizer o motivo. O ▲ leva o ícone de cada número que sobe.
+ * continua clicável, para a carta dizer o motivo. Na coluna aparece só o ▲ verde; o ícone de cada número que sobe vem
+ * junto só na escolhida (a carta ao lado diz o resto) e no foco do teclado (pedido da coordenação: as plaquinhas com dois
+ * ícones em quase todo medalhão pesavam a coluna). O nome acessível diz sempre o que sobe.
  */
 export function Medalhao(p: { item: MedalItem; size?: 32 | 64; selected?: boolean; onSelect?: () => void; onUse?: () => void }) {
   const { item } = p;
@@ -79,7 +81,7 @@ export function Medalhao(p: { item: MedalItem; size?: 32 | 64; selected?: boolea
       onClick={p.onSelect} onDblClick={p.onUse}>
       <img class="arte" src={art ?? insigniaGlyph(item.id)} alt="" />
       {item.count > 1 ? <b class="qt">{item.count}</b> : null}
-      {up.length ? <span class="sobe" aria-hidden="true">▲{up.map((k) => <img key={k} src={glyphIcon(GAIN_GLYPH[k])} alt="" />)}</span> : null}
+      {up.length ? <span class="sobe" aria-hidden="true">▲<span class="sobe-ic">{up.map((k) => <img key={k} src={glyphIcon(GAIN_GLYPH[k])} alt="" />)}</span></span> : null}
     </button>
   );
 }

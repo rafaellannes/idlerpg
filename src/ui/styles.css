@@ -2432,6 +2432,11 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .ins-medalhao .sobe { position: absolute; left: 0; top: -2px; display: flex; align-items: center; gap: 1px; padding: 1px 2px; font: 700 var(--fs-s)/1 var(--t-num);
   color: var(--good); text-shadow: 0 1px 0 #000; background: #0d0a11e6; border: 1px solid #2e4a32; }
 .ins-medalhao .sobe img { width: 14px; height: 14px; object-fit: contain; image-rendering: pixelated; }
+/* na coluna, só o ▲ verde; os ícones do que sobe aparecem na escolhida e no foco do teclado (dois ícones em quase todo
+   medalhão pesavam a coluna), numa extensão da plaquinha à direita do ▲: escondida com visibility, nada muda de tamanho */
+.ins-medalhao .sobe-ic { position: absolute; left: calc(100% - 1px); top: -1px; display: flex; gap: 1px; padding: 1px 2px;
+  background: #0d0a11e6; border: 1px solid #2e4a32; visibility: hidden; }
+.ins-medalhao[aria-pressed='true'] .sobe-ic, .ins-medalhao:focus-visible .sobe-ic { visibility: visible; }
 /* prateleira: as três famílias, sempre à vista, com o nome no metal da família e uma linha do que ela faz */
 .ins-prateleira { display: grid; gap: 14px; }
 .ins-familia h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font: 700 var(--fs-l)/1.2 var(--t-titulo); color: var(--m-nome); }

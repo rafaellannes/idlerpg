@@ -955,3 +955,8 @@ Formato: data — decisão — por quê.
     espaço embaixo para a última fileira rolar acima da barra.
   - **Foco na confirmação**: entra em "Voltar" e volta, ao fechar, ao botão que a abriu (o `Modal` do kit não move o
     foco; dívida antiga de todas as janelas do kit).
+- **Insígnias: só o ▲ verde na coluna (F10, 2026-12-11, pedido da coordenação)**: os ícones do que sobe saíram das
+  plaquinhas da coluna e aparecem só na escolhida e no foco do teclado, numa extensão da plaquinha à direita do ▲,
+  escondida com `visibility` (escolher não muda tamanho nem lugar de nada). Vale também para a fileira compacta da tela de
+  Skills (o mesmo `Medalhao`). A legenda acima da coluna continua com os três ícones (são os da carta e do foco); o nome
+  acessível continua dizendo o que sobe. Antes e depois em `docs/auditoria/2026-12-11-f10/insignias-setas/`.
