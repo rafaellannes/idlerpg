@@ -4,7 +4,7 @@ import type { FilterConfig, FilterRule } from '../../data/schemas';
 import { fmt, t } from '../../i18n';
 import { Choice, Numero } from '../kit';
 import { RARITY_SHAPE, itemTitle } from '../format';
-import { itemIcon, matIcon, menuIcon } from '../icons';
+import { dims, itemIcon, matIcon, menuIcon } from '../icons';
 import { useAct, useRuntime } from '../runtime';
 import { canHover } from '../touch';
 
@@ -162,7 +162,7 @@ function ActionPick({ label, value, onChange }: { label: string; value: Action; 
   return (
     <span class="fl-acoes">
       <Choice label={label} value={value} options={ACTIONS} name={(a) => t(`filter.action.${a}`)} onChange={onChange}
-        text={(a) => (actionIcon(a) ? <img src={actionIcon(a)} alt="" /> : t(`filter.action.${a}`))} />
+        text={(a) => (actionIcon(a) ? <img src={actionIcon(a)} alt="" {...dims(actionIcon(a))} /> : t(`filter.action.${a}`))} />
     </span>
   );
 }
@@ -196,7 +196,7 @@ function Preview({ f, onLight, onHover, onLeave, onPin }: {
         const list = f.recent.filter((r) => r.action === a);
         return (
           <div key={a} class={`fl-destino d-${a}`}>
-            <div class="fl-topo">{actionIcon(a) ? <img src={actionIcon(a)} alt="" /> : null}<span>{t(`filter.action.${a}`)}</span><b class="num">{list.length}</b></div>
+            <div class="fl-topo">{actionIcon(a) ? <img src={actionIcon(a)} alt="" {...dims(actionIcon(a))} /> : null}<span>{t(`filter.action.${a}`)}</span><b class="num">{list.length}</b></div>
             <ul class="fl-itens">
               {list.map((r) => (
                 <li key={r.item.id}>
@@ -207,7 +207,7 @@ function Preview({ f, onLight, onHover, onLeave, onPin }: {
                     onFocus={(e) => { onLight(r.by); onHover(card(r, e.currentTarget.getBoundingClientRect())); }}
                     onBlur={() => { onLight(null); onLeave(); }}
                     onClick={(e) => { onLight(r.by); onPin(card(r, e.currentTarget.getBoundingClientRect())); }}>
-                    {itemIcon(r.item.baseId) ? <img src={itemIcon(r.item.baseId)} alt="" /> : <span aria-hidden="true">{RARITY_SHAPE[r.item.rarity]}</span>}
+                    {itemIcon(r.item.baseId) ? <img src={itemIcon(r.item.baseId)} alt="" {...dims(itemIcon(r.item.baseId))} /> : <span aria-hidden="true">{RARITY_SHAPE[r.item.rarity]}</span>}
                     {r.better ? <span class="fl-melhor" aria-hidden="true">▲</span> : null}
                   </button>
                 </li>

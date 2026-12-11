@@ -5,7 +5,7 @@ import type { Command } from '../../bridge/protocol';
 import type { MilestoneView, SkillView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, Button, Choice, Numero } from '../kit';
-import { glyphIcon, insigniaArt, insigniaGlyph, itemIcon, skillIcon } from '../icons';
+import { dims, glyphIcon, insigniaArt, insigniaGlyph, itemIcon, skillIcon } from '../icons';
 import { rising } from '../insigniaKit';
 import { InsigniaPanel } from './insigniaScreen';
 import { HeroSprite, HERO_STRIKE_H, HERO_STRIKE_W } from '../heroSprite';
@@ -221,15 +221,15 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
           <div class="skl-heroina" ref={heroBox} aria-hidden="true">
             <div class="plataforma" />
             <HeroSprite scale={scale} strike={strike} />
-            {strike > 0 && !prefs.value.reduceFx ? <img key={strike} class="corte" src={slashUrl} alt="" /> : null}
+            {strike > 0 && !prefs.value.reduceFx ? <img key={strike} class="corte" src={slashUrl} alt="" {...dims(slashUrl)} /> : null}
           </div>
           <div class="poco">
-            <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
+            <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" {...dims(emberUrl)} />)}</span>
             <span class={`conta ${points === 0 ? 'zero' : ''}`} ref={poco} aria-live="polite">{points === 0 ? t('attr.points0') : points === 1 ? t('attr.points1') : t('attr.points', { n: points })}</span>
             {/* com nome e preço (o usuário não achou a ampulheta sozinha) */}
             <ActionButton disabled={tree.skillSpent <= 0} onClick={reset}
               {...tip((at) => ({ color: '#c4894a', title: t('skl.reset'), text: t('skl.reset.help'), at }))}>
-              {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
+              {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" {...dims(glyphIcon('time'))} /> : null}
               {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
             </ActionButton>
           </div>
@@ -263,7 +263,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
               }}
               onPointerDown={(e) => { if (view.rank > 0 && !onBar(view.id)) startDrag(e, { kind: 'skill', id: view.id }); }}
               {...tip((at) => ({ color: '#f07a24', title: names.skill(view.id), base: onBar(view.id) ? t('skl.onBar') : view.rank > 0 ? t('skl.dragToSlot') : t('skl.learnFirst'), text: t(`skill.${view.id}.desc`), at }))}>
-              {skillIcon(view.id) ? <img src={skillIcon(view.id)} alt="" /> : null}
+              {skillIcon(view.id) ? <img src={skillIcon(view.id)} alt="" {...dims(skillIcon(view.id))} /> : null}
             </button>
             <div class="cabeca-texto">
               <h3>{names.skill(view.id)}</h3>
@@ -296,7 +296,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                     onPointerDown={(e) => { if (x.rank > 0 && !onBar(x.id)) startDrag(e, { kind: 'skill', id: x.id }); }}
                     {...tip((at) => ({ color: '#c4894a', title: names.skill(x.id), base: onBar(x.id) ? t('skl.onBar') : x.rank ? t('skills.rankShort', { r: x.rankWithItems }) : t('skl.notLearned'),
                       text: t(`skill.${x.id}.desc`), note: onBar(x.id) ? undefined : x.rank ? t('skl.swapHelp') : t('skl.learnHelp'), preview: x.swapPreview, at }))}>
-                    {skillIcon(x.id) ? <img src={skillIcon(x.id)} alt="" /> : null}
+                    {skillIcon(x.id) ? <img src={skillIcon(x.id)} alt="" {...dims(skillIcon(x.id))} /> : null}
                     <b class="num">{x.rankWithItems}</b>
                     {onBar(x.id) ? <span class="tag">{t('skl.onBarTag')}</span> : null}
                   </button>
@@ -324,7 +324,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                 onClick={(e) => { if (!canHover() && g) setPinned({ color: '#c07af0', title: names.ins(g), text: t(`ins.${g}.desc`, paramText(view.socketedParams[g] ?? {})), at: e.currentTarget.getBoundingClientRect(),
                   actions: <button type="button" class="btn btn-small" onClick={() => { setPinned(null); void run({ type: 'setInsignia', skillId: view.id, index: i, insigniaId: null }); }}>{t('skills.unsocket')}</button> }); }}
                 {...tip((at) => ({ color: '#c07af0', title: g ? names.ins(g) : t('skills.emptySocket'), text: g ? t(`ins.${g}.desc`, paramText(view.socketedParams[g] ?? {})) : t('skl.socketHelp'), note: g ? t('skl.unsocketHelp') : undefined, at }))}>
-                {g && insArt(g) ? <img src={insArt(g)} alt="" /> : null}
+                {g && insArt(g) ? <img src={insArt(g)} alt="" {...dims(insArt(g))} /> : null}
               </button>
             ))}
             <span class="separa" aria-hidden="true" />
@@ -337,7 +337,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                     actions: <button type="button" class="btn btn-small" onClick={() => { setPinned(null); void socket(o.id, o.index); }}>{t('skl.socket')}</button> }); }}
                   onPointerDown={(e) => startDrag(e, { kind: 'ins', id: o.id })}
                   {...tip((at) => ({ color: '#c07af0', title: names.ins(o.id), base: t('skl.stored', { n: o.count }), text: t(`ins.${o.id}.desc`, paramText(o.params)), note: t('skl.gemHelp'), preview: o.preview, at }))}>
-                  {insArt(o.id) ? <img src={insArt(o.id)} alt="" /> : null}
+                  {insArt(o.id) ? <img src={insArt(o.id)} alt="" {...dims(insArt(o.id))} /> : null}
                   {o.count > 1 ? <b class="num">{o.count}</b> : null}
                   {rising(o.gain).length ? <span class="seta" aria-hidden="true">▲</span> : null}
                 </button>
@@ -365,8 +365,8 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
                 aria-label={sk ? `${t(`skills.slot.${k}`)}: ${names.skill(sk.id)}, ${t('skills.rankShort', { r: sk.rankWithItems })}` : `${t(`skills.slot.${k}`)}: ${locked ? t('skl.slotLocked') : t('skl.emptySlot')}`}
                 onClick={() => { const first = sk ?? skills.find((x) => x.kind === k); if (first) look(first.id); }}
                 {...tip((at) => (sk ? { color: '#f07a24', title: names.skill(sk.id), base: `${t(`skills.slot.${k}`)} · ${t('skills.rankShort', { r: sk.rankWithItems })}`, text: t(`skill.${sk.id}.desc`), at } : null))}>
-                {sk && skillIcon(sk.id) ? <img class="ic" src={skillIcon(sk.id)} alt="" /> : null}
-                {sk && points > 0 && sk.canRankUp ? <img class="faisca" src={emberUrl} alt="" aria-hidden="true" /> : null}
+                {sk && skillIcon(sk.id) ? <img class="ic" src={skillIcon(sk.id)} alt="" {...dims(skillIcon(sk.id))} /> : null}
+                {sk && points > 0 && sk.canRankUp ? <img class="faisca" src={emberUrl} alt="" {...dims(emberUrl)} aria-hidden="true" /> : null}
                 {sk ? <b class="num">{sk.rankWithItems}</b> : null}
               </button>
               <span class="pips" aria-hidden="true">{(sk?.insignias ?? [null, null]).map((g, i) => <i key={i} class={g ? 'cheia' : ''} />)}</span>
@@ -376,8 +376,8 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
       </section>
 
       {shown ? <SkillCard h={shown} pinned={!!pinned} onClose={() => setPinned(null)} /> : null}
-      {ghost ? <img class="arrasto" src={ghost.drag.kind === 'skill' ? skillIcon(ghost.drag.id) : insArt(ghost.drag.id)} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
-      {flights.map((f) => <img key={f.id} class="voo" src={emberUrl} alt="" aria-hidden="true" style={{ left: `${f.x}px`, top: `${f.y}px`, '--dx': `${f.dx}px`, '--dy': `${f.dy}px` }} />)}
+      {ghost ? <img class="arrasto" src={ghost.drag.kind === 'skill' ? skillIcon(ghost.drag.id) : insArt(ghost.drag.id)} alt="" {...dims(ghost.drag.kind === 'skill' ? skillIcon(ghost.drag.id) : insArt(ghost.drag.id))} style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
+      {flights.map((f) => <img key={f.id} class="voo" src={emberUrl} alt="" {...dims(emberUrl)} aria-hidden="true" style={{ left: `${f.x}px`, top: `${f.y}px`, '--dx': `${f.dx}px`, '--dy': `${f.dy}px` }} />)}
     </div>
   );
 }
@@ -403,7 +403,7 @@ function uses(sk: SkillView, tip: Tip, pin: (h: Hover) => void): ComponentChildr
     <button key={o.key} type="button" class={`uso uso-${o.key}`} aria-label={o.help}
       onClick={(e) => { if (!canHover()) pin({ color: '#9a8aa6', title: o.help, at: e.currentTarget.getBoundingClientRect() }); }}
       {...tip((at) => ({ color: '#9a8aa6', title: o.help, at }))}>
-      {o.icon === 'mana' ? <i class="orbe-mana" aria-hidden="true" /> : glyphIcon(o.icon) ? <img src={glyphIcon(o.icon)} alt="" /> : null}
+      {o.icon === 'mana' ? <i class="orbe-mana" aria-hidden="true" /> : glyphIcon(o.icon) ? <img src={glyphIcon(o.icon)} alt="" {...dims(glyphIcon(o.icon))} /> : null}
       {o.text}
     </button>
   ));
@@ -451,7 +451,7 @@ function Track(p: {
                   ? <button type="button" class="btn btn-small" onClick={() => p.choose(m, o.id)}>{t('skl.choose')}</button> : undefined });
               }}
               {...p.tip((at) => ({ ...h, at }))}>
-              {glyphIcon(g.icon) ? <img src={glyphIcon(g.icon)} alt="" /> : null}
+              {glyphIcon(g.icon) ? <img src={glyphIcon(g.icon)} alt="" {...dims(glyphIcon(g.icon))} /> : null}
             </button>
           </span>
         );

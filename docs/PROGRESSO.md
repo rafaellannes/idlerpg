@@ -764,6 +764,25 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Caixa reservada nas imagens de interface (frente F10b, 2026-12-11)
+
+- Continuação da falha do primeiro toque: um ícone sem tamanho reservado que chega atrasado empurra os vizinhos. Teste
+  novo `tests/browser/caixas-imagem.test.tsx`: mede tudo o que é clicável com a arte carregada, troca cada `<img>` por
+  uma num endereço que nunca responde e confere que nada mudou de lugar nem de tamanho. 10 telas (HUD, Equipamento,
+  Bancada, Mercador, Atributos, Skills, Talentos, Mapas, Filtro, Opções) em 1440 × 900 e 360 × 780. Antes da correção
+  falhavam a Bancada em 360 (ferramentas 77 → 64 px de altura, a grade subia 35 px), o Mercador nos dois tamanhos
+  (ofertas, Comprar e Apostar estreitavam 24 a 42 px sem a moeda) e o Redistribuir de Atributos, Skills e Talentos.
+- Correção: `src/assets/tamanhos.json` (gerado por `scripts/art/tamanhos.mjs`, conferido com os PNGs em
+  `tests/ui/tamanhos.test.ts`) e `dims(url)` em `src/ui/icons.ts`, espalhado nas `<img>` dos painéis. No CSS, as 32
+  regras de imagem com `width: auto; height: auto` perderam o `height: auto` (sem atributo a altura já era `auto`; com
+  ele, a altura vem do atributo e `max-height` encolhe na proporção). As 10 regras com `max-width` e `max-height` ganharam
+  `object-fit: contain` (com a altura vinda do atributo, o `max-width` estreitava sem baixar a altura e o coração das
+  Opções saía 40 × 40 em vez de 40 × 37), e `.menu button img` e `.op-icone img` ganharam `width: auto`.
+- Conferido contra o master com a arte carregada, nas 10 telas e nos 2 tamanhos: tudo o que é clicável no mesmo lugar e
+  do mesmo tamanho; as imagens iguais, menos três ícones de Cinza do Mercador 1 px mais baixos (arredondamento) e os
+  dois do selo das Opções, numa caixa de 40 × 40 com o desenho em 40 × 37 dentro (o selo tem 56 px fixos). Ficaram de
+  fora `frame.tsx` e `kit.tsx` (arquivos da F10): o HUD já passa no teste.
+
 ## Teste instável do primeiro toque na bolsa (frente F10b, 2026-12-11)
 
 - Causa: no celular em pé, a fileira da fornalha e do ouro fica entre as abas e a grade, e os ícones (Cinza 42 × 21,

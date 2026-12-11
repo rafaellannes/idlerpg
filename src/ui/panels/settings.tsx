@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { StateSnapshot } from '../../bridge/snapshots';
 import { lang, setLang, t, type Lang } from '../../i18n';
 import { Button, Campo, Choice, Modal, Slider, Toggle } from '../kit';
-import { matIcon, menuIcon } from '../icons';
+import { dims, matIcon, menuIcon } from '../icons';
 import { SHORTCUTS } from '../nav';
 import { prefs, setPrefs } from '../prefs';
 import { useAct, useRuntime } from '../runtime';
@@ -52,7 +52,7 @@ function Seal({ id, state }: { id: AutoKey; state: StateSnapshot }) {
   const icon = AUTO_ICON[id]();
   return (
     <div class={`op-selo ${a.unlocked ? (on ? 'ligado' : '') : 'trancado'}`}>
-      <span class="op-icone" aria-hidden="true">{icon ? <img src={icon} alt="" /> : null}</span>
+      <span class="op-icone" aria-hidden="true">{icon ? <img src={icon} alt="" {...dims(icon)} /> : null}</span>
       <Toggle label={<><b>{t(`settings.auto.${id}`)}</b><small>{t(`settings.auto.${id}.desc`)}</small></>} checked={on} disabled={!a.unlocked}
         onChange={(v) => void act({ type: 'setSettings', settings: { [id]: v } })} />
       {a.unlocked ? null : (

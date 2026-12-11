@@ -7,7 +7,7 @@ import { fmt, names, t, tn } from '../../i18n';
 import { Button, Choice, ItemCarta, MaterialList, Modal, Num, Numero, useEscLayer } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
 import { isMarkKey, markKeyLabel } from '../hotkeys';
-import { LOCK_ICON, eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { dims, LOCK_ICON, eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
 import { HeroSprite, heroScale } from '../heroSprite';
 import { selectTab } from '../nav';
 import { prefs } from '../prefs';
@@ -346,8 +346,8 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
                 onMouseLeave={() => setHover(null)}
                 onFocus={(e) => { if (it) show(it, s.slot, e.currentTarget); }}
                 onBlur={() => setHover(null)}>
-                {icon ? <img class="peca" src={icon} alt="" draggable={false} />
-                  : <img class="silhueta" src={itemIcon(s.sil)} alt="" draggable={false} />}
+                {icon ? <img class="peca" src={icon} alt="" {...dims(icon)} draggable={false} />
+                  : <img class="silhueta" src={itemIcon(s.sil)} alt="" {...dims(itemIcon(s.sil))} draggable={false} />}
               </button>
             );
           })}
@@ -449,14 +449,14 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
           <button type="button" class={`fornalha ${ghost?.target === 'forja' ? 'alvo' : ''} ${flash?.slot === 'forja' ? `queima b${flash.n % 2}` : ''}`} data-drop="forja"
             disabled={marking && view === 'bag'} aria-label={t('equip.forge', { n: fmt(state.wallet.ash ?? 0) })}
             onClick={() => askConfirm(t('equip.forge.all'), () => void act({ type: 'disenchantAll', rarityMax: 1 }))}>
-            {matIcon('ash') ? <img src={matIcon('ash')} alt="" draggable={false} /> : null}
+            {matIcon('ash') ? <img src={matIcon('ash')} alt="" {...dims(matIcon('ash'))} draggable={false} /> : null}
             <b class="num"><Num value={state.wallet.ash ?? 0} /></b>
             <small>{t('equip.forge.small')}</small>
           </button>
           <button type="button" class={`ouro ${ghost?.target === 'ouro' ? 'alvo' : ''} ${flash?.slot === 'ouro' ? `queima b${flash.n % 2}` : ''}`} data-drop="ouro"
             disabled={marking && view === 'bag'} aria-label={t('equip.gold', { n: fmt(state.wallet.gold ?? 0) })}
             onClick={() => askConfirm(t('equip.gold.all'), () => void act({ type: 'sellAll', rarityMax: 0 }))}>
-            {matIcon('gold') ? <img src={matIcon('gold')} alt="" draggable={false} /> : null}
+            {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} draggable={false} /> : null}
             <b class="num"><Num value={state.wallet.gold ?? 0} /></b>
             <small>{t('equip.gold.small')}</small>
           </button>
@@ -478,7 +478,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       ) : hover && !ghost ? (
         <ItemCarta item={hover.item} equipped={!!hover.from && hover.from !== 'chest'} compare style={place(hover.at)} />
       ) : null}
-      {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
+      {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" {...dims(ghost.icon)} style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
     </div>
   );
 }
@@ -547,11 +547,11 @@ function ItemTile(p: {
       onFocus={(e) => p.onShow(it, p.from, e.currentTarget)}
       onBlur={p.onHide}>
       {m?.on ? <span class="selo-marca" aria-hidden="true" /> : null}
-      {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
+      {icon ? <img src={icon} alt="" {...dims(icon)} draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
       {it.cmp?.better ? <span class="melhor" aria-hidden="true">▲</span> : null}
       {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
       {p.fresh ? <span class="novo" aria-hidden="true" /> : null}
-      {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" draggable={false} /> : null}
+      {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} draggable={false} /> : null}
     </button>
   );
 }
@@ -593,7 +593,7 @@ function ActionIcon(p: { icon: string | undefined; short: string; label?: string
   return (
     <button type="button" class={`acao-ic ${p.primary ? 'primaria' : ''} ${p.pressed ? 'on' : ''}`} aria-label={p.label ?? p.short} aria-pressed={p.pressed}
       disabled={p.disabled} onClick={p.onClick}>
-      {p.icon ? <img class={p.half ? 'metade' : ''} src={p.icon} alt="" draggable={false} /> : null}
+      {p.icon ? <img class={p.half ? 'metade' : ''} src={p.icon} alt="" {...dims(p.icon)} draggable={false} /> : null}
       {p.value ? <b class="num">{p.value}</b> : null}
       <span class="rotulo" aria-hidden="true">{p.short}</span>
     </button>
@@ -610,8 +610,8 @@ function LoteBarra(p: { view: BagMarkedView | null; note: { text: string; kind: 
     <div class="lote-barra" role="region" aria-label={t('bag.bar')}>
       <div class="lote-conta"><b class="num">{n}</b><span>{tn('bag.count', n)}</span></div>
       <div class={`lote-rende ${n ? '' : 'vazia'}`}>
-        <span class="lote-ouro">{matIcon('gold') ? <img src={matIcon('gold')} alt="" draggable={false} /> : null}{t('bag.gold', { v: fmt(p.view?.gold ?? 0) })}</span>
-        <span class="lote-cinza">{matIcon('ash') ? <img src={matIcon('ash')} alt="" draggable={false} /> : null}{t('bag.ash', { v: fmt(p.view?.ash ?? 0) })}</span>
+        <span class="lote-ouro">{matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} draggable={false} /> : null}{t('bag.gold', { v: fmt(p.view?.gold ?? 0) })}</span>
+        <span class="lote-cinza">{matIcon('ash') ? <img src={matIcon('ash')} alt="" {...dims(matIcon('ash'))} draggable={false} /> : null}{t('bag.ash', { v: fmt(p.view?.ash ?? 0) })}</span>
       </div>
       <span class={`lote-msg ${p.note?.kind ?? ''}`} aria-live="polite">{p.note?.text ?? (n ? '' : t('bag.empty'))}</span>
       <div class="lote-acoes">
@@ -648,7 +648,7 @@ function LoteConfirma(p: { action: BatchAction; view: BagMarkedView; items: Item
       <ul class="lote-risco">
         {risky.map(({ it, why }) => (
           <li key={it.id}>
-            <span class={`item r${it.rarity}`} aria-hidden="true">{itemIcon(it.baseId) ? <img src={itemIcon(it.baseId)} alt="" draggable={false} /> : null}</span>
+            <span class={`item r${it.rarity}`} aria-hidden="true">{itemIcon(it.baseId) ? <img src={itemIcon(it.baseId)} alt="" {...dims(itemIcon(it.baseId))} draggable={false} /> : null}</span>
             <div>
               <b class={`rarity-${it.rarity}`}>{itemTitle(it)}</b>
               <small>{why.map((w) => t(`bag.why.${w}`, { n: it.temper })).join(' · ')}</small>

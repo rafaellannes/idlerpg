@@ -6,7 +6,7 @@ import type { AffixView, BenchView, CrucibleView, ItemView, StateSnapshot } from
 import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton, ItemCarta, Numero, UniqueBlock } from '../kit';
 import { RARITY_SHAPE, affixNum, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
-import { LOCK_ICON, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { LOCK_ICON, dims, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
 import { pushLocalToast } from '../toasts';
@@ -66,7 +66,7 @@ export function BenchPocket({ state }: { state: StateSnapshot }) {
     <span class="bc-bolso" role="list" aria-label={t('bench.pocket')}>
       {POCKET.map((k) => (
         <span key={k} role="listitem" class="bc-bolso-mat">
-          {matIcon(k) ? <img src={matIcon(k)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(wallet[k] ?? 0)}</b>
+          {matIcon(k) ? <img src={matIcon(k)} alt="" {...dims(matIcon(k))} /> : null}<b class="num" aria-hidden="true">{fmt(wallet[k] ?? 0)}</b>
           <span class="so-leitor">{names.mat(k)}: {fmt(wallet[k] ?? 0)}</span>
         </span>
       ))}
@@ -244,13 +244,13 @@ function Forge({ state }: { state: StateSnapshot }) {
               onFocus={(e) => enter({ kind: 'anvil', at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
               {/* a arte remonta a cada forja (o golpe e as faíscas tocam de novo); o botão não, para o foco do teclado ficar nele */}
               <span key={fresh ? `golpe${fresh.n}` : 'parada'} class={`bc-peca-arte ${fresh ? 'golpe' : ''}`} aria-hidden="true">
-                {itemIcon(b.item.baseId) ? <img src={itemIcon(b.item.baseId)} alt="" draggable={false} />
+                {itemIcon(b.item.baseId) ? <img src={itemIcon(b.item.baseId)} alt="" {...dims(itemIcon(b.item.baseId))} draggable={false} />
                   : <span class="item-sigla">{names.base(b.item.baseId).slice(0, 2)}</span>}
                 {fresh ? <span class="bc-faiscas">{SPARKS.map(([a, d], i) => <i key={i} style={{ '--a': `${a}deg`, '--d': `${d}px`, animationDelay: `${(i % 4) * 30}ms` }} />)}</span> : null}
               </span>
             </button>
           ) : <p class="bc-vazio">{t('bench.anvil.empty')}</p>}
-          {matIcon('anvil') ? <img class="bc-bigorna-arte" src={matIcon('anvil')} alt="" aria-hidden="true" /> : null}
+          {matIcon('anvil') ? <img class="bc-bigorna-arte" src={matIcon('anvil')} alt="" {...dims(matIcon('anvil'))} aria-hidden="true" /> : null}
           {b ? <Heat b={b} tool={tool} onHover={enter} onLeave={leave} /> : null}
         </div>
         <div class="bc-direita">
@@ -311,7 +311,7 @@ function Shelf({ b, wallet, tool, toolOk, hover, onHover, onLeave }: {
               if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(i, 1); }
               else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(i, -1); }
             }}>
-            <span class="bc-ferr-icone" aria-hidden="true">{(id === 'crucible' ? crucibleIcon() : matIcon(mat)) ? <img src={id === 'crucible' ? crucibleIcon() : matIcon(mat)} alt="" /> : null}</span>
+            <span class="bc-ferr-icone" aria-hidden="true">{(id === 'crucible' ? crucibleIcon() : matIcon(mat)) ? <img src={id === 'crucible' ? crucibleIcon() : matIcon(mat)} alt="" {...dims(id === 'crucible' ? crucibleIcon() : matIcon(mat))} /> : null}</span>
             <span class="bc-ferr-texto" aria-hidden="true"><b>{t(`recipe.${id}`)}</b><small class="num">{fmt(have)}</small></span>
           </button>
         );
@@ -348,7 +348,7 @@ function Heat({ b, tool, onHover, onLeave }: { b: BenchView; tool: Tool; onHover
       {kindle && !cold && it.heat < it.heatMax ? (
         <button type="button" class="bc-avivar" disabled={!kindle.ok} aria-describedby="bc-calor-dica"
           onClick={() => void act({ type: 'craft', recipe: 'kindle', itemId: it.id })}>
-          {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t('bench.kindleFor', { gold: fmt(gold) })}</span>
+          {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}<span>{t('bench.kindleFor', { gold: fmt(gold) })}</span>
         </button>
       ) : null}
       <span id="bc-calor-dica" class="so-leitor">{kindle?.reason ? t(kindle.reason) : t('bench.heat.hint')}</span>
@@ -446,7 +446,7 @@ function PieceCard({ b, tool, fresh, step, onUse, onAim }: {
                 {tier}{text}
                 <button type="button" class={`bc-grampo ${held ? 'on' : ''}`} aria-pressed={held} aria-label={t('bench.clamp.aria', { affix: affixText(a) })}
                   onClick={() => void act({ type: 'setClamp', itemId: it.id, affixId: held ? null : a.id })}>
-                  {glyphIcon('shield') ? <img src={glyphIcon('shield')} alt="" /> : null}
+                  {glyphIcon('shield') ? <img src={glyphIcon('shield')} alt="" {...dims(glyphIcon('shield'))} /> : null}
                 </button>
               </li>
             );
@@ -538,7 +538,7 @@ function Preview({ b, tool, aim, touch, ok, onUse }: { b: BenchView; tool: Tool;
         <span class="so-leitor">{t('bench.cost.aria')}:</span>
         {costs.map((c) => (
           <span key={c.kind} class={c.have >= c.amount ? '' : 'falta'}>
-            {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(c.amount)}</b>
+            {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" {...dims(matIcon(c.kind))} /> : null}<b class="num" aria-hidden="true">{fmt(c.amount)}</b>
             <span class="so-leitor">{fmt(c.amount)} {names.mat(c.kind)}</span>
           </span>
         ))}
@@ -571,9 +571,9 @@ function Pieces({ state, selected, crucible, touch, hover, onPick, onHover, onLe
         onClick={(e) => onPick(it.id, e.currentTarget)}
         onMouseEnter={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}
         onFocus={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onBlur={onLeave}>
-        {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
+        {icon ? <img src={icon} alt="" {...dims(icon)} draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
         {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
-        {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" draggable={false} /> : null}
+        {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} draggable={false} /> : null}
       </button>
     );
   };

@@ -3,7 +3,7 @@ import type { InsigniaFamily } from '../data/schemas';
 import type { InsigniaGain } from '../sim/insigniaPreview';
 import { names, t } from '../i18n';
 import { signedPct } from './format';
-import { glyphIcon, insigniaArt, insigniaGlyph } from './icons';
+import { dims, glyphIcon, insigniaArt, insigniaGlyph } from './icons';
 import { Bar } from './kit';
 
 /**
@@ -79,9 +79,9 @@ export function Medalhao(p: { item: MedalItem; size?: 32 | 64; selected?: boolea
     <button type="button" data-ins={item.id} aria-pressed={p.selected ?? false} aria-label={`${names.ins(item.id)}, ${t('skl.stored', { n: item.count })}.${why ? ` ${why}` : ''}`}
       class={`ins-medalhao m${px} fam-${item.family}${art ? '' : ' provisoria'}${item.reason ? ' nao-cabe' : ''}`}
       onClick={p.onSelect} onDblClick={p.onUse}>
-      <img class="arte" src={art ?? insigniaGlyph(item.id)} alt="" />
+      <img class="arte" src={art ?? insigniaGlyph(item.id)} alt="" {...dims(art ?? insigniaGlyph(item.id))} />
       {item.count > 1 ? <b class="qt">{item.count}</b> : null}
-      {up.length ? <span class="sobe" aria-hidden="true">▲<span class="sobe-ic">{up.map((k) => <img key={k} src={glyphIcon(GAIN_GLYPH[k])} alt="" />)}</span></span> : null}
+      {up.length ? <span class="sobe" aria-hidden="true">▲<span class="sobe-ic">{up.map((k) => <img key={k} src={glyphIcon(GAIN_GLYPH[k])} alt="" {...dims(glyphIcon(GAIN_GLYPH[k]))} />)}</span></span> : null}
     </button>
   );
 }
@@ -94,7 +94,7 @@ export function PrateleiraInsignias(p: { label: string; items: readonly MedalIte
         const list = p.items.filter((i) => i.family === f);
         return (
           <section key={f} class={`ins-familia fam-${f}`} role="group" aria-label={t(`ins.family.${f}`)}>
-            <h4>{insigniaArt(FACE[f], 32) ? <img class="cara" src={insigniaArt(FACE[f], 32)} alt="" /> : null}<span>{t(`ins.family.${f}`)}</span></h4>
+            <h4>{insigniaArt(FACE[f], 32) ? <img class="cara" src={insigniaArt(FACE[f], 32)} alt="" {...dims(insigniaArt(FACE[f], 32))} /> : null}<span>{t(`ins.family.${f}`)}</span></h4>
             <p class="fam-diz">{t(`ins.familyDesc.${f}`)}</p>
             <div class="ins-medalhoes">
               {list.length === 0 ? <span class="vazia">{t('ins.familyEmpty')}</span> : list.map((i) => (
@@ -114,7 +114,7 @@ export function LegendaSobe() {
   return (
     <div class="ins-legenda">
       <span class="leg-t"><b aria-hidden="true">▲</b> {t('ins.legend')}</span>
-      {GAIN_KEYS.map((k) => <span key={k} class="leg-c"><img src={glyphIcon(GAIN_GLYPH[k])} alt="" />{t(`ins.gain.${k}`)}</span>)}
+      {GAIN_KEYS.map((k) => <span key={k} class="leg-c"><img src={glyphIcon(GAIN_GLYPH[k])} alt="" {...dims(glyphIcon(GAIN_GLYPH[k]))} />{t(`ins.gain.${k}`)}</span>)}
     </div>
   );
 }
@@ -128,7 +128,7 @@ export function PreviaTres({ gain, label }: { gain: InsigniaGain; label: string 
         const dir = v > NOISE ? 'sobe' : v < -NOISE ? 'desce' : 'zero';
         return (
           <div key={k} class={`ins-linha g-${k} ${dir}`}>
-            <img src={glyphIcon(GAIN_GLYPH[k])} alt="" />
+            <img src={glyphIcon(GAIN_GLYPH[k])} alt="" {...dims(glyphIcon(GAIN_GLYPH[k]))} />
             <span class="rot">{t(`ins.gain.${k}`)}</span>
             <Bar value={dir === 'sobe' ? v : 0} max={BAR_FULL} color="var(--good)" slim name={t(`ins.gain.${k}`)} />
             <b class="v">{dir === 'zero' ? '—' : signedPct(v)}</b>

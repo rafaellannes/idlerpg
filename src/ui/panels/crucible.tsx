@@ -2,7 +2,7 @@ import type { AffixView, CrucibleView, ItemView, StateSnapshot } from '../../bri
 import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton } from '../kit';
 import { RARITY_SHAPE, affixRange, affixText, itemTitle, rarityLabel } from '../format';
-import { glyphIcon, itemIcon, matIcon } from '../icons';
+import { dims, glyphIcon, itemIcon, matIcon } from '../icons';
 
 /**
  * Crisol, a sexta ferramenta da Bancada (esqueleto aprovado em docs/auditoria/2026-12-10-ui/prototipo-crisol): três
@@ -73,7 +73,7 @@ export function CrucibleSlots({ pieces, fused, onBase, onRemove }: {
             );
           }
           const icon = itemIcon(it.baseId);
-          const art = icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>;
+          const art = icon ? <img src={icon} alt="" {...dims(icon)} draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>;
           return (
             <div key={`v${i}`} class={`cr-vaga v${i} cheia r${it.rarity} ${base ? 'base' : ''}`}>
               {/* a base não tem ação (o × tira); a doadora vira a base com um clique */}
@@ -92,7 +92,7 @@ export function CrucibleSlots({ pieces, fused, onBase, onRemove }: {
       {/* a bacia brilha de novo a cada fusão (a chave muda com o contador do worker) */}
       <div key={fused === null ? 'parada' : `funde${fused}`} class={`cr-bacia ${fused === null ? '' : 'funde'}`} aria-hidden="true">
         <span class="cr-brasa" />
-        {matIcon('anvil') ? <img class="cr-bigorna" src={matIcon('anvil')} alt="" /> : null}
+        {matIcon('anvil') ? <img class="cr-bigorna" src={matIcon('anvil')} alt="" {...dims(matIcon('anvil'))} /> : null}
       </div>
       <p class="cr-regra">{t('bench.cr.rule')}</p>
     </div>
@@ -122,7 +122,7 @@ export function CrucibleList({ cr, pieces, result, lost, onToggle }: {
         return (
           <div key={it.id} class={`cr-grupo r${it.rarity}`}>
             <h4>
-              {itemIcon(it.baseId) ? <img src={itemIcon(it.baseId)} alt="" /> : null}
+              {itemIcon(it.baseId) ? <img src={itemIcon(it.baseId)} alt="" {...dims(itemIcon(it.baseId))} /> : null}
               <span>{itemTitle(it)}</span>
               <small>{t(i === 0 && it.id === cr.sel.baseId ? 'bench.cr.role.base' : 'bench.cr.role.donor')}</small>
             </h4>
@@ -247,7 +247,7 @@ export function CruciblePreview({ cr, pieces, result, touch, onFuse, onAgain }: 
         <span class="so-leitor">{t('bench.cost.aria')}:</span>
         {(p?.costs ?? []).map((c) => (
           <span key={c.kind} class={c.have >= c.amount ? '' : 'falta'}>
-            {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(c.amount)}</b>
+            {matIcon(c.kind) ? <img src={matIcon(c.kind)} alt="" {...dims(matIcon(c.kind))} /> : null}<b class="num" aria-hidden="true">{fmt(c.amount)}</b>
             <span class="so-leitor">{fmt(c.amount)} {names.mat(c.kind)}</span>
           </span>
         ))}

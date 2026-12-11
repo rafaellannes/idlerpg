@@ -5,7 +5,7 @@ import type { InsigniaFamily, SlotId } from '../../data/schemas';
 import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton, Button, Choice, ItemCarta, Numero } from '../kit';
 import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
-import { LOCK_ICON, glyphIcon, insigniaArt, insigniaGlyph, itemIcon, matIcon, skillIcon } from '../icons';
+import { LOCK_ICON, dims, glyphIcon, insigniaArt, insigniaGlyph, itemIcon, matIcon, skillIcon } from '../icons';
 import { Medalhao, type MedalItem } from '../insigniaKit';
 import { paramText } from './skills';
 import { askConfirm, useAct, useRuntime } from '../runtime';
@@ -51,7 +51,7 @@ export function MerchantPocket({ state }: { state: StateSnapshot }) {
     <span class="mc-bolso" role="list" aria-label={t('merchant.pocket')}>
       {POCKET.map((k) => (
         <span key={k} role="listitem" class={`mc-bolso-mat ${moved.keys.includes(k) ? `mexeu b${moved.n % 2}` : ''}`}>
-          {matIcon(k) ? <img src={matIcon(k)} alt="" /> : null}<b class="num" aria-hidden="true">{fmt(w[k] ?? 0)}</b>
+          {matIcon(k) ? <img src={matIcon(k)} alt="" {...dims(matIcon(k))} /> : null}<b class="num" aria-hidden="true">{fmt(w[k] ?? 0)}</b>
           <span class="so-leitor">{names.mat(k)}: {fmt(w[k] ?? 0)}</span>
         </span>
       ))}
@@ -147,7 +147,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
                       }}
                       onMouseEnter={(e) => { if (o.item) enter(o.item, e.currentTarget); }} onMouseLeave={leave}
                       onFocus={(e) => { if (o.item) enter(o.item, e.currentTarget); }} onBlur={leave}>
-                      {o.item ? <Cell item={o.item} small /> : <span class="mc-saco" aria-hidden="true">{matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}</span>}
+                      {o.item ? <Cell item={o.item} small /> : <span class="mc-saco" aria-hidden="true">{matIcon('ash') ? <img src={matIcon('ash')} alt="" {...dims(matIcon('ash'))} /> : null}</span>}
                       <span class="mc-oferta-texto" aria-hidden="true">
                         {o.item ? null : <b>{t('merchant.wanderer.ash', { n: fmt(o.amount) })}</b>}
                         {o.bought ? <span class="mc-vendida">{t('merchant.sold')}</span> : <Price v={o.price} gold={gold} />}
@@ -162,7 +162,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
           <section class="mc-estoque" aria-labelledby="mc-estoque-titulo">
             <div class="mc-topo">
               <h3 id="mc-estoque-titulo">{t('merchant.stock')}</h3>
-              <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}{refreshText(s.refreshIn)}</span>
+              <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" {...dims(glyphIcon('time'))} /> : null}{refreshText(s.refreshIn)}</span>
             </div>
             {s.areas.length > 1 ? (
               <div class="mc-areas">
@@ -191,7 +191,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
                 <ActionButton disabled={short}
                   label={short ? `${t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}. ${t('merchant.buy.short', { gold: fmt(gold) })}` : undefined}
                   onClick={() => { if (offerPick) buyOffer(offerPick.index); else if (stockPick) buyStock(stockPick.index); }}>
-                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}
+                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}
                   <span>{t('merchant.buy', { name: itemTitle(chosen.item), price: fmt(chosen.price) })}</span>
                 </ActionButton>
               ) : null}
@@ -227,7 +227,7 @@ function Cell({ item, small }: { item: ItemView; small?: boolean }) {
   const icon = itemIcon(item.baseId);
   return (
     <span class={`mc-cela r${item.rarity} ${small ? 'pequena' : ''}`} aria-hidden="true">
-      {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla">{names.base(item.baseId).slice(0, 2)}</span>}
+      {icon ? <img src={icon} alt="" {...dims(icon)} draggable={false} /> : <span class="item-sigla">{names.base(item.baseId).slice(0, 2)}</span>}
       {item.cmp?.better ? <span class="melhor">▲</span> : null}
     </span>
   );
@@ -235,7 +235,7 @@ function Cell({ item, small }: { item: ItemView; small?: boolean }) {
 
 /** Etiqueta de preço: a moeda e o valor; em vermelho quando falta ouro. */
 function Price({ v, gold }: { v: number; gold: number }) {
-  return <span class={`mc-preco ${gold < v ? 'caro' : ''}`}>{matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<b class="num">{fmt(v)}</b></span>;
+  return <span class={`mc-preco ${gold < v ? 'caro' : ''}`}>{matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}<b class="num">{fmt(v)}</b></span>;
 }
 
 /**
@@ -272,7 +272,7 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
               if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); }
               else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }
             }}>
-            {itemIcon(SILHOUETTE[k]) ? <img src={itemIcon(SILHOUETTE[k])} alt="" /> : null}
+            {itemIcon(SILHOUETTE[k]) ? <img src={itemIcon(SILHOUETTE[k])} alt="" {...dims(itemIcon(SILHOUETTE[k]))} /> : null}
           </button>
         ))}
       </div>
@@ -297,7 +297,7 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
       {table.uniqueGuaranteeIn > 0 ? <p class="mc-garantia abrasado">{RARITY_SHAPE[3]} {t('bench.gambleUnique', { n: table.uniqueGuaranteeIn })}</p> : null}
       <p class="mc-sub">{tn('bench.gambleLeft', state.shop.refreshIn, { left: gb.left, max: gb.max })}</p>
       <ActionButton disabled={gb.left <= 0 || gold < gb.price} onClick={() => void onBet(slot)}>
-        {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t(`merchant.gamble.do.${slot}`, { price: fmt(gb.price) })}</span>
+        {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}<span>{t(`merchant.gamble.do.${slot}`, { price: fmt(gb.price) })}</span>
       </ActionButton>
       <div class={`mc-resultado ${reveal ? (reveal.spinning ? 'gira' : `r${reveal.item.rarity}`) : ''}`} aria-live="polite">
         {reveal ? (
@@ -327,10 +327,10 @@ function Counter({ state }: { state: StateSnapshot }) {
             const icon = matIcon(v.id);
             return (
               <li key={v.id} class="mc-linha">
-                <span class="mc-ic" aria-hidden="true">{icon ? <img src={icon} alt="" /> : null}</span><span class="mc-nome">{t(`vendor.${v.id}`)}</span>
+                <span class="mc-ic" aria-hidden="true">{icon ? <img src={icon} alt="" {...dims(icon)} /> : null}</span><span class="mc-nome">{t(`vendor.${v.id}`)}</span>
                 <button type="button" class="mc-mini" disabled={gold < v.price} aria-label={t('merchant.vendor.aria', { name: t(`vendor.${v.id}`), price: fmt(v.price) })}
                   onClick={() => void act({ type: 'buy', id: v.id })}>
-                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(v.price)}</span>
+                  {matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}<span class="num">{fmt(v.price)}</span>
                 </button>
               </li>
             );
@@ -343,8 +343,8 @@ function Counter({ state }: { state: StateSnapshot }) {
           {state.trades.rates.map((r) => (
             <li key={r.id} class="mc-linha mc-troca">
               <span class="mc-conta" aria-hidden="true">
-                <b class="num">{fmt(r.give)}</b>{matIcon(r.from) ? <img src={matIcon(r.from)} alt="" /> : null}<span class="mc-seta">→</span>
-                <b class="num">{fmt(r.get)}</b>{matIcon(r.to) ? <img src={matIcon(r.to)} alt="" /> : null}
+                <b class="num">{fmt(r.give)}</b>{matIcon(r.from) ? <img src={matIcon(r.from)} alt="" {...dims(matIcon(r.from))} /> : null}<span class="mc-seta">→</span>
+                <b class="num">{fmt(r.get)}</b>{matIcon(r.to) ? <img src={matIcon(r.to)} alt="" {...dims(matIcon(r.to))} /> : null}
               </span>
               <span class="so-leitor">{t('bench.tradeRate', { give: fmt(r.give), from: names.mat(r.from), get: fmt(r.get), to: names.mat(r.to) })}</span>
               <small class="mc-tem">{t('merchant.trade.have', { n: fmt(r.have) })}</small>
@@ -363,14 +363,14 @@ function Counter({ state }: { state: StateSnapshot }) {
               <span class="mc-nome">{t(`merchant.scrap.${b.rarityMax}`)}</span><small class="mc-tem">({fmt(b.count)})</small>
               {/* as travadas da faixa ficam: o cadeado com quantas (a regra e a conta vêm do worker) */}
               {b.locked > 0 ? (
-                <small class="mc-travadas"><img src={LOCK_ICON} alt="" /><span class="num" aria-hidden="true">{fmt(b.locked)}</span>
+                <small class="mc-travadas"><img src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} /><span class="num" aria-hidden="true">{fmt(b.locked)}</span>
                   <span class="so-leitor">{tn('merchant.scrap.locked', b.locked)}</span></small>
               ) : null}
               <button type="button" class="mc-mini" disabled={b.count === 0}
                 aria-label={tn('merchant.scrap.aria', b.count, { what: t(`merchant.scrap.${b.rarityMax}`), n: fmt(b.count), ash: fmt(b.ash) })
                   + (b.locked > 0 ? `. ${tn('merchant.scrap.locked', b.locked)}` : '')}
                 onClick={() => askConfirm(tn('merchant.scrap.confirm', b.count, { n: fmt(b.count), ash: fmt(b.ash) }), () => void act({ type: 'disenchantAll', rarityMax: b.rarityMax }))}>
-                <span class="num">+{fmt(b.ash)}</span>{matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}
+                <span class="num">+{fmt(b.ash)}</span>{matIcon('ash') ? <img src={matIcon('ash')} alt="" {...dims(matIcon('ash'))} /> : null}
               </button>
             </li>
           ))}
@@ -398,7 +398,7 @@ function InsigniaShelf({ state }: { state: StateSnapshot }) {
     <section class="mc-insignias" aria-labelledby="mc-ins-titulo">
       <div class="mc-topo">
         <h3 id="mc-ins-titulo">{t('merchant.shelf')}</h3>
-        <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}{t(sh.sold ? 'merchant.shelf.sold' : 'merchant.shelf.round')}</span>
+        <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" {...dims(glyphIcon('time'))} /> : null}{t(sh.sold ? 'merchant.shelf.sold' : 'merchant.shelf.round')}</span>
       </div>
       <ul class="mc-ins-ofertas">
         {sh.offers.map((o, i) => {
@@ -416,7 +416,7 @@ function InsigniaShelf({ state }: { state: StateSnapshot }) {
               <button type="button" class="mc-mini mc-ins-comprar" disabled={sh.sold || short}
                 aria-label={`${t('merchant.shelf.buy.aria', { name, price: fmt(sh.price) })}${why ? `. ${why}` : ''}`}
                 onClick={() => buy(i)}>
-                {sh.sold ? <span>{t('merchant.shelf.taken')}</span> : <>{matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(sh.price)}</span></>}
+                {sh.sold ? <span>{t('merchant.shelf.taken')}</span> : <>{matIcon('gold') ? <img src={matIcon('gold')} alt="" {...dims(matIcon('gold'))} /> : null}<span class="num">{fmt(sh.price)}</span></>}
               </button>
             </li>
           );
@@ -432,7 +432,7 @@ function MedalArt({ id, family }: { id: string; family: InsigniaFamily }) {
   const art = insigniaArt(id, 64);
   return (
     <span class={`ins-medalhao m64 fam-${family}${art ? '' : ' provisoria'} mc-ins-arte`} aria-hidden="true">
-      <img class="arte" src={art ?? insigniaGlyph(id)} alt="" />
+      <img class="arte" src={art ?? insigniaGlyph(id)} alt="" {...dims(art ?? insigniaGlyph(id))} />
     </span>
   );
 }

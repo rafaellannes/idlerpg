@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { t, tn } from '../i18n';
-import { menuIcon } from './icons';
+import { dims, menuIcon } from './icons';
 import { WindowBoundary } from './kit';
 import { closeWindow, openWindow, selectTab, type TabId } from './nav';
 import { prefs } from './prefs';
@@ -70,7 +70,7 @@ function Open({ id, tabs, dots, counts, sub, children }: {
                   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(tab, 1); }
                   else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(tab, -1); }
                 }}>
-                {icon ? <img src={icon} alt="" /> : <span class="menu-sigla">{t(`tab.${tab}`).slice(0, 2)}</span>}
+                {icon ? <img src={icon} alt="" {...dims(icon)} /> : <span class="menu-sigla">{t(`tab.${tab}`).slice(0, 2)}</span>}
                 <span class="rotulo" aria-hidden="true">{t(`tab.${tab}`)}</span>
                 {dots[tab] ? <span class={`ponto ponto-${dots[tab]}`} title={t(`hud.attention.${tab}.${dots[tab]}`)} /> : null}
                 {counts[tab] ? <span class="selo num" aria-hidden="true">{counts[tab]}</span> : null}

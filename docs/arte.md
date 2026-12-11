@@ -328,6 +328,11 @@ tamanho real) ou pixel art ampliada 2×. Pagos (Time Elements, artista) só se o
   `node scripts/art/icons.mjs --src art/raw/lote9-icones` → `src/assets/items/<base>.png` (até 44 px, 20 cores).
   Reprovados na revisão do lote 9: machadinha (cabo torto), maça (cabeça virou disco furado), machado do carrasco
   (saiu picareta).
+- **Tamanho de cada ícone de interface**: depois de importar ou trocar um PNG em `src/assets/{attrs,events,glyphs,
+  insignias,items,materials,menu,skills,talents,ui}`, rode `node scripts/art/tamanhos.mjs`. Ele grava a largura e a altura
+  em `src/assets/tamanhos.json`, que vira os atributos `width`/`height` das `<img>` (`dims()` em `src/ui/icons.ts`): a
+  caixa existe antes de a imagem chegar e um ícone atrasado não empurra os vizinhos. `tests/ui/tamanhos.test.ts` falha
+  se o arquivo não bater com os PNGs.
 - **Revisão em tamanho real**: `node scripts/art/shot.mjs --w 1920 --h 1080 --out art/raw/shots/x.png --js roteiro.js`
   (roteiros de exemplo em `art/raw/shots/`, que é ignorado pelo git).
 

@@ -6,7 +6,7 @@ import { fmt, names, t } from '../../i18n';
 import { MONSTER_ART } from '../../render/zoneArt';
 import { Bar, Brasas, Button, Choice, Numero, Toggle } from '../kit';
 import { dec1, roman } from '../format';
-import { glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { dims, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover } from '../touch';
 
@@ -113,7 +113,7 @@ function Road({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (s: Sel)
                 rows: [t('maps.boss', { boss: names.mon(z.boss) }), destNote(z)] }))}>
               <b>{z.level}</b>
               <span class="mp-zona-nome" aria-hidden="true">{shortName(name)}</span>
-              {here === z.zone ? <img class="mp-elmo" src={menuIcon('character')} alt="" /> : null}
+              {here === z.zone ? <img class="mp-elmo" src={menuIcon('character')} alt="" {...dims(menuIcon('character'))} /> : null}
             </button>
           );
         })}
@@ -200,7 +200,7 @@ function Pit({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (s: Sel) 
           })}
         </svg>
         {cur ? (
-          <img class="mp-elmo" src={menuIcon('character')} alt="" title={t('maps.pit.here')}
+          <img class="mp-elmo" src={menuIcon('character')} alt="" {...dims(menuIcon('character'))} title={t('maps.pit.here')}
             style={{ left: `${((PIT.cx + 60) / 620) * 100}%`, top: `${((cur.y + cur.ry - 2) / 432) * 100}%` }} />
         ) : null}
       </div>
@@ -303,7 +303,7 @@ function CheckTiles({ card, penalty, fervor, tip }: { card: ZoneCard; penalty: n
           <button key={k.key} type="button" class={`mp-check ${k.ok ? 'ok' : 'falha'}`}
             aria-label={t('maps.checkAria', { name: label, have: value(k.have), need: value(k.need), verdict })}
             onClick={(e) => tip.pin(make(e.currentTarget.getBoundingClientRect()))} {...hoverProps(tip, make)}>
-            {icon ? <img src={icon} alt="" class={k.key === 'dps' ? 'metade' : undefined} /> : null}
+            {icon ? <img src={icon} alt="" {...dims(icon)} class={k.key === 'dps' ? 'metade' : undefined} /> : null}
             <b>{value(k.have)}</b>
             <small>{t('maps.checkNeed', { v: value(k.need) })}</small>
           </button>
@@ -369,7 +369,7 @@ function BossPortrait({ boss }: { boss: string }) {
   }, [boss]);
   return (
     <div class="mp-retrato" aria-hidden="true">
-      {frame ? <canvas ref={ref} width={frame.w} height={frame.h} /> : glyphIcon('boss') ? <img class="glifo" src={glyphIcon('boss')} alt="" /> : null}
+      {frame ? <canvas ref={ref} width={frame.w} height={frame.h} /> : glyphIcon('boss') ? <img class="glifo" src={glyphIcon('boss')} alt="" {...dims(glyphIcon('boss'))} /> : null}
     </div>
   );
 }
@@ -399,16 +399,16 @@ function Base({ state, m }: { state: StateSnapshot; m: MapsView }) {
         {rupture ? (
           <div class="mp-covil-grade">
             <div class="mp-lascas">
-              {matIcon('shard') ? <img src={matIcon('shard')} alt="" /> : null}
+              {matIcon('shard') ? <img src={matIcon('shard')} alt="" {...dims(matIcon('shard'))} /> : null}
               <b class="num">{fmt(l.shards)}</b>
               <Bar value={l.shards} max={l.cost} color="linear-gradient(90deg, #6a2aa0, #c07af0)" glowAt={1} slim name={t('maps.lair.shards', { n: l.shards, cost: l.cost })} />
               <b class="num">{l.cost}</b>
             </div>
             <Button disabled={l.shards < l.cost} title={t('maps.lair.forgeHint', { cost: l.cost })} onClick={() => void act({ type: 'forgeHeart' })}>
-              {matIcon('heart') ? <img src={matIcon('heart')} alt="" /> : null}{t('maps.lair.forge')}
+              {matIcon('heart') ? <img src={matIcon('heart')} alt="" {...dims(matIcon('heart'))} /> : null}{t('maps.lair.forge')}
             </Button>
             <div class="mp-lascas">
-              {matIcon('heart') ? <img src={matIcon('heart')} alt="" /> : null}
+              {matIcon('heart') ? <img src={matIcon('heart')} alt="" {...dims(matIcon('heart'))} /> : null}
               <b>{l.hearts === 1 ? t('maps.lair.hearts1') : t('maps.lair.heartsN', { n: l.hearts })}</b>
             </div>
             <Button primary disabled={l.hearts <= 0 || l.pending} onClick={enter}

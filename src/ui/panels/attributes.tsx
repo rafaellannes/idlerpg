@@ -5,7 +5,7 @@ import type { OriginPart } from '../../sim/origin';
 import { fmt, names, t } from '../../i18n';
 import { Num, Numero, ActionButton } from '../kit';
 import { itemTitle, roman } from '../format';
-import { attrIcon, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { dims, attrIcon, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { HeroSprite, HERO_H, HERO_W } from '../heroSprite';
 import { prefs } from '../prefs';
 import { askConfirm, useAct, useRuntime } from '../runtime';
@@ -143,9 +143,9 @@ export function AttributesPanel({ state }: { state: StateSnapshot }) {
                 onMouseLeave={leave}
                 onFocus={(e) => enter({ kind: 'attr', k, at: e.currentTarget.getBoundingClientRect() })}
                 onBlur={leave}>
-                <img class="faisca" src={emberUrl} alt="" aria-hidden="true" />
+                <img class="faisca" src={emberUrl} alt="" {...dims(emberUrl)} aria-hidden="true" />
                 <span class="fantasma" aria-hidden="true">{ghosts && tree.attrSuggest[k] > 0 ? `+${tree.attrSuggest[k]}` : ''}</span>
-                <span class="icone">{attrIcon(k) ? <img src={attrIcon(k)} alt="" /> : null}</span>
+                <span class="icone">{attrIcon(k) ? <img src={attrIcon(k)} alt="" {...dims(attrIcon(k))} /> : null}</span>
                 <b class="num"><Num value={s.attrs[k]} /></b>
                 <small>{t(`char.attr.${k}`)}</small>
               </button>
@@ -165,15 +165,15 @@ export function AttributesPanel({ state }: { state: StateSnapshot }) {
             onClick={() => void suggest()}
             onMouseEnter={(e) => enter({ kind: 'suggest', at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={leave}
             onFocus={(e) => enter({ kind: 'suggest', at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
-            {glyphIcon('stun') ? <img src={glyphIcon('stun')} alt="" /> : null}
+            {glyphIcon('stun') ? <img src={glyphIcon('stun')} alt="" {...dims(glyphIcon('stun'))} /> : null}
           </button>
-          <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
+          <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" {...dims(emberUrl)} />)}</span>
           <span class={`conta ${points === 0 ? 'zero' : ''}`} ref={poco} aria-live="polite">{pointsText(points)}</span>
           {/* com nome e preço (o usuário não achou a ampulheta sozinha) */}
           <ActionButton disabled={tree.attrSpent <= 0} aria-describedby={shown?.kind === 'reset' ? 'carta-atributo' : undefined} onClick={reset}
             onMouseEnter={(e) => enter({ kind: 'reset', at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={leave}
             onFocus={(e) => enter({ kind: 'reset', at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
-            {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
+            {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" {...dims(glyphIcon('time'))} /> : null}
             {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
           </ActionButton>
         </div>
@@ -197,7 +197,7 @@ export function AttributesPanel({ state }: { state: StateSnapshot }) {
                   onClick={(e) => pin({ kind: 'line', id: l.id, at: e.currentTarget.getBoundingClientRect() })}
                   onMouseEnter={(e) => enter({ kind: 'line', id: l.id, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={leave}
                   onFocus={(e) => enter({ kind: 'line', id: l.id, at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
-                  <span class="ic">{l.icon ? <img src={l.icon} alt="" /> : null}</span>
+                  <span class="ic">{l.icon ? <img src={l.icon} alt="" {...dims(l.icon)} /> : null}</span>
                   {l.bar ? <Bar {...l.bar} /> : null}
                   <b class={`num ${l.weak ? 'buraco' : ''}`}>{l.value}</b>
                   {l.bar ? null : <small>{l.label}</small>}
@@ -210,7 +210,7 @@ export function AttributesPanel({ state }: { state: StateSnapshot }) {
 
       {shown ? <AttrCard h={shown} pinned={!!pinned} state={state} lines={lines} onClose={() => setPinned(null)} /> : null}
       {flights.map((f) => (
-        <img key={f.id} class="voo" src={emberUrl} alt="" aria-hidden="true"
+        <img key={f.id} class="voo" src={emberUrl} alt="" {...dims(emberUrl)} aria-hidden="true"
           style={{ left: `${f.x}px`, top: `${f.y}px`, '--dx': `${f.dx}px`, '--dy': `${f.dy}px`, animationDelay: `${f.delay}ms` }} />
       ))}
     </div>

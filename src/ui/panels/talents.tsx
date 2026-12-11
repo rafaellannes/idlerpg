@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { StateSnapshot, TreeEntryView, TreeView } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, Button, Modal, Numero } from '../kit';
-import { glyphIcon, itemIcon, skillIcon, talentIcon } from '../icons';
+import { dims, glyphIcon, itemIcon, skillIcon, talentIcon } from '../icons';
 import { attrHintText } from '../format';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
@@ -199,13 +199,13 @@ export function TalentsScreen({ state }: { state: StateSnapshot }) {
     <div class={`tal ${fit.single ? 'um-ramo' : ''}`}>
       <div class="tal-topo">
         <div class={`poco ${points > 0 ? 'tem' : ''}`}>
-          <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
+          <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" {...dims(emberUrl)} />)}</span>
           <span class={`conta ${points === 0 ? 'zero' : ''}`} aria-live="polite">
             {t('tal.pocket', { points: points === 0 ? t('attr.points0') : points === 1 ? t('attr.points1') : t('attr.points', { n: points }) })}
             <small>{t('tal.pocket.spent', { n: tree.talentSpent })}</small>
           </span>
           <ActionButton disabled={tree.talentSpent <= 0} onClick={reset} {...tip((at) => ({ kind: 'reset', at }))}>
-            {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
+            {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" {...dims(glyphIcon('time'))} /> : null}
             {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
           </ActionButton>
         </div>
@@ -356,7 +356,7 @@ function BranchView(p: {
               onContextMenu={(ev) => { ev.preventDefault(); if (e.rank > 0) p.onRefund(e, ev.currentTarget); }}
               onKeyDown={(ev) => { if (e.rank > 0 && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); p.onRefund(e, ev.currentTarget); } }}
               {...p.tip((rect) => ({ kind: 'node', id: e.id, at: rect }))}>
-              {icon ? <img src={icon} alt="" /> : null}
+              {icon ? <img src={icon} alt="" {...dims(icon)} /> : null}
               {isVow ? null : <b class="num" aria-hidden="true">{e.rank}/{e.max}</b>}
             </button>
             {e.rank > 0 ? (

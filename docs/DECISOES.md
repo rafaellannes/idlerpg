@@ -1178,3 +1178,9 @@ Formato: data — decisão — por quê.
     para depois.
   - **Escolhas de dentro das telas ficam fora do lote:** `.escolha`, `.passo`, as vistas da bolsa e os ramos dos
     Talentos. Cada painel tem a sua variante, e alguns já usam o `::before` para outra coisa (a brasa do Auto-mapa).
+- **2026-12-11 — Toda `<img>` de interface leva o tamanho nativo nos atributos (F10b, caixas de imagem).** Os tamanhos
+  ficam em `src/assets/tamanhos.json`, gerado dos PNGs por `scripts/art/tamanhos.mjs` e conferido por teste (não um número
+  à mão que envelhece com a arte), e `dims()` espalha nas tags. O CSS das vagas deixa a altura vir do atributo
+  (`width: auto` sem `height: auto`); onde há `max-width` e `max-height`, `object-fit: contain` impede o desenho
+  esticado. Preferido a caixas fixas por vaga, que mudariam o desenho dos ícones de tamanhos diferentes (Cinza 42 × 21 ao
+  lado da moeda 44 × 39).

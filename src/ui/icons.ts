@@ -4,6 +4,7 @@
  * Sem ícone, a interface mostra a sigla.
  */
 import cadeadoUrl from '../assets/ui/cadeado.png';
+import tamanhos from '../assets/tamanhos.json';
 
 /** Cadeado da peça travada (16 × 16 px, desenhado pela F8): bolsa, peças da Bancada e do Crisol, desmanche do Mercador e Travar/Destravar. */
 export const LOCK_ICON: string = cadeadoUrl;
@@ -24,6 +25,27 @@ export const GLYPH_ICON: Readonly<Record<string, string>> = byName(glyphs);
 const materials = import.meta.glob<string>('../assets/materials/*.png', { eager: true, query: '?url', import: 'default' });
 /** Ícone do material (ouro, Cinza, Pedra de Ascensão, Martelo, Óleo, Lascas, Coração), pelo id da carteira. */
 export const MAT_ICON: Readonly<Record<string, string>> = byName(materials);
+
+/**
+ * Endereço de cada PNG de interface → caminho em src/assets (`materials/gold.png`), a chave de `tamanhos.json`
+ * (gerado por scripts/art/tamanhos.mjs; tests/ui/tamanhos.test.ts confere com os PNGs).
+ */
+const UI_PNG = import.meta.glob<string>('../assets/{attrs,events,glyphs,insignias,items,materials,menu,skills,talents,ui}/*.png', { eager: true, query: '?url', import: 'default' });
+const SIZES: Readonly<Record<string, readonly number[] | undefined>> = tamanhos;
+const SIZE_BY_URL: ReadonlyMap<string, { width: number; height: number }> = new Map(Object.entries(UI_PNG).flatMap(([path, url]) => {
+  const [width, height] = SIZES[path.slice('../assets/'.length)] ?? [];
+  return width && height ? [[url, { width, height }] as const] : [];
+}));
+
+/**
+ * Largura e altura nativas da imagem, para os atributos da <img>: a caixa existe antes de a imagem chegar (com a máquina
+ * carregada um ícone chegava depois e empurrava o vizinho; falha do primeiro toque na bolsa, 2026-12-11). O CSS da vaga
+ * deixa a altura vir do atributo (`width: auto` sem `height: auto`), e `max-height` ainda encolhe na proporção.
+ */
+export function dims(url: string | undefined): { width?: number; height?: number } {
+  return (url ? SIZE_BY_URL.get(url) : undefined) ?? {};
+}
+
 export function matIcon(kind: string): string | undefined {
   return MAT_ICON[kind];
 }

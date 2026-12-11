@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Command } from '../../bridge/protocol';
 import type { SkillView } from '../../bridge/snapshots';
 import { names, t } from '../../i18n';
-import { insigniaArt, insigniaGlyph, skillIcon } from '../icons';
+import { dims, insigniaArt, insigniaGlyph, skillIcon } from '../icons';
 import { LegendaSobe, PrateleiraInsignias, PreviaTres, sacolaDaSkill } from '../insigniaKit';
 import { ActionButton, Button } from '../kit';
 import { useRuntime } from '../runtime';
@@ -57,7 +57,7 @@ export function InsigniaPanel({ view, owned, run, onChoose }: {
       <section class="ins-painel ins-encaixes" aria-labelledby="h-ins-enc">
         <h3 id="h-ins-enc">{t('ins.socketsTitle')}</h3>
         <div class="ins-foco">
-          {skillIcon(view.id) ? <img src={skillIcon(view.id)} alt="" /> : null}
+          {skillIcon(view.id) ? <img src={skillIcon(view.id)} alt="" {...dims(skillIcon(view.id))} /> : null}
           <div><b>{names.skill(view.id)}</b><small>{t(`skills.slot.${view.kind}`)}</small></div>
         </div>
         {view.use.aura ? <p class="ins-aura">{t('ins.auraSockets')}</p> : (
@@ -67,7 +67,7 @@ export function InsigniaPanel({ view, owned, run, onChoose }: {
               const cls = `ins-encaixe${pulse?.i === i ? ` pulsa p${pulse.n % 2}` : ''}`;
               return g ? (
                 <button key={i} type="button" class={`${cls} cheio`} aria-label={label} aria-pressed={cur?.socket === i} onClick={() => choose({ id: g, socket: i })}>
-                  <img src={insigniaArt(g, 64) ?? insigniaGlyph(g)} alt="" />
+                  <img src={insigniaArt(g, 64) ?? insigniaGlyph(g)} alt="" {...dims(insigniaArt(g, 64) ?? insigniaGlyph(g))} />
                   <span class="rot">{names.ins(g)}</span>
                 </button>
               ) : (
@@ -108,7 +108,7 @@ function Carta({ view, sel, count, onSocket, onUnsocket, onClose }: {
   return (
     <>
       <div class={`ins-faixa fam-${rule.family}`}>
-        <img src={insigniaArt(sel.id, 64) ?? insigniaGlyph(sel.id)} alt="" />
+        <img src={insigniaArt(sel.id, 64) ?? insigniaGlyph(sel.id)} alt="" {...dims(insigniaArt(sel.id, 64) ?? insigniaGlyph(sel.id))} />
         <div>
           <h3 class="nome">{names.ins(sel.id)}</h3>
           <div class="fam">{t(`ins.family.${rule.family}`)} · {sel.socket !== null ? t('ins.card.socketed') : t('skl.stored', { n: count })}</div>

@@ -123,6 +123,8 @@ export default defineConfig({
             provider: playwright({ launchOptions: existsSync(chrome) ? { executablePath: chrome } : {} }),
             instances: [{ browser: 'chromium', viewport: { width: 1280, height: 720 } }],
             screenshotFailures: false,
+            // imagens presas carregando (tests/browser/caixas-imagem.test.tsx)
+            commands: { holdRequests, releaseRequests },
           },
         },
       },
