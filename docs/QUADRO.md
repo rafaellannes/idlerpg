@@ -43,6 +43,7 @@ ajustar e delega pra outras num fluxo organizado".
 
 ## Decisões que esperam o usuário
 
+- **Lore** (`docs/lore.md`, do usuário, 2026-12-11): para implementar no futuro (diálogos pela seção "Ganchos"). Ponto do glossário: "a Juramentada" esbarra na regra que já trocou Juramento e Jurado por causa do Ashensfall; alternativas: a Prometida (liga à Terra da Promessa), a Marcada.
 - **Planos do online (Fase 3)** (2026-12-11), análise em `docs/analise-online-2026-12-11.md`: ordem das etapas (Liça offline contra Ecos já na Fase 2?), mercado para todos ou escolha "negociar ou achar sozinho", nomes provisórios. Nada disso entra antes da revisão da Fase 1.
 - **Classes novas (Fase 2)** (2026-12-11), análise em `docs/analise-classes-2026-12-11.md`: ordem Mago → Caçador (arco e adagas) → Flagelante (aprovado; Necromante e lacaios para depois, pedido do usuário) depois de uma preparação que tira o Guerreiro do motor; assinaturas e especializações do design; herói próprio por classe ou a mesma heroína.
 
