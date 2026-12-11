@@ -753,3 +753,15 @@ Formato: data — decisão — por quê.
     55–61%, Martelo 43–99% (na semente 1 o Martelo passou a reforjar). A renda também muda (Redemoinho s1: 620 → 838
     mil). Mesmo sem mudar a economia, a mesma semente oscila ±10 pontos. Revertido. Para 80–90% é preciso um sorvedouro
     que o jogador (e o bot) use sempre que sobra ouro, não um preço maior; em decisão com a coordenação.
+- **Ouro sem destino vira Reforja na forja automática (2026-12-11, F11, decisão da coordenação, opção (a))**: ouro
+  parado não é decisão de quem joga. A forja automática (só a automação conquistada e ligada; o jogador manual e quem
+  desligou não mudam) reforja, no fim do mapa e depois da Têmpera, do Afinar e do Avivar, uma peça sobrando na bolsa
+  (não travada, Encantada ou Primorosa, do nível de item do equipado ou acima). Ela vai até ter mais stats que o preset
+  quer (`wants`) do que o equipado pior do espaço; a troca fica com o "Equipar melhorias". Nunca reforja o equipado:
+  a Reforja sorteia de novo todos os afixos e poderia piorar o que a heroína usa sem ela decidir. Compra o Martelo no
+  vendedor quando falta. Reserva em dados (`config.json → autoForge.surplus`): nunca gasta abaixo de `reserveTempers`
+  (8) × a próxima Têmpera mais cara dos equipados, no máximo `maxPerMap` (2) Reforjas por mapa. O aviso das ordens de
+  forja mostra as Reforjas e o ouro. O bot do balance (veterano com a automação) faz o mesmo. Dreno de ouro no modo
+  versão, sementes 1/3, antes → depois: Redemoinho 44/31% → 87/91%, Muralha 72/76% → 93/80%, Martelo 37/37% → 89/91%
+  (reserva de 3 Têmperas: 75–98%). Nível 30 em 3,7–4,1 h (igual), mortes 0–0,3 por hora, personas iguais (13,6/13,3,
+  Pátio 8 min, 0 morte). Teste de propriedade: nunca gasta abaixo da reserva.

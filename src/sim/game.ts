@@ -9,7 +9,7 @@ import { LocalEconomy } from './economy';
 import { applyCraft, checkCraft, craftCosts, type RecipeId } from './crafting';
 import { EMPTY_SEL, checkCrucible, crucibleRng, rollCrucible, type CruciblePiece, type CrucibleResult, type CrucibleSel } from './crucible';
 import { activeFilter, decideDrop, type FilterAction } from './filter';
-import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, sellPrice, slotOf } from './items';
+import { ashValue, bestTierForIlvl, equipSlotsFor, generateItem, generateUnique, isFixedMod, resolveAffix, sellPrice, slotOf } from './items';
 import { awakenLevel, recordUnique, rollBossUnique, rollGlobalUnique, globalUniqueChance, GAMBLE_PITY, gambleCandidates } from './uniques';
 import { PITY_KEYS, rollKillLoot, rollRarity, tierRarityBonus, type LootCtx } from './loot';
 import { bonusZoneAt, buildMapPlan, clampFervor, contentFor, type ContentInfo, type MapPlan, type MonsterTier } from './map';
@@ -811,7 +811,55 @@ export class Game {
     // Avivar o Calor (gasto de ouro que cresce com a renda): um por mapa, no equipado que só não afina por falta de Calor.
     const cold = this.kindleTarget(c, this.eco.balance('gold') * (1 - DATA.config.autoForge.keepGold));
     if (cold && tryCraft('kindle', cold)) kindles++;
-    if (tempers + refines + kindles > 0) this.toast('toast.forgeOrders', 'info', { tempers, refines, kindles, gold });
+    const surplus = this.surplusReforge(c);
+    gold += surplus.gold;
+    const reforges = surplus.reforges;
+    if (tempers + refines + kindles + reforges > 0) this.toast('toast.forgeOrders', 'info', { tempers, refines, kindles, reforges, gold });
+  }
+
+  /** Ouro que a forja automática nunca gasta na Reforja: `reserveTempers` × a próxima Têmpera mais cara dos equipados. */
+  surplusReserve(c: Character): number {
+    let worst = 0;
+    for (const slot of EQUIP_SLOTS) {
+      const it = c.equipment[slot];
+      if (!it || it.temper >= DATA.items.temper.max) continue;
+      worst = Math.max(worst, craftCosts('temper', it).find((x) => x.kind === 'gold')?.amount ?? 0);
+    }
+    return worst * DATA.config.autoForge.surplus.reserveTempers;
+  }
+
+  /**
+   * Ouro sem destino (decisão da coordenação, 2026-12-11): reforja a peça sobrando na bolsa (não travada, Encantada ou
+   * Primorosa, do nível de item do equipado ou acima) até ela ter mais stats que o preset quer do que o equipado pior do
+   * espaço; a troca fica com o "Equipar melhorias". Nunca mexe no equipado e nunca gasta abaixo de `surplusReserve`.
+   */
+  surplusReforge(c: Character): { reforges: number; gold: number } {
+    const wants = new Set(this.presetOf(c)?.wants ?? []);
+    const out = { reforges: 0, gold: 0 };
+    if (wants.size === 0) return out;
+    const wanted = (it: Item): number => it.affixes.filter((a) => wants.has(resolveAffix(a, it).stat)).length;
+    const worn = (it: Item): Item[] => equipSlotsFor(slotOf(it)).map((s) => c.equipment[s]).filter((x): x is Item => x !== undefined);
+    const bar = (it: Item): number => {
+      const w = worn(it);
+      return w.length < equipSlotsFor(slotOf(it)).length ? -1 : Math.min(...w.map(wanted));
+    };
+    const target = c.inventory
+      .filter((it) => !it.locked && (it.rarity === 1 || it.rarity === 2) && it.ilvl >= Math.max(0, ...worn(it).map((w) => w.ilvl)) && wanted(it) <= bar(it))
+      .toSorted((a, b) => b.ilvl - a.ilvl || a.reforgeCount - b.reforgeCount)[0];
+    if (!target) return out;
+    const reserve = this.surplusReserve(c);
+    const hammer = DATA.economy.vendor.find((v) => v.id === 'reforge')?.price ?? Infinity;
+    while (out.reforges < DATA.config.autoForge.surplus.maxPerMap && wanted(target) <= bar(target)) {
+      const needHammer = this.eco.balance('reforge') <= 0;
+      const craftGold = craftCosts('reforge', target).find((x) => x.kind === 'gold')?.amount ?? 0;
+      const total = craftGold + (needHammer ? hammer : 0);
+      if (this.eco.balance('gold') - total < reserve) break;
+      if (needHammer && !this.buy('reforge').ok) break;
+      if (!applyCraft('reforge', target, this.eco).ok) break;
+      out.reforges++;
+      out.gold += total;
+    }
+    return out;
   }
 
   /**

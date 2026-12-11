@@ -1155,7 +1155,7 @@
   "toast.fervorDown": "Fervor ajustado para {f}: a build não passa nos checks acima disso",
   "toast.fervorFall": "Morreu 2 vezes: o Fervor desce para {f}",
   "toast.pointsWait": "Pontos novos para distribuir em Atributos (C) e Skills (T). Se você não usar, o herói distribui sozinho no fim do próximo mapa.",
-  "toast.forgeOrders": "Ordens de forja: {tempers} Têmpera(s), {refines} Afinar e {kindles} Avivar ({gold} de ouro)",
+  "toast.forgeOrders": "Ordens de forja: {tempers} Têmpera(s), {refines} Afinar, {kindles} Avivar e {reforges} Reforja(s) na bolsa ({gold} de ouro)",
   "toast.holdChecks": "Ainda fraco para {zone}: o herói fica nesta área e avança sozinho quando cumprir os checks (veja em Mapas)",
   "toast.lairFailed": "O Arauto venceu desta vez. O Coração foi consumido.",
   "toast.gotInsignia": "Você recebeu: {id}",

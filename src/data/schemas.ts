@@ -200,7 +200,14 @@ export const configSchema = z.object({
    */
   insigniaPreview: z.object({ group: z.number().int().min(1), groupRadius: z.number().positive(), victimHits: z.number().positive(), maxChain: z.number().min(0).max(0.95), giftMinGain: z.number().min(0) }),
   /** Ordens de forja: fração do ouro que a automação nunca gasta. */
-  autoForge: z.object({ keepGold: z.number().min(0).max(1) }),
+  /**
+   * `surplus`: a forja automática reforja uma peça sobrando na bolsa rumo aos `wants` do preset com o ouro acima da
+   * reserva (`reserveTempers` × a Têmpera mais cara dos equipados), no máximo `maxPerMap` Reforjas por mapa.
+   */
+  autoForge: z.object({
+    keepGold: z.number().min(0).max(1),
+    surplus: z.object({ reserveTempers: z.number().min(0), maxPerMap: z.number().int().min(0) }),
+  }),
   /** Laboratório de teste: níveis por clique e materiais dados (só no modo de desenvolvimento ou de teste). */
   lab: z.object({ levels: z.number().int().positive(), materials: z.record(z.string(), z.number().int().positive()) }),
   autoProgress: z.object({

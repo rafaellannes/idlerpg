@@ -298,6 +298,8 @@ export function botStep(game: Game, p: BuildPreset): void {
   equipUniques(game, p);
   useVendor(game);
   craftEquipped(game);
+  // O veterano tem a forja automática: o ouro que sobra acima da reserva vira Reforja rumo aos `wants`.
+  game.surplusReforge(c);
   if (botOptions.crucible) { useCrucible(game); game.equipUpgrades(); }
   // O bot não guarda coleção: desmancha tudo que não melhora o equipamento atual.
   const junk = c.inventory.filter((it) => !it.locked && !game.isBetter(it)).map((it) => it.id);
