@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Command } from '../../bridge/protocol';
 import type { MilestoneView, SkillView, StateSnapshot } from '../../bridge/snapshots';
 import { fmt, names, t } from '../../i18n';
-import { Numero } from '../kit';
+import { Button, Numero } from '../kit';
 import { glyphIcon, itemIcon, skillIcon } from '../icons';
 import { HeroSprite, HERO_STRIKE_H, HERO_STRIKE_W } from '../heroSprite';
 import { prefs } from '../prefs';
+import { selectTab } from '../nav';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
 import { glyphOf, paramText } from './skills';
@@ -210,7 +211,14 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
               {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
             </button>
           </div>
-          <p class={`dica-unica ${points > 0 && !used ? '' : 'oculta'}`}>{t(touch ? 'skl.hint.touch' : 'skl.hint')}</p>
+          {points > 0 && tree.pointSink !== 'skills' ? (
+            // com ponto e nenhuma skill podendo subir: o motivo e o caminho até onde o ponto entra (teste do usuário)
+            <div class="sem-destino">
+              <p role="status">{tree.rankCapNext ? t('skl.cap.next', { r: tree.rankCap + 1, n: tree.rankCapNext }) : t('skl.cap.max')}
+                {tree.pointSink === 'talents' ? <> {t('skl.cap.talents')}</> : null}</p>
+              {tree.pointSink === 'talents' ? <Button small primary onClick={() => selectTab('talents')}>{t('skl.toTalents')}</Button> : null}
+            </div>
+          ) : <p class={`dica-unica ${points > 0 && !used ? '' : 'oculta'}`}>{t(touch ? 'skl.hint.touch' : 'skl.hint')}</p>}
         </div>
 
         <section class="skl-foco" aria-label={names.skill(view.id)}>

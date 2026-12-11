@@ -312,7 +312,8 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
                   onToggle={toggle} onDrag={startDrag}
                   onEquip={(byKey) => void run({ type: 'equip', itemId: it.id }, byKey)} onBurn={() => void run({ type: 'disenchant', itemId: it.id })} />
               ))}
-              {bag.length === 0 ? <p class="bolsa-vazia">{t('ui.empty')}</p> : null}
+              {/* as vagas livres à vista, apagadas: a bolsa é uma grade de 60, não uma faixa com o que caiu (teste do usuário) */}
+              {Array.from({ length: Math.max(0, state.inventorySize - bag.length) }, (_, i) => <i key={`v${i}`} class="vaga-vazia" aria-hidden="true" />)}
             </div>
           ) : null}
           {view === 'chest' ? (

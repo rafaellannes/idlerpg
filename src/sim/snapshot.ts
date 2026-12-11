@@ -493,6 +493,7 @@ function treeView(g: Game, c: Character): TreeView {
     freeReset: !g.s.freeResetUsed,
     ...attrSuggestView(g, c),
     rankCapNext: rankCapNext(c),
+    pointSink: pointSink(g, c),
   };
 }
 
@@ -644,7 +645,20 @@ export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnap
 function guideView(g: Game): StateSnapshot['guide'] {
   const st = g.onboardingStep();
   if (!st) return null;
-  return { id: st.id, target: st.target, first: g.s.onboarding.done.length === 0 };
+  const first = g.s.onboarding.done.length === 0;
+  // "Ponto de skill" com nenhuma skill podendo subir (rank máximo do nível): o ponto só entra nos Talentos (teste do
+  // usuário, 2026-12-10: o guia mandava para Skills e a marca estava trancada)
+  if (st.id === 'skills' && g.char && pointSink(g, g.char) === 'talents') return { id: 'skillsTalents', target: 'talents', first };
+  return { id: st.id, target: st.target, first };
+}
+
+/** Para onde o ponto de skill pode ir agora (TreeView.pointSink). */
+function pointSink(g: Game, c: Character): TreeView['pointSink'] {
+  if (c.skillPoints <= 0) return null;
+  const cls = classOf(c);
+  if (cls.skills.some((s) => g.nodeAvailability(c, s.id).ok)) return 'skills';
+  if (cls.nodes.some((n) => g.nodeAvailability(c, n.id).ok)) return 'talents';
+  return null;
 }
 
 function automationView(g: Game): StateSnapshot['automation'] {

@@ -137,3 +137,46 @@ describe('use.minEnemies da Suprema: quantos inimigos perto a IA espera para sol
     for (const s of ults) expect(s.use.minEnemies).toBe(DATA.config.ultimatePack);
   });
 });
+
+describe('pointSink e o guia: para onde o ponto de skill pode ir agora (teste do usuário, P0 1a)', () => {
+  /** Nível 3 com 1 ponto: nenhuma skill passa do rank 1 (rank 2 abre no nível 4), mas os talentos do 1º nível estão abertos. */
+  const lvl3 = (x: Game) => { x.char!.level = 3; x.char!.skillPoints = 1; x.char!.attrPoints = 0; };
+
+  it('no nível 3, com 1 ponto, o ponto só pode ir para os Talentos', () => {
+    // Act
+    const t = buildState(hero(lvl3), []).tree!;
+
+    // Assert
+    expect(t.skills.some((s) => s.canRankUp)).toBe(false);
+    expect(t.entries.some((e) => !e.isSkill && e.available)).toBe(true);
+    expect(t.pointSink).toBe('talents');
+  });
+
+  it('com uma skill que pode subir, o destino é Skills; sem ponto, nenhum', () => {
+    // Act
+    const four = buildState(hero((x) => { x.char!.level = 4; x.char!.skillPoints = 1; }), []).tree!;
+    const none = buildState(hero((x) => { x.char!.level = 4; x.char!.skillPoints = 0; }), []).tree!;
+
+    // Assert
+    expect(four.pointSink).toBe('skills');
+    expect(none.pointSink).toBeNull();
+  });
+
+  it('o passo "Ponto de skill" do guia aponta para os Talentos quando nenhuma skill pode subir, e para Skills quando pode', () => {
+    // Arrange: uma heroína sem o passo pulado, com o passo das skills ativo
+    const fresh = (setup: (x: Game) => void) => {
+      const g = new Game(newGameState(3));
+      g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      setup(g);
+      return g;
+    };
+
+    // Act
+    const three = buildState(fresh(lvl3), []).guide;
+    const four = buildState(fresh((x) => { x.char!.level = 4; x.char!.skillPoints = 1; x.char!.attrPoints = 0; }), []).guide;
+
+    // Assert
+    expect(three).toMatchObject({ id: 'skillsTalents', target: 'talents' });
+    expect(four).toMatchObject({ id: 'skills', target: 'skills' });
+  });
+});

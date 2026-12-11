@@ -695,13 +695,14 @@ small { font-size: var(--fs-s); }
 /* Dentro da janela: o que fazer pulsa (item melhor, botão de atributo, nó aceso, receita, preset, encaixe). */
 .guia-equip .bolsa-grade .item:has(.melhor),
 .guia-attrs .roda.com-pontos .emblema,
-.guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre,
+.guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre, .guia-skillsTalents .tal-no.livre, .guia-skillsTalents .skl .sem-destino .btn,
 .guia-bench .bc-usar:not(:disabled),
 .guia-filter .preset,
 .guia-insignia .skl .gema::before { animation: guia-pulso 1.2s ease-in-out infinite; }
 .check-travado { opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .menu button.guia-alvo, .guia-equip .bolsa-grade .item:has(.melhor), .guia-attrs .roda.com-pontos .emblema,
-  .guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre, .guia-bench .bc-usar, .guia-filter .preset, .guia-insignia .skl .gema::before {
+  .guia-skills .skl .marca.proxima::before, .guia-skills .tal-no.livre, .guia-skillsTalents .tal-no.livre, .guia-skillsTalents .skl .sem-destino .btn,
+  .guia-bench .bc-usar, .guia-filter .preset, .guia-insignia .skl .gema::before {
     animation: none; outline: 2px solid var(--brasa); } }
 @media (max-width: 760px) { .guia-balao { top: 56px; bottom: auto; right: 8px; left: 8px; width: auto; transform: none; } .guia-balao::after { display: none; } }
 
@@ -1010,9 +1011,16 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .bolsa-topo .filtros { margin-left: auto; }
 .filtros .escolha button { min-width: 40px; font-size: var(--fs-l); }
 .filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; } .filtros .escolha-3 { color: #f07a24; }
-.bolsa-corpo { grid-column: 1; min-height: 0; }
+.bolsa-corpo { grid-column: 1; min-height: 0; container-type: inline-size; }
 .bolsa-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; align-content: start; }
+/* no computador a bolsa é um retângulo de 60 casas: colunas que dividem 60, a maior que cabe na largura */
+@container (min-width: 614px) { .bolsa-grade { grid-template-columns: repeat(10, 56px); } }
+@container (min-width: 738px) { .bolsa-grade { grid-template-columns: repeat(12, 56px); } }
+@container (min-width: 924px) { .bolsa-grade { grid-template-columns: repeat(15, 56px); } }
+@container (min-width: 1234px) { .bolsa-grade { grid-template-columns: repeat(20, 56px); } }
 .bolsa-vazia { margin: 6px 0; color: var(--pedra); font-style: italic; }
+/* vaga livre da bolsa: a casa de ferro apagada, do tamanho da peça */
+.vaga-vazia { display: block; width: 56px; height: 56px; background: #0d0a11; border: 2px solid #231b2c; box-shadow: inset 0 0 10px #000; }
 .item { position: relative; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; cursor: grab; touch-action: pan-y; -webkit-touch-callout: none;
   background: #120e18; border: 2px solid #3b3248; box-shadow: inset 0 0 12px #000; }
 .item img { width: auto; height: auto; image-rendering: pixelated; pointer-events: none; }
@@ -1122,7 +1130,7 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .retrato .bolsa-grade { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
 /* em pé, o espaço não fica menor que o ícone (44 px) com a borda: 52 px */
 .retrato .espaco { min-width: 52px; min-height: 52px; }
-.retrato .item { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
+.retrato .item, .retrato .vaga-vazia { width: auto; aspect-ratio: 1; height: auto; min-height: 44px; }
 .retrato .dica-unica { flex-basis: 100%; font-size: var(--fs-m); }
 .retrato .bolsa-topo .filtros { margin-left: 0; }
 .retrato .vista { font-size: var(--fs-m); padding: 4px 6px; min-height: 44px; }
@@ -1464,6 +1472,10 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 @keyframes corte { 0% { opacity: 0; transform: scale(0.7) rotate(-10deg); } 30% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1.05) rotate(8deg); } }
 .skl .dica-unica { margin: 0; font: var(--fs-l) var(--t-texto); color: var(--pedra); text-align: center; }
 .skl .dica-unica.oculta { visibility: hidden; }
+/* ponto sem skill para subir: o motivo e o caminho até os Talentos */
+.skl .sem-destino { display: grid; justify-items: center; gap: 6px; max-width: 300px; text-align: center; }
+.skl .sem-destino p { margin: 0; font: var(--fs-m) var(--t-texto); color: var(--osso); }
+.retrato .skl-heroi > .sem-destino { grid-area: 3 / 2; justify-items: start; text-align: left; }
 /* a skill em foco */
 .skl-foco { flex: none; width: 630px; display: grid; gap: 8px; align-content: center; }
 .skl .cabeca { display: grid; grid-template-columns: var(--grande) minmax(0, 1fr) auto; gap: 18px; align-items: center; }

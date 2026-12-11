@@ -743,3 +743,10 @@ Círculo), comandos `setFervor`/`setFervorAuto`, `maps.fervor` no snapshot, save
   o dedo (no × fechava a carta; num ícone de ação, equipava a peça sem querer; reproduzido com registro de eventos:
   `click: acao-ic primaria | Equipar` e `equip` enviado). Agora esse clique é engolido em qualquer lugar por 600 ms;
   teste novo (peça sob a fileira de ações, 450 e 700 ms) e o teste antigo voltou a rodar (projeto de toque 5 × 13 de 13).
+- **F10, dois P0 do teste do usuário (2026-12-10):** (1a) ponto sem destino: o worker diz para onde o ponto de skill
+  pode ir agora (`tree.pointSink`: skills, talentos ou nenhum). Na tela de Skills, com ponto e nenhuma skill podendo
+  subir, aparece o motivo ("Rank 2 no nível 4. Gaste o ponto em Talentos.") e o botão "Ir para Talentos"; o passo
+  "Ponto de skill" do guia aponta para os Talentos nesse caso (`skillsTalents`), com o talento aceso pulsando. Nível 3
+  com 1 ponto: 2 cliques até gastar (teste). (1c) a bolsa mostra as 60 vagas (as livres apagadas), num retângulo de
+  colunas que dividem 60 (15 × 4 em 1366 e 1440, 20 × 3 em 1920), sem rolagem no computador; no celular continua
+  rolando. Antes e depois em `docs/auditoria/2026-12-10-f10/bolsa/`.

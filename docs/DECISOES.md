@@ -446,3 +446,9 @@ Formato: data — decisão — por quê.
 - **Clique atrasado do toque lento (2026-12-10, F10)**: depois de escolher a peça no fim de um toque lento, o próximo
   clique da página é engolido (captura, uma vez, até 600 ms), e não só o da própria peça: a carta abre sob o dedo e o
   clique cairia nela.
+- **Para onde vai o ponto (2026-12-10, F10; teste do usuário)**: a regra de onde o ponto de skill entra fica no worker
+  (`pointSink`, pela mesma `nodeAvailability` dos comandos); a tela e o guia só leem. O passo do guia continua sendo o
+  mesmo (`skills`, que termina com qualquer `allocNode`); só o alvo e o texto mudam quando nenhuma skill pode subir.
+- **Bolsa de 60 vagas (2026-12-10, F10; teste do usuário)**: as vagas livres aparecem apagadas e não recebem clique (a
+  bolsa é uma lista, não uma grade com posição); o número de colunas é escolhido por consulta de contêiner entre os que
+  dividem 60, para a bolsa ser um retângulo.

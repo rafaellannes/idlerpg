@@ -246,6 +246,11 @@ export interface TreeView {
   attrSpent: number;
   /** Nível em que o rank máximo das skills sobe (null no teto da classe), para a marca trancada dizer quando abre. */
   rankCapNext: number | null;
+  /**
+   * Para onde o ponto de skill pode ir agora: alguma skill sobe ('skills'), senão algum talento ('talents'), senão nenhum
+   * (ou não há ponto). A tela de Skills e o guia usam para não mandar o jogador a um lugar onde o ponto não entra.
+   */
+  pointSink: 'skills' | 'talents' | null;
 }
 
 /** Tabela de Abrasados do chefe no conteúdo: chance por vitória agora (com a proteção), garantia e quais podem sair. */
@@ -413,7 +418,7 @@ export interface StateSnapshot {
   /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */
   attention: Partial<Record<'character' | 'skills' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
-  guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'bench' | 'filter'; first: boolean } | null;
+  guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'talents' | 'bench' | 'filter'; first: boolean } | null;
   /** Limites da lista de compras (economy.json → shopList), para o texto das regras não ficar com número velho. */
   shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number };
   /** Automações conquistadas: travada até N ações à mão. */

@@ -359,6 +359,16 @@ function fullBagState(): StateSnapshot {
   return buildState(g, []);
 }
 
+/** Bolsa com só 2 peças (como no começo do jogo: a grade era uma faixa de uma fileira). */
+function smallBagState(): StateSnapshot {
+  setLang('pt-BR');
+  const g = new Game(newGameState(3));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < 2; i++) g.char!.inventory.push(makeItem({ rarity: 1 }));
+  return buildState(g, []);
+}
+
 /** Bolsa com itens comuns e um Abrasado desperto (nível 2). */
 function uniqueBagState(): StateSnapshot {
   setLang('pt-BR');
@@ -606,6 +616,33 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     expect(covered([...slots, ...targets])).toEqual([]);
     expect(covered(items.slice(0, 3))).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'notebook', w: 1366, h: 768 },
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'monitor-grande', w: 1920, h: 1080 },
+  ])('a bolsa mostra as 60 vagas, vazias apagadas, todas à vista e sem rolagem, com 2 peças ou cheia ($tela; teste do usuário P0 1c)', async ({ w, h }) => {
+    for (const [nome, state] of [['poucas', smallBagState()], ['cheia', fullBagState()]] as const) {
+      // Arrange
+      await page.viewport(w, h);
+      mountEquipment(state);
+      await waitFor(() => document.querySelector('.bolsa-grade .item'));
+      await allFonts();
+
+      // Act
+      await new Promise((r) => setTimeout(r, 200));
+      await page.screenshot({ path: `../../art/raw/telas2/equipamento-bolsa-${nome}-${w}.png` });
+      const cells = [...document.querySelectorAll<HTMLElement>('.bolsa-grade > .item, .bolsa-grade > .vaga-vazia')];
+      const body = document.querySelector<HTMLElement>('.janela-inventory > .janela-corpo')!;
+      const off = cells.filter((c) => { const r = c.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.right > innerWidth; }).length;
+
+      // Assert
+      expect(cells.length, nome).toBe(state.inventorySize);
+      expect(off, nome).toBe(0);
+      expect(body.scrollHeight, nome).toBeLessThanOrEqual(body.clientHeight + 1);
+      render(null, host());
+    }
   });
 
   it.each([
