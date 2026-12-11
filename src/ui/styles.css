@@ -366,6 +366,11 @@ small { font-size: var(--fs-s); }
 .trilha-inimigos { position: relative; margin: 6px 2px 0; padding: 3px 6px; background: #120e10; border: 1px solid #3a3038; font: var(--fs-m) var(--t-texto); color: #e8d8c0; overflow: hidden; }
 .trilha-inimigos span { position: relative; z-index: 1; }
 .trilha-inimigos i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5a2a14aa, #8a4a1caa); transition: width 0.25s; }
+/* Sala de enxame: crias mortas na cor das runas (o violeta do Conjurador na arena), com o ícone do enxame. */
+.trilha-crias { display: flex; align-items: center; gap: 6px; border-color: #4a2a5c; }
+.trilha-crias img { position: relative; z-index: 1; width: 20px; height: 20px; image-rendering: pixelated; }
+.trilha-crias i { background: linear-gradient(90deg, #3a1a5aaa, #6a2ab0aa); }
+.enxame-anuncio { color: #d8a8ff; text-shadow: 0 2px 0 #000, 0 0 10px #a050ff88; }
 .trilha-ritmo { display: flex; justify-content: space-between; margin-top: 4px; padding-top: 4px; border-top: 1px solid #3a3038; font-size: var(--fs-s); color: #c9b9a0; }
 .ritmo { margin-left: 6px; font-size: var(--fs-s); color: var(--po); }
 .drops { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; align-items: center; font-size: var(--fs-s); }
@@ -483,6 +488,9 @@ small { font-size: var(--fs-s); }
 .retrato { --arena-h: 46vh; --nav-h: 64px; }
 .retrato .mundo { bottom: auto; height: var(--arena-h); }
 .retrato .zona { top: calc(var(--arena-h) - 6px); }
+/* em pé, embaixo do nome da área fica o cartão das salas: os avisos de onda e de enxame sobem para a borda de baixo da
+   arena (antes ficavam escondidos atrás do cartão) */
+.retrato .onda-anuncio { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0 auto 2px; }
 .retrato .direita { left: 8px; right: 8px; top: calc(var(--arena-h) + 20px); width: auto; transform: none; gap: 4px; }
 /* em pé sobram ~225 px entre o nome da área e a barra de skills: a rota perde os rótulos embaixo das salas (o destaque
    já diz qual é a atual) e o ritmo, e o objetivo fica em 2 linhas (antes o objetivo ia para baixo da barra de skills) */

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GoalView, RoomPlanView, StateSnapshot } from '../bridge/snapshots';
+import type { EventView } from '../sim/events/types';
 import { fmt, names, pct, t } from '../i18n';
 import barraUrl from '../assets/ui/barra.png';
 import globoUrl from '../assets/ui/globo.png';
@@ -200,6 +201,36 @@ export function WaveBanner({ room, wave }: { room: number; wave: { n: number; of
   return show ? <div key={show} class="onda-anuncio" role="status">{t('hud.waveIn', { n: wave.n })} <small>{t('hud.trail.wave', { n: wave.n, of: wave.of })}</small></div> : null;
 }
 
+/**
+ * Contagem da sala de enxame, como o quadro manda (crias mortas e o total; a UI não conta nada). O worker só manda o
+ * enxame na sala dele, então achar o evento já é estar nela.
+ */
+export function swarmCount(events: readonly EventView[]): { n: number; of: number } | null {
+  const e = events.find((x) => x.id === 'swarm');
+  return e && typeof e.n === 'number' && typeof e.of === 'number' && e.of > 0 ? { n: e.n, of: e.of } : null;
+}
+
+/** Aviso antes da luta na sala de enxame: o total de crias que vem, uma vez, quando a sala abre. */
+export function SwarmBanner({ room, swarm }: { room: number; swarm: { n: number; of: number } | null }) {
+  const key = swarm ? `${room}` : '';
+  // Só números (o quadro traz um objeto novo 10 vezes por segundo, e um efeito preso a ele cancelava o temporizador).
+  const fresh = swarm !== null && swarm.n === 0;
+  const of = swarm?.of ?? 0;
+  const prev = useRef(key);
+  const [show, setShow] = useState<number | null>(null);
+  useEffect(() => {
+    if (prev.current === key) return;
+    prev.current = key;
+    if (fresh) setShow(of);
+  }, [key, fresh, of]);
+  useEffect(() => {
+    if (show === null) return;
+    const id = setTimeout(() => setShow(null), 2600);
+    return () => clearTimeout(id);
+  }, [show]);
+  return show !== null ? <div class="onda-anuncio enxame-anuncio" role="status">{t('hud.swarmIn')} <small>{t('hud.swarmTotal', { of: show })}</small></div> : null;
+}
+
 /** Topo central: zona e, quando há chefe, a barra com o nome dentro. */
 export function ZoneBoss() {
   const { client } = useRuntime();
@@ -210,6 +241,7 @@ export function ZoneBoss() {
     <section class="zona">
       <ZoneName zone={m.zone} circle={m.circle} level={m.level} />
       <WaveBanner room={m.room} wave={m.wave} />
+      <SwarmBanner room={m.room} swarm={swarmCount(f.events)} />
       {!m.boss && m.rare ? <RareBar rare={m.rare} /> : null}
       {m.boss ? (
         <div class="chefe" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.boss.frac * 100)} aria-label={names.mon(m.boss.kind)}>
@@ -233,7 +265,8 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
   const m = client.hud.value?.map;
   return (
     <section class="direita" aria-label={t('hud.route')}>
-      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan} /> : null}
+      {m ? <RoomTrail room={m.room} rooms={m.rooms} seconds={m.seconds} kills={m.kills} bossRoom={m.bossRoom} foes={m.foes} wave={m.wave} plan={m.plan}
+        swarm={swarmCount(client.hud.value?.events ?? [])} /> : null}
       {m?.goal ? <GoalLine goal={m.goal} /> : null}
       <div class="objetivo-hud"><Objective state={state} /></div>
       <MapReportCard state={state} />
@@ -247,10 +280,13 @@ export function RightColumn({ state }: { state: StateSnapshot }) {
  * no meio). Vencida leva ✓, a atual tem a marca da heroína, a última diz se é chefe ou saída, e embaixo vai quantos
  * inimigos faltam na sala atual.
  */
-export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave, plan = [] }: {
+export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, wave, plan = [], swarm = null }: {
   room: number; rooms: number; seconds: number; kills: number; bossRoom?: boolean; foes?: { left: number; total: number }; wave?: { n: number; of: number };
   plan?: RoomPlanView[];
+  /** Sala de enxame: crias mortas e o total (do quadro). */
+  swarm?: { n: number; of: number } | null;
 }) {
+  const swarmIcon = eventIcon('swarm');
   const n = Math.max(1, rooms);
   const endKey = bossRoom ? 'hud.trail.boss' : 'hud.trail.exit';
   const bossIcon = glyphIcon('boss_room'); // versão de 20 px do crânio, para o losango (sem escala fracionada)
@@ -278,6 +314,13 @@ export function RoomTrail({ room, rooms, seconds, kills, bossRoom = true, foes, 
           );
         })}
       </ol>
+      {swarm ? (
+        <div class="trilha-inimigos trilha-crias" role="meter" aria-valuemin={0} aria-valuemax={swarm.of} aria-valuenow={swarm.n} aria-label={t('hud.trail.broodOf', { n: swarm.n, of: swarm.of })}>
+          {swarmIcon ? <img src={swarmIcon} alt="" /> : null}
+          <span class="num">{t('hud.trail.brood', { n: swarm.n, of: swarm.of })}</span>
+          <i style={{ width: `${((swarm.n / swarm.of) * 100).toFixed(1)}%` }} />
+        </div>
+      ) : null}
       {foes && foes.total > 0 ? (
         <div class="trilha-inimigos" role="meter" aria-valuemin={0} aria-valuemax={foes.total} aria-valuenow={foes.left} aria-label={t('hud.trail.foes', { left: foes.left, total: foes.total })}>
           <span>{wave && wave.of > 1 ? `${t('hud.trail.wave', { n: wave.n, of: wave.of })} · ` : ''}{foes.left > 0 ? t('hud.trail.foes', { left: foes.left, total: foes.total }) : t('hud.trail.clear')}</span>

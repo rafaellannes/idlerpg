@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/preact';
 import { setLang, t } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import { signal } from '@preact/signals';
 import { Game, newGameState } from '../../src/sim/game';
 
-import { BottomBlock, GuideBubble, HeroCard, RareBar, RoomTrail, UpgradeButton, WaveBanner, ZoneName, chronText, rateText } from '../../src/ui/frame';
+import { BottomBlock, GuideBubble, HeroCard, RareBar, RoomTrail, SwarmBanner, UpgradeButton, WaveBanner, ZoneName, chronText, rateText, swarmCount } from '../../src/ui/frame';
 import { makeItem } from '../sim/helpers';
 import { buildFrame, buildState } from '../../src/sim/snapshot';
 import { fireEvent } from '@testing-library/preact';
@@ -140,6 +140,62 @@ describe('RoomTrail', () => {
 
     // Assert
     expect(screen.getByText(/Onda 2 de 3/)).toBeTruthy();
+  });
+});
+
+describe('Sala de enxame no HUD (contagem de crias)', () => {
+  it('o trilho mostra as crias mortas e o total que o quadro manda, com o ícone do enxame', () => {
+    // Arrange
+    setLang('pt-BR');
+
+    // Act
+    render(<RoomTrail room={1} rooms={4} seconds={20} kills={7} foes={{ left: 5, total: 12 }} swarm={{ n: 28, of: 52 }} />);
+
+    // Assert
+    const meter = screen.getByRole('meter', { name: /Crias mortas: 28 de 52/ });
+    expect(meter.textContent).toMatch(/Crias 28\/52/);
+    expect(meter.querySelector('img')).toBeTruthy();
+  });
+
+  it('só lê a contagem do enxame da sala atual, e nada quando o quadro não traz os números', () => {
+    const ev = (o: Partial<{ id: string; n: number; of: number }>) => ({ id: 'swarm', state: 'active', x: 0, y: 0, r: 0, t: 0, ...o });
+    expect(swarmCount([ev({ n: 3, of: 52 })])).toEqual({ n: 3, of: 52 });
+    expect(swarmCount([ev({})])).toBeNull();
+    expect(swarmCount([ev({ id: 'coffer', n: 1, of: 2 })])).toBeNull();
+    expect(swarmCount([])).toBeNull();
+  });
+
+  it('o aviso antes da luta diz o total de crias quando a sala de enxame abre', () => {
+    // Arrange
+    setLang('pt-BR');
+    const { rerender } = render(<SwarmBanner room={2} swarm={null} />);
+
+    // Act
+    rerender(<SwarmBanner room={2} swarm={{ n: 0, of: 52 }} />);
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toMatch(/Enxame!.*52 crias/);
+  });
+
+  it('o aviso some sozinho mesmo com o quadro chegando 10 vezes por segundo (objeto novo a cada quadro)', async () => {
+    // Arrange
+    vi.useFakeTimers();
+    try {
+      setLang('pt-BR');
+      const { rerender } = render(<SwarmBanner room={2} swarm={null} />);
+      rerender(<SwarmBanner room={2} swarm={{ n: 0, of: 52 }} />);
+
+      // Act: 3 s de quadros, cada um com um objeto novo e as crias morrendo
+      for (let k = 0; k < 30; k++) {
+        rerender(<SwarmBanner room={2} swarm={{ n: Math.floor(k / 3), of: 52 }} />);
+        await vi.advanceTimersByTimeAsync(100);
+      }
+
+      // Assert
+      expect(screen.queryByRole('status')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -131,7 +131,9 @@ export class SwarmEvent implements MapEvent {
   view(run: MapRun): EventView | null {
     if (run.roomIndex !== this.room) return null;
     const S = DATA.events.special.swarm;
-    return { id: this.id, state: this.state, x: S.x, y: S.y, r: 0, t: 0 };
+    // Crias só saem do quadro morrendo: as que surgiram menos as vivas são as mortas.
+    const n = this.spawned - this.alive(run);
+    return { id: this.id, state: this.state, x: S.x, y: S.y, r: 0, t: 0, n, of: this.state === 'done' ? this.spawned : S.total };
   }
 
   rewards(): { key: string; amount: number }[] {

@@ -947,6 +947,53 @@ function host(): HTMLElement {
   return el;
 }
 
+describe('sala de enxame no HUD: o aviso com o total antes da luta e "Crias n/total" no trilho (números do quadro)', () => {
+  afterEach(() => { chronicle.value = []; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular', w: 360, h: 780 },
+  ])('cabe na tela e lê como o resto do HUD ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    const { c, state } = hudGame();
+    const base = c.hud.value!;
+    const swarm = (n: number) => ({ id: 'swarm', state: 'active', x: 13.5, y: 6, r: 0, t: 0, n, of: 52 });
+    c.hud.value = { ...base, events: [] };
+    render(
+      <RuntimeProvider value={{ client: c, sfx: null }}>
+        <div class="jogo"><div class="hud-raiz">
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} /><HeroCard state={state} /><ZoneBoss /><RightColumn state={state} /><Chronicle /><BottomBlock state={state} />
+        </div></div>
+      </RuntimeProvider>,
+      host(),
+    );
+    await allFonts();
+
+    // Act: a sala abre (nenhuma cria morta) e depois 28 caem
+    c.hud.value = { ...base, events: [swarm(0)] };
+    await new Promise((r) => setTimeout(r, 450));
+    await page.screenshot({ path: `../../art/raw/telas2/enxame-hud-${tela}-abre.png` });
+    // o anúncio fica por cima de tudo (no celular a zona desce para baixo da arena, onde ficam os cartões)
+    const banner = document.querySelector<HTMLElement>('.enxame-anuncio');
+    const br = banner!.getBoundingClientRect();
+    const topo = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+    const bannerOnTop = !!topo && banner!.contains(topo);
+    c.hud.value = { ...base, events: [swarm(28)] };
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot({ path: `../../art/raw/telas2/enxame-hud-${tela}-meio.png` });
+
+    // Assert
+    const meter = document.querySelector<HTMLElement>('.trilha-crias');
+    expect(meter?.getAttribute('aria-label')).toBe('Crias mortas: 28 de 52');
+    expect(outside([meter!])).toEqual([]);
+    expect(bannerOnTop).toBe(true);
+    const t = typography(host());
+    expect(t.families.filter((f) => !['Jacquard 12', 'Alegreya SC', 'Alegreya'].includes(f))).toEqual([]);
+  });
+});
+
 describe('tipografia: só as fontes do jogo, numa escala curta (UI.md, metas da F10)', () => {
   const FAMILIES = ['Jacquard 12', 'Alegreya SC', 'Alegreya'];
   const SIZES = [12, 14, 16, 20, 24, 48];

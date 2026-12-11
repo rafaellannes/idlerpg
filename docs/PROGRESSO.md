@@ -1081,8 +1081,13 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   uma mancha na cor do monstro (pó de osso, sangue, ectoplasma, icor violeta das crias) e o estouro grande deixa a marca
   queimada maior. Ficam num anel de 120 (60 com "Reduzir efeitos"), somem na troca de sala, sem passo por quadro. A arte é o
   estouro de sangue que já existia, passado para cinza tingível, engrossado e em poucos degraus de alfa (pixel duro, na
-  densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Falta: a contagem de
-  crias (ideia 1, depende de dois números no quadro, pergunta feita à coordenação) e o banco pico com a CPU 4×.
+  densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Falta: o banco pico com a CPU 4×.
+- **Contagem na sala de enxame** (ideia 1): o quadro do enxame traz `n` (crias mortas) e `of` (total) no `EventView`,
+  e o HUD mostra "Crias 28/52" com o ícone do evento e uma barra violeta no trilho das salas, mais o aviso "Enxame! 52
+  crias vêm aí" quando a sala abre. Testes: os números batem com a simulação e a mesma semente dá os mesmos números
+  (`tests/sim/swarm.test.ts`), o aviso some mesmo com um quadro novo a cada 100 ms (`tests/ui/frame.test.tsx`), e no
+  navegador em 1440 e 360 (`layout.test.tsx`). Em pé, os avisos de onda e de enxame sobem para a borda da arena: antes
+  ficavam atrás do cartão das salas.
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`

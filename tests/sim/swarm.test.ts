@@ -147,3 +147,55 @@ describe('sala de enxame no sorteio do mapa', () => {
     expect(def(S.brood).loot).toBeLessThan(0.5);
   });
 });
+
+describe('SwarmEvent.view (contagem de crias no quadro)', () => {
+  it('n conta as crias mortas e of é o teto do mapa; com o Conjurador morto, of vira o que surgiu, e a conta fecha', () => {
+    fc.assert(fc.property(fc.integer(), fc.array(fc.nat(30), { minLength: 1, maxLength: 8 }), (seed, kills) => {
+      // Arrange
+      const { run, alive, step, event } = setup(seed);
+      // Enxame na sala 0: o MapRun já abre a sala no construtor e o setup limpa os monstros depois (artefato do teste).
+      fc.pre(event.room !== 0);
+      let born = S.initial;
+      let dead = 0;
+
+      // Act + Assert (a cada leva, o quadro bate com a simulação)
+      for (const k of kills) {
+        for (const i of alive(S.brood).slice(0, k)) { run.kill(i); dead++; }
+        for (const f of step(TICKS(S.interval + S.cast))) if (f.t === 'brood') born += f.n;
+        const v = event.view(run)!;
+        expect(v.n).toBe(dead);
+        expect(v.of).toBe(S.total);
+        expect(born - dead).toBe(alive(S.brood).length);
+      }
+      run.kill(alive(S.leader)[0]!);
+      for (const i of alive(S.brood)) { run.kill(i); dead++; }
+      const end = event.view(run)!;
+      expect(end.of).toBe(born);
+      expect(end.n).toBe(end.of);
+    }), { numRuns: 20 });
+  });
+
+  it('a mesma semente e as mesmas mortes dão os mesmos números', () => {
+    fc.assert(fc.property(fc.integer(), fc.array(fc.nat(20), { minLength: 1, maxLength: 6 }), (seed, kills) => {
+      const play = (): { n?: number; of?: number }[] => {
+        const { run, alive, step, event } = setup(seed);
+        fc.pre(event.room !== 0);
+        const out: { n?: number; of?: number }[] = [];
+        for (const k of kills) {
+          for (const i of alive(S.brood).slice(0, k)) run.kill(i);
+          step(TICKS(S.interval + S.cast));
+          const v = event.view(run)!;
+          out.push({ n: v.n, of: v.of });
+        }
+        return out;
+      };
+      expect(play()).toEqual(play());
+    }), { numRuns: 15 });
+  });
+
+  it('fora da sala do enxame não manda nada', () => {
+    const { run, event } = setup(7);
+    run.roomIndex = event.room + 1;
+    expect(event.view(run)).toBeNull();
+  });
+});

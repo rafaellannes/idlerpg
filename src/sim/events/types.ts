@@ -8,6 +8,10 @@ export interface EventView {
   y: number;
   r: number;
   t: number;
+  /** Contagem do evento (sala de enxame: crias mortas), para a UI mostrar "Crias n/of" sem contar nada. */
+  n?: number;
+  /** Total da contagem (enxame: o teto de crias do mapa; com o Conjurador morto, as que de fato surgiram). */
+  of?: number;
 }
 
 /**
