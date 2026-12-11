@@ -813,3 +813,9 @@ Formato: data — decisão — por quê.
   (6) A detonação desenha no máximo 32 colunas de fogo (16 com "Reduzir tremidas e flashes"): com 60 a sala inteira virava
   fogo e a heroína só se achava pela silhueta; as outras brasas explodem no chão. (7) Os veios ficam só nos pixels escuros
   dela (armadura): somado sobre o cabelo branco, o laranja virava mancha.
+- **Gatilhos agrupados e escala (2026-12-11, F3b, 2ª rodada):** o teto de gatilhos por quadro corta pelo elo mais fundo,
+  não pela ordem de chegada (o fim da cadeia é o que o jogador quer ver). Com o estouro em massa médio ou completo, as
+  mortes comuns do quadro ficam sem o estouro pequeno ("um grande, não trinta"). Crias do enxame sobem o estouro a médio
+  (6+) ou completo (12+), fora do histórico relativo: a sala é o pilar "a build explode a tela". O estouro de cadáver tem
+  teto abaixo do menor fim de cadeia (comum < Insígnia < cadeia < Voto). Tipos novos da F6 sem arte carregada usam a do
+  tipo de que derivam (`ART_OF`), para não virar esqueleto.

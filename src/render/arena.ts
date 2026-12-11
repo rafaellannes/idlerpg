@@ -42,6 +42,7 @@ import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, r
 import { VOW, VowMarks } from './vows';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
 import { chainEndDiameter, corpseBurstDiameter, quietCommonDeaths, runePoints, swarmCall } from './swarm';
+import { EXECUTE_BELOW, INS_PER_FRAME, brutalStar, insFamilyTint, leechPath } from './insigniaFx';
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
@@ -157,6 +158,10 @@ interface MonsterView {
   rune: Container | null;
   /** Tinta do corpo (elite azulado, raro dourado, Conjurador violeta). */
   baseTint: number;
+  /** Insígnias: recuo dobrado da Brutalidade até este instante, marca do Carrasco e atordoado no quadro anterior. */
+  brutalUntil: number;
+  skull: Sprite | null;
+  stunPrev: boolean;
   stun: Sprite;
   skin: MonsterSkin;
   /** Arte HD do tipo (null = sprite desenhado por código). */
@@ -389,6 +394,13 @@ export class Arena {
   private readonly framePyre: number[] = [];
   /** Gatilhos do quadro, desenhados juntos no fim (agrupados) e quantos chegaram desde o início (vitrine e banco). */
   private readonly frameTrigs: Extract<FrameFx, { t: 'trig' }>[] = [];
+  /** Insígnias: efeitos no quadro, último golpe principal (de onde sai a linha da Corrente) e até quando a heroína tem o
+   * Carrasco e o Impacto em alguma skill (marcas nos monstros). */
+  private readonly insFx = new FrameBudget(INS_PER_FRAME);
+  private insMain: { x: number; y: number } | null = null;
+  private execUntil = 0;
+  private stunInsUntil = 0;
+  private stunRings = 0;
   /** O estouro em massa deste quadro cala os estouros pequenos das mortes comuns. */
   private quietDeaths = false;
   /** Sala de enxame: conjuração com crias neste quadro, crias mortas desde o início da sala e se ela está ativa. */
@@ -839,6 +851,7 @@ export class Arena {
       }
       v.stun.visible = (flags & 1) !== 0;
       const frac = m[i + 5]!;
+      this.insMarks(v, frac, (flags & 1) !== 0);
       if (v.tier >= 1 && v.tier < 3) {
         v.hpBg.visible = true;
         v.hpFill.visible = true;
@@ -855,6 +868,7 @@ export class Arena {
         v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; v.flash.alpha = 0;
         v.aura?.destroy(); v.aura = null;
         v.rune?.destroy({ children: true }); v.rune = null;
+        if (v.skull) v.skull.visible = false;
         this.corpses.push({ v, at: this.time });
         if (this.corpses.length > MAX_CORPSES) {
           const old = this.corpses.shift()!;
@@ -869,6 +883,9 @@ export class Arena {
     this.trigFx.reset();
     this.chainLabels.reset();
     this.sparkFx.reset();
+    this.insFx.reset();
+    this.insMain = null;
+    this.stunRings = 0;
     this.frameHeroHits = 0;
     this.frameDeaths = 0;
     let broodDeaths = 0;
@@ -960,7 +977,7 @@ export class Arena {
     root.addChild(body, flash, hpBg, hpFill, stun);
     const v: MonsterView = {
       root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, rune: null,
-      baseTint: kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff, stun, skin, art,
+      baseTint: kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff, brutalUntil: 0, skull: null, stunPrev: false, stun, skin, art,
       face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0, iced: false,
     };
     this.setMonsterScale(v, false);
@@ -1326,6 +1343,7 @@ export class Arena {
             });
           }
         }
+        if (e.who === 'm' && depth === 0 && (e.ins || e.exec || e.extra)) this.insHit(e, px, py + 8);
         break;
       }
       case 'miss': {
@@ -1343,6 +1361,7 @@ export class Arena {
         break;
       case 'cast':
         this.castFx(e, f);
+        if (e.ins || e.fresh) this.insCast(e);
         break;
       case 'die': {
         const color = e.tier < 0 ? 0xc07af0 : KIND_PARTICLE[e.kind] ?? 0xffffff;
@@ -1506,7 +1525,9 @@ export class Arena {
     const x = e.x * TILE;
     const y = e.y * TILE;
     const warm = chainColor(e.d);
-    const col = e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xffffff;
+    // Gatilho de Insígnia (src "ins_..."): no físico, a cor da família (brasa) no lugar do branco do golpe direto.
+    const fam = e.el === 'phys' && !warm ? insFamilyTint((e as { src?: string }).src) : null;
+    const col = fam ?? (e.el !== 'phys' ? ELEMENT_COLOR[e.el] ?? 0xffffff : warm ? hexNum(warm) : 0xffffff);
     // Cresce 10% por elo até o 4º e 6% por elo do 5º ao 8º (Ruína em Cadeia): o 8º é 1,64× o direto, sem tomar a tela.
     const dd = Math.max(0, Math.min(8, e.d));
     // Estouros colados juntados num só (groupTrigs) saem um pouco maiores, até 1,5×.
@@ -1960,6 +1981,158 @@ export class Arena {
       g.scale.set(sz);
       g.alpha = 0.6 + 0.3 * pulse;
     }
+  }
+
+  /**
+   * Insígnias no golpe direto (F13): Brutalidade (estrela maior e escura, faíscas de sangue seco, recuo dobrado),
+   * Sangramento (gotas caindo), Vampiro (gotas indo do alvo até a heroína), Carrasco (corte vermelho no golpe que executa)
+   * e Corrente (linha de luz do golpe principal até o alvo extra). Teto de INS_PER_FRAME por quadro.
+   */
+  private insHit(e: Extract<FrameFx, { t: 'hit' }>, x: number, y: number): void {
+    const ins = e.ins ?? [];
+    if (!e.extra && ins.includes('chain')) this.insMain = { x, y };
+    if (!this.insFx.take()) return;
+    if (ins.includes('brutality')) {
+      const st = brutalStar(14);
+      const sz = st.size / this.fxArt.hit.width;
+      const rot = this.rng.next() * Math.PI;
+      this.addSprite(this.fxArt.hit, x, y, st.tint, 0.2, (s, k) => {
+        s.rotation = rot;
+        s.scale.set(sz * (0.7 + k * 0.6));
+        s.alpha = 0.9 * (1 - k * k);
+      });
+      for (let i = 0; i < 3; i++) this.spark(x, y, 0x7a1010, (this.rng.next() - 0.5) * 50, -20 - this.rng.next() * 25, 0.35, 80);
+      for (const v of this.monsters.values()) {
+        if (Math.abs(v.x * TILE - x) + Math.abs(v.y * TILE - (y + 6)) < TILE * 0.7) { v.brutalUntil = this.time + 0.15; break; }
+      }
+    }
+    if (ins.includes('bleed')) {
+      for (let i = 0; i < 3; i++) this.spark(x + (this.rng.next() - 0.5) * 6, y - 2, 0xb01020, (this.rng.next() - 0.5) * 14, -8, 0.5, 120);
+    }
+    if (ins.includes('vamp')) {
+      const sz = 4 / this.fxArt.hit.width;
+      for (let i = 0; i < 2; i++) {
+        const off = i * 0.12;
+        this.addSprite(this.fxArt.hit, x, y, 0xe02030, 0.45 + off, (s, k) => {
+          const kk = Math.max(0, (k * (0.45 + off) - off) / 0.45);
+          const p = leechPath(kk, x, y, this.heroPx, this.heroPy - 12);
+          s.position.set(Math.round(p.x), Math.round(p.y));
+          s.scale.set(sz * (1.2 - kk * 0.5));
+          // Chegando na heroína some antes de cobrir o corpo (alfa sobre ela ≤ 0,55).
+          s.alpha = kk <= 0 ? 0 : kk < 0.8 ? 0.95 : 0.55 * (1 - (kk - 0.8) / 0.2);
+        });
+      }
+    }
+    if (e.exec) {
+      // Carrasco: corte vermelho em diagonal no alvo executado.
+      const sc = 22 / this.fxArt.slash.width;
+      this.addSprite(this.fxArt.slash, x, y, 0xff2a2a, 0.22, (s, k) => {
+        s.rotation = -Math.PI / 4;
+        s.scale.set(sc * (0.8 + k * 0.4), sc * 0.5);
+        s.alpha = 1 - k;
+      });
+    }
+    if (e.extra) {
+      // Corrente: linha curta de luz do golpe principal (ou da heroína) até o alvo que só ela alcançou.
+      const from = this.insMain ?? { x: this.heroPx, y: this.heroPy - 10 };
+      const dx = x - from.x;
+      const dy = y - from.y;
+      const len = Math.hypot(dx, dy);
+      if (len > 2) {
+        this.addSprite(Texture.WHITE, (from.x + x) / 2, (from.y + y) / 2, 0xffe6a0, 0.2, (s, k) => {
+          s.rotation = Math.atan2(dy, dx);
+          s.scale.set(len / Texture.WHITE.width, 1.5 / Texture.WHITE.height);
+          s.alpha = 0.9 * (1 - k);
+        });
+      }
+    }
+  }
+
+  /**
+   * Insígnias no lançamento: Vastidão (runas violeta na borda da área), Pressa (cópias da heroína atrás do golpe), o
+   * brilho de runas do 1º golpe depois do encaixe (`fresh`), e liga as marcas do Carrasco e do Impacto por alguns segundos.
+   */
+  private insCast(e: Extract<FrameFx, { t: 'cast' }>): void {
+    const ins = e.ins ?? [];
+    const x = e.x * TILE;
+    const y = e.y * TILE;
+    if (ins.includes('execute')) this.execUntil = this.time + 4;
+    if (ins.includes('stun')) this.stunInsUntil = this.time + 4;
+    const calm = this.opts.reduceFx() || this.opts.testMode;
+    if (ins.includes('wide') && e.r > 0) {
+      const R = e.r * TILE;
+      const d = (R * 2) / 64;
+      this.addSprite(this.fx.ring, x, y, 0xb070ff, 0.35, (s, k) => {
+        s.scale.set(d, d * 0.55);
+        s.alpha = 0.55 * (1 - k);
+      });
+      const sz = 6 / this.fx.star.width;
+      for (const [i, p] of runePoints(10, R, calm ? 0 : this.time).entries()) {
+        this.addSprite(this.fx.star, x + p.x, y + p.y * 0.55, 0xd0a8ff, 0.35, (s, k) => {
+          s.scale.set(sz * (1 - k * 0.4));
+          s.alpha = (i % 2 === 0 ? 0.95 : 0.7) * (1 - k);
+        });
+      }
+    }
+    if (ins.includes('haste')) {
+      // Pressa: duas cópias da heroína atrás do golpe, que somem rápido (o mesmo rastro do salto).
+      for (let i = 1; i <= 2; i++) {
+        const ghost = this.trailPool.take();
+        ghost.texture = this.heroBody.texture;
+        ghost.anchor.copyFrom(this.heroBody.anchor);
+        ghost.scale.copyFrom(this.heroBody.scale);
+        ghost.position.set(Math.round(this.hero.x - Math.cos(e.a) * 5 * i), Math.round(this.hero.y - Math.sin(e.a) * 3 * i));
+        ghost.tint = 0xa8d8ff;
+        const a0 = i === 1 ? 0.45 : 0.28;
+        this.addEffect(ghost, 0.2, (k) => { ghost.alpha = a0 * (1 - k); }, () => this.trailPool.give(ghost));
+      }
+    }
+    if (e.fresh) {
+      // 1º golpe depois do encaixe: anel de runas douradas sobe em volta da heroína uma vez ("a skill mudou").
+      const R = TILE * 1.4;
+      const sz = 7 / this.fx.star.width;
+      for (const [i, p] of runePoints(8, R, 0).entries()) {
+        this.addSprite(this.fx.star, x + p.x, y + p.y * 0.55, 0xffd890, 0.7, (s, k) => {
+          s.position.set(Math.round(this.heroPx + p.x), Math.round(this.heroPy + p.y * 0.55 - k * 14));
+          s.scale.set(sz * (k < 0.15 ? k / 0.15 : 1));
+          s.alpha = (i % 2 === 0 ? 0.95 : 0.75) * (k < 0.6 ? 1 : (1 - k) / 0.4);
+        });
+      }
+      const d = (R * 2) / 64;
+      this.addSprite(this.fx.ring, x, y, 0xffd890, 0.5, (s, k) => {
+        s.position.set(Math.round(this.heroPx), Math.round(this.heroPy));
+        s.scale.set(d * (0.6 + k * 0.4), d * 0.55 * (0.6 + k * 0.4));
+        s.alpha = 0.6 * (1 - k);
+      });
+    }
+  }
+
+  /**
+   * Marcas das Insígnias nos monstros: caveira do Carrasco sobre quem está abaixo do limite de execução (enquanto a
+   * heroína usa uma skill com ele) e anel de choque no chão quando o Impacto atordoa.
+   */
+  private insMarks(v: MonsterView, frac: number, stunned: boolean): void {
+    const execOn = this.execUntil > this.time && v.tier < 3 && frac > 0 && frac < EXECUTE_BELOW;
+    if (execOn && !v.skull) {
+      // Marca provisória (estrela vermelho-escura) até a caveira em pixel art (lote do FLUX).
+      const sk = new Sprite(this.fx.star);
+      sk.anchor.set(0.5);
+      sk.tint = 0xd01828;
+      sk.scale.set(7 / this.fx.star.width);
+      sk.y = v.hpBg.y - 5;
+      v.root.addChild(sk);
+      v.skull = sk;
+    }
+    if (v.skull) v.skull.visible = execOn;
+    if (stunned && !v.stunPrev && this.stunInsUntil > this.time && this.stunRings < 8) {
+      this.stunRings++;
+      const d = (TILE * 1.8) / 64;
+      this.groundSprite(this.fx.ring, v.x * TILE, v.y * TILE + 2, 0xfff0c0, 0.3, (s, k) => {
+        s.scale.set(d * (0.3 + k * 0.7), d * 0.5 * (0.3 + k * 0.7));
+        s.alpha = 0.8 * (1 - k);
+      });
+    }
+    v.stunPrev = stunned;
   }
 
   /** Pira quase cheia: faíscas subindo das brasas (o "está quase"), mais frequentes quanto mais cheia. */
@@ -3017,7 +3190,7 @@ export class Arena {
       const moving = Math.abs(v.x - v.px) + Math.abs(v.y - v.py) > 0.01;
       const bob = this.opts.testMode ? 0 : moving ? Math.round(Math.sin(this.time * 14 + v.x) * 0.8) : 0;
       // Recuo de 1 px para longe da heroína enquanto o golpe pisca (peso do acerto).
-      const recoil = v.flash.alpha > 0 ? Math.sign(v.x - this.hx) || 1 : 0;
+      const recoil = v.flash.alpha > 0 ? (Math.sign(v.x - this.hx) || 1) * (v.brutalUntil > this.time ? 2 : 1) : 0;
       v.root.position.set(Math.round(x) + recoil, Math.round(y + 3 + bob));
       v.root.zIndex = y;
       v.shadow.position.set(Math.round(x), Math.round(y + 3));

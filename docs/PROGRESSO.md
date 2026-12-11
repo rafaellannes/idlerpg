@@ -1015,6 +1015,24 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
 - Arte: lote24 do FLUX local (`docs/arte.md`, "Efeitos dos Votos e dos notáveis"), refazível por `scripts/art/votos.mjs`.
   Antes e depois de cada item em `art/raw/fx-vitrine/f3b-comparacao/`.
 
+**Segunda rodada (2026-12-11, pedidos da coordenação):**
+- **Gatilhos agrupados** (`src/render/trigGroup.ts`): os do mesmo tipo, elemento e notável a até 1,2 tile viram um
+  (maior pela contagem) e o teto de 24 por quadro corta pelos elos mais fundos (antes, os primeiros, que são os rasos).
+  Teto de 160 faíscas por quadro. Números já somavam por alvo. Carga real medida na cena `ruina` da F11: até 53 gatilhos
+  e 158 golpes de elo por tick (39 grupos); a cena `votos` do banco foi completada até essa carga.
+- **Um estouro só:** o estouro em massa é decidido antes de desenhar as mortes; com ele médio ou completo, as mortes
+  comuns não soltam o estouro pequeno.
+- **Sala de enxame (F6):** Elite Conjurador com aura violeta, tinta e seis runas girando nos pés; leitura antes da luta
+  (chão violeta, onda, faíscas e o zumbido `swarm`); aviso de conjuração (chão e oito runas acendendo no raio das crias,
+  som `conjure`); surgimento curto de cada cria; crias morrendo juntas garantem estouro médio (6+) ou completo (12+);
+  morte do Conjurador maior que a de elite (ondas, coluna, pausa de raro, som de raro) e o "×N" das crias da sala.
+- **Escala comum < cadeia:** Corpos que Estouram (o gatilho cedo) com teto de 85% do menor fim de cadeia (`swarm.ts`).
+- **Insígnias (F13)** (`src/render/insigniaFx.ts`): Brutalidade, Vastidão, Sangramento, Corrente, Pressa, Carrasco
+  (marca provisória: estrela vermelha no lugar da caveira), Impacto, Vampiro, gatilhos na cor da família e o brilho de
+  runas do 1º golpe depois do encaixe. Elementos já trocavam a cor do golpe. Ritmo (HUD) e Constância (precisa da duração
+  do buff no quadro) ficam fora.
+- Vitrine nova `tests/browser/enxame.test.ts` (enxame, escala, Insígnias), ainda não rodada: pausa de navegador.
+
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,
 `src` no `trig`), conferir na vitrine com a simulação de verdade e rodar o banco `BENCH_SCENES=pico,votos BENCH_CPU=4`
 numa janela calma.

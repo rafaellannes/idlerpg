@@ -123,6 +123,45 @@ describe('vitrine da escala dos estouros: comum < cadeia < Voto', () => {
   });
 });
 
+describe('vitrine das Insígnias (F13): assinatura de cada uma no golpe da skill', () => {
+  type Hit = Extract<FrameFx, { t: 'hit' }>;
+  type Cast = Extract<FrameFx, { t: 'cast' }>;
+  const cast = (s: Stage, skill: string, r: number, extra: Partial<Cast>): Cast =>
+    ({ t: 'cast', skill, x: s.run.hero.x, y: s.run.hero.y, a: 0, r, len: 0, w: 0, ...extra });
+  const hitAt = (s: Stage, i: number, extra: Partial<Hit>): Hit =>
+    ({ t: 'hit', x: s.run.mon.x[i]!, y: s.run.mon.y[i]!, v: 120, crit: false, dt: 'phys', who: 'm', ...extra });
+  const scenes: { name: string; run: (s: Stage, foes: number[], t: number, out: FrameFx[]) => void }[] = [
+    { name: 'forca', run: (s, f, t, out) => {
+      if (t !== 0) return;
+      out.push(cast(s, 'cleave', 1.6, { ins: ['brutality', 'bleed', 'vamp'] }));
+      for (const i of f.slice(0, 3)) out.push(hitAt(s, i, { ins: ['brutality', 'bleed', 'vamp'] }));
+    } },
+    { name: 'area-pressa', run: (s, _f, t, out) => { if (t === 0) out.push(cast(s, 'whirlwind', 2.4, { ins: ['wide', 'haste'] })); } },
+    { name: 'carrasco', run: (s, f, t, out) => {
+      if (t === 0) { for (const i of f) s.run.mon.hp[i] = s.run.mon.maxHp[i]! * 0.2; out.push(cast(s, 'cleave', 1.6, { ins: ['execute'] })); }
+      if (t === 2) out.push(hitAt(s, f[0]!, { ins: ['execute'], exec: true }));
+    } },
+    { name: 'corrente-impacto', run: (s, f, t, out) => {
+      if (t === 0) out.push(cast(s, 'cleave', 1.6, { ins: ['chain', 'stun'] }));
+      if (t === 1) { out.push(hitAt(s, f[0]!, { ins: ['chain', 'stun'] }), hitAt(s, f[3]!, { ins: ['chain', 'stun'], extra: true })); s.run.mon.stun[f[1]!] = 1; }
+    } },
+    { name: 'encaixe', run: (s, _f, t, out) => { if (t === 0) out.push(cast(s, 'cleave', 1.6, { ins: ['brutality'], fresh: true })); } },
+  ];
+
+  it.each(scenes)('$name', async ({ name, run }) => {
+    // Arrange
+    const s = await stage('z1');
+    const foes = [foe(s.run, 'skeleton', 'normal', 1.4, 0), foe(s.run, 'skeleton', 'normal', 1.1, 1.2),
+      foe(s.run, 'skeleton', 'normal', 1.5, -1.1), foe(s.run, 'skeleton', 'normal', 3.4, 0.4)];
+
+    // Act
+    await play(s, `insignia-${name}`, 5, [0, 1, 2, 3], (t, out) => run(s, foes, t, out), undefined, foes);
+
+    // Assert
+    expect(errors).toEqual([]);
+  });
+});
+
 // Helpers (os mesmos da vitrine dos Votos)
 
 const rooms = new RoomSender();
