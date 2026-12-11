@@ -31,7 +31,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { BURST_MIN, BurstTracker, type BurstCall } from './burst';
 import { skillIcon } from '../ui/icons';
@@ -270,7 +270,7 @@ export class Arena {
   /** Relógio das partículas das doenças nela. */
   private ailSparkT = 0;
   /** Números de golpe vivos (onde nasceram, última soma, grupo, valor, elo e cor): somas por alvo e por aglomerado. */
-  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string }[] = [];
+  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string; w: number; h: number }[] = [];
   private liveNumbers = 0;
   private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
@@ -384,6 +384,8 @@ export class Arena {
   private streak = 0;
   private streakT = 0;
   private streakShown = 0;
+  /** Segundos em que o contador de combo fica escondido (o estouro completo mostra o seu "×N"). */
+  private streakHideT = 0;
   private readonly streakLabel = new Container();
   private time = 0;
   private readonly rng: Rng;
@@ -1106,11 +1108,17 @@ export class Arena {
       hit.t = this.time;
       if (st.depth > hit.depth) { hit.depth = st.depth; hit.color = st.color; }
       this.setNumberText(hit.c, shortNumber(hit.v) + hit.suffix, hit.color);
+      hit.w = (shortNumber(hit.v) + hit.suffix).length * GLYPH7_ADVANCE * glyphScale(this.res, hit.suffix !== '') + 2;
       return;
     }
     if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
-    const c = this.number(shortNumber(v) + st.suffix, nx, y, st.color, st.big, st.kind !== 'taken');
-    this.recentNumbers.push({ x: nx, y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix });
+    // Lugar livre: não cobrir os números vivos de outro grupo (crítico ao lado de golpe comum).
+    const sc = glyphScale(this.res, st.big);
+    const at = st.kind === 'taken' ? { x: nx, y } : placeNumber(this.recentNumbers.map((r) => ({ x: r.c.x, y: r.c.y, w: r.w, h: r.h })),
+      nx, y, halfW * 2 + sc * 2, GLYPH7_HEIGHT * sc);
+    const c = this.number(shortNumber(v) + st.suffix, at.x, at.y, st.color, st.big, st.kind !== 'taken');
+    this.recentNumbers.push({ x: at.x, y: at.y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix,
+      w: halfW * 2 + sc * 2, h: GLYPH7_HEIGHT * sc });
   }
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
@@ -1885,6 +1893,7 @@ export class Arena {
     const text = `x${n}${special ? '!' : ''}`;
     const ly = y - (full ? 54 : 46);
     this.number(text, x, ly, color, full);
+    if (full) this.streakHideT = 1.1;
     // Crédito: o ícone da skill que fez o estouro, ao lado do "×N" (no centro ele cobria a cabeça dela).
     const icon = full && this.lastSkill ? this.iconFor(this.lastSkill) : null;
     if (icon) {
@@ -2491,7 +2500,9 @@ export class Arena {
     }
     // Acima da cabeça com folga: os números dos monstros colados sobem até ~hy − 28.
     this.streakLabel.position.set(Math.round(hx), Math.round(hy - 40));
-    this.streakLabel.alpha = Math.min(1, this.streakT / 0.4);
+    // Durante o estouro completo o "×N" dele manda: o contador de combo some (dois "×N" colados confundiam).
+    this.streakHideT = Math.max(0, this.streakHideT - dt);
+    this.streakLabel.alpha = this.streakHideT > 0 ? 0 : Math.min(1, this.streakT / 0.4);
 
     // Câmera: tremida por trauma (desligada em "reduzir tremidas e flashes"), em pixel inteiro de tela.
     this.trauma.update(real);

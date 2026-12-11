@@ -161,3 +161,27 @@ export function numberAllowed(kind: NumberKind, big: boolean, live: number): boo
   if (kind === 'info') return live < INFO_MAX;
   return live < (big ? HARD_MAX : MAX_NUMBERS);
 }
+
+/** Caixa de um número na tela: `x` no meio, `y` embaixo (o pivô dos números), largura e altura em pixels lógicos. */
+export interface NumberBox { x: number; y: number; w: number; h: number }
+
+/** As caixas se cruzam? */
+export function boxesOverlap(a: NumberBox, b: NumberBox): boolean {
+  return Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y - a.h < b.y && b.y - b.h < a.y;
+}
+
+/** Tentativas de lugar, na ordem: o próprio, uma e duas alturas acima, os lados e os lados acima. */
+const PLACE_TRIES: readonly (readonly [number, number])[] = [[0, 0], [0, -1], [0, -2], [-1, 0], [1, 0], [-1, -1], [1, -1]];
+
+/**
+ * Lugar para um número novo onde ele não cubra os vivos (um crítico e um golpe comum de alvos vizinhos não somam, porque
+ * são grupos diferentes, e ficavam um em cima do outro: "3 5 3!"). Sem lugar livre, sobe três alturas.
+ */
+export function placeNumber(live: readonly NumberBox[], x: number, y: number, w: number, h: number): { x: number; y: number } {
+  for (const [dx, dy] of PLACE_TRIES) {
+    const b = { x: x + dx * w, y: y + dy * h, w, h };
+    if (!live.some((o) => boxesOverlap(b, o))) return { x: b.x, y: b.y };
+  }
+  return { x, y: y - 3 * h };
+}
+

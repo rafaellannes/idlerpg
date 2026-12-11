@@ -244,6 +244,15 @@ toda a parte; esperei 10 min por ela acalmar e rodei os pares mesmo assim: até 
 A rodada que terminou mostrou um defeito, corrigido: no pico, o tratamento completo saía 14 vezes em 10 s (sem histórico,
 todo estouro de 8+ era completo). Agora há recarga de 1,5 s entre completos (o recorde e o primeiro grande passam sempre).
 
+## Parte 7c: dois ajustes da revisão da coordenação
+
+- **Dois "×N" colados no estouro grande** (`p7-estouro-13`): durante o estouro completo, o contador de combo some por 1,1 s
+  e fica só o "×N" do estouro. Captura: `screens/lado/p7c-estouro-13.png`.
+- **Números encavalados nas cadeias** (`p7-cadeia-04`: "3 5 3!", crítico e golpe comum de alvos vizinhos, que não somam
+  por serem grupos diferentes): o número novo procura lugar livre (`placeNumber`: o próprio lugar, uma e duas alturas acima,
+  os lados), com teste de propriedade de que, achando lugar, não cruza nenhum número vivo. Capturas:
+  `screens/lado/p7c-cadeia-04-zoom.png` (4×) e `p7c-pico-09.png`.
+
 ## Revisão adversarial
 
 Diff relido contra `game-feel`, `pixijs`, `javascript-testing-expert`, `vitest`, `systematic-debugging` e

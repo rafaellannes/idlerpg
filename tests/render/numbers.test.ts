@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { CROWD_MAX, CROWD_RADIUS, HARD_MAX, HERO_SIDE, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, awayFromHero, chainColor, contrastRatio, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, type NumberKind, type RecentNumber } from '../../src/render/numbers';
+import { CROWD_MAX, CROWD_RADIUS, HARD_MAX, HERO_SIDE, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, awayFromHero, boxesOverlap, chainColor, contrastRatio, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type RecentNumber } from '../../src/render/numbers';
 
 describe('glyphScale', () => {
   it('deve pôr cada pixel da fonte num número inteiro de pixels da tela (nítido em qualquer resolução)', async () => {
@@ -194,6 +194,31 @@ describe('awayFromHero', () => {
 
       // Assert
       expect(numberOverHero(x - 160, dy)).toBe(false);
+    }));
+  });
+});
+
+describe('placeNumber', () => {
+  it('deve deixar o número no lugar quando não cobre ninguém', () => {
+    // Act + Assert
+    expect(placeNumber([{ x: 100, y: 50, w: 12, h: 9 }], 140, 50, 12, 9)).toEqual({ x: 140, y: 50 });
+  });
+
+  it('deve subir uma altura o número que cairia em cima de outro ("3 5 3!" encavalados)', () => {
+    // Act + Assert
+    expect(placeNumber([{ x: 100, y: 50, w: 12, h: 9 }], 102, 50, 12, 9)).toEqual({ x: 102, y: 41 });
+  });
+
+  it('nunca deve deixar o número novo cruzando um vivo quando acha lugar livre', async () => {
+    const box = fc.record({ x: fc.integer({ min: 0, max: 320 }), y: fc.integer({ min: 0, max: 192 }), w: fc.integer({ min: 4, max: 30 }), h: fc.integer({ min: 4, max: 16 }) });
+    await fc.assert(fc.property(fc.array(box), box, (live, n) => {
+      // Act
+      const at = placeNumber(live, n.x, n.y, n.w, n.h);
+
+      // Assert: ou o lugar é livre, ou é o recurso de três alturas acima.
+      const placed = { ...at, w: n.w, h: n.h };
+      const fallback = at.x === n.x && at.y === n.y - 3 * n.h;
+      expect(fallback || !live.some((o) => boxesOverlap(placed, o))).toBe(true);
     }));
   });
 });
