@@ -110,6 +110,7 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
   const { client } = useRuntime();
   const c = state.char;
   const buffs = client.hud.value?.hero.buffs ?? [];
+  const ins = state.tree?.insignias ?? {};
   if (!c) return null;
   return (
     <section class="heroi" aria-label={c.name}>
@@ -130,7 +131,8 @@ export function HeroCard({ state }: { state: StateSnapshot }) {
         {buffs.length ? (
           <div class="efeitos">
             {buffs.map((b) => (
-              <span key={b.id} class={`efeito ${b.id.startsWith('shrine') ? 'efeito-brasa' : ''}`}>
+              // Constância (Insígnia de duração) na skill do efeito: marcas de tempo na barra.
+              <span key={b.id} class={`efeito ${b.id.startsWith('shrine') ? 'efeito-brasa' : ''} ${slotted(ins, b.id, 'duration') ? 'efeito-constancia' : ''}`}>
                 {t(`buff.${b.id}`)}<i style={{ width: `${Math.round(b.frac * 100)}%` }} />
               </span>
             ))}
@@ -417,6 +419,7 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
   if (!c) return null;
   const h = f?.hero;
   const loadout = state.tree?.loadout ?? [null, null, null, null];
+  const ins = state.tree?.insignias ?? {};
   const xpFrac = c.xpNext > 0 ? Math.min(1, c.xp / c.xpNext) : 0;
   const xpRate = rateText(state.telemetry.samples, state.telemetry.xpPerHour, 'hud.rate.xp');
   // O globo da direita é a Fúria (identidade do Guerreiro, ux-hud.md); a mana, que as skills gastam, é a barra fina.
@@ -434,9 +437,11 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
         // Recarga: relógio que gira (fração do worker) e os segundos em cima; sem mana ou sem Fúria, o ícone apaga
         // com a cor do que falta; pronta, a borda acende (e pisca uma vez quando volta).
         const slotState = !sid ? '' : block === 'mana' ? 'sem-mana' : block === 'fury' ? 'sem-furia' : block === 'cd' ? 'recarregando' : 'pronta';
+        // Ritmo (Insígnia de recarga) encaixado: a volta da recarga pisca duas vezes na cor da Insígnia.
+        const rhythm = sid && slotted(ins, sid, 'quick_cd') ? ' ritmo' : '';
         return (
           <Slot key={i} left={SLOT_LEFT[i] ?? 0} keyLabel={String(i + 1)} title={sid ? names.skill(sid) : t(`skills.slot.${state.tree?.slotKinds[i] ?? 'main'}`)}
-            active={!!sid && h?.cast === sid} state={slotState}>
+            active={!!sid && h?.cast === sid} state={slotState + rhythm}>
             {icon ? <img src={icon} alt="" /> : sid ? <span class="hab-sigla">{names.skill(sid).slice(0, 2)}</span> : null}
             {cd > 0 ? <span class="recarga" style={`--cd:${(cd * 360).toFixed(0)}deg`} /> : null}
             {sec > 0 ? <span class="recarga-seg num" aria-label={t('hud.cooldown', { s: sec })}>{sec >= 10 ? Math.ceil(sec) : sec.toFixed(1).replace('.', ',')}</span> : null}
@@ -458,6 +463,11 @@ export function BottomBlock({ state }: { state: StateSnapshot }) {
       <Globe kind="furia" value={h?.fury ?? 0} max={h?.furyMax ?? 100} label={t('hud.fury')} />
     </section>
   );
+}
+
+/** A skill tem a Insígnia `id` encaixada (lido do snapshot da árvore; a UI só mostra). */
+export function slotted(ins: Record<string, readonly (string | null)[]>, skill: string, id: string): boolean {
+  return ins[skill]?.includes(id) ?? false;
 }
 
 function Slot(p: { left: number; keyLabel: string; title: string; active?: boolean; state?: string; children?: ComponentChildren }) {

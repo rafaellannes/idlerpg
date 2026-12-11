@@ -247,6 +247,50 @@ describe('BottomBlock', () => {
   });
 });
 
+describe('Insígnias no HUD (Ritmo e Constância)', () => {
+  function setup(ins: [string | null, string | null]) {
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.tick();
+    const base = buildState(g, []);
+    const tree = base.tree!;
+    const sid = tree.loadout[0]!;
+    const state = { ...base, tree: { ...tree, insignias: { ...tree.insignias, [sid]: ins } } };
+    const client = idleClient();
+    const f = buildFrame(g)!;
+    client.hud.value = { ...f, hero: { ...f.hero, buffs: [{ id: sid, frac: 0.5 }] } };
+    return { state, client, sid };
+  }
+
+  it('com Ritmo encaixado, a vaga da skill pisca na cor da Insígnia quando a recarga volta', () => {
+    // Arrange
+    const { state, client } = setup(['quick_cd', null]);
+
+    // Act
+    const { container } = render(<RuntimeProvider value={{ client, sfx: null }}><BottomBlock state={state} /></RuntimeProvider>);
+
+    // Assert
+    const slots = container.querySelectorAll('.hab');
+    expect(slots[0]!.classList.contains('ritmo')).toBe(true);
+    expect(slots[1]!.classList.contains('ritmo')).toBe(false);
+  });
+
+  it('com Constância encaixada, o efeito da skill ganha as marcas de tempo; sem ela, não', () => {
+    // Arrange
+    const com = setup([null, 'duration']);
+    const sem = setup([null, null]);
+
+    // Act
+    const a = render(<RuntimeProvider value={{ client: com.client, sfx: null }}><HeroCard state={com.state} /></RuntimeProvider>);
+    const b = render(<RuntimeProvider value={{ client: sem.client, sfx: null }}><HeroCard state={sem.state} /></RuntimeProvider>);
+
+    // Assert
+    expect(a.container.querySelector('.efeito')!.classList.contains('efeito-constancia')).toBe(true);
+    expect(b.container.querySelector('.efeito')!.classList.contains('efeito-constancia')).toBe(false);
+  });
+});
+
 describe('UpgradeButton', () => {
   it('deve mostrar o que vai ser equipado em cada espaço, com o ganho, antes do clique', () => {
     // Arrange

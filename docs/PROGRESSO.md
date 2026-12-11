@@ -1029,8 +1029,9 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
 - **Escala comum < cadeia:** Corpos que Estouram (o gatilho cedo) com teto de 85% do menor fim de cadeia (`swarm.ts`).
 - **Insígnias (F13)** (`src/render/insigniaFx.ts`): Brutalidade, Vastidão, Sangramento, Corrente, Pressa, Carrasco
   (marca provisória: estrela vermelha no lugar da caveira), Impacto, Vampiro, gatilhos na cor da família e o brilho de
-  runas do 1º golpe depois do encaixe. Elementos já trocavam a cor do golpe. Ritmo (HUD) e Constância (precisa da duração
-  do buff no quadro) ficam fora.
+  runas do 1º golpe depois do encaixe. Elementos já trocavam a cor do golpe. No HUD (`src/ui/frame.tsx`): Ritmo faz a vaga
+  da skill piscar duas vezes na cor de brasa quando a recarga volta; Constância põe marcas de tempo na barra do efeito da
+  skill (`hero.buffs` com o id da skill, como a F13 indicou). As duas seguem "reduzir efeitos" e `prefers-reduced-motion`.
 - Vitrine nova `tests/browser/enxame.test.ts` (enxame, escala, Insígnias), ainda não rodada: pausa de navegador.
 
 **Falta (depende da F11 no master):** ligar os eventos reais (`hero.vows`, `hero.bankMax`, `bank`, `e: 'bank' | 'pyre'`,

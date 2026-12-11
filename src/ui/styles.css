@@ -309,6 +309,8 @@ small { font-size: var(--fs-s); }
 .efeito i { position: absolute; left: 0; bottom: 0; height: 2px; background: #9ec4ff; }
 .efeito-brasa { color: #ffd2a8; background: #2a1810; border-color: #6a3a1a; }
 .efeito-brasa i { background: var(--brasa); }
+/* Constância: marcas de tempo (a cada 7 px) na barra do efeito, que somem conforme ele acaba. */
+.efeito-constancia i { background: repeating-linear-gradient(90deg, #ffc04a 0 6px, #6a1a10 6px 7px); height: 3px; }
 
 /* zona e chefe, topo central */
 .zona { position: absolute; left: 50%; top: 12px; width: 520px; text-align: center; transform: translateX(-50%) scale(var(--k)); transform-origin: top center; }
@@ -432,7 +434,9 @@ small { font-size: var(--fs-s); }
 .hab.sem-furia { box-shadow: inset 0 0 0 2px #8a3a10; }
 .hab.pronta { animation: hab-pronta 0.6s ease-out 1; }
 @keyframes hab-pronta { 0% { box-shadow: 0 0 0 2px #fff3e0, 0 0 18px #ffd08a; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@media (prefers-reduced-motion: reduce) { .hab.pronta { animation: none; } }
+.hab.pronta.ritmo { animation: hab-ritmo 0.36s ease-out 2; }
+@keyframes hab-ritmo { 0% { box-shadow: 0 0 0 2px #ffc04a, 0 0 16px #f07a24; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .hab.pronta, .hab.pronta.ritmo { animation: none; } }
 .hab-ativo { box-shadow: 0 0 0 2px var(--brasa), 0 0 14px #f0862aaa; }
 .hab .qtd { position: absolute; right: -2px; bottom: -4px; font-size: var(--fs-m); font-weight: 700; color: #fff3e0; }
 .hab-sigla { display: grid; place-items: center; width: 48px; height: 48px; font: 600 var(--fs-l) var(--t-titulo); color: var(--osso); background: #1a1620; }
