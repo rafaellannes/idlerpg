@@ -1,0 +1,37 @@
+{
+  "nota": "Seta de 'melhor que o equipado' sobre o drop (no lugar do chevron de 5×4 desenhado por código), à mão pixel a pixel: verde do --good (#7cf08a) com luz de cima à esquerda, contorno escuro e aro verde-claro translúcido para ler sobre chão claro e escuro. Densidade HD (4 px de arte por pixel lógico, como os sprites): 21×22 = ~5×5,5 pixels lógicos. Cores próprias: vai numa camada normal, sem soma de luz (na camada aditiva o contorno some) e sem tint. node scripts/art/mapa-px.mjs art/prompts/seta-melhor.json",
+  "saida": "src/assets/ui/seta-melhor.png",
+  "aro": "R",
+  "cores": {
+    "R": "#c8ffc070",
+    "K": "#0f1a12",
+    "H": "#e6ffd8",
+    "L": "#a8f7a4",
+    "G": "#7cf08a",
+    "M": "#52c46a",
+    "D": "#2f8f4a",
+    "S": "#1c5e34"
+  },
+  "mapa": [
+    ".........K.........",
+    "........KHK........",
+    ".......KHLMK.......",
+    "......KHLGMDK......",
+    ".....KHLGGMDSK.....",
+    "....KHLGGGGMDSK....",
+    "...KHLGGGGGGMDSK...",
+    "..KHLGGGGGGGMMDSK..",
+    ".KHLGGGGGGGGMMDDSK.",
+    "KHLGGGGGGGGGMMMDDSK",
+    "KSSSSSHLGGMDSSSSSSK",
+    "KKKKKKHLGGMDSKKKKKK",
+    ".....KHLGGMDSK.....",
+    ".....KHLGGMDSK.....",
+    ".....KHLGGMDSK.....",
+    ".....KHLGGMDSK.....",
+    ".....KHLGGMDSK.....",
+    ".....KHLGGMDSK.....",
+    ".....KMDDDDSSK.....",
+    ".....KKKKKKKKK....."
+  ]
+}
