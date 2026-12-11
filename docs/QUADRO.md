@@ -161,3 +161,16 @@ Não sai versão parcial. A versão só vai para o usuário com tudo abaixo no m
 - [ ] Telas: Filtro e Opções (F10c), Crisol (F10b), Mercador Errante (F10b)
 - [ ] Teste de toque estável (F10)
 - [ ] Coordenação: jogar 30–60 min no navegador (parado e ativo), `npm run personas`, `diversao.ts` (cadeias e abates em massa na 1ª hora) e `npm run test:all` limpos; só então avisar o usuário
+
+## Fechamento da Fase 1 (plano, 2026-12-11; usuário: "revisar tudo simular, voce jogar, audotria e etc")
+
+Depois da versão divertida e do retorno do usuário sobre ela. Nada de sistema novo a partir daqui, só correção e ajuste.
+
+1. **Rodada do usuário**: ele joga a versão divertida; a coordenação transforma o retorno em itens e distribui. Repete até ele aprovar a diversão.
+2. **Escopo congelado**: o que não entrou vai para a lista da Fase 2 (classes, Liça offline, glifos etc.).
+3. **Balanceamento final**: `npm run balance` 10 h nas sementes 1–4 para todas as builds, `ttk.ts`, `npm run personas`, `diversao.ts`. Metas do design, sem exceção escondida. Já se sabe (F6, 2026-12-11) que o dreno de ouro está abaixo de 80% e que, em algumas sementes, chefe e monstros ficam fora do tempo.
+4. **Reauditoria completa** numa sessão separada (skill `auditoria`): mede e não corrige; compara item a item com `docs/auditoria/2026-12-10`; 4 larguras, FPS no pico, memória em sessão longa, save corrompido, segunda aba, acessibilidade (axe), "cara de IA" tela a tela, cobertura.
+5. **Correções** pelas frentes de cada área, e depois **reauditoria** só dos itens corrigidos.
+6. **A coordenação joga 2–3 h**, com save novo, parado e ativo, no computador e no celular, anotando tudo que incomoda.
+7. **Plataforma**: `npm run test:all`, build dentro do orçamento, PWA abrindo offline, migração de save, `docs/PROGRESSO.md` e `docs/ARQUITETURA.md` em dia.
+8. **Parar e pedir a revisão do usuário** (regra do CLAUDE.md), com um relatório: o que a Fase 1 entrega, números medidos contra as metas, dívidas conhecidas e a proposta da Fase 2 (classes Mago, Caçador e Flagelante, Liça offline, preparação para o online).
