@@ -8,6 +8,7 @@ navegador. Tudo sai em `AUDIT_OUT` (padrão `docs/auditoria/<hoje>`); para escre
 | --- | --- | --- |
 | `play.spec.ts` | Joga pelo Playwright (Chromium já instalado) em 360/768/1024/1440: criar, 1º drop, equipar, Bancada, atributos, Skills, filtro, lixeira, morte, estado cheio, erro, nome longo; check-in; tempo até jogável (local e 4G emulado); modo normal com 60 s de combate, recarregar, segunda aba; save corrompido | `npm run build && npx tsx scripts/auditoria/play.spec.ts 360,768,1024,1440 teste,checkin,tempo,normal,corrupcao` |
 | `bench/` | FPS da arena com a simulação num worker: sala comum, 200 monstros e pico de efeitos, com CPU normal e 4× mais lenta | `npx tsx scripts/auditoria/bench/run.ts` |
+| `bench/ab.ts` | Pico com CPU 4× em 1440 e 360 alternando um commit base e este checkout, e depois o `perf-mem` | `npx tsx scripts/auditoria/bench/ab.ts` (máquina livre, ~20 min) |
 | `perf-mem.ts` | Memória (heap JS e processos do Chromium) e FPS por minuto em N minutos de jogo real | `npm run build && npx tsx scripts/auditoria/perf-mem.ts 10` |
 | `save-downgrade.ts` | Save que nenhuma cópia abre (versão futura): confere se o original sobrevive | `npm run build && npx tsx scripts/auditoria/save-downgrade.ts` |
 | `ttk.ts` | Simulador: tempo para matar por tipo, duração dos mapas, níveis, marcos da 1ª sessão, drenos, jogador ocioso | `npx tsx scripts/auditoria/ttk.ts <bot\|ativo\|ocioso> <horas> <seed> <zoneLimit\|inf> [preset]` |

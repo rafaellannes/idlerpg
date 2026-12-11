@@ -94,6 +94,8 @@ async function main(): Promise<void> {
     const t0 = Date.now();
     for (let m = 0; m <= MIN; m++) {
       while (Date.now() - t0 < m * 60000) await sleep(1000);
+      // Coleta forçada antes de ler: sem ela o heap é um serrote e uma amostra alta parece crescimento.
+      await cdp.send('HeapProfiler.collectGarbage');
       const metrics = (await cdp.send('Performance.getMetrics')).metrics;
       const get = (n: string) => Math.round((metrics.find((x) => x.name === n)?.value ?? 0) / 1048576 * 10) / 10;
       const s = { minute: m, jsHeapUsedMB: get('JSHeapUsedSize'), jsHeapTotalMB: get('JSHeapTotalSize'), domNodes: metrics.find((x) => x.name === 'Nodes')?.value, os: osMemory(profile), fps: await fps(page) };
