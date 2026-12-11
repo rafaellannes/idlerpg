@@ -1,4 +1,4 @@
-import { Component, type ComponentChildren } from 'preact';
+import { Component, type ButtonHTMLAttributes, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
@@ -451,6 +451,6 @@ export function Numero({ k, icon, label, value, delta, hint }: { k: string; icon
  * Botão de ação de uma tela (pôr a skill na barra, aprender, ir para os Talentos): ferro com borda de brasa e texto em
  * ouro, 44 px de alto (alvo de toque). Os botões pequenos do kit (`Button small`) ficam para ações secundárias.
  */
-export function ActionButton(p: { onClick: () => void; disabled?: boolean; label?: string; children: ComponentChildren }) {
-  return <button type="button" class="acao-btn" disabled={p.disabled} aria-label={p.label} onClick={p.onClick}>{p.children}</button>;
+export function ActionButton({ label, children, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'class' | 'className' | 'type'> & { label?: string; children: ComponentChildren }) {
+  return <button type="button" {...rest} class="acao-btn" aria-label={label}>{children}</button>;
 }

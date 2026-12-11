@@ -1433,11 +1433,17 @@ button.bc-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .skl .uso:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .skl .orbe-mana { width: 20px; height: 20px; border-radius: 50%; background: var(--mana); box-shadow: inset 0 -3px 0 #1a2050, 0 0 6px #5a8cff88; }
 /* botão de ação do kit (ActionButton): ferro com borda de brasa, texto em ouro, 44 px */
-.acao-btn { min-height: 44px; padding: 0 18px; white-space: nowrap; cursor: pointer; background: #2a1408; border: 2px solid var(--brasa);
+.acao-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; white-space: nowrap; cursor: pointer; background: #2a1408; border: 2px solid var(--brasa);
   color: #ffc04a; font: 700 var(--fs-l) var(--t-titulo); box-shadow: 0 0 12px #f07a2455; }
 .acao-btn:hover:not(:disabled) { background: #3a1a10; }
 .acao-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .acao-btn:disabled { cursor: default; color: var(--pedra); border-color: #4a3d5c; background: #15111b; box-shadow: none; }
+.acao-btn img { width: auto; height: auto; max-height: 28px; image-rendering: pixelated; }
+.acao-btn:disabled img { opacity: 0.45; }
+/* o poço com o Redistribuir de nome e preço: quebra linha quando não cabe, e o texto do botão também (celular) */
+.poco { flex-wrap: wrap; justify-content: center; row-gap: 6px; min-width: 0; }
+.poco .acao-btn { max-width: 100%; }
+.retrato .poco .acao-btn { white-space: normal; text-align: left; line-height: 1.15; padding: 4px 12px; }
 .skl .cabeca .acao-btn { margin-top: 8px; }
 .skl .troca { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
 .skl .sai { margin-top: 8px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); white-space: nowrap; }

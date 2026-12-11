@@ -540,3 +540,7 @@ Formato: data — decisão — por quê.
 - **Engolir o clique atrasado só até o próximo toque (2026-12-10, F10)**: se o navegador não manda o clique depois do
   toque lento, o engolidor sai no próximo `pointerdown` (antes, ficava 600 ms e comia o toque seguinte em outra peça;
   achado por um teste que falhava às vezes depois do teste do toque lento).
+- **Redistribuir com nome e preço (2026-12-11, F10; o usuário não achou a ampulheta)**: em Skills e em Atributos, o
+  Redistribuir é um `ActionButton` com a ampulheta e o texto "Redistribuir · 1 grátis nesta Era" (ou "· custa N de
+  ouro"); a carta de ajuda continua ao passar o mouse. O `ActionButton` passou a aceitar os atributos de botão
+  (eventos, `aria-describedby`). No celular o texto quebra linha.

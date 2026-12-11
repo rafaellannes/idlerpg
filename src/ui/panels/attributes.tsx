@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OriginLine, StateSnapshot, StatsView } from '../../bridge/snapshots';
 import type { OriginPart } from '../../sim/origin';
 import { fmt, names, t } from '../../i18n';
-import { Num, Numero } from '../kit';
+import { Num, Numero, ActionButton } from '../kit';
 import { itemTitle, roman } from '../format';
 import { attrIcon, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { HeroSprite, HERO_H, HERO_W } from '../heroSprite';
@@ -169,13 +169,13 @@ export function AttributesPanel({ state }: { state: StateSnapshot }) {
           </button>
           <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
           <span class={`conta ${points === 0 ? 'zero' : ''}`} ref={poco} aria-live="polite">{pointsText(points)}</span>
-          <button type="button" class="acao" aria-label={t('attr.reset')} disabled={tree.attrSpent <= 0}
-            aria-describedby={shown?.kind === 'reset' ? 'carta-atributo' : undefined}
-            onClick={reset}
+          {/* com nome e preço (o usuário não achou a ampulheta sozinha) */}
+          <ActionButton disabled={tree.attrSpent <= 0} aria-describedby={shown?.kind === 'reset' ? 'carta-atributo' : undefined} onClick={reset}
             onMouseEnter={(e) => enter({ kind: 'reset', at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={leave}
             onFocus={(e) => enter({ kind: 'reset', at: e.currentTarget.getBoundingClientRect() })} onBlur={leave}>
             {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
-          </button>
+            {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
+          </ActionButton>
         </div>
         <p class={`dica-unica ${points > 0 && !used ? '' : 'oculta'}`}>{t(touch ? 'attr.hint.touch' : 'attr.hint')}</p>
       </section>

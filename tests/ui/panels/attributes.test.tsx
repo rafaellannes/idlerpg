@@ -132,7 +132,7 @@ describe('Atributos: o poço de pontos, a sugestão e o Redistribuir', () => {
     mount(buildState(g, []), client);
 
     // Act
-    fireEvent.click(screen.getByRole('button', { name: /Redistribuir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Redistribuir · 1 grátis nesta Era' }));
     const msg = confirmRequest.value?.message ?? '';
     confirmRequest.value?.onYes();
 
@@ -147,7 +147,7 @@ describe('Atributos: o poço de pontos, a sugestão e o Redistribuir', () => {
     mount(hero());
 
     // Assert
-    expect((screen.getByRole('button', { name: /Redistribuir/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Redistribuir · 1 grátis nesta Era' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

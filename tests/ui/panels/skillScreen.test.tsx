@@ -430,7 +430,7 @@ describe('Skills: o poço e o Redistribuir', () => {
     mount(state, client);
 
     // Act
-    fireEvent.click(screen.getByRole('button', { name: 'Redistribuir os pontos de skill' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Redistribuir · 1 grátis nesta Era' }));
     const msg = confirmRequest.value?.message ?? '';
     confirmRequest.value?.onYes();
 
@@ -441,12 +441,20 @@ describe('Skills: o poço e o Redistribuir', () => {
     expect(sent).toEqual([{ type: 'resetTree' }]);
   });
 
+  it('o Redistribuir diz o preço no nome: grátis uma vez por Era, depois em ouro', () => {
+    // Act
+    mount(hero((g) => { g.char!.level = 12; g.char!.tree.cleave = 3; g.s.freeResetUsed = true; }));
+
+    // Assert
+    expect(screen.getByRole('button', { name: /^Redistribuir · custa \d+ de ouro$/ })).toBeTruthy();
+  });
+
   it('sem ponto gasto, o Redistribuir fica desligado', () => {
     // Act
     mount(hero());
 
     // Assert
-    expect((screen.getByRole('button', { name: 'Redistribuir os pontos de skill' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Redistribuir · 1 grátis nesta Era' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

@@ -206,10 +206,12 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
           <div class="poco">
             <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
             <span class={`conta ${points === 0 ? 'zero' : ''}`} ref={poco} aria-live="polite">{points === 0 ? t('attr.points0') : points === 1 ? t('attr.points1') : t('attr.points', { n: points })}</span>
-            <button type="button" class="acao" aria-label={t('skl.reset')} disabled={tree.spent <= 0} onClick={reset}
-              {...tip((at) => ({ color: '#c4894a', title: t('skl.reset'), base: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }), text: t('skl.reset.help'), at }))}>
+            {/* com nome e preço (o usuário não achou a ampulheta sozinha) */}
+            <ActionButton disabled={tree.spent <= 0} onClick={reset}
+              {...tip((at) => ({ color: '#c4894a', title: t('skl.reset'), text: t('skl.reset.help'), at }))}>
               {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
-            </button>
+              {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
+            </ActionButton>
           </div>
           {points > 0 && tree.pointSink !== 'skills' ? (
             // com ponto e nenhuma skill podendo subir: o motivo e o caminho até onde o ponto entra (teste do usuário)

@@ -1214,7 +1214,7 @@ describe('Atributos no navegador (emblemas, poço, ficha)', () => {
 
     // Act
     const emblems = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.emblema')]; return l.length === 4 ? l : null; });
-    const controls = [...document.querySelectorAll<HTMLElement>('.poco .acao, .ficha .linha')];
+    const controls = [...document.querySelectorAll<HTMLElement>('.poco .acao, .poco .acao-btn, .ficha .linha')];
     await new Promise((r) => setTimeout(r, 300));
     await page.screenshot({ path: `../../art/raw/telas2/atributos-${tela}.png` });
     const canvas = document.querySelector<HTMLCanvasElement>('.heroi-sprite')!;
