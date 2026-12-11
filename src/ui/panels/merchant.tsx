@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
 import type { SlotId } from '../../data/schemas';
-import { fmt, names, t } from '../../i18n';
+import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton, Button, Choice, ItemCarta, Modal, Numero } from '../kit';
 import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
 import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
@@ -172,7 +172,7 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
                   <span aria-hidden="true">{e.bought ? <span class="mc-vendida">{t('merchant.sold')}</span> : <Price v={e.price} gold={gold} />}</span>
                 </button>
               ))}
-              {s.items.length === 0 || s.items.every((e) => e.bought) ? <p class="mc-vazio">{t('bench.stockEmpty', { n: s.refreshIn })}</p> : null}
+              {s.items.length === 0 || s.items.every((e) => e.bought) ? <p class="mc-vazio">{tn('bench.stockEmpty', s.refreshIn)}</p> : null}
             </div>
             <div class="mc-comprar">
               {chosen ? (
@@ -281,7 +281,7 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
         </div>
       )}
       {table.uniqueGuaranteeIn > 0 ? <p class="mc-garantia abrasado">{RARITY_SHAPE[3]} {t('bench.gambleUnique', { n: table.uniqueGuaranteeIn })}</p> : null}
-      <p class="mc-sub">{t('bench.gambleLeft', { left: gb.left, max: gb.max, n: state.shop.refreshIn })}</p>
+      <p class="mc-sub">{tn('bench.gambleLeft', state.shop.refreshIn, { left: gb.left, max: gb.max })}</p>
       <ActionButton disabled={gb.left <= 0 || gold < gb.price} onClick={() => void onBet(slot)}>
         {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span>{t(`merchant.gamble.do.${slot}`, { price: fmt(gb.price) })}</span>
       </ActionButton>

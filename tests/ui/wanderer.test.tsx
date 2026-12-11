@@ -35,7 +35,7 @@ describe('marca acesa do Mercador Errante', () => {
     render(<HeroScreen tabs={TAB_ORDER} dots={{}} counts={{ merchant: 2 }}>{() => <p>x</p>}</HeroScreen>);
 
     // Assert
-    const tab = screen.getByRole('tab', { name: 'Mercador, 2 oferta(s) do Mercador Errante' });
+    const tab = screen.getByRole('tab', { name: 'Mercador, 2 ofertas do Mercador Errante' });
     expect(tab.querySelector('.selo')?.textContent).toBe('2');
     expect(screen.getByRole('tab', { name: 'Bancada' }).querySelector('.selo')).toBeNull();
   });

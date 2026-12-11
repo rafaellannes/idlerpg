@@ -1,5 +1,5 @@
 import type { AffixView, CrucibleView, ItemView, StateSnapshot } from '../../bridge/snapshots';
-import { fmt, names, t } from '../../i18n';
+import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton } from '../kit';
 import { RARITY_SHAPE, affixRange, affixText, itemTitle, rarityLabel } from '../format';
 import { glyphIcon, itemIcon, matIcon } from '../icons';
@@ -199,11 +199,11 @@ export function CruciblePreview({ cr, pieces, result, touch, onFuse, onAgain }: 
   if (result) {
     const kept = result.fate.filter((f) => f.outcome === 'kept').length;
     const marked = kept + result.fate.filter((f) => f.outcome === 'lost').length;
-    const fresh = result.fate.filter((f) => f.outcome === 'new').length;
+    const fresh = tn('bench.cr.done.fresh', result.fate.filter((f) => f.outcome === 'new').length);
     return (
       <section class="bc-previa cr-previa" aria-live="polite" aria-labelledby="cr-previa-titulo">
         <h3 id="cr-previa-titulo">{t('bench.cr.done.title')}</h3>
-        <p>{t('bench.cr.done.text', { kept, marked, fresh })}</p>
+        <p>{marked ? t('bench.cr.done.of', { kept: tn('bench.cr.done.kept', kept), marked, fresh }) : t('bench.cr.done.none', { fresh })}</p>
         {result.delta ? <p class="bc-nota">{t('bench.cr.done.numbers')}</p> : null}
         <div class="bc-custo"><ActionButton onClick={onAgain}>{t('bench.cr.again')}</ActionButton></div>
       </section>
@@ -225,15 +225,14 @@ export function CruciblePreview({ cr, pieces, result, touch, onFuse, onAgain }: 
             <>
               <p>{t('bench.cr.prev.each', { p: pct(p.perAffix) })}</p>
               <div class="cr-todos">
-                <span>{t('bench.cr.prev.all', { n })}</span>
+                <span>{tn('bench.cr.prev.all', n)}</span>
                 <span class="bc-barrinha" aria-hidden="true"><i style={{ width: pct(p.all) }} /></span>
                 <b class="num">{pct(p.all)}</b>
               </div>
             </>
           ) : <p>{t('bench.cr.prev.none')}</p>}
-          <p>{t(p.rolledMin === p.rolledMax ? 'bench.cr.prev.rolledOne' : 'bench.cr.prev.rolled', {
-            shape: RARITY_SHAPE[base.rarity] ?? '', rarity: rarityLabel(base), total: p.rolledMax, min: p.rolledMin, max: p.rolledMax,
-          })}</p>
+          <p>{tn('bench.cr.prev.total', p.rolledMax, { shape: RARITY_SHAPE[base.rarity] ?? '', rarity: rarityLabel(base) })}{' '}
+            {p.rolledMin === p.rolledMax ? tn('bench.cr.prev.allNew', p.rolledMax) : tn('bench.cr.prev.range', p.rolledMin, { max: p.rolledMax })}</p>
           {p.families.length ? (
             <p class="cr-familias">{t('bench.cr.prev.families')}{' '}
               {p.families.map((f, i) => <span key={f.family}>{i ? ' · ' : ''}{t(`family.${f.family}`)} <b class="num">{pct(f.chance)}</b></span>)}

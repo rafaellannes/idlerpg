@@ -25,6 +25,15 @@ export function t(key: string, params?: Record<string, string | number>): string
   return s;
 }
 
+/**
+ * Texto com plural de verdade: `<key>.zero` (se existir) para 0, `<key>.one` para 1 e `<key>.many` para o resto; `{n}`
+ * recebe o número. Nada de "mapa(s)".
+ */
+export function tn(key: string, n: number, params?: Record<string, string | number>): string {
+  const form = n === 0 && has(`${key}.zero`) ? 'zero' : n === 1 ? 'one' : 'many';
+  return t(`${key}.${form}`, { n, ...params });
+}
+
 export function has(key: string): boolean {
   return lookup(key) !== undefined;
 }

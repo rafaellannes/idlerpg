@@ -14,8 +14,10 @@ export function itemTitle(it: TitleItem): string {
     return it.unique.level >= 3 ? `${name} ${t(`unique.awakened.${t(`unique.${it.unique.id}.gender`)}`)}` : name;
   }
   if (it.rarity === 2 && it.name) {
+    // o segundo nome concorda com o gênero do primeiro (Clausura Eterna, Presságio Eterno)
     const a = tList('exq1')[it.name[0]] ?? '';
-    const b = tList('exq2')[it.name[1]] ?? '';
+    const fem = tList('exq1.gender')[it.name[0]] === 'f';
+    const b = (fem ? tList('exq2.f') : tList('exq2'))[it.name[1]] ?? '';
     return `${a} ${b}`.trim();
   }
   if (it.rarity === 1) {

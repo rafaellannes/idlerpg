@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { t } from '../i18n';
+import { t, tn } from '../i18n';
 import { menuIcon } from './icons';
 import { WindowBoundary } from './kit';
 import { closeWindow, openWindow, selectTab, type TabId } from './nav';
@@ -93,5 +93,5 @@ function Open({ id, tabs, dots, counts, sub, children }: {
 
 /** Nome do botão de uma tela; com marca acesa, diz o número (ex.: "Mercador, 2 ofertas do Mercador Errante"). */
 export function tabLabel(tab: TabId, count: number): string {
-  return count > 0 ? `${t(`tab.${tab}`)}, ${t(`hud.count.${tab}`, { n: count })}` : t(`tab.${tab}`);
+  return count > 0 ? `${t(`tab.${tab}`)}, ${tn(`hud.count.${tab}`, count)}` : t(`tab.${tab}`);
 }
