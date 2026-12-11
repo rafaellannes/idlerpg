@@ -264,7 +264,8 @@ small { font-size: var(--fs-s); }
 .menu button img { display: block; width: auto; max-width: 36px; max-height: 36px; object-fit: contain; image-rendering: pixelated; filter: saturate(0.85) brightness(0.9); }
 .menu button:hover img, .menu button:focus-visible img, .menu button.ativo img { filter: none; }
 .menu button:hover, .menu button:focus-visible { background-color: #2a2028; }
-.menu button:focus-visible { outline: 2px solid var(--bronze); outline-offset: 0; }
+/* o foco em ciano por fora da peça: bronze em cima do aro de bronze do lote C2 ficava a 1,55:1 (tests/browser/contraste-botoes) */
+.menu button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .menu button.ativo { background-color: #3a1a10; box-shadow: 0 0 10px #f0862a88; }
 .menu-sigla { font: 600 var(--fs-l) var(--t-titulo); }
 .menu kbd { position: absolute; right: -8px; bottom: -9px; font: var(--fs-s)/1 var(--t-num); color: #d9cbb2; background: #0e0b10; padding: 1px 3px; border: 1px solid #4a4250; }
@@ -2602,7 +2603,8 @@ button.ins-encaixe { cursor: pointer; }
   border: 14px solid transparent; border-image: url('../assets/ui/botao.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
 :where(.btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar):hover:not(:disabled)::before { border-image-source: url('../assets/ui/botao-claro.png'); }
 :where(.btn, .bc-ferr, .bc-avivar, .tela-topo .fechar, .modal .modal-fechar):active:not(:disabled)::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
-:is(.btn, .acao-btn, .bc-avivar):disabled { opacity: 1; color: #6e5f80; }
+/* desligado: 3,6:1 sobre a peça apagada (o nome do botão continua legível; era 2,96:1) */
+:is(.btn, .acao-btn, .bc-avivar):disabled { opacity: 1; color: #7d6e90; }
 .btn:disabled::before, .acao-btn:disabled::before, .bc-avivar:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
 .bc-avivar:disabled { border-style: none; }
 /* ação principal: aro e face em brasa */
@@ -2655,7 +2657,7 @@ button.ins-encaixe { cursor: pointer; }
 .mp-covil .btn-primary { color: #f4e4ff; text-shadow: 1px 1px 0 #1c0e2c; box-shadow: 0 0 10px #c07af055; }
 .mp-covil .btn:disabled { opacity: 1; box-shadow: none; }
 .mp-covil .btn-primary:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
-.mp-covil .btn-primary:disabled { color: #6e5f80; text-shadow: none; }
+.mp-covil .btn-primary:disabled { color: #7d6e90; text-shadow: none; }
 
 /* ── Lote C2 da F8: as abas da Tela do Herói e o menu do HUD com a peça do botão (o mesmo ferro do lote C, a 2×) ──
    A moldura fica numa camada atrás do ícone (o tamanho dos botões fica); a aba aberta fica acesa (botao-aceso). Os

@@ -1,0 +1,14 @@
+{
+ "Equipamento": {
+  "overflowX": 0,
+  "janelaCortada": false
+ },
+ "Bancada": {
+  "overflowX": 0,
+  "janelaCortada": false
+ },
+ "Opções": {
+  "overflowX": 0,
+  "janelaCortada": false
+ }
+}

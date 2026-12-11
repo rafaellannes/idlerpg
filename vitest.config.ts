@@ -50,6 +50,17 @@ const holdRequests: BrowserCommand<[pattern: string]> = async (ctx, pattern) => 
   await ctx.page.route(pattern, () => undefined);
 };
 
+/** Botão do mouse apertado e segurado em cima do elemento (o estado :active, para medir a peça "apertada"). */
+const pressHold: BrowserCommand<[selector: string]> = async (ctx, selector) => {
+  await ctx.iframe.locator(selector).first().hover();
+  await ctx.page.mouse.down();
+};
+
+/** Solta o botão do mouse de `pressHold`. */
+const pressRelease: BrowserCommand<[]> = async (ctx) => {
+  await ctx.page.mouse.up();
+};
+
 /** Tira a rota de `holdRequests`: com rota ligada o Playwright desliga o cache da página, o que atrasaria os testes seguintes. */
 const releaseRequests: BrowserCommand<[pattern: string]> = async (ctx, pattern) => {
   await ctx.page.unroute(pattern);
@@ -124,7 +135,7 @@ export default defineConfig({
             instances: [{ browser: 'chromium', viewport: { width: 1280, height: 720 } }],
             screenshotFailures: false,
             // imagens presas carregando (tests/browser/caixas-imagem.test.tsx)
-            commands: { holdRequests, releaseRequests },
+            commands: { holdRequests, releaseRequests, pressHold, pressRelease },
           },
         },
       },
