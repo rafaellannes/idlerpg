@@ -172,6 +172,7 @@ describe('HUD no celular em pé com 9 ou mais telas (o Mercador na barra, com a 
   it.each([
     { tela: '360', w: 360, h: 780 },
     { tela: '375', w: 375, h: 812 },
+    { tela: '390', w: 390, h: 844 },
   ])('a barra vira duas fileiras, todo botão cabe e recebe o toque, e a rota, a barra de skills e a barra do menu não se cobrem ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
