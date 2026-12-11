@@ -5,7 +5,7 @@
  */
 import cadeadoUrl from '../assets/ui/cadeado.png';
 
-/** Cadeado da peça travada (16 × 16 px, desenhado pela F8): bolsa, ItemSlot do kit e botão Travar/Destravar. */
+/** Cadeado da peça travada (16 × 16 px, desenhado pela F8): bolsa, peças da Bancada e do Crisol, desmanche do Mercador e Travar/Destravar. */
 export const LOCK_ICON: string = cadeadoUrl;
 const items = import.meta.glob<string>('../assets/items/*.png', { eager: true, query: '?url', import: 'default' });
 const skills = import.meta.glob<string>('../assets/skills/*.png', { eager: true, query: '?url', import: 'default' });

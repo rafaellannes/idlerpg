@@ -5,7 +5,7 @@ import type { SlotId } from '../../data/schemas';
 import { fmt, names, t, tn } from '../../i18n';
 import { ActionButton, Button, Choice, ItemCarta, Modal, Numero } from '../kit';
 import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
-import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { LOCK_ICON, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
 
@@ -364,9 +364,15 @@ function Counter({ state }: { state: StateSnapshot }) {
           {state.disenchantBatch.map((b) => (
             <li key={b.rarityMax} class="mc-linha">
               <span class="mc-nome">{t(`merchant.scrap.${b.rarityMax}`)}</span><small class="mc-tem">({fmt(b.count)})</small>
+              {/* as travadas da faixa ficam: o cadeado com quantas (a regra e a conta vêm do worker) */}
+              {b.locked > 0 ? (
+                <small class="mc-travadas"><img src={LOCK_ICON} alt="" /><span class="num" aria-hidden="true">{fmt(b.locked)}</span>
+                  <span class="so-leitor">{tn('merchant.scrap.locked', b.locked)}</span></small>
+              ) : null}
               <button type="button" class="mc-mini" disabled={b.count === 0}
-                aria-label={t('merchant.scrap.aria', { what: t(`merchant.scrap.${b.rarityMax}`), n: fmt(b.count), ash: fmt(b.ash) })}
-                onClick={() => askConfirm(t('merchant.scrap.confirm', { n: fmt(b.count), ash: fmt(b.ash) }), () => void act({ type: 'disenchantAll', rarityMax: b.rarityMax }))}>
+                aria-label={tn('merchant.scrap.aria', b.count, { what: t(`merchant.scrap.${b.rarityMax}`), n: fmt(b.count), ash: fmt(b.ash) })
+                  + (b.locked > 0 ? `. ${tn('merchant.scrap.locked', b.locked)}` : '')}
+                onClick={() => askConfirm(tn('merchant.scrap.confirm', b.count, { n: fmt(b.count), ash: fmt(b.ash) }), () => void act({ type: 'disenchantAll', rarityMax: b.rarityMax }))}>
                 <span class="num">+{fmt(b.ash)}</span>{matIcon('ash') ? <img src={matIcon('ash')} alt="" /> : null}
               </button>
             </li>

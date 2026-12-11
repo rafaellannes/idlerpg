@@ -960,3 +960,9 @@ Formato: data — decisão — por quê.
   escondida com `visibility` (escolher não muda tamanho nem lugar de nada). Vale também para a fileira compacta da tela de
   Skills (o mesmo `Medalhao`). A legenda acima da coluna continua com os três ícones (são os da carta e do foco); o nome
   acessível continua dizendo o que sobe. Antes e depois em `docs/auditoria/2026-12-11-f10/insignias-setas/`.
+- **Peças travadas nas listas (2026-12-11, F10b, pedido da coordenação)**: travar protege de ação que destrói a peça. Por isso,
+  no Crisol, a travada não entra como doadora (o worker já recusava, `crucible.err.locked`; a tela apaga e diz o motivo), mas
+  entra como base, que não some. Martelo, Óleo, Pedra, Têmpera e Afinar mudam a peça sem destruí-la: aceitam a travada, que só
+  mostra o cadeado. O Mercador não lista peças da bolsa; o único destino destrutivo ali é o desmanche em lote, que já pulava as
+  travadas: o worker agora manda quantas ficam (`batchLocked` em `game.ts`) e a linha mostra o cadeado com o número. O
+  `ItemSlot` do kit, sem uso em tela nenhuma, saiu com as regras `.slot*` (fica só `.slot-shape`, usada na carta do item).

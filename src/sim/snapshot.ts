@@ -23,7 +23,7 @@ import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type Item } from './state';
-import { batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game, type Need } from './game';
+import { batchLocked, batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game, type Need } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -1171,7 +1171,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     disenchantBatch: c ? ([0, 1] as const).map((r) => {
       const v = batchVictims(c, r);
-      return { rarityMax: r, count: v.length, ash: v.reduce((n, it) => n + ashValue(it), 0) };
+      return { rarityMax: r, count: v.length, ash: v.reduce((n, it) => n + ashValue(it), 0), locked: batchLocked(c, r) };
     }) : [],
     trades: tradesView(g),
     merchant: merchantView(g),

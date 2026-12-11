@@ -596,8 +596,11 @@ export interface StateSnapshot {
   attention: Partial<Record<'character' | 'skills' | 'talents' | 'inventory', 'dot' | 'good' | 'warn'>>;
   /** Passo guiado da primeira hora: o que fazer agora e que janela apontar (null quando não há). */
   guide: { id: string; target: 'inventory' | 'character' | 'skills' | 'talents' | 'bench' | 'filter'; first: boolean } | null;
-  /** Desmanche em lote no Mercador: até a raridade `rarityMax` (0 = só Comuns, 1 = Encantados também), quantas peças e a Cinza que rendem. */
-  disenchantBatch: { rarityMax: 0 | 1; count: number; ash: number }[];
+  /**
+   * Desmanche em lote no Mercador: até a raridade `rarityMax` (0 = só Comuns, 1 = Encantados também), quantas peças e a Cinza
+   * que rendem, e quantas travadas da faixa ficam na bolsa.
+   */
+  disenchantBatch: { rarityMax: 0 | 1; count: number; ash: number; locked: number }[];
   /** Limites da lista de compras (economy.json → shopList), para o texto das regras não ficar com número velho. */
   shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number };
   /** Automações conquistadas: travada até N ações à mão. */

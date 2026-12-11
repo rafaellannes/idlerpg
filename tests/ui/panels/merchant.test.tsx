@@ -356,6 +356,41 @@ describe('MerchantPanel: balcão', () => {
     expect(sent).toContainEqual({ type: 'disenchantAll', rarityMax: 0 });
   });
 
+  it('desmanchar em lote: as travadas da faixa ficam, e a linha mostra o cadeado com quantas (o número vem do worker)', () => {
+    // Arrange: 2 Comuns soltas, 2 Comuns travadas e 1 Encantada travada
+    const { state } = shop((g) => {
+      for (let i = 0; i < 4; i++) g.char!.inventory.push({ ...makeItem({ rarity: 0 }), locked: i >= 2 });
+      g.char!.inventory.push({ ...makeItem({ rarity: 1 }), locked: true });
+    });
+    const { client, sent } = fakeClient();
+    renderMerchant(state, client);
+    const [commons, magic] = [...document.querySelectorAll<HTMLElement>('.mc-linha')].filter((li) => li.textContent?.includes('Comuns da bolsa') || li.textContent?.includes('Encantados também'));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Desmanchar Comuns da bolsa: 2 peças, +'
+      + `${state.disenchantBatch[0]!.ash} Cinza. 2 peças travadas ficam na bolsa` }));
+    confirmRequest.value?.onYes();
+
+    // Assert
+    expect(state.disenchantBatch.map((b) => b.locked)).toEqual([2, 3]);
+    expect(commons!.querySelector('.mc-travadas img')?.getAttribute('src')).toMatch(/cadeado/);
+    expect(commons!.querySelector('.mc-travadas .so-leitor')?.textContent).toBe('2 peças travadas ficam na bolsa');
+    expect(magic!.querySelector('.mc-travadas .num')?.textContent).toBe('3');
+    expect(sent).toContainEqual({ type: 'disenchantAll', rarityMax: 0 });
+  });
+
+  it('sem travada na faixa, a linha do desmanche não mostra cadeado', () => {
+    // Arrange
+    const { state } = shop((g) => { g.char!.inventory.push(makeItem({ rarity: 0 })); });
+
+    // Act
+    renderMerchant(state, fakeClient().client);
+
+    // Assert
+    expect(document.querySelector('.mc-travadas')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Desmanchar Comuns da bolsa: 1 peça, / }).getAttribute('aria-label')).not.toContain('travad');
+  });
+
   it('sem peça para desmanchar, o botão fica apagado', () => {
     // Arrange
     const { state } = shop();

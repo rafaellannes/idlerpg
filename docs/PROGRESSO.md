@@ -751,7 +751,18 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   no botão Travar/Destravar; "Travado" no nome acessível das duas peças. Testes em `tests/ui/panels/equipment.test.tsx`,
   `tests/ui/kitControls.test.tsx`, `tests/ui/icons.test.ts` (16 × 16) e `tests/browser/layout.test.tsx` (canto livre, escala
   inteira, sem cobrir Têmpera, ▲ nem novo; 1440 e 360).
-- **Falta:** nada do cadeado; o `ItemSlot` do kit não é usado por nenhuma tela (candidato a sair do kit, com a F10).
+- **Falta:** nada do cadeado.
+
+## Peças travadas nas listas (frente F10b, 2026-12-11)
+
+- **Feito:** o cadeado e "Travado" no nome acessível nas peças da Bancada e do Crisol (a mesma lista); no Crisol a travada não
+  entra como doadora (ela some): fica apagada com o motivo do worker (`crucible.err.locked`) e o clique não manda nada; como base
+  entra. No Mercador, o desmanche em lote já deixava as travadas; agora o worker manda quantas ficam (`disenchantBatch[].locked`)
+  e a linha mostra o cadeado com o número (o leitor de tela ouve "N peças travadas ficam na bolsa"); "1 peça" no singular pelo `tn`.
+  O `ItemSlot` sem uso saiu do kit, com as regras `.slot*` do CSS.
+- **Testes:** `tests/sim/merchantView.test.ts` (propriedade: as travadas da faixa ficam e a prévia diz quantas),
+  `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
+  listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
 ## Fervor do mapa (2026-12-10, frente F6)
 

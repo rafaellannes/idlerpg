@@ -38,7 +38,7 @@ describe('Mercador: desmanche em lote com o rendimento à vista (esqueleto do Me
     const batch = buildState(g, []).disenchantBatch;
 
     // Assert
-    expect(batch).toEqual([{ rarityMax: 0, count: 0, ash: 0 }, { rarityMax: 1, count: 0, ash: 0 }]);
+    expect(batch).toEqual([{ rarityMax: 0, count: 0, ash: 0, locked: 1 }, { rarityMax: 1, count: 0, ash: 0, locked: 1 }]);
   });
 
   it('propriedade: para qualquer bolsa, a prévia é exatamente o que o desmanche em lote faz', () => {
@@ -55,9 +55,13 @@ describe('Mercador: desmanche em lote com o rendimento à vista (esqueleto do Me
         }
         const preview = buildState(g, []).disenchantBatch.find((b) => b.rarityMax === rarityMax)!;
         const before = { n: g.char!.inventory.length, ash: g.eco.balance('ash') };
+        const lockedIds = g.char!.inventory.filter((i) => i.locked && i.rarity <= rarityMax).map((i) => i.id);
         g.apply({ type: 'disenchantAll', rarityMax });
         expect(before.n - g.char!.inventory.length).toBe(preview.count);
         expect(g.eco.balance('ash') - before.ash).toBe(preview.ash);
+        // as travadas da faixa ficam todas na bolsa, e a prévia diz quantas
+        expect(preview.locked).toBe(lockedIds.length);
+        expect(lockedIds.every((id) => g.char!.inventory.some((i) => i.id === id))).toBe(true);
       },
     ), { numRuns: 40 });
   });

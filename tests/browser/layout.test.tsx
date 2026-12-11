@@ -585,6 +585,90 @@ describe('Crisol no navegador (vagas, afixos para manter, prévia, peças)', () 
   });
 });
 
+describe('peças travadas nas listas (Bancada, Crisol e Mercador): o cadeado da F8 e o motivo', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetBenchTool(); resetMerchant(); });
+
+  /** O que está errado no cadeado: tamanho de origem, escala inteira, nitidez, dentro da peça e sem cobrir a Têmpera. */
+  const lockProblems = (img: HTMLImageElement, box: HTMLElement): string[] => {
+    const r = img.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const out: string[] = [];
+    if (img.naturalWidth !== 16 || img.naturalHeight !== 16) out.push(`natural ${img.naturalWidth}×${img.naturalHeight}`);
+    if (r.width !== r.height || r.width % 16 !== 0) out.push(`desenho ${r.width}×${r.height}`);
+    if (getComputedStyle(img).imageRendering !== 'pixelated') out.push('borrado');
+    if (r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom) out.push('fora');
+    if (r.right > innerWidth || r.left < 0) out.push('fora da tela');
+    for (const o of box.querySelectorAll<HTMLElement>('.tempera')) {
+      const q = o.getBoundingClientRect();
+      if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) out.push('cobre a Têmpera');
+    }
+    return out;
+  };
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('Bancada e Crisol: a peça travada mostra o cadeado; no Crisol, como doadora, fica apagada com o motivo ($tela)', async ({ tela, w, h }) => {
+    // Arrange: uma espada Primorosa travada e temperada na bolsa; a equipada é a base do Crisol
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    let locked = '';
+    mountBench(crucibleState((g) => {
+      const it = { ...makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 20 }), locked: true, temper: 2 };
+      locked = it.id;
+      g.char!.inventory.push(it);
+    }));
+    await fontsLoaded();
+    const tile = () => document.querySelector<HTMLElement>(`.bc-pecas [data-item="${locked}"]`);
+    const onBench = await waitFor(() => tile()?.querySelector<HTMLImageElement>('img.cadeado'));
+    await waitFor(() => (onBench.complete ? true : null));
+    tile()!.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/bancada-travada-${tela}.png` });
+    const benchBad = lockProblems(onBench, tile()!);
+
+    // Act
+    (await waitFor(() => [...document.querySelectorAll<HTMLElement>('.bc-ferr')].find((b) => b.textContent?.includes('Crisol')) ?? null)).click();
+    const inCr = await waitFor(() => (tile()?.classList.contains('fora') ? tile() : null));
+    inCr.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/crisol-travada-${tela}.png` });
+
+    // Assert
+    expect(benchBad).toEqual([]);
+    expect(lockProblems(inCr.querySelector<HTMLImageElement>('img.cadeado')!, inCr)).toEqual([]);
+    expect(inCr.getAttribute('aria-label')).toContain('Travado. Peça travada: destrave para usar como doadora');
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('Mercador: o desmanche em lote diz com o cadeado quantas travadas ficam, sem empurrar o botão para fora ($tela)', async ({ tela, w, h }) => {
+    // Arrange: duas peças da bolsa travadas (uma Comum e uma Encantada)
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountMerchant(merchantState((g) => { g.char!.inventory[0]!.locked = true; g.char!.inventory[1]!.locked = true; }));
+    await fontsLoaded();
+
+    // Act
+    const marks = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.mc-travadas')]; return l.length === 2 ? l : null; });
+    await waitFor(() => (marks.every((m) => m.querySelector<HTMLImageElement>('img')!.complete) ? true : null));
+    marks[0]!.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-travadas-${tela}.png` });
+    const rows = marks.map((m) => m.closest<HTMLElement>('.mc-linha')!);
+    const buttons = rows.map((li) => li.querySelector<HTMLElement>('button.mc-mini')!);
+
+    // Assert
+    expect(marks.map((m) => m.querySelector('.num')!.textContent)).toEqual(['1', '2']);
+    expect(marks.flatMap((m) => lockProblems(m.querySelector<HTMLImageElement>('img')!, m.closest<HTMLElement>('.mc-linha')!))).toEqual([]);
+    expect(outside([...marks, ...buttons])).toEqual([]);
+    expect(covered(buttons)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+});
+
 describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetMerchant(); });
 
@@ -767,7 +851,7 @@ async function fontsLoaded(): Promise<void> {
 }
 
 /** Mercador com o Errante no mapa, o estoque do Salão (aposta com Primoroso), materiais, Insígnias e peças na bolsa. */
-function merchantState(): StateSnapshot {
+function merchantState(setup: (g: Game) => void = () => undefined): StateSnapshot {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -785,6 +869,7 @@ function merchantState(): StateSnapshot {
   g.char!.progress.cleared.push('z1');
   g.apply({ type: 'shopView', area: 'z2' });
   g.s.pity['gamble:exquisite'] = 17;
+  setup(g);
   return buildState(g, []);
 }
 

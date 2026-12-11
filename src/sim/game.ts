@@ -115,6 +115,11 @@ export function batchVictims(c: Character, rarityMax: number): Item[] {
 /** Por que uma peça marcada pede confirmação antes de ir no lote (a ordem é a da tela). */
 export type BagRisk = 'exquisite' | 'unique' | 'better' | 'tempered';
 
+/** Quantas peças travadas da faixa ficam na bolsa no lote (o Mercador diz isso ao lado do botão). */
+export function batchLocked(c: Character, rarityMax: number): number {
+  return c.inventory.filter((i) => i.locked && i.rarity <= rarityMax && i.rarity !== 3).length;
+}
+
 export function itemRank(it: Item): number {
   // Os modificadores fixos do Abrasado (`uq`) guardam tier 1 só por formato: não contam como afixo T1.
   return it.rarity * 1000 + it.ilvl * 5 + it.affixes.reduce((s, a) => s + (isFixedMod(a.id) ? 0 : 6 - a.tier), 0);

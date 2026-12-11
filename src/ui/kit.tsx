@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView } from '../bridge/snapshots';
 import { fmt, names, t } from '../i18n';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel, signedPct } from './format';
-import { LOCK_ICON, itemIcon } from './icons';
 import emberUrl from '../assets/fx/ember.png';
 
 /** UI kit pixel: todo painel usa só estes componentes + tokens de `styles.css`. */
@@ -244,39 +243,6 @@ export function Modal(p: { title: string; children: ComponentChildren; onClose: 
         {p.actions ? <div class="modal-actions">{p.actions}</div> : null}
       </div>
     </div>
-  );
-}
-
-export function ItemSlot(p: { item: ItemView | null | undefined; label?: string; selected?: boolean; fresh?: boolean; onClick?: () => void; onHover?: (it: ItemView | null) => void; onContext?: () => void }) {
-  const it = p.item;
-  if (!it) {
-    return (
-      <button type="button" class="slot slot-empty" onClick={p.onClick} aria-label={p.label ?? t('inv.empty')}>
-        {p.label ? <span class="slot-label">{p.label}</span> : null}
-      </button>
-    );
-  }
-  const better = it.cmp?.better;
-  return (
-    <button
-      type="button"
-      class={`slot rarity-${it.rarity} ${p.selected ? 'slot-selected' : ''}`}
-      onClick={p.onClick}
-      onContextMenu={p.onContext ? (e) => { e.preventDefault(); p.onContext?.(); } : undefined}
-      onMouseEnter={() => p.onHover?.(it)}
-      onMouseLeave={() => p.onHover?.(null)}
-      onFocus={() => p.onHover?.(it)}
-      onBlur={() => p.onHover?.(null)}
-      aria-label={`${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${itemSubtitle(it) ? ` · ${itemSubtitle(it)}` : ''} (${rarityLabel(it)})${it.locked ? ` · ${t('item.locked')}` : ''}`}
-    >
-      {itemIcon(it.baseId) ? <img class="slot-icon" src={itemIcon(it.baseId)} alt="" />
-        : <span class="slot-sigla" aria-hidden="true">{RARITY_SHAPE[it.rarity]} {names.base(it.baseId).slice(0, 2)}</span>}
-      <span class="slot-ilvl">{it.ilvl}</span>
-      {it.temper > 0 ? <span class="slot-temper">+{it.temper}</span> : null}
-      {better ? <span class="slot-better" title={t('item.better')}>▲</span> : null}
-      {p.fresh ? <span class="slot-novo" title={t('inv.new')} aria-hidden="true" /> : null}
-      {it.locked ? <img class="slot-lock" src={LOCK_ICON} alt="" title={t('item.locked')} /> : null}
-    </button>
   );
 }
 

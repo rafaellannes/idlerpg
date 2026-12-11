@@ -106,6 +106,48 @@ describe('Crisol na Bancada (esqueleto aprovado, docs/auditoria/2026-12-10-ui/pr
     expect(sent.filter((c) => c.type === 'crucibleSet')).toEqual([]);
   });
 
+  it('peça travada: o cadeado e "Travado" na lista da Bancada; no Crisol, como doadora (ela some), fica apagada com o motivo e o clique não manda nada', () => {
+    // Arrange: a espada da bolsa travada, a equipada como base
+    let donor = '';
+    const { state } = crucible((g, w, d) => { donor = d; g.apply({ type: 'lock', itemId: d, locked: true }); g.apply({ type: 'crucibleSet', baseId: w, donorIds: [], keep: [] }); });
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    const onBench = document.querySelector<HTMLElement>(`.bc-pecas [data-item="${donor}"]`)!;
+    const benchLabel = onBench.getAttribute('aria-label');
+    const benchLock = onBench.querySelector('img.cadeado')?.getAttribute('src');
+
+    // Act
+    fireEvent.click(screen.getByRole('radio', { name: /^Crisol/ }));
+    const tile = document.querySelector<HTMLElement>(`.bc-pecas [data-item="${donor}"]`)!;
+    fireEvent.click(tile);
+
+    // Assert
+    expect(benchLock).toMatch(/cadeado/);
+    expect(benchLabel).toMatch(/ · Travado$/);
+    expect(tile.querySelector('img.cadeado')).toBeTruthy();
+    expect(tile.classList.contains('fora')).toBe(true);
+    expect(tile.getAttribute('aria-label')).toContain(`Travado. ${t('crucible.err.locked')}`);
+    expect(sent.filter((c) => c.type === 'crucibleSet')).toEqual([]);
+  });
+
+  it('peça travada como base entra no Crisol (a base não some), com o cadeado à vista', () => {
+    // Arrange: Crisol vazio, a espada da bolsa travada
+    let donor = '';
+    const { state } = crucible((g, _w, d) => { donor = d; g.apply({ type: 'lock', itemId: d, locked: true }); g.apply({ type: 'crucibleSet', baseId: null, donorIds: [], keep: [] }); });
+    const { client, sent } = fakeClient();
+    renderBench(state, client);
+    fireEvent.click(screen.getByRole('radio', { name: /^Crisol/ }));
+    const tile = document.querySelector<HTMLElement>(`.bc-pecas [data-item="${donor}"]`)!;
+
+    // Act
+    fireEvent.click(tile);
+
+    // Assert
+    expect(tile.classList.contains('fora')).toBe(false);
+    expect(tile.querySelector('img.cadeado')).toBeTruthy();
+    expect(sent).toContainEqual({ type: 'crucibleSet', baseId: donor, donorIds: [], keep: [] });
+  });
+
   it('marcar um afixo manda a seleção com ele; a chance de cada marcado e a de todos vêm do worker', () => {
     // Arrange
     const { state } = crucible((g, w, d) => g.apply({ type: 'crucibleSet', baseId: w, donorIds: [d], keep: [] }));

@@ -5,7 +5,7 @@ import type { AffixView, BenchView, CrucibleView, ItemView, StateSnapshot } from
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, ItemCarta, Numero, UniqueBlock } from '../kit';
 import { RARITY_SHAPE, affixRange, affixText, dec1, itemSubtitle, itemTitle, rarityLabel } from '../format';
-import { glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { LOCK_ICON, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
 import { prefs } from '../prefs';
 import { useAct, useSfx } from '../runtime';
 import { pushLocalToast } from '../toasts';
@@ -476,13 +476,14 @@ function Pieces({ state, selected, crucible, touch, hover, onPick, onHover, onLe
     const sub = itemSubtitle(it);
     return (
       <button key={it.id} type="button" class={`item r${it.rarity} ${on ? 'na' : ''} ${why ? 'fora' : ''}`} data-item={it.id} aria-pressed={on}
-        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: rarityLabel(it) }) + (why ? `. ${t(why)}` : '')}
+        aria-label={t('bench.piece.aria', { name: `${itemTitle(it)}${sub ? ` · ${sub}` : ''}`, rarity: rarityLabel(it) }) + (it.locked ? ` · ${t('item.locked')}` : '') + (why ? `. ${t(why)}` : '')}
         aria-describedby={hover?.kind === 'item' && hover.item.id === it.id ? 'carta-item' : undefined}
         onClick={(e) => onPick(it.id, e.currentTarget)}
         onMouseEnter={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onMouseLeave={onLeave}
         onFocus={(e) => onHover({ kind: 'item', item: it, worn: isWorn, at: e.currentTarget.getBoundingClientRect() })} onBlur={onLeave}>
         {icon ? <img src={icon} alt="" draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
         {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
+        {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" draggable={false} /> : null}
       </button>
     );
   };

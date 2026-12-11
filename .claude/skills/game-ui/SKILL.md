@@ -32,7 +32,7 @@ for a game screen and the defects the audits already found. Screen plans and ref
   `celula.png`; item slots `celula-bolsa.png`; portrait `retrato.png`. Iron with bronze, not rounded cards with soft
   shadows. One border style per role.
 - **Icons:** pixel-art icons from `src/assets/*` (`ui/icons.ts`), drawn with `image-rendering: pixelated` at integer
-  scale. No emoji, no vector icon sets, no font glyphs standing in for art (the 🔒 in `kit.tsx` is debt).
+  scale. No emoji, no vector icon sets, no font glyphs standing in for art (the locked-item padlock is `LOCK_ICON`, `src/assets/ui/cadeado.png`).
 
 ## Controls
 

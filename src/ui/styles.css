@@ -138,27 +138,13 @@ small { font-size: var(--fs-s); }
 
 /* ── Itens ── */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; margin-bottom: 8px; }
-.slot { position: relative; aspect-ratio: 1; background: #0d0915; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; padding: 0; min-width: 0; font-size: var(--fs-s); }
-.slot-empty { cursor: default; opacity: 0.6; }
-.slot-filler { opacity: 0.25; }
-.slot-label { color: var(--muted); font-size: var(--fs-m); }
-.slot-selected { outline: 2px solid var(--cyan); }
 .slot-shape { font-size: var(--fs-l); }
-.slot-kind { position: absolute; left: 3px; bottom: 1px; color: var(--muted); }
-.slot-ilvl { position: absolute; right: 3px; top: 1px; font-family: var(--font-num); color: var(--muted); }
-.slot-temper { position: absolute; left: 3px; top: 1px; color: var(--ember); font-family: var(--font-num); }
-.slot-better { position: absolute; right: 2px; bottom: 0; color: var(--good); text-shadow: 0 0 6px var(--good); }
-/* Cadeado (src/assets/ui/cadeado.png, 16 px, LOCK_ICON): canto de baixo à esquerda, o único livre (ilvl, Têmpera, novo e ▲ ocupam os outros). */
-.slot-lock { position: absolute; left: 2px; bottom: 2px; width: 16px; height: 16px; image-rendering: pixelated; }
 /* Raridade: cor + forma de borda (daltonismo). */
 .rarity-0 { color: var(--white); }
 .rarity-1 { color: var(--blue); }
 .rarity-2 { color: var(--gold); }
-.slot.rarity-1 { border: 2px solid var(--blue); border-radius: 8px; }
-.slot.rarity-2 { border: 3px double var(--gold); box-shadow: 0 0 8px #ffd84a55; }
 
 .doll { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-.doll-slot .slot { width: 100%; }
 
 .item-card { background: #0d0915; border: 2px solid var(--line-hi); padding: 8px; border-radius: var(--r); color: var(--text); }
 .item-card.rarity-1 { border-color: var(--blue); }
@@ -580,23 +566,6 @@ small { font-size: var(--fs-s); }
 .janela .btn-primary { background: linear-gradient(180deg, #6a2a14, #3a120a); border-color: var(--brasa); color: #fff0dc; }
 .janela .input { background: #120e16; border: 1px solid #3b3440; border-radius: 0; color: var(--osso); }
 
-/* espaços de item: célula de ferro gerada, borda na cor da raridade, ícone por cima */
-/* espaço de item: moldura fina de bronze (border-image desenhada por cima, sem roubar área do ícone; não deforma
-   nos espaços altos do boneco), brilho atrás do item e a cor da raridade no miolo, como nos ARPGs */
-.janela .slot { border: 0 solid transparent; border-radius: 0; border-image: url('../assets/ui/celula-bolsa.png') 10 / 10px / 0 stretch;
-  background: #292e32; image-rendering: pixelated; opacity: 1; }
-.janela .slot-empty { opacity: 1; }
-.janela .slot-filler { opacity: 0.5; }
-.janela .slot:not(.slot-empty) { background: radial-gradient(circle closest-side, #57525f 0%, #34323b 60%, #292e32 100%); }
-.janela .slot.rarity-1 { border: 0 solid transparent; border-radius: 0; outline: 1px solid #79a6ffaa; outline-offset: -11px;
-  background: radial-gradient(circle closest-side, #4b5f8a 0%, #2b3550 60%, #292e32 100%); }
-.janela .slot.rarity-2 { border: 0 solid transparent; outline: 1px solid #e9b64cdd; outline-offset: -11px; box-shadow: 0 0 8px #e9b64c44;
-  background: radial-gradient(circle closest-side, #7a6232 0%, #3f3220 60%, #292e32 100%); }
-.janela .slot-selected { box-shadow: 0 0 0 2px #fff3e0; }
-.slot-icon { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: 86%; max-height: 86%; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 1px 0 #000a); }
-.slot-sigla { font: 600 var(--fs-m) var(--t-titulo); color: var(--osso); }
-.janela .slot-label { font: var(--fs-s) var(--t-texto); color: var(--pedra-clara); }
-.janela .slot-ilvl { color: #b9ab98; text-shadow: 0 1px 0 #000; }
 /* líquido dos globos com textura de pixel (pontilhado 2 px) e superfície clara, como pixel art */
 .liquido i::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#0000002a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
 .liquido i::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff55; box-shadow: 0 2px 0 #ffffff1a; }
@@ -612,7 +581,6 @@ small { font-size: var(--fs-s); }
 .toasts .toast-warn::before { background: var(--sangue); }
 .toasts .toast-tip::before { background: var(--encantado); }
 .toasts .toast .btn { background: #1b1620; border: 1px solid #4a4250; border-radius: 0; box-shadow: none; color: var(--osso); }
-.janela .slot-label { font-size: var(--fs-s); overflow: hidden; max-width: 100%; }
 /* chave liga/desliga do kit (substitui a caixa de marcar): trilho de ferro, pino que acende em brasa */
 .chave { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 0; background: none; border: 0; color: var(--osso); font: var(--fs-l) var(--t-texto); text-align: left; cursor: pointer; }
 .chave-trilho { position: relative; flex: none; width: 50px; height: 28px; background: linear-gradient(#07060a, #15111b); border: 2px solid #4a3d5c;
@@ -650,7 +618,6 @@ small { font-size: var(--fs-s); }
 .escolha button:focus-visible { outline: 2px solid #6fe3ff; outline-offset: -2px; }
 @media (pointer: coarse) { .escolha button { min-height: 44px; } }
 /* marca de "novo" (brasa) até o mouse passar pela peça */
-.slot-novo { position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; background: #ffc04a; box-shadow: 0 0 0 1px #6a1a10, 0 0 6px #f07a24; }
 
 /* ══════════════════ passo guiado da primeira hora (docs/jornada-progressiva.md) ══════════════════ */
 /* Balão acima do menu de janelas, com a seta para baixo; o ícone da janela alvo pulsa. */
@@ -1329,8 +1296,6 @@ small { font-size: var(--fs-s); }
    escudete e da moldura (especificação 2.2); a F10 decide o lugar final na Tela do Herói. */
 :root { --abrasado: #f07a24; }
 .rarity-3 { color: var(--abrasado); }
-.slot.rarity-3 { border: 3px double var(--abrasado); box-shadow: 0 0 10px #f07a2477, inset 0 0 6px #f07a2444; }
-.janela .slot.rarity-3 { border: 0 solid transparent; outline: 1px solid #f07a24ee; outline-offset: -11px; box-shadow: 0 0 10px #f07a2466; }
 .item-card.rarity-3 { border: 3px double var(--abrasado); }
 .item-card.rarity-3 .item-name { color: var(--abrasado); text-shadow: 0 0 8px #f07a2477; }
 .item-unique { margin-top: 6px; border-top: 1px solid #f07a2455; padding-top: 4px; }
@@ -1979,6 +1944,9 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mc-conta { display: flex; align-items: center; gap: 4px; }
 .mc-seta { color: var(--pedra); margin: 0 4px; }
 .mc-tem { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+/* travadas que ficam no desmanche em lote: o cadeado de 16 px e quantas */
+.mc-travadas { display: inline-flex; align-items: center; gap: 2px; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.mc-travadas img { width: 16px; height: 16px; image-rendering: pixelated; }
 .mc-mini { margin-left: auto; min-height: 30px; display: flex; align-items: center; gap: 4px; padding: 0 10px; cursor: pointer; white-space: nowrap; color: var(--osso);
   background: #15111b; border: 2px solid #3b3248; font: 700 var(--fs-m) var(--t-titulo); }
 .mc-mini + .mc-mini { margin-left: 0; }
