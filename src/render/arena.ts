@@ -48,6 +48,7 @@ import { EXECUTE_BELOW, INS_PER_FRAME, brutalStar, insFamilyTint, leechPath } fr
 import { skillIcon } from '../ui/icons';
 import { FEEL, FrameBudget, type FxEntry, HitStop, Trauma, shakeNoise, stepEffects } from './feel';
 import { buildFxTextures, type FxTextures } from './fxtex';
+import { HD_SHADE_FLOOR, SPRITE_SHADE_FLOOR, barTop, monsterTint, tierScale } from './monsterLook';
 import { approach, edgeAlpha, mixColor } from './ambient';
 import { ELEMENT_COLOR, RARITY_COLOR, TILE, buildRoom, buildRoomHD, buildSurround, buildSurroundHD, hexNum, lightAt, lightLevel, shadeFor, type Light, type RoomKit } from './room';
 import { EraAir, type AirTextures } from './atmosphere';
@@ -101,14 +102,10 @@ const KIND_PARTICLE: Record<string, number> = {
 const MATERIAL_COLOR: Record<string, number> = { ascension: 0x7ad8ff, reforge: 0xf07a24, polish: 0x8ee07a, shard: 0xc07af0, gold: 0xffd84a };
 const AURA: Record<number, number> = { 1: 0x5a8cff, 2: 0xffd84a, 3: 0xff4a3a };
 /** Elite Conjurador (sala de enxame, F6): violeta no corpo, na aura e nas runas que giram nos pés dele. */
-const CONJURER_TINT = 0xe2bcff;
 const CONJURER_AURA = 0xa050ff;
 const CONJURER_RUNE = 0xc890ff;
 /** Tinta do golpe por elemento (a arte do crescente é brasa; o tinto puxa para gelo ou raio). */
 const EL_TINT: Record<string, number> = { fire: 0xffa060, cold: 0x9fdcff, light: 0xfff29a };
-
-/** Toque de cor no corpo HD de elite (azul) e raro (dourado). */
-const TIER_TINT: Record<number, number> = { 1: 0xc4d2ff, 2: 0xffe2a0 };
 
 export interface ArenaOptions {
   reduceFx: () => boolean;
@@ -875,8 +872,8 @@ export class Arena {
       v.x = m[i + 3]!; v.y = m[i + 4]!;
       v.seen = this.frameStamp;
       const flags = m[i + 6]!;
-      // Piso de 62%: com a sala escura do ar da Era o monstro longe da luz fica mais escuro, mas a horda continua legível.
-      const shade = this.shadeAt(v.x * TILE, v.y * TILE, 0.62);
+      // Com a sala escura do ar da Era o monstro longe da luz fica mais escuro, mas continua legível (piso maior na arte HD).
+      const shade = this.shadeAt(v.x * TILE, v.y * TILE, v.art ? HD_SHADE_FLOOR : SPRITE_SHADE_FLOOR);
       // Doenças: congelado (gelo forte e parado), lento (azulado), queimando e chocado (piscam), com partículas.
       v.iced = (flags & 128) !== 0;
       const blink = (this.frameStamp & 1) === 0;
@@ -1015,7 +1012,7 @@ export class Arena {
       flash.anchor.set(art.foot.x, art.foot.y);
       flash.blendMode = 'add';
       // Elite e raro: um toque de cor no corpo (a aura no chão já marca o tipo); o Conjurador, violeta.
-      body.tint = kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff;
+      body.tint = monsterTint(kind, tier, kind in MONSTER_ALIAS);
     } else {
       body.anchor.set(0.5, 1);
       flash.anchor.set(0.5, 1);
@@ -1027,21 +1024,22 @@ export class Arena {
     hpBg.tint = 0x1a0a12;
     hpBg.width = 14; hpBg.height = 3;
     hpBg.anchor.set(0.5, 0);
-    hpBg.y = -h - 3;
+    const barY = barTop(h, tier, size);
+    hpBg.y = barY;
     const hpFill = new Sprite(Texture.WHITE);
     hpFill.tint = tier === 2 ? 0xffd84a : 0x5a8cff;
     hpFill.height = 1;
-    hpFill.x = -6; hpFill.y = -h - 2;
+    hpFill.x = -6; hpFill.y = barY + 1;
     hpBg.visible = false; hpFill.visible = false;
     const stun = new Sprite(this.fx.star);
     stun.anchor.set(0.5);
     stun.tint = 0xffe866;
-    stun.y = -h - 5;
+    stun.y = barY - 2;
     stun.visible = false;
     root.addChild(body, flash, hpBg, hpFill, stun);
     const v: MonsterView = {
       root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, rune: null,
-      baseTint: kind === 'conjurer' ? CONJURER_TINT : TIER_TINT[tier] ?? 0xffffff, brutalUntil: 0, skull: null, stunPrev: false, stun, skin, art,
+      baseTint: monsterTint(kind, tier, kind in MONSTER_ALIAS), brutalUntil: 0, skull: null, stunPrev: false, stun, skin, art,
       face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0, iced: false,
     };
     this.setMonsterScale(v, false);
@@ -1075,7 +1073,7 @@ export class Arena {
         g.blendMode = 'add';
         rune.addChild(g);
       }
-      this.ground.addChild(rune);
+      this.groundAdd.addChild(rune); // acima da escuridão da sala: longe da heroína as runas sumiam
       v.rune = rune;
     }
     return v;
@@ -1083,8 +1081,8 @@ export class Arena {
 
   /** Raro e elite ficam 1,2–1,3x maiores (a escala vem do sim); chefes já vêm no tamanho da arte. HD: 1/4 e espelho. */
   private setMonsterScale(v: MonsterView, mirror: boolean): void {
-    const tierScale = v.tier === 3 ? 1 : Math.max(1, Math.min(1.35, v.size));
-    const s = v.art ? (v.art.scale * tierScale) / HD : tierScale;
+    const grown = tierScale(v.tier, v.size);
+    const s = v.art ? (v.art.scale * grown) / HD : grown;
     for (const sp of [v.body, v.flash]) sp.scale.set(mirror ? -s : s, s);
   }
 
@@ -1945,13 +1943,13 @@ export class Arena {
     if (state === 'active') {
       this.swarmOn = true;
       this.swarmKills = 0;
-      const d = (TILE * 9) / this.fx.disc.width;
-      this.groundSprite(this.fx.disc, x, y, CONJURER_AURA, 1.6, (s, k) => {
+      const d = (TILE * 9) / this.fx.discSoft.width;
+      this.groundSprite(this.fx.discSoft, x, y, CONJURER_AURA, 1.6, (s, k) => {
         s.scale.set(d * (0.6 + k * 0.4), d * 0.5 * (0.6 + k * 0.4));
         s.alpha = 0.5 * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8);
       });
-      const r = (TILE * 10) / 64;
-      this.addSprite(this.fx.ring, x, y, CONJURER_RUNE, 0.9, (s, k) => {
+      const r = (TILE * 10) / this.fx.ringSoft.width;
+      this.addSprite(this.fx.ringSoft, x, y, CONJURER_RUNE, 0.9, (s, k) => {
         s.scale.set(r * (0.15 + k * 0.85), r * 0.5 * (0.15 + k * 0.85));
         s.alpha = 0.7 * (1 - k);
       });
@@ -1978,15 +1976,15 @@ export class Arena {
     });
     const calm = this.opts.reduceFx() || this.opts.testMode;
     // Borda clara que se fecha até o círculo das crias: separa o aviso do brilho violeta da sala (mesma cor).
-    const rd = (R * 2) / 64;
-    this.addSprite(this.fx.ring, x, y, CONJURER_RUNE, life, (s, k) => {
+    const rd = (R * 2) / this.fx.ringSoft.width;
+    this.addSprite(this.fx.ringSoft, x, y, CONJURER_RUNE, life, (s, k) => {
       const g = Math.min(1, k / until);
       const sc = rd * (1.2 - 0.2 * g);
       s.scale.set(sc, sc * 0.5);
       const pulse = calm ? 1 : 0.8 + 0.2 * Math.sin(k * life * 14);
       s.alpha = (k < until ? 0.25 + 0.3 * g : 0.55 * (1 - (k - until) / (1 - until))) * pulse;
     });
-    const sz = 9 / this.fx.star.width;
+    const sz = 1; // a runa na densidade da textura: ampliada virava uma cruz grossa
     for (let i = 0; i < 8; i++) {
       const on = (i / 8) * until;
       this.addSprite(this.fx.star, x, y, CONJURER_RUNE, life, (s, k) => {

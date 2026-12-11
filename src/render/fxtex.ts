@@ -7,6 +7,12 @@ import { BAYER4, ctx2d, makeCanvas } from './pixel';
  */
 export interface FxTextures {
   disc: Texture;
+  /**
+   * Disco e onda lisos para áreas grandes (sala de enxame e conjuração): o pontilhado, ampliado sobre a arte HD, virava
+   * um mosaico de quadrados.
+   */
+  discSoft: Texture;
+  ringSoft: Texture;
   /** Disco cheio (sem pontilhado) e anel grosso: o aviso no chão (sombra, área que enche, contorno e borda). */
   solid: Texture;
   ringBold: Texture;
@@ -44,6 +50,23 @@ function ditherDisc(size: number): Texture {
       }
     }
   });
+}
+
+/** Textura redonda lisa (sem pontilhado): `alpha(d)` pela distância ao centro, 1 na borda. */
+function softRadial(size: number, alpha: (d: number) => number): Texture {
+  const tex = canvasTex(size, size, (x) => {
+    const r = size / 2;
+    const img = x.createImageData(size, size);
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const a = alpha(Math.hypot(px + 0.5 - r, py + 0.5 - r) / r);
+        img.data.set([255, 255, 255, Math.round(a * 255)], (py * size + px) * 4);
+      }
+    }
+    x.putImageData(img, 0, 0);
+  });
+  tex.source.scaleMode = 'linear';
+  return tex;
 }
 
 /** Disco cheio de borda em degraus (pixel), sem pontilhado: lê como área. */
@@ -94,6 +117,9 @@ function shockTex(size: number): Texture {
 export function buildFxTextures(): FxTextures {
   return {
     disc: ditherDisc(64),
+    // Disco: cheio até 55% do raio e some até a borda. Onda: aro na borda e brilho que some para dentro.
+    discSoft: softRadial(128, (d) => (d > 1 ? 0 : d < 0.55 ? 1 : (1 - d) / 0.45)),
+    ringSoft: softRadial(128, (d) => (d > 1 ? 0 : d > 0.94 ? 0.9 : Math.max(0, (d - 0.6) / 0.34) * 0.6)),
     solid: solidDisc(64),
     ringBold: ringTex(64, 4),
     ring: shockTex(64),
