@@ -55,16 +55,21 @@ function ObjectivePaths({ paths }: { paths: NonNullable<StateSnapshot['objective
     merchantFocus.value = { src: s.src, index: s.index };
     selectTab('merchant');
   };
+  // O texto inteiro vale para o nome do botão; no celular em pé a tela mostra o curto (a altura é pouca).
+  const benchText = bench?.tool ? t('hint.bench', { tool: t(`recipe.${bench.tool}`), slot: t(`slot.${bench.slot}`), mat: t(`hint.mat.${bench.tool}`), n: fmt(bench.have) }) : '';
+  const shopText = shop ? t('hint.shop', { item: itemTitle(shop.item), n: fmt(shop.gain), stat: t(`hint.stat.${shop.stat}`), price: fmt(shop.price) }) : '';
   return (
     <div class="objetivo-caminhos">
       {bench && bench.tool ? (
-        <button type="button" class="objetivo-caminho" onClick={() => openBench(bench.tool, bench.itemId)}>
-          {t('hint.bench', { tool: t(`recipe.${bench.tool}`), slot: t(`slot.${bench.slot}`), mat: t(`hint.mat.${bench.tool}`), n: fmt(bench.have) })}
+        <button type="button" class="objetivo-caminho" aria-label={benchText} onClick={() => openBench(bench.tool, bench.itemId)}>
+          <span class="caminho-longo">{benchText}</span>
+          <span class="caminho-curto">{t('hint.bench.short', { tool: t(`recipe.${bench.tool}`) })}</span>
         </button>
       ) : bench ? <span class="objetivo-fonte">{t('hint.bench.none')}</span> : null}
       {shop ? (
-        <button type="button" class="objetivo-caminho" onClick={() => openShop(shop)}>
-          {t('hint.shop', { item: itemTitle(shop.item), n: fmt(shop.gain), stat: t(`hint.stat.${shop.stat}`), price: fmt(shop.price) })}
+        <button type="button" class="objetivo-caminho" aria-label={shopText} onClick={() => openShop(shop)}>
+          <span class="caminho-longo">{shopText}</span>
+          <span class="caminho-curto">{t('hint.shop.short', { n: fmt(shop.gain), stat: t(`hint.stat.${shop.stat}`) })}</span>
         </button>
       ) : null}
     </div>

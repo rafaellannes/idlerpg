@@ -7,6 +7,7 @@ import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { StateSnapshot } from '../../src/bridge/snapshots';
 import { setLang } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
+import { generateItem } from '../../src/sim/items';
 import { Game, newGameState } from '../../src/sim/game';
 import { buildState } from '../../src/sim/snapshot';
 import { buildFrame } from '../../src/sim/snapshot';
@@ -267,9 +268,10 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
   afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
 
   it.each([
+    { tela: 'celular-360', w: 360, h: 780, retrato: true },
     { tela: 'celular', w: 375, h: 812, retrato: true },
     { tela: 'computador', w: 1280, h: 720, retrato: false },
-  ])('a dica do que fazer aparece inteira, sem corte, e o objetivo segue acima da barra de skills ($tela)', async ({ tela, w, h, retrato }) => {
+  ])('a dica e os caminhos da Bancada e do Mercador aparecem inteiros e recebem o toque, acima da barra de skills ($tela)', async ({ tela, w, h, retrato }) => {
     // Arrange
     await page.viewport(w, h);
     if (retrato) {
@@ -279,8 +281,13 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
     setLang('pt-BR');
     const g = new Game(newGameState(3));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'skipOnboarding' });
     g.char!.progress.cleared.push('z1');
     g.char!.awaitChecks = 'z1';
+    // Material para a Reforja numa peça Encantada vestida e ouro para uma compra: os dois caminhos aparecem.
+    g.char!.equipment.helm = generateItem({ id: 'elmo', seed: 11, ilvl: 1, rarity: 1, slot: 'helm', src: 'teste', tick: 0, era: 1 });
+    g.eco.grant('reforge', 2, 'teste');
+    g.eco.grant('gold', 100_000, 'teste');
     g.tick();
     const c = client();
     c.hud.value = buildFrame(g)!;
@@ -289,7 +296,9 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
     // Act
     render(
       <RuntimeProvider value={{ client: c, sfx: null }}>
-        <div class="jogo"><div class="hud-raiz"><RightColumn state={state} /><BottomBlock state={state} /></div></div>
+        <div class="jogo"><div class="hud-raiz">
+          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} /><RightColumn state={state} /><BottomBlock state={state} />
+        </div></div>
       </RuntimeProvider>,
       host(),
     );
@@ -303,6 +312,14 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
     expect(box.textContent).toMatch(/—/);
     expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
     expect(document.querySelector<HTMLElement>('.objetivo-hud')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar.top);
+    const caminhos = [...document.querySelectorAll<HTMLElement>('button.objetivo-caminho')];
+    expect(caminhos).toHaveLength(2);
+    for (const botao of caminhos) {
+      const r = botao.getBoundingClientRect();
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.right).toBeLessThanOrEqual(w);
+      expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')).toBe(botao);
+    }
   });
 });
 

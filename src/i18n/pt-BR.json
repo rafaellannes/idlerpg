@@ -52,6 +52,8 @@
   "obj.zoneScout": "Explore {zone}: {boss} aparece no {need}º mapa ({n}/{need})",
   "obj.zoneHeld": "Para ir {to}:",
   "hint.bench": "ou melhore na Bancada: {tool} de {slot} ({mat}: {n})",
+  "hint.bench.short": "Bancada: {tool}",
+  "hint.shop.short": "Mercador: +{n} {stat}",
   "hint.bench.none": "Martelos caem de monstros, mais dos raros e do chefe",
   "hint.mat.reforge": "Martelos",
   "hint.mat.temper": "Cinza",

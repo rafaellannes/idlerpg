@@ -862,6 +862,15 @@ small { font-size: var(--fs-s); }
 .objetivo-caminho { padding: 2px 0; border: 0; background: none; color: var(--osso); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .objetivo-caminho:focus-visible { outline: 2px solid #7fe0ff; outline-offset: 1px; }
 .objetivo-fonte { color: var(--po); }
+.caminho-curto { display: none; }
+.retrato .caminho-longo { display: none; }
+.retrato .caminho-curto { display: inline; }
+.retrato .objetivo-hud .objective-label { display: inline; }
+.retrato .objetivo-caminhos { flex-direction: row; align-items: stretch; gap: 8px; }
+.retrato .objetivo-caminho { flex: 1; min-height: 44px; border: 1px solid var(--bronze); padding: 2px 6px; text-align: center; text-decoration: none; }
+/* Com os caminhos à vista, a arena cede a altura deles (com o menu em duas fileiras, soma com a regra das 9 abas). */
+.retrato:has(.objetivo-caminhos) { --arena-h: calc(46vh - 40px); }
+.retrato:has(.menu[data-abas="9"]):has(.objetivo-caminhos), .retrato:has(.menu[data-abas="10"]):has(.objetivo-caminhos) { --arena-h: calc(46vh - 86px); }
 @media (pointer: coarse) { .objetivo-caminho { min-height: 44px; } }
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }
