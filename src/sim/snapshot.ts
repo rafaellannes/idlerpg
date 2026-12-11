@@ -590,7 +590,7 @@ function treeView(g: Game, c: Character): TreeView {
     points: c.skillPoints + c.talentPoints,
     skillPoints: c.skillPoints,
     talentPoints: c.talentPoints,
-    branches: progress,
+    branches: progress.map((b) => ({ ...b, vowIn: Math.max(0, (DATA.classes.treeTiers.at(-1) ?? 0) - b.spent) })),
     vowWarnings: vowWarnings(c),
     talentSpent: g.talentSpent(c),
     skillSpent: g.treeSpent(c) - g.talentSpent(c),

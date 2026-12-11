@@ -119,7 +119,9 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
   if (!view) return null;
   const s = state.stats;
   const touch = isTouch();
-  const points = tree.points;
+  // pontos de skill (só ranks); os de Talento são da tela de Talentos (separados desde a F11)
+  const points = tree.skillPoints;
+  const talentPts = tree.talentPoints;
   const slotOf = (k: Kind) => tree.slotKinds.indexOf(k);
   const barSkill = (k: Kind) => skills.find((x) => x.id === tree.loadout[slotOf(k)]) ?? null;
 
@@ -186,7 +188,7 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
   const reset = () => {
     setHover(null);
     const price = tree.freeReset ? t('attr.reset.free.long') : t('attr.reset.cost.long', { v: fmt(tree.resetCost) });
-    askConfirm(t('skl.reset.confirm', { n: tree.spent, price }), () => void act({ type: 'resetTree' }));
+    askConfirm(t('skl.reset.confirm', { n: tree.skillSpent, price }), () => void act({ type: 'resetTree', part: 'skills' }));
   };
 
   const shown = pinned ?? hover;
@@ -207,17 +209,19 @@ export function SkillsScreen({ state }: { state: StateSnapshot }) {
             <span class="brasas" aria-hidden="true">{Array.from({ length: Math.min(points, 5) }, (_, i) => <img key={i} src={emberUrl} alt="" />)}</span>
             <span class={`conta ${points === 0 ? 'zero' : ''}`} ref={poco} aria-live="polite">{points === 0 ? t('attr.points0') : points === 1 ? t('attr.points1') : t('attr.points', { n: points })}</span>
             {/* com nome e preço (o usuário não achou a ampulheta sozinha) */}
-            <ActionButton disabled={tree.spent <= 0} onClick={reset}
+            <ActionButton disabled={tree.skillSpent <= 0} onClick={reset}
               {...tip((at) => ({ color: '#c4894a', title: t('skl.reset'), text: t('skl.reset.help'), at }))}>
               {glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}
               {t('act.redistribute', { price: tree.freeReset ? t('attr.reset.free') : t('attr.reset.cost', { v: fmt(tree.resetCost) }) })}
             </ActionButton>
           </div>
-          {points > 0 && tree.pointSink !== 'skills' ? (
-            // com ponto e nenhuma skill podendo subir: o motivo e o caminho até onde o ponto entra (teste do usuário)
+          {tree.pointSink !== 'skills' && (points > 0 || talentPts > 0) ? (
+            // ponto de skill sem skill para subir (espera o teto do nível) ou só pontos de Talento: o motivo e o caminho até
+            // onde eles entram (teste do usuário); o ponto de skill nunca vai para os Talentos
             <div class="sem-destino">
-              <p role="status">{tree.rankCapNext ? t('skl.cap.next', { r: tree.rankCap + 1, n: tree.rankCapNext }) : t('skl.cap.max')}
-                {tree.pointSink === 'talents' ? <> {t('skl.cap.talents')}</> : null}</p>
+              <p role="status">{points > 0 ? (tree.rankCapNext ? t('skl.cap.next', { r: tree.rankCap + 1, n: tree.rankCapNext }) : t('skl.cap.max')) : null}
+                {points > 0 && tree.pointSink === 'talents' ? ' ' : null}
+                {tree.pointSink === 'talents' ? t(talentPts === 1 ? 'skl.cap.talents1' : 'skl.cap.talents', { n: talentPts }) : null}</p>
               {tree.pointSink === 'talents' ? <ActionButton onClick={() => selectTab('talents')}>{t('skl.toTalents')}</ActionButton> : null}
             </div>
           ) : <p class={`dica-unica ${points > 0 && !used ? '' : 'oculta'}`}>{t(touch ? 'skl.hint.touch' : 'skl.hint')}</p>}

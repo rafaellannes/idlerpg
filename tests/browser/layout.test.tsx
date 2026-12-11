@@ -22,7 +22,7 @@ import { MerchantPanel, MerchantPocket, resetMerchant } from '../../src/ui/panel
 import { MerchantEvent } from '../../src/sim/events/merchant';
 import { EquipmentPanel } from '../../src/ui/panels/equipment';
 import { isPortrait, portraitScale } from '../../src/ui/layout';
-import { SkillsPanel } from '../../src/ui/panels/skills';
+import { TalentsScreen } from '../../src/ui/panels/talents';
 import { SkillsScreen } from '../../src/ui/panels/skillScreen';
 import { SettingsPanel } from '../../src/ui/panels/settings';
 import { FilterPanel } from '../../src/ui/panels/filter';
@@ -38,40 +38,67 @@ afterEach(() => {
   render(null, host());
 });
 
-describe('Talentos e IA do herói (tela provisória, no item Talentos do trilho) no navegador', () => {
-  it.each([
-    { tela: 'celular em pé', w: 390, h: 844 },
-    { tela: 'computador', w: 1280, h: 720 },
-  ])('os Talentos da classe cabem na largura e todo talento recebe o clique ($tela)', async ({ w, h }) => {
-    // Arrange
-    await page.viewport(w, h);
-    mountTalents(hero());
+describe('Talentos no navegador (esqueleto aprovado: árvore, Votos, Redistribuir, tirar ponto)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
 
-    // Act
-    (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /Talentos/.test(b.textContent ?? ''))))!.click();
-    const talents = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.tal-no')]; return l.length ? l : null; });
+  it.each([
+    { tela: 'celular', w: 360, h: 780 },
+    { tela: 'tablet-em-pe', w: 768, h: 1024 },
+    { tela: 'computador-pequeno', w: 1024, h: 768 },
+    { tela: 'computador', w: 1440, h: 900 },
+  ])('os 66 talentos, o "−" dos comprados e os botões do topo cabem na tela e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange: pontos nos 3 ramos e 4 livres
+    await page.viewport(w, h);
+    portraitFor(w, h);
+    mountTalents(talentState((g) => { spend(g, 'fury', 9); spend(g, 'iron', 4); spend(g, 'blood', 2); g.char!.talentPoints = 4; }));
+    await waitFor(() => document.querySelector('.tal-no'));
+    await settleTalents();
+    await userEvent.hover(document.querySelector<HTMLElement>('.tal-dica')!); // o ponteiro longe dos talentos: captura sem carta
+    await page.screenshot({ path: `../../art/raw/telas2/talentos-com-pontos-${tela}.png` });
+
+    // Act: em pé, um ramo por vez (passa por cada aba com um clique de verdade)
+    const tabs = [...document.querySelectorAll<HTMLElement>('.tal-abas [role=tab]')];
+    const seen = new Set<string>();
+    const problems: string[] = [];
+    const check = () => {
+      const nodes = [...document.querySelectorAll<HTMLElement>('.tal-no')];
+      for (const n of nodes) seen.add(n.dataset.no ?? '');
+      const minus = [...document.querySelectorAll<HTMLElement>('.tal-tira')];
+      problems.push(...outside([...nodes, ...minus]), ...covered([...nodes, ...minus]));
+      return minus.length;
+    };
+    let minus = 0;
+    if (tabs.length) {
+      for (const tab of tabs) { await userEvent.click(tab); await settleTalents(); minus += check(); }
+    } else minus = check();
+    const top = [...document.querySelectorAll<HTMLElement>('.tal-topo button, .tal-abas button')];
 
     // Assert
-    expect(talents.length).toBe(DATA.classes.classes[0]!.nodes.length);
-    expect(outside(talents)).toEqual([]);
-    expect(covered(talents)).toEqual([]);
+    expect(isPortrait(w, h) ? tabs.length : 0).toBe(tabs.length);
+    expect(seen.size).toBe(DATA.classes.classes[0]!.nodes.length);
+    expect(minus).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+    expect(outside(top)).toEqual([]);
+    expect(covered(top)).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
   it.each([
     { tela: 'celular pequeno', w: 360, h: 740 },
     { tela: 'tablet em pé', w: 768, h: 1024 },
     { tela: 'computador', w: 1440, h: 900 },
-  ])('a aba IA do herói com 2 vagas de poção cabe na largura e cada opção recebe o clique ($tela)', async ({ w, h }) => {
+  ])('o botão IA do herói abre as 2 vagas de poção, que cabem na largura e recebem o clique ($tela)', async ({ w, h }) => {
     // Arrange: cinto de 2 vagas, uma com Fúria no gatilho "vida" (mostra tipo, gatilho e limite)
     await page.viewport(w, h);
-    mountTalents(hero((g) => {
+    portraitFor(w, h);
+    mountTalents(talentState((g) => {
       g.char!.equipment.belt = makeItem({ baseId: 'plate_belt', rarity: 0, ilvl: 30 });
       g.char!.ai = { ...g.char!.ai, potions: [{ type: 'fury', trigger: 'life', at: 0.6 }] };
       g.touch();
     }));
 
     // Act
-    (await waitFor(() => [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')].find((b) => /IA do herói/.test(b.textContent ?? ''))))!.click();
+    await userEvent.click((await waitFor(() => [...document.querySelectorAll<HTMLElement>('.tal-topo button')].find((b) => b.textContent === 'IA do herói')))!);
     const options = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.ai-pocoes [role=radio]')]; return l.length ? l : null; });
 
     // Assert: Cura (4 limites) + vaga 1 (vazia e os tipos, os gatilhos, 4 limites) + vaga 2 (vazia e os tipos)
@@ -81,8 +108,79 @@ describe('Talentos e IA do herói (tela provisória, no item Talentos do trilho)
     expect(covered(options)).toEqual([]);
   });
 
-});
+  it('capturas: árvore vazia, com Voto feito, aviso de conflito do Voto e tirar ponto bloqueado (com o motivo do worker)', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    const sent: Command[] = [];
+    const c = client();
+    c.send = (cmd) => { sent.push(cmd); return Promise.resolve({ ok: true }); };
 
+    // Act 1: vazia (nível 1, nenhum ponto)
+    mountTalents(talentState());
+    await waitFor(() => document.querySelector('.tal-no'));
+    await settleTalents();
+    await userEvent.hover(document.querySelector<HTMLElement>('.tal-dica')!);
+    await page.screenshot({ path: '../../art/raw/telas2/talentos-vazia-computador.png' });
+    const emptyPocket = document.querySelector('.tal .poco .conta')?.textContent ?? '';
+    render(null, host());
+
+    // Act 2: Voto feito (Bastião), a fraqueza à vista na lista de Votos
+    mountTalents(talentState((g) => { vowReadyIn(g, 'vow_bastion'); g.apply({ type: 'allocNode', nodeId: 'vow_bastion' }); g.char!.talentPoints = 2; }));
+    await waitFor(() => document.querySelector('.tal-no'));
+    await settleTalents();
+    await userEvent.hover(document.querySelector<HTMLElement>('.tal-dica')!);
+    await page.screenshot({ path: '../../art/raw/telas2/talentos-com-voto-computador.png' });
+    const vowList = document.querySelector('.tal-votos')?.textContent ?? '';
+    render(null, host());
+
+    // Act 3: Mão Firme com pontos em Crítico: a carta e a confirmação avisam o que deixa de valer
+    mountTalents(talentState((g) => vowReadyIn(g, 'vow_steady_hand')), c);
+    const steady = (await waitFor(() => document.querySelector<HTMLElement>('.tal-no[data-no="vow_steady_hand"]')))!;
+    await settleTalents();
+    await userEvent.hover(steady);
+    const warnCard = (await waitFor(() => document.getElementById('carta-talento')))!;
+    await page.screenshot({ path: '../../art/raw/telas2/talentos-voto-conflito-computador.png' });
+    const warnText = warnCard.textContent ?? '';
+    const cardBox = warnCard.getBoundingClientRect();
+    await userEvent.click(steady);
+    const modal = (await waitFor(() => document.querySelector<HTMLElement>('.tal-voto')))!;
+    await allFonts();
+    await page.screenshot({ path: '../../art/raw/telas2/talentos-voto-conflito-confirmar-computador.png' });
+    const modalText = modal.textContent ?? '';
+    const sentBeforeConfirm = sent.length;
+    render(null, host());
+
+    // Act 4: tirar 1 ponto de Bruto, que segura a Precisão no anel: o "−" diz por quê e nada vai ao worker
+    sent.length = 0;
+    mountTalents(talentState((g) => { spend(g, 'fury', 0, ['brute', 'brute', 'brute', 'precision']); }), c);
+    const minus = (await waitFor(() => document.querySelector<HTMLElement>('.tal-no[data-no="brute"] + .tal-tira')))!;
+    await settleTalents();
+    await userEvent.hover(minus);
+    await userEvent.click(minus);
+    const lockCard = (await waitFor(() => document.getElementById('carta-talento')))!;
+    await allFonts();
+    await page.screenshot({ path: '../../art/raw/telas2/talentos-tirar-bloqueado-computador.png' });
+    const lockBox = lockCard.getBoundingClientRect();
+    const bruteBox = document.querySelector<HTMLElement>('.tal-no[data-no="brute"]')!.getBoundingClientRect();
+    const minusBox = minus.getBoundingClientRect();
+
+    // Assert
+    expect(emptyPocket).toContain('nenhum ponto');
+    expect(vowList).toContain('Bastião');
+    expect(warnText).toMatch(/pontos em Crítico deixam de valer/);
+    expect(cardBox.left >= 0 && cardBox.right <= innerWidth && cardBox.top >= 0 && cardBox.bottom <= innerHeight).toBe(true);
+    expect(modalText).toMatch(/pontos em Crítico deixam de valer/);
+    expect(sentBeforeConfirm).toBe(0);
+    expect(minus.classList.contains('nao')).toBe(true);
+    expect(minus.getAttribute('aria-label')).toMatch(/^Tirar 1 ponto de Bruto: O anel 1 do ramo fecharia/);
+    expect(lockCard.textContent).toContain('Precisão');
+    // a carta fica ao lado do "−" e do nó dele, sem cobrir nenhum dos dois, e dentro da tela
+    const apart = (a: DOMRect, b: DOMRect) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+    expect(apart(lockBox, bruteBox) && apart(lockBox, minusBox)).toBe(true);
+    expect(lockBox.left >= 0 && lockBox.right <= innerWidth && lockBox.top >= 0 && lockBox.bottom <= innerHeight).toBe(true);
+    expect(sent).toEqual([]);
+  });
+});
 
 describe('modo em pé (classe .retrato no <html>)', () => {
   afterEach(() => document.documentElement.classList.remove('retrato'));
@@ -1309,7 +1407,7 @@ describe('Ponto sem destino no navegador (teste do usuário, P0 1a)', () => {
     expect(state.guide).toMatchObject({ id: 'skillsTalents', target: 'talents' });
     expect(target?.getAttribute('aria-label')).toBe('Talentos');
     expect(bubbleText).toContain('Talentos');
-    expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. Gaste o ponto em Talentos.');
+    expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. O ponto de Talento entra na árvore: gaste em Talentos.');
     expect(outside([go])).toEqual([]);
     expect(covered([go])).toEqual([]);
     // o botão de ação do kit (como o "Pôr na barra"), não o botão pequeno que parecia link: 44 px ou mais
@@ -1461,7 +1559,7 @@ function PanelOf({ id, state }: { id: TabId; state: StateSnapshot }) {
     case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <AttributesPanel state={state} />;
     case 'skills': return <SkillsScreen state={state} />;
-    case 'talents': return <SkillsPanel state={state} />;
+    case 'talents': return <TalentsScreen state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
     case 'merchant': return <MerchantPanel state={state} />;
@@ -1515,13 +1613,66 @@ function client(): GameClient {
   };
 }
 
-function mountTalents(state: StateSnapshot): void {
+function mountTalents(state: StateSnapshot, c: GameClient = client()): void {
+  openWindow.value = 'talents';
   render(
-    <RuntimeProvider value={{ client: client(), sfx: null }}>
-      <div class="janela janela-talents" style={{ position: 'static', maxWidth: '100vw' }}><SkillsPanel state={state} /></div>
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={state} />}</HeroScreen></div>
     </RuntimeProvider>,
     host(),
   );
+}
+
+/** Heroína nova sem pontos de Talento (a não ser os que `setup` der) e sem distribuição automática. */
+function talentState(setup: (g: Game) => void = () => undefined): StateSnapshot {
+  return hero((g) => {
+    g.apply({ type: 'setSettings', settings: { autoAllocate: false } });
+    g.char!.talentPoints = 0;
+    setup(g);
+  });
+}
+
+/** Gasta `n` pontos no ramo, sempre no 1º talento aberto que não é Voto (ou os `ids` dados, na ordem). */
+function spend(g: Game, branch: string, n: number, ids: string[] = []): void {
+  const c = g.char!;
+  const pool = DATA.classes.classes.find((k) => k.id === c.classId)!.nodes.filter((x) => x.branch === branch && !x.vow);
+  c.talentPoints += n + ids.length;
+  for (const id of ids) if (!g.apply({ type: 'allocNode', nodeId: id }).ok) throw new Error(`não comprou ${id}`);
+  for (let i = 0; i < n; i++) {
+    const next = pool.find((x) => g.nodeAvailability(c, x.id).ok);
+    if (!next) throw new Error(`ramo ${branch} sem talento aberto`);
+    g.apply({ type: 'allocNode', nodeId: next.id });
+  }
+}
+
+/** Abre o Voto (pontos no ramo até o último anel); a Mão Firme leva antes 5 pontos em Crítico, para o aviso. */
+function vowReadyIn(g: Game, vowId: string): void {
+  const c = g.char!;
+  const target = DATA.classes.classes.find((k) => k.id === c.classId)!.nodes.find((x) => x.id === vowId)!;
+  if (vowId === 'vow_steady_hand') spend(g, target.branch!, 0, ['brute', 'brute', 'brute', 'precision', 'precision']);
+  const pool = DATA.classes.classes.find((k) => k.id === c.classId)!.nodes.filter((x) => x.branch === target.branch && !x.vow && x.sub !== 'crit');
+  c.talentPoints += 200;
+  for (let i = 0; i < 200 && !g.nodeAvailability(c, vowId).ok; i++) {
+    const next = pool.find((x) => g.nodeAvailability(c, x.id).ok);
+    if (!next) break;
+    g.apply({ type: 'allocNode', nodeId: next.id });
+  }
+  if (!g.nodeAvailability(c, vowId).ok) throw new Error(`${vowId} não abriu`);
+  c.talentPoints = 1;
+}
+
+/** Arranjo em pé como o App faz (classe .retrato e escala --k). */
+function portraitFor(w: number, h: number): void {
+  const portrait = isPortrait(w, h);
+  document.documentElement.classList.toggle('retrato', portrait);
+  document.documentElement.style.setProperty('--k', String(portrait ? portraitScale(w) : 0.75));
+}
+
+/** Fontes carregadas e a mesa já medida pelo ResizeObserver (a escala muda depois do 1º quadro). */
+async function settleTalents(): Promise<void> {
+  await allFonts();
+  for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+  await new Promise((r) => setTimeout(r, 120));
 }
 
 /** Controles que passam da largura da tela (precisariam de rolagem lateral). */

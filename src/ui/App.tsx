@@ -22,7 +22,7 @@ import { FilterPanel, FilterPresets } from './panels/filter';
 import { EquipmentPanel } from './panels/equipment';
 import { MapsPanel, mapsSubtitle } from './panels/maps';
 import { SettingsPanel } from './panels/settings';
-import { SkillsPanel } from './panels/skills';
+import { TalentsScreen } from './panels/talents';
 import { SkillsScreen } from './panels/skillScreen';
 
 /** Abas que existem desde o início; as outras aparecem com o progresso da campanha. */
@@ -206,7 +206,7 @@ function TabContent({ tab, state }: { tab: TabId; state: StateSnapshot }) {
     case 'inventory': return <EquipmentPanel state={state} />;
     case 'character': return <AttributesPanel state={state} />;
     case 'skills': return <SkillsScreen state={state} />;
-    case 'talents': return <SkillsPanel state={state} />;
+    case 'talents': return <TalentsScreen state={state} />;
     case 'filter': return <FilterPanel state={state} />;
     case 'bench': return <BenchPanel state={state} />;
     case 'merchant': return <MerchantPanel state={state} />;

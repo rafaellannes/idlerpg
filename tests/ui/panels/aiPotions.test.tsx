@@ -9,12 +9,12 @@ import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { generateItem } from '../../../src/sim/items';
 import type { PotionSlotConfig } from '../../../src/sim/state';
-import { SkillsPanel } from '../../../src/ui/panels/skills';
+import { AiPanel } from '../../../src/ui/panels/skills';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 
 afterEach(() => cleanup());
 
-describe('SkillsPanel, aba IA do herói: poções', () => {
+describe('IA do herói: poções', () => {
   it('sem cinto, deve dizer que um cinto abre vagas, sem controles de vaga', () => {
     // Arrange
     const { state } = hero(null);
@@ -109,7 +109,5 @@ function fakeClient(): { client: GameClient; sent: Command[] } {
 }
 
 function openAi(state: StateSnapshot, client: GameClient) {
-  const r = render(<RuntimeProvider value={{ client, sfx: null }}><SkillsPanel state={state} /></RuntimeProvider>);
-  fireEvent.click(screen.getByRole('tab', { name: 'IA do herói' }));
-  return r;
+  return render(<RuntimeProvider value={{ client, sfx: null }}><AiPanel state={state} /></RuntimeProvider>);
 }

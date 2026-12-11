@@ -955,3 +955,29 @@ Medido em `docs/DECISOES.md`: salas sem nada especial de 43–48% para 30–33%,
 - o objetivo na linha do objetivo do HUD (F1);
 - formas novas (3.5), depois desta medida;
 - modificador de mapa (3.6), na Fase 2.
+
+
+
+
+
+## Tela de Talentos, frente F12 (2026-12-11)
+
+- A aba Talentos virou tela própria (`src/ui/panels/talents.tsx`, geometria em `src/ui/talentLayout.ts`), no desenho do
+  esqueleto aprovado (`docs/auditoria/2026-12-10-ui/prototipo-talentos-2/`). Tem os 66 nós nos 3 ramos, com os anéis
+  de cada ramo (3, 8, 14 e 22 pontos, cada marca explica o anel) e as linhas acesas entre nós comprados. Os Votos são
+  losangos dourados: a carta mostra o ganho, a fraqueza e o aviso de conflito ("Os seus 2 pontos em Crítico deixam de
+  valer"), e fazer o Voto pede confirmação com "dá para desfazer". O "−" e o clique direito (ou Delete) tiram 1 ponto, de
+  graça; quando não dá, o "−" fica tracejado e a carta diz o motivo vindo do worker. Os pontos livres e os gastos ficam
+  no topo, ao lado de "Redistribuir · 1 grátis nesta Era" (com confirmação e preço). À direita ficam os três números,
+  com a prévia de +1 ponto e de −1, e os Votos feitos com a fraqueza à vista; embaixo, "A árvore dá", riscado o que um
+  Voto apaga. No celular e no tablet em pé há um ramo por vez, com abas; no toque, o toque prende a carta com
+  "+1 ponto", "Fazer o Voto" e "−1 ponto".
+- A tela de Skills conta só os pontos de skill. "Redistribuir" ali tira só os ranks (`resetTree` com `part`). O aviso
+  "sem destino" diz que o ponto de Talento entra na árvore e leva até ela.
+- Testes: `tests/sim/talentScreen.test.ts` (snapshot: motivos, prévias, Redistribuir por parte, atenção);
+  `tests/ui/panels/talents.test.tsx` (23: comandos, cartas, Voto, Esc e foco, "−", geometria sem sobreposição);
+  `tests/browser/layout.test.tsx` com a tela em 360, 768 (em pé), 1024 e 1440 px (todo nó, todo "−" e os botões do topo
+  dentro da tela e recebendo o clique, cada aba em pé), a IA do herói e as capturas.
+- Capturas em `docs/auditoria/2026-12-10-f10/capturas-talentos/`: vazia, com pontos (4 larguras), com Voto, aviso de
+  conflito (carta e confirmação) e tirar ponto bloqueado.
+- Sobre a F11 em 68566b4 (gatilho cedo, save 16) e com a pilha de Esc da F10. Falta: os 46 ícones dos nós (F8).

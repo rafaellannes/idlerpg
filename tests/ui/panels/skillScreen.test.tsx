@@ -8,7 +8,7 @@ import { setLang } from '../../../src/i18n';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { SkillsScreen } from '../../../src/ui/panels/skillScreen';
-import { SkillsPanel } from '../../../src/ui/panels/skills';
+import { TalentsScreen } from '../../../src/ui/panels/talents';
 import { HeroScreen } from '../../../src/ui/heroScreen';
 import { TAB_ORDER, openWindow } from '../../../src/ui/nav';
 import { RuntimeProvider, confirmRequest, type GameClient } from '../../../src/ui/runtime';
@@ -403,15 +403,15 @@ describe('Skills: Insígnias', () => {
   });
 });
 
-describe('Skills: ponto sem skill para subir (teste do usuário, P0 1a)', () => {
-  it('no nível 3, com 1 ponto, a tela diz por que nenhuma skill sobe e leva aos Talentos: 2 cliques até gastar o ponto', async () => {
-    // Arrange: rank 2 só abre no nível 4; os talentos do 1º nível estão abertos
+describe('Skills: ponto sem skill para subir (teste do usuário, P0 1a; pontos separados desde a F11)', () => {
+  it('no nível 3, o ponto de skill espera o rank 2 e a tela leva os de Talento até a árvore: 2 cliques até gastar', async () => {
+    // Arrange: rank 2 só abre no nível 4; os talentos do 1º anel estão abertos
     const state = hero((g) => { g.char!.level = 3; g.char!.skillPoints = 1; g.char!.talentPoints = 1; });
     const { client, sent } = fakeClient();
     openWindow.value = 'skills';
     render(
       <RuntimeProvider value={{ client, sfx: null }}>
-        <HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => (id === 'talents' ? <SkillsPanel state={state} /> : <SkillsScreen state={state} />)}</HeroScreen>
+        <HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => (id === 'talents' ? <TalentsScreen state={state} /> : <SkillsScreen state={state} />)}</HeroScreen>
       </RuntimeProvider>,
     );
     const reason = screen.getByRole('status').textContent;
@@ -423,12 +423,31 @@ describe('Skills: ponto sem skill para subir (teste do usuário, P0 1a)', () => 
     fireEvent.click(free);
     await Promise.resolve();
 
-    // Assert
-    expect(reason).toBe('Rank 2 no nível 4. Gaste o ponto em Talentos.');
+    // Assert: o ponto de skill não vai para os Talentos; o de Talento sim
+    expect(reason).toBe('Rank 2 no nível 4. O ponto de Talento entra na árvore: gaste em Talentos.');
     expect(openWindow.value).toBe('talents');
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ type: 'allocNode' });
     expect(state.tree!.entries.find((e) => e.id === (sent[0] as { nodeId: string }).nodeId)?.isSkill).toBe(false);
+  });
+
+  it('só com pontos de Talento, a tela de Skills diz onde eles entram, sem contar como ponto de skill', () => {
+    // Act
+    mount(hero((g) => { g.char!.level = 4; g.char!.skillPoints = 0; g.char!.talentPoints = 3; }));
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toBe('Os 3 pontos de Talento entram na árvore: gaste em Talentos.');
+    expect(screen.getByRole('button', { name: 'Ir para Talentos' })).toBeTruthy();
+    expect(screen.getByText('nenhum ponto')).toBeTruthy();
+  });
+
+  it('ponto de skill esperando o teto e nenhum de Talento: só o motivo, sem desvio', () => {
+    // Act
+    mount(hero((g) => { g.char!.level = 3; g.char!.skillPoints = 1; g.char!.talentPoints = 0; }));
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toBe('Rank 2 no nível 4.');
+    expect(screen.queryByRole('button', { name: 'Ir para Talentos' })).toBeNull();
   });
 
   it('com uma skill que pode subir, a dica de sempre e nenhum desvio para os Talentos', () => {
@@ -442,7 +461,7 @@ describe('Skills: ponto sem skill para subir (teste do usuário, P0 1a)', () => 
 });
 
 describe('Skills: o poço e o Redistribuir', () => {
-  it('mostra os pontos livres e o Redistribuir pede confirmação antes de resetTree', () => {
+  it('mostra os pontos de skill livres e o Redistribuir pede confirmação antes de devolver só os ranks', () => {
     // Arrange
     const state = hero((g) => { g.char!.level = 12; g.char!.tree.cleave = 3; g.char!.skillPoints = 2; });
     const { client, sent } = fakeClient();
@@ -455,9 +474,18 @@ describe('Skills: o poço e o Redistribuir', () => {
 
     // Assert
     expect(screen.getByText('2 pontos')).toBeTruthy();
-    expect(msg).toContain('Devolver os 2 pontos da árvore para o poço?');
+    expect(msg).toContain('Devolver os 2 pontos de skill para o poço?');
+    expect(msg).toContain('Os talentos ficam como estão.');
     expect(msg).toContain('Grátis desta vez');
-    expect(sent).toEqual([{ type: 'resetTree' }]);
+    expect(sent).toEqual([{ type: 'resetTree', part: 'skills' }]);
+  });
+
+  it('o Redistribuir diz o preço no nome: grátis uma vez por Era, depois em ouro', () => {
+    // Act
+    mount(hero((g) => { g.char!.level = 12; g.char!.tree.cleave = 3; g.s.freeResetUsed = true; }));
+
+    // Assert
+    expect(screen.getByRole('button', { name: /^Redistribuir · custa \d+ de ouro$/ })).toBeTruthy();
   });
 
   it('o Redistribuir diz o preço no nome: grátis uma vez por Era, depois em ouro', () => {

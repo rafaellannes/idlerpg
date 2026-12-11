@@ -706,8 +706,6 @@ small { font-size: var(--fs-s); }
 .ai-vaga > p { margin: 2px 0 4px; }
 /* Personagem: o que a vida efetiva conta (inclui a cura esperada das poções), embaixo do número. */
 .dica-ehp { display: block; font-size: var(--fs-s); }
-/* Talentos precisa de largura para os 3 ramos lado a lado e o quadro de dica. */
-html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 /* quadro de dica do talento em foco */
 .sk-dica { align-self: stretch; display: grid; align-content: start; gap: 3px; padding: 8px 10px; background: #0e0b10; border: 1px solid #3a3038; border-left: 3px solid #4a4048; }
 .sk-dica.aceso { border-left-color: var(--brasa); }
@@ -722,46 +720,121 @@ html:not(.retrato) .janela.janela-talents { width: min(980px, 100%); }
 .raro-barra b { font: 700 var(--fs-m) var(--t-titulo); color: #fff0c8; }
 .raro-barra small { font: 600 var(--fs-s) var(--t-titulo); color: #ffd98a; }
 
-/* Árvore da Brasa: 3 ramos lado a lado, faixas que abrem com os pontos gastos, notáveis redondos. */
-.tal-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.tal-corpo { display: grid; grid-template-columns: 1fr 240px; gap: 12px; align-items: start; }
-.tal-ramos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ramo-blood { --ramo: #c03a30; --ramo-claro: #ff9a8a; }
-.ramo-iron { --ramo: #8a9ab0; --ramo-claro: #d8e4f0; }
-.ramo-fury { --ramo: #e8742a; --ramo-claro: #ffc890; }
-.tal-ramo { padding: 8px 6px 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--ramo) 18%, #0e0b10), #0e0b10 140px); border: 1px solid #3a3038; border-top: 3px solid var(--ramo); }
-.tal-ramo h3 { margin: 0; text-align: center; font: 600 var(--fs-l) var(--t-titulo); color: var(--ramo-claro); }
-.tal-tema { margin: 0 0 6px; text-align: center; font-size: var(--fs-s); color: var(--po); min-height: 2.4em; }
-.tal-fileira { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; min-height: 66px; padding: 6px 0; }
-.tal-fileira::before { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: #2a2228; }
-.tal-fileira.acesa::before { background: var(--ramo); box-shadow: 0 0 6px var(--ramo); }
-.tal-fileira.trancada { opacity: 0.5; }
-.tal-fileira + .tal-fileira { border-top: 1px dashed #2a2228; }
-.tal-tranca { position: absolute; left: 3px; top: 2px; font-size: var(--fs-s); color: var(--bronze); letter-spacing: 0.02em; }
-.tal-no { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: radial-gradient(circle at 40% 35%, #2a2028, #0e0b10); border: 2px solid #4a4048; cursor: pointer; filter: grayscale(0.7) brightness(0.75); }
-.tal-no img { width: auto; height: auto; max-width: 28px; max-height: 28px; image-rendering: pixelated; }
-.tal-no.notavel { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #7a5a22; box-shadow: 0 0 0 2px #0e0b10, 0 0 0 3px #4a3a18; }
-.tal-no.notavel img { max-width: 36px; max-height: 36px; }
-.tal-no.livre { filter: none; border-color: #c8a060; }
-.tal-no.on { filter: none; border-color: var(--ramo); box-shadow: 0 0 8px color-mix(in srgb, var(--ramo) 60%, transparent); }
-.tal-no.notavel.on { border-color: #e8c060; box-shadow: 0 0 0 2px #0e0b10, 0 0 10px #e8c060; }
-.tal-no.foco, .tal-no:focus-visible { outline: 2px solid #fff3e0; outline-offset: 2px; }
-.tal-no[aria-disabled='true'] { cursor: default; }
-.tal-rank { position: absolute; right: -7px; bottom: -7px; padding: 0 3px; font-size: var(--fs-s); line-height: 14px; color: var(--osso); background: #0e0b10; border: 1px solid #4a4048; }
-.tal-no.on .tal-rank { color: #fff3e0; border-color: var(--ramo); }
-.tal-dica { position: sticky; top: 0; display: grid; gap: 4px; padding: 10px 12px; background: #0e0b10; border: 1px solid #3a3038; border-left: 3px solid var(--ramo, #4a4048); }
-.tal-dica b { font: 600 var(--fs-l) var(--t-titulo); color: #fff3e0; }
-.tal-dica p { margin: 0; font-size: var(--fs-m); line-height: 1.35; color: var(--osso); }
-.tal-dica .tal-falta { color: #ffb08a; font-size: var(--fs-s); }
-.tal-dica .tal-ok { color: #9ad88a; font-size: var(--fs-s); }
-@media (max-width: 760px) {
-  .tal-corpo { grid-template-columns: 1fr; }
-  .tal-ramos { gap: 4px; }
-  .tal-ramo { padding: 6px 2px 8px; }
-  .tal-tema { display: none; }
-  .tal-fileira { gap: 10px 8px; }
-  .tal-dica { position: sticky; bottom: 0; top: auto; z-index: 2; }
+/* ─────────────── Talentos (Tela do Herói), pelo esqueleto aprovado ───────────────
+   docs/auditoria/2026-12-10-ui/prototipo-talentos-2: os três ramos lado a lado numa mesa de 1080 × 684 que encolhe para
+   caber (nunca cresce), anéis tracejados por ramo, Votos em losango dourado no topo, os três números e os Votos feitos à
+   direita, "A árvore dá" embaixo. No celular em pé e no toque, um ramo por vez (abas). Dentro da mesa as medidas são em
+   px fixos: a mesa inteira escala junto. */
+.tela-corpo.tela-cheia.janela-talents > .janela-corpo { overflow: hidden; padding: 0; }
+.tal { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "topo topo" "palco numeros" "soma soma"; user-select: none; }
+.tal.um-ramo { grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "topo topo" "abas numeros" "palco numeros" "soma soma"; }
+.tal-topo { grid-area: topo; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 2px 24px 8px 28px; }
+.tal .poco { padding: 4px 12px; background: #120e18; border: 2px solid #3b3248; justify-content: flex-start; }
+.tal .poco.tem { border-color: var(--bronze); box-shadow: 0 0 12px #f07a2433; }
+.tal .poco .brasas img { width: 14px; height: 24px; }
+.tal .poco .conta { font-size: var(--fs-xl); }
+.tal .poco .conta small { display: block; font: 400 var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.tal-dica { margin: 0; flex: 1 1 220px; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.tal-ia { grid-area: palco; min-height: 0; overflow: auto; padding: 8px 24px; }
+.tal-abas { grid-area: abas; display: flex; justify-content: center; gap: 6px; padding: 0 12px 6px; }
+.tal-abas button { min-height: 44px; min-width: 96px; padding: 0 14px; cursor: pointer; background: #15111b; border: 2px solid #2e2440;
+  color: var(--pedra); font: 700 var(--fs-l) var(--t-titulo); }
+.tal-abas button.on { border-color: var(--cor); color: var(--osso); box-shadow: inset 0 -3px 0 var(--cor); }
+.tal-abas button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.tal-palco { grid-area: palco; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse 50% 50% at 50% 55%, #2a141055, transparent 80%); }
+.tal-caixa { position: relative; }
+.tal-mesa { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tal-linhas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tal-linhas line { stroke: #2e2440; stroke-width: 3; }
+.tal-linhas line.acesa { stroke: var(--cor); stroke-width: 4; filter: drop-shadow(0 0 3px var(--cor)); }
+.tal-linhas line.ou { stroke-dasharray: 4 4; }
+/* cada ramo cobre a mesa inteira: só o que é dele recebe o ponteiro */
+.tal-ramo { position: absolute; inset: 0; pointer-events: none; }
+.faixa-ramo { position: absolute; top: 0; bottom: 68px; border-left: 1px solid #2e244088; border-right: 1px solid #2e244088;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--cor) 10%, transparent), transparent 70%); }
+.tal .anel { position: absolute; height: 0; border-top: 2px dashed #3b3248; }
+.tal .anel.aberto { border-top-color: color-mix(in srgb, var(--cor) 55%, #3b3248); }
+/* a marca do anel fica na borda esquerda da faixa, fora do "−" (no canto de cima à direita do nó) */
+.tal .anel span { position: absolute; left: -14px; top: -13px; min-width: 30px; height: 24px; padding: 0 5px; display: grid; place-items: center;
+  font: 700 14px var(--t-titulo); background: #120e18; border: 2px solid #3b3248; color: var(--pedra); cursor: help; pointer-events: auto; }
+.tal .anel.aberto span { border-color: var(--cor); color: var(--osso); }
+.nome-ramo { position: absolute; bottom: 4px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.nome-ramo b { display: block; font: 400 48px/1 var(--t-display); color: var(--cor); text-shadow: 0 2px 0 #000; }
+.nome-ramo small { font: 14px var(--t-titulo); color: var(--osso); }
+/* os nós: comum (círculo), notável (círculo maior), Voto (losango dourado) */
+.tal-no { position: absolute; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; padding: 0;
+  cursor: pointer; pointer-events: auto; background: #120e18; border: 3px solid #3b3248; box-shadow: inset 0 0 10px #000; }
+.tal-no.notavel { width: 60px; height: 60px; border-width: 4px; border-color: #6e5f80; }
+.tal-no.voto { width: 58px; height: 58px; border-radius: 0; transform: translate(-50%, -50%) rotate(45deg); border: 4px solid #8a6a3a; background: #1b1410; }
+.tal-no img { width: auto; height: auto; max-width: 26px; max-height: 26px; image-rendering: pixelated; }
+.tal-no.notavel img { max-width: 34px; max-height: 34px; }
+.tal-no.voto img { max-width: 34px; max-height: 34px; transform: rotate(-45deg); }
+.tal-no b { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); min-width: 26px; padding: 0 3px; text-align: center;
+  font: 700 12px/15px var(--t-titulo); color: var(--pedra-clara); background: #0e0c12; border: 1px solid #3b3248; }
+.tal-no.aceso { border-color: var(--cor); box-shadow: inset 0 0 10px #000, 0 0 10px var(--cor); }
+.tal-no.voto.aceso { border-color: #ffc04a; box-shadow: 0 0 22px #ffc04a, inset 0 0 12px #f07a2466; background: #3a1e08; }
+.tal-no.aceso b { border-color: var(--cor); color: var(--osso); }
+.tal-no.cheio b { color: #ffc04a; }
+.tal-no.livre { border-color: #c4894a; animation: tal-pulsa 0.9s ease-in-out infinite alternate; }
+.tal-no.trancado img, .tal-no.semreq img { filter: grayscale(1) brightness(0.55); }
+.tal-no.trancado { opacity: 0.5; }
+.tal-no.anula { border-color: #ff7a6a; }
+.tal-no.voto.anula { border-color: #ff7a6a; box-shadow: 0 0 12px #ff7a6a66; }
+.tal-no.foco, .tal-no:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.tal-no.recebe.b0 { animation: tal-recebe0 0.4s ease-out; } .tal-no.recebe.b1 { animation: tal-recebe1 0.4s ease-out; }
+.tal-no.sai.b0 { animation: tal-sai0 0.35s ease-out; } .tal-no.sai.b1 { animation: tal-sai1 0.35s ease-out; }
+.tal .nega.b0 { animation: tal-nega0 0.25s; } .tal .nega.b1 { animation: tal-nega1 0.25s; }
+@keyframes tal-pulsa { from { box-shadow: inset 0 0 10px #000, 0 0 2px #ffc04a; } to { box-shadow: inset 0 0 10px #000, 0 0 14px #ffc04a; } }
+@keyframes tal-recebe0 { from { background: var(--cor); } } @keyframes tal-recebe1 { from { background: var(--cor); } }
+@keyframes tal-sai0 { from { box-shadow: 0 0 18px #ff7a6a; } } @keyframes tal-sai1 { from { box-shadow: 0 0 18px #ff7a6a; } }
+@keyframes tal-nega0 { 25% { translate: -4px 0; } 75% { translate: 4px 0; } } @keyframes tal-nega1 { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+/* sem movimento: o talento aberto fica com o brilho parado; o "não" vira um piscar de borda, sem tremer */
+@media (prefers-reduced-motion: reduce) {
+  .tal-no.livre { animation: none; box-shadow: inset 0 0 10px #000, 0 0 10px #ffc04a; }
+  .tal .nega.b0 { animation: tal-nega-cor0 0.6s; } .tal .nega.b1 { animation: tal-nega-cor1 0.6s; }
 }
+@keyframes tal-nega-cor0 { from { outline: 2px solid #ff7a6a; outline-offset: 2px; } } @keyframes tal-nega-cor1 { from { outline: 2px solid #ff7a6a; outline-offset: 2px; } }
+/* o "−" de cada talento comprado: tira 1 ponto, grátis; tracejado quando não dá (a carta diz o motivo) */
+.tal-tira { position: absolute; z-index: 2; width: 26px; height: 26px; transform: translate(-50%, -50%); padding: 0; display: grid; place-items: center;
+  cursor: pointer; pointer-events: auto; border-radius: 50%; background: #2a1408; border: 2px solid var(--bronze); color: var(--osso); font: 700 16px/1 var(--t-titulo); }
+.tal-tira:hover:not(.nao) { border-color: var(--brasa); color: #ffc04a; }
+.tal-tira.nao { background: #15111b; border-style: dashed; border-color: #6e5f80; color: var(--pedra); }
+.tal-tira:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* no toque o "−1" está na carta presa (o "−" pequeno ficaria abaixo dos 44 px) */
+@media (pointer: coarse) { .tal-tira { display: none; } }
+/* os três números e os Votos feitos */
+.tal .numeros { gap: 22px; padding: 0 24px 0 8px; }
+.tal-votos { border-top: 1px solid #2e2440; padding-top: 12px; display: grid; gap: 2px; }
+.tal-votos h3 { margin: 0 0 4px; font: 400 24px/1 var(--t-display); color: var(--bronze); }
+.tal-votos p { margin: 0; font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+.tal-votos .v { font: 700 var(--fs-l) var(--t-titulo); color: #ffc04a; }
+.tal-votos .fraq { color: #ff8a7a; }
+/* "A árvore dá" */
+.tal-soma { grid-area: soma; display: flex; align-items: center; gap: 22px; min-height: 64px; max-height: 120px; overflow-y: auto; padding: 10px 28px;
+  background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
+.tal-soma h3 { margin: 0; flex: none; font: 400 24px/1 var(--t-display); color: var(--bronze); white-space: nowrap; }
+.tal-soma .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.tal-soma .chip { padding: 3px 9px 3px 7px; border-left: 3px solid var(--bronze); background: #15111b; font: var(--fs-m) var(--t-titulo); color: var(--osso); }
+.tal-soma .chip.off { text-decoration: line-through; color: var(--pedra); border-left-color: #ff7a6a; }
+.tal-soma .chip.regra { color: #ffc04a; }
+.tal-soma .chip.voto { color: #ffc04a; border-left-color: #ffc04a; }
+.tal-soma .vazia { font: var(--fs-m) var(--t-texto); color: var(--pedra); }
+/* a carta do talento e a confirmação do Voto: ganho em verde, fraqueza e motivo em vermelho */
+#carta-talento .carta-afixos li.ganho, .tal-voto li.ganho { color: #7cf08a; }
+#carta-talento .carta-afixos li.falta, .tal-voto li.falta { color: #ff8a7a; }
+#carta-talento .carta-afixos li.nota, .tal-voto li.nota { color: var(--pedra); font-size: var(--fs-s); }
+.tal-voto { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: var(--fs-l) var(--t-texto); }
+/* celular em pé: tudo numa coluna que rola, a árvore com um ramo por vez na largura da tela */
+.retrato .tela-corpo.tela-cheia.janela-talents > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
+.retrato .tal, .retrato .tal.um-ramo { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "topo" "abas" "palco" "numeros" "soma"; }
+.retrato .tal-topo { padding: 4px 8px 8px; gap: 8px; }
+.retrato .tal-dica { flex-basis: 100%; }
+.retrato .tal-palco { overflow: visible; }
+.retrato .tal .numeros { flex-direction: row; flex-wrap: wrap; justify-content: space-around; gap: 12px; padding: 8px; }
+.retrato .tal-votos { flex-basis: 100%; }
+.retrato .tal-soma { flex-direction: column; align-items: flex-start; gap: 8px; max-height: none; padding: 10px 12px; }
 
 /* Glifos dos medalhões e talentos: contorno claro de 1 px (os glifos escuros, como lanças e gota, sumiam no fundo). */
 .skl .medalhao img, .tal-no img { filter: drop-shadow(1px 0 0 #d8ccb8) drop-shadow(-1px 0 0 #d8ccb8) drop-shadow(0 1px 0 #d8ccb8) drop-shadow(0 -1px 0 #d8ccb8); }

@@ -772,3 +772,30 @@ Formato: data — decisão — por quê.
   A imagem é `alt=""`: o nome acessível "… · Travado" fica no rótulo do botão (o `ItemSlot` não dizia). O teste confere os
   16 × 16, a escala inteira e o `pixelated`.
 - 2026-12-11 (usuário): marcar várias peças na bolsa para vender ou desmontar (pedido do usuário); esqueleto da F10 (`f8bca25`, `prototipo-marcar/`) "Aprovado". Decisões: Desfazer devolve o lote inteiro (uma linha na Lixeira); "Tudo pior que o equipado" inclui Primorosos, com confirmação; toque longo de 0,5 s parado entra no modo, mexer o dedo continua sendo arrastar.
+- **Tela de Talentos (2026-12-11, frente F12; esqueleto aprovado em `docs/auditoria/2026-12-10-ui/prototipo-talentos-2/`
+  e notas em `docs/auditoria/2026-12-10-f10/NOTAS-TALENTOS.md`)**:
+  - **Redistribuir por parte**: `resetTree` ganhou `part` (`talents` | `skills`; sem `part`, tudo, como antes). A tela de
+    Talentos tira só os nós (os Votos vão junto); a de Skills tira só os ranks (as Insígnias voltam para a bolsa). As
+    duas pagam pelo mesmo `payReset` (1 grátis por Era, depois ouro): redistribuir uma parte gasta o grátis da Era.
+  - **Motivo do "−" vem do worker com nomes e números**: `talentRefundWhy` dá `{ key, params }` (`tree.refund.ring`,
+    `.req`, `.reqAny`) e o snapshot leva `refundLock` por nó. Os motivos de trava (`tree.lock.req`, `.reqAny`) passaram a
+    dizer o nó e os pontos que faltam. A tela só troca ids por nomes.
+  - **Prévia absoluta por nó**: `buyPreview` e `refundPreview` (DPS, vida, defesa) prontos no snapshot, só onde a ação
+    cabe (o custo de calcular cai nos nós abertos e nos acesos). `statTotals[].off` marca o que um Voto feito apaga
+    (crítico com a Mão Firme); `VowWarning.pts` diz quantos pontos deixam de valer.
+  - **Posições de 3 nós da Fúria** (`classes.json`): `storm_edge` [13,55; 2], `ember_edge` [14,45; 2] e `conduit`
+    [14; 2,5], como no esqueleto. Antes Fio da Brasa e Condutor se sobrepunham na mesa. Só desenho; regra igual.
+  - **Pontos e Redistribuir numa faixa no topo do corpo**, não no cabeçalho da janela (a Tela do Herói é comum a todas as
+    abas). "IA do herói" virou um botão da tela de Talentos (abre a IA no lugar da árvore), provisório até ter casa.
+  - **Um ramo por vez** em `.retrato` e no toque (abas Sangue, Ferro e Fúria); no computador, os três lado a lado, com a
+    mesa encolhida para caber (nunca maior que 1:1). Em 1024 × 768 a mesa fica em ~0,6: o "−" fica com ~16 px (o clique
+    direito e o Delete no nó fazem o mesmo; no toque o "−1" está na carta presa e o "−" pequeno nem aparece).
+  - **Marca do anel na borda esquerda da faixa** (fora dela 14 px), e não perto da 1ª coluna como no esqueleto: ali o
+    "−" do nó logo abaixo cobria o número.
+  - **Carta do "−"** apoiada no nó junto com o "−" (não cobre o nó) e com a altura medida depois de desenhar.
+  - **Confirmação do Voto**: o Esc fecha só ela pela pilha de janelas do kit (F10); o foco vai a "Voltar" e volta ao
+    Voto ao fechar (o Modal do kit não move o foco).
+  - **Pontos de atenção por tipo**: o ponto em Skills só com ponto de skill e uma skill que sobe; em Talentos só com
+    ponto de Talento e um nó aberto.
+  - **Ícones**: `talentIcon(id)` quando a F8 entregar; até lá o glifo do 1º efeito (raio, fogo) ou do sub-ramo, e os
+    Votos pelo tema. Nada de emoji.

@@ -86,7 +86,7 @@ describe('Votos na ficha (ganho e fraqueza sempre juntos)', () => {
 });
 
 describe('avisos de Votos que se anulam', () => {
-  it('Mão Firme avisa quais nós de crítico comprados deixam de valer, antes e depois da compra', () => {
+  it('Mão Firme avisa quais nós de crítico comprados deixam de valer e quantos pontos, antes e depois da compra', () => {
     // Arrange
     const g = heroWith({ brute: 1, precision: 2 });
 
@@ -95,8 +95,8 @@ describe('avisos de Votos que se anulam', () => {
     const after = vowWarnings(withNode(g, 'vow_steady_hand'));
 
     // Assert
-    expect(before).toContainEqual({ vow: 'vow_steady_hand', bought: false, key: 'tree.warn.noCrit', ids: ['precision'] });
-    expect(after).toContainEqual({ vow: 'vow_steady_hand', bought: true, key: 'tree.warn.noCrit', ids: ['precision'] });
+    expect(before).toContainEqual({ vow: 'vow_steady_hand', bought: false, key: 'tree.warn.noCrit', ids: ['precision'], pts: 2 });
+    expect(after).toContainEqual({ vow: 'vow_steady_hand', bought: true, key: 'tree.warn.noCrit', ids: ['precision'], pts: 2 });
   });
 
   it('Pira Adormecida avisa os gatilhos de abate da build e briga com a Ruína em Cadeia', () => {
@@ -107,8 +107,8 @@ describe('avisos de Votos que se anulam', () => {
     const w = vowWarnings(g.char!).filter((x) => x.vow === 'vow_banked_ember');
 
     // Assert
-    expect(w).toContainEqual({ vow: 'vow_banked_ember', bought: false, key: 'tree.warn.bank', ids: ['node:corpse_burst'] });
-    expect(w).toContainEqual({ vow: 'vow_banked_ember', bought: false, key: 'tree.warn.vows', ids: ['vow_fuse'] });
+    expect(w).toContainEqual({ vow: 'vow_banked_ember', bought: false, key: 'tree.warn.bank', ids: ['node:corpse_burst'], pts: 0 });
+    expect(w).toContainEqual({ vow: 'vow_banked_ember', bought: false, key: 'tree.warn.vows', ids: ['vow_fuse'], pts: 0 });
   });
 
   it('a tela recebe os avisos e os números do texto de cada Voto', () => {

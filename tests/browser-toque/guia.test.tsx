@@ -68,7 +68,7 @@ describe('Ponto sem destino no celular, com toque de verdade', () => {
     await page.screenshot({ path: '../../art/raw/telas2/ponto-sem-destino-skills-toque-360.png' });
 
     // Assert
-    expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. Gaste o ponto em Talentos.');
+    expect(document.querySelector('.skl .sem-destino [role=status]')?.textContent).toBe('Rank 2 no nível 4. O ponto de Talento entra na árvore: gaste em Talentos.');
     expect(go.classList.contains('acao-btn')).toBe(true);
     expect(go.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });

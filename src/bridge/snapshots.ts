@@ -298,7 +298,8 @@ export interface TreeView {
   skillPoints: number;
   talentPoints: number;
   /** Pontos de Talento gastos em cada ramo, o anel atual e quantos faltam para o próximo (null: todos abertos). */
-  branches: { id: 'blood' | 'iron' | 'fury'; spent: number; ring: number; nextRing: number | null; need: number }[];
+  /** `vowIn`: pontos que faltam no ramo para o anel dos Votos (0: aberto). */
+  branches: { id: 'blood' | 'iron' | 'fury'; spent: number; ring: number; nextRing: number | null; need: number; vowIn: number }[];
   /** Votos que se anulam com a build (antes e depois da compra): texto em `key`, fontes afetadas em `ids`. */
   vowWarnings: VowWarning[];
   /** Pontos de Talento gastos, a soma dos efeitos por estatística dos nós comprados e os notáveis e Votos feitos. */
