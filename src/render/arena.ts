@@ -543,8 +543,9 @@ export class Arena {
     this.emberEdge.position.set(-EDGE_MARGIN, -EDGE_MARGIN);
     this.emberEdge.scale.set(EDGE_PX);
     this.emberEdge.visible = false;
-    // Manchas logo acima do piso: a escuridão da sala passa por cima delas como passa pelo chão.
-    this.world.addChildAt(this.stains.layer, this.world.getChildIndex(this.floor) + 1);
+    // Manchas logo depois da luz da sala, multiplicando: escurecem o chão já iluminado sem mudar o matiz. Embaixo da luz
+    // somada, o chão escurecido ficava só com o laranja dela e o acúmulo lia como aura (revisão da coordenação).
+    this.world.addChildAt(this.stains.layer, this.world.getChildIndex(this.lightAdd) + 1);
     this.fade.tint = 0x050208;
     this.fade.alpha = 0;
     // Rocha fora da sala bem apagada (a fumaça do ar da Era cobre a grade dos blocos); a vinheta do CSS escurece
@@ -2804,7 +2805,7 @@ export class Arena {
     const text = `x${n}${special ? '!' : ''}`;
     if (!full) { this.number(text, x, y - 46, color, false); return; }
     // A marca do estouro fica no chão até a sala acabar.
-    this.stains.add(x, y, STAIN_SCORCH, STAIN_BURST, this.rng.next());
+    this.stains.add(x, y, STAIN_SCORCH, STAIN_BURST, this.rng.next(), true);
     this.stainsBig++;
     // Completo: o "×N" e o ícone da skill num selo só, preso acima da heroína (no alto do mapa, longe dela, o ícone
     // sozinho lia como erro: "um ícone de espada meio perdido na tela").

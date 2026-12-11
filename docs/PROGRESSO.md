@@ -1082,6 +1082,12 @@ opcionais) e arte; nada em `src/sim` nem `src/data`. A simulação da árvore é
   queimada maior. Ficam num anel de 120 (60 com "Reduzir efeitos"), somem na troca de sala, sem passo por quadro. A arte é o
   estouro de sangue que já existia, passado para cinza tingível, engrossado e em poucos degraus de alfa (pixel duro, na
   densidade dos monstros HD). Vitrine `tests/browser/manchas.test.ts` (enxame e pico, 1440 e 360). Falta: o banco pico com a CPU 4×.
+  Revisão da coordenação: no enxame o acúmulo virava uma nuvem laranja e magenta que lia como aura. A causa era a ordem:
+  a mancha ficava embaixo da luz somada da sala, e o chão escurecido ficava só com o laranja da luz. Agora a mancha vem
+  depois da luz e multiplica (só escurece, sem mudar o matiz). As cores viraram tons médios quase sem saturação, com alfa
+  0,35 (a marca queimada 0,45), 8 poses em quartos de volta e um pouco de tamanho e deslocamento. Uma grade de ocupação
+  (2 por casa de 8 px) espalha a mancha nova para a casa vizinha quando a casa enche, e a poça cresce para fora em vez de
+  virar um borrão preto. Capturas `F3b-capturas/manchas-v2-antes|manchas-v2-depois`.
 - **Contagem na sala de enxame** (ideia 1): o quadro do enxame traz `n` (crias mortas) e `of` (total) no `EventView`,
   e o HUD mostra "Crias 28/52" com o ícone do evento e uma barra violeta no trilho das salas, mais o aviso "Enxame! 52
   crias vêm aí" quando a sala abre. Testes: os números batem com a simulação e a mesma semente dá os mesmos números
