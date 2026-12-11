@@ -14,14 +14,14 @@ export type SfxName =
   | 'hit' | 'crit' | 'kill' | 'boss' | 'death' | 'heal'
   | 'drop0' | 'drop1' | 'drop2' | 'charge' | 'material' | 'level' | 'unlock' | 'click'
   | 'elite' | 'rare' | 'better' | 'burst'
-  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block' | 'swarm' | 'conjure';
+  | 'zap' | 'boom' | 'shard' | 'ember' | 'summon' | 'chain' | 'clear' | 'mass' | 'drop3' | 'merchant' | 'pyre' | 'block' | 'swarm' | 'conjure' | 'forge' | 'affix' | 'forgeT1';
 
 export interface Volumes { master: number; sfx: number; loot: number; muted: boolean }
 
 type Wave = OscillatorType;
 interface Note { f: number; t: number; d: number; wave?: Wave; to?: number; g?: number }
 
-const LOOT: ReadonlySet<SfxName> = new Set(['drop0', 'drop1', 'drop2', 'drop3', 'charge', 'material', 'level', 'unlock', 'better', 'clear', 'merchant']);
+const LOOT: ReadonlySet<SfxName> = new Set(['drop0', 'drop1', 'drop2', 'drop3', 'charge', 'material', 'level', 'unlock', 'better', 'clear', 'merchant', 'forge', 'affix', 'forgeT1']);
 /** Intervalo mínimo entre repetições do mesmo som (evita metralhadora de bipes em hordas). */
 const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
   hit: 45, crit: 60, kill: 55, material: 80, heal: 200, elite: 90, rare: 120, burst: 70, better: 300,
@@ -31,7 +31,7 @@ const MIN_GAP_MS: Partial<Record<SfxName, number>> = {
 
 /** Prioridade no teto de vozes: chefe e morte > drop e marcos > abate > crítico > golpe. */
 export const PRIORITY: Readonly<Record<SfxName, number>> = {
-  boss: 5, death: 5, drop3: 5, pyre: 5, mass: 4,
+  forgeT1: 5, forge: 3, affix: 3, boss: 5, death: 5, drop3: 5, pyre: 5, mass: 4,
   drop2: 4, better: 4, drop1: 4, level: 4, unlock: 4, rare: 4, clear: 4, merchant: 4, swarm: 4,
   elite: 3, kill: 3, burst: 3, material: 3, chain: 3, conjure: 3,
   charge: 4, drop0: 2, crit: 2, heal: 2, zap: 2, boom: 2, shard: 2, ember: 2, summon: 2, block: 2,
@@ -55,6 +55,17 @@ function sound(name: SfxName, rnd: number): Note[] {
     // Comum: um toque baixo de madeira. Abrasado: a nota sobe enquanto a luz junta.
     case 'drop0': return [{ f: 330, to: 440, t: 0, d: 0.05, wave: 'triangle', g: 0.22 }];
     case 'charge': return [{ f: 150, to: 600, t: 0, d: 0.85, wave: 'triangle', g: 0.22 }, { f: 300, to: 1200, t: 0, d: 0.85, wave: 'sine', g: 0.12 }];
+    // Forja (a Bancada chama pelos nomes de `forgeCues`): martelo na bigorna; um toque por afixo; sino do T1.
+    case 'forge': return [
+      { f: 110, to: 70, t: 0, d: 0.12, wave: 'square', g: 0.3 }, { f: 880, to: 660, t: 0, d: 0.05, wave: 'square', g: 0.2 },
+      { f: 1760, t: 0.01, d: 0.18, wave: 'triangle', g: 0.25 },
+    ];
+    case 'affix': return [{ f: 988, t: 0, d: 0.07, wave: 'triangle', g: 0.35 }, { f: 1319, t: 0.03, d: 0.09, wave: 'sine', g: 0.25 }];
+    case 'forgeT1': return [
+      { f: 165, t: 0, d: 0.4, wave: 'sine', g: 0.35 }, { f: 659, t: 0, d: 0.6, wave: 'sine', g: 0.45 },
+      { f: 988, t: 0.05, d: 0.5, wave: 'triangle', g: 0.3 }, { f: 1319, t: 0.12, d: 0.12, wave: 'triangle', g: 0.3 },
+      { f: 1976, t: 0.2, d: 0.55, wave: 'sine', g: 0.35 },
+    ];
     case 'drop1': return [{ f: 660, t: 0, d: 0.08, wave: 'triangle' }, { f: 880, t: 0.07, d: 0.12, wave: 'triangle' }];
     case 'drop2': return [
       { f: 523, t: 0, d: 0.1, wave: 'triangle' }, { f: 659, t: 0.08, d: 0.1, wave: 'triangle' },

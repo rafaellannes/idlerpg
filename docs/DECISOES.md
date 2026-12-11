@@ -1070,3 +1070,7 @@ Formato: data — decisão — por quê.
     lançador.
 
 - 2026-12-11 (F3): a seta "melhor que o equipado" segue a regra de escala dos sprites (nearest só em resolução múltipla de 4).
+
+- 2026-12-11 (F3, forja): sons `forge`, `affix` e `forgeT1` em `src/audio/sfx.ts`; a Bancada (F10b) chama por
+  `forgeCues(tiers)` de `src/audio/layers.ts`, que também dá o tempo da linha de cada afixo (`forgeRevealDelay`). A parte
+  de tela (afixos um a um, antes e depois, flash do T1) é da F10b.
