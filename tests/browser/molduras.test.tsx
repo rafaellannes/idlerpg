@@ -57,6 +57,7 @@ describe('molduras do kit no navegador (lote C da F8)', () => {
 
     // Assert
     expect(unreachable(buttons)).toEqual([]);
+    expect(labelsOnRim()).toEqual([]);
   });
 
   it.each(TELAS)('cartão de morte com um aviso na tela ($tela)', async ({ tela, w, h }) => {
@@ -108,7 +109,7 @@ describe('molduras do kit no navegador (lote C da F8)', () => {
     expect(seen).toEqual([true, true, true]);
   });
 
-  it.each(TELAS)('modal de confirmação com voltar, ação e perigo ($tela)', async ({ tela, w, h }) => {
+  it.each(TELAS)('modal de confirmação que destrói: manter em brasa, fechar comum, apagar em sangue ($tela)', async ({ tela, w, h }) => {
     // Arrange
     const { c, state } = await hud(w, h);
     const close = () => undefined;
@@ -118,8 +119,8 @@ describe('molduras do kit no navegador (lote C da F8)', () => {
       <RuntimeProvider value={{ client: c, sfx: null }}>
         <div class="jogo"><div class="hud-raiz"><BottomBlock state={state} /></div>
           <Modal title={t('settings.wipeTitle')} onClose={close} actions={<>
-            <Button onClick={close}>{t('settings.wipeNo')}</Button>
-            <Button primary onClick={close}>{t('act.close')}</Button>
+            <Button primary onClick={close}>{t('settings.wipeNo')}</Button>
+            <Button onClick={close}>{t('act.close')}</Button>
             <Button danger onClick={close}>{t('settings.wipeYes')}</Button>
           </>}>
             <p>{t('settings.wipeText')}</p>
@@ -133,6 +134,34 @@ describe('molduras do kit no navegador (lote C da F8)', () => {
 
     // Assert
     expect(unreachable(buttons)).toEqual([]);
+    expect([...document.querySelectorAll<HTMLElement>('.modal-actions .btn')].map(frame)).toEqual(['botao-brasa', 'botao', 'botao-sangue']);
+  });
+
+  it.each(TELAS)('galeria de botões: comum, principal, perigo, apagado, ligado e o do Covil ($tela)', async ({ tela, w, h }) => {
+    // Arrange
+    await arrange(w, h);
+    const noop = () => undefined;
+
+    // Act
+    render(
+      <div class="janela" style="padding: 24px; display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px; align-items: center; background: #0d0b10;">
+        <Button onClick={noop}>{t('settings.wipeNo')}</Button>
+        <Button primary onClick={noop}>{t('act.close')}</Button>
+        <Button danger onClick={noop}>{t('settings.wipeYes')}</Button>
+        <Button disabled onClick={noop}>{t('act.close')}</Button>
+        <Button pressed onClick={noop}>{t('act.close')}</Button>
+        <Button small onClick={noop}>{t('act.close')}</Button>
+        <div class="mp-covil"><Button primary onClick={noop}>{t('maps.lair.enter', { level: 12 })}</Button></div>
+        <div class="mp-covil"><Button primary disabled onClick={noop}>{t('maps.lair.enter', { level: 12 })}</Button></div>
+      </div>,
+      host(),
+    );
+    const buttons = await settle('.btn', 8);
+    await page.screenshot({ path: `${OUT}/botoes-${tela}.png` });
+
+    // Assert: cada papel com a sua peça (a base com :is ganhava das classes de papel e tudo saía de ferro)
+    expect(buttons.map(frame)).toEqual(['botao', 'botao-brasa', 'botao-sangue', 'botao-off', 'botao-aceso', 'botao', 'botao-violeta', 'botao-off']);
+    expect(buttons.map((b) => getComputedStyle(b).opacity)).toEqual(Array(8).fill('1'));
   });
 });
 
@@ -189,6 +218,32 @@ async function settle(sel: string, n: number): Promise<HTMLElement[]> {
     await new Promise((r) => setTimeout(r, 30));
   }
   throw new Error(`faltou ${sel}`);
+}
+
+/**
+ * Nome e número de cada ferramenta da Bancada que passam do aro do botão (8 px de cada lado: contorno, aro e sulco) ou
+ * que ficam debaixo do ícone.
+ */
+function labelsOnRim(): string[] {
+  return [...document.querySelectorAll<HTMLElement>('.bc-ferr')].flatMap((tile) => {
+    const box = tile.getBoundingClientRect();
+    const icon = tile.querySelector('img')?.getBoundingClientRect();
+    return [...tile.querySelectorAll<HTMLElement>('b, small')].flatMap((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      const underIcon = icon && !(r.right <= icon.left || r.left >= icon.right || r.bottom <= icon.top || r.top >= icon.bottom);
+      return [
+        ...(r.left < box.left + 8 || r.right > box.right - 8 ? [`${el.textContent}: ${Math.round(r.left - box.left)} a ${Math.round(box.right - r.right)} px do aro`] : []),
+        ...(underIcon ? [`${el.textContent}: debaixo do ícone`] : []),
+      ];
+    });
+  });
+}
+
+/** A peça da moldura do botão (o arquivo do border-image do ::before), sem caminho nem extensão. */
+function frame(el: HTMLElement): string {
+  return getComputedStyle(el, '::before').borderImageSource.match(/([\w-]+)\.png/)?.[1] ?? 'nenhuma';
 }
 
 const inside = (r: DOMRect) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;

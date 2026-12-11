@@ -2642,3 +2642,17 @@ button.ins-encaixe { cursor: pointer; }
 .hud-raiz .death-card { border: 28px solid; border-image: url('../assets/ui/morte.png') 14 fill / 28px / 0 stretch; background: none; padding: 0 4px 2px; }
 .hud-raiz .death-card h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xl); }
 .hud-raiz .death-card h3::before { content: ''; flex: none; width: 18px; height: 18px; background: url('../assets/ui/caveira.png') 0 0 / 18px 18px no-repeat; image-rendering: pixelated; }
+/* em pé e estreito (celular): seis ferramentas numa fileira davam ~52 px a cada uma, e "Polimento" passava do aro.
+   Duas fileiras de três, com o ícone em cima do nome (ao lado não cabe: os ícones largos cobriam o número) */
+@media (max-width: 520px) {
+  .retrato .bc-prateleira { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .retrato .bc-ferr { padding: 4px 10px; }
+}
+/* Covil: a ação principal em violeta, a cor das runas e da Ruptura (brasa com texto violeta não servia) */
+.mp-covil .btn-primary::before { border-image-source: url('../assets/ui/botao-violeta.png'); }
+.mp-covil .btn-primary:hover:not(:disabled)::before { border-image-source: url('../assets/ui/botao-violeta-claro.png'); }
+.mp-covil .btn-primary:active:not(:disabled)::before { border-image-source: url('../assets/ui/botao-violeta-baixo.png'); }
+.mp-covil .btn-primary { color: #f4e4ff; text-shadow: 1px 1px 0 #1c0e2c; box-shadow: 0 0 10px #c07af055; }
+.mp-covil .btn:disabled { opacity: 1; box-shadow: none; }
+.mp-covil .btn-primary:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
+.mp-covil .btn-primary:disabled { color: #6e5f80; text-shadow: none; }

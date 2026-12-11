@@ -1157,3 +1157,17 @@ Formato: data — decisão — por quê.
   A fornalha e o ouro ganharam 44 × 39 fixos com `object-fit: none` em vez de `auto`: um ícone atrasado não pode mexer no
   layout abaixo dele. O teste simula a arte atrasada (imagens que nunca respondem) em vez de esperar o carregamento, que
   esconderia o defeito.
+- **2026-12-11 — Lote C da F8 (botões, avisos, modal e cartão de morte).**
+  - **À mão, com 0 gerações:** peças de UI pequenas saem mais limpas de um mapa de caracteres que do gerador, e o mapa
+    versionado deixa refazer.
+  - **2 px de tela por pixel**, como a `janela.png`: 1× e 2× misturados na mesma tela dão cara de IA. Por isso o modal e
+    o cartão de morte também ficam com 28 px no retrato.
+  - **Uma borda por papel:** comum, principal (brasa), perigo (sangue), apagado e escolhido (aceso). O modal usa a
+    moldura das janelas, e o cartão de morte é a mesma moldura em sangue seco.
+  - **Moldura do botão num `::before` atrás do texto**, para o tamanho dos botões não mudar. A base usa `:where`: com
+    `:is`, ela herdava a especificidade de `.modal .modal-fechar`, ganhava das classes de papel e tudo saía de ferro.
+  - **Numa confirmação que destrói, "Manter" é o principal** (brasa), "Apagar" fica em sangue e "Fechar" é comum. Pedido
+    da coordenação: o "Fechar" em brasa competia com o "Apagar".
+  - **Covil:** botão violeta com texto lilás claro. Texto violeta sobre brasa não lia.
+  - **Bancada em retrato até 520 px:** ferramentas em 3 colunas, com o ícone em cima do rótulo. "Polimento" encostava
+    nos cantos, e com o ícone ao lado os ícones largos cobriam os números.

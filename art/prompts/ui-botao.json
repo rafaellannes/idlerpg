@@ -1,5 +1,5 @@
 {
-  "nota": "Botão de ferro do kit, à mão pixel a pixel (lote C da F8): nove-fatias de 16×16 com fatia de 7 px, mostrado a 2 px de tela por pixel (borda de 14 px), a densidade da moldura das janelas (janela.png). O motivo é o da janela em ponto pequeno: uma placa triangular de ferro com borda de bronze em cada canto e um cravo de 2×2 no meio dela; entre os cantos, contorno preto, aro de bronze (claro em cima e à esquerda, escuro embaixo e à direita), sulco escuro e a face de ferro com a linha clara em cima e a sombra embaixo. Cores tiradas da janela.png. Os estados e os papéis são o mesmo mapa com as cores trocadas (variantes): claro no hover, apertado (luz invertida), apagado, brasa (ação principal: aro e cravos em brasa, face de brasa escura), sangue (perigo) e escolhido (a ferramenta da Bancada, o botão ligado: aro e cravos em brasa sobre o ferro). node scripts/art/mapa-px.mjs art/prompts/ui-botao.json",
+  "nota": "Botão de ferro do kit, à mão pixel a pixel (lote C da F8): nove-fatias de 16×16 com fatia de 7 px, mostrado a 2 px de tela por pixel (borda de 14 px), a densidade da moldura das janelas (janela.png). O motivo é o da janela em ponto pequeno: uma placa triangular de ferro com borda de bronze em cada canto e um cravo de 2×2 no meio dela; entre os cantos, contorno preto, aro de bronze (claro em cima e à esquerda, escuro embaixo e à direita), sulco escuro e a face de ferro com a linha clara em cima e a sombra embaixo. Cores tiradas da janela.png. Os estados e os papéis são o mesmo mapa com as cores trocadas (variantes): claro no hover, apertado (luz invertida), apagado, brasa (ação principal: aro e cravos em brasa, face de brasa escura), sangue (perigo), violeta (o Covil, a cor das runas e da Ruptura) e escolhido (a ferramenta da Bancada, o botão ligado: aro e cravos em brasa sobre o ferro). node scripts/art/mapa-px.mjs art/prompts/ui-botao.json",
   "saida": "src/assets/ui/botao.png",
   "fatia": [
     7,
@@ -153,6 +153,48 @@
         "h": "#3e2a1e",
         "f": "#2a1a12",
         "n": "#1c110b"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-violeta.png",
+      "cores": {
+        "K": "#9a5ad0",
+        "g": "#3a1a50",
+        "O": "#e0b8ff",
+        "P": "#9a5ad0",
+        "L": "#c07af0",
+        "c": "#5a2a80",
+        "h": "#4a2a6a",
+        "f": "#2a1640",
+        "n": "#1c0e2c"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-violeta-claro.png",
+      "cores": {
+        "K": "#c07af0",
+        "g": "#4a2a6a",
+        "O": "#f4e4ff",
+        "P": "#c07af0",
+        "L": "#e0b8ff",
+        "c": "#6a3a9a",
+        "h": "#5a3a80",
+        "f": "#34204e",
+        "n": "#24123a"
+      }
+    },
+    {
+      "arquivo": "src/assets/ui/botao-violeta-baixo.png",
+      "cores": {
+        "K": "#6a3a9a",
+        "g": "#2a1640",
+        "O": "#c07af0",
+        "P": "#6a3a9a",
+        "L": "#5a2a80",
+        "c": "#c07af0",
+        "h": "#1c0e2c",
+        "f": "#26143a",
+        "n": "#4a2a6a"
       }
     }
   ]

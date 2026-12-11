@@ -539,3 +539,47 @@ Pedido da coordenação, a partir do levantamento do que ainda era desenhado por
     atlas já usa. Depois vem a troca #09080d → #09080b, que resolve um empate do `png8.mjs`. As peças antigas do Salão
     ficam iguais às do master, pixel a pixel. No 32e241d eram 5454 px trocados em 35 peças.
   - **Gasto:** 3 gerações; 33 no lote. Saldo 374,75.
+
+## Lote C da F8: botões, avisos, modal e cartão de morte (2026-12-11)
+
+- **Feito à mão, 0 gerações.** `scripts/art/mapa-px.mjs` desenha cada peça a partir de um mapa de caracteres e uma
+  paleta, em `art/prompts/ui-*.json`. A opção `variantes` gera o mesmo mapa com cores trocadas.
+- **Densidade:** 2 px de tela por pixel em todas as peças novas, a mesma da `janela.png`. Nenhuma cai para 1× no
+  retrato.
+- **Peças** (`src/assets/ui/`):
+  - `botao.png`, 16×16, fatia 7: ferro com placa e cravo em cada canto, o motivo da janela em ponto pequeno.
+    Variantes: `-claro` (passar o mouse), `-baixo` (apertado), `-off` (apagado), `-brasa`, `-brasa-claro`,
+    `-brasa-baixo`, `-sangue`, `-sangue-claro`, `-aceso` (escolhido), `-violeta`, `-violeta-claro` e
+    `-violeta-baixo`;
+  - `aviso.png`, 16×12, fatias 4/6: placa presa por duas braçadeiras de bronze, com um pixel de luz em cada cravo;
+  - `gema-info`, `gema-bom`, `gema-alerta` e `gema-dica`, 8×8: a gema do tipo de aviso, no lugar da faixa colorida;
+  - `fechar.png` e `fechar-claro.png`: X de osso com contorno de 1 px;
+  - `caveira.png`, 9×9, no título do cartão de morte;
+  - `morte.png`: a `janela.png` com 11 cores trocadas de bronze e brasa para sangue seco
+    (`art/prompts/retoque-moldura-morte.json`).
+- **Uma borda por papel:**
+
+  | Papel | Peça |
+  | --- | --- |
+  | Comum | `botao` |
+  | Principal | `botao-brasa` |
+  | Perigo | `botao-sangue` |
+  | Apagado | `botao-off` |
+  | Escolhido | `botao-aceso` |
+  | Principal no Covil | `botao-violeta` |
+  | Aviso | `aviso` + gema |
+  | Modal | `janela`, 28 px |
+  | Cartão de morte | `morte`, 28 px, + caveira |
+
+  Numa confirmação que destrói, manter é o principal; apagar fica em sangue.
+- **CSS:**
+  - a moldura do botão é um `::before` atrás do texto (`isolation: isolate`, `z-index: -1`), então os botões mantêm o
+    tamanho;
+  - a regra base usa `:where`, com especificidade 0, para cada papel ganhar só pela classe;
+  - na Bancada em retrato até 520 px, as ferramentas ficam em 3 colunas, com o ícone em cima do rótulo.
+- **Vitrine:** `tests/browser/molduras.test.tsx`, capturas em `art/raw/molduras/` (o antes em
+  `art/raw/molduras-antes/`).
+- **Para depois:**
+  - abas e menu do HUD com a mesma peça (lote C2);
+  - borda da carta do item, depois da versão de teste;
+  - HUD escalado por `transform` em 1440×900, que borra a pixel art (passado à F10).

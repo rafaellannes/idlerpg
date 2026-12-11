@@ -202,7 +202,8 @@ function WipeConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfirm:
     <Modal title={t('settings.wipeTitle')} onClose={onCancel}
       actions={<>
         <Button danger disabled={!ok} onClick={onConfirm}>{t('settings.wipeYes')}</Button>
-        <Button onClick={onCancel}>{t('settings.wipeNo')}</Button>
+        {/* numa confirmação que destrói, a ação principal (brasa) é manter; apagar fica em sangue */}
+        <Button primary onClick={onCancel}>{t('settings.wipeNo')}</Button>
       </>}>
       <p>{t('settings.wipeText')}</p>
       <Campo label={t('settings.wipeType', { w: WIPE_WORD })} value={typed} onInput={setTyped} autoFocus
