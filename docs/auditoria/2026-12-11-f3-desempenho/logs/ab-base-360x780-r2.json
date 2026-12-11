@@ -1,0 +1,77 @@
+[
+  {
+    "cpuThrottle": 4,
+    "view": "360x780",
+    "gl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scenario": "pico",
+    "count": 200,
+    "frames": 1466,
+    "fpsMean": 146.4,
+    "fps1pctLow": 31.7,
+    "frameMaxMs": 50.1,
+    "frameP95Ms": 13.8,
+    "monstersInFrame": 200,
+    "fxPerTickMax": 250,
+    "fxPerTickMean": 18.5,
+    "simTick": {
+      "type": "ticks",
+      "n": 145,
+      "mean": 0.6689655236129103,
+      "p95": 1.300000011920929,
+      "max": 10.5
+    },
+    "arena": {
+      "bossDying": 0,
+      "beams": 1,
+      "floorTint": 10273535,
+      "heroTint": 13397614,
+      "heat": 0,
+      "emberEdge": 0,
+      "time": 17.75550000000019,
+      "fade": 0,
+      "effects": 81,
+      "fadeEffects": 0,
+      "badgeOn": 1,
+      "badgeDx": -0.21744292357243467,
+      "badgeDy": -45.53443762872615,
+      "badgeFramed": 1,
+      "monsters": 200,
+      "monstersHd": 200,
+      "corpses": 3,
+      "roomHd": 4,
+      "hitStop": 0,
+      "trauma": 0.66025,
+      "kicked": 7.421550000000002,
+      "trigDrawn": 0,
+      "trigSeen": 114,
+      "chainLabels": 0,
+      "sparks": 0,
+      "burstLight": 5,
+      "burstMedium": 9,
+      "burstFull": 4,
+      "bank": 0,
+      "pyre": 0,
+      "vowMarks": 0,
+      "blocks": 0,
+      "heroClip": 3
+    },
+    "onFrameMs": {
+      "n": 101,
+      "mean": 4.12,
+      "p95": 17.4,
+      "p99": 32.2,
+      "max": 34
+    },
+    "drawMs": {
+      "n": 1467,
+      "mean": 5.91,
+      "p95": 11.8,
+      "p99": 15.2,
+      "max": 29.5
+    },
+    "heapMB": 71,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]
