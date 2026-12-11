@@ -83,7 +83,9 @@ describe('snapshot da prateleira', () => {
 
     const shelf = buildState(g, []).shop!.shelf;
 
-    expect(shelf).toEqual({ offers: shelfOffers(g.s, g.char!).map((id) => ({ id, family: family(id) })), price, sold: true });
+    // `fits` e `params` (o "Cabe em" e a descrição da tela) têm propriedade própria em tests/sim/merchantView.test.ts
+    expect({ ...shelf, offers: shelf.offers.map(({ id, family: f }) => ({ id, family: f })) })
+      .toEqual({ offers: shelfOffers(g.s, g.char!).map((id) => ({ id, family: family(id) })), price, sold: true });
   });
 });
 

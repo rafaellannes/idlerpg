@@ -542,7 +542,7 @@ export interface StateSnapshot {
   bench: BenchView | null;
   /** Crisol (recombinador): seleção, peças que entram, afixos para manter, prévia e o resultado da última fusão. */
   crucible: CrucibleView;
-  vendor: { id: string; price: number }[];
+  vendor: { id: 'polish' | 'reforge' | 'ascension'; price: number }[];
   /**
    * Trocas com taxa fixa no Mercador: `give` de `from` vira `get` de `to`; `max` = quantas dá para fazer agora.
    * Insígnias: `give` iguais viram 1 à escolha (`owned` com quantas trocas cada uma permite; `all` = as que dá para receber).
@@ -562,7 +562,11 @@ export interface StateSnapshot {
   shop: {
     areas: { key: string; level: number }[]; area: string; items: { index: number; price: number; bought: boolean; item: ItemView }[]; refreshIn: number;
     /** Prateleira de Insígnias: uma oferta por família, o preço e se a deste mapa já foi levada. */
-    shelf: { offers: { id: string; family: 'force' | 'element' | 'trigger' }[]; price: number; sold: boolean };
+    /**
+     * Prateleira de Insígnias (uma por mapa): uma oferta de cada família, com os números da descrição (`params`) e as skills
+     * da barra em que cabe (`fits`, ids na ordem da barra); `sold` = a desta rodada já foi levada.
+     */
+    shelf: { offers: { id: string; family: 'force' | 'element' | 'trigger'; params: Record<string, number>; fits: string[] }[]; price: number; sold: boolean };
     /**
      * Aposta na área mostrada: preço, apostas que restam até renovar, a chance de cada raridade (soma 1; a mesma do
      * sorteio) e os espaços que dá para escolher.
@@ -580,7 +584,8 @@ export interface StateSnapshot {
   };
   trades: {
     rates: { id: TradeId; from: string; give: number; to: string; get: number; have: number; max: number }[];
-    insignia: { give: number; owned: { id: string; count: number; max: number }[]; all: string[] };
+    /** Troca de Insígnias iguais: quantas dar, as guardadas (com quantas trocas cabem) e todas, com a família (o metal do medalhão). */
+    insignia: { give: number; owned: { id: string; count: number; max: number }[]; all: { id: string; family: InsigniaFamily }[] };
   };
   toasts: Toast[];
   death: DeathSummary | null;

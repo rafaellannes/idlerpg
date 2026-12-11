@@ -1085,7 +1085,12 @@ function shopView(g: Game, c: Character): StateSnapshot['shop'] {
     items: area ? stockOf(g.s, area).map((e) => ({ index: e.index, price: e.price, bought: e.bought, item: itemView(g, e.item, true) })) : [],
     refreshIn: DATA.economy.shop.refreshMaps - g.s.shop.maps,
     shelf: {
-      offers: shelfOffers(g.s, c).map((id) => ({ id, family: DATA.insigniaById.get(id)!.family })),
+      // "Cabe em": as skills da barra que aceitam a oferta, pela mesma regra dos encaixes (insigniaFits)
+      offers: shelfOffers(g.s, c).map((id) => {
+        const ins = DATA.insigniaById.get(id)!;
+        const fits = loadoutSkills(c).filter((r): r is NonNullable<typeof r> => r !== null && insigniaFits(ins, r.def)).map((r) => r.def.id);
+        return { id, family: ins.family, params: insigniaParams(id), fits };
+      }),
       price: DATA.economy.insigniaShelf.price, sold: g.s.shop.shelfAt === c.stats.maps,
     },
     gamble: area ? {
@@ -1118,7 +1123,7 @@ function tradesView(g: Game): StateSnapshot['trades'] {
       give,
       owned: DATA.insignias.insignias.map((x) => ({ id: x.id, count: g.eco.balance(`ins:${x.id}`) }))
         .filter((x) => x.count > 0).map((x) => ({ ...x, max: Math.floor(x.count / give) })),
-      all: DATA.insignias.insignias.map((x) => x.id),
+      all: DATA.insignias.insignias.map((x) => ({ id: x.id, family: x.family })),
     },
   };
 }

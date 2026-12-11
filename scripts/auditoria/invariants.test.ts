@@ -131,7 +131,7 @@ describe('auditoria: economia pelo Game.apply (sequências aleatórias de comand
         () => (pick ? { type: 'disenchant', itemId: pick.id, confirm: true } : null),
         () => ({ type: 'undoTrash', index: op % Math.max(1, g.s.trash.length) }),
         () => (pick ? { type: 'craft', recipe: RECIPES[op % 4]!, itemId: pick.id, confirm: true } : null),
-        () => ({ type: 'buy', id: (['polish', 'reforge', 'ascension', 'insignia'] as const)[op % 4]! }),
+        () => ({ type: 'buy', id: (['polish', 'reforge', 'ascension'] as const)[op % 3]! }),
         () => (pick ? { type: 'equip', itemId: pick.id } : null),
         () => ({ type: 'unequip', slot: (['weapon', 'helm', 'chest', 'ring1'] as const)[op % 4]! }),
         () => ({ type: 'sellAll', rarityMax: op % 3 }),

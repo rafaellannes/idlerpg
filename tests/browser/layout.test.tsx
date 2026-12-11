@@ -669,6 +669,46 @@ describe('peças travadas nas listas (Bancada, Crisol e Mercador): o cadeado da 
   });
 });
 
+describe('Prateleira de Insígnias no Mercador (esqueleto prototipo-insignias, "Mercador · Prateleira")', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetMerchant(); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'computador-baixo', w: 1280, h: 720 },
+    { tela: 'celular-em-pe', w: 360, h: 780 },
+  ])('as três ofertas, os medalhões da troca e os botões cabem na largura, sem cortar texto, e recebem o clique ($tela)', async ({ tela, w, h }) => {
+    // Arrange: 7 Insígnias da Brutalidade guardadas (a troca aparece)
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    mountMerchant(merchantState());
+    await fontsLoaded();
+
+    // Act
+    const shelf = await waitFor(() => document.querySelector<HTMLElement>('.mc-insignias'));
+    const offers = [...shelf.querySelectorAll<HTMLElement>('.mc-ins-oferta')];
+    const buttons = [...shelf.querySelectorAll<HTMLElement>('.mc-ins-comprar, .mc-ins-troca .ins-medalhao, .mc-ins-troca .btn')];
+    const arts = [...shelf.querySelectorAll<HTMLImageElement>('.ins-medalhao img.arte')];
+    await waitFor(() => (arts.every((a) => a.complete) ? true : null));
+    offers[0]!.scrollIntoView({ block: 'start' });
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-prateleira-${tela}.png` });
+    const clipped = [...shelf.querySelectorAll<HTMLElement>('.mc-ins-nome, .mc-ins-diz, .mc-ins-cabe, .mc-ins-comprar')]
+      .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent);
+    const offerBoxes = offers.map((o) => o.getBoundingClientRect());
+    const overlap = offerBoxes.some((a, i) => offerBoxes.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+    const blurry = arts.filter((a) => getComputedStyle(a).imageRendering !== 'pixelated').length;
+
+    // Assert
+    expect(offers).toHaveLength(3);
+    expect(outside([...offers, ...buttons])).toEqual([]);
+    expect(covered(buttons)).toEqual([]);
+    expect(clipped).toEqual([]);
+    expect(overlap).toBe(false);
+    expect(blurry).toBe(0);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+});
+
 describe('Mercador no navegador (Errante, estoque, aposta, números, balcão)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); resetMerchant(); });
 

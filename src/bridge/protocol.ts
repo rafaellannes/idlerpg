@@ -72,7 +72,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   /** Aposta no Mercador: item do espaço `slot` da área `area`, raridade sorteada (só à mão). */
   z.object({ type: z.literal('gamble'), area: z.string(), slot: slotId }),
   z.object({ type: z.literal('enterLair') }),
-  z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension', 'insignia']) }),
+  z.object({ type: z.literal('buy'), id: z.enum(['polish', 'reforge', 'ascension']) }),
   /** Leva a oferta `index` da prateleira de Insígnias (uma por mapa). */
   z.object({ type: z.literal('buyShelf'), index: z.number().int().min(0) }),
   /** Troca com taxa fixa no Mercador, `times` vezes. Insígnias: `from` (dá N iguais) e `to` (recebe 1). */

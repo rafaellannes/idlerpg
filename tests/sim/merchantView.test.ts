@@ -116,3 +116,27 @@ function bagGame(): Game {
   g.char!.inventory.push(makeItem({ rarity: 2 }));
   return g;
 }
+
+describe('Mercador: prateleira de Insígnias com o que a tela precisa (esqueleto prototipo-insignias, "Cabe em")', () => {
+  it('propriedade: cada oferta traz os números da descrição e as skills da barra em que cabe, pela mesma regra da tela de Insígnias', () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 0, max: 30 }), (seed, maps) => {
+      // Arrange: heroína com a barra cheia (todas as skills aprendidas), em um mapa qualquer
+      const g = makeGame(seed);
+      const c = g.char!;
+      c.stats.maps = maps;
+      const learned = buildState(g, []).tree!.skills.filter((s) => s.slot === null).slice(0, 3);
+      for (const s of learned) c.tree[s.id] = Math.max(1, c.tree[s.id] ?? 0);
+      c.loadout = [c.loadout[0] ?? null, ...learned.map((s) => s.id)].slice(0, 4).concat([null, null, null, null]).slice(0, 4);
+
+      // Act
+      const state = buildState(g, []);
+
+      // Assert
+      const bar = state.tree!.skills.filter((s) => s.slot !== null && s.rank > 0).toSorted((a, b) => a.slot! - b.slot!);
+      for (const o of state.shop.shelf.offers) {
+        expect(o.fits).toEqual(bar.filter((s) => s.insigniaRules.find((r) => r.id === o.id)!.reason === null).map((s) => s.id));
+        expect(o.params).toEqual(bar[0]!.insigniaRules.find((r) => r.id === o.id)!.params);
+      }
+    }), { numRuns: 25 });
+  });
+});

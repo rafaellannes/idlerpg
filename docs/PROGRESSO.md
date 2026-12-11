@@ -764,6 +764,16 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Prateleira de Insígnias no Mercador (frente F10b, 2026-12-11)
+
+- **Feito:** a vista "Mercador · Prateleira" do esqueleto prototipo-insignias dentro da tela do Mercador: três ofertas (uma
+  de cada família) com o medalhão do kit da F10, o que faz, "Cabe em" pelas skills da barra e o preço, `buyShelf`; a troca
+  3 iguais → 1 com os medalhões no lugar da janela provisória. Worker: `fits` e `params` em cada oferta, família em
+  `trades.insignia.all`. A "Insígnia aleatória por 2.500" saiu (dados, comando `buy`, balcão).
+- **Testes:** `tests/sim/merchantView.test.ts` (propriedade: `fits` é a regra dos encaixes da barra), `tests/ui/panels/merchant.test.tsx`
+  (ofertas, compra, levada, sem ouro, troca, venda antiga fora) e `tests/browser/layout.test.tsx` "Prateleira de Insígnias
+  no Mercador" (1440, 1280 × 720, 360); capturas em `docs/auditoria/2026-12-10-f10b/prateleira/`.
+
 ## Fervor do mapa (2026-12-10, frente F6)
 
 Feito: dados em `zones.json → fervor`, regra em `game.ts`/`map.ts` (automático com teto `auto.below`, recuo, recorde por

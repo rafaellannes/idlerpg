@@ -966,3 +966,11 @@ Formato: data — decisão — por quê.
   mostra o cadeado. O Mercador não lista peças da bolsa; o único destino destrutivo ali é o desmanche em lote, que já pulava as
   travadas: o worker agora manda quantas ficam (`batchLocked` em `game.ts`) e a linha mostra o cadeado com o número. O
   `ItemSlot` do kit, sem uso em tela nenhuma, saiu com as regras `.slot*` (fica só `.slot-shape`, usada na carta do item).
+- **Prateleira de Insígnias na tela do Mercador (2026-12-11, F10b, pelo esqueleto prototipo-insignias)**: a seção fica na
+  coluna da esquerda, depois do Estoque (o botão de comprar do estoque continua à vista no computador): três ofertas, uma de
+  cada família, com o medalhão do kit da F10, o que faz, "Cabe em" e o preço; embaixo, a troca 3 iguais → 1 com os medalhões
+  (`Medalhao` do kit), no lugar da janela provisória e do botão "Escolher" do balcão. "Cabe em" vem do worker:
+  `shop.shelf.offers[].fits` (as skills da barra que aceitam, pela mesma `insigniaFits` dos encaixes) e `params` (os números
+  da descrição); `trades.insignia.all` passou a trazer a família (o metal do medalhão). A snapshot não diz qual das três foi
+  levada, só que a rodada foi (`sold`): as três ficam apagadas com "Levou a da rodada". A "Insígnia aleatória por 2.500"
+  saiu dos dados (`economy.json → vendor`), do comando `buy` e do balcão, como a decisão da F1 previa.

@@ -1,20 +1,23 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ItemView, StateSnapshot } from '../../bridge/snapshots';
-import type { SlotId } from '../../data/schemas';
+import type { InsigniaFamily, SlotId } from '../../data/schemas';
 import { fmt, names, t, tn } from '../../i18n';
-import { ActionButton, Button, Choice, ItemCarta, Modal, Numero } from '../kit';
+import { ActionButton, Button, Choice, ItemCarta, Numero } from '../kit';
 import { RARITY_SHAPE, dec1, itemTitle, rarityLabel, roman } from '../format';
-import { LOCK_ICON, glyphIcon, itemIcon, matIcon, skillIcon } from '../icons';
+import { LOCK_ICON, glyphIcon, insigniaArt, insigniaGlyph, itemIcon, matIcon, skillIcon } from '../icons';
+import { Medalhao, type MedalItem } from '../insigniaKit';
+import { paramText } from './skills';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
 
 /**
  * Mercador (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-mercador): o Mercador
- * Errante (só quando passou no mapa), o estoque da área numa prateleira com etiqueta de preço, a aposta com as chances em
- * barras e a garantia em gomos, os três números com a prévia da peça sob o mouse (ou escolhida) e, embaixo, o balcão de
- * comprar materiais, trocar com taxa fixa e desmanchar em lote. Preços, chances, garantias, prévias e o rendimento do
- * desmanche vêm prontos do worker (`shop`, `merchant`, `vendor`, `trades`, `disenchantBatch`).
+ * Errante (só quando passou no mapa), o estoque da área numa prateleira com etiqueta de preço, a prateleira de Insígnias
+ * com a troca 3 iguais → 1 (esqueleto prototipo-insignias), a aposta com as chances em barras e a garantia em gomos, os
+ * três números com a prévia da peça sob o mouse (ou escolhida) e, embaixo, o balcão de comprar materiais, trocar com taxa
+ * fixa e desmanchar em lote. Preços, chances, garantias, prévias, onde a Insígnia cabe e o rendimento do desmanche vêm
+ * prontos do worker (`shop`, `merchant`, `vendor`, `trades`, `disenchantBatch`).
  */
 
 /** Materiais da carteira ao lado do título, na ordem do esqueleto. */
@@ -196,6 +199,8 @@ export function MerchantPanel({ state }: { state: StateSnapshot }) {
               {chosen ? <span class="mc-sub">{t(touch ? 'merchant.pick.hint.touch' : 'merchant.pick.hint')}</span> : null}
             </div>
           </section>
+
+          <InsigniaShelf state={state} />
         </div>
 
         {s.gamble ? <Gamble state={state} reveal={reveal} onHover={enter} onLeave={leave} hover={hover}
@@ -313,20 +318,18 @@ function Gamble({ state, reveal, hover, onBet, onHover, onLeave }: {
 function Counter({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const gold = state.wallet.gold ?? 0;
-  const [insOpen, setInsOpen] = useState(false);
-  const ins = state.trades.insignia;
   return (
     <section class="mc-balcao" aria-label={t('merchant.counter')}>
       <div class="mc-coluna">
         <h3>{t('merchant.counter.buy')}</h3>
         <ul class="mc-linhas">
           {state.vendor.map((v) => {
-            const icon = v.id === 'insignia' ? glyphIcon('power') : matIcon(v.id);
+            const icon = matIcon(v.id);
             return (
               <li key={v.id} class="mc-linha">
                 <span class="mc-ic" aria-hidden="true">{icon ? <img src={icon} alt="" /> : null}</span><span class="mc-nome">{t(`vendor.${v.id}`)}</span>
                 <button type="button" class="mc-mini" disabled={gold < v.price} aria-label={t('merchant.vendor.aria', { name: t(`vendor.${v.id}`), price: fmt(v.price) })}
-                  onClick={() => void act({ type: 'buy', id: v.id as 'polish' | 'reforge' | 'ascension' | 'insignia' })}>
+                  onClick={() => void act({ type: 'buy', id: v.id })}>
                   {matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(v.price)}</span>
                 </button>
               </li>
@@ -350,12 +353,6 @@ function Counter({ state }: { state: StateSnapshot }) {
                 : <span class="mc-mini-vaga" aria-hidden="true" />}
             </li>
           ))}
-          {ins.owned.some((x) => x.max > 0) ? (
-            <li class="mc-linha mc-troca">
-              <span class="mc-nome">{t('bench.tradeIns', { n: ins.give })}</span>
-              <button type="button" class="mc-mini" onClick={() => setInsOpen(true)}>{t('merchant.ins.open')}</button>
-            </li>
-          ) : null}
         </ul>
       </div>
       <div class="mc-coluna">
@@ -379,41 +376,104 @@ function Counter({ state }: { state: StateSnapshot }) {
           ))}
         </ul>
       </div>
-      {insOpen ? <InsigniaTrade state={state} onClose={() => setInsOpen(false)} /> : null}
     </section>
   );
 }
 
 /**
- * Troca de Insígnias iguais por uma à escolha. Provisória aqui: o esqueleto do Mercador a leva para a tela de Skills,
- * junto da sacola de Insígnias; até lá, abre numa janela do kit a partir do balcão.
+ * Prateleira de Insígnias (esqueleto prototipo-insignias, vista "Mercador · Prateleira"): uma oferta de cada família por
+ * mapa, e a heroína leva uma. Cada oferta diz o que faz e em que skills da barra cabe; embaixo, a troca 3 iguais → 1 à
+ * escolha. Ofertas, preço, se a da rodada já foi levada, onde cabe e as contas da troca vêm do worker (`shop.shelf`,
+ * `trades.insignia`); a tela só desenha e manda `buyShelf` e `trade`.
  */
-function InsigniaTrade({ state, onClose }: { state: StateSnapshot; onClose: () => void }) {
+function InsigniaShelf({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const { sfx } = useRuntime();
+  const gold = state.wallet.gold ?? 0;
+  const sh = state.shop.shelf;
+  const short = gold < sh.price;
+  const buy = (index: number) => void act({ type: 'buyShelf', index }).then((r) => { if (r.ok) sfx?.play('material'); });
+  if (sh.offers.length === 0) return null;
+  return (
+    <section class="mc-insignias" aria-labelledby="mc-ins-titulo">
+      <div class="mc-topo">
+        <h3 id="mc-ins-titulo">{t('merchant.shelf')}</h3>
+        <span class="mc-renova">{glyphIcon('time') ? <img src={glyphIcon('time')} alt="" /> : null}{t(sh.sold ? 'merchant.shelf.sold' : 'merchant.shelf.round')}</span>
+      </div>
+      <ul class="mc-ins-ofertas">
+        {sh.offers.map((o, i) => {
+          const name = names.ins(o.id);
+          const why = sh.sold ? t('merchant.shelf.taken') : short ? t('merchant.buy.short', { gold: fmt(gold) }) : null;
+          return (
+            <li key={o.id} class={`mc-ins-oferta fam-${o.family} ${sh.sold ? 'levada' : ''}`}>
+              <MedalArt id={o.id} family={o.family} />
+              <b class="mc-ins-nome">{name}</b>
+              <span class="mc-ins-fam">{t(`ins.family.${o.family}`)}</span>
+              <p class="mc-ins-diz">{t(`ins.${o.id}.desc`, paramText(o.params))}</p>
+              <p class={`mc-ins-cabe ${o.fits.length ? '' : 'nenhuma'}`}>
+                {o.fits.length ? t('merchant.shelf.fits', { list: o.fits.map((id) => names.skill(id)).join(', ') }) : t('merchant.shelf.fitsNone')}
+              </p>
+              <button type="button" class="mc-mini mc-ins-comprar" disabled={sh.sold || short}
+                aria-label={`${t('merchant.shelf.buy.aria', { name, price: fmt(sh.price) })}${why ? `. ${why}` : ''}`}
+                onClick={() => buy(i)}>
+                {sh.sold ? <span>{t('merchant.shelf.taken')}</span> : <>{matIcon('gold') ? <img src={matIcon('gold')} alt="" /> : null}<span class="num">{fmt(sh.price)}</span></>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <InsigniaSwap state={state} />
+    </section>
+  );
+}
+
+/** O medalhão da oferta, só desenho (o mesmo metal e arte do kit da F10; quem compra é o botão da oferta). */
+function MedalArt({ id, family }: { id: string; family: InsigniaFamily }) {
+  const art = insigniaArt(id, 64);
+  return (
+    <span class={`ins-medalhao m64 fam-${family}${art ? '' : ' provisoria'} mc-ins-arte`} aria-hidden="true">
+      <img class="arte" src={art ?? insigniaGlyph(id)} alt="" />
+    </span>
+  );
+}
+
+/** Troca 3 iguais → 1 à escolha, com os medalhões do kit: escolhe a que dá e a que recebe; o botão diz as duas. */
+function InsigniaSwap({ state }: { state: StateSnapshot }) {
   const act = useAct();
   const ins = state.trades.insignia;
+  const family = new Map(ins.all.map((x) => [x.id, x.family]));
+  const count = new Map(ins.owned.map((x) => [x.id, x.count]));
   const ready = ins.owned.filter((x) => x.max > 0);
   const [pickFrom, setFrom] = useState<string | null>(null);
   const [pickTo, setTo] = useState<string | null>(null);
   const from = ready.find((x) => x.id === pickFrom)?.id ?? ready[0]?.id ?? null;
-  const targets = ins.all.filter((id) => id !== from);
-  const to = pickTo && targets.includes(pickTo) ? pickTo : targets[0] ?? null;
+  const to = pickTo && pickTo !== from && family.has(pickTo) ? pickTo : null;
+  const medal = (id: string): MedalItem => ({ id, family: family.get(id) ?? 'force', count: count.get(id) ?? 0, reason: null, gain: null, swaps: null });
+  const giveText = t('bench.tradeIns.give', { n: ins.give });
   return (
-    <Modal title={t('bench.tradeIns', { n: ins.give })} onClose={onClose} actions={<>
-      <Button onClick={onClose}>{t('act.cancel')}</Button>
-      <Button primary disabled={!from || !to} onClick={() => { if (from && to) void act({ type: 'trade', id: 'insignia', times: 1, from, to }).then((r) => { if (r.ok) onClose(); }); }}>
-        {t('bench.tradeIns.do', { n: ins.give })}
-      </Button>
-    </>}>
-      {from && to ? (
-        <div class="mc-ins">
-          <p>{t('bench.tradeIns.give', { n: ins.give })}</p>
-          <Choice label={t('bench.tradeIns.give', { n: ins.give })} value={from} options={ready.map((x) => x.id)}
-            text={(id) => `${names.ins(id)} ×${ready.find((x) => x.id === id)?.count ?? 0}`} onChange={setFrom} />
-          <p>{t('bench.tradeIns.get')}</p>
-          <Choice label={t('bench.tradeIns.get')} value={to} options={targets} text={(id) => names.ins(id)} onChange={setTo} />
-        </div>
-      ) : <p>{t('bench.tradeIns.none', { n: ins.give })}</p>}
-    </Modal>
+    <div class="mc-ins-troca">
+      <h4>{t('bench.tradeIns', { n: ins.give })}</h4>
+      {from ? (
+        <>
+          <div class="mc-ins-lado" role="group" aria-label={giveText}>
+            <span class="mc-ins-rot">{giveText}</span>
+            <div class="mc-ins-medalhoes">
+              {ready.map((x) => <Medalhao key={x.id} size={32} item={medal(x.id)} selected={x.id === from} onSelect={() => { setFrom(x.id); setTo(null); }} />)}
+            </div>
+          </div>
+          <span class="mc-seta" aria-hidden="true">→</span>
+          <div class="mc-ins-lado" role="group" aria-label={t('bench.tradeIns.get')}>
+            <span class="mc-ins-rot">{t('bench.tradeIns.get')}</span>
+            <div class="mc-ins-medalhoes">
+              {ins.all.filter((x) => x.id !== from).map((x) => <Medalhao key={x.id} size={32} item={medal(x.id)} selected={x.id === to} onSelect={() => setTo(x.id)} />)}
+            </div>
+          </div>
+          <Button primary disabled={!to} onClick={() => { if (to) void act({ type: 'trade', id: 'insignia', times: 1, from, to }).then((r) => { if (r.ok) setTo(null); }); }}>
+            {to ? t('merchant.ins.swap', { n: ins.give, from: names.ins(from), to: names.ins(to) }) : t('merchant.ins.pickTo')}
+          </Button>
+        </>
+      ) : <p class="mc-vazio">{t('bench.tradeIns.none', { n: ins.give })}</p>}
+    </div>
   );
 }
 

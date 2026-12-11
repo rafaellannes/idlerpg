@@ -788,7 +788,7 @@ export const economySchema = z.object({
     kindle: z.object({ gold: z.number().positive(), growth: z.number().min(1) }),
   }),
   ilvlCostFactor: z.number(),
-  vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension', 'insignia']), price: z.number() })),
+  vendor: z.array(z.object({ id: z.enum(['polish', 'reforge', 'ascension']), price: z.number() })),
   /** Troca sem sorteio: `give` de `from` vira `get` de `to`, sempre. */
   trades: z.array(z.object({
     id: z.enum(MATERIAL_TRADE_IDS), from: materialId, give: z.number().int().min(1), to: materialId, get: z.number().int().min(1),

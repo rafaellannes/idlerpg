@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { signal } from '@preact/signals';
 import type { Command, CommandResult } from '../../../src/bridge/protocol';
 import type { StateSnapshot } from '../../../src/bridge/snapshots';
-import { setLang, t } from '../../../src/i18n';
+import { fmt, names, setLang, t } from '../../../src/i18n';
 import { DATA } from '../../../src/sim/data';
 import { MerchantEvent } from '../../../src/sim/events/merchant';
 import { Game, newGameState } from '../../../src/sim/game';
@@ -323,19 +323,90 @@ describe('MerchantPanel: balcão', () => {
     expect(sent).toContainEqual({ type: 'trade', id: 'ascensionAsh', times: 4 });
   });
 
-  it('troca 3 Insígnias iguais pela escolhida (janela provisória até a tela de Skills)', () => {
+  it('troca 3 Insígnias iguais pela escolhida na prateleira, com os medalhões do kit (dar 3 → receber 1)', () => {
     // Arrange
     const { state } = shop((g) => g.eco.grant('ins:brutality', 5, 'teste'));
     const { client, sent } = fakeClient();
     renderMerchant(state, client);
+    const give = screen.getByRole('group', { name: 'Dar 3' });
+    const get = screen.getByRole('group', { name: 'Receber 1' });
+    const before = screen.getByRole('button', { name: 'Escolha o que receber' }) as HTMLButtonElement;
+    const beforeDisabled = before.disabled;
 
     // Act
-    fireEvent.click(screen.getByRole('button', { name: 'Escolher' }));
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Receber 1' })).getByRole('radio', { name: 'Insígnia do Sangramento' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Trocar 3 por 1' }));
+    fireEvent.click(get.querySelector<HTMLElement>('[data-ins="bleed"]')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar 3 × Insígnia da Brutalidade por Insígnia do Sangramento' }));
 
     // Assert
+    expect(beforeDisabled).toBe(true);
+    expect(give.querySelector('[data-ins="brutality"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(get.querySelector('[data-ins="brutality"]')).toBeNull();
+    expect(get.querySelectorAll('.ins-medalhao')).toHaveLength(state.trades.insignia.all.length - 1);
     expect(sent).toContainEqual({ type: 'trade', id: 'insignia', times: 1, from: 'brutality', to: 'bleed' });
+    expect(screen.queryByRole('button', { name: 'Escolher' })).toBeNull();
+  });
+
+  it('sem 3 iguais, a troca diz o que falta e não mostra medalhões', () => {
+    // Arrange
+    const { state } = shop((g) => g.eco.grant('ins:brutality', 2, 'teste'));
+
+    // Act
+    renderMerchant(state, fakeClient().client);
+
+    // Assert
+    expect(screen.getByText('Junte 3 Insígnias iguais para trocar por uma à escolha.')).toBeTruthy();
+    expect(document.querySelector('.mc-ins-troca .ins-medalhao')).toBeNull();
+  });
+
+  it('prateleira de Insígnias: uma oferta de cada família com o que faz e "Cabe em" pelas skills da barra (vindo do worker); comprar manda buyShelf', () => {
+    // Arrange
+    const { state } = shop();
+    const { client, sent } = fakeClient();
+    renderMerchant(state, client);
+    const offers = [...document.querySelectorAll<HTMLElement>('.mc-ins-oferta')];
+    const second = state.shop.shelf.offers[1]!;
+
+    // Act
+    fireEvent.click(within(offers[1]!).getByRole('button', { name: new RegExp(`^Comprar ${names.ins(second.id)} por ${fmt(state.shop.shelf.price)} de ouro$`) }));
+
+    // Assert
+    expect(offers.map((o) => o.className.match(/fam-(\w+)/)?.[1])).toEqual(['force', 'element', 'trigger']);
+    state.shop.shelf.offers.forEach((o, i) => {
+      expect(offers[i]!.querySelector('.mc-ins-nome')?.textContent).toBe(names.ins(o.id));
+      expect(offers[i]!.querySelector('.mc-ins-cabe')?.textContent).toBe(o.fits.length ? `Cabe em: ${o.fits.map((s) => names.skill(s)).join(', ')}` : 'Não cabe em nenhuma skill da sua barra');
+      expect(offers[i]!.querySelector('.mc-ins-diz')?.textContent).not.toMatch(/\{|ins\./);
+    });
+    expect(sent).toEqual([{ type: 'buyShelf', index: 1 }]);
+  });
+
+  it('prateleira: depois de levar a da rodada, as três ficam apagadas dizendo que já levou; sem ouro, apagadas com o motivo', () => {
+    // Arrange
+    const sold = shop((g) => { g.apply({ type: 'buyShelf', index: 0 }); }).state;
+    const poor = shop((g) => { g.eco.spend([{ kind: 'gold', amount: g.eco.balance('gold') }], 'teste'); }).state;
+
+    // Act
+    renderMerchant(sold, fakeClient().client);
+    const soldButtons = [...document.querySelectorAll<HTMLButtonElement>('.mc-ins-comprar')];
+    cleanup();
+    renderMerchant(poor, fakeClient().client);
+    const poorButtons = [...document.querySelectorAll<HTMLButtonElement>('.mc-ins-comprar')];
+
+    // Assert
+    expect(sold.shop.shelf.sold).toBe(true);
+    expect(soldButtons.every((b) => b.disabled && b.textContent === 'Levou a da rodada' && b.getAttribute('aria-label')!.endsWith('. Levou a da rodada'))).toBe(true);
+    expect(poorButtons.every((b) => b.disabled && b.getAttribute('aria-label')!.includes('Falta ouro'))).toBe(true);
+  });
+
+  it('a venda antiga "Insígnia aleatória" saiu do balcão (as Insígnias vêm da prateleira)', () => {
+    // Arrange
+    const { state } = shop();
+
+    // Act
+    renderMerchant(state, fakeClient().client);
+
+    // Assert
+    expect(state.vendor.map((v) => v.id)).toEqual(['polish', 'reforge', 'ascension']);
+    expect(screen.queryByText(/Insígnia aleatória/)).toBeNull();
   });
 
   it('desmanchar em lote mostra quantas peças e a Cinza que rendem, e pede confirmação antes', () => {

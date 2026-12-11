@@ -14,8 +14,7 @@
   "vendor": [
     { "id": "polish", "price": 600 },
     { "id": "reforge", "price": 2200 },
-    { "id": "ascension", "price": 3000 },
-    { "id": "insignia", "price": 2500 }
+    { "id": "ascension", "price": 3000 }
   ],
   "trades": [
     { "id": "shardAsh", "from": "shard", "give": 10, "to": "ash", "get": 1 },

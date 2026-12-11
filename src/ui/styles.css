@@ -1991,6 +1991,37 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .mc-linha { flex-wrap: wrap; }
 .retrato .mc-linha.mc-troca { grid-template-columns: auto minmax(0, 1fr) auto auto; }
 @media (pointer: coarse) { .mc-mini, .mc-espaco, .mc-oferta { min-height: 44px; } .mc-mini { min-width: 44px; justify-content: center; } }
+/* Prateleira de Insígnias (esqueleto prototipo-insignias, "Mercador · Prateleira"): três ofertas, uma de cada família, com o
+   medalhão do kit da F10, e embaixo a troca 3 iguais → 1. Em pé, cada oferta vira uma linha com o medalhão à esquerda. */
+.mc-insignias { display: grid; gap: 8px; }
+.mc-ins-ofertas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mc-ins-oferta { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 8px 10px; text-align: center;
+  background: #120e18; border: 2px solid var(--aro); box-shadow: inset 0 0 12px #000; }
+.mc-ins-oferta.fam-force { --aro: #8a5a2a; --nome: var(--bronze); }
+.mc-ins-oferta.fam-element { --aro: #6e6f80; --nome: var(--pedra-clara); }
+.mc-ins-oferta.fam-trigger { --aro: #8a2a14; --nome: var(--brasa); }
+.mc-ins-arte { cursor: default; }
+.mc-ins-nome { font: 700 var(--fs-m)/1.2 var(--t-titulo); color: var(--nome); }
+.mc-ins-fam { font: var(--fs-s)/1 var(--t-titulo); color: var(--pedra); }
+.mc-ins-diz, .mc-ins-cabe { margin: 0; font: var(--fs-s)/1.3 var(--t-texto); }
+.mc-ins-diz { color: var(--osso); }
+.mc-ins-cabe { color: var(--pedra-clara); }
+.mc-ins-cabe.nenhuma { color: var(--pedra); font-style: italic; }
+.mc-ins-comprar { margin-top: auto; gap: 4px; }
+.mc-ins-comprar img { width: auto; height: auto; max-height: 22px; image-rendering: pixelated; }
+.mc-ins-troca { display: grid; grid-template-columns: minmax(0, auto) auto minmax(0, 1fr); align-items: start; gap: 4px 10px; padding-top: 8px; border-top: 1px solid #2e2440; }
+.mc-ins-troca h4 { grid-column: 1 / -1; margin: 0; font: 700 var(--fs-m)/1.2 var(--t-titulo); color: var(--bronze); }
+.mc-ins-troca .btn, .mc-ins-troca .mc-vazio { grid-column: 1 / -1; justify-self: start; margin: 0; }
+.mc-ins-lado { display: grid; gap: 2px; min-width: 0; }
+.mc-ins-rot { font: var(--fs-s)/1 var(--t-titulo); color: var(--pedra); }
+.mc-ins-medalhoes { display: flex; flex-wrap: wrap; gap: 2px; }
+.mc-ins-troca .mc-seta { align-self: center; font: 700 var(--fs-l)/1 var(--t-titulo); color: var(--bronze); }
+.retrato .mc-ins-ofertas { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.retrato .mc-ins-oferta { display: grid; grid-template-columns: 68px minmax(0, 1fr); column-gap: 10px; row-gap: 3px; justify-items: start; align-items: start; text-align: left; }
+.retrato .mc-ins-oferta > .mc-ins-arte { grid-row: 1 / span 6; align-self: center; }
+.retrato .mc-ins-comprar { margin-top: 4px; }
+.retrato .mc-ins-troca { grid-template-columns: minmax(0, 1fr); }
+.retrato .mc-ins-troca .mc-seta { display: none; }
 /* ══════════════════ Brasas (kit): escala em brasas do Fervor ══════════════════ */
 .brasas-escala { display: inline-flex; gap: 3px; padding: 2px; cursor: pointer; }
 .brasas-escala:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }

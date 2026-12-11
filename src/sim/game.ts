@@ -1873,18 +1873,12 @@ export class Game {
     return { ok: true };
   }
 
-  private buy(id: 'polish' | 'reforge' | 'ascension' | 'insignia'): CommandResult {
+  /** Materiais do balcão do Mercador a preço fixo. A Insígnia aleatória saiu: as Insígnias vêm da prateleira (`buyShelf`). */
+  private buy(id: 'polish' | 'reforge' | 'ascension'): CommandResult {
     const v = DATA.economy.vendor.find((x) => x.id === id);
     if (!v) return { ok: false, err: 'err.unknown' };
     if (!this.eco.spend([{ kind: 'gold', amount: v.price }], `vendor:${id}`)) return { ok: false, err: 'err.cost' };
-    if (id === 'insignia') {
-      const rng = new Rng(hash32(this.s.seed, this.s.tick, this.s.idCounter++, 0x696e73));
-      const ins = rng.pick(DATA.insignias.insignias);
-      this.eco.grant(`ins:${ins.id}`, 1, 'vendor');
-      this.toast('toast.gotInsignia', 'good', { id: ins.id });
-    } else {
-      this.eco.grant(id, 1, 'vendor');
-    }
+    this.eco.grant(id, 1, 'vendor');
     return { ok: true };
   }
 
