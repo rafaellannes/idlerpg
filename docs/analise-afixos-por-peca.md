@@ -56,14 +56,14 @@ Evasão saiu: no jogo ela vale 1–7% e, como implícito de base baixa, não faz
 
 | | Antes | Depois |
 | --- | --- | --- |
-| Nível 30, semente 1 (Sangue / Muralha / Martelo) | 4,48 / 4,49 / 3,90 h | 4,49 / 3,88 / 3,83 h |
-| Nível 30, semente 3 | 3,85 / 4,22 / 4,01 h | 4,77 / 4,67 / 4,08 h |
-| 1ª hora, parado e ativo: nível médio | 13,5 / 13,8 | 13,6 / 13,5 |
-| 1ª hora: campanha vencida | aos 25 min | aos 21 min |
-| 1ª hora: mortes | 0,3 / 0,1 | 0 / 0 |
+| Nível 30, semente 1 (Sangue / Muralha / Martelo) | 4,67 / 4,70 / 4,40 h | 5,16 / 4,37 / 4,16 h |
+| Nível 30, semente 3 | 5,18 / 4,71 / 4,23 h | 4,69 / 4,68 / 3,98 h |
+| 1ª hora, parado e ativo: nível médio | 13,0 / 13,3 | 13,4 / 13,8 |
+| 1ª hora: campanha vencida | aos 24–25 min | aos 21 min |
+| 1ª hora: mortes | 0 / 0,1 | 0,1 / 0 |
 
-O ritmo fica dentro da variação de uma semente para outra (cerca de ±0,4 h no nível 30). O Sangue da semente 1 morre um
-pouco mais: 1,6 por hora, 1,0 no tier certo, contra 1,3 e 0,6 antes.
+Medido sobre o master com a parte C da F4. O ritmo fica dentro da variação de uma semente para outra (cerca de ±0,4 h no
+nível 30); mortes no tier certo ≤ 0,6 por hora.
 
 ## 3. Panorama do pool explícito por peça
 
