@@ -47,6 +47,10 @@ Frente F11 (escala da build), pedida depois do teste do usuário ("temos poucas 
 - **Diferença entre as builds:** o poder varia 1,2 a 2,6× entre elas e os abates 1,1 a 2,5×. A Muralha é a mais forte
   (a vida efetiva carrega), o Redemoinho é o mais fraco.
 - **Cadeias:** a profundidade bate no teto de 4 em quase todas as horas. O teto existe e as cadeias chegam nele.
+- **Base da medida:** master `d8a1f12`, igual para todas as versões da seção 8. Depois do rebase sobre `f64b0ad` (parte C
+  da F4, custo de nível 1,170), a medida de hoje repetida dá nível 36–39 e **13–14 pontos na árvore** em 10 h. O poder
+  ficou dentro do ruído entre corridas (−25% a +26% por semente). As conclusões não mudam. Os números das tabelas são os
+  de `d8a1f12`, para comparar com o protótipo na mesma base.
 
 ## 3. Referências (lidas nas wikis em 2026-12-10)
 
