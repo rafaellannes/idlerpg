@@ -887,3 +887,11 @@ Formato: data — decisão — por quê.
     Equipamento, e o botão "Encaixar" saía da carta.
 - 2026-12-11 (usuário): paleta que muda conforme avança (`docs/analise-paletas-2026-12-11.md`); "Sim, faça agora" para os itens 1 e 2 (cor de ambiente por bioma; o Fervor esquenta a sala), entregues à F3. Variantes de cor dos comuns com regra (item 3) ficam para depois da versão de teste; paletas por Círculo e z3–z5 recoloridas, Fase 2.
 - 2026-12-11 04:08 (usuário, ao sair): "ficarei afk, você pode ir decidindo até a versão divertida, caso os tokens acabem retome às 6:10. Caso dê para avançar, pode também." A coordenação decide sozinha até a versão divertida (sem tela nova sem esqueleto aprovado; sem gasto fora do plano do PixelLab; parar antes da Fase 2).
+- **2026-12-11 — Arauto da Ruptura: luz de borda, brilho e escala 1,15.** O chefe do Covil (PixelLab semente 12, 168 px,
+  estilo da Cria) é roxo sobre chão roxo e, na escala 1, tem o peso de corpo do Carcereiro (84×152 contra 106×130).
+  `personagem.mjs` ganhou dois campos opcionais no mapa: `borda` (luz lavanda #c07af0, força 0,7, no pixel opaco com
+  vazio acima ou à esquerda, a luz do jogo) e `brilho` (magenta forte das rachaduras ×1,2 com teto 248, sem tocar o
+  miolo quase branco, e halo de 1 px de 40% no corpo escuro encostado). Os outros monstros não usam e não mudam.
+  Escala 1,15 no `MONSTER_ART` (97×175), aprovada pelo coordenador sobre a captura no Covil; gerar maior estourava o
+  teto de 130 gerações (o Arauto custou 97). Golpe sudeste refeito com a corrente descendo até o chão (a versão
+  anterior virava um bastão rosa) e nordeste refeito em v3 (a coroa sumia).

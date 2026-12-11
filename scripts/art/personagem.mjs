@@ -48,7 +48,60 @@ function place(png, dx, dy) {
     out[d + 2] = tone((b + (l - b) * ds) * mb);
     out[d + 3] = 255; // sem meia transparência: pixel art
   }
+  glow(out);
+  rim(out);
   return { width: T, height: T, data: out };
+}
+
+/**
+ * "brilho": { "ganho": 1.2, "teto": 248, "min": 200, "halo": 0.4, "cor": [r, g, b] } (opcional): realça o magenta das
+ * rachaduras e do peito de um monstro de cristal. O pixel magenta forte (canal mais alto ≥ min, verde baixo) é
+ * multiplicado sem estourar (o canal mais forte para no teto, a proporção entre os canais fica); o rosa quase branco
+ * do miolo não muda. Depois o pixel escuro do corpo encostado numa rachadura puxa `halo` para `cor`: a rachadura
+ * fica mais larga e acesa sem virar mancha.
+ */
+function glow(out) {
+  if (!map.brilho) return;
+  const { ganho: gain = 1.2, teto: cap = 248, min = 200, halo = 0.4 } = map.brilho;
+  const [hr, hg, hb] = map.brilho.cor ?? [180, 58, 211];
+  const hot = new Uint8Array(T * T);
+  for (let i = 0; i < T * T; i++) {
+    const k = i * 4;
+    if (out[k + 3] === 0) continue;
+    const r = out[k]; const g = out[k + 1]; const b = out[k + 2];
+    if (!(Math.max(r, b) >= min && g < 0.45 * Math.min(r, b))) continue;
+    hot[i] = 1;
+    const f = Math.min(gain, cap / Math.max(r, g, b));
+    out[k] = Math.round(r * f); out[k + 1] = Math.round(g * f); out[k + 2] = Math.round(b * f);
+  }
+  if (!halo) return;
+  for (let y = 1; y < T - 1; y++) for (let x = 1; x < T - 1; x++) {
+    const i = y * T + x; const k = i * 4;
+    if (hot[i] || out[k + 3] === 0 || 0.3 * out[k] + 0.59 * out[k + 1] + 0.11 * out[k + 2] > 70) continue;
+    if (!(hot[i - 1] || hot[i + 1] || hot[i - T] || hot[i + T])) continue;
+    out[k] = Math.round(out[k] * (1 - halo) + hr * halo);
+    out[k + 1] = Math.round(out[k + 1] * (1 - halo) + hg * halo);
+    out[k + 2] = Math.round(out[k + 2] * (1 - halo) + hb * halo);
+  }
+}
+
+/**
+ * "borda": { "cor": [r, g, b], "forca": 0.6 } (opcional): luz de borda de cima e da esquerda (a luz do jogo), para a
+ * silhueta escura ler sobre chão escuro. Só o pixel opaco com vizinho transparente acima ou à esquerda.
+ */
+function rim(out) {
+  if (!map.borda) return;
+  const [rr, rg, rb] = map.borda.cor; const k0 = map.borda.forca ?? 0.6;
+  const open = (x, y) => x < 0 || y < 0 || out[(y * T + x) * 4 + 3] === 0;
+  const edge = [];
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    if (out[(y * T + x) * 4 + 3] && (open(x, y - 1) || open(x - 1, y))) edge.push((y * T + x) * 4);
+  }
+  for (const d of edge) {
+    out[d] = Math.round(out[d] * (1 - k0) + rr * k0);
+    out[d + 1] = Math.round(out[d + 1] * (1 - k0) + rg * k0);
+    out[d + 2] = Math.round(out[d + 2] * (1 - k0) + rb * k0);
+  }
 }
 
 /** Apaga as cores pedidas só na faixa de baixo do quadro (a sombra que o gerador às vezes desenha nos pés). */

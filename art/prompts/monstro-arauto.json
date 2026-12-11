@@ -1,0 +1,29 @@
+{
+  "personagem": "Arauto da Ruptura (chefe do Covil da Ruptura) (PixelLab 36866fb4-fe05-400c-b31e-0f6179c0ef95, semente 12, estilo da Cria). Golpe sudeste e nordeste refeitos (a corrente virava bastão; a coroa sumia).",
+  "saida": "src/assets/sprites/arauto",
+  "tela": 256,
+  "pe": [128, 232],
+  "borda": { "cor": [192, 122, 240], "forca": 0.7 },
+  "brilho": { "ganho": 1.2, "teto": 248, "min": 200, "halo": 0.4, "cor": [180, 58, 211] },
+  "clipes": {
+    "andar": {
+      "south": "art/raw/pl/monstros/arauto-s12/andar-south/andar-south/south",
+      "south-east": "art/raw/pl/monstros/arauto-s12/andar-south-east/andar-south-east/south-east",
+      "east": "art/raw/pl/monstros/arauto-s12/andar-east/andar-east/east",
+      "north-east": "art/raw/pl/monstros/arauto-s12/andar-north-east/andar-north-east/north-east",
+      "north": "art/raw/pl/monstros/arauto-s12/andar-north/andar-north/north"
+    },
+    "ataque": {
+      "south": "art/raw/pl/monstros/arauto-s12/ataque/ataque/south",
+      "south-east": "art/raw/pl/monstros/arauto-s12/ataque-se3/ataque-se3/south-east",
+      "east": "art/raw/pl/monstros/arauto-s12/ataque/ataque/east",
+      "north-east": "art/raw/pl/monstros/arauto-s12/ataque-ne2/ataque-ne2/north-east",
+      "north": "art/raw/pl/monstros/arauto-s12/ataque-costas/ataque-costas/north"
+    },
+    "morte": {
+      "south": "art/raw/pl/monstros/arauto-s12/morte/morte/south",
+      "east": "art/raw/pl/monstros/arauto-s12/morte/morte/east",
+      "north": "art/raw/pl/monstros/arauto-s12/morte/morte/north"
+    }
+  }
+}
