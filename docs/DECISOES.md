@@ -1153,3 +1153,7 @@ Formato: data — decisão — por quê.
     - ícones grandes reduzidos no CSS (moedas, aba do Mercador, conteúdo das salas na rota), à espera de arte em 1× da
       F8 (`AGUARDANDO_ARTE` no teste).
   - Evidência: `docs/auditoria/2026-12-11-f10/hud-inteiro/`.
+- **2026-12-11 — Ícone que fica acima de algo que se toca ou se mede tem caixa reservada (F10b, falha do primeiro toque na bolsa).**
+  A fornalha e o ouro ganharam 44 × 39 fixos com `object-fit: none` em vez de `auto`: um ícone atrasado não pode mexer no
+  layout abaixo dele. O teste simula a arte atrasada (imagens que nunca respondem) em vez de esperar o carregamento, que
+  esconderia o defeito.

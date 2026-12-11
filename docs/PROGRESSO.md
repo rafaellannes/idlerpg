@@ -764,6 +764,17 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
   `tests/ui/panels/crucible.test.tsx`, `tests/ui/panels/merchant.test.tsx` e `tests/browser/layout.test.tsx` "peças travadas nas
   listas" (1440 e 360, com capturas em `docs/auditoria/2026-12-10-f10b/travadas/`).
 
+## Teste instável do primeiro toque na bolsa (frente F10b, 2026-12-11)
+
+- Causa: no celular em pé, a fileira da fornalha e do ouro fica entre as abas e a grade, e os ícones (Cinza 42 × 21,
+  ouro 44 × 39) tinham `width/height: auto`. Com a máquina carregada eles chegavam depois da medida "antes", a fileira
+  crescia 39 px (nenhum) ou 18 px (só a Cinza) e a grade descia: exatamente os 291 e 312 contra 330 que barraram o lote C
+  da F8. O ResizeObserver do boneco muda a escala da heroína, mas ela é absoluta e não mexe na grade (medido com ele
+  atrasado 400 ms e com a CPU 20× mais lenta).
+- Correção: caixa reservada de 44 × 39 com `object-fit: none` (cada ícone no tamanho nativo, no centro). Teste novo em
+  `tests/browser-toque/equipamento.test.tsx` troca os dois ícones por imagens que nunca chegam (`holdRequests`) e
+  confere que a grade não sai do lugar; falhava com 291 contra 330 antes da correção. Suíte de navegador 3 vezes seguidas.
+
 ## Som da fusão no Crisol (frente F10b, 2026-12-11)
 
 - A fusão toca o som da forja da F3 (`forge`) no lugar do drop Primoroso (`drop2`) e, se deu T1 (`crucible.last.top` do

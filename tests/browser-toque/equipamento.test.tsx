@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -23,6 +23,10 @@ declare module 'vitest/browser' {
     touchHold: (selector: string, ms: number) => Promise<void>;
     /** Segura `holdMs` sobre `from`, anda até `to` e solta (CDP). */
     touchDrag: (from: string, to: string, holdMs: number) => Promise<void>;
+    /** Pedidos que casam com o padrão nunca respondem: a imagem fica carregando (vitest.config.ts). */
+    holdRequests: (pattern: string) => Promise<void>;
+    /** Tira a rota de `holdRequests` (com ela, o cache da página fica desligado). */
+    releaseRequests: (pattern: string) => Promise<void>;
   }
 }
 
@@ -175,6 +179,33 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
 
     // Assert
     expect(new Set(tops).size).toBe(1);
+  });
+});
+
+describe('Fornalha e ouro com os ícones ainda carregando (máquina carregada)', () => {
+  // Causa da falha rara do primeiro toque (barrou o lote C da F8, 2026-12-11): em pé, a fileira da fornalha e do ouro fica
+  // entre as abas e a grade, e os ícones (Cinza 42 × 21, ouro 44 × 39) não tinham caixa reservada. Chegando depois da
+  // medida, a fileira crescia 39 px (nenhum carregado) ou 18 px (só a Cinza) e a grade descia sob o dedo.
+  it('a grade da bolsa fica no mesmo lugar com os ícones carregando e carregados', async () => {
+    // Arrange
+    await mount();
+    await Promise.all([...document.querySelectorAll<HTMLImageElement>('.alvos img')].map((i) => i.decode()));
+    const loaded = itemTop(0);
+    await commands.holdRequests('**/__carregando__/**');
+    onTestFinished(() => commands.releaseRequests('**/__carregando__/**'));
+
+    // Act: imagens novas num endereço que não responde (trocar o src de uma imagem pronta manteria a antiga na tela)
+    for (const [i, img] of [...document.querySelectorAll<HTMLImageElement>('.alvos img')].entries()) {
+      const late = img.cloneNode() as HTMLImageElement;
+      late.src = `/__carregando__/alvo${i}.png`;
+      img.replaceWith(late);
+    }
+    await frames(2);
+
+    // Assert
+    expect([...document.querySelectorAll<HTMLImageElement>('.alvos img')].map((i) => (i.complete && i.naturalWidth > 0 ? 'ok' : 'carregando')))
+      .toEqual(['carregando', 'carregando']);
+    expect(itemTop(0)).toBe(loaded);
   });
 });
 
