@@ -36,7 +36,7 @@
   "drops": {
     "itemChance": 0.012,
     "goldChance": 0.18,
-    "materials": { "ascension": 0.0006, "reforge": 0.0005, "polish": 0.0012, "insignia": 0.0015 },
+    "materials": { "ascension": 0.0006, "reforge": 0.0005, "polish": 0.0012, "insignia": 0.001 },
     "bossItems": [2, 3],
     "bossRarityBonus": 1.5,
     "rareRarityBonus": 0.8,

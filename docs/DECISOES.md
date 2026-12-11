@@ -1213,3 +1213,15 @@ Formato: data — decisão — por quê.
   - **O tesouro continua com o baú do cofre,** como já era na rota.
   - **Sai a exceção `AGUARDANDO_ARTE`** do teste "HUD em escala inteira": as moedas e a rota passam a contar como
     qualquer outra peça.
+- **O simulador joga com o Crisol (2026-12-11, F1)**: `botOptions.crucible` ligado. A Cinza no fim de 10 h cai de 10–25 mil
+  para 223–1.629 (o que quem joga vê); dreno de ouro 72–99%. Nenhum número do jogo mudou.
+- **Novidade às 2–3 h (2026-12-11, F1, pedido da coordenação)**: o `diversao.ts` passa a contar também a 1ª Insígnia de
+  cada tipo, o 1º Abrasado de cada, a vaga de skill e o Voto ("novidade ampla"; a antiga continua ao lado) e o maior
+  buraco sem nada novo. Com a medida ampla, 2–3 h já tinham 1,4–1,5 por 10 min; o problema eram os buracos (até 34 min).
+  - **Alavanca** `economy.json → drops.materials.insignia` 0,0015 → 0,001: as 17 Insígnias se espalham até as 3 h. 2–3 h:
+    ampla 1,5/1,4 → 1,9/1,5 (parado/ativo), antiga 0,8 → 0,9/0,8; maior buraco 34 → 27 min; corridas com buraco acima de
+    20 min 7 → 4 de 8. Chefe 33–59 s, nível 30 em 3,9–5,0 h, 1ª hora igual (Pátio 7 min, 0 morte).
+  - **Medidos e descartados** (sem efeito ou pior): Insígnia 0,0007 (buraco 30 min, menos Abrasados); Abrasado
+    `globalChance` 0,0004 (idêntico) e chefes 0,025 (+0,3 por corrida, buracos iguais); Círculo V no nível 23 e VI no 27.
+  - **Sobra** (23–27 min em 4 de 8 corridas, entre o Círculo IV e o V): depois das 2 h só restam Insígnias, Abrasados e o
+    Círculo V; fechar pede conteúdo novo (evento ou regra por Círculo), não número.

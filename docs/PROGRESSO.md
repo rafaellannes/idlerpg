@@ -1577,3 +1577,8 @@ abaixo de 1 por 10 min entre 2 e 3 h (0,8, antes 0,7–0,8).
   - "HUD em escala inteira" sem a exceção das peças que esperavam arte, com as 3 moedas na conta.
 - **Verificação:** typecheck e lint passam; `npm test` 1777; `test:browser` 352 de 352; build 4449,2 KB no download
   inicial e 5762,9 de 6144 KB no total.
+
+## F1: Crisol no simulador e novidade às 2–3 h (2026-12-11)
+
+`npm run balance` joga com o Crisol. Drop de Insígnia 0,0015 → 0,001 (ver DECISOES). Aberto: buracos de 23–27 min sem
+nada novo entre 2 e 3 h em parte das corridas (precisa de conteúdo), raro fora de 5–8 s, dreno de ouro.

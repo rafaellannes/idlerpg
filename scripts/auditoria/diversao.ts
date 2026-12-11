@@ -42,6 +42,9 @@ const REWARD = new Set(['nivel', 'desbloqueio', 'zona-nova', 'zona-vencida', 'ch
 const NOVELTY = new Set(['desbloqueio', 'zona-nova', 'chefe-novo', 'circulo', 'evento-novo', 'monstro-novo', 'regra-nova', 'doenca-nova']);
 const WINDOWS: [number, number][] = [[0, 15], [15, 30], [30, 60], [60, 120], [120, 180], [180, 360], [360, 600]];
 
+// Novidade ampla (versão divertida): também a 1ª vez de cada Insígnia, de cada Abrasado, de cada vaga de skill e do Voto.
+const WIDE = new Set([...NOVELTY, 'insignia-nova', 'abrasado-novo', 'vaga-skill', 'voto']);
+
 interface Ev { min: number; kind: string; detail: string }
 interface MapRow {
   min: number; content: string; seconds: number; kills: number; secPerKill: number; minHp: number; died: boolean;
@@ -66,6 +69,13 @@ function score(g: Game): { dps: number; ehp: number } {
 
 function equipSig(g: Game): string {
   return Object.values(g.char!.equipment).map((i) => i?.id ?? '').join('|');
+}
+
+/** Maior intervalo (min) sem nada novo que toque a janela [a, b): conta desde a novidade anterior. */
+function wideGap(events: Ev[], a: number, b: number): number {
+  const at = events.filter((e) => WIDE.has(e.kind)).map((e) => e.min);
+  const marks = [at.filter((m) => m < a).at(-1) ?? a, ...at.filter((m) => m >= a && m < b), b];
+  return Math.max(...marks.slice(1).map((m, i) => m - marks[i]!));
 }
 
 function play(persona: Persona, seed: number) {
@@ -102,6 +112,8 @@ function play(persona: Persona, seed: number) {
   let trigRun: unknown = null;
   let trigSeen = { deferred: 0, dropped: 0 };
   const rankSeen = new Set<string>();
+  const owned = new Set<string>();
+  const firstTime = (t: number, kind: string, id: string): void => { if (!owned.has(`${kind}:${id}`)) { owned.add(`${kind}:${id}`); push(t, kind, id); } };
   const ticks = minutes * 60 * RATE;
   let fervor = 0;
   let calm = 0;
@@ -171,6 +183,12 @@ function play(persona: Persona, seed: number) {
       const r = c.tree[sid] ?? 0;
       for (const m of [5, 10]) if (r >= m && !rankSeen.has(`${sid}:${m}`)) { rankSeen.add(`${sid}:${m}`); push(t, 'rank-marco', `${sid} ${m}`); }
     }
+
+    for (const [k, v] of Object.entries(g.s.wallet)) if (k.startsWith('ins:') && v > 0) firstTime(t, 'insignia-nova', k.slice(4));
+    for (const pair of Object.values(c.insignias)) for (const id of pair) if (id) firstTime(t, 'insignia-nova', id);
+    for (const id of Object.keys(g.s.uniqueLog)) firstTime(t, 'abrasado-novo', id);
+    for (const kind of c.slotsOpen) firstTime(t, 'vaga-skill', kind);
+    for (const n of DATA.classes.classes.find((x) => x.id === c.classId)?.nodes ?? []) if (n.vow && (c.tree[n.id] ?? 0) > 0) firstTime(t, 'voto', n.id);
 
     if (c.stats.maps !== mapsDone) {
       mapsDone = c.stats.maps;
@@ -287,6 +305,8 @@ for (const persona of personas) {
       return {
         rewards: inW.filter((e) => REWARD.has(e.kind)).length,
         novelty: inW.filter((e) => NOVELTY.has(e.kind)).length,
+        wide: inW.filter((e) => WIDE.has(e.kind)).length,
+        wideGap: wideGap(r.events, a, b),
         maxGap: Math.max(...g), medGap: median(g),
         deaths: inW.filter((e) => e.kind === 'morte').length,
         scares: mw.filter((m) => m.minHp < 0.35).length, maps: mw.length,
@@ -310,6 +330,8 @@ for (const persona of personas) {
       janela: `${a}-${b} min`,
       recompensasPor10min: +(avg('rewards') / span).toFixed(1),
       novidadesPor10min: +(avg('novelty') / span).toFixed(1),
+      novidadeAmplaPor10min: +(avg('wide') / span).toFixed(1),
+      maiorBuracoSemNovoMin: +Math.max(...per.map((p) => p.wideGap)).toFixed(0),
       intervaloMedianoMin: +median(per.map((p) => p.medGap)).toFixed(1),
       maiorDesertoMin: +Math.max(...per.map((p) => p.maxGap)).toFixed(1),
       maiorDesertoMedianoMin: +median(per.map((p) => p.maxGap)).toFixed(1),
