@@ -29,7 +29,8 @@ describe('Mapas no navegador: segunda regra do Círculo valendo', () => {
     { tela: 'computador', w: 1440, h: 900 },
     { tela: 'computador-1280', w: 1280, h: 720 },
     { tela: 'celular-em-pe', w: 360, h: 780 },
-  ])('o destino cabe sem rolar com as duas regras ($tela)', async ({ w, h }) => {
+    { tela: 'celular-em-pe-390', w: 390, h: 844 },
+  ])('o destino cabe sem rolar com as duas regras ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
@@ -41,6 +42,10 @@ describe('Mapas no navegador: segunda regra do Círculo valendo', () => {
     await new Promise((r) => setTimeout(r, 200));
     const dest = document.querySelector<HTMLElement>('.mp-destino')!;
     const portrait = document.documentElement.classList.contains('retrato');
+    // em pé o destino fica abaixo da dobra: a captura mostra a linha das regras
+    document.querySelector<HTMLElement>('.mp-regra')?.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 100));
+    await page.screenshot({ path: `../../art/raw/telas2/mapas-regra-valendo-${tela}.png` });
 
     // Assert
     expect(document.body.textContent).toContain('Agora também');
