@@ -1126,3 +1126,7 @@ Formato: data — decisão — por quê.
 - **2026-12-11 — A fusão do Crisol soa como forja (F10b, tabela "Forge" da F3).** `forge` na hora e `forgeT1` 150 ms
   depois quando a fusão deu T1 (o worker decide em `crucible.last.top`, reaproveitando `forgeReveal`); com movimento reduzido
   não há sequência, como na Bancada: um som só, o `forgeT1` se veio T1, senão o `forge`.
+- **2026-12-11 — Vitrine do drop espera pelo relógio da arena (F3).** Falhou na integração do lote C da F8 com a máquina
+  carregada: a espera era de parede (40 × 30 ms) e o Abrasado revela aos 0,9 s de arena, que anda no máximo 0,1 s por
+  quadro. Agora a arte da zona entra antes (`loadZone`), as esperas são no relógio da arena e o ticker para durante as
+  capturas. Caso novo a 4 quadros por segundo: sem a correção dá 3 feixes de 4.
