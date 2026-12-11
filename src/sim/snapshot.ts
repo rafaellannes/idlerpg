@@ -976,7 +976,7 @@ function lackingStat(missing: readonly Need[]): 'life' | 'dps' | null {
 function heldPaths(g: Game, c: Character, missing: readonly Need[]): Paths | null {
   const stat = lackingStat(missing);
   if (!stat) return null;
-  if (!g.unlockedTabs(c).has('bench')) return { bench: null, shop: null };
+  if (!g.unlockedTabs(c).has('bench')) return { bench: null, shop: null, best: null };
   const statsWith = (equipment: Character['equipment']) => {
     const st = computeStats(c, { equipment });
     return { life: st.life, dps: mainDps(st, loadoutSkills(c)[0] ?? null) };
@@ -988,7 +988,13 @@ function heldPaths(g: Game, c: Character, missing: readonly Need[]): Paths | nul
     const next = statsWith(equipment);
     return missing.reduce((n, m) => (m.key === 'life' || m.key === 'dps' ? n + (next[m.key] - base[m.key]) / m.need : n), 0);
   };
-  return { bench: benchPath(g, c, value, raises), shop: shopPath(g, c, stat, value, value(c.equipment)) };
+  const bench = benchPath(g, c, value, raises);
+  const shop = shopPath(g, c, stat, value, value(c.equipment));
+  // O melhor caminho (o celular mostra só ele): a compra que cobre sozinha o que falta; senão a Bancada com material; senão
+  // a compra que houver; senão, de onde vem o material.
+  const need = missing.find((m) => m.key === stat)!;
+  const best = shop && shop.gain >= need.need - need.have ? 'shop' : bench?.tool ? 'bench' : shop ? 'shop' : bench ? 'bench' : null;
+  return { bench, shop, best };
 }
 
 function benchPath(g: Game, c: Character, value: (eq: Character['equipment']) => number, raises: (eq: Character['equipment']) => number): Paths['bench'] {

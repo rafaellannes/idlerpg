@@ -57,7 +57,7 @@ describe('objetivo preso: caminho da Bancada', () => {
     const g = held({ guided: true });
     give(g, { reforge: 2, ash: 500 });
 
-    expect(paths(g)).toEqual({ bench: null, shop: null });
+    expect(paths(g)).toEqual({ bench: null, shop: null, best: null });
   });
 
   it('não deve repetir a Têmpera na dica principal quando o caminho da Bancada já a mostra', () => {
@@ -84,6 +84,33 @@ describe('objetivo preso: caminho do Mercador', () => {
     const g = held();
 
     expect(paths(g)!.shop).toBeNull();
+  });
+});
+
+describe('objetivo preso: o melhor caminho (o único que o celular mostra)', () => {
+  it('deve ser o Mercador quando a peça à venda cobre o que falta', () => {
+    const g = held();
+    give(g, { gold: 100000, reforge: 1 });
+    const gain = paths(g)!.shop!.gain;
+    const stat = paths(g)!.shop!.stat;
+    g.evaluateChecks = () => [{ key: stat, need: 1000, have: 1000 - gain, ok: false }];
+
+    expect(paths(g)!.best).toBe('shop');
+  });
+
+  it('deve ser a Bancada quando a compra não cobre o que falta e há material', () => {
+    const g = held();
+    give(g, { gold: 100000, reforge: 1 });
+    g.evaluateChecks = () => [{ key: 'life', need: 100000, have: 100, ok: false }];
+
+    expect(paths(g)!.best).toBe('bench');
+  });
+
+  it('deve ser o Mercador quando não há material e há o que comprar', () => {
+    const g = held();
+    give(g, { gold: 100000 });
+
+    expect(paths(g)!.best).toBe('shop');
   });
 });
 

@@ -44,7 +44,8 @@ export function Objective({ state }: { state: StateSnapshot }) {
 /** Os caminhos para ficar mais forte, prontos do worker; o toque abre a Bancada na peça ou o Mercador na oferta. */
 function ObjectivePaths({ paths }: { paths: NonNullable<StateSnapshot['objective']['paths']> }) {
   const act = useAct();
-  const { bench, shop } = paths;
+  const { bench, shop, best } = paths;
+  const mark = (path: 'bench' | 'shop') => (best === path ? ' melhor' : '');
   const openBench = (tool: 'reforge' | 'temper' | 'ascension', itemId: string) => {
     pickTool(tool);
     void act({ type: 'benchSelect', itemId });
@@ -61,13 +62,13 @@ function ObjectivePaths({ paths }: { paths: NonNullable<StateSnapshot['objective
   return (
     <div class="objetivo-caminhos">
       {bench && bench.tool ? (
-        <button type="button" class="objetivo-caminho" aria-label={benchText} onClick={() => openBench(bench.tool, bench.itemId)}>
+        <button type="button" class={`objetivo-caminho${mark('bench')}`} aria-label={benchText} onClick={() => openBench(bench.tool, bench.itemId)}>
           <span class="caminho-longo">{benchText}</span>
           <span class="caminho-curto">{t('hint.bench.short', { tool: t(`recipe.${bench.tool}`) })}</span>
         </button>
-      ) : bench ? <span class="objetivo-fonte">{t('hint.bench.none')}</span> : null}
+      ) : bench ? <span class={`objetivo-fonte${mark('bench')}`}>{t('hint.bench.none')}</span> : null}
       {shop ? (
-        <button type="button" class="objetivo-caminho" aria-label={shopText} onClick={() => openShop(shop)}>
+        <button type="button" class={`objetivo-caminho${mark('shop')}`} aria-label={shopText} onClick={() => openShop(shop)}>
           <span class="caminho-longo">{shopText}</span>
           <span class="caminho-curto">{t('hint.shop.short', { n: fmt(shop.gain), stat: t(`hint.stat.${shop.stat}`) })}</span>
         </button>

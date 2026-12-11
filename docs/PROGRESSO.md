@@ -1065,5 +1065,5 @@ coordenação), que também tira a Insígnia aleatória do vendedor.
 
 ### F1: caminhos da dica (Bancada e Mercador) (2026-12-11)
 
-`objective.paths` no snapshot e os dois botões no HUD. No celular em pé os dois ficam lado a lado com texto curto e a arena cede 40 px (86 com o menu em duas fileiras);
-caso no `layout.test` em 360, 375 e 1280.
+`objective.paths` no snapshot e os dois botões no HUD. No celular em pé aparece só o melhor caminho (`paths.best`), num botão ao lado do texto, sem tirar altura da arena;
+caso no `layout.test` em 360 e 390 (menu em uma e duas fileiras) e 1440.

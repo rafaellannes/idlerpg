@@ -268,10 +268,12 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
   afterEach(() => { document.documentElement.classList.remove('retrato'); document.documentElement.style.removeProperty('--k'); });
 
   it.each([
-    { tela: 'celular-360', w: 360, h: 780, retrato: true },
-    { tela: 'celular', w: 375, h: 812, retrato: true },
-    { tela: 'computador', w: 1280, h: 720, retrato: false },
-  ])('a dica e os caminhos da Bancada e do Mercador aparecem inteiros e recebem o toque, acima da barra de skills ($tela)', async ({ tela, w, h, retrato }) => {
+    { tela: '360-menu-2-linhas', w: 360, h: 780, retrato: true, abas: 9 },
+    { tela: '360-menu-1-linha', w: 360, h: 780, retrato: true, abas: 7 },
+    { tela: '390-menu-2-linhas', w: 390, h: 844, retrato: true, abas: 9 },
+    { tela: '390-menu-1-linha', w: 390, h: 844, retrato: true, abas: 7 },
+    { tela: '1440', w: 1440, h: 900, retrato: false, abas: 9 },
+  ])('a dica e o caminho para ficar mais forte aparecem inteiros e recebem o toque, acima da barra de skills ($tela)', async ({ tela, w, h, retrato, abas }) => {
     // Arrange
     await page.viewport(w, h);
     if (retrato) {
@@ -297,14 +299,14 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
     render(
       <RuntimeProvider value={{ client: c, sfx: null }}>
         <div class="jogo"><div class="hud-raiz">
-          <MenuDock state={state} tabs={TAB_ORDER} dots={{}} counts={{}} /><RightColumn state={state} /><BottomBlock state={state} />
+          <MenuDock state={state} tabs={TAB_ORDER.slice(0, abas)} dots={{}} counts={{}} /><RightColumn state={state} /><BottomBlock state={state} />
         </div></div>
       </RuntimeProvider>,
       host(),
     );
     const box = (await waitFor(() => document.querySelector<HTMLElement>('.objetivo-hud .objective')))!;
     const bar = (await waitFor(() => document.querySelector<HTMLElement>('.barra-skills, .hab')))!.getBoundingClientRect();
-    await page.screenshot({ path: `../../art/raw/telas2/objetivo-preso-${tela}.png`, element: document.querySelector<HTMLElement>('.objetivo-hud')! });
+    await page.screenshot({ path: `../../art/raw/telas2/objetivo-preso-${tela}.png` });
 
     // Assert
     expect(state.objective.key).toBe('obj.zoneHeld');
@@ -312,8 +314,9 @@ describe('objetivo de quem está preso no Pátio (teste do usuário, 1b)', () =>
     expect(box.textContent).toMatch(/—/);
     expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
     expect(document.querySelector<HTMLElement>('.objetivo-hud')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar.top);
-    const caminhos = [...document.querySelectorAll<HTMLElement>('button.objetivo-caminho')];
-    expect(caminhos).toHaveLength(2);
+    // No celular, só o melhor caminho; no computador, os dois.
+    const caminhos = [...document.querySelectorAll<HTMLElement>('button.objetivo-caminho')].filter((b) => b.offsetParent !== null);
+    expect(caminhos).toHaveLength(retrato ? 1 : 2);
     for (const botao of caminhos) {
       const r = botao.getBoundingClientRect();
       expect(r.left).toBeGreaterThanOrEqual(0);

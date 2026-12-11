@@ -524,6 +524,8 @@ export interface StateSnapshot {
     paths: {
       bench: { tool: 'reforge' | 'temper' | 'ascension'; itemId: string; slot: EquipSlot; have: number } | { tool: null } | null;
       shop: { src: 'stock' | 'wanderer'; area: string; index: number; price: number; stat: 'life' | 'dps'; gain: number; item: ItemView } | null;
+      /** O caminho que o celular mostra (um botão só). */
+      best: 'bench' | 'shop' | null;
     } | null;
   };
   filter: FilterView;

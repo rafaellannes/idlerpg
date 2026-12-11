@@ -866,11 +866,12 @@ small { font-size: var(--fs-s); }
 .retrato .caminho-longo { display: none; }
 .retrato .caminho-curto { display: inline; }
 .retrato .objetivo-hud .objective-label { display: inline; }
-.retrato .objetivo-caminhos { flex-direction: row; align-items: stretch; gap: 8px; }
-.retrato .objetivo-caminho { flex: 1; min-height: 44px; border: 1px solid var(--bronze); padding: 2px 6px; text-align: center; text-decoration: none; }
-/* Com os caminhos à vista, a arena cede a altura deles (com o menu em duas fileiras, soma com a regra das 9 abas). */
-.retrato:has(.objetivo-caminhos) { --arena-h: calc(46vh - 40px); }
-.retrato:has(.menu[data-abas="9"]):has(.objetivo-caminhos), .retrato:has(.menu[data-abas="10"]):has(.objetivo-caminhos) { --arena-h: calc(46vh - 86px); }
+/* Celular em pé: só o melhor caminho, num botão ao lado do texto, para não tirar altura da arena. */
+.retrato .objetivo-hud:has(.objetivo-caminhos) { display: flex; align-items: stretch; gap: 6px; }
+.retrato .objetivo-hud:has(.objetivo-caminhos) .objective { flex: 1; -webkit-line-clamp: 6; }
+.retrato .objetivo-caminhos { flex: 0 0 96px; justify-content: stretch; }
+.retrato .objetivo-caminhos > :not(.melhor) { display: none; }
+.retrato .objetivo-caminho { flex: 1; width: 100%; min-height: 44px; border: 1px solid var(--bronze); padding: 2px 4px; text-align: center; text-decoration: none; }
 @media (pointer: coarse) { .objetivo-caminho { min-height: 44px; } }
 .objective-falta { display: block; color: var(--po); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .objective-curta .objective-label { color: var(--brasa); }

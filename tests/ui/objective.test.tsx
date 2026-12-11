@@ -86,14 +86,14 @@ describe('caminhos da dica', () => {
   const bench = { tool: 'reforge' as const, itemId: 'i1', slot: 'weapon' as const, have: 2 };
 
   it('deve mostrar o caminho da Bancada com a ferramenta, a peça e quanto há', () => {
-    renderWithRuntime({ bench, shop: null }, []);
+    renderWithRuntime({ bench, shop: null, best: 'bench' }, []);
 
     expect(screen.getByRole('button', { name: 'ou melhore na Bancada: Reforja de Arma (Martelos: 2)' })).toBeTruthy();
   });
 
   it('deve abrir a Bancada na peça sugerida ao tocar', async () => {
     const sent: Command[] = [];
-    renderWithRuntime({ bench, shop: null }, sent);
+    renderWithRuntime({ bench, shop: null, best: 'bench' }, sent);
 
     fireEvent.click(screen.getByRole('button'));
 
@@ -104,7 +104,7 @@ describe('caminhos da dica', () => {
   it('deve mostrar a compra do Mercador e abri-lo na peça ao tocar', () => {
     const sent: Command[] = [];
     const item = itemOnSale();
-    renderWithRuntime({ bench: null, shop: { src: 'stock', area: 'z1', index: 2, price: 320, stat: 'life', gain: 40, item } }, sent);
+    renderWithRuntime({ bench: null, best: 'shop', shop: { src: 'stock', area: 'z1', index: 2, price: 320, stat: 'life', gain: 40, item } }, sent);
 
     const button = screen.getByRole('button', { name: `ou compre no Mercador: ${itemTitle(item)} (+40 Vida, 320 de ouro)` });
     fireEvent.click(button);
@@ -115,7 +115,7 @@ describe('caminhos da dica', () => {
   });
 
   it('deve dizer de onde vêm os materiais, sem botão', () => {
-    renderWithRuntime({ bench: { tool: null }, shop: null }, []);
+    renderWithRuntime({ bench: { tool: null }, shop: null, best: 'bench' }, []);
 
     expect(screen.getByText('Martelos caem de monstros, mais dos raros e do chefe')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
