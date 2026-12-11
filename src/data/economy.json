@@ -24,7 +24,7 @@
   ],
   "insigniaShelf": { "price": 800 },
   "insigniaTrade": { "give": 3 },
-  "shopList": { "insigniaKeep": 2, "shardReserve": 120, "materialKeep": { "ascension": 5, "reforge": 5, "polish": 10 }, "keepGold": 0.2, "ashWant": 200 },
+  "shopList": { "insigniaKeep": 2, "shardReserve": 120, "materialKeep": { "ascension": 5, "reforge": 5, "polish": 10 }, "keepGold": 0.2, "ashWant": 200, "shelfMinGain": 0.1 },
   "gamble": {
     "price": 300, "perArea": 5,
     "rarities": [{ "rarity": 0, "weight": 55 }, { "rarity": 1, "weight": 35 }, { "rarity": 2, "weight": 10 }],

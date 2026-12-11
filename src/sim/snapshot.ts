@@ -1203,6 +1203,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     shopListLimits: {
       insigniaKeep: DATA.economy.shopList.insigniaKeep, shardReserve: DATA.economy.shopList.shardReserve,
       ...DATA.economy.shopList.materialKeep, spendPct: Math.round((1 - DATA.economy.shopList.keepGold) * 100),
+      shelfPrice: DATA.economy.insigniaShelf.price, shelfGain: Math.round(DATA.economy.shopList.shelfMinGain * 100),
     },
     seenTips: [...g.s.seenTips],
   };

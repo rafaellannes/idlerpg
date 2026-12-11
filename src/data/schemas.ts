@@ -824,6 +824,11 @@ export const economySchema = z.object({
     keepGold: z.number().min(0).max(1),
     /** O Mercador Errante só vende Cinza para a lista quando ela está abaixo disto. */
     ashWant: z.number().int().min(0),
+    /**
+     * Regra "prateleira": leva a oferta da prateleira de Insígnias só se ela melhora uma skill da barra (encaixe vazio ou
+     * no lugar da atual) em pelo menos isto na prévia (0,1 = +10% no alvo, na limpeza ou +0,1 de defesa).
+     */
+    shelfMinGain: z.number().min(0),
   }),
   /**
    * Aposta (decisão do usuário em 2026-12-10): item do espaço escolhido com a raridade sorteada por `rarities` (peso

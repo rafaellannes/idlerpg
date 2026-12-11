@@ -171,6 +171,7 @@ export function toastParams(params: Toast['params']): Record<string, string | nu
   if (typeof p.killer === 'string') p.killer = names.mon(p.killer);
   if (typeof p.tab === 'string') p.tab = t(`tab.${p.tab}`);
   if (typeof p.id === 'string') p.id = names.ins(p.id);
+  if (typeof p.skill === 'string') p.skill = names.skill(p.skill);
   if (typeof p.zone === 'string') p.zone = names.zone(p.zone);
   if (typeof p.rarity === 'number') p.rarity = t(`rarity.${p.rarity}`);
   if (typeof p.base === 'string') p.base = names.base(p.base);

@@ -21,7 +21,7 @@ const AUTO_ICON: Record<AutoKey, () => string | undefined> = {
 };
 const EQUIP_CRITERIA = ['balanced', 'dps', 'ehp'] as const;
 /** Regras da lista de compras, na ordem da tela. */
-const SHOP_RULES = ['stock', 'insignias', 'shards', 'materials'] as const;
+const SHOP_RULES = ['stock', 'insignias', 'shelf', 'shards', 'materials'] as const;
 const LANGS: readonly Lang[] = ['pt-BR', 'en'];
 /** Nome de cada idioma escrito nele mesmo (não passa pela tradução). */
 const LANG_NAME: Record<Lang, string> = { 'pt-BR': 'Português', en: 'English' };

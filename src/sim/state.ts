@@ -170,7 +170,7 @@ export const settingsSchema = z.object({
   /** Lista de compras: trocas e compras do Mercador no fim do mapa. */
   autoShop: z.boolean(),
   /** Regras da lista de compras que o jogador liga e desliga. */
-  shopList: z.object({ stock: z.boolean(), insignias: z.boolean(), shards: z.boolean(), materials: z.boolean() }),
+  shopList: z.object({ stock: z.boolean(), insignias: z.boolean(), shards: z.boolean(), materials: z.boolean(), shelf: z.boolean() }),
 });
 export type GameSettings = z.infer<typeof settingsSchema>;
 

@@ -29,7 +29,7 @@ import {
 } from './onboarding';
 import { PRESETS, planAttrSequence, spendAttrs, spendSkills, type BuildPreset } from './bot';
 import { insigniaFits, insigniaRefusal, loadoutSkills, mainDps, skillRankCap, socketPlan } from './skills';
-import { giftInsignia } from './insigniaPreview';
+import { giftInsignia, shelfPick } from './insigniaPreview';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { resolveTriggers } from './triggers';
 import { treeWhatIf, type WhatIf } from './treeWhatIf';
@@ -142,7 +142,7 @@ export function newGameState(seed: number): GameStateData {
     filter: { preset: 'beginner', custom: structuredClone(DATA.filters.presets.balanced ?? { rules: [], fallback: 'sell' }) },
     // Automações começam desligadas e travadas: liberam depois de o jogador fazer à mão (src/sim/onboarding.ts).
     settings: { equipCriterion: 'balanced', ruptureChoice: 'enter', autoEquip: false, autoAllocate: false, autoForge: false, autoHeart: false,
-      autoShop: false, shopList: { stock: true, insignias: true, shards: true, materials: true } },
+      autoShop: false, shopList: { stock: true, insignias: true, shards: true, materials: true, shelf: true } },
     ledger: { events: [], summaries: [] },
     trash: [],
     pity: {},
@@ -1863,13 +1863,19 @@ export class Game {
 
   /** Leva uma oferta da prateleira de Insígnias: uma por mapa, pelo preço de economy.json. */
   private buyShelf(c: Character, index: number): CommandResult {
+    const r = this.takeShelf(c, index);
+    if (r.ok) this.toast('toast.gotInsignia', 'good', { id: shelfOffers(this.s, c)[index] });
+    return r;
+  }
+
+  /** A compra da prateleira sem aviso (a lista de compras avisa do jeito dela). */
+  private takeShelf(c: Character, index: number): CommandResult {
     const id = shelfOffers(this.s, c)[index];
     if (id === undefined) return { ok: false, err: 'err.unknown' };
     if (this.s.shop.shelfAt === c.stats.maps) return { ok: false, err: 'err.soldOut' };
     if (!this.eco.spend([{ kind: 'gold', amount: DATA.economy.insigniaShelf.price }], 'shelf')) return { ok: false, err: 'err.cost' };
     this.s.shop.shelfAt = c.stats.maps;
     this.eco.grant(`ins:${id}`, 1, 'shelf');
-    this.toast('toast.gotInsignia', 'good', { id });
     return { ok: true };
   }
 
@@ -1957,9 +1963,10 @@ export class Game {
       actions += convert('reforgeAsh', L.materialKeep.reforge, false);
       actions += convert('polishAsh', L.materialKeep.polish, false);
     }
+    // Uma só verba para o estoque e a prateleira: juntos nunca gastam a fração keepGold do ouro.
+    let budget = Math.floor(this.eco.balance('gold') * (1 - L.keepGold));
     if (rules.stock) {
       const area = shopAreas(this, c).find((a) => a.key === currentAreaKey(c));
-      let budget = Math.floor(this.eco.balance('gold') * (1 - L.keepGold));
       let bought = 0;
       let spent = 0;
       const slots = new Set<EquipSlot>();
@@ -1976,6 +1983,20 @@ export class Game {
       }
       if (bought > 0) this.toast('toast.shopList.bought', 'good', { n: bought, gold: spent });
       actions += bought;
+    }
+    // Prateleira de Insígnias: no máximo uma por rodada (a mesma trava da compra à mão), dentro da parte do ouro que a
+    // lista pode gastar, só a que a prévia diz que melhora uma skill da barra; já sai encaixada.
+    if (rules.shelf && this.s.shop.shelfAt !== c.stats.maps) {
+      const price = DATA.economy.insigniaShelf.price;
+      const pick = price <= budget
+        ? shelfPick(c, computeStats(c), shelfOffers(this.s, c), (id) => this.eco.balance(`ins:${id}`)) : null;
+      if (pick) {
+        if (!apply) return actions + 1;
+        if (this.takeShelf(c, pick.offer).ok && this.setInsignia(c, pick.skillId, pick.index, pick.id, true).ok) {
+          this.toast('toast.shopList.shelf', 'good', { id: pick.id, skill: pick.skillId, gold: price });
+          actions++;
+        }
+      }
     }
     return actions;
   }

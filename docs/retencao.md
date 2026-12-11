@@ -301,8 +301,22 @@ opções demais tiram a variedade em vez de dar ([Game Developer, quando a escol
 - [x] **Informação para decidir**: cada oferta diz o que faz e "Cabe em" pelas skills da barra (do worker, a mesma regra dos
       encaixes); a que não cabe em nenhuma diz isso em vez de esconder.
 - [x] **Sem relógio**: a rodada é o mapa jogado; nada pisca nem conta tempo.
-- [ ] Medir com `npm run personas` se a escolha muda o que a heroína encaixa na 1ª hora (hoje a lista de compras não usa a
-      prateleira).
+- [x] Medir com `npm run personas` se a escolha muda o que a heroína encaixa na 1ª hora: com a regra "prateleira" da lista
+      de compras (abaixo), Insígnias encaixadas aos 60 min 1,0 → 1,6 (parado) e 1,0 → 2,3 (ativo).
+
+### Lista de compras na prateleira: automação que escolhe como o jogador escolheria (2026-12-11)
+
+Referências: nos incrementais a automação de compra é conquistada e tem regra visível que o jogador liga, desliga e
+ajusta (os autocompradores do Antimatter Dimensions vêm dos desafios e cada um tem o seu interruptor); a automação que
+gasta sem critério tira a escolha em vez de poupar clique. Aqui a regra é a mesma informação que a tela mostra: a prévia
+do worker.
+
+- [x] **Regra que se lê**: a ficha "Insígnia da prateleira que rende +10%" na lista de compras, com o texto inteiro no
+      título (uma por rodada, preço, parte do ouro, encaixe vazio ou no lugar da atual).
+- [x] **Mesmo critério da tela**: só leva a que a prévia (`gainOf`) diz que melhora uma skill da barra em ≥ 10%; já encaixa e
+      avisa o que encaixou onde.
+- [x] **Não compete com o essencial**: divide a verba do estoque (nunca gasta os 20% guardados); na 1ª hora a forja perdeu
+      1,6% (parado) e 4% (ativo) do ouro, e Martelo e Óleo nem antes nem depois são comprados nessa hora.
 
 ## Etapa do Fervor do mapa (2026-12-10, frente F6)
 

@@ -773,6 +773,15 @@ Branch `claude/f10-interface-a49259`; capturas antes e depois e medidas em `docs
 - **Testes:** `tests/sim/merchantView.test.ts` (propriedade: `fits` é a regra dos encaixes da barra), `tests/ui/panels/merchant.test.tsx`
   (ofertas, compra, levada, sem ouro, troca, venda antiga fora) e `tests/browser/layout.test.tsx` "Prateleira de Insígnias
   no Mercador" (1440, 1280 × 720, 360); capturas em `docs/auditoria/2026-12-10-f10b/prateleira/`.
+- **Lista de compras na prateleira (2026-12-11):** regra nova `shopList.shelf` (save 21, ligada como as outras): no fim do
+  mapa leva a oferta que cabe numa skill da barra e rende ≥ `shopList.shelfMinGain` (10%) pela prévia, no encaixe vazio ou
+  no lugar da atual, e encaixa; uma por rodada, dentro da mesma verba do estoque. Regra pura em `shelfPick`
+  (`src/sim/insigniaPreview.ts`); testes em `tests/sim/shelfAuto.test.ts` (fast-check: no máximo uma por rodada, nunca abaixo
+  da reserva, só o que a prévia aprova, igual com a mesma semente). Personas (8 sementes, 60 min, limite da versão), antes →
+  depois: encaixadas 1,0 → 1,6 (parado) e 1,0 → 2,3 (ativo); prateleira 0,6 compra/500 de ouro (3/8 sementes, 1ª aos 40 min)
+  e 1,3/1.000 (6/8, 43 min); forja 3.788 → 3.728 e 3.392 → 3.248 de ouro (pior semente: ativo 12, 3.348 → 2.694); Martelo e
+  Óleo: nenhuma compra na 1ª hora, antes e depois; nível, mapas e mortes iguais. `npm run personas` agora mostra as
+  encaixadas e o ouro por destino.
 
 ## Fervor do mapa (2026-12-10, frente F6)
 

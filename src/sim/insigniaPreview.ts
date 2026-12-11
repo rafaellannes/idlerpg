@@ -5,7 +5,7 @@
  */
 import { DATA } from './data';
 import type { InsigniaFamily, SkillDef, TriggerDef } from '../data/schemas';
-import { ailmentChances, attackTime, critFactor, hitDamage, insigniaFits, mainDps, packetTotal, resolveSkill, type ResolvedSkill } from './skills';
+import { ailmentChances, attackTime, critFactor, hitDamage, insigniaFits, loadoutSkills, mainDps, packetTotal, resolveSkill, socketPlan, type ResolvedSkill } from './skills';
 import { skillDef, type HeroStats } from './stats';
 import { TriggerRuntime } from './triggers';
 import type { Character } from './state';
@@ -142,6 +142,52 @@ export function insigniaNeed(stats: HeroStats, s: ResolvedSkill, insId: string):
   if (on === 'crit') return { kind: 'crit', chance: critChance(stats, s) };
   if (on === 'shock') return { kind: 'shock', chance: shockChance(stats, s) };
   return null;
+}
+
+/** Escolha da lista de compras na prateleira: a oferta, a skill da barra, o encaixe pedido e o ganho da prévia. */
+export interface ShelfPick {
+  offer: number;
+  id: string;
+  skillId: string;
+  /** O encaixe pedido ao `setInsignia` (o plano pode trocar o elemento do outro encaixe). */
+  index: number;
+  gain: number;
+}
+
+/**
+ * Oferta da prateleira que a lista de compras leva: a que cabe numa skill da barra e, pela prévia (`gainOf`), melhora
+ * essa skill em pelo menos `shopList.shelfMinGain`, no encaixe vazio ou no lugar da Insígnia atual (o maior dos três
+ * ganhos: alvo, limpeza, defesa). Pula a que o jogador já tem guardada (encaixar a guardada é de graça) e a que a skill já
+ * tem. Empate fica com a primeira oferta e a primeira skill da barra. Null se nenhuma passa.
+ */
+export function shelfPick(c: Character, stats: HeroStats, offers: readonly string[], owned: (id: string) => number): ShelfPick | null {
+  const min = DATA.economy.shopList.shelfMinGain;
+  const bar = loadoutSkills(c);
+  let best: ShelfPick | null = null;
+  offers.forEach((id, offer) => {
+    const ins = DATA.insigniaById.get(id);
+    if (!ins || owned(id) > 0) return;
+    for (const r of bar) {
+      if (!r || !insigniaFits(ins, r.def)) continue;
+      const pair = c.insignias[r.def.id] ?? [null, null];
+      if (pair.includes(id)) continue;
+      const choices = c.branches[r.def.id] ?? {};
+      const current = resolveSkill(r.def, r.rank, pair, choices);
+      const life = referenceLife(stats, current);
+      const before = measure(stats, current, life);
+      const free = pair.indexOf(null);
+      for (const at of free >= 0 ? [free] : [0, 1]) {
+        const plan = socketPlan(pair, at, id);
+        if (plan.swaps === id) continue;
+        const next: [string | null, string | null] = [pair[0], pair[1]];
+        next[plan.index] = id;
+        const g = gainOf(before, measure(stats, resolveSkill(r.def, r.rank, next, choices), life));
+        const gain = Math.max(g.single, g.clear, g.defense);
+        if (gain >= min && (best === null || gain > best.gain)) best = { offer, id, skillId: r.def.id, index: at, gain };
+      }
+    }
+  });
+  return best;
 }
 
 /**

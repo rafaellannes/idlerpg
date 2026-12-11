@@ -612,7 +612,7 @@ export interface StateSnapshot {
    */
   disenchantBatch: { rarityMax: 0 | 1; count: number; ash: number; locked: number }[];
   /** Limites da lista de compras (economy.json → shopList), para o texto das regras não ficar com número velho. */
-  shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number };
+  shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number; shelfPrice: number; shelfGain: number };
   /** Automações conquistadas: travada até N ações à mão. */
   automation: Record<Automation, { unlocked: boolean; have: number; need: number }>;
   seenTips: string[];

@@ -987,3 +987,13 @@ Formato: data — decisão — por quê.
   efeitos grandes da conjuração são degradê liso: o pontilhado de 64 px ampliado virava mosaico.
 - **Morte do chefe com clipe (2026-12-11)**: anéis, disco e coluna vão para trás do corpo, o clarão da tela é curto
   (0,18 por 0,12 s) e a coluna de luz, o drop e o som dele esperam o clipe acabar (a pausa de impacto continua).
+- **2026-12-11 — A lista de compras leva da prateleira só o que a prévia aprova (F10b).** Regra `shopList.shelf` (save 20
+  → 21): no fim do mapa, a oferta que cabe numa skill da barra e rende ≥ `shopList.shelfMinGain` (0,1) no maior dos três
+  ganhos da prévia (alvo, limpeza, defesa), no encaixe vazio ou no lugar da atual (o plano de elemento é o mesmo do
+  `setInsignia`); sai encaixada, com aviso. Pula a que o jogador já tem guardada (encaixá-la é de graça) e a que a skill já
+  tem. Uma por rodada pela trava `shelfAt` da compra à mão. Estoque e prateleira dividem uma só verba, `(1 − keepGold)` do
+  ouro no começo da lista: com verbas separadas os dois juntos podiam descer abaixo da reserva. Corre antes das ordens de
+  forja; medido nas personas, a forja perdeu 2–4% do ouro na 1ª hora (pior semente 20%) sem mudar nível nem mapas, então
+  a ordem fica; se a forja precisar de prioridade, a alavanca é a prateleira respeitar também `surplusReserve`. Uma oferta
+  que a regra levaria conta como tarefa pendente da lista (`taskPending`), como o resto da lista: quem nunca abre o Mercador
+  e tem ouro e uma Insígnia boa na prateleira vê a lista ligar sozinha, com o aviso de sempre.

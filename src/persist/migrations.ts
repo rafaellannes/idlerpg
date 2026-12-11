@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 export interface SaveFile {
   version: number;
@@ -197,6 +197,12 @@ export const MIGRATIONS: Record<number, Migration> = {
       })
       : state.trash,
   }),
+  // v20 → v21 (F10b): regra "prateleira" da lista de compras (leva a Insígnia que melhora uma skill da barra), ligada
+  // como as outras regras.
+  20: (state) => {
+    const settings = (state.settings ?? {}) as Json;
+    return { ...state, settings: { ...settings, shopList: { ...((settings.shopList ?? {}) as Json), shelf: true } } };
+  },
 };
 
 function migrateTalents(c: Json): Json {

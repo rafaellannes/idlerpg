@@ -190,12 +190,27 @@ describe('migração 2 → 3 (1 ponto de atributo por nível)', () => {
     const out = migrateSave(raw);
 
     // Assert
-    expect(out.version).toBe(20);
+    expect(out.version).toBe(SAVE_VERSION);
     expect(out.state.trash.map((e) => ({ ids: e.items.map((i) => i.id), action: e.action, got: e.got, tick: e.tick }))).toEqual([
       { ids: ['lixo1'], action: 'sell', got: { kind: 'gold', amount: 7 }, tick: 3 },
       { ids: ['lixo2'], action: 'disenchant', got: { kind: 'ash', amount: 2 }, tick: 5 },
     ]);
     expect(out.state.trash.every((e) => !('item' in e))).toBe(true);
+  });
+
+  it('deve abrir um save da versão 20 com a regra da prateleira ligada na lista de compras (F10b)', () => {
+    // Arrange: lista de compras sem a regra nova, com uma regra desligada pelo jogador
+    const save = structuredClone(playedSave());
+    const settings = save.state.settings as unknown as { shopList: Record<string, boolean> };
+    delete settings.shopList.shelf;
+    settings.shopList.shards = false;
+    const raw = { ...save, version: 20 };
+
+    // Act
+    const out = migrateSave(raw);
+
+    // Assert
+    expect(out.state.settings.shopList).toEqual({ stock: true, insignias: true, shards: false, materials: true, shelf: true });
   });
 
   it('deve abrir um save da versão 9 com as contas novas zeradas e a forja do Coração como as outras automações', () => {

@@ -23,7 +23,10 @@ const toMin = (t: number): number => t / (60 * DATA.config.tickRate);
 for (const persona of personas) {
   const killers = new Map<string, number>();
   const rows: string[] = [];
-  const sum = { level: 0, maps: 0, deaths: 0, z1: 0, z1n: 0, z2: 0, z2n: 0, camp: 0, campN: 0, skills: 0, fourth: 0, fourthN: 0, families: 0 };
+  const sum = {
+    level: 0, maps: 0, deaths: 0, z1: 0, z1n: 0, z2: 0, z2n: 0, camp: 0, campN: 0, skills: 0, fourth: 0, fourthN: 0, families: 0, sockets: 0,
+    gold: {} as Record<string, { gold: number; n: number; first: number; firstN: number }>,
+  };
   for (const seed of SEEDS) {
     const g = new Game(newGameState(seed), { zoneLimit: DATA.flags.content.zoneLimit });
     g.apply({ type: 'createChar', name: 'Persona', skipCampaign: false });
@@ -39,6 +42,19 @@ for (const persona of personas) {
     const firstUse = new Map<string, number>();
     // Minuto da 1ª Insígnia de cada família (as três devem aparecer na 1ª hora).
     const family = new Map<string, number>();
+    // Ouro por destino (Martelo e Óleo do Mercador, forja, prateleira de Insígnias) e o minuto da 1ª compra de cada um.
+    const gold = new Map<string, { gold: number; n: number; first: number }>();
+    const spend = g.eco.spend.bind(g.eco);
+    g.eco.spend = (costs, reason) => {
+      const ok = spend(costs, reason);
+      const amount = costs.find((x) => x.kind === 'gold')?.amount ?? 0;
+      if (ok && amount > 0) {
+        const key = reason.startsWith('craft:') ? 'forja' : reason;
+        const e = gold.get(key) ?? { gold: 0, n: 0, first: toMin(g.s.tick) };
+        gold.set(key, { gold: e.gold + amount, n: e.n + 1, first: e.first });
+      }
+      return ok;
+    };
     for (let t = 1; t <= ticks; t++) {
       g.tick();
       if (t % 10 === 0) for (const id of Object.keys(g.skillUse)) if (id !== 'riposte_counter' && !firstUse.has(id)) firstUse.set(id, toMin(t));
@@ -82,9 +98,25 @@ for (const persona of personas) {
     if (campaign >= 0) { sum.camp += campaign; sum.campN++; }
     rows.push(`  semente ${seed}: nível ${c.level} | mapas ${c.stats.maps} | mortes ${c.stats.deaths} | Pátio ${z1 < 0 ? '-' : `${z1.toFixed(0)} min`} | Salão ${z2 < 0 ? '-' : `${z2.toFixed(0)} min (${patioMaps} mapas no Pátio${heldBy ? `; ao vencer o Pátio faltava ${heldBy}` : ''})`} | campanha ${campaign < 0 ? 'não' : `${campaign.toFixed(0)} min`} | em ${c.mapChoice.zone}@${c.mapChoice.circle} | skills ${order.map(([id, m]) => `${id} ${m.toFixed(0)}`).join(', ')} | Insígnias ${INSIGNIA_FAMILIES.map((f) => `${f} ${family.get(f)?.toFixed(0) ?? '-'}`).join(', ')} | ouro ${g.eco.balance('gold')}`);
     if (family.size === INSIGNIA_FAMILIES.length) sum.families++;
+    const socketed = Object.entries(c.insignias).filter(([sid]) => c.loadout.includes(sid))
+      .flatMap(([sid, pair]) => pair.filter((x): x is string => !!x).map((id) => `${sid}:${id}`));
+    sum.sockets += socketed.length;
+    const g0 = (k: string) => gold.get(k) ?? { gold: 0, n: 0, first: -1 };
+    for (const k of ['vendor:reforge', 'vendor:polish', 'forja', 'shelf'] as const) {
+      const e = g0(k);
+      const acc = sum.gold[k] ?? { gold: 0, n: 0, first: 0, firstN: 0 };
+      sum.gold[k] = { gold: acc.gold + e.gold, n: acc.n + e.n, first: acc.first + Math.max(0, e.first), firstN: acc.firstN + (e.first >= 0 ? 1 : 0) };
+    }
+    const fmt = (k: string, label: string) => { const e = g0(k); return `${label} ${e.n}× ${e.gold}${e.first >= 0 ? ` (1ª aos ${e.first.toFixed(0)})` : ''}`; };
+    rows.push(`    encaixadas aos ${minutes} min: ${socketed.join(', ') || 'nenhuma'} | ouro: ${fmt('vendor:reforge', 'Martelo')}, ${fmt('vendor:polish', 'Óleo')}, ${fmt('forja', 'forja')}, ${fmt('shelf', 'prateleira')}`);
   }
   const n = SEEDS.length;
   console.log(`\n== ${persona} (${minutes} min, ${n} sementes): nível ${(sum.level / n).toFixed(1)} | mapas ${(sum.maps / n).toFixed(1)} | mortes ${(sum.deaths / n).toFixed(1)} | Pátio ${sum.z1n ? `${(sum.z1 / sum.z1n).toFixed(0)} min` : '-'} | Salão ${sum.z2n}/${n}${sum.z2n ? ` aos ${(sum.z2 / sum.z2n).toFixed(0)} min` : ''} | campanha ${sum.campN}/${n}${sum.campN ? ` aos ${(sum.camp / sum.campN).toFixed(0)} min` : ''} | skills usadas ${(sum.skills / n).toFixed(1)}, 4ª em ${sum.fourthN}/${n}${sum.fourthN ? ` aos ${(sum.fourth / sum.fourthN).toFixed(0)} min` : ''} | 3 famílias de Insígnia ${sum.families}/${n}`);
+  const avg = (k: string, label: string) => {
+    const e = sum.gold[k] ?? { gold: 0, n: 0, first: 0, firstN: 0 };
+    return `${label} ${(e.n / n).toFixed(1)}× ${Math.round(e.gold / n)} ouro${e.firstN ? `, 1ª aos ${(e.first / e.firstN).toFixed(0)} min (${e.firstN}/${n})` : ''}`;
+  };
+  console.log(`  Insígnias encaixadas ${(sum.sockets / n).toFixed(1)} | ${avg('vendor:reforge', 'Martelo')} | ${avg('vendor:polish', 'Óleo')} | ${avg('forja', 'forja')} | ${avg('shelf', 'prateleira')}`);
   console.log(rows.join('\n'));
   if (killers.size) console.log(`  quem matou: ${[...killers].toSorted((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× ${k}`).join('; ')}`);
 }
