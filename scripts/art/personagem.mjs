@@ -5,6 +5,9 @@
 //                                                                clarear as sombras sem estourar o brilho)
 //         "apagar": { "cores": [[r, g, b]], "faixa": 14 },     (opcional: sombra chapada que o gerador pôs nos pés)
 //         "clipes": { "andar": { "south": "pasta/com/frame_NNN.png", ... }, ... } }
+//   Uma direção também aceita { "pasta": "...", "quadros": [0, 0, 1, 2, ...] }: a ordem dos quadros da pasta no clipe
+//   (repetir segura uma pose, pular acelera). Serve para pôr o impacto do golpe no quadro em que o jogo aplica o dano
+//   (preparação do monstro × MON_FPS.ataque, em src/render/monsterAnim.ts); os pés seguem alinhados pelo quadro 0.
 // Cada clipe é alinhado pelos pés do primeiro quadro (centro de baixo do que não é transparente) no ponto `pe`
 // de uma tela `tela`×`tela`; depois recorta o vazio, tira quadros repetidos e grava <saida>.png (PNG com paleta)
 // e <saida>.json (Spritesheet do PixiJS: quadros "<clipe>/<direção>/NNN", animações "<clipe>/<direção>",
@@ -130,10 +133,15 @@ const byHash = new Map();
 const animations = {};
 const cut = [];
 for (const [clip, dirs] of Object.entries(map.clipes)) {
-  for (const [dir, src] of Object.entries(dirs)) {
+  for (const [dir, entry] of Object.entries(dirs)) {
+    const src = typeof entry === 'string' ? entry : entry.pasta;
     const names = readdirSync(src).filter((n) => /^frame_\d+\.png$/.test(n)).toSorted();
-    const pngs = names.map((n) => erase(PNG.sync.read(readFileSync(`${src}/${n}`))));
-    const b0 = bbox(pngs[0]);
+    const all = names.map((n) => erase(PNG.sync.read(readFileSync(`${src}/${n}`))));
+    const order = typeof entry === 'string' ? all.map((_, i) => i) : entry.quadros;
+    const bad = order.filter((i) => !Number.isInteger(i) || i < 0 || i >= all.length);
+    if (bad.length) throw new Error(`${clip}/${dir}: quadros fora da pasta (${all.length}): ${bad.join(' ')}`);
+    const pngs = order.map((i) => all[i]);
+    const b0 = bbox(all[0]);
     const dx = PX - Math.round((b0.x0 + b0.x1) / 2);
     const dy = PY - b0.y1;
     animations[`${clip}/${dir}`] = pngs.map((png, i) => {

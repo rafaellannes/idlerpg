@@ -1,10 +1,30 @@
 {
-  "personagem": "Arauto da Ruptura (chefe do Covil da Ruptura) (PixelLab 36866fb4-fe05-400c-b31e-0f6179c0ef95, semente 12, estilo da Cria). Golpe sudeste e nordeste refeitos (a corrente virava bastão; a coroa sumia).",
+  "personagem": "Arauto da Ruptura (chefe do Covil da Ruptura) (PixelLab 36866fb4-fe05-400c-b31e-0f6179c0ef95, semente 12, estilo da Cria). Golpe sudeste e nordeste refeitos (a corrente virava bastão; a coroa sumia). Golpe com o impacto no quadro 5 nas cinco direções (preparação 0,45 s × 13 quadros/s); o quadro 5 do golpe sul (rastro magenta pintado) saiu, a corrente no chão do quadro 6 entra no lugar.",
   "saida": "src/assets/sprites/arauto",
   "tela": 256,
-  "pe": [128, 232],
-  "borda": { "cor": [192, 122, 240], "forca": 0.7 },
-  "brilho": { "ganho": 1.2, "teto": 248, "min": 200, "halo": 0.4, "cor": [180, 58, 211] },
+  "pe": [
+    128,
+    232
+  ],
+  "borda": {
+    "cor": [
+      192,
+      122,
+      240
+    ],
+    "forca": 0.7
+  },
+  "brilho": {
+    "ganho": 1.2,
+    "teto": 248,
+    "min": 200,
+    "halo": 0.4,
+    "cor": [
+      180,
+      58,
+      211
+    ]
+  },
   "clipes": {
     "andar": {
       "south": "art/raw/pl/monstros/arauto-s12/andar-south/andar-south/south",
@@ -14,11 +34,63 @@
       "north": "art/raw/pl/monstros/arauto-s12/andar-north/andar-north/north"
     },
     "ataque": {
-      "south": "art/raw/pl/monstros/arauto-s12/ataque/ataque/south",
-      "south-east": "art/raw/pl/monstros/arauto-s12/ataque-se3/ataque-se3/south-east",
-      "east": "art/raw/pl/monstros/arauto-s12/ataque/ataque/east",
+      "south": {
+        "pasta": "art/raw/pl/monstros/arauto-s12/ataque/ataque/south",
+        "quadros": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          6,
+          7,
+          8
+        ]
+      },
+      "south-east": {
+        "pasta": "art/raw/pl/monstros/arauto-s12/ataque-se3/ataque-se3/south-east",
+        "quadros": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          3,
+          5,
+          8
+        ]
+      },
+      "east": {
+        "pasta": "art/raw/pl/monstros/arauto-s12/ataque/ataque/east",
+        "quadros": [
+          0,
+          2,
+          4,
+          6,
+          7,
+          8,
+          8,
+          7,
+          6
+        ]
+      },
       "north-east": "art/raw/pl/monstros/arauto-s12/ataque-ne2/ataque-ne2/north-east",
-      "north": "art/raw/pl/monstros/arauto-s12/ataque-costas/ataque-costas/north"
+      "north": {
+        "pasta": "art/raw/pl/monstros/arauto-s12/ataque-costas/ataque-costas/north",
+        "quadros": [
+          0,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          8,
+          8
+        ]
+      }
     },
     "morte": {
       "south": "art/raw/pl/monstros/arauto-s12/morte/morte/south",
