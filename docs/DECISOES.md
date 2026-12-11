@@ -605,3 +605,4 @@ Formato: data — decisão — por quê.
   - **Gatilho**: ferro em brasa rachado.
   - **No centro**: o glifo próprio de cada uma, que deixa de se repetir.
   - **Próximos passos**: o esqueleto `prototipo-insignias/` é refeito com essa arte antes de pedir nova aprovação. A simulação (F13) segue sem mudança.
+- **Corrente só em skills sem área (2026-12-11, coordenação, achado da F13)**: a Insígnia da Corrente (+1 alvo) cabia em Redemoinho, Onda Sísmica, Salto e Desencadear sem fazer nada, porque a área já atinge todos. Uma Insígnia que cabe e não faz nada é a confusão que a reorganização tira. Por isso ela passa a não caber em skills de área, e o motivo aparece em palavras. A F13 revisa as outras 17 com o mesmo critério.
