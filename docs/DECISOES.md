@@ -550,3 +550,11 @@ Formato: data — decisão — por quê.
   - **Visual (F3b)**: estouro agrupado e legível no enxame, leitura antes da luta, e o gatilho cedo menor que o fim de cadeia (comum < cadeia < Voto).
   - **Medir**: `diversao.ts` (sementes 11–14) e `npm run personas`; nível 30 continua em 4–4,5 h.
   - **Ajuste do usuário (2026-12-11: "pode ser um 'elite' que conjura esses monstros menores da explosão, quanto ele é um desafio mais forte")**: a sala de enxame tem um **Elite Conjurador** que invoca ondas de crias fracas (teto ~25–30 vivas) até morrer; matar o elite encerra as ondas e dá a recompensa da sala. As crias amontoadas são o combustível da explosão; a pressão delas mais o elite é o desafio. Visual (F3b): aura de conjurador, aviso no chão antes de cada onda, surgimento curto, morte do elite maior que a de um elite comum.
+- **Insígnias reorganizadas (2026-12-11, usuário: "Aprovo tudo" à `docs/analise-insignias-2026-12-11.md`; antes: "tá meio confuso ainda" e "Adicionar efeito nas insígnias também")**: entram as seis partes da análise.
+  - **A. Três famílias**: Força (losango), Elemento (círculo na cor; uma por skill) e Gatilho (estrela em brasa). Todos os nomes passam a "Insígnia do/da X".
+  - **B. Regras em palavras**, sem "tags", com o motivo vindo do worker. A aura mostra "Auras não recebem Insígnias".
+  - **C. Dependências à vista**: a Fagulha mostra quanto a skill choca, o Estilhaço a chance de crítico, e trocar de elemento pede confirmação.
+  - **D. Prévia em três números** (dano no alvo, limpeza, defesa); o "▲" aparece quando qualquer um sobe.
+  - **E. Ganhar com escolha**: drop sorteado; no Mercador, prateleira com 3 ofertas por mapa (escolhe 1) no lugar da "aleatória por 2.500", com a troca 3→1 junto; uma Insígnia de cada família garantida na 1ª hora (Estopim no Salão, Força no 1º chefe, Elemento no Pátio).
+  - **F. Efeito na tela para cada Insígnia** (tabela na análise), abaixo das cadeias e dos Votos na escala, mais o brilho de runas no 1º golpe depois do encaixe.
+  - **Quem faz**: F13 (simulação: famílias, motivos, dependências, prévia), F10 (tela, pelo esqueleto `prototipo-insignias/` aprovado antes), F1 (prateleira e garantias), F3b (efeitos), F8 (gemas por família, se preciso).
