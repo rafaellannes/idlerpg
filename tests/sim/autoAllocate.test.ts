@@ -39,14 +39,19 @@ describe('distribuição automática espera o jogador (decisão do usuário em 2
     const c = g.char!;
     g.addXp(c, xpToNext(c.level));
     finishMap(g);
+    const before = c.level;
 
     // Act
     finishMap(g);
 
-    // Assert: o ponto de skill só fica se nenhum rank pode subir agora (teto de rank do nível)
-    expect(c.talentPoints).toBe(0);
-    expect(c.attrPoints).toBe(0);
-    expect(idleSkillPoint(g)).toBe(false);
+    // Assert: os que já esperavam foram distribuídos; só podem ficar os de nível ganho neste mapa (o Pátio dá experiência
+    // em dobro, então a heroína pode subir de novo no meio dele), que esperam o mapa seguinte. Sem nível novo, um ponto de
+    // skill só fica se nenhum rank pode subir agora (teto de rank do nível).
+    const fresh = c.level - before;
+    expect(c.talentPoints).toBe(fresh * DATA.config.talentPointsPerLevel);
+    expect(c.attrPoints).toBe(fresh * DATA.config.attrPointsPerLevel);
+    if (fresh === 0) expect(idleSkillPoint(g)).toBe(false);
+    else expect(c.skillPoints).toBeGreaterThanOrEqual(fresh * DATA.config.skillPointsPerLevel);
   });
 
   it('morrer no mapa também distribui os pontos que já esperavam (o herói não fica fraco morrendo de novo)', () => {

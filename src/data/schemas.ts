@@ -653,6 +653,13 @@ const zoneDef = z.object({
   bossFromMap: z.number().int().min(1).optional(),
   /** Os N primeiros mapas vencidos na zona são de aprendizado: sem elite nem raro (o herói novo não morre no 1º mapa). */
   gentleMaps: z.number().int().min(0).optional(),
+  /**
+   * Peça garantida para espaço vazio: todo mapa concluído na zona com algum espaço do equipamento vazio (e sem peça na
+   * bolsa que caiba nele) dá uma peça para um desses espaços, nesta raridade (limitada por `rarityMax`).
+   */
+  emptySlotDrop: z.number().int().min(0).max(2).optional(),
+  /** Multiplica a experiência dos abates na zona (campanha; os Círculos jogados nela seguem o multiplicador do Fervor). */
+  xpMult: z.number().positive().optional(),
   /** Raridade máxima que cai na zona (0 Comum, 1 Encantado, 2 Primoroso): escada de raridade do começo. */
   rarityMax: z.number().int().min(0).max(2).optional(),
   /** A primeira vitória na zona garante uma Insígnia (ensina o encaixe). */

@@ -220,6 +220,14 @@ e sumidouros de moeda do PoE ([análise](https://saschb2b.github.io/game-mechani
       [Icy Veins](https://www.icy-veins.com/last-epoch/crafting-guide)). Aqui a Têmpera e o Afinar passaram a custar Cinza pelo
       nível do item, um pouco mais rápido do que o desmanche rende: a Cinza continua sendo a escolha do que forjar até o fim
       do Ato, em vez de virar número parado.
+- [x] **Primeira área curta, com o porquê à vista (F1, parte 13; teste do usuário: "presos no mapa 1 sem entender")**:
+      objetivo que diz o que falta, com números, e o que fazer agora (gradiente de meta com ação, não só a meta). O PoE 2
+      passou a garantir um Raro na primeira morte de cada chefe da campanha e chamou isso de proteção contra azar, depois da
+      queixa de jogadores novos e veteranos sobre o loot ([GamesRadar](https://www.gamesradar.com/games/action-rpg/path-of-exile-2-devs-know-the-action-rpg-is-not-rewarding-enough-so-a-patch-is-making-rare-monsters-less-stingy-and-introducing-unlucky-drop-protection-for-the-truly-unfortunate),
+      [Mobalytics, 0.2.0g](https://mobalytics.gg/poe-2/guides/0-2-0-g-patch-notes)); o Last Epoch acelera a experiência de
+      quem está abaixo do nível da área ([Sportskeeda](https://sportskeeda.com/mmo/5-last-epoch-beginner-tips-first-playthrough)).
+      Aqui o Pátio garante uma peça para espaço vazio a cada mapa e dá experiência em dobro: a heroína sai dele aos 11–12 min em média (7 a 15)
+      em vez de ficar até 24 min repetindo a mesma sala. A garantia é visível como drop do mapa, não um sorteio escondido.
 
 ## Etapa da interface nova (2026-12-10, frente F10)
 

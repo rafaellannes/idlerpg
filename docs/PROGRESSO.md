@@ -603,6 +603,14 @@ Partes 3 e 4 de `docs/identidade-visual.md` e a lâmina das Lâminas Espectrais,
   dados, dados que recusam custo crescendo mais devagar que o desmanche, propriedade de que nunca fica mais barato num
   nível mais alto). Pendentes: o ouro parado no fim subiu na persona parada (253–455 mil), porque forjar menos também gasta
   menos ouro; quem desmancha tudo pela Fornalha ainda passa de mil Cinza em 2 de 4 sementes. Detalhes em `docs/DECISOES.md`.
+- **Parte 13 da F1: Pátio curto e explicado** (P0 do teste do usuário, `docs/analise-teste-2026-12-10.md`, 1b): o
+  objetivo do HUD diz para onde a heroína vai, o que falta nos checks e o que fazer ("Para ir ao Salão da Geada: Falta:
+  DPS 18/28 · Vida 170/260 — equipe a peça melhor (Arma)"), com a dica calculada no worker. No Pátio, todo mapa com
+  espaço vazio garante um Encantado para ele (`z1.emptySlotDrop`) e a experiência é dobrada (`z1.xpMult`). Entrada no
+  Salão (`npm run personas`): média 18 → 11–12 min (7 a 15), 6–15 → 5–9 mapas no Pátio, sem mais mortes; campanha aos
+  18 min em vez de 25. Testes em `tests/sim/objective.test.ts`, `tests/ui/objective.test.tsx`,
+  `tests/sim/emptySlotDrop.test.ts`, `tests/sim/zoneXp.test.ts` e no navegador (objetivo inteiro no celular e no
+  computador, capturas `art/raw/telas2/objetivo-preso-*.png`).
 
 ## Efeitos e legibilidade da arena, frente F3 (2026-12-10)
 

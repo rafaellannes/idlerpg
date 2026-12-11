@@ -1092,6 +1092,7 @@ export class Game {
     c.stats.maps++;
     noteShopMap(this.s); // o estoque do Mercador renova por mapas jogados, nunca pelo relógio
     this.merchantOrders(c, run); // antes do resumo do mapa, que conta o que o Mercador Errante vendeu
+    this.emptySlotDrop(c, run); // também antes do resumo: a peça garantida entra como drop do mapa
     this.pushSample(c, run, false);
     this.lastReport = {
       content: content.key, ticks: run.ticks, kills: run.kills, xp: Math.round(run.xpGained), gold: run.goldGained,
@@ -1146,6 +1147,29 @@ export class Game {
     this.run = null;
     this.saveHint = true;
     this.touch();
+  }
+
+  /**
+   * Peça garantida para espaço vazio (zona com `emptySlotDrop`, o Pátio; teste do usuário, 1b): no fim do mapa, se um espaço
+   * do equipamento está vazio e nenhuma peça da bolsa cabe nele, cai uma peça para um desses espaços, no nível do mapa e na
+   * raridade dos dados (sem passar do teto da zona). Ao vencer o Pátio a heroína tinha 4 a 7 dos 10 espaços preenchidos.
+   */
+  private emptySlotDrop(c: Character, run: MapRun): void {
+    const content = run.plan.content;
+    const rarity = content.zone.emptySlotDrop;
+    if (rarity === undefined || content.circle !== 0 || content.lair) return;
+    const want: SlotId[] = EQUIP_SLOTS.filter((s) => !c.equipment[s]).map((s) => (s === 'ring1' || s === 'ring2' ? 'ring' : s));
+    for (const it of c.inventory) {
+      const i = want.indexOf(slotOf(it));
+      if (i >= 0) want.splice(i, 1);
+    }
+    if (want.length === 0) return;
+    const rng = new Rng(hash32(run.plan.seed, 0x736c6f74));
+    const item = generateItem({
+      id: this.nextId(), seed: rng.u32(), ilvl: run.level, rarity: Math.min(rarity, content.rarityMax) as Rarity, slot: rng.pick(want),
+      src: `${content.key}:slot`, tick: this.s.tick, era: this.s.era.id,
+    });
+    this.receiveItem(run, item, run.hero.x, run.hero.y);
   }
 
   private pushSample(c: Character, run: MapRun, died: boolean): void {

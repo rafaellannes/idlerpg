@@ -113,7 +113,7 @@ export function contentFor(zoneId: string, circle: number, tick: number, seed: n
     return {
       key: zone.id, zone, circle: 0, level: zone.level, resPenalty: 0, quant: 0, rarity: 0, packBonus: 0,
       checks: zone.checks, bonus: false, lair: false, rooms: zone.rooms, packs: zone.packs, packSize: zone.packSize,
-      waves: zone.waves ?? [0, 0], rarityMax: Math.min(zone.rarityMax ?? TOP_RARITY, TOP_RARITY), fervor: 0, xpMult: 1, extraRares: 0,
+      waves: zone.waves ?? [0, 0], rarityMax: Math.min(zone.rarityMax ?? TOP_RARITY, TOP_RARITY), fervor: 0, xpMult: zone.xpMult ?? 1, extraRares: 0,
     };
   }
   const c = DATA.zones.circles.find((x) => x.n === circle);
