@@ -118,7 +118,8 @@ describe('Insígnias no navegador (vista dentro da tela de Skills)', () => {
     const icons = (m: HTMLElement) => visible([...m.querySelectorAll<HTMLElement>('.sobe img')]).length;
     const rises = shelf().filter((m) => m.querySelector('.sobe'));
     expect(rises.length, 'alguma guardada sobe algum número').toBeGreaterThan(2);
-    document.querySelector('.ins-prateleira')!.scrollIntoView({ block: 'start' });
+    // em pé, a coluna fica abaixo dos encaixes: rola até ela; no computador ela cabe, e a captura mostra a tela como abre
+    if (isPortrait(w, h)) document.querySelector('.ins-prateleira')!.scrollIntoView({ block: 'start' });
     await new Promise((r) => setTimeout(r, 150));
     await page.screenshot({ path: `../../art/raw/telas2/insignias-setas-${tela}.png` });
 
