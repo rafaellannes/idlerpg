@@ -415,3 +415,9 @@ Formato: data — decisão — por quê.
     - Vingança do Círculo I mais forte (50%, raio 3): parado sobe para 0,11 e ativo cai para 0,05, e o ritmo e o chefe pioram.
   - **1ª hora** igual: parado no nível 13,3, ativo no 13,3, Pátio aos 8 min, campanha aos 24–25 min, 0–0,1 morte. Sem mexer no z1 nem em `affixes.json`/`items.json` (F1 e F5).
   - **FPS**: nada mudou no desenho e a cena "pico" do banco não usa a Febre; não remedido.
+  - **Depois do rebase sobre a Cinza da F1** (`d8a1f12`: Têmpera e Afinar custam Cinza):
+    - estouro da Febre em 25–33% depois de 3 h;
+    - nível 30 em 3,68–5,18 h. Só a Muralha da semente 2 fica abaixo de 4 h, por sorte de equipamento (a mesma build fica em 4,34–4,71 h nas outras sementes). Com custo 1,173, ela só chegava a 3,86 h e o chefe do Redemoinho na semente 1 ia a 75 s, então o custo ficou em 1,170;
+    - chefe em 33–61 s;
+    - sustos (parado / ativo): 1–2 h 0,00 / 0,08; 2–3 h 0,11 / 0,17; 3–6 h 0,21 / 0,24; 6–10 h 0,18 / 0,20. A faixa de 1 a 2 h (Círculos I–III) segue abaixo da meta; nenhuma das quatro alavancas testadas a moveu além do ruído;
+    - 1ª hora igual (nível 13,0 / 13,3, Pátio aos 8 min, campanha aos 24–25 min).
