@@ -32,6 +32,7 @@ describe('Equipar melhorias: Esc fecha a lista', () => {
     await userEvent.keyboard('{Shift}');
     button.focus();
     const atFocus = shown();
+    await effects();
 
     // Act
     await userEvent.keyboard('{Escape}');
@@ -51,6 +52,7 @@ describe('Equipar melhorias: Esc fecha a lista', () => {
     const { button, shown } = await mount();
     await userEvent.hover(button);
     const atHover = shown();
+    await effects();
 
     // Act
     await userEvent.keyboard('{Escape}');
@@ -87,6 +89,15 @@ async function mount(): Promise<{ button: HTMLButtonElement; shown: () => boolea
 
 function frame(): Promise<void> {
   return new Promise((r) => requestAnimationFrame(() => r()));
+}
+
+/**
+ * A lista aparece na hora (CSS), mas a camada do Esc entra num `useEffect`, depois do quadro: sem esperar, o Esc do
+ * teste chegava 11 ms depois do foco e não achava camada nenhuma (ninguém aperta Esc tão rápido).
+ */
+async function effects(): Promise<void> {
+  await frame();
+  await frame();
 }
 
 function client(): GameClient {

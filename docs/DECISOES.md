@@ -1427,3 +1427,12 @@ Formato: data — decisão — por quê.
   - `useHeightVar` escreve a variável no quadro seguinte ao `ResizeObserver`, não dentro da entrega: em pé, `--direita-h`
     muda a arena, que tem o próprio observador (some o aviso "ResizeObserver loop"; a arena acompanha um quadro depois).
   - A lista do "Equipar melhorias" fecha com Esc pela pilha de Esc do kit e deixa o foco no botão (WCAG 1.4.13).
+
+## 2026-12-12: test:browser recarregava no meio da rodada (F3)
+
+  - Causa: o Vite descobria `idb` (só o worker usa; `avanco-teste` é o primeiro teste que sobe o worker) e `pixi.js` (no
+    projeto de toque, por `import()`) com a rodada em andamento, pré-empacotava de novo e recarregava a página ("Failed to
+    fetch dynamically imported module", "iframe did not become ready"). Os dois projetos de navegador agora declaram
+    `optimizeDeps.include`; `tests/deps-navegador.test.ts` falha se um pacote importado ficar de fora. O cache
+    `node_modules/.vite` já é um por worktree (pastas reais), então `cacheDir` não mudou.
+  - `melhorias-esc` esperava nada entre o foco e o Esc: a camada do Esc entra num `useEffect`, um quadro depois.

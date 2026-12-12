@@ -164,6 +164,13 @@ const touchDrag: BrowserCommand<[from: string, to: string, holdMs: number]> = as
   await cdp.detach();
 };
 
+/**
+ * O que os testes de navegador carregam, pré-empacotado antes da rodada. O que o Vite só descobre no meio (o `idb`, pelo
+ * worker; o `pixi.js`, por `import()`) faz ele pré-empacotar de novo e recarregar a página: "Failed to fetch dynamically
+ * imported module" e "iframe did not become ready". Pacote novo entra aqui (`tests/deps-navegador.test.ts` cobra).
+ */
+const browserDeps = ['@preact/signals', 'idb', 'pixi.js', 'preact', 'preact/hooks', 'preact/jsx-dev-runtime', 'zod'];
+
 export default defineConfig({
   test: {
     testTimeout: 60000,
@@ -181,6 +188,7 @@ export default defineConfig({
         },
       },
       {
+        optimizeDeps: { include: browserDeps },
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.test.ts', 'tests/browser/**/*.test.tsx'],
@@ -197,6 +205,7 @@ export default defineConfig({
         },
       },
       {
+        optimizeDeps: { include: browserDeps },
         test: {
           name: 'browser-toque',
           include: ['tests/browser-toque/**/*.test.ts', 'tests/browser-toque/**/*.test.tsx'],
