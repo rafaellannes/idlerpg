@@ -621,6 +621,7 @@ export class Game {
         : generateItem({ id: this.nextId(), seed: d.seed, ilvl: d.ilvl, rarity: d.rarity, src: run.plan.content.key, tick: this.s.tick, era: this.s.era.id });
       this.receiveItem(run, item, info.x, info.y);
     }
+    this.firstItemDrop(c, run, info.x, info.y);
     if (info.boss) {
       this.onBossKilled(c, info.kind);
       const drop = rollBossUnique(this.s, run.plan.content, info.kind, c.preset, this.uniqueRng(run));
@@ -1244,18 +1245,38 @@ export class Game {
     const content = run.plan.content;
     const rarity = content.zone.emptySlotDrop;
     if (rarity === undefined || content.circle !== 0 || content.lair) return;
-    const want: SlotId[] = EQUIP_SLOTS.filter((s) => !c.equipment[s]).map((s) => (s === 'ring1' || s === 'ring2' ? 'ring' : s));
+    const want = this.emptyItemSlots(c);
     for (const it of c.inventory) {
       const i = want.indexOf(slotOf(it));
       if (i >= 0) want.splice(i, 1);
     }
     if (want.length === 0) return;
-    const rng = new Rng(hash32(run.plan.seed, 0x736c6f74));
+    this.giveSlotItem(run, want, rarity, 'slot', run.hero.x, run.hero.y);
+  }
+
+  /** O 1º item do herói novo (zona com `firstItem`): cai no abate marcado, onde o monstro morreu. Uma vez só. */
+  private firstItemDrop(c: Character, run: MapRun, x: number, y: number): void {
+    const content = run.plan.content;
+    const first = content.zone.firstItem;
+    if (!first || content.circle !== 0 || content.lair || c.stats.kills !== first.atKill) return;
+    // Só os espaços da lista: um anel Comum quase não vale nada e o filtro o desmancharia sem a peça aparecer no chão.
+    const want = this.emptyItemSlots(c).filter((s) => first.slots.includes(s));
+    if (want.length > 0) this.giveSlotItem(run, want, first.rarity, 'first', x, y);
+  }
+
+  private emptyItemSlots(c: Character): SlotId[] {
+    return EQUIP_SLOTS.filter((s) => !c.equipment[s]).map((s) => (s === 'ring1' || s === 'ring2' ? 'ring' : s));
+  }
+
+  /** Peça garantida para um dos espaços pedidos, com sorteio próprio (não mexe no sorteio do loot). */
+  private giveSlotItem(run: MapRun, want: SlotId[], rarity: number, tag: 'first' | 'slot', x: number, y: number): void {
+    const content = run.plan.content;
+    const rng = new Rng(hash32(run.plan.seed, tag === 'slot' ? 0x736c6f74 : 0x66697273));
     const item = generateItem({
       id: this.nextId(), seed: rng.u32(), ilvl: run.level, rarity: Math.min(rarity, content.rarityMax) as Rarity, slot: rng.pick(want),
-      src: `${content.key}:slot`, tick: this.s.tick, era: this.s.era.id,
+      src: `${content.key}:${tag}`, tick: this.s.tick, era: this.s.era.id,
     });
-    this.receiveItem(run, item, run.hero.x, run.hero.y);
+    this.receiveItem(run, item, x, y);
   }
 
   private pushSample(c: Character, run: MapRun, died: boolean): void {

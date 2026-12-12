@@ -662,6 +662,8 @@ const zoneDef = z.object({
    * bolsa que caiba nele) dá uma peça para um desses espaços, nesta raridade (limitada por `rarityMax`).
    */
   emptySlotDrop: z.number().int().min(0).max(2).optional(),
+  /** O herói novo recebe uma peça para um espaço vazio no abate `atKill` (contado desde a criação): o 1º item não espera o sorteio. */
+  firstItem: z.object({ atKill: z.number().int().min(1), rarity: z.number().int().min(0).max(2), slots: z.array(slotId).min(1) }).optional(),
   /** Multiplica a experiência dos abates na zona (campanha; os Círculos jogados nela seguem o multiplicador do Fervor). */
   xpMult: z.number().positive().optional(),
   /** Raridade máxima que cai na zona (0 Comum, 1 Encantado, 2 Primoroso): escada de raridade do começo. */

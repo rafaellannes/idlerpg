@@ -1503,3 +1503,7 @@ Formato: data — decisão — por quê.
   - A/B de pico, CPU 4×, base `1503936`, mediana de 3 (1% pior): 1440 de 18,7 para 15,2 ms (base 12,6); 360 de 19,6
     para 16,3 ms (base 11,7). Média 3,1 e 3,3 ms (base 4,4). A distância que sobra para a base é do que a arena passou a
     desenhar. O quadro mais longo segue em ~40 ms (base ~22): não investigado.
+- 2026-12-12 — **1º item no 4º abate do Pátio** (`zones.json → z1.firstItem`: peça Comum de armadura para um espaço vazio,
+  uma vez por herói; a peça garantida do fim do mapa continua). — Reauditoria N3. Causa do atraso: a "Horda maior"
+  (`c7b099b3`) baixou o loot do comum para 60%. Os 34 s de antes eram a semente 12345 (a mediana de 60 sementes era
+  93 s); o sorteio sozinho não garante o prazo, e não havia campo de dado para isso.
