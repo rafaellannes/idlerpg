@@ -1,0 +1,196 @@
+{
+ "width": 360,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 4
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "hud",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 15
+    }
+   ],
+   "passes": 36
+  },
+  {
+   "screen": "Equipamento",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 25
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Baú da Era",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 18
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Lixeira",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 15
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Materiais",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Atributos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Skills",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 27
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Talentos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 7
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Talentos › Ferro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 7
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Talentos › Fúria",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 7
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Filtro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 24
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 29
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Bancada › Crisol",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 34
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Mercador",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 24
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Mapas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 36
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Opções",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 19
+    }
+   ],
+   "passes": 39
+  }
+ ],
+ "extra": {
+  "trancadas": [],
+  "escNaoFecha": []
+ }
+}

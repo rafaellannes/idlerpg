@@ -1,0 +1,1132 @@
+{
+  "results": {
+    "teste-360": {
+      "firstAnyDropSeconds": 149.3,
+      "firstItemDropSeconds": 149.3,
+      "afterFirstDrop": {
+        "level": 2,
+        "bag": 2,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings",
+        "skills"
+      ],
+      "afterLab": {
+        "level": 12,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20039,
+        "attrPoints": 11,
+        "skillPoints": 22
+      },
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "trashUndo": {
+        "before": 1,
+        "after": 0
+      },
+      "attrClick": {
+        "before": 11,
+        "after": 10
+      },
+      "skillClick": {
+        "before": 22,
+        "after": 21
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 20,
+      "full": {
+        "bag": "60/60",
+        "gold": 6490,
+        "level": 19,
+        "deaths": 2,
+        "zone": "z1@3"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya": 5,
+        "Jacquard 12": 1,
+        "Alegreya SC": 6
+      },
+      "minFontPx": 12
+    },
+    "layout:hud-inicio-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 13,
+        "Alegreya": 4
+      },
+      "minFontPx": 12
+    },
+    "layout:inventario-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 25,
+        "Jacquard 12": 1,
+        "Alegreya": 2
+      },
+      "minFontPx": 12
+    },
+    "layout:atributos-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 41,
+        "Jacquard 12": 4,
+        "Alegreya": 3
+      },
+      "minFontPx": 12
+    },
+    "layout:skills-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 35,
+        "Jacquard 12": 2,
+        "Alegreya": 6
+      },
+      "minFontPx": 12
+    },
+    "layout:filtro-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 30,
+        "Jacquard 12": 3,
+        "Alegreya": 9
+      },
+      "minFontPx": 12
+    },
+    "layout:bancada-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 41,
+        "Jacquard 12": 2,
+        "Alegreya": 16
+      },
+      "minFontPx": 12
+    },
+    "layout:mercador-360": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "+1 alvo atingidoCabe em: Golpe 242×34"
+      ],
+      "fonts": {
+        "Alegreya SC": 84,
+        "Jacquard 12": 7,
+        "Alegreya": 12
+      },
+      "minFontPx": 12
+    },
+    "layout:mapas-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 39,
+        "Jacquard 12": 6,
+        "Alegreya": 6
+      },
+      "minFontPx": 12
+    },
+    "layout:opcoes-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 51,
+        "Jacquard 12": 4,
+        "Alegreya": 31
+      },
+      "minFontPx": 12
+    },
+    "layout:crisol-360": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 45,
+        "Jacquard 12": 2,
+        "Alegreya": 17
+      },
+      "minFontPx": 12
+    },
+    "layout:morte-360": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Equipar melhorias3 82×17"
+      ],
+      "fonts": {
+        "Alegreya SC": 23,
+        "Jacquard 12": 2,
+        "Alegreya": 14
+      },
+      "minFontPx": 12
+    },
+    "teste-768": {
+      "firstAnyDropSeconds": 149.3,
+      "firstItemDropSeconds": 149.3,
+      "afterFirstDrop": {
+        "level": 2,
+        "bag": 2,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings",
+        "skills"
+      ],
+      "afterLab": {
+        "level": 12,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20039,
+        "attrPoints": 11,
+        "skillPoints": 22
+      },
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "trashUndo": {
+        "before": 1,
+        "after": 0
+      },
+      "attrClick": {
+        "before": 11,
+        "after": 10
+      },
+      "skillClick": {
+        "before": 22,
+        "after": 21
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 20,
+      "full": {
+        "bag": "60/60",
+        "gold": 6490,
+        "level": 19,
+        "deaths": 2,
+        "zone": "z1@3"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-768": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya": 5,
+        "Jacquard 12": 1,
+        "Alegreya SC": 6
+      },
+      "minFontPx": 12
+    },
+    "layout:hud-inicio-768": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "OK 46×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 13,
+        "Alegreya": 4
+      },
+      "minFontPx": 12
+    },
+    "layout:inventario-768": {
+      "overflowX": 0,
+      "smallTargets": 6,
+      "sample": [
+        "Todas 40×31",
+        "Comum 40×31",
+        "Encantado 40×31",
+        "Primoroso 40×31",
+        "Abrasado 40×31",
+        "OK 46×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 25,
+        "Jacquard 12": 1,
+        "Alegreya": 3
+      },
+      "minFontPx": 12
+    },
+    "layout:atributos-768": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "OK 46×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 41,
+        "Jacquard 12": 4,
+        "Alegreya": 4
+      },
+      "minFontPx": 12
+    },
+    "layout:skills-768": {
+      "overflowX": 0,
+      "smallTargets": 4,
+      "sample": [
+        "Ranks 58×28",
+        "Insígnias 79×28",
+        "Ver as Insígnias 118×32",
+        "OK 46×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 35,
+        "Jacquard 12": 2,
+        "Alegreya": 7
+      },
+      "minFontPx": 12
+    },
+    "layout:filtro-768": {
+      "overflowX": 0,
+      "smallTargets": 11,
+      "sample": [
+        "Comum (regra 1) 34×34",
+        "Encantado (regra 1) 34×34",
+        "Primoroso (regra 1) 34×34",
+        "Regra 1: qualquer tier; clique 109×34",
+        "Subir a regra 1 28×22",
+        "Tirar a regra 1 28×22",
+        "Descer a regra 1 28×22",
+        "+ regra 752×40",
+        "Botas de Couro: Melhor que o e 38×38",
+        "Botas de Couro da Força: Melho 38×38",
+        "OK 46×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 30,
+        "Jacquard 12": 3,
+        "Alegreya": 10
+      },
+      "minFontPx": 12
+    },
+    "layout:bancada-768": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Prender com o Grampo: +1 de Fo 44×36",
+        "Prender com o Grampo: +2 de vi 44×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 41,
+        "Jacquard 12": 2,
+        "Alegreya": 16
+      },
+      "minFontPx": 12
+    },
+    "layout:mercador-768": {
+      "overflowX": 0,
+      "smallTargets": 21,
+      "sample": [
+        "+1 alvo atingidoCabe em: Golpe 650×34",
+        "Comprar Insígnia da Corrente p 72×30",
+        "60% do dano vira fogo, +10% ma 650×34",
+        "Comprar Insígnia da Brasa por  72×30",
+        "Ao matar: 35% de chance de dei 650×34",
+        "Comprar Insígnia do Rescaldo p 72×30",
+        "Comprar Óleo de Polimento por  71×30",
+        "Comprar Martelo de Reforja por 81×30",
+        "Comprar Pedra de Ascensão por  81×30",
+        "Trocar 70×30",
+        "Tudo ×2 72×30",
+        "Trocar 70×30"
+      ],
+      "fonts": {
+        "Alegreya SC": 84,
+        "Jacquard 12": 7,
+        "Alegreya": 12
+      },
+      "minFontPx": 12
+    },
+    "layout:mapas-768": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 39,
+        "Jacquard 12": 6,
+        "Alegreya": 5
+      },
+      "minFontPx": 12
+    },
+    "layout:opcoes-768": {
+      "overflowX": 0,
+      "smallTargets": 22,
+      "sample": [
+        "Equipar melhorias sozinhoNo fi 642×40",
+        "Equilibrado 106×36",
+        "Mais dano 93×36",
+        "Mais vida efetiva 137×36",
+        "Pôr pontos sozinhoDistribui at 642×40",
+        "Ordens de forjaTempera e afina 642×40",
+        "Forja do CoraçãoMantém um Cora 642×40",
+        "Lista de comprasNo fim do mapa 642×40",
+        "Melhorias até 80% do ouro 195×36",
+        "Insígnias repetidas (guarda 2) 213×36",
+        "Insígnia da prateleira que ren 263×36",
+        "Lascas acima de 120 em Cinza 203×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 51,
+        "Jacquard 12": 4,
+        "Alegreya": 30
+      },
+      "minFontPx": 12
+    },
+    "layout:crisol-768": {
+      "overflowX": 0,
+      "smallTargets": 3,
+      "sample": [
+        "Tirar Espada Curta da Força do 28×28",
+        "Manter +1 de Força (Espada Cur 728×32",
+        "Manter +2 de vida a cada abate 728×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 45,
+        "Jacquard 12": 2,
+        "Alegreya": 17
+      },
+      "minFontPx": 12
+    },
+    "layout:morte-768": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias3 163×33",
+        "Fechar 66×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 23,
+        "Jacquard 12": 2,
+        "Alegreya": 14
+      },
+      "minFontPx": 12
+    },
+    "teste-1024": {
+      "firstAnyDropSeconds": 149.3,
+      "firstItemDropSeconds": 149.3,
+      "afterFirstDrop": {
+        "level": 2,
+        "bag": 2,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings",
+        "skills"
+      ],
+      "afterLab": {
+        "level": 12,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20039,
+        "attrPoints": 11,
+        "skillPoints": 22
+      },
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "trashUndo": {
+        "before": 1,
+        "after": 0
+      },
+      "attrClick": {
+        "before": 11,
+        "after": 10
+      },
+      "skillClick": {
+        "before": 22,
+        "after": 21
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 20,
+      "full": {
+        "bag": "60/60",
+        "gold": 6490,
+        "level": 19,
+        "deaths": 2,
+        "zone": "z1@3"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-1024": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya": 7,
+        "Alegreya SC": 13,
+        "Jacquard 12": 1
+      },
+      "minFontPx": 12
+    },
+    "layout:hud-inicio-1024": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 26,
+        "Alegreya": 8
+      },
+      "minFontPx": 12
+    },
+    "layout:inventario-1024": {
+      "overflowX": 0,
+      "smallTargets": 20,
+      "sample": [
+        "Elmo vazio 17×17",
+        "Arma: Espada Curta (Comum) 17×29",
+        "Peito vazio 17×17",
+        "Luvas vazio 17×17",
+        "Escudo vazio 17×29",
+        "Amuleto vazio 17×17",
+        "Cinto vazio 17×17",
+        "Anel I vazio 17×17",
+        "Botas: Botas de Couro da Força 17×17",
+        "Anel II vazio 17×17",
+        "Bolsa 4 de 60 112×32",
+        "Baú da Era 97×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 34,
+        "Jacquard 12": 1,
+        "Alegreya": 3
+      },
+      "minFontPx": 12
+    },
+    "layout:atributos-1024": {
+      "overflowX": 0,
+      "smallTargets": 10,
+      "sample": [
+        "Crítico ×150%: 5,2% 222×40",
+        "Ataques/s: 1,32 222×40",
+        "Dano da arma: 4–8 222×40",
+        "Resistência a fogo: 5% 236×40",
+        "Resistência a frio: 0% 236×40",
+        "Resistência a raio: 0% 236×40",
+        "Movimento: 3 222×40",
+        "Itens raros: +5% 222×40",
+        "Recarga: 0% 222×40",
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 46,
+        "Jacquard 12": 4,
+        "Alegreya": 4
+      },
+      "minFontPx": 12
+    },
+    "layout:skills-1024": {
+      "overflowX": 0,
+      "smallTargets": 14,
+      "sample": [
+        "Ranks 58×28",
+        "Insígnias 79×28",
+        "Rank 1 36×36",
+        "Rank 2. clique para pôr 1 pont 36×36",
+        "Rank 3 36×36",
+        "Rank 4 36×36",
+        "Rank 5. abre no nível 16 36×36",
+        "Rank 6. abre no nível 16 36×36",
+        "Rank 7. abre no nível 16 36×36",
+        "Rank 8. abre no nível 16 36×36",
+        "Rank 9. abre no nível 16 36×36",
+        "Rank 10. abre no nível 16 36×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 44,
+        "Jacquard 12": 2,
+        "Alegreya": 7
+      },
+      "minFontPx": 12
+    },
+    "layout:filtro-1024": {
+      "overflowX": 0,
+      "smallTargets": 11,
+      "sample": [
+        "Comum (regra 1) 34×34",
+        "Encantado (regra 1) 34×34",
+        "Primoroso (regra 1) 34×34",
+        "Regra 1: qualquer tier; clique 80×42",
+        "Subir a regra 1 28×22",
+        "Tirar a regra 1 28×22",
+        "Descer a regra 1 28×22",
+        "+ regra 336×40",
+        "Botas de Couro: Melhor que o e 38×38",
+        "Botas de Couro da Força: Melho 38×38",
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 39,
+        "Jacquard 12": 3,
+        "Alegreya": 10
+      },
+      "minFontPx": 12
+    },
+    "layout:bancada-1024": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Prender com o Grampo: +1 de Fo 44×36",
+        "Prender com o Grampo: +2 de vi 44×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 55,
+        "Jacquard 12": 2,
+        "Alegreya": 21
+      },
+      "minFontPx": 12
+    },
+    "layout:mercador-1024": {
+      "overflowX": 0,
+      "smallTargets": 19,
+      "sample": [
+        "+1 alvo atingidoCabe em: Golpe 90×34",
+        "Comprar Insígnia da Corrente p 72×30",
+        "Comprar Insígnia da Brasa por  72×30",
+        "Comprar Insígnia do Rescaldo p 72×30",
+        "Comprar Óleo de Polimento por  71×30",
+        "Comprar Martelo de Reforja por 81×30",
+        "Comprar Pedra de Ascensão por  81×30",
+        "Trocar 70×30",
+        "Tudo ×2 96×30",
+        "Trocar 70×30",
+        "Tudo ×20 96×30",
+        "Trocar 70×30"
+      ],
+      "fonts": {
+        "Alegreya SC": 100,
+        "Jacquard 12": 7,
+        "Alegreya": 19
+      },
+      "minFontPx": 12
+    },
+    "layout:mapas-1024": {
+      "overflowX": 0,
+      "smallTargets": 3,
+      "sample": [
+        "A heroína está aqui 302×43",
+        "Avançar sozinho: sobe de Círcu 252×36",
+        "Repetir este destino: fica no  252×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 43,
+        "Jacquard 12": 6,
+        "Alegreya": 5
+      },
+      "minFontPx": 12
+    },
+    "layout:opcoes-1024": {
+      "overflowX": 0,
+      "smallTargets": 19,
+      "sample": [
+        "Equipar melhorias sozinhoNo fi 339×40",
+        "Equilibrado 106×36",
+        "Mais dano 93×36",
+        "Mais vida efetiva 137×36",
+        "Pôr pontos sozinhoDistribui at 339×40",
+        "Melhorias até 80% do ouro 195×36",
+        "Insígnias repetidas (guarda 2) 213×36",
+        "Insígnia da prateleira que ren 263×36",
+        "Lascas acima de 120 em Cinza 203×36",
+        "Sobras em Cinza (guarda 5, 5 e 229×36",
+        "Mudo 409×36",
+        "Normal 48×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 60,
+        "Jacquard 12": 4,
+        "Alegreya": 30
+      },
+      "minFontPx": 12
+    },
+    "layout:crisol-1024": {
+      "overflowX": 0,
+      "smallTargets": 3,
+      "sample": [
+        "Tirar Espada Curta da Força do 28×28",
+        "Manter +1 de Força (Espada Cur 424×32",
+        "Manter +2 de vida a cada abate 424×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 59,
+        "Jacquard 12": 2,
+        "Alegreya": 22
+      },
+      "minFontPx": 12
+    },
+    "layout:morte-1024": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias3 131×26",
+        "Fechar 53×26"
+      ],
+      "fonts": {
+        "Alegreya SC": 47,
+        "Alegreya": 26,
+        "Jacquard 12": 2
+      },
+      "minFontPx": 12
+    },
+    "teste-1440": {
+      "firstAnyDropSeconds": 149.3,
+      "firstItemDropSeconds": 149.3,
+      "afterFirstDrop": {
+        "level": 2,
+        "bag": 2,
+        "guide": "equip",
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills"
+        ]
+      },
+      "tabsAtStart": [
+        "inventory",
+        "character",
+        "maps",
+        "settings",
+        "skills"
+      ],
+      "afterLab": {
+        "level": 12,
+        "tabs": [
+          "inventory",
+          "character",
+          "maps",
+          "settings",
+          "skills",
+          "bench",
+          "filter"
+        ],
+        "gold": 20039,
+        "attrPoints": 11,
+        "skillPoints": 22
+      },
+      "crafted": {
+        "polimento": true,
+        "tempera": true,
+        "ascensao": true,
+        "reforja": true
+      },
+      "trashUndo": {
+        "before": 1,
+        "after": 0
+      },
+      "attrClick": {
+        "before": 11,
+        "after": 10
+      },
+      "skillClick": {
+        "before": 22,
+        "after": 21
+      },
+      "filterAfter": "strict",
+      "lair": {
+        "forge": {
+          "ok": true
+        },
+        "enter": {
+          "ok": true
+        }
+      },
+      "deathAfterSeconds": 20,
+      "full": {
+        "bag": "60/60",
+        "gold": 6490,
+        "level": 19,
+        "deaths": 2,
+        "zone": "z1@3"
+      },
+      "errorToast": [
+        "Inventário cheio"
+      ],
+      "chars": [
+        "Isolde",
+        "Aldegundes Brasaferro IV"
+      ]
+    },
+    "layout:criar-1440": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya": 6,
+        "Alegreya SC": 13,
+        "Jacquard 12": 1
+      },
+      "minFontPx": 12
+    },
+    "layout:hud-inicio-1440": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 26,
+        "Alegreya": 8
+      },
+      "minFontPx": 12
+    },
+    "layout:inventario-1440": {
+      "overflowX": 0,
+      "smallTargets": 10,
+      "sample": [
+        "Bolsa 4 de 60 112×32",
+        "Baú da Era 97×32",
+        "Lixeira 72×32",
+        "Materiais 91×32",
+        "Todas 40×31",
+        "Comum 40×31",
+        "Encantado 40×31",
+        "Primoroso 40×31",
+        "Abrasado 40×31",
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 34,
+        "Jacquard 12": 1,
+        "Alegreya": 3
+      },
+      "minFontPx": 12
+    },
+    "layout:atributos-1440": {
+      "overflowX": 0,
+      "smallTargets": 1,
+      "sample": [
+        "Entendi 74×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 50,
+        "Jacquard 12": 4,
+        "Alegreya": 4
+      },
+      "minFontPx": 12
+    },
+    "layout:skills-1440": {
+      "overflowX": 0,
+      "smallTargets": 14,
+      "sample": [
+        "Ranks 58×28",
+        "Insígnias 79×28",
+        "Rank 1 36×36",
+        "Rank 2. clique para pôr 1 pont 36×36",
+        "Rank 3 36×36",
+        "Rank 4 36×36",
+        "Rank 5. abre no nível 16 36×36",
+        "Rank 6. abre no nível 16 36×36",
+        "Rank 7. abre no nível 16 36×36",
+        "Rank 8. abre no nível 16 36×36",
+        "Rank 9. abre no nível 16 36×36",
+        "Rank 10. abre no nível 16 36×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 44,
+        "Jacquard 12": 2,
+        "Alegreya": 7
+      },
+      "minFontPx": 12
+    },
+    "layout:filtro-1440": {
+      "overflowX": 0,
+      "smallTargets": 10,
+      "sample": [
+        "Comum (regra 1) 34×34",
+        "Encantado (regra 1) 34×34",
+        "Primoroso (regra 1) 34×34",
+        "Regra 1: qualquer tier; clique 109×34",
+        "Subir a regra 1 28×22",
+        "Tirar a regra 1 28×22",
+        "Descer a regra 1 28×22",
+        "+ regra 522×40",
+        "Botas de Couro: Melhor que o e 38×38",
+        "Botas de Couro da Força: Melho 38×38"
+      ],
+      "fonts": {
+        "Alegreya SC": 39,
+        "Jacquard 12": 3,
+        "Alegreya": 8
+      },
+      "minFontPx": 12
+    },
+    "layout:bancada-1440": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Prender com o Grampo: +1 de Fo 44×36",
+        "Prender com o Grampo: +2 de vi 44×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 55,
+        "Jacquard 12": 2,
+        "Alegreya": 21
+      },
+      "minFontPx": 12
+    },
+    "layout:mercador-1440": {
+      "overflowX": 0,
+      "smallTargets": 19,
+      "sample": [
+        "+1 alvo atingidoCabe em: Golpe 165×34",
+        "Comprar Insígnia da Corrente p 72×30",
+        "Comprar Insígnia da Brasa por  72×30",
+        "Comprar Insígnia do Rescaldo p 72×30",
+        "Comprar Óleo de Polimento por  71×30",
+        "Comprar Martelo de Reforja por 81×30",
+        "Comprar Pedra de Ascensão por  81×30",
+        "Trocar 70×30",
+        "Tudo ×2 96×30",
+        "Trocar 70×30",
+        "Tudo ×20 96×30",
+        "Trocar 70×30"
+      ],
+      "fonts": {
+        "Alegreya SC": 100,
+        "Jacquard 12": 7,
+        "Alegreya": 19
+      },
+      "minFontPx": 12
+    },
+    "layout:mapas-1440": {
+      "overflowX": 0,
+      "smallTargets": 0,
+      "sample": [],
+      "fonts": {
+        "Alegreya SC": 43,
+        "Jacquard 12": 6,
+        "Alegreya": 5
+      },
+      "minFontPx": 12
+    },
+    "layout:opcoes-1440": {
+      "overflowX": 0,
+      "smallTargets": 20,
+      "sample": [
+        "Equipar melhorias sozinhoNo fi 408×40",
+        "Equilibrado 106×36",
+        "Mais dano 93×36",
+        "Mais vida efetiva 137×36",
+        "Pôr pontos sozinhoDistribui at 408×40",
+        "Lista de comprasNo fim do mapa 408×40",
+        "Melhorias até 80% do ouro 195×36",
+        "Insígnias repetidas (guarda 2) 213×36",
+        "Insígnia da prateleira que ren 263×36",
+        "Lascas acima de 120 em Cinza 203×36",
+        "Sobras em Cinza (guarda 5, 5 e 229×36",
+        "Mudo 360×36"
+      ],
+      "fonts": {
+        "Alegreya SC": 60,
+        "Jacquard 12": 4,
+        "Alegreya": 30
+      },
+      "minFontPx": 12
+    },
+    "layout:crisol-1440": {
+      "overflowX": 0,
+      "smallTargets": 3,
+      "sample": [
+        "Tirar Espada Curta da Força do 28×28",
+        "Manter +1 de Força (Espada Cur 518×32",
+        "Manter +2 de vida a cada abate 518×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 59,
+        "Jacquard 12": 2,
+        "Alegreya": 22
+      },
+      "minFontPx": 12
+    },
+    "layout:morte-1440": {
+      "overflowX": 0,
+      "smallTargets": 2,
+      "sample": [
+        "Equipar melhorias3 163×33",
+        "Fechar 66×32"
+      ],
+      "fonts": {
+        "Alegreya SC": 47,
+        "Alegreya": 26,
+        "Jacquard 12": 2
+      },
+      "minFontPx": 12
+    },
+    "checkin": {
+      "taps": 0,
+      "log": [],
+      "before": {
+        "attr": 0,
+        "skill": 0,
+        "upgrades": 0,
+        "bag": 0,
+        "ascension": 0,
+        "polish": 0,
+        "reforge": 0,
+        "ash": 0,
+        "gold": 0
+      },
+      "after": {
+        "upgrades": 0,
+        "bag": 0,
+        "ascension": 0
+      },
+      "bagFull": false
+    }
+  },
+  "failures": [
+    "preparar herói com 1 h de jogo (pontos e itens parados): locator.click: Timeout 30000ms exceeded."
+  ],
+  "console": [
+    {
+      "run": "teste-360",
+      "type": "warning",
+      "text": "PixiJS Warning:  [Assets] Asset id http://localhost:4319/assets/arauto-n3rkYbUv.png was not found in the Cache",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "teste-768",
+      "type": "warning",
+      "text": "PixiJS Warning:  [Assets] Asset id http://localhost:4319/assets/arauto-n3rkYbUv.png was not found in the Cache",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "teste-1024",
+      "type": "warning",
+      "text": "PixiJS Warning:  [Assets] Asset id http://localhost:4319/assets/arauto-n3rkYbUv.png was not found in the Cache",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "teste-1440",
+      "type": "warning",
+      "text": "PixiJS Warning:  [Assets] Asset id http://localhost:4319/assets/arauto-n3rkYbUv.png was not found in the Cache",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+ "width": 1440,
+ "screens": [
+  {
+   "screen": "criar",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 6
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "hud",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 28
+    }
+   ],
+   "passes": 36
+  },
+  {
+   "screen": "Equipamento",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 25
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Baú da Era",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 18
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Lixeira",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 15
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Equipamento › Materiais",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Atributos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 39
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Skills",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 37
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "screen": "Talentos",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 35
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Filtro",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Bancada",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 39
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Bancada › Crisol",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 43
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "screen": "Mercador",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 67
+    }
+   ],
+   "passes": 41
+  },
+  {
+   "screen": "Mapas",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 38
+    }
+   ],
+   "passes": 40
+  },
+  {
+   "screen": "Opções",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26
+    }
+   ],
+   "passes": 40
+  }
+ ],
+ "extra": {
+  "tabCriar": {
+   "visited": 3,
+   "noVisibleFocus": [
+    "input:"
+   ],
+   "trapped": false,
+   "order": [
+    "button:",
+    "button:Guerreiro",
+    "input:",
+    "button:",
+    "button:Guerreiro",
+    "input:",
+    "button:",
+    "button:Guerreiro",
+    "input:",
+    "button:",
+    "button:Guerreiro",
+    "input:",
+    "button:",
+    "button:Guerreiro",
+    "input:",
+    "button:"
+   ]
+  },
+  "tabHud": {
+   "visited": 5,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi",
+    "button:Equipamento",
+    "button:Atributos",
+    "button:Mapas",
+    "button:Opções",
+    "button:Entendi"
+   ]
+  },
+  "tabBancada": {
+   "visited": 10,
+   "noVisibleFocus": [],
+   "trapped": false,
+   "order": [
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterna · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendida · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterna · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendida · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterna · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendida · Broquel (Primoroso)",
+    "button:Entendi",
+    "button:Bancada",
+    "button:Fechar",
+    "button:Polimento: Óleo de Polimento, tem 30",
+    "button:Peça na bigorna: Espada Curta. Usar o Ól",
+    "button:Usar o Óleo de Polimento",
+    "button:Espada Curta (Comum)",
+    "button:Sina Eterna · Cinto de Corda (Primoroso)",
+    "button:Estandarte Sombrio · Túnica (Primoroso)",
+    "button:Ruína Fendida · Broquel (Primoroso)"
+   ]
+  },
+  "trancadas": [],
+  "escNaoFecha": [],
+  "animacoesComMovimentoReduzido": 0,
+  "animacoesSemPreferencia": 0
+ }
+}

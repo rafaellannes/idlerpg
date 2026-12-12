@@ -1,0 +1,3 @@
+24
+utilization.gpu [%], memory.used [MiB]
+12 %, 4079 MiB

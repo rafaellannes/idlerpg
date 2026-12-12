@@ -1,0 +1,149 @@
+{
+  "results": {
+    "checkin": {
+      "taps": 5,
+      "log": [
+        "1. abrir Bancada",
+        "2. escolher a arma equipada",
+        "3. escolher Ascensão",
+        "4. Usar Pedra de Ascensão",
+        "5. fechar Bancada"
+      ],
+      "before": {
+        "attr": 0,
+        "skill": 0,
+        "upgrades": 0,
+        "bag": 60,
+        "ascension": 5,
+        "polish": 8,
+        "reforge": 4,
+        "ash": 35,
+        "gold": 85
+      },
+      "after": {
+        "attr": 0,
+        "skill": 0,
+        "upgrades": 0,
+        "bag": 60,
+        "ascension": 4
+      },
+      "bagFull": true
+    },
+    "tempoAteJogavel:local:1440": {
+      "msAteTelaDeCriacao": 318,
+      "msDoCliqueAteArena": 2900,
+      "msTotal": 3218,
+      "bytesAteCriacao": {
+        "transfer": 953579,
+        "decoded": 2445338,
+        "count": 15
+      },
+      "bytesAteArena": {
+        "transfer": 1765175,
+        "decoded": 3399957,
+        "count": 29
+      },
+      "webgl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "tempoAteJogavel:local:360": {
+      "msAteTelaDeCriacao": 217,
+      "msDoCliqueAteArena": 2882,
+      "msTotal": 3099,
+      "bytesAteCriacao": {
+        "transfer": 930123,
+        "decoded": 2422182,
+        "count": 14
+      },
+      "bytesAteArena": {
+        "transfer": 1765175,
+        "decoded": 3399957,
+        "count": 29
+      },
+      "webgl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "tempoAteJogavel:fast4g-9mbps-60ms:1440": {
+      "msAteTelaDeCriacao": 1409,
+      "msDoCliqueAteArena": 6308,
+      "msTotal": 7717,
+      "bytesAteCriacao": {
+        "transfer": 953579,
+        "decoded": 2445338,
+        "count": 15
+      },
+      "bytesAteArena": {
+        "transfer": 1645886,
+        "decoded": 3280968,
+        "count": 28
+      },
+      "webgl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "tempoAteJogavel:slow4g-1.6mbps-150ms:1440": {
+      "msAteTelaDeCriacao": 4080,
+      "msDoCliqueAteArena": 16455,
+      "msTotal": 20535,
+      "bytesAteCriacao": {
+        "transfer": 807109,
+        "decoded": 2301268,
+        "count": 7
+      },
+      "bytesAteArena": {
+        "transfer": 1645886,
+        "decoded": 3280968,
+        "count": 28
+      },
+      "webgl": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "normal-360": {
+      "after60s": null,
+      "secondTab": "Oathbrand já está aberto em outra abaSó uma aba pode simular o jogo por vez, para um save não sobrescrever o outro. Feche a outra aba e recarregue esta.",
+      "secondTabAfterFirstClosed": "continua travada (precisa recarregar)",
+      "secondTabAfterReload": "sem herói"
+    },
+    "normal-1440": {
+      "after60s": null,
+      "secondTab": "Oathbrand já está aberto em outra abaSó uma aba pode simular o jogo por vez, para um save não sobrescrever o outro. Feche a outra aba e recarregue esta.",
+      "secondTabAfterFirstClosed": "continua travada (precisa recarregar)",
+      "secondTabAfterReload": "sem herói"
+    },
+    "corrupcao": {
+      "corruptCurrent": "stores=saves",
+      "afterCurrentCorrupt": "A Era da Cinza\nNome do herói\nGuerreiro · Nível 1\nDesperte um herói\n\nClasse\n\nGuerreiro\nCaçador\nem breve\nMago\nem breve\nNec",
+      "errorsPanel": null,
+      "corruptBoth": "stores=saves",
+      "afterBothCorrupt": "A Era da Cinza\nNome do herói\nGuerreiro · Nível 1\nDesperte um herói\n\nClasse\n\nGuerreiro\nCaçador\nem breve\nMago\nem breve\nNecromante\nem breve\nGuerreiro\n\nForça · Fúri"
+    }
+  },
+  "failures": [
+    "abrir pela primeira vez e criar: locator.waitFor: Timeout 30000ms exceeded.",
+    "salvar e recarregar a página: locator.click: Timeout 30000ms exceeded.",
+    "abrir pela primeira vez e criar: locator.waitFor: Timeout 30000ms exceeded.",
+    "salvar e recarregar a página: locator.click: Timeout 30000ms exceeded.",
+    "criar e salvar duas vezes (current + backup): locator.click: Timeout 30000ms exceeded."
+  ],
+  "console": [
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] save: unreadable (current: save de versão futura (999))",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] Save: current: save de versão futura (999) (carregado: none)",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] save: unreadable (backup: save de versão futura (999))",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] Save: backup: save de versão futura (999) (carregado: none)",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    }
+  ]
+}

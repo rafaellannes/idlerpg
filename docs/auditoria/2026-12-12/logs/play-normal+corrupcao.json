@@ -1,0 +1,54 @@
+{
+  "results": {
+    "normal-360": {
+      "after60s": "Crônica0:00Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão do guia.",
+      "reloadMs": 77,
+      "afterReload": null,
+      "secondTab": "Oathbrand já está aberto em outra abaSó uma aba pode simular o jogo por vez, para um save não sobrescrever o outro. Feche a outra aba e recarregue esta.",
+      "secondTabAfterFirstClosed": "continua travada (precisa recarregar)",
+      "secondTabAfterReload": "sem herói"
+    },
+    "normal-1440": {
+      "after60s": "Crônica0:00Seu herói luta sozinho. O equipamento e os pontos são com você: siga o balão do guia.",
+      "reloadMs": 114,
+      "afterReload": null,
+      "secondTab": "Oathbrand já está aberto em outra abaSó uma aba pode simular o jogo por vez, para um save não sobrescrever o outro. Feche a outra aba e recarregue esta.",
+      "secondTabAfterFirstClosed": "continua travada (precisa recarregar)",
+      "secondTabAfterReload": "sem herói"
+    },
+    "corrupcao": {
+      "corruptCurrent": "stores=saves",
+      "afterCurrentCorrupt": "A Era da Cinza\nSalva\nGuerreiro · Nível 1\nHeróis da Era\n1 de 6\nSalva\nGuerreiro\nPátio em Cinzas · Campanha\nNível 1\n1\n+\nNov",
+      "errorsPanel": null,
+      "corruptBoth": "stores=saves",
+      "afterBothCorrupt": "A Era da Cinza\nNome do herói\nGuerreiro · Nível 1\nDesperte um herói\n\nClasse\n\nGuerreiro\nCaçador\nem breve\nMago\nem breve\nNecromante\nem breve\nGuerreiro\n\nForça · Fúri"
+    }
+  },
+  "failures": [],
+  "console": [
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] save: backupUsed (current: save de versão futura (999))",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] Save: current: save de versão futura (999) (carregado: backup)",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] save: unreadable (backup: save de versão futura (999))",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    },
+    {
+      "run": "corrupcao",
+      "type": "warning",
+      "text": "[oathbrand] Save: backup: save de versão futura (999) (carregado: none)",
+      "where": "http://localhost:4319/assets/index-CpCp3a9m.js"
+    }
+  ]
+}

@@ -474,12 +474,12 @@ async function timeToPlay(browser: Browser, base: string, w: number, net: { name
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   const t0 = Date.now();
   await page.goto(base, { waitUntil: 'commit' });
-  await page.getByRole('button', { name: 'Novo herói' }).waitFor({ timeout: 120000 });
+  await page.getByRole('button', { name: 'Criar herói' }).waitFor({ timeout: 120000 });
   const tCreate = Date.now() - t0;
   const bytesCreate = await resourceBytes(page);
   await page.getByRole('textbox', { name: 'Nome' }).fill('Medida');
   const t1 = Date.now();
-  await page.getByRole('button', { name: 'Novo herói' }).click();
+  await page.getByRole('button', { name: 'Criar herói' }).click();
   await page.waitForSelector('.arena-host canvas', { timeout: 120000 });
   await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 120000 });
   const tArena = Date.now() - t1;
@@ -504,10 +504,10 @@ async function normalRun(browser: Browser, base: string, w: number): Promise<voi
 
   await step('abrir pela primeira vez e criar', async () => {
     await page.goto(base);
-    await page.getByRole('button', { name: 'Novo herói' }).waitFor();
+    await page.getByRole('button', { name: 'Criar herói' }).waitFor();
     await shot(page, 'criar', w, 'normal');
     await page.getByRole('textbox', { name: 'Nome' }).fill('Brunhilde');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 60000 });
   });
 
@@ -582,7 +582,7 @@ async function corruptRun(browser: Browser, base: string): Promise<void> {
   await step('criar e salvar duas vezes (current + backup)', async () => {
     await page.goto(base);
     await page.getByRole('textbox', { name: 'Nome' }).fill('Salva');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 60000 });
     for (let i = 0; i < 2; i++) {
       await page.locator('nav.menu button[aria-label="Opções"]').click();
@@ -625,7 +625,7 @@ async function checkinRun(browser: Browser, base: string): Promise<void> {
     await page.goto(`${base}/?test=1&seed=777`);
     await page.waitForFunction(() => window.__TEST__?.ready());
     await page.getByRole('textbox', { name: 'Nome' }).fill('Volta');
-    await page.getByRole('button', { name: 'Novo herói' }).click();
+    await page.getByRole('button', { name: 'Criar herói' }).click();
     await page.waitForFunction(() => !!window.__TEST__!.state()?.char);
     await page.waitForSelector('.arena-carregando', { state: 'detached', timeout: 30000 });
     await send(page, { type: 'skipOnboarding' });

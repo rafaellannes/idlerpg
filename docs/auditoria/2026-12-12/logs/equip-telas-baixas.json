@@ -1,0 +1,110 @@
+{
+ "1440x900": {
+  "bonecoAltura": 422,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": true
+   }
+  ]
+ },
+ "1366x768": {
+  "bonecoAltura": 248,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": true
+   }
+  ]
+ },
+ "1280x720": {
+  "bonecoAltura": 208,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": true
+   }
+  ]
+ },
+ "1280x800": {
+  "bonecoAltura": 280,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": true
+   }
+  ]
+ },
+ "1024x768": {
+  "bonecoAltura": 92,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": false
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": false
+   }
+  ]
+ },
+ "1536x864": {
+  "bonecoAltura": 386,
+  "menorPeca": 35,
+  "numeros": [
+   {
+    "texto": "Dano por segundo12▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Vida125▲0",
+    "visivel": true
+   },
+   {
+    "texto": "Defesa193▲0",
+    "visivel": true
+   }
+  ]
+ }
+}
