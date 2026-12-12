@@ -1921,3 +1921,7 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
   núcleos ocupados.
 - **Resultados** (sobre o master `dd269032`): typecheck limpo; unitários 1836 de 1836; navegador 639 de 639 mais 1 falha
   esperada (a ficha de Atributos, já conhecida).
+- **F10c, sobras da partida de 35 min (2026-12-12, branch `claude/f10c-sobras-partida`):** avanço do modo de teste que
+  espera o worker (o resumo "Último mapa" não fica mais "preso"), `--direita-h` sem laço de ResizeObserver em pé e Esc
+  na lista do "Equipar melhorias". Testes `avanco-teste`, `altura-coluna` e `melhorias-esc`; medidas e capturas em
+  `docs/auditoria/2026-12-12-f10c-sobras/`. Para a F10: no arranjo estreito o resumo cobre o objetivo do mapa por 5 s.

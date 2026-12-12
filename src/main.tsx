@@ -14,7 +14,8 @@ import { openTitle } from './ui/title';
 /** Ganchos do modo de teste (`?test=1`): seed fixa, tempo congelado, avanço manual de ticks. */
 interface TestHooks {
   ready: () => boolean;
-  advance: (ticks: number) => void;
+  /** Resolve quando o worker já andou e mandou o quadro e o estado. */
+  advance: (ticks: number) => Promise<void>;
   state: () => StateSnapshot | null;
   frame: () => FrameSnapshot | null;
   send: (cmd: Command) => Promise<CommandResult>;

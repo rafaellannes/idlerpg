@@ -1,0 +1,26 @@
+[
+  {
+    "tela": "1440x900@1",
+    "mapas": 12,
+    "resumoSumiuEmMs": 5396,
+    "objetivo": "Objetivo: abra o Cofre Selado. Prêmio: material 40% · barra 35% (0/5) · baú 25%R",
+    "avisosResizeObserver": 0,
+    "lista": {
+      "aberta": true,
+      "lista": true,
+      "foco": true
+    }
+  },
+  {
+    "tela": "360x780@2",
+    "mapas": 12,
+    "resumoSumiuEmMs": 5426,
+    "objetivo": "Objetivo: abra o Cofre Selado. Prêmio: material 40% · barra 35% (0/5) · baú 25%R",
+    "avisosResizeObserver": 0,
+    "lista": {
+      "aberta": true,
+      "lista": true,
+      "foco": true
+    }
+  }
+]

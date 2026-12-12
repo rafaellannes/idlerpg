@@ -19,6 +19,7 @@ import { portraitStyle } from './portrait';
 import { prefs } from './prefs';
 import { shortcutLabel } from './hotkeys';
 import { itemTitle, roman } from './format';
+import { useEscLayer } from './kit';
 import { useAct, useRuntime } from './runtime';
 import { canHover, touchKey } from './touch';
 
@@ -119,10 +120,14 @@ function useHeightVar(box: { current: HTMLElement | null }, name: string, on = t
     const root = document.documentElement.style;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const set = () => root.setProperty(name, `${Math.ceil(el.offsetHeight)}px`);
-    const ro = new ResizeObserver(set);
+    // A variável muda a altura de outras caixas observadas (em pé, --direita-h dá a altura da arena). Escrita dentro da
+    // entrega do observador, a arena mudava no mesmo ciclo e o navegador avisava "ResizeObserver loop completed"; no
+    // quadro seguinte ela entra numa entrega nova (tests/browser/altura-coluna).
+    let frame = 0;
+    const ro = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; set(); }); });
     ro.observe(el);
     set();
-    return () => { ro.disconnect(); root.removeProperty(name); };
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); root.removeProperty(name); };
   }, [on]); // `on`: o grupo pode começar sem elemento (sem quadro ou sem heroína) e aparecer depois
 }
 
@@ -500,14 +505,26 @@ function gainText(p: { dps: number; ehp: number }): string {
   return [part(p.dps, 'hud.upgrade.dps'), part(p.ehp, 'hud.upgrade.ehp')].filter(Boolean).join(', ');
 }
 
-/** "Equipar melhorias": o número conta espaços que vão mudar; passar o mouse ou focar mostra o que entra em cada um. */
+/**
+ * "Equipar melhorias": o número conta espaços que vão mudar; passar o mouse ou focar mostra o que entra em cada um. Esc
+ * fecha a lista sem mexer o mouse nem o foco (WCAG 1.4.13) e deixa o foco no botão; ela abre de novo quando o mouse e o
+ * foco saem e voltam (tests/browser/melhorias-esc).
+ */
 export function UpgradeButton({ state }: { state: StateSnapshot }) {
   const act = useAct();
-  if (!state.upgradePlan.length) return null;
+  const btn = useRef<HTMLButtonElement | null>(null);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [shut, setShut] = useState(false);
+  const has = state.upgradePlan.length > 0;
+  useEscLayer(has && (hover || focused) && !shut, () => { setShut(true); btn.current?.focus(); });
+  useEffect(() => { if (!hover && !focused) setShut(false); }, [hover, focused]);
+  if (!has) return null;
   const byId = new Map(state.inventory.map((i) => [i.id, i]));
   return (
-    <div class="acoes">
-      <button type="button" class="melhorias" aria-describedby="melhorias-lista" onClick={() => void act({ type: 'equipUpgrades' })}>
+    <div class={`acoes ${shut ? 'fechada' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button ref={btn} type="button" class="melhorias" aria-describedby="melhorias-lista" onClick={() => void act({ type: 'equipUpgrades' })}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
         {t('hud.equipUpgrades')}<b class="num">{state.upgrades}</b>
       </button>
       {/* a dica é um div: role=tooltip não cabe num <ul> (axe, achado da F10c); a lista vai dentro */}

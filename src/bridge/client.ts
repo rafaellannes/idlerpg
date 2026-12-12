@@ -21,6 +21,7 @@ export class SimClient {
   private nextId = 1;
   private reportWaiters: ((text: string) => void)[] = [];
   private pending = new Map<number, (r: CommandResult) => void>();
+  private advancing = new Map<number, () => void>();
   private frameListeners = new Set<(f: FrameSnapshot) => void>();
   private readonly worker: Worker;
 
@@ -60,6 +61,12 @@ export class SimClient {
         for (const l of this.frameListeners) l(m.frame);
         break;
       case 'state': this.state.value = m.state; break;
+      case 'advanced': {
+        const done = this.advancing.get(m.id);
+        this.advancing.delete(m.id);
+        done?.();
+        break;
+      }
       case 'cmdResult': {
         const cb = this.pending.get(m.id);
         this.pending.delete(m.id);
@@ -104,7 +111,17 @@ export class SimClient {
   setHidden(hidden: boolean): void { this.post({ type: 'visibility', hidden }); }
   save(): void { this.post({ type: 'save' }); }
   wipe(): void { this.post({ type: 'wipe' }); }
-  advance(ticks: number): void { this.post({ type: 'advance', ticks }); }
+  /**
+   * Avanço manual do modo de teste: resolve quando o worker já andou e mandou o quadro e o estado. Antes só postava e
+   * voltava, e um laço de avanços deixava o worker andando depois da "pausa" (tests/browser/avanco-teste).
+   */
+  advance(ticks: number): Promise<void> {
+    const id = this.nextId++;
+    return new Promise((resolve) => {
+      this.advancing.set(id, resolve);
+      this.post({ type: 'advance', id, ticks });
+    });
+  }
 
   /** Relatório de bug local (seed, tick, últimos comandos e erros) para o jogador copiar. */
   report(): Promise<string> {

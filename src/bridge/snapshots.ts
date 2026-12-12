@@ -639,6 +639,8 @@ export type WorkerMessage =
   | { type: 'ready'; testMode: boolean }
   | { type: 'frame'; frame: FrameSnapshot }
   | { type: 'state'; state: StateSnapshot }
+  /** O avanço manual do modo de teste terminou (depois do quadro e do estado). */
+  | { type: 'advanced'; id: number }
   | { type: 'cmdResult'; id: number; result: { ok: boolean; err?: string; errParams?: Record<string, string>; needsConfirm?: boolean } }
   | { type: 'saved'; at: number }
   | { type: 'saveFailed'; message: string }
@@ -661,7 +663,7 @@ export type UiMessage =
   | { type: 'save' }
   | { type: 'wipe' }
   | { type: 'report' }
-  | { type: 'advance'; ticks: number };
+  | { type: 'advance'; id: number; ticks: number };
 
 export type BagRisk = 'exquisite' | 'unique' | 'better' | 'tempered';
 export interface BagMarkedView {

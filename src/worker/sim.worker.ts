@@ -225,10 +225,11 @@ ctx.addEventListener('message', (e: MessageEvent<UiMessage>) => {
       if (game) post({ type: 'report', text: buildReport(game, errors, { testMode, userAgent: navigator.userAgent }) });
       return;
     case 'advance':
-      if (!game) return;
+      if (!game) { post({ type: 'advanced', id: msg.id }); return; } // sem jogo não anda, mas quem espera não fica preso
       step(Math.max(0, Math.min(100000, msg.ticks)));
       sendFrame(true);
       sendState(true);
+      post({ type: 'advanced', id: msg.id }); // por último: quem espera o avanço já recebeu o quadro e o estado
       return;
   }
 });

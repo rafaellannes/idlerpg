@@ -1421,3 +1421,9 @@ Formato: data — decisão — por quê.
   elas com o setTimeout falso da página (`segurar`, `tests/browser-toque/equipamento.test.tsx`). Os testes de 600 e
   700 ms seguem no relógio do Node: o atraso dele só alonga o toque e eles provam os temporizadores de verdade. O jogo
   não mudou: um dedo que a página vê por mais de 500 ms é "segurar", como decidido.
+- **2026-12-12 — Sobras da partida de 35 min (F10c).**
+  - `window.__TEST__.advance()` devolve uma promessa: resolve quando o worker andou e mandou o quadro e o estado. Antes só
+    postava, e os laços dos scripts deixavam o worker andando na "pausa" (o resumo do mapa parecia preso).
+  - `useHeightVar` escreve a variável no quadro seguinte ao `ResizeObserver`, não dentro da entrega: em pé, `--direita-h`
+    muda a arena, que tem o próprio observador (some o aviso "ResizeObserver loop"; a arena acompanha um quadro depois).
+  - A lista do "Equipar melhorias" fecha com Esc pela pilha de Esc do kit e deixa o foco no botão (WCAG 1.4.13).
