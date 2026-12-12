@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
+import type { CDPSession } from 'playwright';
 import type { BrowserCommand } from 'vitest/node';
 import { defineConfig } from 'vitest/config';
 
@@ -74,8 +75,9 @@ const throttle: BrowserCommand<[rate: number]> = async (ctx, rate) => {
 };
 
 /**
- * Dedo parado sobre o seletor por `ms` antes de soltar (toque lento, sem mexer), pelo CDP. Reproduz o toque que o
- * Playwright faz quando a máquina está carregada e o fim do toque chega atrasado.
+ * Dedo parado sobre o seletor por `ms` antes de soltar (toque lento, sem mexer), pelo CDP. A espera é a do Node: a página
+ * vê de 10 a 30 ms a mais, e bem mais com a máquina carregada. Perto de um limiar da página (o toque lento de 450 ms
+ * contra os 500 do modo Marcar), use o gesto em partes (`touchDown`, `touchUp`) com o relógio da página.
  */
 const touchHold: BrowserCommand<[selector: string, ms: number]> = async (ctx, selector, ms) => {
   const box = await ctx.iframe.locator(selector).first().boundingBox();
@@ -88,6 +90,61 @@ const touchHold: BrowserCommand<[selector: string, ms: number]> = async (ctx, se
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   lastTouch = Date.now();
   await cdp.detach();
+};
+
+/**
+ * Gesto de dedo em partes (CDP): apertar, andar e soltar são comandos separados, e o teste passa o tempo entre eles no
+ * relógio da página (setTimeout falso da vitest). O tempo do dedo parado não depende da espera do Node, que atrasa com a
+ * máquina carregada: com `touchHold`, um toque lento de "450 ms" chegava à página com 460–476 ms parado e, com o Node
+ * ocupado, passava dos 500 que entram no modo Marcar (falha instável do Equipamento).
+ */
+let gesture: { cdp: CDPSession; x: number; y: number } | null = null;
+
+/** Dedo encosta no centro do seletor e fica. */
+const touchDown: BrowserCommand<[selector: string]> = async (ctx, selector) => {
+  if (gesture) throw new Error('já há um dedo na tela');
+  const box = await ctx.iframe.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`sem caixa: ${selector}`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await ctx.page.context().newCDPSession(ctx.page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  gesture = { cdp, x, y };
+};
+
+/** O dedo na tela anda até o centro do seletor, em 8 passos. */
+const touchMoveTo: BrowserCommand<[selector: string]> = async (ctx, selector) => {
+  const g = gesture;
+  if (!g) throw new Error('sem dedo na tela');
+  const box = await ctx.iframe.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`sem caixa: ${selector}`);
+  const x1 = box.x + box.width / 2;
+  const y1 = box.y + box.height / 2;
+  for (let i = 1; i <= 8; i++) {
+    await g.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: g.x + ((x1 - g.x) * i) / 8, y: g.y + ((y1 - g.y) * i) / 8 }] });
+  }
+  g.x = x1;
+  g.y = y1;
+};
+
+/** O dedo na tela sai. */
+const touchUp: BrowserCommand<[]> = async () => {
+  const g = gesture;
+  if (!g) throw new Error('sem dedo na tela');
+  gesture = null;
+  await g.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  lastTouch = Date.now();
+  await g.cdp.detach();
+};
+
+/**
+ * Node ocupado: espera `afterMs` e prende o laço de eventos por `ms` (laço sem pausa). É a máquina carregada do lado de
+ * cá: os dois projetos de navegador rodam no mesmo Node, e um temporizador dele (a espera de `touchHold`) dispara atrasado.
+ */
+const nodeBusy: BrowserCommand<[afterMs: number, ms: number]> = async (_ctx, afterMs, ms) => {
+  if (afterMs > 0) await new Promise((r) => setTimeout(r, afterMs));
+  const end = Date.now() + ms;
+  while (Date.now() < end) { /* ocupado */ }
 };
 
 /** Arrasto de dedo: segura `holdMs` sobre `from`, anda em passos até `to` e solta (pelo CDP). */
@@ -154,7 +211,7 @@ export default defineConfig({
             }),
             instances: [{ browser: 'chromium', viewport: { width: 360, height: 780 } }],
             screenshotFailures: false,
-            commands: { tap, tapAt, holdRequests, releaseRequests, throttle, touchHold, touchDrag, touchGap },
+            commands: { tap, tapAt, holdRequests, releaseRequests, throttle, touchHold, touchDrag, touchGap, nodeBusy, touchDown, touchMoveTo, touchUp },
           },
         },
       },

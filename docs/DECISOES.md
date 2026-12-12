@@ -1412,3 +1412,12 @@ Formato: data — decisão — por quê.
     menu) lado a lado e centradas na barra quando passam de uma coluna: 10 trocas cabem em 1024×768 e em 360×780. Sem vão
     entre botão e lista, o mouse chega nela sem ela sumir (WCAG 1.4.13). No miolo da moldura o nome Encantado usa o tom
     da Crônica (`--encantado`, 5,69:1); o `--blue` da raridade dava 4,33:1.
+- **Gesto de toque perto de um limiar da página corre no relógio da página (2026-12-11, F10)**: o teste instável do toque
+  lento do Equipamento ("um toque lento (dedo parado 450 ms…)", F10b: 2 em 9 com a máquina carregada) esperava os 450 ms
+  no Node, entre dois comandos do CDP. Medido com tudo parado, a página via de 460 a 476 ms entre o aperto e a soltura,
+  a 24–40 ms dos 500 que entram no modo Marcar. Com o Node ocupado (os dois projetos de navegador rodam nele), a soltura
+  passava dos 500, a página entrava no modo Marcar e a carta não abria. A CPU da página 6× mais lenta não mudava nada.
+  Agora o gesto vem em partes (`touchDown`, `touchMoveTo`, `touchUp`, `vitest.config.ts`). O teste passa o tempo entre
+  elas com o setTimeout falso da página (`segurar`, `tests/browser-toque/equipamento.test.tsx`). Os testes de 600 e
+  700 ms seguem no relógio do Node: o atraso dele só alonga o toque e eles provam os temporizadores de verdade. O jogo
+  não mudou: um dedo que a página vê por mais de 500 ms é "segurar", como decidido.

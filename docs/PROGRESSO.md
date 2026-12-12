@@ -1909,3 +1909,15 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
   Atributos de 901 a 1279, já conhecida); build dentro do orçamento (5905,3 KB de 6144).
 - **Achados à parte** (no README da evidência): o resumo "Último mapa" não some no avanço rápido do modo de teste (já no
   master); o aviso `ResizeObserver loop` no console em pé; a lista em meia escala em pé; a lista não fecha com Esc.
+
+## Toque lento do Equipamento sem falha instável, frente F10 (2026-12-11)
+
+- **Causa:** o teste esperava os 450 ms do toque lento no relógio do Node. A página via 460–476 ms com tudo parado e,
+  com o Node ocupado, mais de 500, que entram no modo Marcar; a carta não abria. Barrou a integração do `08cb0f4c`.
+- **Reprodução** (`tests/browser-toque/equipamento.test.tsx`, "toque lento de 450 ms com o Node ocupado 250 ms"): o
+  comando `nodeBusy` prende o laço de eventos do Node no fim do gesto. Falhava 3 de 3 com a espera no Node.
+- **Correção (só nos testes):** gesto em partes pelo CDP e o tempo parado no setTimeout falso da página. Mudaram o
+  toque lento, o toque lento sob as ações da carta e o arrasto até a fornalha. Passa 3 de 3 sozinho e 5 de 5 com os 16
+  núcleos ocupados.
+- **Resultados** (sobre o master `dd269032`): typecheck limpo; unitários 1836 de 1836; navegador 639 de 639 mais 1 falha
+  esperada (a ficha de Atributos, já conhecida).

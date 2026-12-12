@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -27,6 +27,14 @@ declare module 'vitest/browser' {
     holdRequests: (pattern: string) => Promise<void>;
     /** Tira a rota de `holdRequests` (com ela, o cache da página fica desligado). */
     releaseRequests: (pattern: string) => Promise<void>;
+    /** Espera `afterMs` e prende o laço de eventos do Node por `ms` (máquina carregada; vitest.config.ts). */
+    nodeBusy: (afterMs: number, ms: number) => Promise<void>;
+    /** Gesto em partes (CDP): o dedo encosta no centro do seletor e fica. */
+    touchDown: (selector: string) => Promise<void>;
+    /** O dedo na tela anda até o centro do seletor. */
+    touchMoveTo: (selector: string) => Promise<void>;
+    /** O dedo na tela sai. */
+    touchUp: () => Promise<void>;
   }
 }
 
@@ -71,11 +79,11 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
   // Causa achada (F10, 2026-12-10): o clique que o navegador manda depois do toque lento caía na carta recém-aberta
   // sob o dedo (no × ela fechava; num ícone, equipava). Agora esse clique é engolido; ver o teste abaixo.
   it('um toque lento (dedo parado 450 ms, sem mexer) também seleciona a peça e mostra a carta', async () => {
-    // Arrange: com a máquina carregada, o Playwright solta o dedo atrasado e o toque vira "segurar" (o teste falhava assim)
+    // Arrange
     await mount();
 
-    // Act
-    await commands.touchHold('.bolsa-grade .item >> nth=0', 450);
+    // Act: 450 ms no relógio da página (entre os 350 que armam o arrasto e os 500 do modo Marcar)
+    await segurar('.bolsa-grade .item >> nth=0', 450);
     await waitFor(() => document.querySelector('.carta.presa'));
 
     // Assert
@@ -83,8 +91,27 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     expect(document.querySelector('.arrasto')).toBeNull();
   });
 
+  // Falha instável (F10b: 2 em 9 com a máquina carregada; barrou a integração do 08cb0f4c): a espera do toque lento corria
+  // no relógio do Node, que atrasa com a máquina carregada. A página já via 460–476 ms num toque de "450" com tudo parado,
+  // a 24–40 ms dos 500 que entram no modo Marcar; com o Node ocupado, o dedo saía depois dos 500 e a carta não abria
+  // (reproduzido 3 de 3 com este teste). Agora o tempo do dedo parado corre no relógio da página (`segurar`).
+  it('toque lento de 450 ms com o Node ocupado 250 ms no fim do gesto: ainda seleciona a peça e mostra a carta', async () => {
+    // Arrange
+    const sent = await mount();
+
+    // Act
+    await segurar('.bolsa-grade .item >> nth=0', 450, 250);
+    await waitFor(() => document.querySelector('.carta.presa'));
+
+    // Assert
+    expect(document.querySelectorAll('.carta.presa').length).toBe(1);
+    expect(document.querySelector('.equip.marcando')).toBeNull();
+    expect(sent).toEqual([]);
+  });
+
   // Decisão do usuário (2026-12-11): segurar meio segundo parado entra no modo Marcar com a peça marcada; antes, até
   // 700 ms ainda era "toque lento" e abria a carta. O clique atrasado do toque não pode desmarcar nem abrir a carta.
+  // (no relógio do Node de propósito: o atraso dele só alonga o toque, longe dos 500; prova os temporizadores de verdade)
   it.each([600, 700])('segurar %i ms parado numa peça entra no modo Marcar com ela marcada (uma vez só), sem carta nem arrasto', async (ms) => {
     // Arrange
     const sent = await mount();
@@ -113,7 +140,7 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     const id = items[k]?.dataset.item;
 
     // Act
-    await commands.touchHold(`.bolsa-grade .item >> nth=${k}`, ms);
+    await segurar(`.bolsa-grade .item >> nth=${k}`, ms);
     await waitFor(() => document.querySelector('.carta.presa'));
     await new Promise((r) => setTimeout(r, 300));
 
@@ -130,7 +157,7 @@ describe('Equipamento no celular em pé, com toque de verdade (R1)', () => {
     const id = document.querySelector<HTMLElement>('.bolsa-grade .item')!.dataset.item;
 
     // Act
-    await commands.touchDrag('.bolsa-grade .item >> nth=0', '.fornalha', 450);
+    await segurar('.bolsa-grade .item >> nth=0', 450, 0, '.fornalha');
     await waitFor(() => (sent.length ? sent : null));
 
     // Assert
@@ -238,6 +265,28 @@ async function mount(): Promise<Command[]> {
   document.querySelector<HTMLElement>('.bolsa')!.scrollIntoView({ block: 'start' });
   await frames(2);
   return sent;
+}
+
+/**
+ * Dedo parado `ms` sobre o seletor e solto; com `ate`, anda até lá antes de soltar. O tempo parado corre no relógio da
+ * página: o setTimeout dela fica falso durante o gesto, e os limiares do Equipamento (350 ms arma o arrasto, 500 entram
+ * no modo Marcar) contam esse tempo, sem a espera do Node, que atrasa com a máquina carregada. `carga`: o Node fica
+ * ocupado esse tanto no meio do gesto.
+ */
+async function segurar(selector: string, ms: number, carga = 0, ate?: string): Promise<void> {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await commands.touchDown(selector);
+    await frames(2); // a página recebe o aperto e liga os temporizadores
+    if (carga) await commands.nodeBusy(0, carga);
+    vi.advanceTimersByTime(ms);
+    if (ate) await commands.touchMoveTo(ate);
+    await commands.touchUp();
+    await frames(10); // o clique que o navegador manda depois do toque chega (e a página o engole)
+    vi.advanceTimersByTime(1000); // o prazo de engolir o clique e o resto dos temporizadores do gesto
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 /** Espera o estado (não um tempo fixo): a carta aparece depois do toque, quando a página processar o clique. */
