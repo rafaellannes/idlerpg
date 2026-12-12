@@ -700,7 +700,8 @@ export class Game {
     let { action } = decideDrop(activeFilter(this.s), item, better);
     if (action === 'keep' && c.inventory.length >= DATA.config.inventorySize) {
       // Inventário cheio: abre espaço vendendo o pior item destravado, se o novo valer mais. Tudo vai para a lixeira.
-      const worst = this.worstInventoryItem(c);
+      // Uma melhoria não se perde por a bolsa estar toda temperada: nesse caso sai a pior temperada (vai para a Lixeira).
+      const worst = this.worstInventoryItem(c, better);
       if (worst && (better || itemRank(item) > itemRank(worst))) {
         this.removeFromInventory(c, worst.id);
         this.destroyItem(worst, 'sell');
@@ -750,13 +751,30 @@ export class Game {
     return 'keep';
   }
 
-  private worstInventoryItem(c: Character): Item | null {
-    let worst: Item | null = null;
-    for (const it of c.inventory) {
-      if (it.locked || it.temper > 0 || it.rarity === 3) continue;
-      if (!worst || itemRank(it) < itemRank(worst)) worst = it;
+  /**
+   * A peça de menor classe que pode sair sozinha para abrir espaço: sem trava, sem Têmpera, não Abrasada e que não seja
+   * uma melhoria esperando para ser equipada. `orTempered`: sem nenhuma dessas, aceita uma temperada.
+   */
+  private worstInventoryItem(c: Character, orTempered: boolean): Item | null {
+    for (const tempered of orTempered ? [false, true] : [false]) {
+      const found = c.inventory
+        .filter((it) => !it.locked && it.rarity !== 3 && it.temper > 0 === tempered)
+        .toSorted((a, b) => itemRank(a) - itemRank(b))
+        .find((it) => !this.isBetter(it));
+      if (found) return found;
     }
-    return worst;
+    return null;
+  }
+
+  /** Vaga para uma compra automática: com a bolsa cheia, vende a peça que sairia para um drop melhor. */
+  private makeRoom(c: Character): boolean {
+    if (c.inventory.length < DATA.config.inventorySize) return true;
+    const worst = this.worstInventoryItem(c, true);
+    if (!worst) return false;
+    this.removeFromInventory(c, worst.id);
+    this.destroyItem(worst, 'sell');
+    c.bagSold++;
+    return true;
   }
 
   private destroyItem(item: Item, action: 'sell' | 'disenchant'): { kind: string; amount: number } {
@@ -1991,11 +2009,11 @@ export class Game {
       let spent = 0;
       const slots = new Set<EquipSlot>();
       for (const e of area ? stockOf(this.s, area) : []) {
-        if (e.bought || e.price > budget || c.inventory.length >= DATA.config.inventorySize) continue;
+        if (e.bought || e.price > budget) continue;
         const cmp = this.compare(e.item);
         if (cmp.gain <= 0.005 || slots.has(cmp.slot)) continue;
         if (!apply) return actions + 1;
-        if (!area || !this.shopBuy(c, area.key, e.index).ok) continue;
+        if (!area || !this.makeRoom(c) || !this.shopBuy(c, area.key, e.index).ok) continue;
         slots.add(cmp.slot);
         budget -= e.price;
         spent += e.price;
@@ -2107,7 +2125,7 @@ export class Game {
     for (const o of w.offers) {
       if (o.bought || o.price > budget) continue;
       const want = o.item ? this.compare(o.item).gain > 0.005 : this.eco.balance('ash') < L.ashWant;
-      if (!want || !this.merchantBuy(c, o.index).ok) continue;
+      if (!want || (o.item && !this.makeRoom(c)) || !this.merchantBuy(c, o.index).ok) continue;
       budget -= o.price;
       bought++;
     }

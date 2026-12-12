@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
 import type { Game } from '../../src/sim/game';
+import { shopAreas, stockOf } from '../../src/sim/shop';
 import { buildState } from '../../src/sim/snapshot';
 import { makeGame, makeItem } from './helpers';
 
@@ -71,9 +72,75 @@ describe('bolsa cheia', () => {
     // Assert
     expect(buildState(g, []).char?.bagSold).toBe(0);
   });
+
+  it('deve guardar a melhoria mesmo com a bolsa só de itens temperados (antes ela era vendida)', () => {
+    // Arrange: as peças trocadas pela forja ficam temperadas e, com o tempo, ocupam a bolsa inteira
+    const g = fullBag();
+    for (const it of g.char!.inventory) it.temper = 1;
+    const upgrade = makeItem({ rarity: 2, ilvl: 40 });
+
+    // Act
+    g.receiveItem(null, upgrade, 0, 0);
+
+    // Assert
+    expect(g.char!.inventory.map((i) => i.id)).toContain(upgrade.id);
+    expect(g.char!.inventory).toHaveLength(DATA.config.inventorySize);
+  });
+
+  it('não deve vender para abrir espaço uma melhoria que ainda espera para ser equipada', () => {
+    // Arrange: a melhoria é a peça de menor classe da bolsa; o resto são cópias do elmo já vestido
+    const g = fullBag();
+    const worn = makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: helmetBase });
+    g.char!.equipment.helm = worn;
+    const waiting = makeItem({ seed: 5, rarity: 1, ilvl: 30, baseId: bootsBase });
+    g.char!.inventory.splice(0, DATA.config.inventorySize, waiting,
+      ...Array.from({ length: DATA.config.inventorySize - 1 }, () => makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: helmetBase })));
+    expect(g.isBetter(waiting)).toBe(true);
+
+    // Act
+    g.receiveItem(null, makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: helmetBase }), 0, 0);
+
+    // Assert
+    expect(g.char!.inventory.map((i) => i.id)).toContain(waiting.id);
+  });
+
+  it('deve a lista de compras abrir espaço para uma melhoria do estoque', () => {
+    // Arrange
+    const g = fullBag();
+    g.apply({ type: 'skipOnboarding' });
+    const area = shopAreas(g, g.char!).find((a) => a.key === 'z1')!;
+    const entry = stockOf(g.s, area).find((e) => g.isBetter(e.item))!;
+    g.eco.grant('gold', entry.price * 10, 'teste');
+
+    // Act
+    g.shopOrders(g.char!);
+
+    // Assert
+    expect(stockOf(g.s, area).find((e) => e.index === entry.index)?.bought).toBe(true);
+    expect(g.char!.inventory).toHaveLength(DATA.config.inventorySize);
+  });
+
+  it('deve a lista de compras abrir espaço para uma oferta do Mercador Errante', () => {
+    // Arrange
+    const g = fullBag();
+    g.apply({ type: 'skipOnboarding' });
+    const item = makeItem({ rarity: 2, ilvl: 40 });
+    g.s.wanderer = { offers: [{ index: 0, kind: 'item', item, amount: 0, price: 10, bought: false }], mapsLeft: 1 };
+    g.eco.grant('gold', 1000, 'teste');
+
+    // Act
+    (g as unknown as { merchantOrders(c: unknown, run: { events: never[] }): void }).merchantOrders(g.char!, { events: [] });
+
+    // Assert
+    expect(g.s.wanderer!.offers[0]!.bought).toBe(true);
+    expect(g.char!.inventory).toHaveLength(DATA.config.inventorySize);
+  });
 });
 
 // Helpers
+
+const helmetBase = DATA.items.bases.find((b) => b.slot === 'helm')!.id;
+const bootsBase = DATA.items.bases.find((b) => b.slot === 'boots')!.id;
 
 /** Herói com a bolsa cheia de Comuns ruins (o filtro guarda tudo). */
 function fullBag(): Game {
