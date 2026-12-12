@@ -1436,3 +1436,7 @@ Formato: data — decisão — por quê.
     `optimizeDeps.include`; `tests/deps-navegador.test.ts` falha se um pacote importado ficar de fora. O cache
     `node_modules/.vite` já é um por worktree (pastas reais), então `cacheDir` não mudou.
   - `melhorias-esc` esperava nada entre o foco e o Esc: a camada do Esc entra num `useEffect`, um quadro depois.
+- **2026-12-12 — Escolhas, passos e abas internas na peça do botão sem mudar de tamanho (F10b).** A moldura é uma camada
+  atrás que cobre a caixa inteira (`inset: -var(--b)`), e a borda antiga fica transparente em vez de sair: tirar a borda
+  estreitaria cada botão em 4 px e mudaria as quebras de linha das telas. O estado "atual" dos Círculos em pé (aro de
+  brasa) fica só na cor do número, como o "passado"; o aceso é só do escolhido, a mesma regra do trilho e do menu.

@@ -1537,6 +1537,28 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
   - HUD escalado por `transform` em 1440×900, que borra a pixel art (com a F10);
   - o teste de toque instável sob carga: a medida "antes" sai 18 ou 39 px acima da medida "depois" (330).
 
+## Escolhas, passos e abas internas com a peça do botão (frente F10b, 2026-12-12)
+
+- A pendência do lote C2: o `Choice` e o `Stepper` do kit, os Círculos para o dedo dos Mapas e as fichas das Opções saem
+  da borda antiga para a peça do botão do lote C (`botao`, `-claro` ao passar o mouse, `-baixo` ao apertar, `-off`
+  apagado), numa camada atrás (`::before`) a 2×. O escolhido fica aceso (`botao-aceso`), também com o mouse em cima.
+  Isso cobre as abas internas do Mercador (áreas do estoque), dos Mapas (zonas do Círculo, Automático, Rupturas, Círculos
+  em pé), do Filtro (prontos e ações) e das Opções (critério, tamanho do texto, números de dano, idioma, fichas da lista
+  de compras). A Bancada não tem aba interna além da prateleira, que já usava a peça.
+- O tamanho fica o de antes, medido nas 4 telas e nos 4 tamanhos contra o master: onde havia borda de 2 px ela ficou
+  transparente e a moldura cobre a caixa toda (`--b`); a divisória de 1 px da escolha comum virou vão de 1 px (cada botão
+  depois do primeiro 1 px mais estreito, o grupo do mesmo tamanho). No Automático e nas Rupturas dos Mapas, a bolinha
+  passou do `::before` para o `::after` (com `order: -1`).
+- Corrigido junto: no toque, as zonas do Círculo nos Mapas tinham 38 px de altura (a regra própria ganhava da regra
+  geral da escolha); agora 44.
+- Testes: `tests/browser/escolhas.test.tsx` (Mapas, Filtro, Opções e Mercador em 1440, 1024, 768 e 360: cada controle
+  na peça, o escolhido aceso, escala inteira, moldura cobrindo a caixa, todo controle recebe o clique; vitrine com
+  escolha e passo comuns, acesos e apagados e o foco do teclado à vista; capturas em `art/raw/molduras/escolhas-*`) e
+  `tests/browser-toque/escolhas.test.tsx` (44 × 44 px no toque em 1024, 768 e 360). Contra o CSS do master os 20 da
+  vitrine falham.
+- Ficam de fora (o pedido não as incluía): as vistas da bolsa do Equipamento e os ramos dos Talentos. O `Stepper` não é
+  usado por nenhuma tela hoje; aparece só na vitrine.
+
 ## Lote C2 da F8: abas da Tela do Herói e menu do HUD (2026-12-11)
 
 - **Feito:** o trilho de abas da Tela do Herói e o menu de janelas do HUD usam a peça do botão do lote C, a 2×, com 0

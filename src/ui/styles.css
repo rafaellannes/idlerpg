@@ -694,17 +694,16 @@ html.retrato .toasts .toast { font-size: var(--fs-s); line-height: 1.2; }
 .corrente:focus-visible { outline: 2px solid #6fe3ff; outline-offset: 2px; }
 @media (pointer: coarse) { .corrente { height: 44px; } .corrente-cheia { top: 20px; } .corrente-pino { top: 15px; } .chave { min-height: 44px; } }
 /* "− valor +" do kit (substitui o <input type=number>) */
-.passo { display: inline-flex; align-items: center; border: 1px solid #3b3440; background: #120e14; }
-.passo button { width: 28px; height: 28px; background: #1d1820; border: 0; color: var(--osso); font: 700 var(--fs-l) var(--t-titulo); cursor: pointer; }
+.passo { display: inline-flex; align-items: center; border: 1px solid transparent; }
+.passo button { position: relative; width: 28px; height: 28px; border: 0; color: var(--osso); font: 700 var(--fs-l) var(--t-titulo); cursor: pointer; }
 .passo button:disabled { color: #4a4250; cursor: default; }
 .passo output { min-width: 28px; text-align: center; font: 700 var(--fs-l) var(--t-titulo); color: var(--osso); font-variant-numeric: lining-nums tabular-nums; }
 .passo button:focus-visible { outline: 2px solid #6fe3ff; outline-offset: -2px; }
 @media (pointer: coarse) { .passo button { width: 44px; height: 44px; } }
 /* escolha única do kit: fileira de botões de ferro (substitui o <select>) */
-.escolha { display: inline-flex; border: 1px solid #3b3440; background: #120e14; }
-.escolha button { font: var(--fs-m) var(--t-titulo); color: var(--po); background: transparent; border: 0; border-left: 1px solid #3b3440; padding: 4px 10px; min-height: 28px; cursor: pointer; }
-.escolha button:first-child { border-left: 0; }
-.escolha button.on { background: #2a2028; color: var(--osso); box-shadow: inset 0 -2px 0 var(--brasa); }
+.escolha { display: inline-flex; gap: 1px; border: 1px solid transparent; } /* o vão de 1 px no lugar da divisória: a largura fica */
+.escolha button { position: relative; font: var(--fs-m) var(--t-titulo); color: var(--po); border: 0; padding: 4px 10px; min-height: 28px; cursor: pointer; }
+.escolha button.on { color: var(--osso); }
 .escolha button:hover:not(.on) { color: var(--osso); }
 .escolha button:focus-visible { outline: 2px solid #6fe3ff; outline-offset: -2px; }
 @media (pointer: coarse) { .escolha button { min-height: 44px; } }
@@ -2311,9 +2310,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mp-ganhos span.ruim { border-left-color: #ff7a6a; color: #ffb0a6; }
 .mp-ganhos span.bom { border-left-color: var(--good); color: #b8f0c0; }
 .mp-zonas .escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border: 0; background: none; }
-.mp-zonas .escolha button { position: relative; min-height: 38px; border: 2px solid #3b3248; background: #0e0c12; color: var(--osso); font: var(--fs-m) var(--t-titulo); }
-.mp-zonas .escolha button:first-child { border-left: 2px solid #3b3248; }
-.mp-zonas .escolha button.on { border-color: #ffc04a; color: #ffc04a; box-shadow: none; background: #0e0c12; }
+.mp-zonas .escolha button { --b: 2px; min-height: 38px; border: 2px solid transparent; color: var(--osso); font: var(--fs-m) var(--t-titulo); }
+.mp-zonas .escolha button.on { color: #ffc04a; }
 .mp-bonus { position: absolute; right: 4px; top: -8px; padding: 0 4px; font: 700 var(--fs-s)/1.2 var(--t-titulo); color: var(--good); background: #2a5020; }
 .mp-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mp-check { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; justify-items: start; align-items: center;
@@ -2353,11 +2351,9 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mp-coluna { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .mp-auto .escolha, .mp-ruptura .escolha { display: grid; gap: 6px; border: 0; background: none; }
 .mp-auto .escolha button, .mp-ruptura .escolha button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; text-align: left;
-  color: var(--osso); background: #120e18; border: 2px solid #3b3248; font: var(--fs-l) var(--t-titulo); }
-.mp-auto .escolha button:first-child, .mp-ruptura .escolha button:first-child { border-left: 2px solid #3b3248; }
-.mp-auto .escolha button::before, .mp-ruptura .escolha button::before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #2e2440; box-shadow: inset 0 0 4px #000; }
-.mp-auto .escolha button.on, .mp-ruptura .escolha button.on { border-color: var(--brasa); background: #120e18; box-shadow: none; }
-.mp-auto .escolha button.on::before, .mp-ruptura .escolha button.on::before { background: var(--brasa); box-shadow: 0 0 8px #f07a24; }
+  --b: 2px; color: var(--osso); border: 2px solid transparent; font: var(--fs-l) var(--t-titulo); }
+.mp-auto .escolha button::after, .mp-ruptura .escolha button::after { content: ''; order: -1; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #2e2440; box-shadow: inset 0 0 4px #000; }
+.mp-auto .escolha button.on::after, .mp-ruptura .escolha button.on::after { background: var(--brasa); box-shadow: 0 0 8px #f07a24; }
 .mp-covil-grade { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
 .mp-covil-grade .mp-nota { grid-column: 1 / -1; }
 .mp-lascas { display: flex; align-items: center; gap: 8px; min-width: 0; font: 700 var(--fs-l) var(--t-titulo); }
@@ -2416,10 +2412,9 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .mp-poco-dedo { width: 100%; max-width: 520px; justify-self: center; }
 .retrato .mp-elmo { width: 28px; }
 .retrato .mp-poco-dedo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
-.retrato .mp-poco-dedo button { min-height: 44px; font: 700 var(--fs-l) var(--t-titulo); color: var(--pedra); background: #120e18; border: 2px solid #2e2440; }
-.retrato .mp-poco-dedo button.passa { color: var(--bronze); border-color: #6a2a10; }
-.retrato .mp-poco-dedo button.atual { color: #ffc04a; border-color: var(--brasa); }
-.retrato .mp-poco-dedo button.on { color: #ffc04a; border-color: #ffc04a; }
+.retrato .mp-poco-dedo button { --b: 2px; position: relative; min-height: 44px; font: 700 var(--fs-l) var(--t-titulo); color: var(--pedra); border: 2px solid transparent; }
+.retrato .mp-poco-dedo button.passa { color: var(--bronze); }
+.retrato .mp-poco-dedo button.atual, .retrato .mp-poco-dedo button.on { color: #ffc04a; }
 .retrato .mp-poco-dedo button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .retrato .mp-destino { height: auto; overflow: visible; }
 .retrato .mp-base { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 8px 14px; }
@@ -2431,9 +2426,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .tela-corpo.tela-cheia.janela-filter > .janela-corpo { overflow: hidden; padding: 0; }
 .fl-prontos { min-width: 0; }
 .fl-prontos .escolha { display: flex; gap: 8px; border: 0; background: none; }
-.fl-prontos .escolha button { min-height: 44px; padding: 0 16px; border: 2px solid #3b3248; background: #15111b; color: var(--osso); font: 700 var(--fs-l) var(--t-titulo); }
-.fl-prontos .escolha button:first-child { border-left: 2px solid #3b3248; }
-.fl-prontos .escolha button.on { border-color: var(--brasa); color: #ffc04a; background: #15111b; box-shadow: 0 0 12px #f07a2455; }
+.fl-prontos .escolha button { --b: 2px; min-height: 44px; padding: 0 16px; border: 2px solid transparent; color: var(--osso); font: 700 var(--fs-l) var(--t-titulo); }
+.fl-prontos .escolha button.on { color: #ffc04a; box-shadow: 0 0 12px #f07a2455; }
 .filtro { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "mesa numeros" "base base"; user-select: none; }
 .filtro h3 { margin: 0 0 2px; font: 400 var(--fs-t)/1 var(--t-display); color: var(--bronze); letter-spacing: 0; }
@@ -2463,10 +2457,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .fl-rar:not(.on) { border-style: dashed; }
 .fl-rar.r0.on { border-color: #e8e8e8; color: #e8e8e8; } .fl-rar.r1.on { border-color: #5a8cff; color: #8ab8ff; } .fl-rar.r2.on { border-color: #ffd84a; color: #ffd84a; }
 .fl-acoes .escolha { display: flex; gap: 4px; border: 0; background: none; }
-.fl-acoes .escolha button { width: 48px; height: 44px; overflow: hidden; min-height: 0; padding: 0; display: grid; place-items: center; background: #0e0c12; border: 2px solid #3b3248; }
-.fl-acoes .escolha button:first-child { border-left: 2px solid #3b3248; }
+.fl-acoes .escolha button { width: 48px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; } /* tamanho fixo: sem a borda, a caixa fica */
 .fl-acoes .escolha button img { width: auto; max-width: 44px; max-height: 40px; object-fit: contain; image-rendering: pixelated; filter: grayscale(1) brightness(0.6); } /* tamanho nativo: escala 1 */
-.fl-acoes .escolha button.on { border-color: var(--brasa); background: #2a1408; box-shadow: none; }
 .fl-acoes .escolha button.on img { filter: none; }
 .fl-mexe { display: grid; gap: 2px; }
 .fl-mexe button { width: 28px; height: 22px; padding: 0; cursor: pointer; color: var(--pedra); background: #15111b; border: 1px solid #3b3248; font: var(--fs-s)/1 var(--t-titulo); }
@@ -2569,12 +2561,11 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .op-gomos i { width: 16px; height: 8px; background: #2e2440; border: 1px solid #4a3d5c; }
 .op-gomos i.cheio { background: var(--bronze); border-color: #e0a860; }
 .op-subop .escolha { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: none; }
-.op-subop .escolha button, .op-par .escolha button { min-height: 36px; padding: 0 12px; border: 2px solid #3b3248; background: #15111b; color: var(--osso); font: 700 var(--fs-m) var(--t-titulo); }
-.op-subop .escolha button.on, .op-par .escolha button.on { border-color: var(--brasa); color: #ffc04a; box-shadow: 0 0 10px #f07a2444; }
+.op-subop .escolha button, .op-par .escolha button { --b: 2px; min-height: 36px; padding: 0 12px; border: 2px solid transparent; color: var(--osso); font: 700 var(--fs-m) var(--t-titulo); }
+.op-subop .escolha button.on, .op-par .escolha button.on { color: #ffc04a; box-shadow: 0 0 10px #f07a2444; }
 .op-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
-.op-ficha { min-height: 36px; padding: 0 10px; cursor: pointer; color: var(--pedra); background: #0e0c12; border: 2px dashed #3b3248; font: var(--fs-m) var(--t-titulo); }
-.op-ficha.on { color: var(--osso); border-style: solid; border-color: var(--bronze); }
-.op-ficha:hover, .op-subop .escolha button:hover, .op-par .escolha button:hover { border-color: #ffc04a; }
+.op-ficha { --b: 2px; position: relative; min-height: 36px; padding: 0 10px; cursor: pointer; color: var(--pedra); border: 2px solid transparent; font: var(--fs-m) var(--t-titulo); }
+.op-ficha.on { color: var(--osso); }
 .op-ficha:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 /* blocos de som, tela e Era */
 .op-bloco { display: grid; gap: 10px; padding: 12px 14px; background: #120e18; border: 2px solid #3b3248; }
@@ -2828,3 +2819,18 @@ button.ins-encaixe { cursor: pointer; }
 .menu kbd { right: 2px; bottom: 1px; }
 .menu .ponto { right: 4px; top: 4px; }
 .menu .selo { right: 2px; top: 2px; }
+
+/* ── Escolhas, passos e abas internas com a peça do botão (F10b, a pendência do lote C2) ──
+   Choice e Stepper do kit, os Círculos para o dedo dos Mapas e as fichas das Opções: o mesmo ferro do lote C a 2×, numa
+   camada atrás (::before) que cobre a caixa toda, borda transparente incluída (--b). O tamanho fica o de antes: onde havia
+   borda de 2 px ela ficou transparente; a divisória de 1 px da escolha virou vão. O escolhido fica aceso (botao-aceso). */
+:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha) { isolation: isolate; background: none; border-color: transparent; border-radius: 0; }
+:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha)::before {
+  content: ''; position: absolute; inset: calc(-1 * var(--b, 0px)); z-index: -1; pointer-events: none;
+  border: 14px solid transparent; border-image: url('../assets/ui/botao.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
+:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha):hover:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-claro.png'); }
+:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha):active:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
+:is(.escolha button.on, .mp-poco-dedo button.on, .op-ficha.on)::before { border-image-source: url('../assets/ui/botao-aceso.png'); }
+.passo button:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
+/* no toque, as zonas do Círculo nos Mapas também com 44 px (a regra própria de 38 e 32 px ganhava da regra geral da escolha) */
+@media (pointer: coarse) { .mp-zonas .escolha button { min-height: 44px; } }
