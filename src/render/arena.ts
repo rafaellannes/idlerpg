@@ -21,7 +21,7 @@ import markDoorColdUrl from '../assets/marca/marca-sulco-128.png';
 import markDoorSheetUrl from '../assets/marca/marca-acende-128.png';
 import markAltarColdUrl from '../assets/marca/marca-sulco-192.png';
 import markAltarSheetUrl from '../assets/marca/marca-acende-192.png';
-import { BrandMarks, sliceSheet, type BrandTextures, type MarkTextures } from './brandMark';
+import { BrandMarks, sliceSheet, type BrandTextures } from './brandMark';
 import fxBrasaUrl from '../assets/fx/brasa.png';
 import fxPiraUrl from '../assets/fx/pira.png';
 import fxBloqueioUrl from '../assets/fx/bloqueio.png';
@@ -66,7 +66,7 @@ import { buildAtlas, type Atlas, type MonsterSkin } from './sprites';
 import { fitViewport, panFocus, panOffset, roomRect } from './viewport';
 import { isPortrait } from '../ui/layout';
 import { DROP_REVEAL } from './dropLook';
-import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, NPC_ART, ZONE_ART, nextZone } from './zoneArt';
+import { BOOT_MONSTERS, EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, NPC_ART, ZONE_ART, nextZone } from './zoneArt';
 import { merchantFrame } from './merchantView';
 import { MON_CLIPS, deathSeconds, monsterFrame, type MonClip, type MonCounts } from './monsterAnim';
 
@@ -254,6 +254,12 @@ const DEATH_RING: Record<number, number> = { 1: 0x7aa8ff, 2: 0xffd84a };
 function setFlash(v: MonsterView, alpha: number): void {
   v.flash.alpha = alpha;
   v.flash.visible = alpha > 0;
+}
+
+/** Várias texturas de uma vez, pelo mesmo nome das chaves: os pedidos saem juntos. */
+async function loadAll<K extends string>(urls: Record<K, string>): Promise<Record<K, Texture>> {
+  const entries = await Promise.all((Object.keys(urls) as K[]).map(async (k) => [k, await Assets.load<Texture>(urls[k])] as const));
+  return Object.fromEntries(entries) as Record<K, Texture>;
 }
 
 function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
@@ -684,50 +690,41 @@ export class Arena {
       width: ARENA_W, height: ARENA_H, background: '#07040b', antialias: false, resolution: 1, roundPixels: true,
       preference: 'webgl',
     });
-    const heroTexture = await Assets.load<Texture>(heroiUrl);
+    // Tudo o que a abertura usa é pedido de uma vez: em série, cada imagem pagava a latência da rede (40 idas e voltas).
+    const marks = loadAll({ door: markDoorColdUrl, doorLit: markDoorSheetUrl, altar: markAltarColdUrl, altarLit: markAltarSheetUrl });
+    const [heroTexture, fxArt, airArt, ev, mark] = await Promise.all([
+      Assets.load<Texture>(heroiUrl),
+      loadAll({
+        slash: fxSlashUrl, hit: fxHitUrl, beam: fxBeamUrl, dust: fxDustUrl, claw: fxClawUrl, coins: fxCoinsUrl,
+        fireball: fxFireballUrl, iceshard: fxIceshardUrl, icespikes: fxIcespikesUrl, warn: fxWarnUrl, blade: fxBladeUrl,
+        boom: fxBoomUrl, brasa: fxBrasaUrl, pira: fxPiraUrl, bloqueio: fxBloqueioUrl, racha: fxRachaUrl, sangue: fxSangueUrl,
+        better: setaMelhorUrl, onda: fxOndaUrl, clarao: fxClaraoUrl, grito: fxGritoUrl, libertar: fxLibertarUrl,
+        aura: fxAuraUrl, stunStar: stunStarUrl,
+      }),
+      loadAll({ ash: fxAshUrl, ember: fxEmberUrl, smoke: fxSmokeUrl }),
+      loadAll({ chestClosed: evChestUrl, chestOpen: evChestOpenUrl, shrine: evShrineUrl, rift: evRiftUrl }),
+      marks,
+    ]);
     const heroSheet = new Spritesheet({ texture: heroTexture, data: heroiData as SpritesheetData });
     await heroSheet.parse();
-    const fxArt: FxArt = {
-      slash: await Assets.load<Texture>(fxSlashUrl), hit: await Assets.load<Texture>(fxHitUrl),
-      beam: await Assets.load<Texture>(fxBeamUrl), dust: await Assets.load<Texture>(fxDustUrl),
-      claw: await Assets.load<Texture>(fxClawUrl), coins: await Assets.load<Texture>(fxCoinsUrl),
-      fireball: await Assets.load<Texture>(fxFireballUrl), iceshard: await Assets.load<Texture>(fxIceshardUrl),
-      icespikes: await Assets.load<Texture>(fxIcespikesUrl), warn: await Assets.load<Texture>(fxWarnUrl),
-      blade: await Assets.load<Texture>(fxBladeUrl), boom: await Assets.load<Texture>(fxBoomUrl),
-      brasa: await Assets.load<Texture>(fxBrasaUrl), pira: await Assets.load<Texture>(fxPiraUrl),
-      bloqueio: await Assets.load<Texture>(fxBloqueioUrl), racha: await Assets.load<Texture>(fxRachaUrl),
-      sangue: await Assets.load<Texture>(fxSangueUrl), better: await Assets.load<Texture>(setaMelhorUrl),
-      onda: await Assets.load<Texture>(fxOndaUrl), clarao: await Assets.load<Texture>(fxClaraoUrl),
-      grito: await Assets.load<Texture>(fxGritoUrl), libertar: await Assets.load<Texture>(fxLibertarUrl),
-      aura: await Assets.load<Texture>(fxAuraUrl), stunStar: await Assets.load<Texture>(stunStarUrl),
-    };
     // Luz somada fica melhor suavizada (o pixel da arte já vem reduzido). A estrela do atordoado (pixel art em densidade
     // HD) segue a regra dos sprites no redimensionamento: nítida na escala múltipla de 4, suavizada fora dela.
     for (const t of Object.values(fxArt)) t.source.scaleMode = 'linear';
-    const airArt: AirTextures = {
-      ash: await Assets.load<Texture>(fxAshUrl), ember: await Assets.load<Texture>(fxEmberUrl), smoke: await Assets.load<Texture>(fxSmokeUrl),
-    };
     for (const t of Object.values(airArt)) t.source.scaleMode = 'linear';
     const arena = new Arena(app, host, opts, heroSheet, fxArt, airArt);
-    const ev: EventArt = {
-      chestClosed: await Assets.load<Texture>(evChestUrl), chestOpen: await Assets.load<Texture>(evChestOpenUrl),
-      shrine: await Assets.load<Texture>(evShrineUrl), rift: await Assets.load<Texture>(evRiftUrl),
-    };
     for (const t of Object.values(ev)) t.source.scaleMode = 'nearest';
     arena.eventArt = ev;
-    const markTex = async (cold: string, sheet: string): Promise<MarkTextures> => {
-      const c = await Assets.load<Texture>(cold);
-      const s = await Assets.load<Texture>(sheet);
-      for (const x of [c, s]) x.source.scaleMode = 'nearest';
-      return { cold: c, frames: sliceSheet(s) };
-    };
+    for (const t of Object.values(mark)) t.source.scaleMode = 'nearest';
     arena.attachMarks({
-      door: await markTex(markDoorColdUrl, markDoorSheetUrl),
-      altar: await markTex(markAltarColdUrl, markAltarSheetUrl),
+      door: { cold: mark.door, frames: sliceSheet(mark.doorLit) },
+      altar: { cold: mark.altar, frames: sliceSheet(mark.altarLit) },
     });
-    // A zona 1 entra antes da primeira tela; as outras, quando a sala delas aparece (ou pré-carregadas).
-    await arena.loadZone('z1');
-    await Promise.all([...EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)), arena.loadMerchantArt()]);
+    // Antes da primeira tela, só o que a primeira sala usa. O resto da zona 1, os monstros de evento e o Mercador vêm em
+    // segundo plano; as outras zonas, quando a sala delas aparece (ou pré-carregadas).
+    await Promise.all([arena.loadKit(ZONE_ART.z1!.palette), ...BOOT_MONSTERS.map((k) => arena.loadMonsterArt(k))]);
+    const rest = Promise.all([arena.loadZone('z1'), ...EVENT_MONSTERS.map((k) => arena.loadMonsterArt(k)), arena.loadMerchantArt()]);
+    // No modo de teste espera tudo: capturas e testes não dependem da corrida com a rede.
+    if (opts.testMode) await rest;
     return arena;
   }
 
@@ -796,7 +793,10 @@ export class Arena {
     const src = MONSTER_ART[kind];
     if (!src) return Promise.resolve();
     return this.once(`mon:${kind}`, async () => {
-      const sheet = new Spritesheet({ texture: await Assets.load<Texture>(src.url), data: src.data as SpritesheetData });
+      // O JSON de quem não está na abertura vem junto com a imagem (zoneArt).
+      const lazy = typeof src.data === 'function' ? (src.data as () => Promise<{ default: unknown }>) : null;
+      const [texture, data] = await Promise.all([Assets.load<Texture>(src.url), lazy ? lazy().then((m) => m.default) : src.data]);
+      const sheet = new Spritesheet({ texture, data: data as SpritesheetData });
       await sheet.parse();
       sheet.textureSource.scaleMode = this.res % HD === 0 ? 'nearest' : 'linear';
       this.monsterSheets[kind] = sheet;

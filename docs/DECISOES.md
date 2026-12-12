@@ -1481,3 +1481,15 @@ Formato: data — decisão — por quê.
   dígito, ponto e dígito que não seja milhar.
 - 2026-12-12 (F10b, defeito da coordenação): o cartão da Prateleira de Insígnias encolhe o texto fora do retrato (descrição em 3 linhas, "Cabe em" em 1, com reticências), com o texto inteiro no título e um clique ou toque no texto para abrir o resto. Assim cabe inteiro em 1440 × 900. Nas telas baixas a coluna continua rolando: caber na abertura pediria abas ou prateleira recolhível, uma mudança de tela que fica para o usuário aprovar.
 - 2026-12-12 (coordenação, usuário: "Depois do teste"): na versão de teste (`zoneLimit` 2, mapas até nível 4) todo afixo sai T5, porque o T4 só libera em item de nível 8 (`affixes.json → tierIlvl` [1, 8, 18, 30, 44]) e o nível do item é o do mapa. Fica para depois da versão de teste; opções a medir pela F1: baixar a escala de tiers, nível do item subir com o progresso na zona, ou mais zonas na versão.
+
+## 2026-12-12: download inicial de 4,6 para 3,4 MB (F3, reauditoria N2)
+
+  - A primeira tela espera só o kit do Pátio, o Esqueleto e o Diabrete (`BOOT_MONSTERS`). O Carcereiro, os monstros de
+    evento e o Mercador baixam logo depois, em segundo plano (no modo de teste a arena espera tudo). As texturas da
+    abertura são pedidas juntas, não uma por vez.
+  - O JSON do atlas de quem não é chefe nem abre o jogo (Guarda, Conjurador, Cria, Cavaleiro, Aparição) vem junto com a
+    imagem. O dos chefes fica no pacote, porque o retrato da janela de mapas lê os quadros na hora.
+  - `assetsInlineLimit: 0`: imagem pequena sai como arquivo com hash, não como base64 no JS.
+  - `bundle-budget` falha acima de 3,5 MB iniciais e separa o que não segura a abertura (segundo plano, zonas seguintes,
+    renderizadores do PixiJS que só vêm sem WebGL). O projeto não tem service worker; não há cache offline a manter.
+  - Medido (`play.spec … tempo`, abertura até a arena): 4G rápido 7,7 → 5,0 s; 4G lento 20,5 → 11,9 s.

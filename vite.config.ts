@@ -6,5 +6,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1500,
+    // Imagem pequena não vira base64 dentro do JS: sai como arquivo com hash, que o navegador só pede quando mostra.
+    assetsInlineLimit: 0,
   },
 });

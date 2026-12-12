@@ -1,8 +1,9 @@
 /**
- * Orçamento de bundle (RNF-01). Falha o build se o total de dist/ passar do orçamento. Conta o tamanho bruto
- * (conservador) e mostra cada arquivo, o total por parte (código, fontes, arte inicial, pacote de cada zona), o
- * download inicial (tudo menos os pacotes das zonas 2 em diante, que vêm durante o jogo) e a memória de textura que
- * cada parte ocupa depois de decodificada (largura × altura × 4), que pesa mais que o download num celular fraco.
+ * Orçamento de bundle (RNF-01). Falha o build se o total de dist/ passar do orçamento ou o download inicial passar de
+ * 3,5 MB (reauditoria de 2026-12-12; a meta é 2 MB). Conta o tamanho bruto (conservador) e mostra cada arquivo, o total
+ * por parte e a memória de textura que cada parte ocupa depois de decodificada (largura × altura × 4), que pesa mais que
+ * o download num celular fraco. Fica fora do download inicial o que o jogo não espera para abrir: a arte em segundo plano
+ * (chefe da zona 1, eventos, Mercador), as zonas 2 em diante e os renderizadores do PixiJS que só vêm se o WebGL falhar.
  * Histórico: 3 MB de download inicial; 6 MB no total desde 2026-12-09 (decisão do usuário: subir o total; cobre as
  * 5 zonas do Ato com a densidade de arte atual, ver docs/DECISOES.md).
  */
@@ -13,6 +14,7 @@ import { packsFromZoneArt, partOf, pngSize } from './bundleParts';
 
 const DIST = 'dist';
 const BUDGET_BYTES = 6 * 1024 * 1024;
+const INITIAL_BUDGET_BYTES = 3.5 * 1024 * 1024;
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -49,11 +51,19 @@ console.log('\nPor parte (download | textura decodificada):');
 for (const [part, v] of [...parts].toSorted((a, b) => b[1].raw - a[1].raw)) {
   console.log(`  ${part.padEnd(14)} ${kb(v.raw).padStart(10)} | ${v.gpu ? mb(v.gpu) : '-'}`);
 }
-const later = [...parts].filter(([p]) => p.startsWith('zona ') && p !== `zona ${firstZone}`).reduce((s, [, v]) => s + v.raw, 0);
-console.log(`\nDownload inicial (até a ${firstZone}): ${kb(raw - later)}; zonas seguintes, durante o jogo: ${kb(later)}`);
+const sum = (test: (part: string) => boolean) => [...parts].filter(([p]) => test(p)).reduce((s, [, v]) => s + v.raw, 0);
+const zonesLater = sum((p) => p.startsWith('zona ') && p !== `zona ${firstZone}`);
+const background = sum((p) => p === 'segundo plano');
+const onDemand = sum((p) => p === 'sob demanda');
+const initial = raw - zonesLater - background - onDemand;
+console.log(`\nDownload inicial (até a primeira sala): ${kb(initial)} — orçamento ${kb(INITIAL_BUDGET_BYTES)}`);
+console.log(`Depois: ${kb(background)} em segundo plano, ${kb(zonesLater)} nas zonas seguintes, ${kb(onDemand)} só sem WebGL`);
 console.log(`Total: ${kb(raw)} (gzip ${kb(gz)}) — orçamento ${kb(BUDGET_BYTES)}`);
 if (raw > BUDGET_BYTES) {
   console.error(`✗ Bundle acima do orçamento de ${mb(BUDGET_BYTES)}.`);
+  process.exitCode = 1;
+} else if (initial > INITIAL_BUDGET_BYTES) {
+  console.error(`✗ Download inicial acima de ${mb(INITIAL_BUDGET_BYTES)}.`);
   process.exitCode = 1;
 } else {
   console.log('✓ Dentro do orçamento.');

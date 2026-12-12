@@ -11,8 +11,17 @@ describe('packsFromZoneArt', () => {
     const packs = packsFromZoneArt(zoneArtSource);
 
     // Assert
-    expect(packs.z1?.toSorted()).toEqual(['carcereiro', 'diabrete', 'esqueleto', 'patio']);
+    expect(packs.z1?.toSorted()).toEqual(['diabrete', 'esqueleto', 'patio']);
     expect(packs.z2?.toSorted()).toEqual(['castela', 'cavaleiro', 'espectro', 'salao']);
+  });
+
+  it('o chefe da zona 1, os monstros de evento e o Mercador vêm em segundo plano, depois da primeira tela', () => {
+    // Act
+    const packs = packsFromZoneArt(zoneArtSource);
+
+    // Assert: a Cria é do Covil, mas também é monstro de evento, então já baixa logo depois da abertura
+    expect(packs.fundo?.toSorted()).toEqual(['carcereiro', 'conjurador', 'cria', 'guarda', 'mercador']);
+    expect(Object.keys(packs).slice(0, 2)).toEqual(['z1', 'fundo']);
   });
 
   it('o Covil da Ruptura (fora da campanha) deve ser um pacote próprio depois das zonas, não arte inicial', () => {
@@ -20,7 +29,7 @@ describe('packsFromZoneArt', () => {
     const packs = packsFromZoneArt(zoneArtSource);
 
     // Assert: a arte do Covil só vem quando a primeira sala dele aparece
-    expect(packs.rupture_lair?.toSorted()).toEqual(['arauto', 'covil', 'cria']);
+    expect(packs.rupture_lair?.toSorted()).toEqual(['arauto', 'covil']);
     expect(Object.keys(packs).at(-1)).toBe('rupture_lair');
   });
 
@@ -44,6 +53,29 @@ describe('partOf', () => {
 
     // Assert
     expect(parts).toEqual(['código', 'fontes', 'zona z2', 'zona z1', 'arte inicial', 'outros']);
+  });
+});
+
+describe('partOf do atlas que vem sob demanda', () => {
+  it('o JSON de atlas separado do pacote conta na mesma parte da imagem', () => {
+    // Arrange
+    const packs = { z1: ['patio'], fundo: ['guarda'], z2: ['cavaleiro'] };
+
+    // Act
+    const parts = ['assets/guarda-Dd0qjfdx.js', 'assets/cavaleiro-DGZ2d6q5.js', 'assets/index-Cxf3iACH.js'].map((f) => partOf(f, packs));
+
+    // Assert
+    expect(parts).toEqual(['segundo plano', 'zona z2', 'código']);
+  });
+});
+
+describe('partOf dos renderizadores', () => {
+  it('os renderizadores que só vêm sem WebGL ficam fora do download inicial', () => {
+    // Act
+    const parts = ['assets/WebGPURenderer-Bt_13vpD.js', 'assets/CanvasRenderer-D6YgMkDl.js', 'assets/WebGLRenderer-BQHbPbiR.js'].map((f) => partOf(f, {}));
+
+    // Assert
+    expect(parts).toEqual(['sob demanda', 'sob demanda', 'código']);
   });
 });
 

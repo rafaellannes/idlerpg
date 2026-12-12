@@ -1,7 +1,8 @@
 /**
  * Arte HD por zona: kit da sala (paleta) e atlas dos monstros. A arena só busca as imagens de uma zona quando a sala
  * dela aparece (e pré-carrega a próxima): a zona 1 entra antes da primeira tela, o resto vem durante o jogo.
- * Os JSON dos atlas são pequenos e ficam no pacote; o peso está nos PNG, que são arquivos separados.
+ * O peso está nos PNG, que são arquivos separados. O JSON do atlas fica no pacote para quem aparece na abertura e para os
+ * chefes (o retrato na janela de mapas lê os quadros na hora); o dos outros vem junto com a imagem (`data` é a busca).
  * O teste tests/render/zoneArt.test.ts confere este registro contra src/data (zonas, famílias e paletas).
  */
 import covilData from '../assets/rooms/covil.json';
@@ -18,19 +19,14 @@ import carcereiroData from '../assets/sprites/carcereiro.json';
 import carcereiroUrl from '../assets/sprites/carcereiro.png';
 import castelaData from '../assets/sprites/castela.json';
 import castelaUrl from '../assets/sprites/castela.png';
-import cavaleiroData from '../assets/sprites/cavaleiro.json';
 import cavaleiroUrl from '../assets/sprites/cavaleiro.png';
 import diabreteData from '../assets/sprites/diabrete.json';
 import diabreteUrl from '../assets/sprites/diabrete.png';
 import esqueletoData from '../assets/sprites/esqueleto.json';
 import esqueletoUrl from '../assets/sprites/esqueleto.png';
-import guardaData from '../assets/sprites/guarda.json';
 import guardaUrl from '../assets/sprites/guarda.png';
-import conjuradorData from '../assets/sprites/conjurador.json';
 import conjuradorUrl from '../assets/sprites/conjurador.png';
-import criaData from '../assets/sprites/cria.json';
 import criaUrl from '../assets/sprites/cria.png';
-import espectroData from '../assets/sprites/espectro.json';
 import espectroUrl from '../assets/sprites/espectro.png';
 import type { RoomKitData } from './room';
 
@@ -46,16 +42,16 @@ export const MONSTER_ART: Readonly<Record<string, { data: unknown; url: string; 
   skeleton: { data: esqueletoData, url: esqueletoUrl, scale: 1 },
   imp: { data: diabreteData, url: diabreteUrl, scale: 0.8 },
   jailer: { data: carcereiroData, url: carcereiroUrl, scale: 1 },
-  knight: { data: cavaleiroData, url: cavaleiroUrl, scale: 1 },
-  wraith: { data: espectroData, url: espectroUrl, scale: 1 },
+  knight: { data: () => import('../assets/sprites/cavaleiro.json'), url: cavaleiroUrl, scale: 1 },
+  wraith: { data: () => import('../assets/sprites/espectro.json'), url: espectroUrl, scale: 1 },
   frost_lady: { data: castelaData, url: castelaUrl, scale: 1.2 },
-  coffer_guard: { data: guardaData, url: guardaUrl, scale: 1 },
-  rupture_spawn: { data: criaData, url: criaUrl, scale: 0.85 },
+  coffer_guard: { data: () => import('../assets/sprites/guarda.json'), url: guardaUrl, scale: 1 },
+  rupture_spawn: { data: () => import('../assets/sprites/cria.json'), url: criaUrl, scale: 0.85 },
   // 1,15: na escala 1 o Arauto tinha o peso de corpo do Carcereiro (84×152 contra 106×130); ver DECISOES.
   rupture_herald: { data: arautoData, url: arautoUrl, scale: 1.15 },
   // 0,9: com a escala de elite do jogo (tamanho 1,25 × 1,2, limitado a 1,35) fica com 132 px, 16% acima do Cavaleiro
   // comum (114 px) e 1,47× a heroína; como Aparição ×1,2 ficava com 159 px.
-  conjurer: { data: conjuradorData, url: conjuradorUrl, scale: 0.9 },
+  conjurer: { data: () => import('../assets/sprites/conjurador.json'), url: conjuradorUrl, scale: 0.9 },
 };
 
 /** Tipos sem atlas próprio que usam o desenho de outro em outro tamanho (as crias da sala de enxame são Crias menores). */
@@ -72,6 +68,12 @@ export const ZONE_ART: Readonly<Record<string, { palette: string; monsters: read
   rupture_lair: { palette: 'rupture', monsters: ['rupture_spawn', 'rupture_herald'] },
 };
 export const ZONE_ORDER: readonly string[] = ['z1', 'z2', 'z3', 'z4', 'z5'];
+
+/**
+ * O que a primeira tela espera, além do kit do Pátio: os monstros comuns da zona 1. O chefe dela, os dos eventos e o
+ * Mercador só aparecem minutos depois e baixam em segundo plano, sem segurar a abertura.
+ */
+export const BOOT_MONSTERS: readonly string[] = ['skeleton', 'imp'];
 
 /** Monstros dos eventos (baú e Ruptura): podem aparecer em qualquer zona, então entram com a zona 1. */
 export const EVENT_MONSTERS: readonly string[] = ['coffer_guard', 'rupture_spawn', 'conjurer', 'brood'];

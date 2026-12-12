@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATA } from '../../src/sim/data';
 import { MON_FPS } from '../../src/render/monsterAnim';
-import { EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
+import { BOOT_MONSTERS, EVENT_MONSTERS, KIT_ART, MONSTER_ALIAS, MONSTER_ART, ZONE_ART, ZONE_ORDER, nextZone } from '../../src/render/zoneArt';
 
 describe('ZONE_ART', () => {
   it('cada zona registrada deve pedir a paleta e os monstros que os dados da zona usam', () => {
@@ -96,7 +96,7 @@ describe('Covil da Ruptura', () => {
 });
 
 describe('golpe dos atlas', () => {
-  it('o golpe de cada direção deve estar na tela quando o dano cai (fim da preparação), não acabar antes', () => {
+  it('o golpe de cada direção deve estar na tela quando o dano cai (fim da preparação), não acabar antes', async () => {
     // Arrange: o clipe começa com a preparação e toca a MON_FPS.ataque; o dano cai no quadro preparação × FPS.
     const short: string[] = [];
 
@@ -104,7 +104,8 @@ describe('golpe dos atlas', () => {
     for (const [kind, art] of Object.entries(MONSTER_ART)) {
       const hit = Math.floor(DATA.monsterById.get(kind)!.windup * MON_FPS.ataque);
       if (!Number.isFinite(hit)) short.push(`${kind}: sem preparação nos dados`);
-      const anims = (art.data as { animations: Record<string, string[]> }).animations;
+      const data = typeof art.data === 'function' ? (await (art.data as () => Promise<{ default: unknown }>)()).default : art.data;
+      const anims = (data as { animations: Record<string, string[]> }).animations;
       for (const [name, frames] of Object.entries(anims)) {
         if (name.startsWith('ataque/') && frames.length <= hit) short.push(`${kind} ${name}: ${frames.length} quadros, dano no ${hit}`);
       }
@@ -112,6 +113,25 @@ describe('golpe dos atlas', () => {
 
     // Assert
     expect(short).toEqual([]);
+  });
+});
+
+describe('arte da abertura', () => {
+  it('a primeira tela espera os monstros comuns da zona 1, não o chefe', () => {
+    // Arrange
+    const z1 = DATA.zoneById.get('z1')!;
+
+    // Act + Assert
+    expect([...BOOT_MONSTERS].toSorted()).toEqual([...z1.families].toSorted());
+    expect(BOOT_MONSTERS).not.toContain(z1.boss);
+  });
+
+  it('o atlas de um chefe fica no pacote: o retrato na janela de mapas lê os quadros na hora', () => {
+    // Act
+    const lazy = DATA.zones.zones.map((z) => z.boss).filter((b) => typeof MONSTER_ART[b]?.data === 'function');
+
+    // Assert
+    expect(lazy).toEqual([]);
   });
 });
 
