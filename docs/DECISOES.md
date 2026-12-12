@@ -1479,3 +1479,4 @@ Formato: data — decisão — por quê.
   `src/i18n`, até 2 casas). Assim um texto novo não traz o defeito de volta. `tests/ui/decimais.test.tsx` passa o mouse em
   todo nó dos Talentos e em tudo da tela de Skills, e lê toda Insígnia, Voto, gatilho de talento e afixo. Ele falha em
   dígito, ponto e dígito que não seja milhar.
+- 2026-12-12 (F10b, defeito da coordenação): o cartão da Prateleira de Insígnias encolhe o texto fora do retrato (descrição em 3 linhas, "Cabe em" em 1, com reticências), com o texto inteiro no título e um clique ou toque no texto para abrir o resto. Assim cabe inteiro em 1440 × 900. Nas telas baixas a coluna continua rolando: caber na abertura pediria abas ou prateleira recolhível, uma mudança de tela que fica para o usuário aprovar.

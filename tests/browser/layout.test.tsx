@@ -7,12 +7,12 @@ import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { GoalView, StateSnapshot } from '../../src/bridge/snapshots';
 import type { MapReport } from '../../src/sim/game';
-import { setLang } from '../../src/i18n';
+import { names, setLang, t } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import { EQUIP_SLOTS } from '../../src/sim/state';
 import { generateItem } from '../../src/sim/items';
 import { Game, newGameState } from '../../src/sim/game';
-import { buildState } from '../../src/sim/snapshot';
+import { buildState, insigniaParams } from '../../src/sim/snapshot';
 import { buildFrame, roomView } from '../../src/sim/snapshot';
 import { Arena, ARENA_H, ARENA_W } from '../../src/render/arena';
 import { fitViewport, PAN_KEEP, roomRect } from '../../src/render/viewport';
@@ -874,7 +874,7 @@ describe('Prateleira de Insígnias no Mercador (esqueleto prototipo-insignias, "
     await new Promise((r) => setTimeout(r, 200));
     await page.screenshot({ path: `../../art/raw/telas2/mercador-prateleira-${tela}.png` });
     const clipped = [...shelf.querySelectorAll<HTMLElement>('.mc-ins-nome, .mc-ins-diz, .mc-ins-cabe, .mc-ins-comprar')]
-      .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent);
+      .filter((el) => el.scrollWidth > el.clientWidth + 1 && !encolhido(el)).map((el) => el.textContent);
     const offerBoxes = offers.map((o) => o.getBoundingClientRect());
     const overlap = offerBoxes.some((a, i) => offerBoxes.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
     const blurry = arts.filter((a) => getComputedStyle(a).imageRendering !== 'pixelated').length;
@@ -887,6 +887,76 @@ describe('Prateleira de Insígnias no Mercador (esqueleto prototipo-insignias, "
     expect(overlap).toBe(false);
     expect(blurry).toBe(0);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+  // Defeito de 2026-12-12 (1440 × 900, master 1d725445): o cartão da Insígnia do Estopim descia até a faixa do balcão e o
+  // "Cabe em" sumia na borda. Agora, fora do retrato, a descrição para em 3 linhas e o "Cabe em" em 1, com reticências e o
+  // texto inteiro no título do cartão; o clique no texto abre o resto. Ofertas: a de descrição mais longa de cada família,
+  // cabendo nas skills de nome mais longo, uma por espaço da barra.
+  it.each([
+    { tela: '1440x900', w: 1440, h: 900, abre: true },
+    { tela: '1366x768', w: 1366, h: 768, abre: false },
+    { tela: '1280x720', w: 1280, h: 720, abre: false },
+    { tela: '1024x768', w: 1024, h: 768, abre: false },
+    { tela: '360x780', w: 360, h: 780, abre: false },
+  ])('nada cortado nos cartões com o texto mais longo ($tela)', async ({ tela, w, h, abre }) => {
+    // Arrange
+    await page.viewport(w, h);
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    let slots = 0;
+    const state = merchantState((g) => { g.run!.events.splice(0); slots = g.char!.loadout.length; });
+    const desc = (id: string) => t(`ins.${id}.desc`).length;
+    const longest = (['force', 'element', 'trigger'] as const).map((family) => DATA.insignias.insignias.filter((i) => i.family === family)
+      .reduce((a, b) => (desc(b.id) > desc(a.id) ? b : a)));
+    const fits = [...DATA.skillById.keys()].toSorted((a, b) => names.skill(b).length - names.skill(a).length).slice(0, slots);
+    state.shop.shelf.offers = longest.map((i) => ({ id: i.id, family: i.family, params: insigniaParams(i.id), fits }));
+    mountMerchant(state);
+    await fontsLoaded();
+    const column = await waitFor(() => document.querySelector<HTMLElement>('.mc-esquerda'));
+    const cards = [...column.querySelectorAll<HTMLElement>('.mc-ins-oferta')];
+    await waitFor(() => ([...column.querySelectorAll<HTMLImageElement>('.mc-ins-oferta img')].every((a) => a.complete) ? true : null));
+    await page.screenshot({ path: `../../art/raw/telas2/mercador-prateleira-cartao-${tela}.png` });
+
+    // Act: como abre; depois cada cartão rolado até aparecer
+    const band = document.querySelector<HTMLElement>('.mc-balcao')!.getBoundingClientRect();
+    const view = () => {
+      const c = column.getBoundingClientRect();
+      return { top: Math.max(c.top, 0), bottom: Math.min(c.bottom, band.top, innerHeight) };
+    };
+    const atOpen = cards.flatMap((card) => {
+      const r = card.getBoundingClientRect();
+      const v = view();
+      return r.top >= v.top - 1 && r.bottom <= v.bottom + 1 ? [] : [`${card.querySelector('.mc-ins-nome')?.textContent}: ${Math.round(r.top)}–${Math.round(r.bottom)}, à vista ${Math.round(v.top)}–${Math.round(v.bottom)}`];
+    });
+    const scrolled = cards.flatMap((card) => {
+      card.scrollIntoView({ block: 'nearest' });
+      const r = card.getBoundingClientRect();
+      const v = view();
+      const inside = [...card.querySelectorAll<HTMLElement>('.ins-medalhao, .mc-ins-nome, .mc-ins-fam, .mc-ins-texto, .mc-ins-comprar')].filter((k) => {
+        const b = k.getBoundingClientRect();
+        return b.top < r.top + 2 || b.bottom > r.bottom - 2 || b.left < r.left + 2 || b.right > r.right - 2;
+      }).map((k) => k.className);
+      const cut = r.top < v.top - 1 || r.bottom > v.bottom + 1 ? [`${Math.round(r.top)}–${Math.round(r.bottom)} fora de ${Math.round(v.top)}–${Math.round(v.bottom)}`] : [];
+      return [...cut, ...inside].map((x) => `${card.querySelector('.mc-ins-nome')?.textContent}: ${x}`);
+    });
+    if (!abre) await page.screenshot({ path: `../../art/raw/telas2/mercador-prateleira-cartao-${tela}-rolada.png` });
+    // texto que não cabe só vale com reticências e o texto inteiro no título do cartão
+    const hidden = cards.flatMap((card) => [...card.querySelectorAll<HTMLElement>('.mc-ins-nome, .mc-ins-fam, .mc-ins-diz, .mc-ins-cabe')].filter((el) => {
+      const fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+      return getComputedStyle(el).overflow !== 'visible' && !fits && !encolhido(el);
+    }).map((el) => `${el.className}: ${el.textContent}`));
+
+    // Assert
+    expect(cards).toHaveLength(3);
+    if (abre) expect(atOpen).toEqual([]);
+    expect(scrolled).toEqual([]);
+    expect(hidden).toEqual([]);
+
+    // Act + Assert: o clique (ou toque) no texto abre a descrição inteira
+    const text = cards[2]!.querySelector<HTMLElement>('.mc-ins-texto');
+    expect(text).not.toBeNull();
+    await userEvent.click(text!);
+    const diz = cards[2]!.querySelector<HTMLElement>('.mc-ins-diz')!;
+    expect({ expanded: text!.getAttribute('aria-expanded'), clamped: diz.scrollHeight > diz.clientHeight + 1 }).toEqual({ expanded: 'true', clamped: false });
   });
 });
 
@@ -1079,13 +1149,23 @@ const PECAS_DE_ITEM = '.bc-peca img, .cr-vaga-peca img, .item img, .mc-cela img,
  * de um quadro (texto que vaza da moldura). O teste de "controle fora da tela" não via isso: o centro do botão seguia
  * à vista e recebia o clique com metade do texto cortado.
  */
+/**
+ * Texto encolhido de propósito: com reticências (numa linha ou no limite de linhas) e o texto inteiro na dica (`title`) dele ou
+ * de um ancestral. O limite de linhas mede uns pixels a mais de largura de rolagem sem cortar nada na largura.
+ */
+function encolhido(el: HTMLElement): boolean {
+  const s = getComputedStyle(el);
+  const reticencias = s.webkitLineClamp !== 'none' || s.textOverflow === 'ellipsis';
+  return reticencias && (el.closest('[title]')?.getAttribute('title') ?? '').includes(el.textContent!.trim());
+}
+
 function cortados(raiz: HTMLElement): string[] {
   const nome = (e: Element) => `${e.tagName.toLowerCase()}.${String(e.className).trim().replace(/\s+/g, '.')}`;
   const out: string[] = [];
   for (const el of [raiz, ...raiz.querySelectorAll<HTMLElement>('*')]) {
     if (!visivel(el) || el instanceof SVGElement || el.matches(".so-leitor")) continue;
     const s = getComputedStyle(el);
-    if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${nome(el)} rola ${el.scrollWidth} em ${el.clientWidth}`);
+    if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1 && !encolhido(el)) out.push(`${nome(el)} rola ${el.scrollWidth} em ${el.clientWidth}`);
     // texto mais largo que a própria caixa (vaza por cima da borda sem nada rolar): só blocos com texto direto
     const texto = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
     if (texto && s.display !== 'inline' && s.overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${nome(el)} "${el.textContent!.trim().slice(0, 24)}" vaza ${el.scrollWidth} em ${el.clientWidth}`);

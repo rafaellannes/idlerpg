@@ -1559,6 +1559,25 @@ F3 (2026-12-11): o xadrez no anel de morte do chefe e na onda do enxame saiu (an
 - Ficam de fora (o pedido não as incluía): as vistas da bolsa do Equipamento e os ramos dos Talentos. O `Stepper` não é
   usado por nenhuma tela hoje; aparece só na vitrine.
 
+## Cartões da Prateleira de Insígnias sem corte (frente F10b, 2026-12-12)
+
+- Defeito (coordenação, 1440 × 900, master 1d725445): os três cartões da prateleira desciam até y 720 e a coluna do
+  Estoque mostra só até 658; a faixa Comprar/Trocar/Desmanchar cortava o "Cabe em" do Estopim. Causa: o cartão tinha o
+  texto inteiro (até 5 linhas de descrição e 2 de "Cabe em") e a coluna rola por dentro (`max-height: 100cqh`).
+- Fora do retrato a descrição para em 3 linhas e o "Cabe em" em 1, com reticências; o título do cartão tem nome,
+  descrição e "Cabe em" inteiros (mouse), e o texto é um botão sem cara de botão: clique, toque ou Enter abre o resto
+  (`.inteira`, `aria-expanded`). Em pé nada muda (a linha larga cabe). Respiro do cartão 6 px e o vão duplo sob o título
+  da prateleira saiu (16 → 8 px). Em 1440 × 900 os cartões vão de 439 a 655 (a coluna até 658).
+- Em 1366 × 768, 1280 × 720 e 1024 × 768 a coluna mostra 430–478 px e o Estoque ocupa 270–290: os cartões começam
+  na borda e só aparecem inteiros com a coluna rolada (cada um cabe inteiro na parte visível). Caber na abertura nesses
+  tamanhos pede mudar a tela (abas Estoque/Insígnias ou a prateleira recolhível), o que precisa do esqueleto aprovado.
+- Teste: `layout.test.tsx` → "nada cortado nos cartões com o texto mais longo" (a descrição mais longa de cada família,
+  cabendo nas skills de nome mais longo, uma por espaço da barra) em 1440 × 900, 1366 × 768, 1280 × 720, 1024 × 768 e
+  360: em 1440 os três cabem na abertura; em todos, cada cartão rolado até aparecer fica inteiro, sem filho fora dele, e
+  todo texto que não cabe tem reticências com o texto inteiro no título; o clique no texto abre a descrição. Contra o
+  CSS do master falha (447–720 com a vista até 658). O `cortados()` aceita texto encolhido com reticências e dica
+  (`encolhido()`). Capturas: `art/raw/telas2/mercador-prateleira-cartao-*.png` (`-rolada` nas telas baixas).
+
 ## Lote C2 da F8: abas da Tela do Herói e menu do HUD (2026-12-11)
 
 - **Feito:** o trilho de abas da Tela do Herói e o menu de janelas do HUD usam a peça do botão do lote C, a 2×, com 0

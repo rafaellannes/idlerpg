@@ -418,6 +418,9 @@ function InsigniaShelf({ state }: { state: StateSnapshot }) {
   const sh = state.shop.shelf;
   const short = gold < sh.price;
   const buy = (index: number) => void act({ type: 'buyShelf', index }).then((r) => { if (r.ok) sfx?.play('material'); });
+  // fora do retrato o texto da oferta encolhe com reticências (o cartão cabe inteiro na coluna); o título dá tudo no mouse e
+  // um toque (ou clique, ou Enter) no texto abre o resto, para o toque ler sem dica de mouse
+  const [whole, setWhole] = useState<string | null>(null);
   if (sh.offers.length === 0) return null;
   return (
     <section class="mc-insignias" aria-labelledby="mc-ins-titulo">
@@ -429,15 +432,18 @@ function InsigniaShelf({ state }: { state: StateSnapshot }) {
         {sh.offers.map((o, i) => {
           const name = names.ins(o.id);
           const why = sh.sold ? t('merchant.shelf.taken') : short ? t('merchant.buy.short', { gold: fmt(gold) }) : null;
+          const desc = t(`ins.${o.id}.desc`, paramText(o.params));
+          const fits = o.fits.length ? t('merchant.shelf.fits', { list: o.fits.map((id) => names.skill(id)).join(', ') }) : t('merchant.shelf.fitsNone');
           return (
-            <li key={o.id} class={`mc-ins-oferta fam-${o.family} ${sh.sold ? 'levada' : ''}`}>
+            <li key={o.id} class={`mc-ins-oferta fam-${o.family} ${sh.sold ? 'levada' : ''}`} title={`${name}\n${desc}\n${fits}`}>
               <MedalArt id={o.id} family={o.family} />
               <b class="mc-ins-nome">{name}</b>
               <span class="mc-ins-fam">{t(`ins.family.${o.family}`)}</span>
-              <p class="mc-ins-diz">{t(`ins.${o.id}.desc`, paramText(o.params))}</p>
-              <p class={`mc-ins-cabe ${o.fits.length ? '' : 'nenhuma'}`}>
-                {o.fits.length ? t('merchant.shelf.fits', { list: o.fits.map((id) => names.skill(id)).join(', ') }) : t('merchant.shelf.fitsNone')}
-              </p>
+              <button type="button" class={`mc-ins-texto ${whole === o.id ? 'inteira' : ''}`} aria-expanded={whole === o.id}
+                onClick={() => setWhole(whole === o.id ? null : o.id)}>
+                <span class="mc-ins-diz">{desc}</span>
+                <span class={`mc-ins-cabe ${o.fits.length ? '' : 'nenhuma'}`}>{fits}</span>
+              </button>
               <button type="button" class="mc-mini mc-ins-comprar" disabled={sh.sold || short}
                 aria-label={`${t('merchant.shelf.buy.aria', { name, price: fmt(sh.price) })}${why ? `. ${why}` : ''}`}
                 onClick={() => buy(i)}>
