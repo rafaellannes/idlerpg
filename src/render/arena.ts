@@ -247,6 +247,15 @@ const CHAIN_LABELS_PER_FRAME = 2;
 const DEATH_RING: Record<number, number> = { 1: 0x7aa8ff, 2: 0xffd84a };
 
 
+/**
+ * O clarão do golpe é um sprite somado sobre o corpo. Apagado ele fica fora do desenho: só com alfa 0, o Pixi o mantinha
+ * no lote e o modo aditivo quebrava o lote duas vezes por monstro (~340 chamadas por quadro numa horda, contra ~20).
+ */
+function setFlash(v: MonsterView, alpha: number): void {
+  v.flash.alpha = alpha;
+  v.flash.visible = alpha > 0;
+}
+
 function monsterArtOf(sheet: Spritesheet, scale: number): MonsterArt {
   const clips = {} as MonsterArt['clips'];
   const counts = {} as MonCounts;
@@ -1009,10 +1018,10 @@ export class Arena {
         else if (Math.abs(dx) + Math.abs(dy) > 0.01) v.face = Math.atan2(dy, dx);
         if (windup && !v.windup) v.attackAt = this.time;
         v.windup = windup;
-        v.flash.alpha = flags & 4 ? 0.55 : 0;
+        setFlash(v, flags & 4 ? 0.55 : 0);
         v.body.tint = mulTint(mixTint(v.baseTint, frozen), shade);
       } else {
-        v.flash.alpha = flags & 4 ? 0.85 : 0;
+        setFlash(v, flags & 4 ? 0.85 : 0);
         v.body.tint = mulTint(frozen, shade);
         v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
       }
@@ -1032,7 +1041,7 @@ export class Arena {
       const died = v.art?.counts.morte.south && deaths.some((e) => e.t === 'die' && Math.abs(e.x - v.x) + Math.abs(e.y - v.y) < 0.8);
       if (died) {
         this.monsters.delete(id);
-        v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; v.flash.alpha = 0;
+        v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; setFlash(v, 0);
         v.aura?.destroy(); v.aura = null;
         v.rune?.destroy({ children: true }); v.rune = null;
         if (v.skull) v.skull.visible = false;
@@ -1132,6 +1141,7 @@ export class Arena {
       flash.anchor.set(0.5, 1);
     }
     flash.alpha = 0;
+    flash.visible = false;
     const h = art ? art.h : skin.h;
     const w = art ? art.w : skin.w;
     const hpBg = new Sprite(Texture.WHITE);
@@ -3601,7 +3611,7 @@ export class Arena {
       c.v.body.texture = art.clips[pose.clip][pose.dir]?.[pose.frame] ?? c.v.body.texture;
       // "Pop" da morte: o corpo pisca claro no primeiro instante (o mesmo quadro somado).
       c.v.flash.texture = c.v.body.texture;
-      c.v.flash.alpha = Math.max(0, 0.8 - t * 5);
+      setFlash(c.v, Math.max(0, 0.8 - t * 5));
       this.setMonsterScale(c.v, pose.mirror);
       const end = deathSeconds(art.counts);
       const fade = corpseFade(t, end, c.fast);

@@ -1455,3 +1455,7 @@ Formato: data — decisão — por quê.
     carta da bigorna desce de 28% para 24% da raridade, para a mesma linha passar de 4,5:1.
   - **As dicas tingidas ficam de fora** (talento, atributo, skill, filtro, mapas, ferramenta e o item do Crisol). A cor
     delas vem do jogo em tempo real e não cabe numa imagem.
+- **2026-12-12 — O clarão do golpe apagado fica fora do desenho (F3, desempenho do pico).** Cada monstro leva um sprite
+  aditivo sobre o corpo; só com alfa 0 o Pixi o mantinha no lote, e o modo `add` quebrava o lote duas vezes por monstro:
+  422 chamadas de desenho por quadro no pico, contra 36 com `flash.visible = false` quando apagado. Teste em
+  tests/browser/lotes.test.ts; diagnóstico em docs/auditoria/2026-12-12-f3-quadros.

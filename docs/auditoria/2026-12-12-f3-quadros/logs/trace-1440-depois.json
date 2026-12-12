@@ -1,0 +1,1287 @@
+{
+  "view": "1440x900",
+  "quadros": 1434,
+  "lentos": 75,
+  "lentosCom": {
+    "coletaDeLixo": 6,
+    "simulacao": 12,
+    "layoutOuPintura": 0
+  },
+  "todos": {
+    "quadros": 1434,
+    "msPorQuadro": 6.25,
+    "porTipo": [
+      {
+        "onde": "outro script",
+        "ms": 5.43,
+        "parte": "87%"
+      },
+      {
+        "onde": "outra tarefa da thread",
+        "ms": 0.35,
+        "parte": "6%"
+      },
+      {
+        "onde": "estilo, layout e pintura",
+        "ms": 0.25,
+        "parte": "4%"
+      },
+      {
+        "onde": "quadro da arena (rAF)",
+        "ms": 0.11,
+        "parte": "2%"
+      },
+      {
+        "onde": "coleta de lixo",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "thread parada (GPU, compositor ou máquina)",
+        "ms": 0.04,
+        "parte": "1%"
+      },
+      {
+        "onde": "quadro da simulação (onmessage)",
+        "ms": 0.01,
+        "parte": "0%"
+      }
+    ],
+    "funcoes": [
+      {
+        "onde": "updateTransformAndChildren deps/RenderTargetSystem-BFz-S19s.js:1407",
+        "ms": 0.54,
+        "parte": "9%"
+      },
+      {
+        "onde": "collectRenderables deps/Filter-Ddi0-fLj.js:366",
+        "ms": 0.51,
+        "parte": "8%"
+      },
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 0.36,
+        "parte": "6%"
+      },
+      {
+        "onde": "collectRenderablesSimple deps/Filter-Ddi0-fLj.js:2546",
+        "ms": 0.29,
+        "parte": "5%"
+      },
+      {
+        "onde": "packQuadAttributes deps/GCManagedHash-DWPhH3oj.js:1071",
+        "ms": 0.24,
+        "parte": "4%"
+      },
+      {
+        "onde": "break deps/GCManagedHash-DWPhH3oj.js:274",
+        "ms": 0.18,
+        "parte": "3%"
+      },
+      {
+        "onde": "set deps/Filter-Ddi0-fLj.js:59",
+        "ms": 0.17,
+        "parte": "3%"
+      },
+      {
+        "onde": "updateRenderGroupTransforms deps/RenderTargetSystem-BFz-S19s.js:1372",
+        "ms": 0.14,
+        "parte": "2%"
+      },
+      {
+        "onde": "emit deps/Filter-Ddi0-fLj.js:2961",
+        "ms": 0.14,
+        "parte": "2%"
+      },
+      {
+        "onde": "appendFrom deps/CanvasPool-BcYbD5jg.js:1056",
+        "ms": 0.12,
+        "parte": "2%"
+      },
+      {
+        "onde": "collectRenderablesSimple deps/Filter-Ddi0-fLj.js:373",
+        "ms": 0.11,
+        "parte": "2%"
+      },
+      {
+        "onde": "updateLocalTransform deps/Filter-Ddi0-fLj.js:2227",
+        "ms": 0.11,
+        "parte": "2%"
+      },
+      {
+        "onde": "setBlendMode deps/RenderTargetSystem-BFz-S19s.js:1279",
+        "ms": 0.11,
+        "parte": "2%"
+      },
+      {
+        "onde": "buildEnd deps/RenderTargetSystem-BFz-S19s.js:672",
+        "ms": 0.09,
+        "parte": "1%"
+      },
+      {
+        "onde": "add deps/GCManagedHash-DWPhH3oj.js:248",
+        "ms": 0.08,
+        "parte": "1%"
+      },
+      {
+        "onde": "sortChildren deps/Filter-Ddi0-fLj.js:840",
+        "ms": 0.08,
+        "parte": "1%"
+      },
+      {
+        "onde": "get blendMode deps/RenderTargetSystem-BFz-S19s.js:616",
+        "ms": 0.07,
+        "parte": "1%"
+      },
+      {
+        "onde": "requestAnimationFrame",
+        "ms": 0.07,
+        "parte": "1%"
+      },
+      {
+        "onde": "(garbage collector)",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "_getGpuSprite deps/RenderTargetSystem-BFz-S19s.js:1206",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "bindTexture",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "monsterFrame src/render/monsterAnim.ts:57",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "updateColorBlendVisibility deps/RenderTargetSystem-BFz-S19s.js:1432",
+        "ms": 0.04,
+        "parte": "1%"
+      }
+    ],
+    "doJogo": [
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 0.62,
+        "parte": "10%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 0.09,
+        "parte": "1%"
+      },
+      {
+        "onde": "setMonsterScale src/render/arena.ts:1343",
+        "ms": 0.09,
+        "parte": "1%"
+      },
+      {
+        "onde": "update src/render/atmosphere.ts:156",
+        "ms": 0.08,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "monsterFrame src/render/monsterAnim.ts:57",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "monstersNearHero src/render/arena.ts:3761",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) src/render/arena.ts:1509",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "makeMonster src/render/arena.ts:1228",
+        "ms": 0.04,
+        "parte": "1%"
+      },
+      {
+        "onde": "lightLevel src/render/room.ts:691",
+        "ms": 0.03,
+        "parte": "1%"
+      },
+      {
+        "onde": "sync src/render/heroOverlay.ts:119",
+        "ms": 0.03,
+        "parte": "1%"
+      },
+      {
+        "onde": "glyph7 src/render/font.ts:409",
+        "ms": 0.03,
+        "parte": "0%"
+      },
+      {
+        "onde": "stepEffects src/render/feel.ts:186",
+        "ms": 0.03,
+        "parte": "0%"
+      },
+      {
+        "onde": "fxNearHero src/render/arena.ts:3744",
+        "ms": 0.03,
+        "parte": "0%"
+      },
+      {
+        "onde": "setFlash src/render/arena.ts:199",
+        "ms": 0.02,
+        "parte": "0%"
+      }
+    ],
+    "nativas": [
+      {
+        "onde": "texImage2D",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← damageNumber arena.ts:1676",
+        "ms": 0,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← number arena.ts:1623",
+        "ms": 0,
+        "parte": "0%"
+      },
+      {
+        "onde": "createElement ← makeCanvas pixel.ts:217 ← glyph7 font.ts:409 ← setNumberText arena.ts:1596",
+        "ms": 0,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← update arena.ts:3766",
+        "ms": 0,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← comboBadge arena.ts:3211 ← massBurst arena.ts:3167",
+        "ms": 0,
+        "parte": "0%"
+      }
+    ],
+    "inclusivo": [
+      {
+        "onde": "_tick deps/Filter-Ddi0-fLj.js:3118",
+        "ms": 4.91,
+        "parte": "78%"
+      },
+      {
+        "onde": "update deps/Filter-Ddi0-fLj.js:3395",
+        "ms": 4.83,
+        "parte": "77%"
+      },
+      {
+        "onde": "desenho do Pixi (render)",
+        "ms": 3.4,
+        "parte": "54%"
+      },
+      {
+        "onde": "update arena.ts:3766",
+        "ms": 1.27,
+        "parte": "20%"
+      },
+      {
+        "onde": "onFrame arena.ts:989",
+        "ms": 0.37,
+        "parte": "6%"
+      },
+      {
+        "onde": "stepEffects feel.ts:186",
+        "ms": 0.17,
+        "parte": "3%"
+      },
+      {
+        "onde": "spawnFx arena.ts:1724",
+        "ms": 0.13,
+        "parte": "2%"
+      },
+      {
+        "onde": "monsterFrame monsterAnim.ts:57",
+        "ms": 0.1,
+        "parte": "2%"
+      },
+      {
+        "onde": "update atmosphere.ts:156",
+        "ms": 0.09,
+        "parte": "2%"
+      },
+      {
+        "onde": "setMonsterScale arena.ts:1343",
+        "ms": 0.09,
+        "parte": "1%"
+      },
+      {
+        "onde": "damageNumber arena.ts:1676",
+        "ms": 0.08,
+        "parte": "1%"
+      },
+      {
+        "onde": "setNumberText arena.ts:1596",
+        "ms": 0.06,
+        "parte": "1%"
+      },
+      {
+        "onde": "glyph7 font.ts:409",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) arena.ts:1593",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "sync heroOverlay.ts:119",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "monstersNearHero arena.ts:3761",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) arena.ts:1509",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "makeMonster arena.ts:1228",
+        "ms": 0.05,
+        "parte": "1%"
+      },
+      {
+        "onde": "shadeAt arena.ts:983",
+        "ms": 0.04,
+        "parte": "1%"
+      },
+      {
+        "onde": "lightLevel room.ts:691",
+        "ms": 0.04,
+        "parte": "1%"
+      },
+      {
+        "onde": "fxNearHero arena.ts:3744",
+        "ms": 0.03,
+        "parte": "0%"
+      },
+      {
+        "onde": "setFlash arena.ts:199",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "facing8 heroAnim.ts:59",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "pick monsterAnim.ts:59",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "update deps/CanvasPool-BcYbD5jg.js:7326",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "number arena.ts:1623",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "take arena.ts:242",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "deathSeconds monsterAnim.ts:99",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "addSprite arena.ts:1586",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "removeMonster arena.ts:1355",
+        "ms": 0.02,
+        "parte": "0%"
+      }
+    ]
+  },
+  "acima": {
+    "quadros": 75,
+    "msPorQuadro": 26,
+    "porTipo": [
+      {
+        "onde": "outro script",
+        "ms": 24.33,
+        "parte": "94%"
+      },
+      {
+        "onde": "coleta de lixo",
+        "ms": 0.72,
+        "parte": "3%"
+      },
+      {
+        "onde": "outra tarefa da thread",
+        "ms": 0.48,
+        "parte": "2%"
+      },
+      {
+        "onde": "estilo, layout e pintura",
+        "ms": 0.25,
+        "parte": "1%"
+      },
+      {
+        "onde": "quadro da arena (rAF)",
+        "ms": 0.15,
+        "parte": "1%"
+      },
+      {
+        "onde": "thread parada (GPU, compositor ou máquina)",
+        "ms": 0.03,
+        "parte": "0%"
+      },
+      {
+        "onde": "quadro da simulação (onmessage)",
+        "ms": 0.03,
+        "parte": "0%"
+      }
+    ],
+    "funcoes": [
+      {
+        "onde": "updateTransformAndChildren deps/RenderTargetSystem-BFz-S19s.js:1407",
+        "ms": 3.28,
+        "parte": "13%"
+      },
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 2,
+        "parte": "8%"
+      },
+      {
+        "onde": "collectRenderables deps/Filter-Ddi0-fLj.js:366",
+        "ms": 1.42,
+        "parte": "5%"
+      },
+      {
+        "onde": "collectRenderablesSimple deps/Filter-Ddi0-fLj.js:2546",
+        "ms": 0.96,
+        "parte": "4%"
+      },
+      {
+        "onde": "packQuadAttributes deps/GCManagedHash-DWPhH3oj.js:1071",
+        "ms": 0.73,
+        "parte": "3%"
+      },
+      {
+        "onde": "(garbage collector)",
+        "ms": 0.73,
+        "parte": "3%"
+      },
+      {
+        "onde": "emit deps/Filter-Ddi0-fLj.js:2961",
+        "ms": 0.61,
+        "parte": "2%"
+      },
+      {
+        "onde": "get blendMode deps/RenderTargetSystem-BFz-S19s.js:616",
+        "ms": 0.6,
+        "parte": "2%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 0.56,
+        "parte": "2%"
+      },
+      {
+        "onde": "appendFrom deps/CanvasPool-BcYbD5jg.js:1056",
+        "ms": 0.56,
+        "parte": "2%"
+      },
+      {
+        "onde": "break deps/GCManagedHash-DWPhH3oj.js:274",
+        "ms": 0.54,
+        "parte": "2%"
+      },
+      {
+        "onde": "updateLocalTransform deps/Filter-Ddi0-fLj.js:2227",
+        "ms": 0.53,
+        "parte": "2%"
+      },
+      {
+        "onde": "buildEnd deps/RenderTargetSystem-BFz-S19s.js:672",
+        "ms": 0.53,
+        "parte": "2%"
+      },
+      {
+        "onde": "set deps/Filter-Ddi0-fLj.js:59",
+        "ms": 0.49,
+        "parte": "2%"
+      },
+      {
+        "onde": "updateRenderGroupTransforms deps/RenderTargetSystem-BFz-S19s.js:1372",
+        "ms": 0.34,
+        "parte": "1%"
+      },
+      {
+        "onde": "texImage2D",
+        "ms": 0.34,
+        "parte": "1%"
+      },
+      {
+        "onde": "sync src/render/heroOverlay.ts:119",
+        "ms": 0.33,
+        "parte": "1%"
+      },
+      {
+        "onde": "_getGpuSprite deps/RenderTargetSystem-BFz-S19s.js:1206",
+        "ms": 0.31,
+        "parte": "1%"
+      },
+      {
+        "onde": "set alpha deps/Filter-Ddi0-fLj.js:2249",
+        "ms": 0.3,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.29,
+        "parte": "1%"
+      },
+      {
+        "onde": "addRenderable deps/RenderTargetSystem-BFz-S19s.js:1188",
+        "ms": 0.29,
+        "parte": "1%"
+      },
+      {
+        "onde": "get color deps/RenderTargetSystem-BFz-S19s.js:619",
+        "ms": 0.29,
+        "parte": "1%"
+      },
+      {
+        "onde": "get x deps/Filter-Ddi0-fLj.js:160",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "setBlendMode deps/RenderTargetSystem-BFz-S19s.js:1279",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "destroy deps/Filter-Ddi0-fLj.js:2419",
+        "ms": 0.22,
+        "parte": "1%"
+      }
+    ],
+    "doJogo": [
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 3.38,
+        "parte": "13%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 0.82,
+        "parte": "3%"
+      },
+      {
+        "onde": "makeMonster src/render/arena.ts:1228",
+        "ms": 0.73,
+        "parte": "3%"
+      },
+      {
+        "onde": "glyph7 src/render/font.ts:409",
+        "ms": 0.43,
+        "parte": "2%"
+      },
+      {
+        "onde": "sync src/render/heroOverlay.ts:119",
+        "ms": 0.35,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.29,
+        "parte": "1%"
+      },
+      {
+        "onde": "monstersNearHero src/render/arena.ts:3761",
+        "ms": 0.28,
+        "parte": "1%"
+      },
+      {
+        "onde": "removeMonster src/render/arena.ts:1355",
+        "ms": 0.27,
+        "parte": "1%"
+      },
+      {
+        "onde": "fxNearHero src/render/arena.ts:3744",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "setFlash src/render/arena.ts:199",
+        "ms": 0.22,
+        "parte": "1%"
+      },
+      {
+        "onde": "setMonsterScale src/render/arena.ts:1343",
+        "ms": 0.21,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) src/render/arena.ts:1509",
+        "ms": 0.21,
+        "parte": "1%"
+      },
+      {
+        "onde": "spawnFx src/render/arena.ts:1724",
+        "ms": 0.2,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) src/render/arena.ts:3259",
+        "ms": 0.16,
+        "parte": "1%"
+      },
+      {
+        "onde": "update src/render/atmosphere.ts:156",
+        "ms": 0.16,
+        "parte": "1%"
+      }
+    ],
+    "nativas": [
+      {
+        "onde": "texImage2D",
+        "ms": 0.34,
+        "parte": "1%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← damageNumber arena.ts:1676",
+        "ms": 0.09,
+        "parte": "0%"
+      },
+      {
+        "onde": "createElement ← makeCanvas pixel.ts:217 ← glyph7 font.ts:409 ← setNumberText arena.ts:1596",
+        "ms": 0.02,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← comboBadge arena.ts:3211 ← massBurst arena.ts:3167",
+        "ms": 0.01,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← number arena.ts:1623",
+        "ms": 0.01,
+        "parte": "0%"
+      }
+    ],
+    "inclusivo": [
+      {
+        "onde": "_tick deps/Filter-Ddi0-fLj.js:3118",
+        "ms": 19.77,
+        "parte": "76%"
+      },
+      {
+        "onde": "update deps/Filter-Ddi0-fLj.js:3395",
+        "ms": 19.58,
+        "parte": "75%"
+      },
+      {
+        "onde": "desenho do Pixi (render)",
+        "ms": 13.2,
+        "parte": "51%"
+      },
+      {
+        "onde": "update arena.ts:3766",
+        "ms": 5.76,
+        "parte": "22%"
+      },
+      {
+        "onde": "onFrame arena.ts:989",
+        "ms": 4.13,
+        "parte": "16%"
+      },
+      {
+        "onde": "spawnFx arena.ts:1724",
+        "ms": 1.63,
+        "parte": "6%"
+      },
+      {
+        "onde": "damageNumber arena.ts:1676",
+        "ms": 0.99,
+        "parte": "4%"
+      },
+      {
+        "onde": "setNumberText arena.ts:1596",
+        "ms": 0.8,
+        "parte": "3%"
+      },
+      {
+        "onde": "stepEffects feel.ts:186",
+        "ms": 0.77,
+        "parte": "3%"
+      },
+      {
+        "onde": "makeMonster arena.ts:1228",
+        "ms": 0.75,
+        "parte": "3%"
+      },
+      {
+        "onde": "glyph7 font.ts:409",
+        "ms": 0.72,
+        "parte": "3%"
+      },
+      {
+        "onde": "sync heroOverlay.ts:119",
+        "ms": 0.37,
+        "parte": "1%"
+      },
+      {
+        "onde": "monstersNearHero arena.ts:3761",
+        "ms": 0.28,
+        "parte": "1%"
+      },
+      {
+        "onde": "removeMonster arena.ts:1355",
+        "ms": 0.27,
+        "parte": "1%"
+      },
+      {
+        "onde": "number arena.ts:1623",
+        "ms": 0.24,
+        "parte": "1%"
+      },
+      {
+        "onde": "fxNearHero arena.ts:3744",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "addSprite arena.ts:1586",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "setFlash arena.ts:199",
+        "ms": 0.22,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) arena.ts:1593",
+        "ms": 0.22,
+        "parte": "1%"
+      },
+      {
+        "onde": "setMonsterScale arena.ts:1343",
+        "ms": 0.21,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) arena.ts:1509",
+        "ms": 0.21,
+        "parte": "1%"
+      },
+      {
+        "onde": "monsterFrame monsterAnim.ts:57",
+        "ms": 0.2,
+        "parte": "1%"
+      },
+      {
+        "onde": "ring font.ts:418",
+        "ms": 0.19,
+        "parte": "1%"
+      },
+      {
+        "onde": "(anônima) arena.ts:3259",
+        "ms": 0.16,
+        "parte": "1%"
+      },
+      {
+        "onde": "take arena.ts:242",
+        "ms": 0.16,
+        "parte": "1%"
+      },
+      {
+        "onde": "update atmosphere.ts:156",
+        "ms": 0.16,
+        "parte": "1%"
+      },
+      {
+        "onde": "shadeAt arena.ts:983",
+        "ms": 0.15,
+        "parte": "1%"
+      },
+      {
+        "onde": "lightLevel room.ts:691",
+        "ms": 0.14,
+        "parte": "1%"
+      },
+      {
+        "onde": "comboBadge arena.ts:3211",
+        "ms": 0.13,
+        "parte": "1%"
+      },
+      {
+        "onde": "massBurst arena.ts:3167",
+        "ms": 0.13,
+        "parte": "1%"
+      }
+    ]
+  },
+  "piores1pct": {
+    "quadros": 14,
+    "msPorQuadro": 44.95,
+    "porTipo": [
+      {
+        "onde": "outro script",
+        "ms": 43.8,
+        "parte": "97%"
+      },
+      {
+        "onde": "coleta de lixo",
+        "ms": 0.35,
+        "parte": "1%"
+      },
+      {
+        "onde": "estilo, layout e pintura",
+        "ms": 0.31,
+        "parte": "1%"
+      },
+      {
+        "onde": "outra tarefa da thread",
+        "ms": 0.25,
+        "parte": "1%"
+      },
+      {
+        "onde": "quadro da simulação (onmessage)",
+        "ms": 0.15,
+        "parte": "0%"
+      },
+      {
+        "onde": "quadro da arena (rAF)",
+        "ms": 0.07,
+        "parte": "0%"
+      },
+      {
+        "onde": "thread parada (GPU, compositor ou máquina)",
+        "ms": 0.02,
+        "parte": "0%"
+      }
+    ],
+    "funcoes": [
+      {
+        "onde": "updateTransformAndChildren deps/RenderTargetSystem-BFz-S19s.js:1407",
+        "ms": 4.86,
+        "parte": "11%"
+      },
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 4.65,
+        "parte": "10%"
+      },
+      {
+        "onde": "get blendMode deps/RenderTargetSystem-BFz-S19s.js:616",
+        "ms": 2.51,
+        "parte": "6%"
+      },
+      {
+        "onde": "buildEnd deps/RenderTargetSystem-BFz-S19s.js:672",
+        "ms": 2.1,
+        "parte": "5%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 1.74,
+        "parte": "4%"
+      },
+      {
+        "onde": "sync src/render/heroOverlay.ts:119",
+        "ms": 1.72,
+        "parte": "4%"
+      },
+      {
+        "onde": "texImage2D",
+        "ms": 1.65,
+        "parte": "4%"
+      },
+      {
+        "onde": "collectRenderables deps/Filter-Ddi0-fLj.js:366",
+        "ms": 1.44,
+        "parte": "3%"
+      },
+      {
+        "onde": "emit deps/Filter-Ddi0-fLj.js:2961",
+        "ms": 1.22,
+        "parte": "3%"
+      },
+      {
+        "onde": "get x deps/Filter-Ddi0-fLj.js:160",
+        "ms": 1.18,
+        "parte": "3%"
+      },
+      {
+        "onde": "packQuadAttributes deps/GCManagedHash-DWPhH3oj.js:1071",
+        "ms": 1.08,
+        "parte": "2%"
+      },
+      {
+        "onde": "spawnFx src/render/arena.ts:1724",
+        "ms": 1.01,
+        "parte": "2%"
+      },
+      {
+        "onde": "collectRenderablesSimple deps/Filter-Ddi0-fLj.js:2546",
+        "ms": 0.79,
+        "parte": "2%"
+      },
+      {
+        "onde": "glyph7 src/render/font.ts:409",
+        "ms": 0.75,
+        "parte": "2%"
+      },
+      {
+        "onde": "damageNumber src/render/arena.ts:1676",
+        "ms": 0.58,
+        "parte": "1%"
+      },
+      {
+        "onde": "unload deps/Filter-Ddi0-fLj.js:2528",
+        "ms": 0.57,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.54,
+        "parte": "1%"
+      },
+      {
+        "onde": "Container deps/Filter-Ddi0-fLj.js:1427",
+        "ms": 0.53,
+        "parte": "1%"
+      },
+      {
+        "onde": "addSprite src/render/arena.ts:1586",
+        "ms": 0.53,
+        "parte": "1%"
+      },
+      {
+        "onde": "appendFrom deps/CanvasPool-BcYbD5jg.js:1056",
+        "ms": 0.52,
+        "parte": "1%"
+      },
+      {
+        "onde": "Sprite deps/Filter-Ddi0-fLj.js:2563",
+        "ms": 0.49,
+        "parte": "1%"
+      },
+      {
+        "onde": "on src/render/font.ts:417",
+        "ms": 0.49,
+        "parte": "1%"
+      },
+      {
+        "onde": "updateLocalTransform deps/Filter-Ddi0-fLj.js:2227",
+        "ms": 0.47,
+        "parte": "1%"
+      },
+      {
+        "onde": "ring src/render/font.ts:418",
+        "ms": 0.4,
+        "parte": "1%"
+      },
+      {
+        "onde": "makeMonster src/render/arena.ts:1228",
+        "ms": 0.38,
+        "parte": "1%"
+      }
+    ],
+    "doJogo": [
+      {
+        "onde": "update src/render/arena.ts:3766",
+        "ms": 5.01,
+        "parte": "11%"
+      },
+      {
+        "onde": "onFrame src/render/arena.ts:989",
+        "ms": 2.32,
+        "parte": "5%"
+      },
+      {
+        "onde": "makeMonster src/render/arena.ts:1228",
+        "ms": 2.13,
+        "parte": "5%"
+      },
+      {
+        "onde": "sync src/render/heroOverlay.ts:119",
+        "ms": 1.72,
+        "parte": "4%"
+      },
+      {
+        "onde": "glyph7 src/render/font.ts:409",
+        "ms": 1.7,
+        "parte": "4%"
+      },
+      {
+        "onde": "removeMonster src/render/arena.ts:1355",
+        "ms": 1.29,
+        "parte": "3%"
+      },
+      {
+        "onde": "monstersNearHero src/render/arena.ts:3761",
+        "ms": 1.25,
+        "parte": "3%"
+      },
+      {
+        "onde": "spawnFx src/render/arena.ts:1724",
+        "ms": 1.01,
+        "parte": "2%"
+      },
+      {
+        "onde": "damageNumber src/render/arena.ts:1676",
+        "ms": 0.58,
+        "parte": "1%"
+      },
+      {
+        "onde": "onWorker scripts/auditoria/bench/fps.ts:29",
+        "ms": 0.54,
+        "parte": "1%"
+      },
+      {
+        "onde": "addSprite src/render/arena.ts:1586",
+        "ms": 0.53,
+        "parte": "1%"
+      },
+      {
+        "onde": "on src/render/font.ts:417",
+        "ms": 0.49,
+        "parte": "1%"
+      },
+      {
+        "onde": "ring src/render/font.ts:418",
+        "ms": 0.4,
+        "parte": "1%"
+      },
+      {
+        "onde": "setNumberText src/render/arena.ts:1596",
+        "ms": 0.39,
+        "parte": "1%"
+      },
+      {
+        "onde": "take src/render/arena.ts:242",
+        "ms": 0.35,
+        "parte": "1%"
+      }
+    ],
+    "nativas": [
+      {
+        "onde": "texImage2D",
+        "ms": 1.65,
+        "parte": "4%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← damageNumber arena.ts:1676",
+        "ms": 0.14,
+        "parte": "0%"
+      },
+      {
+        "onde": "createElement ← makeCanvas pixel.ts:217 ← glyph7 font.ts:409 ← setNumberText arena.ts:1596",
+        "ms": 0.12,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← comboBadge arena.ts:3211 ← massBurst arena.ts:3167",
+        "ms": 0.06,
+        "parte": "0%"
+      },
+      {
+        "onde": "fillRect ← glyph7 font.ts:409 ← setNumberText arena.ts:1596 ← number arena.ts:1623",
+        "ms": 0.04,
+        "parte": "0%"
+      }
+    ],
+    "inclusivo": [
+      {
+        "onde": "_tick deps/Filter-Ddi0-fLj.js:3118",
+        "ms": 29.6,
+        "parte": "66%"
+      },
+      {
+        "onde": "update deps/Filter-Ddi0-fLj.js:3395",
+        "ms": 29.37,
+        "parte": "65%"
+      },
+      {
+        "onde": "desenho do Pixi (render)",
+        "ms": 19.01,
+        "parte": "42%"
+      },
+      {
+        "onde": "onFrame arena.ts:989",
+        "ms": 14.04,
+        "parte": "31%"
+      },
+      {
+        "onde": "update arena.ts:3766",
+        "ms": 9.02,
+        "parte": "20%"
+      },
+      {
+        "onde": "spawnFx arena.ts:1724",
+        "ms": 6.82,
+        "parte": "15%"
+      },
+      {
+        "onde": "damageNumber arena.ts:1676",
+        "ms": 3.88,
+        "parte": "9%"
+      },
+      {
+        "onde": "setNumberText arena.ts:1596",
+        "ms": 2.86,
+        "parte": "6%"
+      },
+      {
+        "onde": "glyph7 font.ts:409",
+        "ms": 2.8,
+        "parte": "6%"
+      },
+      {
+        "onde": "makeMonster arena.ts:1228",
+        "ms": 2.21,
+        "parte": "5%"
+      },
+      {
+        "onde": "sync heroOverlay.ts:119",
+        "ms": 1.75,
+        "parte": "4%"
+      },
+      {
+        "onde": "removeMonster arena.ts:1355",
+        "ms": 1.29,
+        "parte": "3%"
+      },
+      {
+        "onde": "monstersNearHero arena.ts:3761",
+        "ms": 1.25,
+        "parte": "3%"
+      },
+      {
+        "onde": "number arena.ts:1623",
+        "ms": 1.19,
+        "parte": "3%"
+      },
+      {
+        "onde": "addSprite arena.ts:1586",
+        "ms": 0.98,
+        "parte": "2%"
+      },
+      {
+        "onde": "ring font.ts:418",
+        "ms": 0.79,
+        "parte": "2%"
+      },
+      {
+        "onde": "comboBadge arena.ts:3211",
+        "ms": 0.72,
+        "parte": "2%"
+      },
+      {
+        "onde": "massBurst arena.ts:3167",
+        "ms": 0.72,
+        "parte": "2%"
+      },
+      {
+        "onde": "take arena.ts:242",
+        "ms": 0.64,
+        "parte": "1%"
+      },
+      {
+        "onde": "deathFx arena.ts:3043",
+        "ms": 0.57,
+        "parte": "1%"
+      },
+      {
+        "onde": "on font.ts:417",
+        "ms": 0.49,
+        "parte": "1%"
+      },
+      {
+        "onde": "burst arena.ts:1547",
+        "ms": 0.37,
+        "parte": "1%"
+      },
+      {
+        "onde": "next src/sim/rng.ts:53",
+        "ms": 0.34,
+        "parte": "1%"
+      },
+      {
+        "onde": "stepEffects feel.ts:186",
+        "ms": 0.28,
+        "parte": "1%"
+      },
+      {
+        "onde": "setMonsterScale arena.ts:1343",
+        "ms": 0.25,
+        "parte": "1%"
+      },
+      {
+        "onde": "add stains.ts:212",
+        "ms": 0.25,
+        "parte": "1%"
+      },
+      {
+        "onde": "spark arena.ts:1497",
+        "ms": 0.23,
+        "parte": "1%"
+      },
+      {
+        "onde": "u32 src/sim/rng.ts:38",
+        "ms": 0.22,
+        "parte": "0%"
+      },
+      {
+        "onde": "numberGroup numbers.ts:99",
+        "ms": 0.21,
+        "parte": "0%"
+      },
+      {
+        "onde": "crowdMerge numbers.ts:120",
+        "ms": 0.21,
+        "parte": "0%"
+      }
+    ]
+  }
+}
