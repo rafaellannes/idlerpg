@@ -21,8 +21,15 @@ function lookup(key: string): string | string[] | undefined {
 export function t(key: string, params?: Record<string, string | number>): string {
   const raw = lookup(key);
   let s = typeof raw === 'string' ? raw : key;
-  if (params) for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(String(v));
+  // número cru vira texto com a vírgula do idioma: `String(0.8)` dava "0.8" na dica dos talentos (tests/ui/decimais)
+  if (params) for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(typeof v === 'number' ? decimal(v) : v);
   return s;
+}
+
+/** Número com até 2 casas e o separador decimal do idioma (PT-BR "0,8", EN "0.8"); inteiro fica como está. */
+export function decimal(v: number): string {
+  const s = String(Math.round(v * 100) / 100);
+  return lang.value === 'en' ? s : s.replace('.', ',');
 }
 
 /**

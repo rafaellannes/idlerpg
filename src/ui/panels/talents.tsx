@@ -4,7 +4,7 @@ import type { StateSnapshot, TreeEntryView, TreeView } from '../../bridge/snapsh
 import { fmt, names, t } from '../../i18n';
 import { ActionButton, Button, Modal, Numero } from '../kit';
 import { dims, glyphIcon, itemIcon, skillIcon, talentIcon } from '../icons';
-import { attrHintText } from '../format';
+import { attrHintText, numParams } from '../format';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
 import { BRANCHES, MESA, MESA_UM, bandOf, nodeXY, radiusOf, ringLines, type Branch } from '../talentLayout';
@@ -143,13 +143,13 @@ export function TalentsScreen({ state }: { state: StateSnapshot }) {
     if (isVow) {
       const vp = paramText(e.vowParams ?? {});
       lines.push({ text: t('tal.gain', { v: t(`vow.${e.id}.gain`, vp) }), cls: 'ganho' });
-      for (const g of e.trigs ?? []) lines.push({ text: t(`trig.${g.id}`, g.params), cls: 'ganho' });
+      for (const g of e.trigs ?? []) lines.push({ text: t(`trig.${g.id}`, numParams(g.params)), cls: 'ganho' });
       if (e.mods.length) lines.push({ text: t('tal.also', { v: attrHintText(e.mods) }), cls: 'ganho' });
       lines.push({ text: t('tal.weak', { v: t(`vow.${e.id}.weak`, vp) }), cls: 'falta' });
       for (const w of warnFor(e.id)) lines.push({ text: warnText(w), cls: 'falta' });
     } else {
       if (e.mods.length) lines.push({ text: t(e.max > 1 ? 'tree.perPoint' : 'tree.effect', { v: attrHintText(e.mods) }) });
-      for (const g of e.trigs ?? []) lines.push({ text: t(`trig.${g.id}`, g.params) });
+      for (const g of e.trigs ?? []) lines.push({ text: t(`trig.${g.id}`, numParams(g.params)) });
       if (voided.has(e.id) && e.rank > 0) lines.push({ text: t('tal.warn.off'), cls: 'falta' });
     }
     // `available`: dá para pôr 1 ponto agora (o nó aceso também, até o máximo); senão o motivo do worker

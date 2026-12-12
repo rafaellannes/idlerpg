@@ -1992,3 +1992,6 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
   360×780.
 - **Resultados** (sobre o master `521bf13e`): typecheck limpo; unitários 1836 de 1836; navegador 639 de 639 mais
   1 falha esperada (a ficha de Atributos, já conhecida).
+- **F10c, decimais com vírgula (2026-12-12, branch `claude/f10c-decimais`):** 12 dicas de talento com gatilho mostravam
+  ponto decimal (Concussão, Tremor, Hemorragia…). Agora passam por `numParams`, e o `t()` não escreve mais número com
+  ponto em PT-BR. Insígnias, Votos, skills e afixos já usavam os helpers. Teste `tests/ui/decimais.test.tsx`.

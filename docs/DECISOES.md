@@ -1473,3 +1473,9 @@ Formato: data — decisão — por quê.
   temperada (vai para a Lixeira). Peça melhor só que um Abrasado vestido não é protegida (o jogo nunca troca sozinho). — Medido (3 h, 4 sementes): a bolsa fica em 60/60 a partir do minuto 39–53; depois disso
   a compra automática parava (até 17 mapas com oferta boa recusada) e, com 10 h, 29–55 das 60 peças eram temperadas trocadas.
 - 2026-12-12 (coordenação, aprovado pelo usuário): `axe-core` como devDependency fica para depois da versão de teste. Até lá vale o teste próprio de landmarks e contraste (`tests/browser/opening.test.tsx`, "abertura acessível"), e o axe roda só nas auditorias.
+- **2026-12-12 — Decimais com vírgula em todo texto montado com dados (F10c).** A dica dos talentos com gatilho passava os
+  números crus ao `t()`, que os escrevia com `String()` ("atordoa por 0.8 s, num raio de 1.4 m"; 12 nós). Os talentos usam
+  agora `numParams` (`src/ui/format.ts`), e o próprio `t()` escreve número cru com a vírgula do idioma (`decimal` em
+  `src/i18n`, até 2 casas). Assim um texto novo não traz o defeito de volta. `tests/ui/decimais.test.tsx` passa o mouse em
+  todo nó dos Talentos e em tudo da tela de Skills, e lê toda Insígnia, Voto, gatilho de talento e afixo. Ele falha em
+  dígito, ponto e dígito que não seja milhar.

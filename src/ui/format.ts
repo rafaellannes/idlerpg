@@ -1,5 +1,5 @@
 import type { AffixView, ItemView } from '../bridge/snapshots';
-import { fmt, names, t, tList } from '../i18n';
+import { decimal, fmt, names, t, tList } from '../i18n';
 
 /** Formas por raridade (acessibilidade: cor + forma). O Abrasado é o escudete (provisório até a arte da F5). */
 export const RARITY_SHAPE = ['■', '◆', '★', '⬟'] as const;
@@ -59,6 +59,16 @@ export function attrHintText(list: readonly { stat: string; v: number }[]): stri
 
 export function affixRange(a: AffixView): string {
   return t('item.range', { min: num(a.min), max: num(a.max) });
+}
+
+/**
+ * Números dos dados (raio, tempo, recarga de um gatilho) prontos para o texto: até 2 casas com a vírgula do idioma
+ * ("atordoa por 0,8 s, num raio de 1,4 m"; tests/ui/decimais).
+ */
+export function numParams(params: Readonly<Record<string, number | string>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(params)) out[k] = typeof v === 'number' ? decimal(v) : v;
+  return out;
 }
 
 /** Até uma casa decimal, com vírgula (stats base com Têmpera: 8,3). */
