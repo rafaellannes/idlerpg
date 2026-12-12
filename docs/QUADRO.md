@@ -187,3 +187,9 @@ Esperando:
 2. F3 tabela de camadas da game-feel (golpe, crítico, mortes, chefe, nível, forja) e buracos da primeira hora.
 Intermitente sem causa achada: layout.test.tsx "covil-chefe em 360" falhou uma vez sob carga (F10b não reproduziu em 9 rodadas); se voltar, mandar a linha da asserção à F10.
 Depois: lote C da F8 (nove-fatias de botões, avisos, modal, faixa de morte; aprovar antes/depois em 3 telas), jogar 30–60 min, personas, diversao.ts, test:all, avisar o usuário.
+
+## 2026-12-12 — versão divertida entregue (master 1e950f67)
+- Reauditoria 12/12 (`docs/auditoria/2026-12-12/AUDITORIA.md`): único bloqueio N1 (Equipamento em tela baixa) corrigido; onda 1 (N2 download 4,6→3,4 MB, N3 1º item aos ~5 s, N4 aviso fora da barra de skills) e pico (1% pior 15–16 ms) no master.
+- Checagens no 1e950f67: typecheck ok, build no orçamento, 2597 testes + 1 falha esperada, personas 8 sementes sem mortes (Pátio 7 min, campanha 17 min).
+- Esperando o usuário: tensão (F4 parte C antes do teste ou aviso), opção B do ouro, telemetria local, "Jogar" a cada carga.
+- Para depois do teste: só T5 na versão (tiers), prateleira do Mercador ≤ 1366, axe-core, cores dos monstros comuns, abas com peça de botão, dicas tingidas, celular densidade ≥ 2,5.
