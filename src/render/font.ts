@@ -1,4 +1,4 @@
-import { Texture } from 'pixi.js';
+import { Texture, Rectangle } from 'pixi.js';
 import { ctx2d, darken, makeCanvas } from './pixel';
 
 /** Fonte pixel 3x5 (números de dano, rótulos curtos) com contorno no tom escuro da própria cor. */
@@ -91,16 +91,32 @@ const GLYPHS7: Record<string, string[]> = {
 };
 export const GLYPH7_ADVANCE = 6;
 export const GLYPH7_HEIGHT = 9;
-const cache7 = new Map<string, Texture>();
+const cache7 = new Map<string, Map<string, Texture>>();
+/** Célula de uma letra na folha: 7×10 mais 1 px de folga, para a vizinha não vazar na borda. */
+const CELL7 = 8;
 
+/**
+ * Letra da fonte 5×7 numa cor. A folha da cor é desenhada de uma vez, com todas as letras numa textura só: uma textura
+ * por letra, criada no meio da luta, pesava nos quadros lentos do pico e quebrava o lote a cada número.
+ */
 export function glyph7(ch: string, color: string): Texture {
-  const key = `${ch}|${color}`;
-  const hit = cache7.get(key);
-  if (hit) return hit;
-  const rows = GLYPHS7[ch] ?? GLYPHS7['-']!;
-  // Uma linha a mais embaixo para a sombra (o pivô continua em GLYPH7_HEIGHT; a sombra fica abaixo dele).
-  const c = makeCanvas(7, 10);
+  let sheet = cache7.get(color);
+  if (!sheet) { sheet = sheet7(color); cache7.set(color, sheet); }
+  return sheet.get(ch) ?? sheet.get('-')!;
+}
+
+function sheet7(color: string): Map<string, Texture> {
+  const chars = Object.keys(GLYPHS7);
+  const c = makeCanvas(chars.length * CELL7, 10);
   const x = ctx2d(c);
+  chars.forEach((ch, i) => drawGlyph7(x, i * CELL7, GLYPHS7[ch]!, color));
+  const source = Texture.from(c).source;
+  source.scaleMode = 'nearest';
+  return new Map(chars.map((ch, i) => [ch, new Texture({ source, frame: new Rectangle(i * CELL7, 0, 7, 10) })]));
+}
+
+/** Uma letra (contorno, sombra e brilho) com o canto em `left`. */
+function drawGlyph7(x: CanvasRenderingContext2D, left: number, rows: string[], color: string): void {
   const on = (gx: number, gy: number) => rows[gy]?.[gx] === '1';
   const ring = (gx: number, gy: number) => !on(gx, gy) &&
     (on(gx - 1, gy) || on(gx + 1, gy) || on(gx, gy - 1) || on(gx, gy + 1) || on(gx - 1, gy - 1) || on(gx + 1, gy + 1) || on(gx - 1, gy + 1) || on(gx + 1, gy - 1));
@@ -110,20 +126,16 @@ export function glyph7(ch: string, color: string): Texture {
     for (let gx = -1; gx <= 5; gx++) {
       const here = on(gx, gy) || ring(gx, gy);
       const below = on(gx, gy + 1) || ring(gx, gy + 1);
-      if (here && !below) x.fillRect(gx + 1, gy + 2, 1, 1);
+      if (here && !below) x.fillRect(left + gx + 1, gy + 2, 1, 1);
     }
   }
   x.fillStyle = '#140a08';
   for (let gy = -1; gy <= 7; gy++) {
-    for (let gx = -1; gx <= 5; gx++) if (ring(gx, gy)) x.fillRect(gx + 1, gy + 1, 1, 1);
+    for (let gx = -1; gx <= 5; gx++) if (ring(gx, gy)) x.fillRect(left + gx + 1, gy + 1, 1, 1);
   }
   x.fillStyle = color;
-  for (let gy = 0; gy < 7; gy++) for (let gx = 0; gx < 5; gx++) if (on(gx, gy)) x.fillRect(gx + 1, gy + 1, 1, 1);
+  for (let gy = 0; gy < 7; gy++) for (let gx = 0; gx < 5; gx++) if (on(gx, gy)) x.fillRect(left + gx + 1, gy + 1, 1, 1);
   // Brilho de pixel no topo de cada traço (leitura de "metal" sem gradiente).
   x.fillStyle = '#ffffff55';
-  for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < 7; gy++) if (on(gx, gy) && !on(gx, gy - 1)) x.fillRect(gx + 1, gy + 1, 1, 1);
-  const t = Texture.from(c);
-  t.source.scaleMode = 'nearest';
-  cache7.set(key, t);
-  return t;
+  for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < 7; gy++) if (on(gx, gy) && !on(gx, gy - 1)) x.fillRect(left + gx + 1, gy + 1, 1, 1);
 }

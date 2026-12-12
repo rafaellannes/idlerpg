@@ -171,8 +171,9 @@ interface MonsterView {
   root: Container;
   body: Sprite;
   flash: Sprite;
-  hpBg: Sprite;
-  hpFill: Sprite;
+  /** Barra de vida (raro, elite e campeão): nasce quando aparece; `barY` é a altura dela sobre a cabeça. */
+  hp: { bg: Sprite; fill: Sprite } | null;
+  barY: number;
   shadow: Sprite;
   aura: Sprite | null;
   /** Runas girando nos pés (só o Elite Conjurador). */
@@ -183,8 +184,8 @@ interface MonsterView {
   brutalUntil: number;
   skull: Sprite | null;
   stunPrev: boolean;
-  /** Três estrelas do atordoado (à mão) andando em elipse acima da cabeça. */
-  stun: Container;
+  /** Três estrelas do atordoado (à mão) andando em elipse acima da cabeça; nascem no primeiro atordoamento. */
+  stun: Container | null;
   skin: MonsterSkin;
   /** Arte HD do tipo (null = sprite desenhado por código). */
   art: MonsterArt | null;
@@ -735,10 +736,13 @@ export class Arena {
     return Promise.all([this.loadKit(art.palette), ...art.monsters.map((k) => this.loadMonster(k))]).then(() => undefined);
   }
 
+  private gone = false;
+
   private once(key: string, job: () => Promise<void>): Promise<void> {
     let p = this.loads.get(key);
     if (!p) {
-      p = job().catch((e: unknown) => console.error(`arte ${key}:`, e));
+      // Arte em segundo plano pode chegar depois de a arena sair: aí não há o que avisar.
+      p = job().catch((e: unknown) => { if (!this.gone) console.error(`arte ${key}:`, e); });
       this.loads.set(key, p);
     }
     return p;
@@ -909,6 +913,7 @@ export class Arena {
   }
 
   destroy(): void {
+    this.gone = true;
     this.observer.disconnect();
     this.app.ticker.remove(this.update, this);
     for (const t of this.roomTextures) t.destroy(true);
@@ -1025,13 +1030,15 @@ export class Arena {
         v.body.tint = mulTint(frozen, shade);
         v.body.scale.set(flags & 2 ? 1.08 : 1, flags & 2 ? 0.94 : 1);
       }
-      v.stun.visible = (flags & 1) !== 0;
+      if (flags & 1) (v.stun ?? this.addStun(v)).visible = true;
+      else if (v.stun) v.stun.visible = false;
       const frac = m[i + 5]!;
       this.insMarks(v, frac, (flags & 1) !== 0);
       if (v.tier >= 1 && v.tier < 3) {
-        v.hpBg.visible = true;
-        v.hpFill.visible = true;
-        v.hpFill.width = Math.max(0, 12 * frac);
+        const hp = v.hp ?? this.addHpBar(v);
+        hp.bg.visible = true;
+        hp.fill.visible = true;
+        hp.fill.width = Math.max(0, 12 * frac);
       }
     }
     // Quem saiu da simulação com um "die" no mesmo lugar vira corpo e toca a morte (só os de arte HD).
@@ -1041,7 +1048,9 @@ export class Arena {
       const died = v.art?.counts.morte.south && deaths.some((e) => e.t === 'die' && Math.abs(e.x - v.x) + Math.abs(e.y - v.y) < 0.8);
       if (died) {
         this.monsters.delete(id);
-        v.hpBg.visible = false; v.hpFill.visible = false; v.stun.visible = false; setFlash(v, 0);
+        if (v.hp) v.hp.bg.visible = v.hp.fill.visible = false;
+        if (v.stun) v.stun.visible = false;
+        setFlash(v, 0);
         v.aura?.destroy(); v.aura = null;
         v.rune?.destroy({ children: true }); v.rune = null;
         if (v.skull) v.skull.visible = false;
@@ -1144,30 +1153,11 @@ export class Arena {
     flash.visible = false;
     const h = art ? art.h : skin.h;
     const w = art ? art.w : skin.w;
-    const hpBg = new Sprite(Texture.WHITE);
-    hpBg.tint = 0x1a0a12;
-    hpBg.width = 14; hpBg.height = 3;
-    hpBg.anchor.set(0.5, 0);
     const barY = barTop(h, tier, size);
-    hpBg.y = barY;
-    const hpFill = new Sprite(Texture.WHITE);
-    hpFill.tint = tier === 2 ? 0xffd84a : 0x5a8cff;
-    hpFill.height = 1;
-    hpFill.x = -6; hpFill.y = barY + 1;
-    hpBg.visible = false; hpFill.visible = false;
-    const stun = new Container();
-    for (let i = 0; i < STUN_STARS; i++) {
-      const star = new Sprite(this.fxArt.stunStar);
-      star.anchor.set(0.5);
-      star.scale.set(1 / HD);
-      stun.addChild(star);
-    }
-    stun.y = barY - 3;
-    stun.visible = false;
-    root.addChild(body, flash, hpBg, hpFill, stun);
+    root.addChild(body, flash);
     const v: MonsterView = {
-      root, body, flash, hpBg, hpFill, shadow: new Sprite(this.atlas.shadow), aura: null, rune: null,
-      baseTint: monsterTint(kind, tier, kind in MONSTER_ALIAS), brutalUntil: 0, skull: null, stunPrev: false, stun, skin, art,
+      root, body, flash, hp: null, barY, shadow: new Sprite(this.atlas.shadow), aura: null, rune: null,
+      baseTint: monsterTint(kind, tier, kind in MONSTER_ALIAS), brutalUntil: 0, skull: null, stunPrev: false, stun: null, skin, art,
       face: Math.PI / 2, attackAt: null, windup: false, px: 0, py: 0, x: 0, y: 0, tier, size, seen: 0, iced: false,
     };
     this.setMonsterScale(v, false);
@@ -1207,6 +1197,33 @@ export class Arena {
       v.rune = rune;
     }
     return v;
+  }
+
+  private addHpBar(v: MonsterView): { bg: Sprite; fill: Sprite } {
+    const bg = new Sprite(Texture.WHITE);
+    bg.tint = 0x1a0a12;
+    bg.width = 14; bg.height = 3;
+    bg.anchor.set(0.5, 0);
+    bg.y = v.barY;
+    const fill = new Sprite(Texture.WHITE);
+    fill.tint = v.tier === 2 ? 0xffd84a : 0x5a8cff;
+    fill.height = 1;
+    fill.x = -6; fill.y = v.barY + 1;
+    v.root.addChild(bg, fill);
+    return (v.hp = { bg, fill });
+  }
+
+  private addStun(v: MonsterView): Container {
+    const stun = new Container();
+    for (let i = 0; i < STUN_STARS; i++) {
+      const star = new Sprite(this.fxArt.stunStar);
+      star.anchor.set(0.5);
+      star.scale.set(1 / HD);
+      stun.addChild(star);
+    }
+    stun.y = v.barY - 3;
+    v.root.addChild(stun);
+    return (v.stun = stun);
   }
 
   /** Raro e elite ficam 1,2–1,3x maiores (a escala vem do sim); chefes já vêm no tamanho da arte. HD: 1/4 e espelho. */
@@ -2374,7 +2391,7 @@ export class Arena {
       sk.anchor.set(0.5);
       sk.tint = 0xd01828;
       sk.scale.set(7 / this.fx.star.width);
-      sk.y = v.hpBg.y - 5;
+      sk.y = v.barY - 5;
       v.root.addChild(sk);
       v.skull = sk;
     }
@@ -3583,7 +3600,7 @@ export class Arena {
         v.aura.alpha = (v.rune ? 0.6 : 0.48) + Math.sin(this.time * 4 + v.x) * 0.1;
       }
       if (v.rune) this.stepRune(v.rune, x, y + 2, v.body.width);
-      if (v.stun.visible) {
+      if (v.stun?.visible) {
         // Sem girar o sprite (pixel art girada borra): cada estrela anda na elipse e passa atrás da cabeça na volta de cima.
         const orbit = stunOrbit(this.time, STUN_STARS, STUN_RX, STUN_RY);
         v.stun.children.forEach((c, i) => {

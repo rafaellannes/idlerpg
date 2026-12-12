@@ -1493,3 +1493,13 @@ Formato: data — decisão — por quê.
   - `bundle-budget` falha acima de 3,5 MB iniciais e separa o que não segura a abertura (segundo plano, zonas seguintes,
     renderizadores do PixiJS que só vêm sem WebGL). O projeto não tem service worker; não há cache offline a manter.
   - Medido (`play.spec … tempo`, abertura até a arena): 4G rápido 7,7 → 5,0 s; 4G lento 20,5 → 11,9 s.
+
+## 2026-12-12: 1% pior do pico de volta abaixo de 16,7 ms (F3)
+
+  - Causa (trace dos quadros lentos, `scripts/auditoria/bench/trace.ts`): `makeMonster` (12–15% do quadro lento) criava
+    barra de vida e três estrelas de atordoado que a maioria dos monstros nunca mostra, e `glyph7` (8–10%) criava um
+    canvas e uma textura por letra e cor no meio da luta.
+  - A barra e as estrelas nascem quando aparecem. As letras de uma cor saem de uma folha só, desenhada de uma vez.
+  - A/B de pico, CPU 4×, base `1503936`, mediana de 3 (1% pior): 1440 de 18,7 para 15,2 ms (base 12,6); 360 de 19,6
+    para 16,3 ms (base 11,7). Média 3,1 e 3,3 ms (base 4,4). A distância que sobra para a base é do que a arena passou a
+    desenhar. O quadro mais longo segue em ~40 ms (base ~22): não investigado.
