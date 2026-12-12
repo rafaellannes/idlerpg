@@ -104,6 +104,25 @@ describe('bolsa cheia', () => {
     expect(g.char!.inventory.map((i) => i.id)).toContain(waiting.id);
   });
 
+  it('não deve proteger uma peça melhor que um Abrasado vestido (o jogo nunca troca sozinho, e a bolsa entupia)', () => {
+    // Arrange
+    const g = fullBag();
+    const worn = makeItem({ seed: 3, rarity: 0, ilvl: 1, baseId: helmetBase });
+    worn.rarity = 3;
+    g.char!.equipment.helm = worn;
+    g.char!.equipment.boots = makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: bootsBase });
+    const stuck = makeItem({ seed: 5, rarity: 1, ilvl: 30, baseId: helmetBase });
+    g.char!.inventory.splice(0, DATA.config.inventorySize, stuck,
+      ...Array.from({ length: DATA.config.inventorySize - 1 }, () => makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: bootsBase })));
+    expect(g.isBetter(stuck)).toBe(true);
+
+    // Act
+    g.receiveItem(null, makeItem({ seed: 11, rarity: 2, ilvl: 40, baseId: bootsBase }), 0, 0);
+
+    // Assert
+    expect(g.char!.inventory.map((i) => i.id)).not.toContain(stuck.id);
+  });
+
   it('deve a lista de compras abrir espaço para uma melhoria do estoque', () => {
     // Arrange
     const g = fullBag();

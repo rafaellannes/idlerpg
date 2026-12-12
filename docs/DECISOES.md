@@ -1470,5 +1470,5 @@ Formato: data — decisão — por quê.
   objetivo, como antes.
 - 2026-12-12 — **Bolsa cheia não trava mais**: a lista de compras abre a própria vaga (vende a pior peça livre) e a venda para
   abrir espaço nunca leva uma melhoria esperando para ser equipada; sem peça não temperada, uma melhoria expulsa a pior
-  temperada (vai para a Lixeira). — Medido (3 h, 4 sementes): a bolsa fica em 60/60 a partir do minuto 39–53; depois disso
+  temperada (vai para a Lixeira). Peça melhor só que um Abrasado vestido não é protegida (o jogo nunca troca sozinho). — Medido (3 h, 4 sementes): a bolsa fica em 60/60 a partir do minuto 39–53; depois disso
   a compra automática parava (até 17 mapas com oferta boa recusada) e, com 10 h, 29–55 das 60 peças eram temperadas trocadas.

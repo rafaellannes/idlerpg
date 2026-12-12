@@ -760,10 +760,19 @@ export class Game {
       const found = c.inventory
         .filter((it) => !it.locked && it.rarity !== 3 && it.temper > 0 === tempered)
         .toSorted((a, b) => itemRank(a) - itemRank(b))
-        .find((it) => !this.isBetter(it));
+        .find((it) => !this.waitsToEquip(c, it));
       if (found) return found;
     }
     return null;
+  }
+
+  /**
+   * Melhoria que o "Equipar melhorias" ainda vai vestir. Melhor que um Abrasado vestido não conta: o jogo nunca o troca
+   * sozinho, e proteger essas peças entupia a bolsa (medido no `balance`: 36 de 60).
+   */
+  private waitsToEquip(c: Character, it: Item): boolean {
+    const cmp = this.compare(it);
+    return cmp.gain > 0.005 && c.equipment[cmp.slot]?.rarity !== 3;
   }
 
   /** Vaga para uma compra automática: com a bolsa cheia, vende a peça que sairia para um drop melhor. */
