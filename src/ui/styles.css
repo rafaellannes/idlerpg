@@ -770,10 +770,17 @@ html.hud-estreito:not(.retrato) .cronica, html.hud-estreito:not(.retrato) .hud-r
 html.hud-estreito:not(.retrato) .menu { grid-template-columns: repeat(5, var(--cela)); }
 html.hud-estreito:not(.retrato) .guia-balao { bottom: calc(14px + (206px + var(--nav-h, 142px)) * var(--k)); }
 html.hud-estreito:not(.retrato) .guia-balao::after { right: var(--seta-estreito, 120px); }
-/* o resumo do mapa (5 s) cobre a caixa da rota, na mesma célula da grade e na altura dela, em vez de alongar a coluna
-   até o menu */
-html.hud-estreito:not(.retrato) .hud-raiz .direita > .trilha-caixa, html.hud-estreito:not(.retrato) .hud-raiz .direita .report-card { grid-area: 1 / 1; }
-html.hud-estreito:not(.retrato) .hud-raiz .direita .report-card { position: relative; inset: auto; z-index: 10; align-self: stretch; }
+/* o resumo do mapa (5 s) toma o lugar do título e das salas da caixa da rota, em vez de alongar a coluna até o menu:
+   ele sobe para o alto da coluna, e o título e as salas somem enquanto ele está à vista (no começo do mapa novo são o
+   que menos diz; têm quase a altura dele). O contador, o objetivo do mapa e o tempo seguem à vista embaixo. Ele fica
+   por cima da faixa de cima da moldura da caixa (28 px, onde mora o título) e do espaço entre os dois (6 px): sem
+   isso a coluna crescia 30 px nos 5 s. Antes ele ficava por cima da caixa, na mesma célula da grade: esticado, cobria
+   o objetivo novo nos 5 s depois de cada mapa; na altura dele, a borda de baixo cortava a fileira "Você está aqui /
+   Saída" ao meio (achados da F10c em 1440×900). O inset: auto desliga o bottom: 8px do .report-card solto, que o
+   subia 8 px. Só com a caixa na coluna: sem ela (antes do primeiro quadro do HUD) ele cobriria o cartão do objetivo
+   de baixo. */
+html.hud-estreito:not(.retrato) .hud-raiz .direita > .trilha-caixa ~ .report-card { order: -1; position: relative; inset: auto; z-index: 1; margin-bottom: -34px; }
+html.hud-estreito:not(.retrato) .hud-raiz .direita:has(> .report-card) > .trilha-caixa > :is(.trilha-titulo, .trilha) { display: none; }
 /* Arranjo baixo (html.hud-baixo: caixa estreita com menos de 740 px de desenho na altura, como o notebook 1366×768 a
    100%, com uns 641 px úteis). Acima do globo de Fúria o menu encostava na coluna da rota: ele desce para baixo do cartão
    da heroína (--heroi-h, medida no HeroCard). O cartão de morte vai para o canto de cima à direita, por cima da rota (o

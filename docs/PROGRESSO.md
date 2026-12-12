@@ -1966,3 +1966,29 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
 - **Folha de revisão e capturas** (antes e depois): `docs/auditoria/2026-12-12-f8-carta/`.
 - **Resultados:** typecheck e lint limpos; unitários 1849 de 1849; navegador 650 de 650 mais 1 falha esperada (a ficha de Atributos de 901 a 1279, já conhecida); build dentro do orçamento (5912,4 KB de 6144).
 - **Fica para depois:** as dicas tingidas (talento, atributo e as outras) ainda usam a borda fina de uma cor.
+
+## Resumo do mapa sem cobrir o objetivo, frente F10 (2026-12-12)
+
+- **Achado da F10c:** na caixa estreita o resumo "Último mapa" cobria a caixa da rota inteira, e o objetivo novo do mapa
+  (que mora nessa caixa) ficava escondido nos 5 s depois de cada mapa. Captura:
+  `docs/auditoria/2026-12-12-f10c-sobras/1440-melhorias-aberta.webp` (branch `claude/f10c-sobras-partida`).
+- **Correção** (`src/ui/styles.css`, bloco `hud-estreito`): o resumo sobe para o alto da coluna e toma o lugar do
+  título e das salas, que somem enquanto ele está à vista. O contador, o objetivo e o tempo seguem embaixo dele.
+  Ele fica por cima da faixa de cima da moldura da caixa, e a coluna não cresce. Em pé segue escondido; em 1920 fica
+  embaixo do objetivo, como antes.
+- **Teste** (`tests/browser/layout.test.tsx`, "HUD em escala inteira", cena fim-de-mapa, 13 telas):
+  - o objetivo é o que está por cima em seis pontos dele;
+  - o resumo fica à vista e inteiro na tela (menos em pé);
+  - na caixa estreita: a coluna não cresce com ele, a faixa de cima da moldura fica inteira por baixo dele, e a borda
+    dele não corta nenhuma parte da caixa; sem a caixa na coluna (antes do primeiro quadro do HUD), ele não cobre o
+    cartão do objetivo de baixo.
+  - Com o CSS do master falhava em 6 telas estreitas (1280×720, 1366×641, 1280×620, 1366×768, 1440×900 e
+    1440×900@2). Agora passa nas 13.
+- **Duas tentativas que o teste pegou:**
+  - o resumo na altura dele, sem esticar, cortava a fileira "Você está aqui / Saída" ao meio;
+  - com `position: relative`, o `bottom: 8px` do `.report-card` solto voltava a valer e o subia 8 px, e os cantos da
+    moldura apareciam embaixo dele.
+- **Capturas conferidas** (`art/raw/telas2/hud-inteiro/fim-de-mapa-*.png`): 1440×900, 1366×768, 1280×620, 1920×1080 e
+  360×780.
+- **Resultados** (sobre o master `521bf13e`): typecheck limpo; unitários 1836 de 1836; navegador 639 de 639 mais
+  1 falha esperada (a ficha de Atributos, já conhecida).

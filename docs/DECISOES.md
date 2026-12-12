@@ -1459,3 +1459,12 @@ Formato: data — decisão — por quê.
   aditivo sobre o corpo; só com alfa 0 o Pixi o mantinha no lote, e o modo `add` quebrava o lote duas vezes por monstro:
   422 chamadas de desenho por quadro no pico, contra 36 com `flash.visible = false` quando apagado. Teste em
   tests/browser/lotes.test.ts; diagnóstico em docs/auditoria/2026-12-12-f3-quadros.
+- **O resumo do mapa na caixa estreita toma o lugar das salas, em vez de ficar por cima da caixa (2026-12-12, F10)**: na
+  caixa estreita (acima de 520 px de altura) o resumo "Último mapa" (5 s) ficava esticado por cima da caixa da rota, na
+  mesma célula da grade, para a coluna não crescer até o menu. Com o objetivo do mapa dentro da caixa (`dd269032`), o
+  objetivo novo sumia nos 5 s depois de cada mapa (F10c, 1440×900). Agora o resumo sobe para o alto da coluna, e o
+  título e as salas somem enquanto ele está à vista: no começo do mapa novo são o que menos diz (sala 1, tudo por vir).
+  O contador, o objetivo e o tempo seguem à vista embaixo dele. Ele cobre a faixa de cima da moldura da caixa (28 px,
+  onde mora o título) e o vão de 6 px. Assim a coluna fica 10 px mais curta com ele em 1440, em vez de crescer 30, e o
+  contador sobe 4 px junto com a troca do mapa. Em pé ele segue escondido (2026-12-09); na tela larga, embaixo do
+  objetivo, como antes.

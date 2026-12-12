@@ -1574,6 +1574,51 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       const so = getComputedStyle(obj);
       const conteudo = obj.offsetHeight - parseFloat(so.paddingTop) - parseFloat(so.paddingBottom) - parseFloat(so.borderTopWidth) - parseFloat(so.borderBottomWidth);
       expect(conteudo / parseFloat(so.lineHeight)).toBeLessThanOrEqual(2.05);
+      // e o resumo do mapa (5 s depois de cada mapa) não fica por cima dele: na caixa estreita o resumo cobria a caixa da
+      // rota inteira, e o objetivo novo sumia nesses 5 s (achado da F10c em 1440×900). O objetivo é o que está por cima em
+      // seis pontos dele.
+      const cobertos = [0.1, 0.5, 0.9].flatMap((fx) => [0.25, 0.75].map((fy) => [ro.left + ro.width * fx, ro.top + ro.height * fy] as const))
+        .flatMap(([x, y]) => { const e = document.elementFromPoint(x, y); return e && obj.contains(e) ? [] : [`${x.toFixed(0)},${y.toFixed(0)}: ${e?.className ?? 'nada'}`]; });
+      expect(cobertos).toEqual([]);
+      // o resumo também à vista, inteiro na tela (em pé ele fica escondido, decisão de 2026-12-09)
+      const resumo = document.querySelector<HTMLElement>('.direita .report-card')!;
+      if (!tela.includes('em pé')) {
+        expect(visivel(resumo)).toBe(true);
+        resumo.getAnimations().forEach((a) => a.finish()); // a medida no fim da subida (0,3 s)
+        const rr = resumo.getBoundingClientRect();
+        expect([rr.left >= 0, rr.top >= 0, rr.right <= w, rr.bottom <= h]).toEqual([true, true, true, true]);
+        // na caixa estreita a coluna da rota não cresce com ele (crescida, chegava ao menu): medida sem o resumo e com ele
+        if (document.documentElement.classList.contains('hud-estreito') && h > 520) {
+          const coluna = resumo.parentElement!;
+          const comResumo = coluna.getBoundingClientRect().bottom;
+          const depois = resumo.nextSibling;
+          resumo.remove();
+          const semResumo = coluna.getBoundingClientRect().bottom;
+          coluna.insertBefore(resumo, depois);
+          expect(comResumo).toBeLessThanOrEqual(semResumo + 0.5);
+          // a faixa de cima da moldura da caixa (onde mora o título, que some) fica inteira por baixo dele: sem os cantos da
+          // moldura aparecendo embaixo do resumo
+          expect(rr.bottom).toBeGreaterThanOrEqual(rc.top + parseFloat(getComputedStyle(cartao!).borderTopWidth) - 0.5);
+          // sem a caixa da rota na coluna (antes do primeiro quadro do HUD), ele não sobe nem cobre o cartão de baixo: o lugar
+          // dele por cima da faixa da moldura só vale com a caixa
+          const enquanto2 = coluna.querySelector<HTMLElement>(':scope > .objetivo-hud');
+          const depoisCartao = cartao!.nextSibling;
+          cartao!.remove();
+          const [re, eq] = [resumo.getBoundingClientRect(), enquanto2?.getBoundingClientRect()];
+          coluna.insertBefore(cartao!, depoisCartao);
+          if (eq && eq.height > 0) expect(re.bottom <= eq.top + 0.5 || re.top >= eq.bottom - 0.5, `resumo ${re.top}–${re.bottom}, cartão ${eq.top}–${eq.bottom}`).toBe(true);
+        }
+        // e, por cima da caixa da rota, a borda de baixo dele não corta uma parte dela no meio: o título, as salas com os
+        // rótulos, o contador, o objetivo e o tempo ficam cada um inteiro por baixo do resumo ou inteiro à vista. Em 1440 a
+        // borda passava no meio da fileira "Você está aqui / Saída", e a metade de cima das letras aparecia embaixo dele.
+        if (rr.top < rc.bottom && rr.bottom > rc.top) {
+          const cortadas = [...cartao!.children].flatMap((p) => {
+            const r = p.getBoundingClientRect();
+            return r.height > 0 && r.top < rr.bottom - 0.5 && r.bottom > rr.bottom + 0.5 ? [`${p.className} ${r.top.toFixed(1)}–${r.bottom.toFixed(1)}, resumo até ${rr.bottom.toFixed(1)}`] : [];
+          });
+          expect(cortadas).toEqual([]);
+        }
+      }
     }
     if (tela.includes('em pé')) return;
     // na paisagem: os grupos não se cobrem e ficam na tela (a crônica e o menu sobem para cima dos globos quando não cabem
