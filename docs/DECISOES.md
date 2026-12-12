@@ -1507,3 +1507,27 @@ Formato: data — decisão — por quê.
   uma vez por herói; a peça garantida do fim do mapa continua). — Reauditoria N3. Causa do atraso: a "Horda maior"
   (`c7b099b3`) baixou o loot do comum para 60%. Os 34 s de antes eram a semente 12345 (a mediana de 60 sementes era
   93 s); o sorteio sozinho não garante o prazo, e não havia campo de dado para isso.
+- **Equipamento em tela baixa: o palco tem altura mínima e a bolsa rola por dentro (2026-12-12, F10, reauditoria N1)**:
+  a bolsa era `auto` na grade da janela e levava a altura toda. Em 1024×768 o boneco ficava com 92 px e Dano por segundo
+  e Defesa atrás da bolsa. Agora o palco nunca fica abaixo de um boneco de 325 px, onde cada espaço de peça tem 44 px
+  (o alvo do arrasto). A bolsa fica com o que sobra e a grade rola por dentro. Abaixo de uns 635 px de altura, a bolsa
+  guarda 226 px (duas fileiras, a fornalha e o ouro inteiros) e o boneco cede. A dica da bolsa quebra em duas linhas no
+  vão entre as abas e os filtros, em vez de empurrar os filtros para outra fileira: assim, em 1366×768, as 60 vagas
+  seguem à vista sem rolar (teste do usuário P0 1c). Em 1440×900 nada muda.
+  - Com um aviso na faixa embaixo da janela (uns 60 px, até 15 s), o corpo encolhe pelo mesmo caminho: em 1366×657 o
+    boneco cai para 277 px enquanto o aviso está na tela. Fica assim: o aviso é passageiro, e a bolsa e a fornalha
+    continuam inteiras.
+- **Em pé, o aviso e o balão do guia ficam na linha da sala, entre a arena e a caixa do mapa (2026-12-12, F10,
+  reauditoria N4)**: substitui o lugar de 2026-12-11, logo acima do menu. Lá, eles cobriam os espaços de skill e a poção
+  na primeira tela de quem testa no celular. Continuam fora da arena (a decisão de 2026-12-11). É o lugar que a
+  reauditoria sugeriu.
+  - A borda de baixo do aviso fica na borda de baixo da linha da sala (`--arena-h` + 50 px). Enquanto um deles está à
+    vista, o nome da área e a linha da sala somem (`visibility`: o lugar fica, e nem a arena nem a caixa mudam). O
+    objetivo, o prêmio e a meta do mapa seguem à vista logo abaixo: o aviso é comum no fim do mapa, justo quando o
+    objetivo novo aparece.
+  - A linha da sala tem 32 px no mínimo. Com 26 px, o aviso de duas linhas passava dela e cortava o objetivo.
+  - Tentativas descartadas: logo acima da barra, a borda cortava a linha da sala ao meio e o texto aparecia atrás do
+    balão; esconder a faixa inteira tirava o objetivo de vista no fim do mapa.
+  - O balão aberto leva "Já conheço ARPG" na linha do título, para ficar mais baixo.
+  - A marca do guia recolhido vai para o canto de cima à direita: no canto da barra, com 44 px de dedo, ela cobria a
+    poção.

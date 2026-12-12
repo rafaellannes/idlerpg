@@ -1660,6 +1660,12 @@ describe('HUD em escala inteira (pedido da coordenação: nada de 0,75 em 1440×
       const cobertos = [0.1, 0.5, 0.9].flatMap((fx) => [0.25, 0.75].map((fy) => [ro.left + ro.width * fx, ro.top + ro.height * fy] as const))
         .flatMap(([x, y]) => { const e = document.elementFromPoint(x, y); return e && obj.contains(e) ? [] : [`${x.toFixed(0)},${y.toFixed(0)}: ${e?.className ?? 'nada'}`]; });
       expect(cobertos).toEqual([]);
+      // nem o aviso nem o balão do guia por cima dele, pela caixa: os dois deixam o ponteiro passar (o elementFromPoint
+      // acha o objetivo embaixo deles). Em pé eles ficam na linha da sala, logo acima do objetivo (reauditoria N4)
+      expect([...document.querySelectorAll<HTMLElement>('.toast, .guia-balao')].filter((a) => {
+        const r = a.getBoundingClientRect();
+        return visivel(a) && Math.min(r.right, ro.right) - Math.max(r.left, ro.left) > 0.5 && Math.min(r.bottom, ro.bottom) - Math.max(r.top, ro.top) > 0.5;
+      }).map((a) => a.className)).toEqual([]);
       // o resumo também à vista, inteiro na tela (em pé ele fica escondido, decisão de 2026-12-09)
       const resumo = document.querySelector<HTMLElement>('.direita .report-card')!;
       if (!tela.includes('em pé')) {
@@ -1812,6 +1818,30 @@ describe('em pé: balão do guia e aviso fora da arena', () => {
         arena: caixas.reduce((soma, r) => soma + sobra(r, arena), 0) / (arena.width * arena.height),
         heroina: vistos.filter((_, i) => sobra(caixas[i]!, heroina) > 0.5),
         fora: caixas.filter((r) => r.left < 0 || r.right > w || r.top < 0 || r.bottom > h).length,
+        // nada sobre os 5 espaços de skill, a poção e a barra de XP (reauditoria N4: o aviso ficava sobre a barra de
+        // skills, a primeira tela de quem testa no celular). Pela caixa, não pelo elementFromPoint: a faixa dos avisos
+        // deixa o ponteiro passar, e ele achava o espaço embaixo do aviso.
+        barra: [...document.querySelectorAll<HTMLElement>('.bloco .hab, .bloco .xp')].flatMap((e) => {
+          const r = e.getBoundingClientRect();
+          return vistos.filter((_, i) => sobra(caixas[i]!, r) > 0).map((sel) => `${e.getAttribute('title') ?? e.className} ← ${sel}`);
+        }),
+        // e o nome da área, na borda de baixo da arena, não fica cortado pela borda de cima deles: inteiro à vista ou
+        // escondido enquanto eles estão ali
+        nome: [...document.querySelectorAll<HTMLElement>('.nome-zona')].filter((e) => getComputedStyle(e).visibility === 'visible')
+          .flatMap((e) => vistos.filter((_, i) => sobra(caixas[i]!, e.getBoundingClientRect()) > 0)),
+        // as linhas da faixa da rota ficam inteiras por baixo deles ou inteiras à vista (a borda de cima do balão cortava a
+        // linha da sala ao meio), e o objetivo do mapa e o da área ficam à vista: por cima da faixa inteira, o aviso do fim
+        // do mapa escondia o objetivo novo
+        objetivos: [...document.querySelectorAll<HTMLElement>('.direita .trilha-objetivo, .direita .objetivo-hud')].flatMap((e) => {
+          const r = e.getBoundingClientRect();
+          return !visivel(e) ? [`${e.className} escondido`] : vistos.filter((_, i) => sobra(caixas[i]!, r) > 0).map((sel) => `${e.className} ← ${sel}`);
+        }),
+        cortadas: [...document.querySelectorAll<HTMLElement>('.direita .trilha-titulo, .direita .sala, .direita .trilha-inimigos, .direita .trilha-objetivo, .direita .objective')]
+          .filter((e) => visivel(e)).flatMap((e) => {
+            const r = e.getBoundingClientRect();
+            return vistos.filter((_, i) => { const c = caixas[i]!; return r.left < c.right && c.left < r.right && r.top < c.bottom && c.top < r.bottom && (r.top < c.top - 0.5 || r.bottom > c.bottom + 0.5); })
+              .map((sel) => `${e.className} ${r.top.toFixed(0)}–${r.bottom.toFixed(0)} ← ${sel}`);
+          }),
       };
     };
 
@@ -1832,6 +1862,10 @@ describe('em pé: balão do guia e aviso fora da arena', () => {
     expect(comAviso.arena).toBeLessThan(0.25);
     expect(comAviso.heroina).toEqual([]);
     expect(comAviso.fora).toBe(0);
+    expect(comAviso.barra).toEqual([]);
+    expect(comAviso.nome).toEqual([]);
+    expect(comAviso.cortadas).toEqual([]);
+    expect(comAviso.objetivos).toEqual([]);
     expect(linhas()).toBeLessThanOrEqual(2);
     expect(ok.textContent).toBe('OK');
     expect(ok.getBoundingClientRect().width).toBeLessThanOrEqual(64);
@@ -1858,15 +1892,17 @@ describe('em pé: balão do guia e aviso fora da arena', () => {
     await page.screenshot({ path: `../../art/raw/telas2/em-pe-guia/${w}x${h}-${aviso}-balao.png` });
     const soBalao = medir();
     const balao = document.querySelector<HTMLElement>('.guia-balao')!.getBoundingClientRect();
-    const dock = document.querySelector<HTMLElement>('.dock')!.getBoundingClientRect();
 
-    // Assert 2: o balão embaixo, logo acima do menu que ele aponta, sem cobrir o menu, a arena nem a heroína
+    // Assert 2: o balão embaixo, no lugar da linha da sala, sem cobrir a barra, os objetivos, a arena nem a heroína
     expect(soBalao.vistos).toEqual(['.guia-balao']);
     expect(soBalao.arena).toBeLessThan(0.25);
     expect(soBalao.heroina).toEqual([]);
     expect(soBalao.fora).toBe(0);
-    expect(dock.top - balao.bottom).toBeGreaterThanOrEqual(0);
-    expect(dock.top - balao.bottom).toBeLessThanOrEqual(16);
+    expect(soBalao.barra).toEqual([]);
+    expect(soBalao.nome).toEqual([]);
+    expect(soBalao.cortadas).toEqual([]);
+    expect(soBalao.objetivos).toEqual([]);
+    expect(balao.bottom).toBeLessThanOrEqual(document.querySelector<HTMLElement>('.bloco')!.getBoundingClientRect().top);
 
     // Act 3: a heroína cai: o cartão de morte fica no lugar e o balão sai junto com o aviso
     st.value = { ...base, death: MORTE };
@@ -1929,6 +1965,10 @@ describe('balão do guia parado: encolhe para uma marca', () => {
     const arena = document.querySelector<HTMLElement>('.mundo .arena-host')!.getBoundingClientRect();
     const centro = { left: arena.left + arena.width / 4, right: arena.right - arena.width / 4, top: arena.top + arena.height / 4, bottom: arena.bottom - arena.height / 4 };
     expect(r.right > centro.left && r.left < centro.right && r.bottom > centro.top && r.top < centro.bottom).toBe(false);
+    // nem sobre os espaços de skill, a poção e a barra de XP, nem (em pé) cortando a faixa da rota (reauditoria N4; no
+    // arranjo baixo e no celular deitado o balão fica de propósito por cima da rota)
+    const cobre = (e: Element) => { const q = e.getBoundingClientRect(); return visivel(e) && Math.min(q.right, r.right) - Math.max(q.left, r.left) > 0.5 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 0.5; };
+    expect([...document.querySelectorAll<HTMLElement>(`.bloco .hab, .bloco .xp${w < h ? ', .direita .trilha-caixa, .direita .objetivo-hud' : ''}`)].filter(cobre).map((e) => e.getAttribute('title') ?? e.className)).toEqual([]);
     // o menu continua apontando o passo
     expect(document.querySelector('.menu button.guia-alvo')?.getAttribute('aria-label')).toMatch(/^Bancada/);
   });
@@ -2382,6 +2422,60 @@ describe('Tela do Herói no navegador (menu de tela cheia)', () => {
 
 describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalha)', () => {
   afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'tablet deitado e notebook pequeno', w: 1024, h: 768 },
+    { tela: 'notebook', w: 1280, h: 720 },
+    { tela: 'notebook 1366', w: 1366, h: 768 },
+    { tela: 'notebook 1366 com a barra do navegador', w: 1366, h: 657 },
+    { tela: 'computador', w: 1440, h: 900 },
+  ])('em tela baixa o boneco fica grande, os três números à vista e a bolsa rola por dentro ($w×$h; reauditoria N1)', async ({ w, h }) => {
+    // Arrange: a bolsa cheia (60 peças). Em 1024×768 o boneco tinha 92 px na reauditoria de 2026-12-12 (160 aqui), as
+    // peças 17–22 px, e Dano por segundo e Defesa ficavam atrás da bolsa: a bolsa em `auto` levava a altura toda.
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    // sem aviso: um aviso deixado por um teste anterior aparece na faixa da janela e tira 56 px do corpo (na suíte
+    // inteira, o boneco de 1366×657 media 291 px por isso)
+    toastList.value = [];
+    const state = fullBagState();
+    mountEquipment(state);
+    await waitFor(() => document.querySelector('.bolsa-grade .item'));
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 200));
+    await page.screenshot({ path: `../../art/raw/telas2/equipamento-baixo-${w}x${h}.png` });
+
+    // Act
+    const boneco = document.querySelector<HTMLElement>('.boneco')!.getBoundingClientRect();
+    const espacos = [...document.querySelectorAll<HTMLElement>('.espaco')];
+    const pequenos = espacos.flatMap((e) => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5 ? [] : [`${e.getAttribute('aria-label')}: ${r.width.toFixed(1)}×${r.height.toFixed(1)}`]; });
+    // o que está por cima no meio de cada número, do rótulo e do valor dele, sem rolar nada
+    const escondidos = [...document.querySelectorAll<HTMLElement>('.numero, .numero small, .numero b')].flatMap((e) => {
+      const r = e.getBoundingClientRect();
+      const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.height > 0 && r.bottom <= innerHeight && topo && (topo === e || e.contains(topo)) ? [] : [`${e.textContent?.trim().slice(0, 20)} ← ${topo?.className ?? 'nada'}`];
+    });
+    const corpo = document.querySelector<HTMLElement>('.janela-inventory > .janela-corpo')!;
+    const grade = document.querySelector<HTMLElement>('.bolsa-corpo')!;
+    const alvos = [...document.querySelectorAll<HTMLElement>('.fornalha, .ouro')];
+    const cortados = alvos.flatMap((a) => (a.scrollHeight > a.clientHeight + 1 ? [`${a.className}: ${a.scrollHeight} em ${a.clientHeight}`] : []));
+
+    // Assert: o boneco com as peças de pelo menos 44 px (o alvo do arrasto), e os números legíveis
+    const caixa = (sel: string) => { const r = document.querySelector<HTMLElement>(sel)?.getBoundingClientRect(); return r ? `${sel} ${r.top.toFixed(0)}–${r.bottom.toFixed(0)}` : `${sel} -`; };
+    expect(boneco.height, [caixa('.janela-inventory > .janela-corpo'), caixa('.palco'), caixa('.bolsa'), caixa('.bolsa-topo'), `html: ${document.documentElement.className} ${document.documentElement.getAttribute('style') ?? ''}`].join(' | ')).toBeGreaterThanOrEqual(324);
+    expect(pequenos).toEqual([]);
+    expect(escondidos).toEqual([]);
+    expect(covered(espacos)).toEqual([]);
+    // a janela não rola: quem rola é a grade da bolsa, que mostra pelo menos duas fileiras e chega à última peça
+    expect(corpo.scrollHeight).toBeLessThanOrEqual(corpo.clientHeight + 1);
+    expect(grade.clientHeight).toBeGreaterThanOrEqual(2 * 56 + 6);
+    expect(['auto', 'scroll']).toContain(getComputedStyle(grade).overflowY);
+    const itens = [...document.querySelectorAll<HTMLElement>('.bolsa-grade .item')];
+    expect(itens).toHaveLength(state.inventory.length);
+    expect(covered([itens[0]!, itens[itens.length - 1]!])).toEqual([]);
+    // a fornalha e o ouro inteiros, por cima
+    expect(cortados).toEqual([]);
+    expect(covered(alvos)).toEqual([]);
+  });
 
   it.each([
     { tela: 'computador', w: 1440, h: 900 },

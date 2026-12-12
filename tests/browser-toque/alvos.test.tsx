@@ -147,6 +147,12 @@ describe('alvos de toque de 44 px no HUD e nas janelas (tablet e celular, dedo d
     expect(pequenosEm(marca.parentElement!)).toEqual([]);
     expect(vazadosEm(marca.parentElement!)).toEqual([]);
     expect(sobrepostos()).toEqual([]);
+    // nem sobre os espaços de skill, a poção e a barra de XP (reauditoria N4: em pé o aviso ficava sobre a barra)
+    const m = marca.getBoundingClientRect();
+    expect([...document.querySelectorAll<HTMLElement>('.bloco .hab, .bloco .xp')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return visivel(e) && Math.min(r.right, m.right) - Math.max(r.left, m.left) > 0.5 && Math.min(r.bottom, m.bottom) - Math.max(r.top, m.top) > 0.5;
+    }).map((e) => e.getAttribute('title') ?? e.className)).toEqual([]);
   });
 
   it.each(TELAS.flatMap((x) => JANELAS.map((tab) => ({ ...x, tab }))))('$tab em $tela ($w×$h): todo controle à vista', async ({ w, h, dpr, tab }) => {

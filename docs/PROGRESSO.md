@@ -2014,3 +2014,41 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
 - **F10c, decimais com vírgula (2026-12-12, branch `claude/f10c-decimais`):** 12 dicas de talento com gatilho mostravam
   ponto decimal (Concussão, Tremor, Hemorragia…). Agora passam por `numParams`, e o `t()` não escreve mais número com
   ponto em PT-BR. Insígnias, Votos, skills e afixos já usavam os helpers. Teste `tests/ui/decimais.test.tsx`.
+
+## Equipamento em tela baixa e aviso fora da barra de skills, frente F10 (2026-12-12)
+
+Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/auditoria/2026-12-12-f10-equip-baixo/`.
+
+- **N1, Equipamento em tela baixa** (bloqueava a versão de teste): o palco tem altura mínima (boneco de 325 px, espaços
+  de 44 px), e a bolsa rola por dentro. A dica da bolsa quebra no vão entre as abas e os filtros.
+  - Teste novo em `tests/browser/layout.test.tsx` ("em tela baixa o boneco fica grande…"), em 1024×768, 1280×720,
+    1366×768, 1366×657 e 1440×900. Ele confere: boneco de 324 px ou mais; os 10 espaços com 44 px ou mais e por cima;
+    os três números, o rótulo e o valor por cima sem rolar; a janela sem rolar; a grade da bolsa rolando, com duas fileiras
+    à vista e a última peça alcançável; a fornalha e o ouro inteiros.
+  - Com o CSS do master falhava nas 5 janelas. O boneco tinha 160, 276, 316 e 213 px nas quatro baixas, e em 1440 a
+    grade não rolava por dentro.
+  - No jogo de verdade (`medir.cjs`, a medida da reauditoria, sem aviso na tela), o boneco passou de 160, 276, 316,
+    213 e 490 px para 325, 325, 358, 325 e 490 px (1024×768, 1280×720, 1366×768, 1366×657, 1440×900). Os três números
+    ficam por cima em todas. Em 1366×768 e 1440×900, as 60 vagas da bolsa ficam à vista sem rolar.
+  - Com a dica das automações na faixa de avisos da janela (15 s, uns 60 px), o boneco fica com 325 px nas quatro
+    pedidas e cai para 277 em 1366×657 (antes: 85, 206, 241, 143 e 415). Os 92, 208 e 422 px da reauditoria foram
+    medidos com essa dica na tela.
+  - Na suíte inteira, o teste N1 falhava em 1366×657: um aviso deixado por um teste anterior aparecia na faixa da
+    janela. Agora o teste limpa os avisos antes de medir.
+- **N4, aviso sobre a barra de skills em pé:** o aviso e o balão do guia vão para a linha da sala, entre a arena e a
+  caixa do mapa. Enquanto estão à vista, o nome da área e a linha da sala somem, e o objetivo, o prêmio e a meta seguem
+  à vista. A linha da sala tem 32 px no mínimo. O balão fica mais baixo: "Já conheço ARPG" vai para a linha do título.
+  A marca do guia recolhido vai para o canto de cima à direita.
+  - Testes em `layout.test.tsx` ("em pé: balão do guia e aviso fora da arena", 360×780 e 768×1024). Eles conferem que
+    nada fica sobre os espaços de skill, a poção e o XP, que nenhuma linha da faixa fica cortada, que o nome da área não
+    aparece cortado e que o objetivo e a meta do mapa ficam à vista e descobertos.
+  - No fim do mapa (cena "fim-de-mapa" do HUD em escala inteira), nenhum aviso cobre o objetivo novo.
+  - Na marca do guia recolhido (`layout.test.tsx` em 5 telas, `tests/browser-toque/alvos.test.tsx` em 6 telas de
+    toque), nada fica sobre a barra. Em pé, também nada fica sobre a rota e a meta.
+  - Falhavam antes: em 360 o aviso cobria os 5 espaços, e em 768 o balão também. Nas tentativas do meio, a borda cortava
+    a linha da sala e o nome da área, e depois o aviso cobria o objetivo no fim do mapa. No toque em 360, a marca de
+    44 px cobria a poção.
+  - O teste antigo media a barra pelo `elementFromPoint`, mas a faixa dos avisos deixa o ponteiro passar. Agora a
+    medida é pela caixa.
+- **Resultados:** typecheck sem erro; `npm test` 1859 de 1859; `npm run test:browser` 698 passam (mais 1 falha esperada);
+  `browser-toque` 114 passam (mais 1 falha esperada).

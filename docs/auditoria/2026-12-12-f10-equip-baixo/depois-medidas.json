@@ -1,0 +1,252 @@
+{
+ "1024x768": {
+  "semAviso": {
+   "aviso": 0,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 3.7,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  },
+  "comAviso": {
+   "aviso": 63,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 2.5,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  }
+ },
+ "1280x720": {
+  "semAviso": {
+   "aviso": 0,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 4,
+    "rolaPorDentro": false,
+    "janelaRola": false
+   }
+  },
+  "comAviso": {
+   "aviso": 58,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 2.9,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  }
+ },
+ "1366x768": {
+  "semAviso": {
+   "aviso": 0,
+   "bonecoAltura": 358,
+   "menorEspaco": 49,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 4,
+    "rolaPorDentro": false,
+    "janelaRola": false
+   }
+  },
+  "comAviso": {
+   "aviso": 63,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 3.4,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  }
+ },
+ "1366x657": {
+  "semAviso": {
+   "aviso": 0,
+   "bonecoAltura": 325,
+   "menorEspaco": 44,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 3,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  },
+  "comAviso": {
+   "aviso": 58,
+   "bonecoAltura": 277,
+   "menorEspaco": 38,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 2.6,
+    "rolaPorDentro": true,
+    "janelaRola": false
+   }
+  }
+ },
+ "1440x900": {
+  "semAviso": {
+   "aviso": 0,
+   "bonecoAltura": 490,
+   "menorEspaco": 66,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 4,
+    "rolaPorDentro": false,
+    "janelaRola": false
+   }
+  },
+  "comAviso": {
+   "aviso": 63,
+   "bonecoAltura": 415,
+   "menorEspaco": 56,
+   "numeros": [
+    {
+     "texto": "Dano por segundo16▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Vida191▲0",
+     "visivel": true
+    },
+    {
+     "texto": "Defesa402▲0",
+     "visivel": true
+    }
+   ],
+   "bolsa": {
+    "fileirasAVista": 4,
+    "rolaPorDentro": false,
+    "janelaRola": false
+   }
+  }
+ }
+}

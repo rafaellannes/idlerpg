@@ -534,6 +534,10 @@ button.toast-texto { cursor: pointer; }
 .retrato .trilha-caixa { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; border-image: none; background: none; }
 .retrato .trilha-titulo { position: static; flex: none; font-size: var(--fs-s); text-align: left; white-space: nowrap; }
 .retrato .trilha { flex: none; gap: 2px; padding: 0; }
+/* a linha da sala com 32 px também quando o objetivo do mapa vai para a segunda linha (sem ele, a caixa já tem 32): o
+   aviso e o balão do guia ficam no lugar dela, com a borda de baixo 50 px abaixo da arena, e com 26 px a borda deles
+   cortava o objetivo ao meio */
+.retrato .trilha-caixa > .trilha { min-height: 32px; align-items: center; }
 .retrato .sala-col, .retrato .sala-col:first-child, .retrato .sala-col:last-child { flex: 0 0 24px; row-gap: 0; }
 .retrato .sala-col .liga { display: none; }
 .retrato .sala { width: 16px; height: 16px; }
@@ -593,18 +597,32 @@ button.toast-texto { cursor: pointer; }
 @media (max-width: 531px) { .retrato .menu[data-abas="9"] { grid-template-columns: repeat(5, 56px); } }
 @media (max-width: 589px) { .retrato .menu[data-abas="10"] { grid-template-columns: repeat(5, 56px); } }
 .retrato .menu kbd { display: none; }
-/* Em pé, o balão do guia e o aviso dividem um lugar só, fora da arena: embaixo, logo acima do menu que o balão aponta,
-   por cima da barra de skills e da rota (coordenação, F10: os dois juntos sobre a arena deixavam uns 250 px de luta na
-   primeira hora). Um de cada vez: o aviso, que passa, esconde o balão, que espera; o cartão de morte esconde os dois.
-   Sem a seta: o botão alvo pulsa. */
-/* Compacto (texto menor, menos margem): cabe na altura da barra de skills sem cortar o objetivo da rota. */
-.retrato .guia-balao { left: 8px; right: 8px; width: auto; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom));
+/* Em pé, o balão do guia e o aviso dividem um lugar só, fora da arena (coordenação, F10: os dois juntos sobre a arena
+   deixavam uns 250 px de luta na primeira hora): a faixa entre a arena e a caixa do mapa, onde ficam o nome da área e a
+   linha da sala ("Sala 1 de 5", os losangos e os inimigos), com a borda de baixo na borda de baixo dessa linha (50 px
+   abaixo da arena: 14 até a faixa, 4 de borda e folga, 32 da linha). Antes ficavam logo acima do menu e cobriam os
+   espaços de skill e a poção, a primeira tela de quem testa no celular (reauditoria N4, 2026-12-12); por cima da faixa
+   inteira, escondiam o objetivo novo do mapa, que vem junto com os avisos do fim do mapa. O objetivo do mapa e o
+   objetivo da área seguem à vista embaixo deles, e a barra de skills também. Um de cada vez: o aviso, que passa, esconde
+   o balão, que espera; o cartão de morte esconde os dois. Sem a seta: o botão alvo pulsa. */
+/* Compacto (texto menor, menos margem). */
+.retrato .guia-balao { left: 8px; right: 8px; width: auto; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(100% - var(--arena-h) - 50px);
   transform: none; padding: 6px 12px 8px; }
 .retrato .guia-balao p { margin-top: 2px; font-size: var(--fs-s); line-height: 1.3; }
-.retrato .guia-pular { margin-top: 4px; }
+/* o título e "Já conheço ARPG" na mesma linha: o balão fica mais baixo e cobre menos da faixa da rota e da arena */
+.retrato .guia-balao:not(.recolhido) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.retrato .guia-balao:not(.recolhido) > p { grid-column: 1 / -1; }
+.retrato .guia-pular { grid-row: 1; grid-column: 2; margin-top: 0; }
+/* Com o aviso ou o balão aberto à vista, o nome da área e a linha da sala somem (o lugar fica: a arena e a faixa não
+   mudam de tamanho). Por cima deles, a borda dos avisos cortava as letras ao meio; o balão mais alto passa por cima da
+   borda de baixo da arena, abaixo de onde a heroína pisa. */
+.retrato .jogo:has(.toasts .toast, .guia-balao:not(.recolhido)):not(:has(.death-card)) :is(.nome-zona, .direita .trilha-caixa > :not(.trilha-objetivo)) { visibility: hidden; }
+/* a marca do guia recolhido (que pode ficar muito tempo) vai para o canto de cima à direita, do lado oposto ao cartão da
+   heroína: acima da barra ela cortaria a faixa da rota, e no canto da barra, com 44 px de dedo, cobria a poção */
+.retrato .guia-balao.recolhido { top: calc(6px + env(safe-area-inset-top)); bottom: auto; }
 .retrato .guia-balao::after { display: none; }
 .retrato .jogo:has(.toasts .toast) .guia-balao, .retrato .hud-raiz:has(.death-card) .guia-balao { display: none; }
-.retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(var(--nav-h) + 6px + env(safe-area-inset-bottom)); }
+.retrato .toasts { left: 8px; right: 8px; width: auto; transform: none; max-width: 480px; margin: 0 auto; top: auto; bottom: calc(100% - var(--arena-h) - 50px); }
 .retrato .toasts .toast:nth-last-child(n+3) { display: none; }
 /* o aviso em uma ou duas linhas, letra menor e botão curto ("OK"); o texto cortado abre num toque (ToastItem em hud.tsx)
    (html: passa a regra da moldura, que vem depois) */
@@ -1098,7 +1116,13 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
    à direita, a bolsa embaixo com a fornalha e o ouro. Ação direta: arrastar, dois cliques, botão direito. */
 .tela-corpo.tela-cheia { width: 100%; max-height: none; height: 100%; margin: 0; background: transparent; justify-self: stretch; align-self: stretch; }
 .tela-corpo.tela-cheia > .janela-corpo { overflow: hidden; padding: 0; }
-.equip { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto;
+/* A bolsa fica com o que cabe dela, e o palco com o resto, nunca menos que --palco-min: o boneco de 325 px, onde cada
+   espaço (13,57% dele) tem 44 px, o alvo do arrasto. Antes a bolsa (`auto`) levava a altura toda nas telas baixas: em
+   1024 × 768 o boneco tinha 92 px e Dano por segundo e Defesa ficavam atrás dela (reauditoria N1, 2026-12-12). A bolsa
+   rola por dentro; abaixo de uns 635 px de altura ela guarda 226 px (duas fileiras, a fornalha e o ouro inteiros), e o
+   boneco cede. */
+.equip { --palco-min: 337px; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: minmax(min(var(--palco-min), 100% - 226px), 1fr) minmax(0, auto);
   grid-template-areas: "palco numeros" "bolsa bolsa"; user-select: none; }
 /* palco: a caixa do boneco (600 × 560 no esqueleto) na altura que sobra, sem passar da largura */
 .palco { grid-area: palco; min-height: 0; display: grid; place-items: center; padding: 4px 0 8px; container-type: size; }
@@ -1147,7 +1171,7 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .numero .delta.vazia { visibility: hidden; }
 .delta.sobe, .comparar .sobe { color: #7cf08a; } .delta.desce, .comparar .desce { color: #ff8a7a; }
 /* bolsa, fornalha e ouro */
-.bolsa { grid-area: bolsa; display: grid; grid-template-columns: minmax(0, 1fr) 170px; grid-template-rows: auto auto; gap: 8px 18px; padding: 10px 28px 14px;
+.bolsa { grid-area: bolsa; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 170px; grid-template-rows: auto minmax(0, 1fr); gap: 8px 18px; padding: 10px 28px 14px;
   background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
 .bolsa-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .bolsa-vistas { display: flex; gap: 2px; }
@@ -1159,11 +1183,17 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .vista.alvo { color: #fff2b0; border-bottom-color: #ffc04a; background: #2a1a10; }
 .vendidos { font: var(--fs-m) var(--t-texto); color: var(--brasa); white-space: nowrap; }
 .dica-unica { font: var(--fs-l) var(--t-texto); color: var(--pedra); }
+/* a dica da bolsa quebra em duas linhas no vão entre as abas e os filtros, em vez de empurrar os filtros para outra
+   fileira (de 1280 a 1366 a faixa de cima tinha 86 px, e a grade perdia uma fileira) */
+.bolsa-topo .dica-unica { flex: 1 1 200px; min-width: 0; }
 .bolsa-topo .filtros { margin-left: auto; }
 .filtros .escolha button { min-width: 40px; font-size: var(--fs-l); }
 @media (pointer: coarse) { .vista { min-height: 44px; } .filtros .escolha button { min-width: 44px; } }
 .filtros .escolha-1 { color: #8ab8ff; } .filtros .escolha-2 { color: #ffd84a; } .filtros .escolha-3 { color: #f07a24; }
-.bolsa-corpo { grid-column: 1; min-height: 0; container-type: inline-size; }
+/* a grade rola por dentro quando a bolsa não cabe; 4 px de folga em volta (com a margem negativa, o tamanho não muda)
+   para o contorno do foco e o brilho das peças da borda não serem cortados pela rolagem */
+.bolsa-corpo { grid-column: 1; min-height: 0; container-type: inline-size; overflow: hidden auto; padding: 4px; margin: -4px;
+  scrollbar-width: thin; scrollbar-color: #6e5f80 #0e0c12; }
 .bolsa-grade { display: grid; grid-template-columns: repeat(auto-fill, 56px); gap: 6px; align-content: start; }
 /* no computador a bolsa é um retângulo de 60 casas: colunas que dividem 60, a maior que cabe na largura */
 @container (min-width: 614px) { .bolsa-grade { grid-template-columns: repeat(10, 56px); } }
@@ -1340,6 +1370,8 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .carta-teclas { padding: 6px 14px 10px; font-size: var(--fs-s); color: var(--pedra); }
 /* computador baixo (1280 × 720): números e bolsa mais justos */
 @media (max-height: 760px) and (min-width: 901px) {
+  .equip { --palco-min: 331px; }
+  .palco { padding: 2px 0 4px; }
   .numeros { gap: 14px; }
   .numero b { font-size: var(--fs-t); }
   .bolsa { padding: 6px 20px 10px; }
