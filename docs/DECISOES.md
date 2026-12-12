@@ -1472,3 +1472,4 @@ Formato: data — decisão — por quê.
   abrir espaço nunca leva uma melhoria esperando para ser equipada; sem peça não temperada, uma melhoria expulsa a pior
   temperada (vai para a Lixeira). Peça melhor só que um Abrasado vestido não é protegida (o jogo nunca troca sozinho). — Medido (3 h, 4 sementes): a bolsa fica em 60/60 a partir do minuto 39–53; depois disso
   a compra automática parava (até 17 mapas com oferta boa recusada) e, com 10 h, 29–55 das 60 peças eram temperadas trocadas.
+- 2026-12-12 (coordenação, aprovado pelo usuário): `axe-core` como devDependency fica para depois da versão de teste. Até lá vale o teste próprio de landmarks e contraste (`tests/browser/opening.test.tsx`, "abertura acessível"), e o axe roda só nas auditorias.
