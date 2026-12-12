@@ -666,3 +666,27 @@ retoques estão em `art/prompts/abertura.json` e `scripts/art/abertura.mjs`.
   - a cena e o letreiro são desenhados num canvas 2D, e o enquadramento é calculado em `src/ui/openingLayout.ts`;
   - o retrato da lista é o rosto da heroína recortado do quadro 0 (30×30 a 2×, ou 22×22 no celular em pé).
 - **Download:** um pedaço próprio, `abertura` em `scripts/bundleParts.ts`, baixado só quando a tela abre.
+
+## Lote D da F8: moldura da carta do item (2026-12-12)
+
+A carta do item (dica e prévia) usa uma moldura de ferro e bronze por raridade. Ela aparece na bolsa, no baú, na
+Bancada (a carta da bigorna e a dica da bolsa), no Mercador e na comparação ao equipar. As peças são desenhadas à mão
+num mapa de caracteres, como as do lote C. Foram **0 gerações do PixelLab**.
+
+- **`src/assets/ui/carta-{comum,encantado,primoroso,abrasado}.png`:** 18×18, fatia 8, na tela a 2× (borda de 16 px).
+  Os mapas ficam em `art/prompts/ui-carta-*.json`; para refazer, `node scripts/art/mapa-px.mjs <json>`.
+- **Corte de fora para dentro:** contorno preto, ferro, linha de bronze (#927b54, a do botão), ferro, linha da
+  raridade, ferro e 1 pixel do fundo da carta antes do texto.
+- **Raridade em cor e forma, com a regra das bordas de slot:**
+  - a linha de dentro tem a cor da borda `.espaco.rN`;
+  - ela é dupla quando a do slot é `double` (Abrasado);
+  - a pedra do canto: quadrado (Comum), losango (Encantado), estrela (Primoroso) e pentágono em brasa (Abrasado).
+- **Fundo opaco** (#0e0c12). A faixa do cabeçalho continua com o degradê da raridade.
+- **Fora do lote:** as dicas tingidas (`.carta.tingida`: talento, atributo, skill, filtro, mapas, ferramenta e o item
+  do Crisol). A cor delas vem do jogo e não cabe numa imagem.
+- **Revisão:** folha, contatos e capturas de antes e depois em `docs/auditoria/2026-12-12-f8-carta/`. A v1 (fatia 7,
+  pedras de 5×5) foi recusada: a estrela virava um ponto na tela.
+- **Testes:**
+  - `tests/ui/cartaMoldura.test.ts`: a cor da linha é a do slot, a linha é dupla onde o slot é duplo e as pedras têm
+    formas diferentes;
+  - `tests/browser/carta-item.test.tsx`: a vitrine, com capturas em `art/raw/carta-item/`.

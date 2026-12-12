@@ -1440,3 +1440,18 @@ Formato: data — decisão — por quê.
   atrás que cobre a caixa inteira (`inset: -var(--b)`), e a borda antiga fica transparente em vez de sair: tirar a borda
   estreitaria cada botão em 4 px e mudaria as quebras de linha das telas. O estado "atual" dos Círculos em pé (aro de
   brasa) fica só na cor do número, como o "passado"; o aceso é só do escolhido, a mesma regra do trilho e do menu.
+- **2026-12-12 — Moldura da carta do item desenhada à mão, uma peça por raridade (F8, pendência da versão de teste).**
+  - **Mapa de caracteres, não PixelLab** (0 gerações). Uma moldura gerada teria de ser recortada e repintada para casar
+    com a paleta e a grade de 2× da janela, e nenhuma ferramenta desenha em 7 px a pedra de cada raridade na forma certa.
+  - **A regra é a das bordas de slot:** a linha de dentro tem a cor da borda `.espaco.rN` e é dupla onde a do slot é
+    `double` (Abrasado). A pedra do canto tem a forma da raridade (■ ◆ ★ ⬟). Um teste unitário amarra a cor da peça ao
+    CSS do slot, então trocar uma sem a outra falha.
+  - **A carta continua com 320 px de largura** (`box-sizing: border-box`). As funções que posicionam a carta na bolsa,
+    na Bancada e no Mercador contam com essa largura. A borda passa de 2 para 16 px, e por isso a área do texto fica
+    28 px mais estreita.
+  - **Fundo opaco em toda carta** (#0e0c12; era 97%). Sobre o degradê da Tela do Herói, o translúcido mudava a cor atrás
+    do texto conforme a posição da carta.
+  - **A linha de base da carta em pedra clara.** Com a pedra, ela dava 3,4:1 no começo da faixa do Primoroso. A faixa da
+    carta da bigorna desce de 28% para 24% da raridade, para a mesma linha passar de 4,5:1.
+  - **As dicas tingidas ficam de fora** (talento, atributo, skill, filtro, mapas, ferramenta e o item do Crisol). A cor
+    delas vem do jogo em tempo real e não cabe numa imagem.

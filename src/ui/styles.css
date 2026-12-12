@@ -1269,14 +1269,27 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
   filter: drop-shadow(0 4px 6px #000c) drop-shadow(0 0 8px #ffc04a88); }
 /* a carta do item: faixa com a cor da raridade, afixos, comparação e (presa) as ações */
 .carta { position: fixed; z-index: 35; width: 320px; max-height: calc(100vh - 16px); overflow: auto; pointer-events: none; color: var(--osso);
-  background: #0e0c12f7; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; font: var(--fs-m)/1.35 var(--t-texto); }
+  background: #0e0c12 padding-box; border: 2px solid #4a3d5c; box-shadow: 0 10px 30px #000c; font: var(--fs-m)/1.35 var(--t-texto); }
+/* a moldura da carta do item e da peça na bigorna (F8): ferro e bronze; por dentro o filete na cor da raridade, a regra das
+   bordas de casa (o Abrasado com filete duplo); nos cantos a pedra na forma da raridade (■ ◆ ★ ⬟). Nove-fatias de 18×18,
+   fatia 8, a 2 px de tela por pixel (borda de 16 px), a densidade das janelas e dos botões (art/prompts/ui-carta-*.json) */
+.carta:is(.r0, .r1, .r2, .r3), .bc-carta { border: 16px solid transparent; border-image: url('../assets/ui/carta-comum.png') 8 / 16px / 0 stretch;
+  image-rendering: pixelated; background: #0e0c12 padding-box; }
+:is(.carta, .bc-carta).r1 { border-image-source: url('../assets/ui/carta-encantado.png'); }
+:is(.carta, .bc-carta).r2 { border-image-source: url('../assets/ui/carta-primoroso.png'); }
+:is(.carta, .bc-carta).r3 { border-image-source: url('../assets/ui/carta-abrasado.png'); }
+/* o brilho da raridade em volta, como na casa da bolsa */
+.carta.r1 { box-shadow: 0 10px 30px #000c, 0 0 10px #5a8cff66; }
+.carta.r2 { box-shadow: 0 10px 30px #000c, 0 0 14px #ffd84a88; }
+.carta.r3 { box-shadow: 0 10px 30px #000c, 0 0 16px #f07a24aa; }
 .carta.presa { pointer-events: auto; }
 .carta .faixa { position: relative; padding: 10px 40px 8px 14px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, #2a2a2a, #0e0c12); }
 .carta-nome { font: 700 var(--fs-xl)/1.15 var(--t-titulo); color: #e8e8e8; }
-.carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); margin-top: 2px; }
-.carta.r1 { border-color: #5a8cff; } .carta.r1 .faixa { background: linear-gradient(90deg, #1a2050, #0e0c12); } .carta.r1 .carta-nome { color: #8ab8ff; }
-.carta.r2 { border-color: #ffd84a; } .carta.r2 .faixa { background: linear-gradient(90deg, #4a3810, #0e0c12); } .carta.r2 .carta-nome { color: #ffd84a; }
-.carta.r3 { border-color: #f07a24; } .carta.r3 .faixa { background: linear-gradient(90deg, #4a1c0a, #0e0c12); } .carta.r3 .carta-nome { color: #f07a24; text-shadow: 0 0 8px #f07a2466; }
+/* pedra clara: 4,5:1 também sobre o começo da faixa do Primoroso e do Comum (a pedra dava 3,4 e 4,4) */
+.carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra-clara); margin-top: 2px; }
+.carta.r1 .faixa { background: linear-gradient(90deg, #1a2050, #0e0c12); } .carta.r1 .carta-nome { color: #8ab8ff; }
+.carta.r2 .faixa { background: linear-gradient(90deg, #4a3810, #0e0c12); } .carta.r2 .carta-nome { color: #ffd84a; }
+.carta.r3 .faixa { background: linear-gradient(90deg, #4a1c0a, #0e0c12); } .carta.r3 .carta-nome { color: #f07a24; text-shadow: 0 0 8px #f07a2466; }
 .carta .item-unique { margin: 0 12px 6px; }
 .carta-fechar { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; font-size: var(--fs-xl); line-height: 24px; }
 .carta-afixos { list-style: none; margin: 0; padding: 8px 14px; display: grid; gap: 3px; }
@@ -1544,13 +1557,14 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .bc-avivar:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 /* a carta da peça (afixos clicáveis quando a ferramenta pede) e a prévia embaixo */
 .bc-direita { min-height: 0; max-height: 100cqh; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 2px; }
-.bc-carta { --rar: #e8e8e8; background: #0e0c12ee; border: 2px solid var(--rar); box-shadow: 0 0 18px color-mix(in srgb, var(--rar) 30%, transparent); }
-.bc-carta.r1 { --rar: #5a8cff; } .bc-carta.r2 { --rar: #ffd84a; } .bc-carta.r3 { --rar: #f07a24; border-style: double; border-width: 4px; }
+.bc-carta { --rar: #e8e8e8; box-shadow: 0 0 18px color-mix(in srgb, var(--rar) 30%, transparent); }
+.bc-carta.r1 { --rar: #5a8cff; } .bc-carta.r2 { --rar: #ffd84a; } .bc-carta.r3 { --rar: #f07a24; }
 .bc-unico { padding: 0 16px 10px; font: var(--fs-m)/1.35 var(--t-texto); }
-.bc-carta .faixa { padding: 10px 16px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 28%, #0e0c12), #0e0c12); }
+/* a faixa a 24% da raridade: a linha de base (pedra clara) com 4,5:1 no começo dela (a 28% dava 4,44 no Primoroso) */
+.bc-carta .faixa { padding: 10px 16px 8px; border-bottom: 2px solid #2e2440; background: linear-gradient(90deg, color-mix(in srgb, var(--rar) 24%, #0e0c12), #0e0c12); }
 .bc-carta .carta-nome { margin: 0; font: 700 var(--fs-t)/1.15 var(--t-titulo); color: var(--rar); }
 .bc-carta.r1 .carta-nome { color: #8ab8ff; }
-.bc-carta .carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+.bc-carta .carta-base { font: var(--fs-m) var(--t-titulo); color: var(--pedra-clara); }
 .bc-implicito { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 6px 16px; border-bottom: 1px solid #2e2440; font: var(--fs-l) var(--t-texto); }
 .bc-afixos { list-style: none; margin: 0; padding: 6px 10px 8px; display: grid; gap: 2px; }
 .bc-afixos > li:has(> button.bc-afixo) { display: block; }

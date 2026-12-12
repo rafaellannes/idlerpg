@@ -29,7 +29,8 @@ for a game screen and the defects the audits already found. Screen plans and ref
   `font-variant-numeric: lining-nums tabular-nums` (`--t-num`, `.num` in `styles.css`), so they don't shift as they
   change; never bring back a system or monospace face for numbers.
 - **Frames:** windows use `.moldura` (nine-slice of `src/assets/ui/janela.png`); small panels and HUD cards use
-  `celula.png`; item slots `celula-bolsa.png`; portrait `retrato.png`. Iron with bronze, not rounded cards with soft
+  `celula.png`; item slots `celula-bolsa.png`; the item card (hint and preview) `carta-<raridade>.png`, one per rarity
+  (`.carta.rN`, `.bc-carta`); portrait `retrato.png`. Iron with bronze, not rounded cards with soft
   shadows. One border style per role.
 - **Icons:** pixel-art icons from `src/assets/*` (`ui/icons.ts`), drawn with `image-rendering: pixelated` at integer
   scale. No emoji, no vector icon sets, no font glyphs standing in for art (the locked-item padlock is `LOCK_ICON`, `src/assets/ui/cadeado.png`).

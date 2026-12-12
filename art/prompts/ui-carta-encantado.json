@@ -1,0 +1,46 @@
+{
+  "nota": "Moldura da carta do item (F8), à mão pixel a pixel: nove-fatias de 18×18, fatia 8, mostrada a 2 px de tela por pixel (borda de 16 px), a densidade da janela e dos botões. De fora para dentro: contorno preto, ferro escuro, filete de bronze (claro em cima e à esquerda, escuro embaixo e à direita), ferro, ferro, sulco, o filete da raridade e 1 pixel do fundo da carta (a regra das bordas de casa: cor e, no Abrasado, linha dupla). Em cada canto, uma placa de ferro com a pedra da raridade na forma dela (7×7), que cobre a ponta do filete, com a luz vinda de cima e da esquerda em todos os cantos. Cores do ferro e do bronze tiradas da janela.png. Encantado ◆: o losango azul com contorno, filete azul (#5a8cff, a borda da casa Encantada). Gerado por um script de uma vez; o mapa é a fonte (edite aqui). node scripts/art/mapa-px.mjs art/prompts/ui-carta-encantado.json",
+  "saida": "src/assets/ui/carta-encantado.png",
+  "fatia": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "cores": {
+    "k": "#000000",
+    "i": "#161a21",
+    "I": "#282c31",
+    "J": "#2e333b",
+    "M": "#282c31",
+    "L": "#927b54",
+    "c": "#6f573a",
+    "f": "#0e0c12",
+    "d": "#14151b",
+    "o": "#0b0a0e",
+    "A": "#8ab8ff",
+    "G": "#5a8cff",
+    "D": "#2c48a8",
+    "R": "#5a8cff"
+  },
+  "mapa": [
+    ".kkkkkkkkkkkkkkkk.",
+    "kJJJoJJJiiJJJoJJJk",
+    "kJJoAoJJLLJJoAoJJk",
+    "kJoAAGoJIIJoAAGoJk",
+    "koAAGGDoMMoAAGGDok",
+    "kJoGGDoJddJoGGDoJk",
+    "kJJoDoJJRRJJoDoJJk",
+    "kJJJoJJJffJJJoJJJk",
+    "kiLIMdRf..fRdMIcik",
+    "kiLIMdRf..fRdMIcik",
+    "kJJJoJJJffJJJoJJJk",
+    "kJJoAoJJRRJJoAoJJk",
+    "kJoAAGoJddJoAAGoJk",
+    "koAAGGDoMMoAAGGDok",
+    "kJoGGDoJIIJoGGDoJk",
+    "kJJoDoJJccJJoDoJJk",
+    "kJJJoJJJiiJJJoJJJk",
+    ".kkkkkkkkkkkkkkkk."
+  ]
+}

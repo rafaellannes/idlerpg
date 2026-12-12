@@ -1947,3 +1947,22 @@ Achados da coordenação (35 min no master `480cbe95` em 1440). Evidência: `doc
   espera o worker (o resumo "Último mapa" não fica mais "preso"), `--direita-h` sem laço de ResizeObserver em pé e Esc
   na lista do "Equipar melhorias". Testes `avanco-teste`, `altura-coluna` e `melhorias-esc`; medidas e capturas em
   `docs/auditoria/2026-12-12-f10c-sobras/`. Para a F10: no arranjo estreito o resumo cobre o objetivo do mapa por 5 s.
+## Moldura da carta do item, frente F8 (2026-12-12)
+
+- **Moldura de ferro e bronze por raridade** em `src/assets/ui/carta-{comum,encantado,primoroso,abrasado}.png`:
+  - 18×18, fatia 8, a 2× na tela;
+  - mapas em `art/prompts/ui-carta-*.json`, 0 gerações do PixelLab;
+  - a linha de dentro na cor do slot (dupla no Abrasado), e a pedra do canto na forma da raridade.
+- **Onde:** a carta do item na bolsa, no baú, nos itens equipados e na comparação ao equipar; a dica da Bancada e a
+  carta da bigorna; o Mercador (dica e folha presa).
+- **Contraste:** a linha de base passou a pedra clara (dava 3,4:1 na faixa do Primoroso), e a faixa da bigorna desceu a
+  24% (dava 4,44:1).
+- **Testes:**
+  - `tests/browser/carta-item.test.tsx`, a vitrine, com capturas em `art/raw/carta-item/`. São 12 casos: bolsa
+    (Primoroso com a comparação, Comum e Abrasado), baú, Bancada (bigorna e dica) e Mercador, em 1440×900 e 360×780.
+    Em cada carta ele confere a peça da raridade, a escala inteira, a carta inteira na tela, nenhum texto vazando e o
+    contraste de cada texto contra o pior pixel atrás. Os 12 falhavam antes;
+  - `tests/ui/cartaMoldura.test.ts`: a cor e a linha dupla iguais às do slot, e as pedras com formas diferentes.
+- **Folha de revisão e capturas** (antes e depois): `docs/auditoria/2026-12-12-f8-carta/`.
+- **Resultados:** typecheck e lint limpos; unitários 1849 de 1849; navegador 650 de 650 mais 1 falha esperada (a ficha de Atributos de 901 a 1279, já conhecida); build dentro do orçamento (5912,4 KB de 6144).
+- **Fica para depois:** as dicas tingidas (talento, atributo e as outras) ainda usam a borda fina de uma cor.
