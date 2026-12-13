@@ -19,6 +19,7 @@ import { chromium, type BrowserContext, type CDPSession, type Page } from 'playw
 import { PNG } from 'pngjs';
 import { createServer } from 'vite';
 import type { FrameSnapshot, StateSnapshot } from '../../src/bridge/snapshots';
+import { pick, retime } from './tempo';
 import { animatedWebp, frameDelta, upscale, type AnimFrame, type Rgba } from './webp';
 
 const CHROME = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright', 'chromium-1200', 'chrome-win64', 'chrome.exe');
@@ -222,25 +223,13 @@ async function crop(page: Page, shot: Shot, c: Clip): Promise<Rgba> {
   return { w: c.w, h: c.h, data: new Uint8Array(Buffer.from(b64, 'base64')) };
 }
 
-/** Quadros espaçados de pelo menos 1000/fps ms, entre `from` e `from + len` ms da gravação. */
-export function pick(shots: readonly Shot[], fps: number, from: number, len: number): { shot: Shot; ms: number }[] {
-  if (shots.length === 0) return [];
-  const t0 = shots[0]!.t + from;
-  const chosen: Shot[] = [];
-  for (const s of shots) {
-    if (s.t < t0 || s.t > t0 + len) continue;
-    const last = chosen.at(-1);
-    if (!last || s.t - last.t >= 1000 / fps - 4) chosen.push(s);
-  }
-  return chosen.map((s, i) => ({ shot: s, ms: i + 1 < chosen.length ? chosen[i + 1]!.t - s.t : 1000 / fps }));
-}
-
 /**
  * Guarda os quadros escolhidos (recortados, em PNG) e o tempo de cada um em art/raw/readme/<nome>/, para codificar
  * depois quantas vezes for preciso (`codificar`) sem gravar de novo.
  */
 export async function saveFrames(page: Page, name: string, shots: readonly Shot[], clip: Clip, fps: number, from = 0, len = Infinity): Promise<number> {
-  const frames = pick(shots, fps, from, len);
+  // os horários do screencast chegam amontoados em rajadas: espalhados antes da escolha (tempo.ts)
+  const frames = pick(retime(shots), fps, from, len);
   const dir = join(RAW, name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });

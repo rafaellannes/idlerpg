@@ -714,12 +714,20 @@ Talentos. Tudo fica em `docs/readme/`, e os scripts em `scripts/readme/`.
 - **Gravação:** o screencast do Chromium (CDP `Page.startScreencast`), em JPEG a 100. Ampliado a 3×, ele fica igual ao
   PNG, texto miúdo das janelas inclusive, e dá bem mais quadros: numa sala com 71 monstros, 37 por segundo contra 20; na
   Bancada, 28 contra 11.
+- **Horários do screencast (2026-12-13):** ele entrega os quadros em rajadas de uns seis, com horários a 1–3 ms um do
+  outro, e depois um vão de ~120 ms; os quadros de uma rajada são momentos diferentes do jogo. Um filtro por espaço mínimo
+  guardava um por rajada, e as tomadas saíam a 8–12 quadros por segundo. `tempo.ts` espalha cada rajada até o começo da
+  seguinte (`retime`) e escolhe o quadro mais perto de cada ponto de uma grade regular (`pick`); as cenas guardam 16 por
+  segundo (`FPS` em `cenas.ts`). No pico da horda o jogo roda a 61 quadros por segundo e o gravador recebe de 44 a 51.
 - **Recorte à mão:** `recortar.ts <cena> <nova> x,y,l,a` corta 800×450, que aparece 1:1 na coluna do README do GitHub
   (cerca de 840 px). O recorte fica longe das peças do HUD na borda da sala (o chefe perdeu 24 px em cima por isso). A
   subida de nível é um close de 400×225 ampliado 2× (vizinho mais próximo, pixel nítido), dito no README.
 - **Tomadas que não serviram:** o Círculo X escurece a sala com névoa e cobre os bandos de escudos, então as cenas da
   arena ficam no IX; um drop colado na heroína some no fogo do Redemoinho, então o roteiro espera um drop a 2,5
-  tiles dela ou mais; na Reforja da arma equipada (Têmpera 5) o jogo pede confirmação, e o modal cobriria a
+  tiles dela ou mais, e com a bolsa cheia um Primoroso que não é melhoria é vendido sem efeito de drop (a bolsa enche
+  em uns 80 s), então a cena esvazia a bolsa a cada 20 s enquanto espera, peça a peça (a venda em lote mostra um aviso no
+  alto da sala, que entraria na gravação); na Reforja da arma equipada (Têmpera 5) o jogo pede confirmação, e o modal
+  cobriria a
   revelação, então a peça é a Primorosa de maior nível da bolsa.
 - **WebP animado sem dependência nova** (nem ffmpeg):
   - cada quadro sai do codificador do canvas do Chromium (`toBlob('image/webp', q)`: sem perda em q = 1, com perda
@@ -727,8 +735,9 @@ Talentos. Tudo fica em `docs/readme/`, e os scripts em `scripts/readme/`.
   - `webp.ts` monta o contêiner: VP8X, ANIM em laço e um ANMF por quadro, só com o retângulo que mudou.
 - **Tamanho:** sem perda, 5 s de horda davam de 17 a 27 MB, porque o tremor e o fogo mudam de 66% a 96% dos pixels por
   quadro. Por isso:
-  - as cenas da arena vão com perda, em laços de 3 a 3,4 s: q 0,8 onde há piso escuro (horda, chefe, drop), que abaixo
-    disso perde as rachaduras finas; q 0,75 na subida de nível e 0,7 na cadeia, onde o fogo e a luz escondem a perda;
+  - as cenas da arena vão com perda, em laços de 3 s a 16 quadros por segundo: q 0,7 na horda e 0,65 no chefe, no drop
+    e na cadeia (a 0,6 as faíscas miúdas do Redemoinho e as rachaduras do piso amolecem, ampliadas); q 0,75 na subida de
+    nível, que não foi regravada;
   - a Reforja vai a q 0,85 com metade dos quadros (14 por segundo, de sobra para a revelação dos afixos);
   - a abertura muda só 5% dos pixels por quadro e vai sem perda (651 KB). Com perda, o rosto da heroína e o pontilhado
     das pedras borravam;
@@ -740,5 +749,9 @@ Talentos. Tudo fica em `docs/readme/`, e os scripts em `scripts/readme/`.
 - **Telas paradas:** `parado.ts <tela> q=0.9 [recorte=x,y,l,a]`. A de Talentos sai em 1440×780, sem a faixa "A árvore
   dá", que nessa altura mostra a primeira linha cortada (defeito de layout relatado à parte).
 - **Orçamento:** cerca de 3 MB por animação e 15 MB no README todo. Ficou em 15,9 MB (15,2 MiB) com as cinco telas
-  antigas que continuam (Ruptura, Mapas, Mercador e as duas do celular); os números de cada arquivo estão em
-  `docs/PROGRESSO.md`.
+  antigas que continuam (Ruptura, Mapas, Mercador e as duas do celular); depois da regravação a 16 quadros por segundo
+  (2026-12-13), 14,9 MB. Os números de cada arquivo estão em `docs/PROGRESSO.md`.
+- **Janelas que fogem dos números empilhados:** o jogo ainda empilha alguns números de dano (golpes seguidos no mesmo
+  alvo, críticos colados, o crítico ao surgir, dano recebido sobre o contador); cada laço de 3 s foi escolhido quadro a
+  quadro para fugir dos piores; os que sobraram (2 quadros na cadeia, 1 no chefe) estão em `docs/DECISOES.md`,
+  2026-12-13. Regravar quando a correção entrar.

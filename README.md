@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/horda.webp" alt="A heroína gira o Redemoinho no Círculo IX do Pátio em Cinzas: uma cadeia de explosões de brasa varre o bando de esqueletos e demônios, com números de crítico e o contador de abates" width="800">
+  <img src="docs/readme/horda.webp" alt="A heroína gira o Redemoinho no Círculo IX do Pátio em Cinzas, entre esqueletos e demônios: bolas de fogo cruzam a sala, ela bloqueia e se esquiva, e uma explosão de brasa estoura no bando com números de milhares" width="800">
 </p>
 
 > Estado: **Fase 1 (MVP), versão de teste.** Duas zonas, o Pátio em Cinzas e o Salão da Geada, os dez Círculos
@@ -55,21 +55,21 @@ classes aparecem trancadas, com "em breve".
 
 ### Chefes
 
-<img src="docs/readme/chefe.webp" alt="O Carcereiro Ossudo marca o chão com círculos de aviso; a heroína gira o Redemoinho, ele cai num clarão e o feixe do loot sobe" width="800">
+<img src="docs/readme/chefe.webp" alt="A heroína gira o Redemoinho contra o Carcereiro Ossudo; ele cai num clarão branco, o feixe do loot sobe do corpo e o selo da saída acende em dourado ao lado do baú" width="800">
 
 Cada zona termina num chefe com golpes próprios e aviso no chão. Quando ele cai, o jogo desacelera por um instante, a
 tela treme e o loot sobe em feixes. A morte fica registrada na Crônica.
 
 ### Loot que se lê de longe
 
-<img src="docs/readme/drop.webp" alt="Um Cinto de Couro Primoroso cai durante o enxame da Ruptura: a luz junta no chão, a estrela aparece e o feixe dourado sobe" width="800">
+<img src="docs/readme/drop.webp" alt="Um Cinto de Placas Primoroso cai no meio de um bando de esqueletos: a cadeia de explosões varre o bando, o contador salta para x68 e o feixe dourado sobe onde a peça caiu" width="800">
 
 O feixe, a forma e o som crescem com a raridade, e o Primoroso junta luz antes de cair. Um filtro de loot decide o que
 guardar, vender ou desmanchar em Cinza Arcana.
 
 ### Cadeias de gatilhos
 
-<img src="docs/readme/cadeia.webp" alt="Uma cadeia de gatilhos atravessa o bando: explosões de brasa, corpos que estouram em anéis e o contador de abates passando de 60" width="800">
+<img src="docs/readme/cadeia.webp" alt="Uma cadeia de gatilhos atravessa um bando de esqueletos com escudos: um abate explode, a explosão mata o vizinho, o contador da cadeia salta para x20 e as curas da heroína somam num número só" width="800">
 
 Talentos, Insígnias e Votos disparam efeitos ao acertar, ao matar e ao critar, e um efeito pode disparar outro. Nesta
 build, a Reação em Cadeia, os Corpos que Estouram e o Voto Ruína em Cadeia fazem um abate explodir e a explosão matar o

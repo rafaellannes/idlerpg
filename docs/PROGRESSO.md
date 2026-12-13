@@ -2088,3 +2088,11 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   - imagens paradas para quem pede menos movimento (`<picture>` com `prefers-reduced-motion`), cerca de 0,5 MB a mais.
 - **F10c, "A árvore dá" com ramo cheio (2026-12-13, branch `claude/f10c-tal-soma`):** a 1ª linha cortada e fora da rolagem
   em 1440 e 1366; `align-items: safe center`. Teste e capturas em `docs/auditoria/2026-12-13-f10c-tal-soma/`.
+- **F8, README regravado (2026-12-13, branch `claude/f8-readme-cadeia`):** cadeia, horda, chefe e drop gravados de novo
+  sobre o master 3b358a5d (BLQ, ESQ e curas sem borrão), a 16 quadros por segundo (antes 8 a 12, pelas rajadas do
+  screencast; `scripts/readme/tempo.ts`, 14 testes em `tests/scripts/readmeTempo.test.ts`).
+  - Laços de 3 s em 800×450: horda 2,65 MB (q 0,7), cadeia 2,94 MB, drop 2,70 MB e chefe 1,86 MB (q 0,65); o README todo
+    tem 14,9 MB (eram 15,9 MB). O drop agora é um Cinto de Placas Primoroso depois de uma cadeia de 68.
+  - A cena do drop esvazia a bolsa enquanto espera (cheia, o Primoroso era vendido sem efeito e a cena não vinha).
+  - Fica: os números de dano que ainda se empilham (com a F3). Dentro dos laços sobram o crítico "2937!" sobre "7412" na
+    cadeia (2 quadros) e um "1567" sumindo colado no "1791" no chefe (1 quadro). Regravar quando a correção entrar.

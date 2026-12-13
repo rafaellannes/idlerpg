@@ -10,8 +10,11 @@
 import { join } from 'node:path';
 import { monstersOnScreen, ROOM_CLIP, saveFrames, session, VIEW, type Cap, type CapEvent, type Shot } from './capturar';
 
-/** Guarda todos os quadros da gravação (o PNG do compositor dá cerca de 20 por segundo); o passo fica para a codificação. */
-const FPS = 30;
+/**
+ * Quadros por segundo guardados: o screencast dá de 36 a 50 no pico, e 16 cabem no orçamento de ~3 MB por laço de 3 s
+ * (os horários são espalhados antes, ver tempo.ts).
+ */
+const FPS = 16;
 
 async function enter(cap: Cap): Promise<void> {
   const play = cap.page.locator('.ab-jogar');
@@ -174,11 +177,27 @@ const scenes: Record<string, (cap: Cap) => Promise<unknown>> = {
   abertura,
   horda,
   chefe: (cap) => eventScene(cap, 'chefe', (e) => e.t === 'die' && e.tier === 3, 3000, 2600, 420000),
-  // o Primoroso fora do fogo do Redemoinho (2,5 tiles ou mais) e perto o bastante (até 7) para a heroína caber no recorte
-  drop: (cap) => eventScene(cap, 'drop', (e) => {
-    const d = Math.hypot((e.x ?? 99) - (e.hx ?? 0), (e.y ?? 99) - (e.hy ?? 0));
-    return e.t === 'drop' && e.r === 2 && d >= 2.5 && d <= 7;
-  }, 1400, 3000, 600000),
+  // o Primoroso fora do fogo do Redemoinho (2,5 tiles ou mais) e perto o bastante (até 7) para a heroína caber no recorte.
+  // Com a bolsa cheia, um Primoroso que não é melhoria é vendido na hora, sem efeito de drop (receiveItem), e ela enche em
+  // uns 80 s (7 Primorosos no primeiro minuto e meio, nenhum nos 160 s seguintes): esvaziada a cada 20 s enquanto a cena
+  // espera. Peça a peça, as mesmas que a venda em lote levaria: a venda em lote mostra um aviso no alto da sala (y 133 a
+  // 177 em 1920×1080), que entraria na gravação.
+  drop: async (cap) => {
+    const empty = async () => {
+      const bag = (await cap.state()).inventory.filter((i) => !i.locked && i.rarity < 3 && i.temper === 0);
+      for (const it of bag) await cap.cmd({ type: 'sell', itemId: it.id });
+    };
+    await empty();
+    const timer = setInterval(() => void empty().catch(() => undefined), 20000);
+    try {
+      return await eventScene(cap, 'drop', (e) => {
+        const d = Math.hypot((e.x ?? 99) - (e.hx ?? 0), (e.y ?? 99) - (e.hy ?? 0));
+        return e.t === 'drop' && e.r === 2 && d >= 2.5 && d <= 7;
+      }, 1400, 3000, 600000);
+    } finally {
+      clearInterval(timer);
+    }
+  },
   cadeia: (cap) => eventScene(cap, 'cadeia', (e) => e.t === 'chain' && (e.n ?? 0) >= 4, 2000, 2600, 300000),
   nivel,
   reforja,

@@ -1577,3 +1577,21 @@ Formato: data — decisão — por quê.
   - Cura (à direita) e "BLQ"/"ESQ" (à esquerda, na altura do dano; troca a linha de cima do registro anterior, que subia
     até o contador) procuram lugar livre: fora dos números vivos, da coluna do dano dela, do contador de abates e do selo
     "×N". Os números dos monstros que chegam depois também desviam delas.
+
+## 2026-12-13: README regravado a 16 quadros por segundo (F8)
+
+  - O screencast do Chromium entrega os quadros em rajadas de uns seis, com horários a 1–3 ms um do outro, e depois um
+    vão de ~120 ms; os quadros de uma rajada são momentos diferentes do jogo. O filtro antigo (um quadro a cada
+    1000/fps − 4 ms) guardava um por rajada, e as tomadas saíam a 8–12 por segundo. `scripts/readme/tempo.ts` espalha cada
+    rajada até o começo da seguinte e escolhe o quadro mais perto de cada ponto de uma grade regular; as cenas guardam
+    16 por segundo (`tests/scripts/readmeTempo.test.ts`, 14 testes).
+  - Clipes da arena a q 0,7 (horda) e 0,65 (chefe, drop, cadeia): com o dobro de quadros, q 0,8 passava dos 15 MB.
+    Ampliados, os números e o piso ficam iguais ao original (diferença média de 3 a 4 por canal); a 0,6 as faíscas miúdas
+    do Redemoinho somem.
+  - Cada laço de 3 s foi escolhido quadro a quadro para fugir dos números de dano que o jogo ainda empilha (decisão da
+    coordenação: entregar já e regravar quando a correção da F3 entrar). Ficam dentro dos laços: na cadeia, o crítico
+    "2937!" cobre metade do "7412" ao surgir (2 quadros, 0,12 s); no chefe, um "1567" sumindo encosta no "1791" (1 quadro).
+  - A cena do drop esvazia a bolsa a cada 20 s enquanto espera: com a bolsa cheia, um Primoroso que não é melhoria é
+    vendido na hora, sem efeito de drop (`receiveItem`), e a bolsa enche em uns 80 s (7 Primorosos no primeiro minuto e
+    meio, nenhum nos 160 s seguintes); por isso a cena não veio em duas gravações seguidas. A venda é peça a peça: a venda
+    em lote mostra um aviso no alto da sala (y 133 a 177 em 1920×1080), dentro da área gravada.
