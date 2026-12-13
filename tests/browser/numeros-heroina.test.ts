@@ -137,7 +137,8 @@ describe('números de dano na horda', () => {
 
   /** Mede quadro a quadro, com `gap` px de tela de folga mínima. */
   async function everyFrame(s: Awaited<ReturnType<typeof scene>>, label: string, n: number, gap = 0) {
-    for (let k = 0; k < n; k++) { await frames(1); s.measure(`${label} quadro ${k}`, gap); }
+    let k = 0;
+    await frames(n, () => s.measure(`${label} quadro ${k++}`, gap));
   }
 
   it('golpes seguidos no mesmo alvo não nascem sobre o anterior que ainda está sumindo', async () => {
@@ -238,6 +239,16 @@ async function scene() {
   return { feed, shown, measure, watch, overlaps, counter: () => inside().streakLabel };
 }
 
-async function frames(n: number): Promise<void> {
-  for (let k = 0; k < n; k++) await new Promise(requestAnimationFrame);
+/**
+ * Espera `n` sessenta avos de segundo do relógio da arena (o que os números usam para subir e sumir), chamando `each` a
+ * cada quadro desenhado. Contar quadros não serve: o requestAnimationFrame do Chromium segue o monitor (144 Hz em uma
+ * máquina, 60 em outra), e 60 quadros a 144 Hz não dão nem a vida de um número.
+ */
+async function frames(n: number, each?: () => void): Promise<void> {
+  const clock = arena as unknown as { time: number };
+  const until = clock.time + n / 60 - 1e-6;
+  do {
+    await new Promise(requestAnimationFrame);
+    each?.();
+  } while (clock.time < until);
 }
