@@ -34,46 +34,14 @@ describe('números e palavras sobre a heroína', () => {
   });
 
   it('bloqueio, dano recebido e cura não se cobrem, em qualquer ordem de chegada', async () => {
-    // Arrange: sala sem monstros, a heroína parada
-    await page.viewport(1000, 600);
-    host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:0;top:0;width:1000px;height:600px;background:#000';
-    document.body.append(host);
-    arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
-    const g = new Game(newGameState(5));
-    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
-    g.apply({ type: 'skipOnboarding' });
-    g.tick();
-    const run = g.run!;
-    run.mon.clear();
-    run.hero.x = 8; run.hero.y = 7;
-    run.skills.length = 0;
-    const rooms = new RoomSender();
-    const feed = (fx: FrameFx[]) => {
-      const f = buildFrame(g)!;
-      f.roomKey = `${f.roomKey}:heroina`;
-      f.fx = fx;
-      rooms.attach(f, () => roomView(g));
-      arena!.onFrame(f);
-    };
+    // Arrange
+    const { feed, overlaps, shown, measure } = await scene();
     const at = { x: 8, y: 7 };
     const block: FrameFx = { t: 'miss', kind: 'block', ...at };
     const taken: FrameFx = { t: 'hit', v: 132, dt: 'phys', crit: false, who: 'h', ...at };
     const heal: FrameFx = { t: 'heal', v: 45, ...at };
     feed([]);
     await frames(60);
-
-    const overlaps: string[] = [];
-    const shown = () => (arena as unknown as { numbers: Container }).numbers.children.filter((c) => c.visible);
-    const measure = (label: string) => {
-      const boxes = shown().map((c) => c.getBounds());
-      for (let i = 0; i < boxes.length; i++) {
-        for (let j = i + 1; j < boxes.length; j++) {
-          const a = boxes[i]!, b = boxes[j]!;
-          if (a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY) overlaps.push(`${label}: ${i} e ${j}`);
-        }
-      }
-    };
 
     // Act: juntos; o dano antes do bloqueio; o bloqueio antes do dano (medindo enquanto sobem)
     const counts: number[] = [];
@@ -91,13 +59,118 @@ describe('números e palavras sobre a heroína', () => {
     feed([block, taken, heal, { t: 'hit', v: 456, dt: 'phys', crit: true, who: 'm', ...near },
       { t: 'hit', v: 78, dt: 'fire', crit: false, who: 'm', d: 2, x: 6.5, y: 7 } as FrameFx]);
     await frames(12);
-    await page.screenshot({ element: host, path: '../../art/raw/numeros-heroina/juntos.png' });
+    await page.screenshot({ element: host!, path: '../../art/raw/numeros-heroina/juntos.png' });
 
     // Assert
     expect(counts).toEqual([3, 3, 3]);
     expect(overlaps).toEqual([]);
   });
+
+  it('duas curas seguidas viram um número só, com a soma', async () => {
+    // Arrange
+    const { feed, shown } = await scene();
+    const heal: FrameFx = { t: 'heal', v: 555, x: 8, y: 7 };
+    feed([]);
+    await frames(60);
+
+    // Act
+    feed([heal]);
+    await frames(8);
+    feed([heal]);
+    await frames(2);
+
+    // Assert: "+1110"
+    expect(shown().map((c) => c.children.length)).toEqual([5]);
+  });
+
+  it('a cura e o dano nos monstros ao lado dela não se cobrem, chegue quem chegar primeiro', async () => {
+    // Arrange: golpes em monstros logo à direita, onde a cura nasce
+    const { feed, watch, overlaps } = await scene();
+    const heal: FrameFx = { t: 'heal', v: 555, x: 8, y: 7 };
+    const hits: FrameFx[] = [
+      { t: 'hit', v: 11000, dt: 'phys', crit: false, who: 'm', x: 9.3, y: 6.8 },
+      { t: 'hit', v: 1012, dt: 'phys', crit: true, who: 'm', x: 10.2, y: 6.8 },
+    ];
+    feed([]);
+    await frames(60);
+
+    // Act
+    feed(hits);
+    await frames(6);
+    feed([heal]);
+    await watch('dano antes');
+    await frames(60);
+    feed([heal]);
+    await frames(6);
+    feed(hits);
+    await watch('cura antes');
+
+    // Assert
+    expect(overlaps).toEqual([]);
+  });
+
+  it('BLQ, ESQ, cura e dano não cobrem o contador de abates', async () => {
+    // Arrange: 14 abates longe dela acendem o contador "x14"
+    const { feed, watch, overlaps, counter } = await scene();
+    const at = { x: 8, y: 7 };
+    feed([]);
+    await frames(60);
+    for (let k = 0; k < 14; k++) { feed([{ t: 'die', kind: 'skeleton', tier: 0, x: 14, y: 4 }]); await frames(1); }
+    await frames(4);
+    const lit = counter().children.length;
+
+    // Act
+    feed([{ t: 'miss', kind: 'block', ...at }, { t: 'hit', v: 32, dt: 'phys', crit: false, who: 'h', ...at }, { t: 'heal', v: 54, ...at }]);
+    await watch('bloqueio');
+    feed([{ t: 'miss', kind: 'evade', x: 8.2, y: 7 }, { t: 'heal', v: 54, ...at }]);
+    await watch('esquiva');
+
+    // Assert
+    expect(lit).toBeGreaterThan(0);
+    expect(overlaps).toEqual([]);
+  });
 });
+
+/** Arena de verdade com a sala sem monstros e a heroína parada; `measure` anota os pares de textos que se cruzam. */
+async function scene() {
+  await page.viewport(1000, 600);
+  host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;top:0;width:1000px;height:600px;background:#000';
+  document.body.append(host);
+  arena = await Arena.create(host, { reduceFx: () => false, damageNumbers: () => 'all', testMode: false });
+  const g = new Game(newGameState(5));
+  g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'skipOnboarding' });
+  g.tick();
+  const run = g.run!;
+  run.mon.clear();
+  run.hero.x = 8; run.hero.y = 7;
+  run.skills.length = 0;
+  const rooms = new RoomSender();
+  const feed = (fx: FrameFx[]) => {
+    const f = buildFrame(g)!;
+    f.roomKey = `${f.roomKey}:heroina`;
+    f.fx = fx;
+    rooms.attach(f, () => roomView(g));
+    arena!.onFrame(f);
+  };
+  const inside = () => arena as unknown as { numbers: Container; streakLabel: Container };
+  const shown = () => inside().numbers.children.filter((c) => c.visible);
+  const overlaps: string[] = [];
+  const measure = (label: string) => {
+    const counter = inside().streakLabel;
+    const boxes = [...shown(), ...(counter.children.length && counter.alpha > 0 ? [counter] : [])].map((c) => c.getBounds());
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!, b = boxes[j]!;
+        if (a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY) overlaps.push(`${label}: ${i} e ${j}`);
+      }
+    }
+  };
+  /** Mede várias vezes enquanto os textos sobem. */
+  const watch = async (label: string) => { for (let k = 0; k < 8; k++) { await frames(3); measure(`${label} ${k}`); } };
+  return { feed, shown, measure, watch, overlaps, counter: () => inside().streakLabel };
+}
 
 async function frames(n: number): Promise<void> {
   for (let k = 0; k < n; k++) await new Promise(requestAnimationFrame);

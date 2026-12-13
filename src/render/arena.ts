@@ -46,7 +46,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, NUMBER_RISE, healBesideX, wordAboveY, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, HEAL_MERGE, NUMBER_RISE, healBesideX, heroColumn, sweptBox, wordBesideX, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
@@ -1479,12 +1479,12 @@ export class Arena {
    * `dim`: número de golpe nos monstros, que fica translúcido enquanto passa por cima do corpo da heroína (no pico, a pilha
    * de críticos escondia ela de novo, agora atrás dos números).
    */
-  private number(text: string, x: number, y: number, color: string, big: boolean, dim = false): Container {
+  private number(text: string, x: number, y: number, color: string, big: boolean, dim = false, jitter = 6): Container {
     const c = this.numberPool.take();
     this.setNumberText(c, text, color);
     const base = glyphScale(this.res, big);
     c.scale.set(base);
-    const sx = x + (this.rng.next() - 0.5) * 6;
+    const sx = x + (this.rng.next() - 0.5) * jitter;
     c.position.set(Math.round(sx), Math.round(y));
     this.liveNumbers++;
     this.addEffect(c, big ? 0.9 : 0.7, (k) => {
@@ -1552,11 +1552,34 @@ export class Arena {
     if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
     // Lugar livre: não cobrir os números vivos de outro grupo (crítico ao lado de golpe comum).
     const sc = glyphScale(this.res, st.big);
-    const at = st.kind === 'taken' ? { x: nx, y } : placeNumber(this.recentNumbers.map((r) => ({ x: r.c.x, y: r.c.y, w: r.w, h: r.h })),
-      nx, y, halfW * 2 + sc * 2, GLYPH7_HEIGHT * sc);
+    // Cura e palavras sobem: a faixa delas é reservada inteira.
+    const at = st.kind === 'taken' ? { x: nx, y } : placeNumber(this.recentNumbers.map((r) => (r.kind === 'heal' || r.kind === 'info'
+      ? { x: r.c.x, y: r.c.y + NUMBER_RISE, w: r.w, h: r.h + 2 * NUMBER_RISE } : { x: r.c.x, y: r.c.y, w: r.w, h: r.h })),
+    nx, y, halfW * 2 + sc * 2, GLYPH7_HEIGHT * sc);
     const c = this.number(shortNumber(v) + st.suffix, at.x, at.y, st.color, st.big, st.kind !== 'taken');
     this.recentNumbers.push({ x: at.x, y: at.y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix,
       w: halfW * 2 + sc * 2, h: GLYPH7_HEIGHT * sc });
+  }
+
+  /**
+   * Cura e palavras ("BLQ", "ESQ") ao lado da heroína, no primeiro lugar livre: fora dos números vivos, da coluna do dano
+   * dela, do contador de abates e do selo "×N". `hx`, `hy` = pés dela.
+   */
+  private besideHero(kind: 'heal' | 'info', text: string, x: number, hx: number, hy: number, v: number, color: string): void {
+    const sc = glyphScale(this.res, false);
+    const taken = [heroColumn(hx, hy - 14, sc), ...this.recentNumbers.map((r) => ({ x: r.c.x, y: r.c.y + sc, w: r.w, h: r.h + NUMBER_RISE }))];
+    if (this.streak >= 10 && this.streakHideT <= 0) taken.push(sweptBox(hx, hy - 40, `x${this.streak}`.length * GLYPH7_ADVANCE * sc + 2, sc));
+    if (this.badge?.visible) {
+      const b = this.badge.getLocalBounds();
+      taken.push({ x: this.badge.x, y: this.badge.y, w: b.width * this.badge.scale.x, h: b.height * this.badge.scale.y });
+    }
+    // Uma letra de folga na largura: a cura somada cresce.
+    const box = sweptBox(x, hy - 18, (text.length + 1) * GLYPH7_ADVANCE * sc, sc);
+    const at = placeNumber(taken, box.x, box.y, box.w, box.h);
+    const y = at.y - sc;
+    const c = this.number(text, at.x, y, color, false, false, 0);
+    // Na lista dos vivos, para os números dos monstros desviarem dela.
+    this.recentNumbers.push({ x: at.x, y, t: this.time, kind, c, v, depth: 0, color, suffix: '', w: box.w, h: GLYPH7_HEIGHT * sc });
   }
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {
@@ -1602,22 +1625,26 @@ export class Arena {
       case 'miss': {
         if (e.kind === 'block') this.blockFx(e.x * TILE, e.y * TILE, f);
         // Esquiva/bloqueio: no máximo um texto por meio segundo no mesmo lugar (empilhava "BLQ" sobre a heroína).
-        const mx = e.x * TILE; const my = wordAboveY(e.y * TILE - 14, glyphScale(this.res, false));
+        const mx = e.x * TILE; const my = e.y * TILE - 18;
         if ((this.opts.damageNumbers?.() ?? 'all') !== 'all' || !numberAllowed('info', false, this.liveNumbers)) break;
         if (this.recentInfo.some((r) => this.time - r.t < 0.5 && Math.abs(r.x - mx) < 12 && Math.abs(r.y - my) < 12)) break;
         this.recentInfo = [...this.recentInfo.filter((r) => this.time - r.t < 0.5), { x: mx, y: my, t: this.time }];
-        this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, INFO_COLORS.info, false);
+        const word = e.kind === 'evade' ? 'ESQ' : 'BLQ';
+        this.besideHero('info', word, wordBesideX(mx, (word.length * GLYPH7_ADVANCE * glyphScale(this.res, false)) / 2), e.x * TILE, e.y * TILE, 0, INFO_COLORS.info);
         break;
       }
       case 'heal': {
+        // Cura logo depois de outra soma no número que já sobe.
+        const last = this.recentNumbers.findLast((r) => r.kind === 'heal' && this.time - r.t <= HEAL_MERGE && r.c.parent);
+        if (last) {
+          last.v += e.v;
+          last.t = this.time;
+          this.setNumberText(last.c, `+${shortNumber(last.v)}`, INFO_COLORS.heal);
+          break;
+        }
         const text = `+${shortNumber(e.v)}`;
-        const sc = glyphScale(this.res, false);
-        const w = text.length * GLYPH7_ADVANCE * sc;
-        const x = healBesideX(e.x * TILE, w / 2);
-        const y = e.y * TILE - 18;
-        const c = this.number(text, x, y, INFO_COLORS.heal, false);
-        // Na lista dos vivos, para os números dos monstros desviarem dela.
-        this.recentNumbers.push({ x, y, t: this.time, kind: 'heal', c, v: e.v, depth: 0, color: INFO_COLORS.heal, suffix: '', w, h: GLYPH7_HEIGHT * sc });
+        const halfW = (text.length * GLYPH7_ADVANCE * glyphScale(this.res, false)) / 2;
+        this.besideHero('heal', text, healBesideX(e.x * TILE, halfW), e.x * TILE, e.y * TILE, e.v, INFO_COLORS.heal);
         break;
       }
       case 'cast':

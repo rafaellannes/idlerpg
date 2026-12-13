@@ -132,12 +132,28 @@ export const NUMBER_RISE = 10;
 /** Altura da letra na folha (render/font.ts glyph7), com a linha da sombra, em pixels da fonte. */
 const GLYPH_ROWS = 10;
 
+/** Curas que chegam neste intervalo somam no número que já está subindo (duas lado a lado viravam um borrão). */
+export const HEAL_MERGE = 0.4;
+
 /**
- * Palavras ("BLQ", "ESQ") ficam numa linha acima do dano recebido, com folga para a subida dele: numa horda um golpe é
- * bloqueado enquanto outro acerta, e o dano nascia em cima da palavra. `takenY` é onde o dano dela nasce.
+ * Palavras ("BLQ", "ESQ") ficam à esquerda dela, na altura do dano: acima dele subiam até o contador de abates, e no
+ * mesmo ponto o dano de outro golpe nascia em cima.
  */
-export function wordAboveY(takenY: number, scale: number): number {
-  return takenY - NUMBER_RISE - GLYPH_ROWS * scale - 2;
+export function wordBesideX(heroX: number, halfW: number): number {
+  return heroX - HERO_SIDE - halfW - 6;
+}
+
+/**
+ * Faixa que um texto ocupa ao longo da vida dele: da base (com a linha da sombra) até o topo da letra depois de subir.
+ * `y` é o pivô de onde ele nasce (ou está).
+ */
+export function sweptBox(x: number, y: number, w: number, scale: number): NumberBox {
+  return { x, y: y + scale, w, h: GLYPH_ROWS * scale + NUMBER_RISE };
+}
+
+/** A coluna do dano recebido, reservada mesmo sem número nela: o dano pode chegar depois da cura ou da palavra. */
+export function heroColumn(heroX: number, takenY: number, scale: number): NumberBox {
+  return sweptBox(heroX, takenY, 5 * 6 * scale + 2, scale);
 }
 
 /** A cura fica ao lado dela (à direita), fora da coluna do dano e das palavras; a folga cobre o sorteio de ±3 px. */

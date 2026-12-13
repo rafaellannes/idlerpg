@@ -1570,3 +1570,10 @@ Formato: data — decisão — por quê.
     mesma altura. A folha de letras tem todos os caracteres.
   - "BLQ"/"ESQ" ficam uma linha acima do dano recebido (com folga para a subida dele), a cura ao lado direito da
     heroína, e os números dos monstros desviam da cura (`render/numbers.ts`; `tests/browser/numeros-heroina.test.ts`).
+
+## 2026-12-13: cura e palavras ao lado da heroína sem borrão (F3, achados da F8)
+
+  - Curas com até 0,4 s entre si somam no mesmo número (`HEAL_MERGE`).
+  - Cura (à direita) e "BLQ"/"ESQ" (à esquerda, na altura do dano; troca a linha de cima do registro anterior, que subia
+    até o contador) procuram lugar livre: fora dos números vivos, da coluna do dano dela, do contador de abates e do selo
+    "×N". Os números dos monstros que chegam depois também desviam delas.
