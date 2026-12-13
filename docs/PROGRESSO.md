@@ -4,6 +4,10 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 
 ## Estado atual
 
+**2026-12-13, tensão (F1, achado D8):** golpes com aviso no chão batem o dobro (salto do cavaleiro ×3,1). 0,10–0,11 susto
+por mapa (antes 0,01) e mortes dentro da meta. Em aberto: jogar ativo não põe à frente (D2); proposta e medidas em
+`docs/propostas/tensao.md`.
+
 **Fase 1 (MVP) em construção.** Ordem pedida no design: arquitetura → Fase 1 jogável → simulador → parar e
 pedir revisão antes da Fase 2.
 

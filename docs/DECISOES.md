@@ -1537,3 +1537,9 @@ Formato: data — decisão — por quê.
   - `pages.yml` separado do `ci.yml`: publica o `dist` a cada push no `master`, sem esperar os testes (o `build` já checa
     tipos e orçamento). O usuário faz o push e liga a fonte "GitHub Actions"; passo a passo em `docs/PUBLICAR.md`.
   - `scripts/playtest/subcaminho.ts` confere o build em `/idlerpg/`. O jogo já usava caminhos relativos (`base: './'`).
+- 2026-12-13 — **Tensão: golpes avisados ×2** (`mult` de `kinds[].moves`, `bosses[]` e `circleRules.json`; 35 valores), com
+  o salto do cavaleiro em ×3,1 e não 3,4. — Achado D8: 0,01 susto por mapa. Agora 0,11 parado e 0,10 ativo (vida abaixo de
+  35%; 6 h), mortes em conteúdo vencido até 0,4/h no `balance` (sementes 1 e 3), no máximo 1 morte por herói na 1ª hora e
+  nunca no Pátio. ×2,25 passava o Martelo de 1 morte/h; somar elite, raro e chefe mais fortes matava repetido na 1ª hora; o
+  salto do cavaleiro é a maior fonte de susto e de morte. Margem pequena: o susto do ativo está no piso (0,10) e, nas
+  sementes 5 e 7, o Martelo chega a 1,4 morte/h. Trava em `tests/sim/tension.test.ts`; medida em `scripts/auditoria/tensao.ts`.
