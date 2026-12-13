@@ -1531,3 +1531,9 @@ Formato: data — decisão — por quê.
   - O balão aberto leva "Já conheço ARPG" na linha do título, para ficar mais baixo.
   - A marca do guia recolhido vai para o canto de cima à direita: no canto da barra, com 44 px de dedo, ela cobria a
     poção.
+
+## 2026-12-13: publicação no GitHub Pages (F3)
+
+  - `pages.yml` separado do `ci.yml`: publica o `dist` a cada push no `master`, sem esperar os testes (o `build` já checa
+    tipos e orçamento). O usuário faz o push e liga a fonte "GitHub Actions"; passo a passo em `docs/PUBLICAR.md`.
+  - `scripts/playtest/subcaminho.ts` confere o build em `/idlerpg/`. O jogo já usava caminhos relativos (`base: './'`).
