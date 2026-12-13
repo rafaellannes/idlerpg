@@ -46,7 +46,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, HEAL_MERGE, NUMBER_RISE, healBesideX, heroColumn, sweptBox, wordBesideX, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, HEAL_MERGE, NUMBER_GAP, numberRise, numberScale, roomMerge, healBesideX, heroColumn, sweptBox, wordBesideX, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberBox, type NumberKind, type NumberStyle, type NumberTrack } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
@@ -372,8 +372,10 @@ export class Arena {
   /** Relógio das partículas das doenças nela. */
   private ailSparkT = 0;
   /** Números de golpe vivos (onde nasceram, última soma, grupo, valor, elo e cor): somas por alvo e por aglomerado. */
-  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string; w: number; h: number }[] = [];
+  private recentNumbers: { x: number; y: number; t: number; kind: NumberKind; c: Container; v: number; depth: number; color: string; suffix: string }[] = [];
   private liveNumbers = 0;
+  /** Trajetória de cada número na tela (subida, escala), para o número novo nascer fora do caminho dos outros. */
+  private readonly tracks = new Map<Container, NumberTrack>();
   private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
   /** Clarão branco somado na tela inteira (morte de chefe; desligado em "reduzir tremidas e flashes"). */
@@ -1467,6 +1469,8 @@ export class Arena {
     }
     this.releaseGlyphs(c, i);
     c.pivot.set(Math.round(ox / 2), GLYPH7_HEIGHT);
+    const track = this.tracks.get(c);
+    if (track) track.w = (ox + 1) * track.px;
   }
 
   /** Devolve ao pool os algarismos de um número a partir do índice `from`. */
@@ -1487,14 +1491,17 @@ export class Arena {
     const sx = x + (this.rng.next() - 0.5) * jitter;
     c.position.set(Math.round(sx), Math.round(y));
     this.liveNumbers++;
-    this.addEffect(c, big ? 0.9 : 0.7, (k) => {
-      c.y = Math.round(y - NUMBER_RISE * Math.sqrt(k));
+    const track = this.trackFor(text, c.x, c.y, base, big);
+    this.tracks.set(c, track);
+    this.addEffect(c, track.life, (k) => {
+      c.y = Math.round(y - numberRise(k));
       c.alpha = (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) * (dim && numberOverHero(c.x - this.heroPx, c.y - this.heroPy) ? NUMBER_OVER_HERO_ALPHA : 1);
-      if (big) c.scale.set(k < 0.12 ? base * (1.8 - (0.8 * k) / 0.12) : base);
+      if (big) c.scale.set(base * numberScale(big, k));
     }, () => {
       this.releaseGlyphs(c, 0);
       this.numberPool.give(c);
       this.liveNumbers--;
+      this.tracks.delete(c);
       this.comboLabels.delete(c);
       const r = this.recentNumbers.findIndex((n) => n.c === c);
       if (r >= 0) this.recentNumbers.splice(r, 1);
@@ -1540,25 +1547,55 @@ export class Arena {
     // Soma no mesmo alvo (janela curta) ou, com o lugar já cheio de números do mesmo grupo, no mais perto.
     let i = findMerge(this.recentNumbers, nx, y, this.time, st.kind);
     if (i < 0 && st.kind !== 'taken') i = crowdMerge(this.recentNumbers, nx, y, st.kind);
-    const hit = i >= 0 ? this.recentNumbers[i] : undefined;
-    if (hit && hit.c.parent) {
-      hit.v += v;
-      hit.t = this.time;
-      if (st.depth > hit.depth) { hit.depth = st.depth; hit.color = st.color; }
-      this.setNumberText(hit.c, shortNumber(hit.v) + hit.suffix, hit.color);
-      hit.w = (shortNumber(hit.v) + hit.suffix).length * GLYPH7_ADVANCE * glyphScale(this.res, hit.suffix !== '') + 2;
-      return;
-    }
+    if (this.addToNumber(i, v, st)) return;
     if (!numberAllowed(st.kind, st.big, this.liveNumbers)) return;
-    // Lugar livre: não cobrir os números vivos de outro grupo (crítico ao lado de golpe comum).
-    const sc = glyphScale(this.res, st.big);
-    // Cura e palavras sobem: a faixa delas é reservada inteira.
-    const at = st.kind === 'taken' ? { x: nx, y } : placeNumber(this.recentNumbers.map((r) => (r.kind === 'heal' || r.kind === 'info'
-      ? { x: r.c.x, y: r.c.y + NUMBER_RISE, w: r.w, h: r.h + 2 * NUMBER_RISE } : { x: r.c.x, y: r.c.y, w: r.w, h: r.h })),
-    nx, y, halfW * 2 + sc * 2, GLYPH7_HEIGHT * sc);
-    const c = this.number(shortNumber(v) + st.suffix, at.x, at.y, st.color, st.big, st.kind !== 'taken');
-    this.recentNumbers.push({ x: at.x, y: at.y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix,
-      w: halfW * 2 + sc * 2, h: GLYPH7_HEIGHT * sc });
+    // Lugar livre no caminho todo: o anterior ainda subindo, o crítico vizinho e o crítico maior ao surgir.
+    const text = shortNumber(v) + st.suffix;
+    const track = this.trackFor(text, nx + (this.rng.next() - 0.5) * 6, y, glyphScale(this.res, st.big), st.big);
+    let at = placeNumber(track, this.liveTracks(), this.fixedBoxes());
+    if (!at) {
+      // Sem lugar: soma no número do mesmo grupo mais perto que ainda é novo.
+      if (this.addToNumber(roomMerge(this.recentNumbers.map((r) => this.tracks.get(r.c)?.born ?? -1), this.recentNumbers, nx, y, this.time, st.kind), v, st)) return;
+      // Golpe comum fica sem número (encavalado não se lia mesmo); crítico e dano nela aparecem sempre, acima.
+      if (!st.big && st.kind !== 'taken') return;
+      at = { x: track.x, y: y - 3 * (GLYPH7_HEIGHT * track.px + NUMBER_GAP) };
+    }
+    const c = this.number(text, at.x, at.y, st.color, st.big, st.kind !== 'taken', 0);
+    // Na lista vale o alvo (nx, y), não o lugar achado: é pelo alvo que os próximos golpes somam.
+    this.recentNumbers.push({ x: nx, y, t: this.time, kind: st.kind, c, v, depth: st.depth, color: st.color, suffix: st.suffix });
+  }
+
+  /** Soma `v` no número `i` da lista, se ele ainda está na tela. */
+  private addToNumber(i: number, v: number, st: NumberStyle): boolean {
+    const hit = i >= 0 ? this.recentNumbers[i] : undefined;
+    if (!hit || !hit.c.parent) return false;
+    hit.v += v;
+    hit.t = this.time;
+    if (st.depth > hit.depth) { hit.depth = st.depth; hit.color = st.color; }
+    this.setNumberText(hit.c, shortNumber(hit.v) + hit.suffix, hit.color);
+    return true;
+  }
+
+  private trackFor(text: string, x: number, y: number, px: number, big: boolean): NumberTrack {
+    return { x: Math.round(x), y: Math.round(y), w: (text.length * GLYPH7_ADVANCE + 1) * px, px, born: this.time, life: big ? 0.9 : 0.7, big };
+  }
+
+  private liveTracks(): NumberTrack[] {
+    const out: NumberTrack[] = [];
+    for (const [c, t] of this.tracks) if (c.visible) out.push(t);
+    return out;
+  }
+
+  /** O que não se mexe em volta dela: o contador de abates e o selo "×N". */
+  private fixedBoxes(): NumberBox[] {
+    const out: NumberBox[] = [];
+    const sc = glyphScale(this.res, false);
+    if (this.streak >= 10 && this.streakHideT <= 0) out.push(sweptBox(this.heroPx, this.heroPy - 40, `x${this.streak}`.length * GLYPH7_ADVANCE * sc + 2, sc));
+    if (this.badge?.visible) {
+      const b = this.badge.getLocalBounds();
+      out.push({ x: this.badge.x, y: this.badge.y, w: b.width * this.badge.scale.x, h: b.height * this.badge.scale.y });
+    }
+    return out;
   }
 
   /**
@@ -1567,19 +1604,13 @@ export class Arena {
    */
   private besideHero(kind: 'heal' | 'info', text: string, x: number, hx: number, hy: number, v: number, color: string): void {
     const sc = glyphScale(this.res, false);
-    const taken = [heroColumn(hx, hy - 14, sc), ...this.recentNumbers.map((r) => ({ x: r.c.x, y: r.c.y + sc, w: r.w, h: r.h + NUMBER_RISE }))];
-    if (this.streak >= 10 && this.streakHideT <= 0) taken.push(sweptBox(hx, hy - 40, `x${this.streak}`.length * GLYPH7_ADVANCE * sc + 2, sc));
-    if (this.badge?.visible) {
-      const b = this.badge.getLocalBounds();
-      taken.push({ x: this.badge.x, y: this.badge.y, w: b.width * this.badge.scale.x, h: b.height * this.badge.scale.y });
-    }
     // Uma letra de folga na largura: a cura somada cresce.
-    const box = sweptBox(x, hy - 18, (text.length + 1) * GLYPH7_ADVANCE * sc, sc);
-    const at = placeNumber(taken, box.x, box.y, box.w, box.h);
-    const y = at.y - sc;
-    const c = this.number(text, at.x, y, color, false, false, 0);
+    const track = this.trackFor(`${text} `, x, hy - 18, sc, false);
+    const at = placeNumber(track, this.liveTracks(), [heroColumn(hx, hy - 14, sc), ...this.fixedBoxes()])
+      ?? { x, y: track.y - 3 * (GLYPH7_HEIGHT * sc + NUMBER_GAP) };
+    const c = this.number(text, at.x, at.y, color, false, false, 0);
     // Na lista dos vivos, para os números dos monstros desviarem dela.
-    this.recentNumbers.push({ x: at.x, y, t: this.time, kind, c, v, depth: 0, color, suffix: '', w: box.w, h: GLYPH7_HEIGHT * sc });
+    this.recentNumbers.push({ x: at.x, y: at.y, t: this.time, kind, c, v, depth: 0, color, suffix: '' });
   }
 
   private spawnFx(e: FrameFx, f: FrameSnapshot): void {

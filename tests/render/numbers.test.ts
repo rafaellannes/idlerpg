@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { CROWD_MAX, CROWD_RADIUS, HARD_MAX, HERO_SIDE, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, awayFromHero, boxesOverlap, chainColor, contrastRatio, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type RecentNumber } from '../../src/render/numbers';
+import { CROWD_MAX, CROWD_RADIUS, HARD_MAX, HERO_SIDE, INFO_COLORS, INFO_MAX, MAX_NUMBERS, NUMBER_OUTLINE, awayFromHero, boxesOverlap, chainColor, contrastRatio, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, NUMBER_GAP, numbersCollide, placeNumber, roomMerge, trackBox, type NumberTrack, type NumberKind, type RecentNumber } from '../../src/render/numbers';
 
 describe('glyphScale', () => {
   it('deve pôr cada pixel da fonte num número inteiro de pixels da tela (nítido em qualquer resolução)', async () => {
@@ -228,27 +228,81 @@ describe('awayFromHero', () => {
   });
 });
 
+/** Número comum parado no instante 0, com letra de 1 px. */
+const track = (over: Partial<NumberTrack> = {}): NumberTrack => ({ x: 100, y: 50, w: 24, px: 1, born: 0, life: 0.7, big: false, ...over });
+
 describe('placeNumber', () => {
   it('deve deixar o número no lugar quando não cobre ninguém', () => {
     // Act + Assert
-    expect(placeNumber([{ x: 100, y: 50, w: 12, h: 9 }], 140, 50, 12, 9)).toEqual({ x: 140, y: 50 });
+    expect(placeNumber(track({ x: 140 }), [track()])).toEqual({ x: 140, y: 50 });
   });
 
-  it('deve subir uma altura o número que cairia em cima de outro ("3 5 3!" encavalados)', () => {
+  it('deve subir o número que cairia em cima de outro ("3 5 3!" encavalados), com folga', () => {
+    // Act: nasce junto do outro
+    const at = placeNumber(track({ x: 102 }), [track()]);
+
+    // Assert: uma altura de letra mais a folga acima
+    expect(at).toEqual({ x: 102, y: 50 - 10 - NUMBER_GAP });
+  });
+
+  it('não deve aceitar o lugar que só está livre agora: o novo sobe depressa e alcança o anterior', () => {
+    // Arrange: o anterior nasceu há 0,45 s e já quase parou de subir
+    const old = track({ born: -0.45 });
+    const now = trackBox(old, 0);
+
+    // Act: um lugar logo abaixo dele, livre neste instante
+    const under = track({ y: now.y + 10 + 2 * NUMBER_GAP });
+
+    // Assert
+    expect(boxesOverlap(trackBox(under, 0), now)).toBe(false);
+    expect(numbersCollide(under, old)).toBe(true);
+  });
+
+  it('o crítico reserva o tamanho em que nasce, maior que o final', () => {
+    // Arrange: vizinho ao lado, com folga para o tamanho final do crítico
+    const side = track({ x: 100 + 24 + NUMBER_GAP + 1 });
+
     // Act + Assert
-    expect(placeNumber([{ x: 100, y: 50, w: 12, h: 9 }], 102, 50, 12, 9)).toEqual({ x: 102, y: 41 });
+    expect(numbersCollide(track({ big: true, life: 0.9 }), side)).toBe(true);
+    expect(numbersCollide(track(), side)).toBe(false);
   });
 
-  it('nunca deve deixar o número novo cruzando um vivo quando acha lugar livre', async () => {
-    const box = fc.record({ x: fc.integer({ min: 0, max: 320 }), y: fc.integer({ min: 0, max: 192 }), w: fc.integer({ min: 4, max: 30 }), h: fc.integer({ min: 4, max: 16 }) });
-    await fc.assert(fc.property(fc.array(box), box, (live, n) => {
-      // Act
-      const at = placeNumber(live, n.x, n.y, n.w, n.h);
+  it('não conta o número já quase apagado', () => {
+    // Act + Assert
+    expect(placeNumber(track(), [track({ born: -0.65 })])).toEqual({ x: 100, y: 50 });
+  });
 
-      // Assert: ou o lugar é livre, ou é o recurso de três alturas acima.
-      const placed = { ...at, w: n.w, h: n.h };
-      const fallback = at.x === n.x && at.y === n.y - 3 * n.h;
-      expect(fallback || !live.some((o) => boxesOverlap(placed, o))).toBe(true);
+  it('não põe o número em cima do que fica parado (contador, selo)', () => {
+    // Act
+    const at = placeNumber(track(), [], [{ x: 100, y: 50, w: 20, h: 20 }])!;
+
+    // Assert
+    expect(at).not.toEqual({ x: 100, y: 50 });
+  });
+
+  it('nunca deve dar um lugar que cruze um vivo em algum instante', async () => {
+    const any = fc.record({
+      x: fc.integer({ min: 0, max: 320 }), y: fc.integer({ min: 0, max: 192 }), w: fc.integer({ min: 4, max: 36 }),
+      px: fc.constantFrom(0.5, 1), born: fc.double({ min: -0.9, max: 0, noNaN: true }), life: fc.constantFrom(0.7, 0.9), big: fc.boolean(),
+    });
+    await fc.assert(fc.property(fc.array(any, { maxLength: 16 }), any, (live, raw) => {
+      // Act
+      const n = { ...raw, born: 0 };
+      const at = placeNumber(n, live);
+
+      // Assert: sem lugar (null) ou livre de todos
+      expect(at === null || !live.some((o) => numbersCollide({ ...n, ...at }, o))).toBe(true);
     }));
+  });
+});
+
+describe('roomMerge', () => {
+  const recent: RecentNumber[] = [{ x: 100, y: 50, t: 0, kind: 'phys' }, { x: 130, y: 50, t: 0, kind: 'phys' }, { x: 101, y: 50, t: 0, kind: 'taken' }];
+
+  it('sem lugar, soma no número novo do mesmo grupo mais perto; nunca no que já está sumindo ou longe', () => {
+    // Act + Assert
+    expect(roomMerge([1, 1, 1], recent, 104, 50, 1.1, 'phys')).toBe(0);
+    expect(roomMerge([0, 1, 1], recent, 104, 50, 1.1, 'phys')).toBe(1);
+    expect([roomMerge([0, 0, 0], recent, 104, 50, 1.1, 'phys'), roomMerge([1, 1, 1], recent, 300, 50, 1.1, 'phys')]).toEqual([-1, -1]);
   });
 });

@@ -1595,3 +1595,11 @@ Formato: data — decisão — por quê.
     vendido na hora, sem efeito de drop (`receiveItem`), e a bolsa enche em uns 80 s (7 Primorosos no primeiro minuto e
     meio, nenhum nos 160 s seguintes); por isso a cena não veio em duas gravações seguidas. A venda é peça a peça: a venda
     em lote mostra um aviso no alto da sala (y 133 a 177 em 1920×1080), dentro da área gravada.
+## 2026-12-13: número novo nasce fora do caminho dos outros (F3, achado da F8)
+
+  - O lugar livre considera a vida toda de cada número (subida, crítico a 1,8× ao surgir) e uma folga de 2 px; vale
+    também para o dano recebido, a cura e as palavras (`numbersCollide`, `placeNumber`). Quase apagado (últimos 10% da
+    vida) não conta.
+  - O número vai no máximo uma largura de lado e duas alturas acima: mais longe não lia como do alvo. Sem lugar, soma num
+    número novo do mesmo grupo por perto (`roomMerge`); sem ninguém, o golpe comum fica sem número e o crítico e o dano
+    nela aparecem três alturas acima.

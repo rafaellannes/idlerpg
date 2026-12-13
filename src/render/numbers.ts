@@ -124,6 +124,26 @@ export function crowdMerge(live: readonly { x: number; y: number; kind: NumberKi
   return near >= CROWD_MAX ? best : -1;
 }
 
+/** Distância máxima para somar por falta de lugar. */
+export const ROOM_RADIUS = 2 * CROWD_RADIUS;
+
+/**
+ * Sem lugar livre para nascer: índice do número do mesmo grupo mais perto que ainda está na idade de soma (HEAL_MERGE;
+ * `born[i]` = quando ele nasceu), ou -1.
+ */
+export function roomMerge(born: readonly number[], recent: readonly RecentNumber[], x: number, y: number, t: number, kind: NumberKind): number {
+  const g = numberGroup(kind);
+  let best = -1;
+  let bestD = ROOM_RADIUS;
+  for (let i = 0; i < recent.length; i++) {
+    const r = recent[i]!;
+    if (numberGroup(r.kind) !== g || t - born[i]! > HEAL_MERGE) continue;
+    const d = Math.hypot(r.x - x, r.y - y);
+    if (d <= bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
 /** Folga entre o lado do corpo da heroína e a borda do número afastado. */
 export const HERO_SIDE = 14;
 
@@ -207,18 +227,68 @@ export function boxesOverlap(a: NumberBox, b: NumberBox): boolean {
   return Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y - a.h < b.y && b.y - b.h < a.y;
 }
 
-/** Tentativas de lugar, na ordem: o próprio, uma e duas alturas acima, os lados e os lados acima. */
-const PLACE_TRIES: readonly (readonly [number, number])[] = [[0, 0], [0, -1], [0, -2], [-1, 0], [1, 0], [-1, -1], [1, -1]];
+/** Folga mínima entre dois números, em pixels lógicos (sem ela "1893!" e "586!" liam como um número só). */
+export const NUMBER_GAP = 2;
+
+/** Crítico: nasce maior (1,8×) e encolhe no primeiro 1/8 da vida. */
+export function numberScale(big: boolean, k: number): number {
+  return big && k < 0.12 ? 1.8 - (0.8 * k) / 0.12 : 1;
+}
+
+/** Altura já subida na fração `k` da vida. */
+export function numberRise(k: number): number {
+  return NUMBER_RISE * Math.sqrt(k);
+}
+
+/** Um número na tela ao longo da vida: `x`, `y` = pivô onde nasceu; `w` e `px` (pixel da fonte) já na escala final. */
+export interface NumberTrack { x: number; y: number; w: number; px: number; born: number; life: number; big: boolean }
+
+/** A caixa dele no instante `at` (s). */
+export function trackBox(n: NumberTrack, at: number): NumberBox {
+  const k = Math.min(1, Math.max(0, (at - n.born) / n.life));
+  const s = numberScale(n.big, k);
+  return { x: n.x, y: n.y - numberRise(k) + n.px * s, w: n.w * s, h: GLYPH_ROWS * n.px * s };
+}
+
+/** Instantes conferidos depois do nascimento (s), mais juntos no começo, onde o crítico encolhe e a subida é rápida. */
+const PLACE_INSTANTS = [0, 0.03, 0.07, 0.11, 0.17, 0.26, 0.38, 0.52, 0.7];
+/** Fração da vida em que o número já está quase apagado e não conta mais como obstáculo. */
+const FADED = 0.9;
+
+/** O número `n`, nascendo agora, cruza `o` (ou fica sem a folga) em algum instante em que os dois estão visíveis? */
+export function numbersCollide(n: NumberTrack, o: NumberTrack): boolean {
+  for (const d of PLACE_INSTANTS) {
+    const at = n.born + d;
+    if (d >= n.life * FADED || at - o.born >= o.life * FADED) break;
+    if (boxesOverlap(padded(trackBox(n, at)), trackBox(o, at))) return true;
+  }
+  return false;
+}
+
+/** A caixa crescida da folga para todos os lados. */
+function padded(b: NumberBox): NumberBox {
+  return { x: b.x, y: b.y + NUMBER_GAP, w: b.w + 2 * NUMBER_GAP, h: b.h + 2 * NUMBER_GAP };
+}
 
 /**
- * Lugar para um número novo onde ele não cubra os vivos (um crítico e um golpe comum de alvos vizinhos não somam, porque
- * são grupos diferentes, e ficavam um em cima do outro: "3 5 3!"). Sem lugar livre, sobe três alturas.
+ * Tentativas de lugar, na ordem (em larguras e alturas do número): o próprio, acima, os lados e abaixo. Nada a mais de uma
+ * largura de lado nem de duas alturas acima: mais longe, o número não lia como do alvo.
  */
-export function placeNumber(live: readonly NumberBox[], x: number, y: number, w: number, h: number): { x: number; y: number } {
+const PLACE_TRIES: readonly (readonly [number, number])[] = [[0, 0], [0, -1], [0, -2], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, 1]];
+
+/**
+ * Primeiro lugar em que o número novo não cruza nenhum vivo (contando a subida de todos) nem as caixas paradas `fixed`
+ * (contador de abates, selo, coluna do dano), ou null quando não há.
+ */
+export function placeNumber(n: NumberTrack, live: readonly NumberTrack[], fixed: readonly NumberBox[] = []): { x: number; y: number } | null {
+  const stepX = n.w + NUMBER_GAP;
+  const stepY = GLYPH_ROWS * n.px + NUMBER_GAP;
   for (const [dx, dy] of PLACE_TRIES) {
-    const b = { x: x + dx * w, y: y + dy * h, w, h };
-    if (!live.some((o) => boxesOverlap(b, o))) return { x: b.x, y: b.y };
+    const t = { ...n, x: n.x + dx * stepX, y: n.y + dy * stepY };
+    const swept = padded(sweptBox(t.x, t.y, t.w, t.px));
+    if (fixed.some((o) => boxesOverlap(swept, o))) continue;
+    if (!live.some((o) => numbersCollide(t, o))) return { x: t.x, y: t.y };
   }
-  return { x, y: y - 3 * h };
+  return null;
 }
 

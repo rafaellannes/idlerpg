@@ -131,6 +131,71 @@ describe('números e palavras sobre a heroína', () => {
   });
 });
 
+/** F8 (nota f8-borrao-numeros-alvo): número novo nascendo em cima de outro ainda na tela, quando a horda aperta. */
+describe('números de dano na horda', () => {
+  const hit = (v: number, x: number, y: number, crit = false, who: 'h' | 'm' = 'm'): FrameFx => ({ t: 'hit', v, dt: 'phys', crit, who, x, y });
+
+  /** Mede quadro a quadro, com `gap` px de tela de folga mínima. */
+  async function everyFrame(s: Awaited<ReturnType<typeof scene>>, label: string, n: number, gap = 0) {
+    for (let k = 0; k < n; k++) { await frames(1); s.measure(`${label} quadro ${k}`, gap); }
+  }
+
+  it('golpes seguidos no mesmo alvo não nascem sobre o anterior que ainda está sumindo', async () => {
+    // Arrange
+    const s = await scene();
+    s.feed([]);
+    await frames(60);
+
+    // Act: depois da janela de soma, com o primeiro número ainda na tela (monstro, crítico, e dano nela andando)
+    for (const [label, crit, who, x] of [['monstro', false, 'm', 12], ['chefe', true, 'm', 12], ['nela', false, 'h', 8]] as const) {
+      for (const wait of [21, 30]) {
+        s.feed([hit(4179, x, 5, crit, who)]);
+        await everyFrame(s, `${label} ${wait} a`, wait);
+        s.feed([hit(1567, x + 0.3, 5, crit, who)]);
+        await everyFrame(s, `${label} ${wait} b`, 30);
+        await frames(60);
+      }
+    }
+
+    // Assert
+    expect(s.overlaps).toEqual([]);
+  });
+
+  it('críticos de alvos vizinhos ficam com folga entre eles', async () => {
+    // Arrange
+    const s = await scene();
+    s.feed([]);
+    await frames(60);
+
+    // Act
+    s.feed([hit(1893, 12, 5, true), hit(586, 13.3, 5, true)]);
+    await everyFrame(s, 'par', 40, 2);
+
+    // Assert
+    expect(s.shown().length).toBeLessThanOrEqual(2);
+    expect(s.overlaps).toEqual([]);
+  });
+
+  it('o crítico, maior ao surgir, não cobre o número vizinho', async () => {
+    // Arrange
+    const s = await scene();
+    s.feed([]);
+    await frames(60);
+
+    // Act: o vizinho em várias distâncias e alturas (em algumas o lugar só serve depois que o crítico encolhe)
+    for (const [dx, dy] of [[1.4, 0], [1.7, 0], [2, 0], [2.3, 0], [2.6, 0], [0, 0.9], [1, 0.7], [-2, 0]] as const) {
+      s.feed([hit(7412, 12, 5)]);
+      await frames(8);
+      s.feed([hit(2937, 12 + dx, 5 + dy, true)]);
+      await everyFrame(s, `surgindo ${dx},${dy}`, 14);
+      await frames(60);
+    }
+
+    // Assert
+    expect(s.overlaps).toEqual([]);
+  });
+});
+
 /** Arena de verdade com a sala sem monstros e a heroína parada; `measure` anota os pares de textos que se cruzam. */
 async function scene() {
   await page.viewport(1000, 600);
@@ -157,13 +222,14 @@ async function scene() {
   const inside = () => arena as unknown as { numbers: Container; streakLabel: Container };
   const shown = () => inside().numbers.children.filter((c) => c.visible);
   const overlaps: string[] = [];
-  const measure = (label: string) => {
+  const measure = (label: string, gap = 0) => {
     const counter = inside().streakLabel;
-    const boxes = [...shown(), ...(counter.children.length && counter.alpha > 0 ? [counter] : [])].map((c) => c.getBounds());
+    // o número quase apagado (últimos décimos da vida) não conta
+    const boxes = [...shown().filter((c) => c.alpha >= 0.25), ...(counter.children.length && counter.alpha > 0 ? [counter] : [])].map((c) => c.getBounds());
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]!, b = boxes[j]!;
-        if (a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY) overlaps.push(`${label}: ${i} e ${j}`);
+        if (a.minX < b.maxX + gap && b.minX < a.maxX + gap && a.minY < b.maxY + gap && b.minY < a.maxY + gap) overlaps.push(`${label}: ${i} e ${j}`);
       }
     }
   };
