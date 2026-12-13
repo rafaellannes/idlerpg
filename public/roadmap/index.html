@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap do Oathbrand</title>
+<meta name="description" content="O que já dá para jogar na versão de teste do Oathbrand e o que vem depois, na ordem em que deve chegar.">
+<meta name="theme-color" content="#07050a">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="preload" href="fontes/jacquard12.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/alegreya-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Página estática do roadmap: HTML e CSS à mão, com as fontes e a arte do próprio jogo (copiadas de src/assets para
+   esta pasta, porque os arquivos do build do jogo têm hash no nome). A cena é a da abertura do jogo, em escala inteira. */
+@font-face { font-family: 'Jacquard 12'; src: url('fontes/jacquard12.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('fontes/alegreya-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya SC'; src: url('fontes/alegreya-sc-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+:root {
+  --fundo: #07050a;
+  --osso: #e8d8bc;
+  --pedra: #9a8aa6;
+  --pedra-clara: #b8aec2;
+  --ferro: #4a3d5c;
+  --ferro-claro: #6e5f80;
+  --bronze: #c4894a;
+  --bronze-claro: #dca468;
+  --chama: #ffc04a;
+  --brasa: #f07a24;
+  --ciano: #6fd8ff;
+  /* pixels de tela por pixel da arte (a cena, o letreiro e os braseiros) */
+  --k: 1;
+  --t-titulo: 'Jacquard 12', 'Alegreya SC', Georgia, serif;
+  --t-nome: 'Alegreya SC', 'Palatino Linotype', Georgia, serif;
+  --t-texto: 'Alegreya', 'Palatino Linotype', Georgia, serif;
+}
+@media (min-width: 1100px) { :root { --k: 2; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fundo); color: var(--osso); font-synthesis: none; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 17px/1.6 var(--t-texto); }
+@media (min-width: 720px) { body { font-size: 18px; } }
+img { display: block; }
+a { color: var(--chama); text-underline-offset: 3px; }
+a:hover { color: #fff2b0; }
+:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+
+.pagina { width: min(100%, 1240px); margin: 0 auto; padding: 0 8px 48px; }
+@media (min-width: 720px) { .pagina { padding: 24px 24px 64px; } }
+
+/* ---------- topo: a cena da abertura e o título ---------- */
+.topo { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 720px) { .topo { flex-direction: row; align-items: center; gap: 40px; } }
+.janela-cena { display: flex; justify-content: center; overflow: hidden; }
+@media (min-width: 720px) { .janela-cena { flex: none; } }
+.cena { position: relative; flex: none; width: calc(344px * var(--k)); height: calc(192px * var(--k));
+  background: url('arte/abertura-fundo.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.cena .letreiro { position: absolute; left: 50%; top: calc(6px * var(--k)); width: calc(163px * 2); height: calc(36px * 2);
+  transform: translateX(-50%); image-rendering: pixelated; }
+.quadros { position: absolute; background-repeat: no-repeat; background-size: 800% 100%; image-rendering: pixelated;
+  animation: quadros 1.2s steps(8, jump-none) infinite; }
+.cena .heroina { left: calc(112px * var(--k)); top: calc(74px * var(--k)); width: calc(96px * var(--k)); height: calc(96px * var(--k));
+  background-image: url('arte/abertura-heroina.png'); }
+.cena .braseiro { left: calc(62px * var(--k)); top: calc(104px * var(--k)); width: calc(64px * var(--k)); height: calc(64px * var(--k));
+  background-image: url('arte/abertura-braseiro.png'); animation-duration: 0.72s; }
+/* abaixo de 344 px a cena é cortada dos lados; o letreiro em 2× perderia as pontas, então fica em 1× */
+@media (max-width: 343px) { .cena .letreiro { width: 163px; height: 36px; top: 10px; } }
+@keyframes quadros { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+.abre { max-width: 34em; padding: 0 8px; }
+@media (min-width: 720px) { .abre { padding: 0; } }
+h1 { font: 48px/1 var(--t-titulo); color: var(--chama); text-shadow: 0 3px 0 #2a0e08; }
+@media (min-width: 1100px) { h1 { font-size: 96px; } }
+.abre p { margin: 12px 0 20px; color: var(--osso); }
+
+.botao { display: inline-flex; align-items: center; min-height: 56px; padding: 0 12px; border: 14px solid transparent;
+  border-image: url('arte/botao-brasa.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated;
+  font: 22px/1 var(--t-nome); color: #fff0dc; text-shadow: 1px 1px 0 #2a0e08; text-decoration: none; }
+.botao:hover { color: #fff0dc; border-image-source: url('arte/botao-brasa-claro.png'); }
+.botao:active { border-image-source: url('arte/botao-brasa-baixo.png'); }
+.botao:focus-visible { outline-offset: 0; }
+
+/* ---------- a trilha de braseiros ---------- */
+.trilha { list-style: none; margin: 32px 0 0; padding: 0; }
+/* sem o trilho, a moldura acompanha a medida do texto (66ch) em vez de esticar até a borda da tela */
+@media (max-width: 1099px) { .trilha { max-width: 760px; } }
+.etapa { position: relative; padding-bottom: 32px; }
+.etapa:last-child { padding-bottom: 0; }
+.cartao { padding: 8px 16px 12px; }
+.cabeca { display: flex; align-items: flex-end; gap: 12px; }
+h2 { font: 36px/1 var(--t-titulo); color: var(--bronze); padding-bottom: 4px; }
+.agora h2 { color: var(--chama); }
+.fase-3 h2 { color: var(--pedra); }
+h3 { font: 20px/1.3 var(--t-nome); color: var(--bronze-claro); margin: 20px 0 4px; }
+.cartao > p { margin: 8px 0 0; max-width: 66ch; color: var(--pedra-clara); }
+.cartao ul { list-style: none; margin: 8px 0 0; padding: 0; max-width: 66ch; }
+.cartao li { position: relative; padding-left: 20px; margin-top: 6px; }
+.cartao li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; background: var(--ferro-claro); }
+.agora li::before { background: var(--brasa); }
+.fase-3 li::before { background: none; border: 2px solid var(--ferro); }
+b { font-weight: 400; color: #fff0dc; }
+.agora b { color: var(--chama); }
+
+/* Peso da moldura = quanto aquilo já é certo: a janela de ferro no que já se joga, a célula no que está decidido, só um
+   traço tracejado na ideia de longe. */
+.agora .cartao { border: solid 14px; border-image: url('arte/janela.png') 14 fill / 14px / 0 stretch; image-rendering: pixelated; }
+.decidido .cartao { border: 19px solid; border-image: url('arte/celula.png') 19 / 19px / 0 round; background: #292e32 padding-box;
+  image-rendering: pixelated; }
+.fase-3 .cartao { border: 2px dashed var(--ferro); padding: 12px 18px 16px; }
+.fase-3 .cartao > p, .fase-3 li { color: var(--pedra-clara); }
+@media (min-width: 720px) {
+  .agora .cartao { border-width: 28px; border-image-width: 28px; padding: 0 16px 4px; }
+  .cartao { padding: 4px 20px 12px; }
+}
+
+/* O braseiro de cada etapa: aceso no que já se joga; nos outros só a bacia, mais fria quanto mais longe. */
+.marco { flex: none; image-rendering: pixelated; }
+.marco.aceso { position: relative; width: calc(64px * var(--k)); height: calc(64px * var(--k)); }
+.marco.aceso .quadros { inset: 0; background-image: url('arte/abertura-braseiro.png'); animation-duration: 0.72s; }
+.marco.bacia { width: calc(64px * var(--k)); height: calc(42px * var(--k)); background: url('arte/abertura-braseiro.png') no-repeat
+  0 calc(-22px * var(--k)) / calc(512px * var(--k)) calc(64px * var(--k)); }
+.fase-1 .marco.bacia { filter: grayscale(0.8) brightness(0.85); }
+.fase-2 .marco.bacia { filter: grayscale(1) brightness(0.7); }
+.fase-3 .marco.bacia { filter: grayscale(1) brightness(0.5); }
+
+/* Telas largas: o trilho de ferro desce do braseiro da cena (x = 94 da arte), e o braseiro de cada etapa fica nele. */
+@media (min-width: 1100px) {
+  .trilha { margin-top: 8px; padding-left: calc(62px * var(--k)); }
+  .etapa { display: grid; grid-template-columns: calc(64px * var(--k)) minmax(0, 680px); column-gap: 32px; padding-bottom: 48px; }
+  .etapa::before { content: ''; position: absolute; left: calc(32px * var(--k) - 3px); top: 0; bottom: 0; width: 6px;
+    background: var(--ferro); border-inline: 2px solid #1b1424; }
+  .agora::before { top: -8px; background: var(--brasa); border-color: #6a1a10; }
+  /* da Fase 2 para a Fase 3 o trilho é tracejado: ainda não se sabe o caminho; ele chega até a bacia da última etapa */
+  .fase-2::before, .fase-3::before { background: none; border-inline: 0; border-left: 4px dashed var(--ferro); left: calc(32px * var(--k) - 2px); }
+  .fase-3::before { bottom: auto; height: 32px; }
+  .cabeca { display: block; }
+  .cabeca .marco { position: absolute; left: 0; top: 0; z-index: 1; }
+  .agora .cabeca .marco { display: none; }
+  .decidido .cabeca .marco, .fase-3 .cabeca .marco { top: 22px; }
+  .cartao { grid-column: 2; }
+  h2 { padding-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .quadros { animation: none; } }
+
+/* ---------- rodapé ---------- */
+.rodape { margin-top: 56px; padding: 0 8px; color: var(--pedra); font-size: 16px; }
+@media (min-width: 1100px) { .rodape { padding-left: calc(62px * var(--k) + 64px * var(--k) + 32px); } }
+.rodape ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; font-family: var(--t-nome); }
+.rodape a { display: inline-block; padding: 10px 0; }
+.rodape p { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div class="janela-cena">
+      <div class="cena" role="img" aria-label="A heroína do jogo ao lado de um braseiro aceso, no pátio em ruínas de um castelo, à noite">
+        <div class="quadros braseiro"></div>
+        <div class="quadros heroina"></div>
+        <img class="letreiro" src="arte/abertura-logo.png" width="326" height="72" alt="">
+      </div>
+    </div>
+    <div class="abre">
+      <h1>Roadmap</h1>
+      <p>O que já dá para jogar no Oathbrand e o que vem depois, na ordem em que deve chegar. Não há datas: a ordem
+        muda com o retorno de quem joga.</p>
+      <a class="botao" href="../">Jogar no navegador</a>
+    </div>
+  </header>
+
+  <main>
+    <ol class="trilha">
+      <li class="etapa agora">
+        <section class="cartao" aria-labelledby="t-agora">
+          <div class="cabeca">
+            <span class="marco aceso" aria-hidden="true"><span class="quadros"></span></span>
+            <h2 id="t-agora">Agora: versão de teste</h2>
+          </div>
+          <p>Tudo isto já está no jogo, de graça, sem instalar e sem conta, no computador e no celular.</p>
+          <h3>Já dá para jogar</h3>
+          <ul>
+            <li><b>O Guerreiro</b>, com 12 skills: você leva 4 na barra e sobe cada uma até o rank 10.</li>
+            <li><b>Pátio em Cinzas e Salão da Geada</b>, cada zona com o seu chefe e golpes que aparecem marcados no chão
+              antes de cair.</li>
+            <li><b>Círculos Infernais I a X</b>: cada Círculo tem uma regra própria e paga mais loot, e o Fervor aperta a
+              dificuldade aos poucos, sozinho ou na sua mão.</li>
+            <li><b>Doenças</b>: nos Círculos a heroína pode sair queimando, sangrando ou congelada, e o Antídoto no cinto
+              resolve.</li>
+            <li><b>Ruptura</b>: junte Lascas nos mapas, forje o Coração e enfrente o Covil.</li>
+            <li><b>Loot em quatro raridades</b>, Comum, Encantado, Primoroso e Abrasado, com um filtro que decide o que
+              fica, o que vende e o que vira Cinza Arcana.</li>
+            <li><b>Bancada</b>: Óleo de Polimento, Pedra de Ascensão, Martelo de Reforja, o Grampo para segurar um afixo,
+              Afinar, Têmpera de 0 a 5 e o Crisol.</li>
+            <li><b>Talentos</b> em três ramos, <b>Votos</b> que mudam a build inteira (Pacto de Sangue, Ruína em Cadeia,
+              Bastião, Mão Firme, Pira Adormecida) e <b>Insígnias</b> encaixadas nas skills.</li>
+            <li><b>Mercador</b>: estoque que muda, o Mercador Errante, apostas, trocas e desmanche de muitos itens de uma
+              vez.</li>
+            <li><b>A heroína joga sozinha</b>: avança, recua quando aperta, bebe as poções do cinto na regra que você
+              escolher e veste o que cair melhor.</li>
+            <li>O progresso fica salvo no próprio navegador.</li>
+          </ul>
+          <h3>Sendo ajustado agora</h3>
+          <ul>
+            <li>Números de dano legíveis quando a tela enche de monstros, sem um número em cima do outro.</li>
+            <li>O peso de cada golpe: brilho, tremida e pausa de impacto do tamanho do acerto.</li>
+            <li>O ritmo da primeira hora e o balanceamento, a partir do que quem testa conta.</li>
+          </ul>
+        </section>
+      </li>
+
+      <li class="etapa decidido depois">
+        <section class="cartao" aria-labelledby="t-depois">
+          <div class="cabeca">
+            <span class="marco bacia" aria-hidden="true"></span>
+            <h2 id="t-depois">Depois do teste</h2>
+          </div>
+          <p>Já anotado para logo depois da versão de teste.</p>
+          <ul>
+            <li>Afixos de tier melhor que o T5. Na versão de teste, todo afixo sai T5.</li>
+            <li>Um destino para o ouro que sobra depois do Círculo X.</li>
+            <li>Jogar ativo render mais do que deixar o jogo rodando sozinho.</li>
+            <li>A prateleira do Mercador inteira em telas de até 1366 px de largura.</li>
+            <li>Variações de cor nos monstros comuns.</li>
+            <li>Dicas de talento, skill, mapa e ferramenta com o mesmo fundo legível das cartas de item.</li>
+            <li>Arte nítida nos celulares de tela mais densa.</li>
+            <li>Abas com a mesma moldura de ferro dos botões.</li>
+            <li>Acessibilidade conferida tela a tela, com verificação automática.</li>
+          </ul>
+        </section>
+      </li>
+
+      <li class="etapa decidido fase-1">
+        <section class="cartao" aria-labelledby="t-fase-1">
+          <div class="cabeca">
+            <span class="marco bacia" aria-hidden="true"></span>
+            <h2 id="t-fase-1">Fase 1 completa</h2>
+          </div>
+          <p>A primeira versão inteira do jogo.</p>
+          <ul>
+            <li>As cinco zonas da campanha: Pátio em Cinzas, Salão da Geada, Catacumbas Uivantes, Forja Profana e Altar
+              das Brasas, cada uma com o seu chefe.</li>
+            <li>Os Círculos Infernais I a X nas cinco zonas.</li>
+            <li>Música e efeitos sonoros com mais corpo.</li>
+            <li>Umas dez horas de jogo sem a progressão travar, com as builds balanceadas.</li>
+          </ul>
+        </section>
+      </li>
+
+      <li class="etapa decidido fase-2">
+        <section class="cartao" aria-labelledby="t-fase-2">
+          <div class="cabeca">
+            <span class="marco bacia" aria-hidden="true"></span>
+            <h2 id="t-fase-2">Fase 2</h2>
+          </div>
+          <p>Planejado para depois da Fase 1. A ordem dentro da fase ainda vai ser decidida.</p>
+          <ul>
+            <li>Novas classes, uma por Era: Mago e Caçador primeiro, depois o Flagelante e o Necromante. Cada classe ganha
+              duas especializações no nível 30.</li>
+            <li>A campanha em cinco atos, cada ato abrindo um sistema novo.</li>
+            <li>A Carta das Cinzas, com Selos de Mapa de T1 a T10, e a Espiral.</li>
+            <li>A Árvore da Brasa, para gastar os pontos do Nível de Lenda que vêm depois do nível 100.</li>
+            <li>Eventos novos nos mapas: a Cicatriz com a sua Cripta, a Bruma, o Altar Rubro e o Âmbar.</li>
+            <li>Eras de verdade: cada uma traz uma mecânica nova e um recomeço, e a Crônica guarda o que você fez nela.</li>
+            <li>Progresso com o jogo fechado, até um limite de horas.</li>
+            <li>Exportar e importar o save.</li>
+            <li>Gemas, engastes, glifos, inscrições, relíquias e um vendedor de materiais.</li>
+            <li>No Fervor, uma bênção à sua escolha entre três.</li>
+            <li>Avisos opcionais do navegador e um mascote só de enfeite.</li>
+          </ul>
+        </section>
+      </li>
+
+      <li class="etapa fase-3">
+        <section class="cartao" aria-labelledby="t-fase-3">
+          <div class="cabeca">
+            <span class="marco bacia" aria-hidden="true"></span>
+            <h2 id="t-fase-3">Fase 3</h2>
+          </div>
+          <p>Ideias para mais longe. Podem mudar.</p>
+          <ul>
+            <li>Jogo online com conta, cada jogador na sua própria instância.</li>
+            <li>Mercado entre jogadores.</li>
+            <li>Grupos.</li>
+            <li>Hardcore, com morte permanente.</li>
+            <li>Ranking, inclusive na Espiral.</li>
+            <li>Desafios e conquistas.</li>
+            <li>Versão em inglês.</li>
+            <li>Versão para Windows, na Steam, e nas lojas de celular.</li>
+          </ul>
+        </section>
+      </li>
+    </ol>
+  </main>
+
+  <footer class="rodape">
+    <ul>
+      <li><a href="../">Jogar no navegador</a></li>
+      <li><a href="https://github.com/rafaellannes/idlerpg">Código no GitHub</a></li>
+      <li><a href="../licencas/OFL-Alegreya.txt">Licença da Alegreya</a></li>
+      <li><a href="../licencas/OFL-Jacquard12.txt">Licença da Jacquard 12</a></li>
+    </ul>
+  </footer>
+</div>
+</body>
+</html>

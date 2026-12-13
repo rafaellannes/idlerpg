@@ -55,9 +55,10 @@ const sum = (test: (part: string) => boolean) => [...parts].filter(([p]) => test
 const zonesLater = sum((p) => p.startsWith('zona ') && p !== `zona ${firstZone}`);
 const background = sum((p) => p === 'segundo plano');
 const onDemand = sum((p) => p === 'sob demanda');
-const initial = raw - zonesLater - background - onDemand;
+const roadmap = sum((p) => p === 'roadmap');
+const initial = raw - zonesLater - background - onDemand - roadmap;
 console.log(`\nDownload inicial (até a primeira sala): ${kb(initial)} — orçamento ${kb(INITIAL_BUDGET_BYTES)}`);
-console.log(`Depois: ${kb(background)} em segundo plano, ${kb(zonesLater)} nas zonas seguintes, ${kb(onDemand)} só sem WebGL`);
+console.log(`Depois: ${kb(background)} em segundo plano, ${kb(zonesLater)} nas zonas seguintes, ${kb(onDemand)} só sem WebGL, ${kb(roadmap)} na página do roadmap`);
 console.log(`Total: ${kb(raw)} (gzip ${kb(gz)}) — orçamento ${kb(BUDGET_BYTES)}`);
 if (raw > BUDGET_BYTES) {
   console.error(`✗ Bundle acima do orçamento de ${mb(BUDGET_BYTES)}.`);

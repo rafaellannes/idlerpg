@@ -2096,3 +2096,11 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   - A cena do drop esvazia a bolsa enquanto espera (cheia, o Primoroso era vendido sem efeito e a cena não vinha).
   - Fica: os números de dano que ainda se empilham (com a F3). Dentro dos laços sobram o crítico "2937!" sobre "7412" na
     cadeia (2 quadros) e um "1567" sumindo colado no "1791" no chefe (1 quadro). Regravar quando a correção entrar.
+- **F8, roadmap público (2026-12-13, branch `claude/f8-roadmap`):** página estática em `public/roadmap/`, publicada ao
+  lado do jogo em https://rafaellannes.github.io/idlerpg/roadmap/, com a cena da abertura, as fontes e as molduras do
+  jogo. Etapas: Agora (versão de teste, com o que está em ajuste), Depois do teste, Fase 1 completa, Fase 2 e Fase 3. O
+  README ganhou o link "Roadmap" debaixo do "Jogar no navegador".
+  - No subcaminho (`scripts/playtest/subcaminho.ts`): 200 em /idlerpg/roadmap/ (também vindo de /roadmap sem barra), as
+    três fontes e a arte carregam, nada passa da largura em 1440/1024/768/360, e o botão volta ao jogo; 0 problemas.
+    Capturas em `docs/auditoria/2026-12-13-roadmap/`.
+  - Manter: quando uma etapa mudar, editar o HTML (`docs/PUBLICAR.md` → Roadmap).

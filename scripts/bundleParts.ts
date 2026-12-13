@@ -44,6 +44,8 @@ export function packsFromZoneArt(source: string): Record<string, string[]> {
 
 /** Parte do build a que um arquivo de dist/ pertence (o Vite acrescenta "-<hash>" ao nome). */
 export function partOf(file: string, packs: Record<string, string[]>): string {
+  // A página do roadmap (public/roadmap) é outra página, com cópias das fontes e da arte: o jogo nunca a baixa.
+  if (/^roadmap[\\/]/.test(file)) return 'roadmap';
   const name = file.split(/[\\/]/).at(-1)!;
   const ext = name.slice(name.lastIndexOf('.') + 1);
   const base = name.slice(0, name.lastIndexOf('.')).replace(/-[\w-]{8}$/, '');

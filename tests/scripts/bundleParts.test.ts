@@ -92,6 +92,28 @@ describe('partOf da abertura', () => {
   });
 });
 
+describe('partOf do roadmap', () => {
+  it('deve contar tudo o que está na pasta roadmap/ como a página do roadmap, fora do download do jogo', () => {
+    // Arrange
+    const packs = { z1: ['patio'] };
+    const files = ['roadmap/index.html', 'roadmap/fontes/alegreya-400.woff2', String.raw`roadmap\arte\abertura-fundo.png`, 'roadmap/arte/patio.png'];
+
+    // Act
+    const parts = files.map((f) => partOf(f, packs));
+
+    // Assert
+    expect(parts).toEqual(['roadmap', 'roadmap', 'roadmap', 'roadmap']);
+  });
+
+  it('não deve tomar por roadmap um arquivo do jogo que só tem a palavra no nome', () => {
+    // Arrange
+    const packs = { z1: ['patio'] };
+
+    // Act + Assert
+    expect([partOf('assets/roadmap-Bq3x9KzA.png', packs), partOf('assets/abertura-fundo-Bq3x9KzA.png', packs)]).toEqual(['arte inicial', 'abertura']);
+  });
+});
+
 describe('partOf com caminho do Windows', () => {
   it('deve achar o pacote também com barra invertida e hash com hífen', () => {
     // Arrange

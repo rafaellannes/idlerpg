@@ -1603,3 +1603,21 @@ Formato: data — decisão — por quê.
   - O número vai no máximo uma largura de lado e duas alturas acima: mais longe não lia como do alvo. Sem lugar, soma num
     número novo do mesmo grupo por perto (`roomMerge`); sem ninguém, o golpe comum fica sem número e o crítico e o dano
     nela aparecem três alturas acima.
+## 2026-12-13: roadmap público em /idlerpg/roadmap/ (F8)
+
+  - Página estática em `public/roadmap/index.html`, HTML e CSS à mão e sem script: o Vite copia `public/` para `dist/` e
+    o Pages publica junto com o jogo. As fontes (Jacquard 12, Alegreya, Alegreya SC) e a arte (cena da abertura, janela,
+    célula, botão de brasa) são cópias de `src/assets` dentro da pasta, porque os arquivos do build do jogo têm hash no
+    nome. `tests/scripts/roadmap.test.ts` falha se uma cópia ficar diferente da original.
+  - Desenho, uma trilha de braseiros: em telas de 1100 px ou mais o trilho de ferro desce do braseiro da cena da abertura
+    (em 2×). "Agora" é o braseiro aceso com o trilho em brasa; as etapas seguintes mostram só a bacia, mais cinza quanto
+    mais longe, e o trilho fica tracejado da Fase 2 para a 3. A moldura diz o quanto aquilo é certo: janela de ferro no
+    que já se joga, célula no que está decidido, só um traço tracejado na Fase 3. Abaixo de 1100 px a cena fica em 1× e
+    o braseiro vai ao lado do título de cada etapa.
+  - Texto sem datas, no glossário do jogo e sem nada interno; o teste procura nomes de outros jogos, anos e meses,
+    frentes, hashes e ferramentas. Conferido no código: as doenças na heroína e o Antídoto já estão no jogo, então entram
+    em "Agora" e não na Fase 1.
+  - Orçamento: a pasta `roadmap/` é uma parte própria do relatório (124 KB). Fica fora do download inicial, porque o
+    jogo nunca a baixa, e dentro do total de 6 MB, que mede tudo o que vai publicado.
+  - `scripts/playtest/subcaminho.ts` serve como o Pages: pasta sem barra vai com 301 para a mesma com barra, e pasta
+    com barra serve o index.html. O roadmap é aberto em 1440, 1024, 768 e 360 px, e `--roadmap` roda só essa parte.

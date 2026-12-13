@@ -55,7 +55,16 @@ npx tsx scripts/playtest/subcaminho.ts
 ```
 
 Serve o `dist/` só em `/idlerpg/` e confere arena, worker, fontes, arte em segundo plano e o save depois de recarregar,
-sem nenhum 404.
+sem nenhum 404. Depois abre o roadmap em `/idlerpg/roadmap/` em 1440, 1024, 768 e 360 px (`--roadmap` roda só essa
+parte; `ROADMAP_SHOTS=<pasta>` diz onde salvar as capturas).
+
+## Roadmap
+
+https://rafaellannes.github.io/idlerpg/roadmap/ é uma página estática em `public/roadmap/index.html`, publicada junto
+com o jogo (o Vite copia `public/` para `dist/`). É HTML e CSS à mão, sem script. As fontes e a arte ficam copiadas
+dentro da pasta, porque os arquivos do build do jogo mudam de nome a cada build; `tests/scripts/roadmap.test.ts` avisa
+quando uma cópia fica diferente da original em `src/assets`. Para mudar uma etapa, edite o HTML: o mesmo teste confere
+que o texto não tem datas, nomes de outros jogos nem nada interno do projeto.
 
 ## Ainda não verificado
 

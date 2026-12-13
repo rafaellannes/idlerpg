@@ -10,6 +10,8 @@
   <a href="https://rafaellannes.github.io/idlerpg/"><img src="docs/readme/jogar.png" alt="Jogar no navegador" width="236"></a>
   <br>
   <a href="https://rafaellannes.github.io/idlerpg/"><b>Jogar no navegador</b></a>: de graça, sem instalar e sem conta, no computador e no celular
+  <br>
+  <a href="https://rafaellannes.github.io/idlerpg/roadmap/"><b>Roadmap</b></a>: o que já dá para jogar e o que vem depois
 </p>
 
 <p align="center">
