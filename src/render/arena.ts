@@ -46,7 +46,7 @@ import type { FrameSnapshot, RoomView } from '../bridge/snapshots';
 import type { FrameFx } from '../sim/combat';
 import { Rng } from '../sim/rng';
 import { GLYPH7_ADVANCE, GLYPH7_HEIGHT, glyph7, shortNumber } from './font';
-import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
+import { INFO_COLORS, NUMBER_OVER_HERO_ALPHA, NUMBER_RISE, healBesideX, wordAboveY, awayFromHero, chainColor, crowdMerge, findMerge, glyphScale, numberAllowed, numberOverHero, numberStyle, placeNumber, type NumberKind, type NumberStyle } from './numbers';
 import { HeroOverlay } from './heroOverlay';
 import { groupGrow, groupTrigs } from './trigGroup';
 import { PYRE_INHALE, PYRE_MAX_PILLARS, PYRE_RESTLESS, PyreField, pillarPicks, rippleDelays } from './pyre';
@@ -1488,7 +1488,7 @@ export class Arena {
     c.position.set(Math.round(sx), Math.round(y));
     this.liveNumbers++;
     this.addEffect(c, big ? 0.9 : 0.7, (k) => {
-      c.y = Math.round(y - 10 * Math.sqrt(k));
+      c.y = Math.round(y - NUMBER_RISE * Math.sqrt(k));
       c.alpha = (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) * (dim && numberOverHero(c.x - this.heroPx, c.y - this.heroPy) ? NUMBER_OVER_HERO_ALPHA : 1);
       if (big) c.scale.set(k < 0.12 ? base * (1.8 - (0.8 * k) / 0.12) : base);
     }, () => {
@@ -1602,16 +1602,24 @@ export class Arena {
       case 'miss': {
         if (e.kind === 'block') this.blockFx(e.x * TILE, e.y * TILE, f);
         // Esquiva/bloqueio: no máximo um texto por meio segundo no mesmo lugar (empilhava "BLQ" sobre a heroína).
-        const mx = e.x * TILE; const my = e.y * TILE - 16;
+        const mx = e.x * TILE; const my = wordAboveY(e.y * TILE - 14, glyphScale(this.res, false));
         if ((this.opts.damageNumbers?.() ?? 'all') !== 'all' || !numberAllowed('info', false, this.liveNumbers)) break;
         if (this.recentInfo.some((r) => this.time - r.t < 0.5 && Math.abs(r.x - mx) < 12 && Math.abs(r.y - my) < 12)) break;
         this.recentInfo = [...this.recentInfo.filter((r) => this.time - r.t < 0.5), { x: mx, y: my, t: this.time }];
         this.number(e.kind === 'evade' ? 'ESQ' : 'BLQ', mx, my, INFO_COLORS.info, false);
         break;
       }
-      case 'heal':
-        this.number(`+${shortNumber(e.v)}`, e.x * TILE, e.y * TILE - 18, INFO_COLORS.heal, false);
+      case 'heal': {
+        const text = `+${shortNumber(e.v)}`;
+        const sc = glyphScale(this.res, false);
+        const w = text.length * GLYPH7_ADVANCE * sc;
+        const x = healBesideX(e.x * TILE, w / 2);
+        const y = e.y * TILE - 18;
+        const c = this.number(text, x, y, INFO_COLORS.heal, false);
+        // Na lista dos vivos, para os números dos monstros desviarem dela.
+        this.recentNumbers.push({ x, y, t: this.time, kind: 'heal', c, v: e.v, depth: 0, color: INFO_COLORS.heal, suffix: '', w, h: GLYPH7_HEIGHT * sc });
         break;
+      }
       case 'cast':
         this.castFx(e, f);
         if (e.ins || e.fresh) this.insCast(e);

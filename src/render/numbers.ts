@@ -127,6 +127,24 @@ export function crowdMerge(live: readonly { x: number; y: number; kind: NumberKi
 /** Folga entre o lado do corpo da heroína e a borda do número afastado. */
 export const HERO_SIDE = 14;
 
+/** Quanto um número sobe ao longo da vida, em pixels lógicos. */
+export const NUMBER_RISE = 10;
+/** Altura da letra na folha (render/font.ts glyph7), com a linha da sombra, em pixels da fonte. */
+const GLYPH_ROWS = 10;
+
+/**
+ * Palavras ("BLQ", "ESQ") ficam numa linha acima do dano recebido, com folga para a subida dele: numa horda um golpe é
+ * bloqueado enquanto outro acerta, e o dano nascia em cima da palavra. `takenY` é onde o dano dela nasce.
+ */
+export function wordAboveY(takenY: number, scale: number): number {
+  return takenY - NUMBER_RISE - GLYPH_ROWS * scale - 2;
+}
+
+/** A cura fica ao lado dela (à direita), fora da coluna do dano e das palavras; a folga cobre o sorteio de ±3 px. */
+export function healBesideX(heroX: number, halfW: number): number {
+  return heroX + HERO_SIDE + halfW + 6;
+}
+
 /**
  * x do número, afastado para o lado da heroína se ele nasceria em cima do corpo dela (`hx`, `hy` = pés dela). `halfW` é a
  * meia largura do número: um "65!" grande centrado logo ao lado ainda encostava nela.

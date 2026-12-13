@@ -1563,3 +1563,10 @@ Formato: data — decisão — por quê.
 - **2026-12-13 — "A árvore dá" rola até a primeira linha (F10c).** `.tal-soma` com `align-items: safe center`: com um ramo
   cheio a lista passa dos 120 px, e centrada a 1ª linha saía por cima, fora da rolagem. Mantida a altura (o centro da tela
   é a árvore); a faixa rola. Teste `tests/browser/tal-soma.test.tsx` (1440, 1366, 360).
+
+## 2026-12-13: "BLQ" sob o dano recebido (F3)
+
+  - O quadro da cadeia no README parecia ter letra sem glifo ("?32"): era "BLQ" com o "32" de outro golpe por cima, na
+    mesma altura. A folha de letras tem todos os caracteres.
+  - "BLQ"/"ESQ" ficam uma linha acima do dano recebido (com folga para a subida dele), a cura ao lado direito da
+    heroína, e os números dos monstros desviam da cura (`render/numbers.ts`; `tests/browser/numeros-heroina.test.ts`).
