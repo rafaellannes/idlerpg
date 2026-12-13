@@ -2,6 +2,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import flags from '../../src/data/flags.json';
+import zones from '../../src/data/zones.json';
+import ptBR from '../../src/i18n/pt-BR.json';
 
 /** A página estática do roadmap (public/roadmap), publicada ao lado do jogo em /idlerpg/roadmap/. */
 const DIR = 'public/roadmap';
@@ -68,6 +71,21 @@ describe('roadmap: arquivos', () => {
 });
 
 describe('roadmap: texto', () => {
+  it('não deve prometer no "Agora" uma zona que a versão de teste não abre (flags.json → content.zoneLimit)', () => {
+    // Arrange
+    const names: Record<string, unknown> = ptBR;
+    const closed = zones.acts[0]!.zones.slice(flags.content.zoneLimit).map((z) => String(names[`zone.${z}`]));
+    const now = doc.querySelector('.agora')?.textContent ?? '';
+
+    // Act
+    const promised = closed.filter((name) => now.includes(name));
+
+    // Assert
+    expect(closed).not.toContain('undefined');
+    expect(closed.length).toBeGreaterThan(0);
+    expect(promised).toEqual([]);
+  });
+
   it('não deve citar outros jogos, como pede o glossário', () => {
     // Act
     const found = ['path of exile', 'poe', 'hero siege', 'ashensfall', 'torchlight', 'last epoch', 'diablo'].filter((n) =>

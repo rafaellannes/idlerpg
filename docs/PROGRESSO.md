@@ -2104,3 +2104,5 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
     três fontes e a arte carregam, nada passa da largura em 1440/1024/768/360, e o botão volta ao jogo; 0 problemas.
     Capturas em `docs/auditoria/2026-12-13-roadmap/`.
   - Manter: quando uma etapa mudar, editar o HTML (`docs/PUBLICAR.md` → Roadmap).
+  - "Agora" conferido contra o que a versão de teste entrega em 1 a 3 h (`alcance.ts`, na pasta das capturas): só os
+    Círculos até o V e o rank de skill mudaram de texto; o resto da lista aparece nas primeiras horas.

@@ -1621,3 +1621,12 @@ Formato: data — decisão — por quê.
     jogo nunca a baixa, e dentro do total de 6 MB, que mede tudo o que vai publicado.
   - `scripts/playtest/subcaminho.ts` serve como o Pages: pasta sem barra vai com 301 para a mesma com barra, e pasta
     com barra serve o index.html. O roadmap é aberto em 1440, 1024, 768 e 360 px, e `--roadmap` roda só essa parte.
+  - **"Agora" só com o que o testador vê (2026-12-13, pedido da coordenação)**: medido com
+    `docs/auditoria/2026-12-13-roadmap/alcance.ts` (limite de 2 zonas, personas parado e ativo, 8 sementes, 3 h; saídas
+    `alcance-*.txt` ao lado). Os Círculos abrem aos 15–19 min, mas a heroína está no I–II com 1 h, no III–IV com 2 h e no
+    V com 3 h. Doença na heroína (7 de 8 sementes na 1ª hora), Abrasado (6 de 8; todas até 67 min), Mercador Errante
+    (7 de 8; todas até 63 min), Crisol (quem joga ativo, 6 de 8; todas até 70 min) e o Covil (52–108 min) aparecem nas
+    primeiras horas. O teto do rank de skill a 3 h é 6–7 (nível 23–26; sem os itens, o rank 10 pede o nível 36). Mudou: "Círculos
+    Infernais I a X" virou "em umas três horas se chega ao Círculo V", "até o rank 10" virou "o rank sobe com os níveis",
+    e os dez Círculos nas cinco zonas ficam na Fase 1. O teste da página falha se o "Agora" citar uma zona além de
+    `flags.json → content.zoneLimit`.
