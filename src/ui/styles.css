@@ -973,7 +973,8 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .tal-votos .v { font: 700 var(--fs-l) var(--t-titulo); color: #ffc04a; }
 .tal-votos .fraq { color: #ff8a7a; }
 /* "A árvore dá" */
-.tal-soma { grid-area: soma; display: flex; align-items: center; gap: 22px; min-height: 64px; max-height: 120px; overflow-y: auto; padding: 10px 28px;
+/* `safe center`: com um ramo cheio a lista passa dos 120 px; centrada, a 1ª linha saía por cima, fora da rolagem (tests/browser/tal-soma) */
+.tal-soma { grid-area: soma; display: flex; align-items: safe center; gap: 22px; min-height: 64px; max-height: 120px; overflow-y: auto; padding: 10px 28px;
   background: linear-gradient(0deg, #07060a, #0e0c12e6); border-top: 2px solid #2e2440; }
 .tal-soma h3 { margin: 0; flex: none; font: 400 24px/1 var(--t-display); color: var(--bronze); white-space: nowrap; }
 .tal-soma .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }

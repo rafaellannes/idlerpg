@@ -2086,3 +2086,5 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   - a faixa "A árvore dá" dos Talentos corta a primeira linha em 1440×900 com um ramo cheio (`.tal-soma`,
     `align-items: center` com `overflow-y: auto`), por isso a tela do README sai sem ela;
   - imagens paradas para quem pede menos movimento (`<picture>` com `prefers-reduced-motion`), cerca de 0,5 MB a mais.
+- **F10c, "A árvore dá" com ramo cheio (2026-12-13, branch `claude/f10c-tal-soma`):** a 1ª linha cortada e fora da rolagem
+  em 1440 e 1366; `align-items: safe center`. Teste e capturas em `docs/auditoria/2026-12-13-f10c-tal-soma/`.

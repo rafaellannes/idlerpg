@@ -1560,3 +1560,6 @@ Formato: data — decisão — por quê.
   - **A tela de Talentos sai sem a faixa "A árvore dá".** Em 1440×900, com um ramo cheio, a primeira linha da faixa
     aparece cortada e não dá para rolar até ela: `.tal-soma` tem `align-items: center` com `overflow-y: auto`.
     O defeito foi relatado à coordenação; a correção não cabe nesta tarefa.
+- **2026-12-13 — "A árvore dá" rola até a primeira linha (F10c).** `.tal-soma` com `align-items: safe center`: com um ramo
+  cheio a lista passa dos 120 px, e centrada a 1ª linha saía por cima, fora da rolagem. Mantida a altura (o centro da tela
+  é a árvore); a faixa rola. Teste `tests/browser/tal-soma.test.tsx` (1440, 1366, 360).
