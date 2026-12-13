@@ -2056,3 +2056,33 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
     medida é pela caixa.
 - **Resultados:** typecheck sem erro; `npm test` 1859 de 1859; `npm run test:browser` 698 passam (mais 1 falha esperada);
   `browser-toque` 114 passam (mais 1 falha esperada).
+
+## README com o ápice do jogo, frente F8 (2026-12-13)
+
+- **Topo novo do README:** o letreiro do jogo, uma frase do que é, o botão "Jogar" (o do próprio jogo, cortado da
+  abertura) e o link para o GitHub Pages, a horda como imagem principal, o estado da Fase 1, e uma seção curta com uma
+  imagem para cada momento: abertura, chefe, drop Primoroso, cadeia de gatilhos, subida de nível, Ruptura, Equipamento,
+  Reforja, Talentos, Mapas e Mercador. O resto continua (Bancada, celular, comandos, como é feito, documentação,
+  licenças). O nome da zona 2 ficou certo: Salão da Geada (o README antigo dizia Salão Gelado).
+- **Imagens em `docs/readme/`** (WebP animado, em laço):
+  - horda 3,25 MB (3,0 s), chefe 2,53 MB (3,2 s), drop 2,34 MB (3,1 s), cadeia 2,99 MB (3,0 s), subida de nível
+    1,49 MB (3,4 s, close 2×), Reforja 1,78 MB (3,1 s), abertura 0,67 MB (4,0 s, sem perda);
+  - telas paradas: Equipamento 133 KB (1440×900) e Talentos 153 KB (1440×780); o letreiro (3×) e o botão em PNG;
+  - ficam do README antigo: Ruptura, Mapas, Mercador e as duas do celular. Saíram as outras nove;
+  - total do README: 15,9 MB (15,2 MiB).
+- **Como foi feito** (detalhes em `docs/arte.md`, "Capturas do README"): o jogo de verdade no servidor de
+  desenvolvimento, em tempo real, com o laboratório de Opções para chegar ao Círculo IX; gravação pelo screencast do
+  Chromium e WebP animado montado à mão, sem dependência nova. Scripts em `scripts/readme/`: `cenas.ts` (roteiro),
+  `capturar.ts` (biblioteca), `recortar.ts`, `codificar.ts`, `parado.ts`, `revisar.ts` e `webp.ts` (o contêiner).
+- **Testes:**
+  - `tests/scripts/readmeWebp.test.ts` (11): o retângulo do quadro, a composição que devolve cada quadro exato
+    (propriedade), a ampliação inteira sem mistura (propriedade), o cabeçalho e os ANMF do contêiner e as recusas;
+  - `tests/browser/readme-webp.test.ts`: o WebP montado abre no ImageDecoder do Chromium com cada quadro igual ao
+    original e o tempo certo.
+- **Resultados:** typecheck e lint limpos; unitários 1907 de 1907; navegador 702 de 702 mais 1 falha esperada
+  (a ficha de Atributos de 901 a 1279, já conhecida); build dentro do orçamento (5753,5 KB de 6144; download inicial
+  3379,3 KB de 3584). As imagens do README ficam fora do pacote do jogo.
+- **Fica para depois:**
+  - a faixa "A árvore dá" dos Talentos corta a primeira linha em 1440×900 com um ramo cheio (`.tal-soma`,
+    `align-items: center` com `overflow-y: auto`), por isso a tela do README sai sem ela;
+  - imagens paradas para quem pede menos movimento (`<picture>` com `prefers-reduced-motion`), cerca de 0,5 MB a mais.

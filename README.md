@@ -1,12 +1,26 @@
-# Oathbrand
+<p align="center">
+  <img src="docs/readme/letreiro.png" alt="Oathbrand" width="489">
+</p>
 
-**Idle ARPG de Eras, no navegador.** A heroína luta sozinha; você decide o equipamento, a build e para onde ela vai.
-Combate automático, loot de verdade, forja com receitas fixas e pixel art top-down em dark fantasy.
+<p align="center">
+  <b>Idle ARPG de Eras, no navegador.</b> A heroína luta sozinha; você escolhe o equipamento, a build e até onde ela desce.
+</p>
 
-![Salão Gelado no pico: Redemoinho em brasa no meio de uma leva, números de crítico e o Espectro conjurando](docs/readme/02-pico.webp)
+<p align="center">
+  <a href="https://rafaellannes.github.io/idlerpg/"><img src="docs/readme/jogar.png" alt="Jogar no navegador" width="236"></a>
+  <br>
+  <a href="https://rafaellannes.github.io/idlerpg/"><b>Jogar no navegador</b></a>: de graça, sem instalar e sem conta, no computador e no celular
+</p>
 
-> Estado: **Fase 1 (MVP), versão de teste em fechamento.** Roda 100% no navegador, sem servidor, no computador e no
-> celular, e pode ser instalado como app (PWA).
+<p align="center">
+  <img src="docs/readme/horda.webp" alt="A heroína gira o Redemoinho no Círculo IX do Pátio em Cinzas: uma cadeia de explosões de brasa varre o bando de esqueletos e demônios, com números de crítico e o contador de abates" width="800">
+</p>
+
+> Estado: **Fase 1 (MVP), versão de teste.** Duas zonas, o Pátio em Cinzas e o Salão da Geada, os dez Círculos
+> Infernais sobre elas e o Covil da Ruptura. Roda 100% no navegador, sem servidor, e pode ser instalado como app (PWA).
+
+As imagens desta página são do jogo rodando, gravadas da tela em tamanho real; só a subida de nível é um close ampliado
+2×. Para chegar ao Círculo IX sem semanas de jogo, a heroína subiu de nível pelo laboratório de teste.
 
 ---
 
@@ -26,12 +40,10 @@ Quem não tem três horas seguidas para jogar ainda caça loot, monta build e se
 
 ## Como é jogar
 
-![Abertura: a heroína em pé diante das ruínas e do braseiro, com a carta "Desperte um herói", o Guerreiro e as classes que chegam em breve](docs/readme/00-abertura.webp)
+<img src="docs/readme/abertura.webp" alt="Abertura: a heroína apoiada na espada diante das ruínas, com o braseiro aceso e a neve caindo" width="800">
 
 Tudo começa ao pé do braseiro: escolha a classe, dê um nome e crie o herói. O Guerreiro abre esta Era; as outras
 classes aparecem trancadas, com "em breve".
-
-![HUD no Pátio em Cinzas: retrato da heroína, cartão das salas, Crônica, globos de Vida e Fúria e barra de skills](docs/readme/01-combate.webp)
 
 1. **A heroína limpa as salas sozinha.** Cada mapa tem de 4 a 6 salas, com levas, elites, raros, baús, santuários e
    um chefe no fim.
@@ -43,17 +55,32 @@ classes aparecem trancadas, com "em breve".
 
 ### Chefes
 
-![O Arauto da Ruptura no Covil: chefe roxo sob as velas, a heroína com aura de sangue e o número do golpe](docs/readme/03-chefe-arauto.webp)
+<img src="docs/readme/chefe.webp" alt="O Carcereiro Ossudo marca o chão com círculos de aviso; a heroína gira o Redemoinho, ele cai num clarão e o feixe do loot sobe" width="800">
 
-Cada zona termina num chefe com golpes próprios, aviso no chão e uma morte que vale a pena ver: pausa de impacto,
-tremida, explosão e registro na Crônica. O Arauto da Ruptura espera no Covil, que só abre para quem forja um Coração.
+Cada zona termina num chefe com golpes próprios e aviso no chão. Quando ele cai, o jogo desacelera por um instante, a
+tela treme e o loot sobe em feixes. A morte fica registrada na Crônica.
 
 ### Loot que se lê de longe
 
-![Drop por raridade no Salão: feixe dourado de Primoroso com estrela, seta verde de melhoria e o Mercador ao lado](docs/readme/04-drop-mercador.webp)
+<img src="docs/readme/drop.webp" alt="Um Cinto de Couro Primoroso cai durante o enxame da Ruptura: a luz junta no chão, a estrela aparece e o feixe dourado sobe" width="800">
 
 O feixe, a forma e o som crescem com a raridade, e o Primoroso junta luz antes de cair. Um filtro de loot decide o que
-guardar, vender ou desmanchar em Cinza Arcana. O Mercador errante aparece nas salas e acena quando a heroína chega.
+guardar, vender ou desmanchar em Cinza Arcana.
+
+### Cadeias de gatilhos
+
+<img src="docs/readme/cadeia.webp" alt="Uma cadeia de gatilhos atravessa o bando: explosões de brasa, corpos que estouram em anéis e o contador de abates passando de 60" width="800">
+
+Talentos, Insígnias e Votos disparam efeitos ao acertar, ao matar e ao critar, e um efeito pode disparar outro. Nesta
+build, a Reação em Cadeia, os Corpos que Estouram e o Voto Ruína em Cadeia fazem um abate explodir e a explosão matar o
+vizinho. Onde a cadeia termina, um contador mostra quantos elos ela teve.
+
+### Subir de nível
+
+<img src="docs/readme/nivel.webp" alt="Close ampliado 2×: a heroína sobe de nível no meio da luta contra diabretes, com a coluna de luz, o clarão e o +1" width="800">
+
+Subir de nível não abre janela e não interrompe a luta: sobe uma coluna de luz, a heroína brilha e o "+1" aparece
+sobre a cabeça dela.
 
 ### Ruptura
 
@@ -68,14 +95,14 @@ Covil.
 
 ### Equipamento
 
-![Tela do Herói: a heroína no boneco, os espaços de equipamento, a bolsa cheia e a carta de um item com afixos e tiers](docs/readme/06-equipamento.webp)
+<img src="docs/readme/equipamento.webp" alt="Equipamento: a heroína no boneco, os espaços de equipamento, dano por segundo, vida e defesa, e a bolsa cheia" width="800">
 
 A heroína veste o que você equipa: a peça aparece no boneco. A carta do item mostra cada afixo com tier e faixa de
 valor, e a diferença de dano, vida e defesa contra a peça equipada.
 
 ### Bancada: a forja
 
-![Bancada com o Polimento escolhido: a bigorna, o Calor do item, a carta com afixos e barras de valor e o custo da forja](docs/readme/07-bancada.webp)
+<img src="docs/readme/reforja.webp" alt="Bancada: o Martelo de Reforja bate numas Grevas Primorosas de nível 51 e os cinco afixos novos acendem um a um, com tier e faixa de valor" width="800">
 
 Receitas fixas, sem sorteio escondido. Cada ferramenta tem papel claro:
 
@@ -88,12 +115,12 @@ Receitas fixas, sem sorteio escondido. Cada ferramenta tem papel claro:
 | **Afinar** | sobe um tier do afixo escolhido, até o teto do nível do item |
 | **Crisol** | funde até duas peças doadoras numa peça base |
 
-Cada peça nasce com um orçamento de **Calor**, que limita quanto ela ainda aguenta na bigorna. A forja revela os afixos um a um, e um T1 ganha brilho e
-som próprios.
+Cada peça nasce com um orçamento de **Calor**, que limita quanto ela ainda aguenta na bigorna. A forja revela os afixos
+um a um, e um T1 ganha brilho e som próprios.
 
 ### Talentos e Votos
 
-![Talentos: três ramos, Sangue, Ferro e Fúria, com anéis que abrem nos pontos 3, 8, 14 e 22](docs/readme/08-talentos.webp)
+<img src="docs/readme/talentos.webp" alt="Talentos: o ramo Sangue completo, com dois Votos escolhidos (Pacto de Sangue e Ruína em Cadeia), e os ramos Ferro e Fúria ainda vazios" width="800">
 
 Três ramos de Talentos, com anéis que abrem conforme você investe. Com 22 pontos num ramo vem o primeiro **Voto**: um
 nó que muda a regra do jogo, por exemplo o Bastião, a Pira e a Ruína. Skills ganham **Insígnias** de força, elemento e
@@ -121,8 +148,6 @@ raridade. O **Fervor** aperta o mapa em troca de recompensa, e o automático par
 </p>
 
 O mesmo jogo, em pé, com a arena grande, alvos de toque de 44 px ou mais e a carta do item abrindo como folha.
-
-![Pátio em Cinzas: sala com pilares, poço de pedra fria, tochas e a fenda da Ruptura](docs/readme/12-patio.webp)
 
 ---
 
@@ -155,7 +180,7 @@ O endereço `?test=1` abre o modo de teste: semente fixa, tempo congelado e `win
 - **Números de balanceamento em JSON** (`src/data/*.json`), validados por schema. Afixos guardam o percentil, então dá
   para rebalancear itens antigos.
 - **Arena em PixiJS 8**, interface em Preact 11 com signals, save em IndexedDB com migrações e backup, e trava de aba.
-- **Testado de verdade:** mais de 1.700 testes unitários e 350 de navegador, simulador de balanceamento e personas.
+- **Testado de verdade:** mais de 1.800 testes unitários e 600 de navegador, simulador de balanceamento e personas.
 
 | Pasta | O quê |
 | --- | --- |
@@ -172,7 +197,8 @@ O endereço `?test=1` abre o modo de teste: semente fixa, tempo congelado e `win
 - [`docs/PROGRESSO.md`](docs/PROGRESSO.md): estado atual e próximos passos
 - [`docs/DECISOES.md`](docs/DECISOES.md): decisões tomadas e por quê
 - [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md): pastas, fluxo e formato do save
-- [`docs/arte.md`](docs/arte.md): direção de arte, pipeline e licenças
+- [`docs/arte.md`](docs/arte.md): direção de arte, pipeline e licenças; a seção "Capturas do README" explica como
+  as animações desta página são gravadas (`scripts/readme/`)
 
 ## Arte e licenças
 

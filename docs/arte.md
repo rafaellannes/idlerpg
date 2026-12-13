@@ -690,3 +690,55 @@ num mapa de caracteres, como as do lote C. Foram **0 gerações do PixelLab**.
   - `tests/ui/cartaMoldura.test.ts`: a cor da linha é a do slot, a linha é dupla onde o slot é duplo e as pedras têm
     formas diferentes;
   - `tests/browser/carta-item.test.tsx`: a vitrine, com capturas em `art/raw/carta-item/`.
+
+## Capturas do README (2026-12-13, F8)
+
+O README abre com animações do jogo rodando, gravadas da tela: a horda com o Redemoinho, a morte de um chefe, um
+drop Primoroso, uma cadeia de gatilhos, a subida de nível, a Reforja e a abertura, mais as janelas de Equipamento e
+Talentos. Tudo fica em `docs/readme/`, e os scripts em `scripts/readme/`.
+
+- **Jogo de verdade, em tempo real.** O servidor de desenvolvimento do Vite e o Chromium do Playwright, fora do modo
+  `?test=1`. O modo de teste congela a animação dos sprites e desliga a interpolação, o tremor, a pausa de impacto, a
+  câmera lenta e as faíscas. Para chegar ao fim do jogo depressa, o roteiro usa o laboratório de Opções (níveis, itens
+  Primorosos, materiais) e o `advance` do worker. Nada é desenhado por fora.
+- **O save** fica num perfil do navegador em `art/raw/readme/perfil` (o git ignora `art/raw`):
+  - `npx tsx scripts/readme/cenas.ts preparar` cria a heroína Ysolde: nível 51, itens do laboratório, Redemoinho e
+    Golpe Cortante no rank 10, o ramo Sangue com a Reação em Cadeia, os Corpos que Estouram e o Voto Ruína em Cadeia,
+    as Insígnias da Brasa, do Estopim e do Estilhaço, e a campanha passada. Depois, Círculo IX com Fervor 10.
+  - `npx tsx scripts/readme/cenas.ts horda drop chefe cadeia nivel reforja equipamento talentos abertura` grava as
+    cenas. As da arena esperam o evento do worker (drop de raridade 2, morte de tier 3, cadeia de 4 elos ou mais,
+    subida de nível) e guardam a sala inteira, 1280×744. Uma tomada em que a sala troca logo depois do evento é
+    descartada.
+- **Tela a 1920×1080:** a sala fica a 4× e o HUD nas margens, fora dela. As janelas paradas saem a 1440×900, como as
+  outras do README (Mapas, Mercador).
+- **Gravação:** o screencast do Chromium (CDP `Page.startScreencast`), em JPEG a 100. Ampliado a 3×, ele fica igual ao
+  PNG, texto miúdo das janelas inclusive, e dá bem mais quadros: numa sala com 71 monstros, 37 por segundo contra 20; na
+  Bancada, 28 contra 11.
+- **Recorte à mão:** `recortar.ts <cena> <nova> x,y,l,a` corta 800×450, que aparece 1:1 na coluna do README do GitHub
+  (cerca de 840 px). O recorte fica longe das peças do HUD na borda da sala (o chefe perdeu 24 px em cima por isso). A
+  subida de nível é um close de 400×225 ampliado 2× (vizinho mais próximo, pixel nítido), dito no README.
+- **Tomadas que não serviram:** o Círculo X escurece a sala com névoa e cobre os bandos de escudos, então as cenas da
+  arena ficam no IX; um drop colado na heroína some no fogo do Redemoinho, então o roteiro espera um drop a 2,5
+  tiles dela ou mais; na Reforja da arma equipada (Têmpera 5) o jogo pede confirmação, e o modal cobriria a
+  revelação, então a peça é a Primorosa de maior nível da bolsa.
+- **WebP animado sem dependência nova** (nem ffmpeg):
+  - cada quadro sai do codificador do canvas do Chromium (`toBlob('image/webp', q)`: sem perda em q = 1, com perda
+    abaixo);
+  - `webp.ts` monta o contêiner: VP8X, ANIM em laço e um ANMF por quadro, só com o retângulo que mudou.
+- **Tamanho:** sem perda, 5 s de horda davam de 17 a 27 MB, porque o tremor e o fogo mudam de 66% a 96% dos pixels por
+  quadro. Por isso:
+  - as cenas da arena vão com perda, em laços de 3 a 3,4 s: q 0,8 onde há piso escuro (horda, chefe, drop), que abaixo
+    disso perde as rachaduras finas; q 0,75 na subida de nível e 0,7 na cadeia, onde o fogo e a luz escondem a perda;
+  - a Reforja vai a q 0,85 com metade dos quadros (14 por segundo, de sobra para a revelação dos afixos);
+  - a abertura muda só 5% dos pixels por quadro e vai sem perda (651 KB). Com perda, o rosto da heroína e o pontilhado
+    das pedras borravam;
+  - tolerância (`fuzz`) com perda não serve: o pixel guardado de um quadro tremido vira um chuvisco no piso.
+- **Revisão:** `revisar.ts <cena> quadro=N de=N passo=N escala=N trecho=x,y,l,a zoom=N arquivo=nome` decodifica o
+  WebP pelo ImageDecoder, confere o número de quadros e o tempo do laço e monta o original ao lado do decodificado, com
+  um trecho ampliado.
+- **Codificação:** `codificar.ts <cena> q=0.8 de=N ate=N [passo=2] [escala=2] [saida=nome]`.
+- **Telas paradas:** `parado.ts <tela> q=0.9 [recorte=x,y,l,a]`. A de Talentos sai em 1440×780, sem a faixa "A árvore
+  dá", que nessa altura mostra a primeira linha cortada (defeito de layout relatado à parte).
+- **Orçamento:** cerca de 3 MB por animação e 15 MB no README todo. Ficou em 15,9 MB (15,2 MiB) com as cinco telas
+  antigas que continuam (Ruptura, Mapas, Mercador e as duas do celular); os números de cada arquivo estão em
+  `docs/PROGRESSO.md`.

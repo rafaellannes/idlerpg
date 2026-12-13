@@ -1543,3 +1543,20 @@ Formato: data — decisão — por quê.
   nunca no Pátio. ×2,25 passava o Martelo de 1 morte/h; somar elite, raro e chefe mais fortes matava repetido na 1ª hora; o
   salto do cavaleiro é a maior fonte de susto e de morte. Margem pequena: o susto do ativo está no piso (0,10) e, nas
   sementes 5 e 7, o Martelo chega a 1,4 morte/h. Trava em `tests/sim/tension.test.ts`; medida em `scripts/auditoria/tensao.ts`.
+
+- **2026-12-13 — README com o ápice do jogo: gravado em tempo real, WebP montado à mão (F8).**
+  - **Modo de desenvolvimento, não `?test=1`.** O modo de teste congela a animação dos sprites e desliga a
+    interpolação, o tremor, a pausa de impacto, a câmera lenta e as faíscas, então a captura sairia parada. O
+    laboratório de Opções e os comandos do worker (os mesmos da interface) levam ao fim do jogo, e nada é desenhado por
+    fora. O README avisa que a heroína subiu de nível pelo laboratório.
+  - **Sem dependência nova nem ffmpeg.** Cada quadro sai do codificador WebP do canvas do Chromium (o do Playwright, que
+    o projeto já usa), e `scripts/readme/webp.ts` monta o contêiner animado: VP8X, ANIM e um ANMF por quadro, só com o
+    retângulo que mudou.
+  - **Com perda nas cenas da arena.** Sem perda, o tremor e o fogo mudam quase todos os pixels, e 5 s de horda passam
+    de 17 MB. A qualidade é por cena: 0,8 onde há piso escuro e 0,7 a 0,75 onde o fogo e a luz dominam. A abertura,
+    quase parada, vai sem perda.
+  - **800×450 em escala 1:1**, a largura da coluna do README no GitHub. O close da subida de nível é 400×225 ampliado 2×
+    por vizinho mais próximo, e o README diz isso.
+  - **A tela de Talentos sai sem a faixa "A árvore dá".** Em 1440×900, com um ramo cheio, a primeira linha da faixa
+    aparece cortada e não dá para rolar até ela: `.tal-soma` tem `align-items: center` com `overflow-y: auto`.
+    O defeito foi relatado à coordenação; a correção não cabe nesta tarefa.
