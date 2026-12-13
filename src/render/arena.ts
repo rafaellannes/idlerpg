@@ -337,6 +337,9 @@ function heroClipsOf(sheet: Spritesheet): HeroClips {
   return out;
 }
 
+/** Buscas de lugar sem sucesso por quadro antes de o golpe comum desistir sem procurar. */
+const NO_ROOM_MAX = 3;
+
 /** Ruído fixo 0–1 a partir de uma posição e de um índice (desenho estável de quadro a quadro, sem sorteio). */
 function stableNoise(x: number, y: number, k: number): number {
   const h = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;
@@ -376,6 +379,8 @@ export class Arena {
   private liveNumbers = 0;
   /** Trajetória de cada número na tela (subida, escala), para o número novo nascer fora do caminho dos outros. */
   private readonly tracks = new Map<Container, NumberTrack>();
+  /** Golpes comuns que não acharam lugar neste quadro. */
+  private noRoom = 0;
   private recentInfo: { x: number; y: number; t: number }[] = [];
   private readonly fade = new Sprite(Texture.WHITE);
   /** Clarão branco somado na tela inteira (morte de chefe; desligado em "reduzir tremidas e flashes"). */
@@ -1552,12 +1557,15 @@ export class Arena {
     // Lugar livre no caminho todo: o anterior ainda subindo, o crítico vizinho e o crítico maior ao surgir.
     const text = shortNumber(v) + st.suffix;
     const track = this.trackFor(text, nx + (this.rng.next() - 0.5) * 6, y, glyphScale(this.res, st.big), st.big);
-    let at = placeNumber(track, this.liveTracks(), this.fixedBoxes());
+    // Depois de poucas buscas sem lugar no quadro, o golpe comum nem procura (um tick do pico traz centenas).
+    const common = !st.big && st.kind !== 'taken';
+    let at = common && this.noRoom >= NO_ROOM_MAX ? null : placeNumber(track, this.liveTracks(), this.fixedBoxes());
     if (!at) {
+      if (common) this.noRoom++;
       // Sem lugar: soma no número do mesmo grupo mais perto que ainda é novo.
       if (this.addToNumber(roomMerge(this.recentNumbers.map((r) => this.tracks.get(r.c)?.born ?? -1), this.recentNumbers, nx, y, this.time, st.kind), v, st)) return;
       // Golpe comum fica sem número (encavalado não se lia mesmo); crítico e dano nela aparecem sempre, acima.
-      if (!st.big && st.kind !== 'taken') return;
+      if (common) return;
       at = { x: track.x, y: y - 3 * (GLYPH7_HEIGHT * track.px + NUMBER_GAP) };
     }
     const c = this.number(text, at.x, at.y, st.color, st.big, st.kind !== 'taken', 0);
@@ -3620,6 +3628,7 @@ export class Arena {
       if (still) dt = real * 0.4;
     }
     this.time += dt;
+    this.noRoom = 0;
     const f = this.cur;
     const k = this.opts.testMode ? 1 : Math.min(1, (performance.now() - this.frameAt) / FRAME_MS);
 
