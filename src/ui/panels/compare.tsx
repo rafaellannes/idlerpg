@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { CompareRow, CompareSlotView, CompareView, ItemView } from '../../bridge/snapshots';
 import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
-import { Choice, UniqueBlock } from '../kit';
+import { Button, Choice, UniqueBlock } from '../kit';
 import { affixNum, dec1, itemTitle, RARITY_SHAPE, rarityLabel } from '../format';
 import { CLOSE_ICON, dims, glyphIcon, GEM_ICON, itemIcon, LOCK_ICON, MARK_ICON, skillIcon } from '../icons';
 
@@ -23,7 +23,8 @@ type Mode = 'pct' | 'abs' | 'dec';
 
 export function ComparePanel(p: {
   view: CompareView;
-  /** Fixa (clique ou toque): mostra as ações e o botão de fechar. Prévia: só o conteúdo, fora do foco e do ponteiro. */
+  /** Fixa (clique ou toque): mostra as ações e o fechar ("Fechar" no pé; na folha, o × no alto). Prévia: só o conteúdo,
+   *  fora do foco e do ponteiro. */
   pinned: boolean;
   /** Folha embaixo, com fundo escuro (em pé, ou sem mouse). */
   sheet: boolean;
@@ -59,6 +60,7 @@ export function ComparePanel(p: {
   const types = joinList(v.zone.dmgTypes.map((d) => t(`dmg.${d}`)));
   const boss = v.zone.boss ? names.mon(v.zone.boss) : '';
   const lockedWorn = !!s.worn?.locked;
+  const wornIcon = s.worn ? itemIcon(s.worn.baseId) : undefined;
   const verdict = lockedWorn && s.worn ? t('cmp.verdict.locked', { name: itemTitle(s.worn), slot: t(`slot.${s.slot}`) }) : t(`cmp.verdict.${s.verdict}`);
   const icon = lockedWorn ? LOCK_ICON : s.verdict === 'better' ? MARK_ICON.better : s.verdict === 'same' ? MARK_ICON.info : MARK_ICON.warn;
   const losses = s.vetoes.flatMap((x) => lossText(x, types, boss));
@@ -75,7 +77,9 @@ export function ComparePanel(p: {
       <div ref={box} id="cmp-painel" class={cls} role="dialog" aria-modal={sheet ? true : undefined} aria-label={`${t('cmp.title')}: ${itemTitle(v.item)}`}
         tabIndex={-1} inert={!p.pinned} onKeyDown={trap}>
         {sheet ? <div class="cmp-alca" aria-hidden="true" /> : null}
-        {p.pinned ? (
+        {/* um fechar por nível: a folha tem o × no alto (o × da janela fica atrás do fundo); a fixa no computador, "Fechar"
+            no pé, longe do × da janela (o × no canto dela ficava logo abaixo dele) */}
+        {p.pinned && sheet ? (
           <button type="button" class="cmp-fechar" aria-label={t('cmp.close')} onClick={p.onClose}>
             <img src={CLOSE_ICON} alt="" {...dims(CLOSE_ICON)} draggable={false} />
           </button>
@@ -181,12 +185,18 @@ export function ComparePanel(p: {
         {p.pinned ? (
           <div class="cmp-acoes">
             <button type="button" class="acao-btn cmp-equipar" onClick={() => p.onEquip(s.slot)}>{t('cmp.equip', { in: t(`cmp.in.${s.slot}`) })}</button>
+            {/* o cadeado da vestida mostra a peça dela e diz o espaço; o da fileira de ícones é o da peça da bolsa */}
             {s.worn ? (
-              <button type="button" class="btn cmp-travar" aria-pressed={lockedWorn} onClick={() => { if (s.worn) p.onLockWorn(s.worn); }}>
-                <img src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} draggable={false} />{t(lockedWorn ? 'cmp.unlockWorn' : 'cmp.lockWorn')}
-              </button>
+              <Button cls="cmp-travar" pressed={lockedWorn} onClick={() => { if (s.worn) p.onLockWorn(s.worn); }}>
+                <span class="cmp-travar-ic" aria-hidden="true">
+                  {wornIcon ? <img class="cmp-travar-peca" src={wornIcon} alt="" {...dims(wornIcon)} draggable={false} /> : null}
+                  <img class="cmp-travar-cad" src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} draggable={false} />
+                </span>
+                <span class="cmp-travar-txt"><span>{t(lockedWorn ? 'cmp.unlockWorn' : 'cmp.lockWorn')}</span>{' '}<small>{t(`cmp.in.${s.slot}`)}</small></span>
+              </Button>
             ) : null}
-            {p.children ? <div class="cmp-mais">{p.children}</div> : null}
+            {p.children ? <div class="cmp-mais" role="group" aria-label={t('cmp.bagActions')}>{p.children}</div> : null}
+            {sheet ? null : <Button cls="cmp-sair" keys="Escape" onClick={p.onClose}>{t('cmp.closeShort')}<kbd aria-hidden="true">Esc</kbd></Button>}
             {s.worn ? <span class="cmp-explica">{t('cmp.lock.note')}</span> : null}
           </div>
         ) : <p class="cmp-dica" aria-hidden="true">{t('cmp.pinHint')}</p>}

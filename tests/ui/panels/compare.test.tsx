@@ -8,6 +8,7 @@ import { fmt, has, setLang, t } from '../../../src/i18n';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
 import { EQUIP_SLOTS, type Item } from '../../../src/sim/state';
+import { itemIcon } from '../../../src/ui/icons';
 import { onGameKey } from '../../../src/ui/keys';
 import { EquipmentPanel } from '../../../src/ui/panels/equipment';
 import { RuntimeProvider, confirmRequest, type GameClient } from '../../../src/ui/runtime';
@@ -85,16 +86,39 @@ describe('Comparar itens: abrir, fixar e fechar', () => {
     expect(document.activeElement).toBe(tile(bag.id));
   });
 
-  it('o × fecha a comparação fixa', () => {
+  // Captura da F10 (1440 e 1024): o × solto no canto da fixa ficava logo abaixo do × da janela e, em 1440, por cima da
+  // moldura. Um fechar por nível: no computador, "Fechar" com a tecla Esc no pé, junto das ações; na folha, o × do alto.
+  it('fixa no computador, o fechar é um botão só, no pé com as ações (Fechar, Esc), sem o × solto no canto', () => {
     // Arrange
     const { game, bag } = heroWithBag();
     live(game);
     fireEvent.click(tile(bag.id), { detail: 1 });
+    const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
+    const close = within(panel).getByRole('button', { name: 'Fechar' });
+    const where = { solto: panel.querySelectorAll('.cmp-fechar').length, noPe: !!close.closest('.cmp-acoes'), tecla: close.getAttribute('aria-keyshortcuts'), esc: close.querySelector('kbd')?.textContent };
 
     // Act
-    fireEvent.click(document.querySelector<HTMLElement>('.cmp-fechar')!);
+    fireEvent.click(close);
 
     // Assert
+    expect(where).toEqual({ solto: 0, noPe: true, tecla: 'Escape', esc: 'Esc' });
+    expect(document.querySelector('#cmp-painel')).toBeNull();
+  });
+
+  it('na folha (em pé), o × do alto é o único fechar e fecha', () => {
+    // Arrange
+    document.documentElement.classList.add('retrato');
+    const { game, bag } = heroWithBag();
+    live(game);
+    fireEvent.click(tile(bag.id), { detail: 1 });
+    const panel = document.querySelector<HTMLElement>('#cmp-painel.cmp-folha')!;
+    const closers = within(panel).getAllByRole('button', { name: /^Fechar/ }).map((b) => b.className);
+
+    // Act
+    fireEvent.click(panel.querySelector<HTMLElement>('.cmp-fechar')!);
+
+    // Assert
+    expect(closers).toEqual(['cmp-fechar']);
     expect(document.querySelector('#cmp-painel')).toBeNull();
   });
 
@@ -172,6 +196,27 @@ describe('Comparar itens: o anel I ou o II, e o cadeado da vestida', () => {
     expect(deltaText('defesa')).toBe(expectedDelta(chosen.delta.ehp));
   });
 
+  // Captura da F10: "Travar o vestido" e o cadeado da fileira de ícones pareciam o mesmo botão e travam peças diferentes.
+  // Cada um diz a peça (o vestido no espaço; a da bolsa), e o da vestida mostra a própria peça com o cadeado.
+  it('os dois cadeados dizem de que peça são: o vestido no espaço, com a figura dele, e a da bolsa na fileira de ícones', () => {
+    // Arrange
+    const { game, bag } = heroWithBag();
+    const worn = game.char!.equipment.weapon!;
+    live(game);
+
+    // Act
+    fireEvent.click(tile(bag.id), { detail: 1 });
+
+    // Assert
+    const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
+    const wornLock = within(panel).getByRole('button', { name: 'Travar o vestido na Arma' });
+    const bagLock = within(panel).getByRole('button', { name: 'Travar a peça da bolsa' });
+    expect(wornLock.querySelector<HTMLImageElement>('img.cmp-travar-peca')?.getAttribute('src')).toBe(itemIcon(worn.baseId));
+    expect(bagLock.querySelector('.rotulo')?.textContent).toBe('Travar a da bolsa');
+    expect(bagLock.closest('.cmp-mais')).not.toBeNull();
+    expect(wornLock.closest('.cmp-mais')).toBeNull();
+  });
+
   it('Travar o vestido manda o cadeado da peça vestida; travada, o veredito e a troca automática dizem que ela não sai', async () => {
     // Arrange
     const { game, bag } = heroWithBag();
@@ -180,7 +225,7 @@ describe('Comparar itens: o anel I ou o II, e o cadeado da vestida', () => {
     fireEvent.click(tile(bag.id), { detail: 1 });
 
     // Act
-    fireEvent.click(within(document.querySelector<HTMLElement>('#cmp-painel')!).getByRole('button', { name: 'Travar o vestido' }));
+    fireEvent.click(within(document.querySelector<HTMLElement>('#cmp-painel')!).getByRole('button', { name: 'Travar o vestido na Arma' }));
     await wait(0);
 
     // Assert
@@ -188,7 +233,7 @@ describe('Comparar itens: o anel I ou o II, e o cadeado da vestida', () => {
     expect(sent.filter((c) => c.type === 'lock')).toEqual([{ type: 'lock', itemId: worn.id, locked: true }]);
     expect(panel.querySelector('.cmp-veredito h3')?.textContent).toBe(`${t(`base.${worn.baseId}`)} (Arma) está travado`);
     expect(panel.querySelector('.cmp-auto')?.textContent).toContain('nunca tira');
-    const unlock = within(panel).getByRole('button', { name: 'Destravar o vestido' });
+    const unlock = within(panel).getByRole('button', { name: 'Destravar o vestido na Arma' });
     expect(unlock.getAttribute('aria-pressed')).toBe('true');
   });
 });

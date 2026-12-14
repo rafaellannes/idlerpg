@@ -1763,3 +1763,23 @@ porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso di
   do contador do arquivo, e o anel (e a altura do painel) mudava com os testes que rodaram antes.
 - Em aberto: em 1024 × 768, com um anel de muitos afixos, quatro skills e três motivos no veredito, a comparação fixa
   ainda rola um pouco por dentro (as ações ficam à vista).
+
+## 2026-12-14: comparação, ajustes depois das capturas (F10)
+
+- Um fechar por nível. A comparação fixa no computador fecha com "Fechar" no pé, junto das ações e dentro da moldura,
+  com a tecla escrita (Esc, `aria-keyshortcuts`), como o "Sair" do modo de marcar. O × no canto dela ficava logo abaixo do
+  × da janela e, em 1440, por cima da moldura. A folha (em pé) mantém o × no alto: o × da janela fica atrás do fundo.
+- Os dois cadeados dizem de que peça são. O da vestida: "Travar o vestido" com o espaço embaixo ("no Anel I") e a figura
+  da peça (metade exata) com o cadeado no canto. O da fileira de ícones: "Travar a da bolsa" (o leitor de tela lê "Travar
+  a peça da bolsa"). Só na comparação; a carta pequena continua com "Travar".
+- Fixa, os ícones das ações mostram o nome embaixo também no computador: só ao passar o mouse, a captura mostrava ícones
+  e números soltos. "Desmanchar" ganhou hífen opcional (`Desman\u00adchar`): na folha de 360 a palavra não cabia na
+  coluna de 63 px e vazava pela borda; agora quebra em "Desman-/char" quando falta lugar e fica inteira quando cabe.
+- Em 360 a peça do cabeçalho fica no tamanho dela (44 px): reduzida a 32, ficava em 0,73× e borrava. O teste de navegador
+  confere a escala de toda arte do painel (metade exata ou inteira), menos os ícones de ação, que são do kit.
+- Não feito (não é barato): em 1024 × 768 o caso real "parece melhor, mas piora" tem 591 px de conteúdo para 452 de corpo
+  (139 rolam por dentro; em 1440 cabe). A altura vem das quebras de linha em duas colunas de ~400 px (a linha da zona em
+  3 linhas, os nomes das skills em 2, os afixos); caber pede outro arranjo nessa largura (abas, ou colunas que
+  recolhem), uma decisão de desenho. As ações ficam sempre à vista.
+- Achado de passagem, fora desta frente: os ícones de ação do kit (`.acao-ic img { max-height: 36px }`, os mesmos da
+  carta em todas as janelas) desenham o ouro (44 × 39) a 0,92× e a bigorna (44 × 42) a 0,86×.

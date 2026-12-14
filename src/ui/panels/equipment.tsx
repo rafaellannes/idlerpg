@@ -552,7 +552,7 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
           onSlot={(slot) => { if (cmpId) setCmpPick({ id: cmpId, slot }); }}
           onEquip={(slot) => void run({ type: 'equip', itemId: cv.itemId, slot })}
           onLockWorn={(w) => void run({ type: 'lock', itemId: w.id, locked: !w.locked })}>
-          {pinShown && pinBag ? <Actions item={pinShown.item} from={null} chestTab={chestTab} run={run} skipEquip /> : null}
+          {pinShown && pinBag ? <Actions item={pinShown.item} from={null} chestTab={chestTab} run={run} skipEquip bagLock /> : null}
         </ComparePanel>
       ) : pinShown && !pinBag ? (
         <ItemCarta item={pinShown.item} equipped={!!pinShown.from && pinShown.from !== 'chest'} compare pinned style={place(pinShown.at)}
@@ -649,7 +649,11 @@ function ItemTile(p: {
  * acessível completo; o rótulo curto aparece ao passar o mouse ou focar e, no toque, fica escrito embaixo. Ouro e Cinza
  * mostram quanto a peça rende.
  */
-function Actions({ item, from, chestTab, run, skipEquip = false }: { item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void>; skipEquip?: boolean }) {
+function Actions({ item, from, chestTab, run, skipEquip = false, bagLock = false }: {
+  item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void>; skipEquip?: boolean;
+  /** Na comparação há dois cadeados: este diz que é o da peça da bolsa ("Travar a da bolsa"), não o da vestida. */
+  bagLock?: boolean;
+}) {
   const bench = () => { void run({ type: 'benchSelect', itemId: item.id }); selectTab('bench'); };
   const toBench = <ActionIcon key="bench" icon={matIcon('anvil')} short={t('act.toBench')} onClick={bench} />;
   if (from === 'chest') return <ActionIcon icon={menuIcon('inventory')} short={t('act.fromChest')} primary onClick={() => void run({ type: 'fromChest', itemId: item.id })} />;
@@ -669,7 +673,9 @@ function Actions({ item, from, chestTab, run, skipEquip = false }: { item: ItemV
         onClick={() => void run({ type: 'sell', itemId: item.id })} />
       <ActionIcon icon={matIcon('ash')} short={t('act.disenchant')} label={t('equip.act.ash', { v: fmt(item.ash) })} value={fmt(item.ash)} disabled={item.locked}
         onClick={() => void run({ type: 'disenchant', itemId: item.id })} />
-      <ActionIcon icon={LOCK_ICON} short={item.locked ? t('act.unlock') : t('act.lock')} pressed={item.locked}
+      <ActionIcon icon={LOCK_ICON} pressed={item.locked}
+        short={bagLock ? t(item.locked ? 'cmp.unlockBag' : 'cmp.lockBag') : t(item.locked ? 'act.unlock' : 'act.lock')}
+        label={bagLock ? t(item.locked ? 'cmp.unlockBag.full' : 'cmp.lockBag.full') : undefined}
         onClick={() => void run({ type: 'lock', itemId: item.id, locked: !item.locked })} />
       <ActionIcon icon={eventIcon('coffer')} short={t('act.toChest')} half onClick={() => void run({ type: 'toChest', itemId: item.id, tab: chestTab })} />
       {toBench}

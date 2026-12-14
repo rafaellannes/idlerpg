@@ -380,7 +380,7 @@ describe('Equipamento: a carta do item e a comparação da peça da bolsa', () =
     // Act
     fireEvent.click(bagItem(bag.id));
     const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
-    fireEvent.click(within(panel).getByRole('button', { name: 'Travar' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Travar a peça da bolsa' }));
 
     // Assert
     expect(panel.classList.contains('fixa')).toBe(true);
@@ -406,21 +406,22 @@ describe('Equipamento: a carta do item e a comparação da peça da bolsa', () =
     fireEvent.click(bagItem(it.id));
     const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
     const buttons = [...panel.querySelectorAll<HTMLElement>('.cmp-acoes button')];
-    const names = buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    const names = buttons.map(accessibleName);
 
     // Act
     for (const b of buttons) fireEvent.click(b);
 
     // Assert
-    expect(names).toEqual(['Equipar na Arma', 'Travar o vestido', `Vender por ${it.sell} de ouro`, `Desmanchar por ${it.ash} de Cinza Arcana`, 'Travar', 'Guardar no baú', 'Levar à bancada']);
+    expect(names).toEqual(['Equipar na Arma', 'Travar o vestido na Arma', `Vender por ${it.sell} de ouro`, `Desmanchar por ${it.ash} de Cinza Arcana`,
+      'Travar a peça da bolsa', 'Guardar no baú', 'Levar à bancada', 'Fechar']);
     expect([...panel.querySelectorAll('.cmp-mais button')].every((b) => b.classList.contains('acao-ic') && b.querySelector('img'))).toBe(true);
     const cmds = sent.filter((c) => c.type !== 'compareItem');
-    expect(cmds.map((c) => c.type)).toEqual(['equip', 'lock', 'sell', 'disenchant', 'lock', 'toChest', 'benchSelect']);
+    expect(cmds.map((c) => c.type)).toEqual(['equip', 'lock', 'sell', 'disenchant', 'lock', 'toChest', 'benchSelect']); // Fechar não manda nada
     expect(cmds[0]).toEqual({ type: 'equip', itemId: it.id, slot: 'weapon' });
     expect(cmds[1]).toEqual({ type: 'lock', itemId: worn.id, locked: true });
   });
 
-  it('peça travada: vender e desmanchar ficam desligados, e o ícone do cadeado diz Destravar', () => {
+  it('peça travada: vender e desmanchar ficam desligados, e o cadeado da peça da bolsa diz Destravar', () => {
     // Arrange
     const { game } = hero();
     const bag = { ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true };
@@ -437,8 +438,8 @@ describe('Equipamento: a carta do item e a comparação da peça da bolsa', () =
     // Assert
     expect((within(card).getByRole('button', { name: /^Vender por/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(card).getByRole('button', { name: /^Desmanchar por/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect(within(card).getByRole('button', { name: 'Destravar' }).getAttribute('aria-pressed')).toBe('true');
-    expect(within(card).getByRole('button', { name: 'Destravar' }).querySelector('img')?.getAttribute('src')).toMatch(/cadeado/);
+    expect(within(card).getByRole('button', { name: 'Destravar a peça da bolsa' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(card).getByRole('button', { name: 'Destravar a peça da bolsa' }).querySelector('img')?.getAttribute('src')).toMatch(/cadeado/);
   });
 
   it('peça travada na bolsa mostra o cadeado de pixel art (sem emoji) e o nome acessível termina em Travado; a destravada não', () => {
@@ -549,6 +550,14 @@ function fakeClient(reply: CommandResult = { ok: true }): { client: GameClient; 
 function mount(state: StateSnapshot, client: GameClient = fakeClient().client, played: SfxName[] = []): void {
   const sfx = { play: (n: SfxName) => { played.push(n); }, unlock: () => undefined };
   render(<RuntimeProvider value={{ client, sfx }}><EquipmentPanel state={state} /></RuntimeProvider>);
+}
+
+/** O nome que o leitor de tela lê: o aria-label, ou o texto sem o que é aria-hidden (a tecla "Esc" desenhada). */
+function accessibleName(el: Element): string {
+  const label = el.getAttribute('aria-label');
+  if (label) return label;
+  const walk = (n: Node): string => (n instanceof Element ? (n.getAttribute('aria-hidden') === 'true' ? '' : [...n.childNodes].map(walk).join('')) : n.textContent ?? '');
+  return walk(el).trim();
 }
 
 function bagItem(id: string): HTMLElement {

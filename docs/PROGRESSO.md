@@ -9,8 +9,9 @@ contra a zona e o chefe, vida efetiva contra o dano da zona com a recuperação,
 defesa, recuperação, resistência; limites em `config.json → compare`). Tela lado a lado: passar o mouse abre, clicar fixa,
 Esc fecha; no toque e em 360 px, folha com as ações no fim. Testes: `tests/sim/compareBuild.test.ts` (os 5 casos
 medidos), `tests/ui/panels/compare.test.tsx`, `tests/browser/layout.test.tsx` (1440, 1280, 1024, 360, 412 e 768).
-Capturas do jogo em `docs/propostas/comparar-itens/jogo/`. Em aberto: em 1024 × 768 a comparação fixa rola por dentro
-com um anel grande.
+Capturas do jogo em `docs/propostas/comparar-itens/jogo/`. Ajustes depois das capturas: um fechar por nível ("Fechar Esc"
+no pé da fixa; o × só na folha), os dois cadeados com o nome da peça, os ícones com o nome embaixo também no computador.
+Em aberto: em 1024 × 768 a comparação fixa rola por dentro com um anel grande (139 px no caso real; pede outro arranjo).
 
 **2026-12-14, "Como você quer jogar?" (F10b):** ao criar o primeiro herói, o jogo pergunta se a heroína joga sozinha
 (liga as cinco automações) ou se o jogador cuida (o guia ensina e as automações vêm por conquista); "Decidir depois" e Esc

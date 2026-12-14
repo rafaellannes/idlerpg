@@ -3115,9 +3115,22 @@ button.ins-encaixe { cursor: pointer; }
 
 /* as ações (fixa) ou como fixar (prévia) */
 .cmp-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 4px 2px; margin-top: 6px; border-top: 2px solid #2e2440; }
-.cmp-travar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-l) var(--t-titulo); }
-.cmp-travar img { width: 16px; height: 16px; }
+/* o cadeado da vestida: a figura da peça (metade exata) com o cadeado no canto, e o espaço embaixo ("no Anel I"); o da
+   bolsa é o ícone só de cadeado na fileira, com "Travar a da bolsa" escrito */
+.cmp-travar { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-block: 4px; font: var(--fs-l) var(--t-titulo); }
+.cmp-travar-ic { position: relative; flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
+.cmp-travar-peca { width: auto; height: 22px; }
+.cmp-travar-cad { position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; filter: drop-shadow(0 1px 0 #000); }
+.cmp-travar-txt { display: grid; text-align: left; line-height: 1.1; }
+.cmp-travar-txt small { font: var(--fs-s) var(--t-texto); color: var(--pedra-clara); }
 .cmp-mais { display: flex; gap: 3px; margin-left: auto; }
+/* fixa, os ícones da peça mostram o nome embaixo (no computador também: só ao passar o mouse, ninguém achava) */
+.cmp-painel.fixa .cmp-mais .acao-ic { width: 74px; height: auto; min-height: 64px; row-gap: 2px; }
+.cmp-painel.fixa .cmp-mais .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 0 4px; background: none; border: 0;
+  font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.1; }
+/* fechar no pé, com a tecla escrita (como o "Sair" do modo de marcar) */
+.cmp-sair { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.cmp-sair kbd { font: var(--fs-s) var(--t-titulo); color: var(--pedra); border: 1px solid #4a3d5c; padding: 0 4px; }
 .cmp-explica { flex-basis: 100%; font: var(--fs-s) var(--t-texto); color: var(--pedra); }
 .cmp-dica { margin: 8px 0 0; padding: 6px 4px 0; border-top: 2px solid #2e2440; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
 
@@ -3136,16 +3149,15 @@ button.ins-encaixe { cursor: pointer; }
 .cmp-folha .cmp-veredito { padding-right: 40px; }
 .cmp-folha .cmp-acoes { padding: 10px 2px 12px; background: #191520; }
 .cmp-folha .cmp-acoes > :is(.cmp-equipar, .cmp-travar) { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: nowrap; }
-/* em pé os ícones mostram o nome embaixo (sem passar o mouse): cinco colunas iguais na largura da folha */
+/* em pé os ícones (com o nome embaixo) ocupam cinco colunas iguais na largura da folha */
 .cmp-folha .cmp-mais { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-left: 0; }
-.cmp-folha .cmp-mais .acao-ic { width: auto; height: auto; min-height: 64px; row-gap: 2px; }
-.cmp-folha .cmp-mais .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 2px 4px; background: none; border: 0;
-  font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.1; }
+.cmp-painel.cmp-folha.fixa .cmp-mais .acao-ic { width: auto; }
 @container (max-width: 420px) {
   .cmp-pecas .cmp-col-dif { width: 52px; }
   /* o nome desce para a largura toda da coluna (com o ícone ao lado, "Saqueador" partia no meio) */
-  .cmp-cab { grid-template-columns: 32px minmax(0, 1fr); gap: 2px 6px; padding: 4px 6px; }
-  .cmp-cab .cmp-peca { grid-row: auto; max-width: 32px; max-height: 32px; }
+  /* a peça no tamanho dela (44 px): reduzida a 32 ela ficava em 0,73 e borrava */
+  .cmp-cab { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 6px; padding: 4px 6px; }
+  .cmp-cab .cmp-peca { grid-row: auto; }
   .cmp-cab .cmp-nome { grid-column: 1 / -1; }
   .cmp-veredito { grid-template-columns: 24px minmax(0, 1fr); padding: 8px 10px; }
   .cmp-veredito > img.cmp-ic-gema { width: 24px; height: 24px; }

@@ -2781,6 +2781,16 @@ describe('Comparar itens no navegador (painel no computador, folha em pé)', () 
     const scrolls = inner.scrollHeight > inner.clientHeight + 1;
     const controls = [...pinned.querySelectorAll<HTMLElement>('button')].filter(visivel);
     const small = controls.flatMap((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 ? [] : [`${b.getAttribute('aria-label') ?? b.textContent}: ${Math.round(r.width)}×${Math.round(r.height)}`]; });
+    // um fechar por nível (captura da F10: o × da fixa ficava sob o × da janela e, em 1440, sobre a moldura): o da fixa é
+    // "Fechar" no pé, dentro da moldura, longe do × da janela
+    const closers = controls.filter((b) => /^Fechar/.test(b.getAttribute('aria-label') ?? b.textContent ?? ''));
+    const frame = (() => { const r = pinned.getBoundingClientRect(); const cs = getComputedStyle(pinned); return { l: r.left + parseFloat(cs.borderLeftWidth), t: r.top + parseFloat(cs.borderTopWidth), r: r.right - parseFloat(cs.borderRightWidth), b: r.bottom - parseFloat(cs.borderBottomWidth) }; })();
+    const closeBox = closers[0]?.getBoundingClientRect();
+    const winClose = document.querySelector<HTMLElement>('.fechar')!.getBoundingClientRect();
+    // os ícones das ações da peça com o nome escrito embaixo, como no celular (não só ao passar o mouse)
+    const unlabeled = semRotulo(pinned);
+    // os dois cadeados se distinguem à vista: o da vestida mostra a peça dela e diz o espaço
+    const wornLock = pinned.querySelector<HTMLElement>('.cmp-travar');
 
     // Assert
     expect(during).toBe(before);
@@ -2789,7 +2799,15 @@ describe('Comparar itens no navegador (painel no computador, folha em pé)', () 
     expect(panelBox.bottom).toBeLessThanOrEqual(bolsa.top + 1);
     expect([panelBox.left >= 0, panelBox.right <= innerWidth + 1, panelBox.top >= 0]).toEqual([true, true, true]);
     expect(cortados(pinned)).toEqual([]);
-    expect(controls.length).toBeGreaterThanOrEqual(9); // ×, Anel I e II, Equipar, Travar o vestido e os 5 ícones
+    expect(controls.length).toBeGreaterThanOrEqual(9); // Anel I e II, Equipar, Travar o vestido, os 5 ícones e Fechar
+    expect(closers.length).toBe(1);
+    expect(closers[0]!.closest('.cmp-acoes')).not.toBeNull();
+    expect([closeBox!.left >= frame.l, closeBox!.right <= frame.r, closeBox!.top >= frame.t, closeBox!.bottom <= frame.b]).toEqual([true, true, true, true]);
+    expect(closeBox!.top - winClose.bottom).toBeGreaterThan(200);
+    expect(unlabeled).toEqual([]);
+    expect(escalaQuebrada(pinned)).toEqual([]);
+    expect(wornLock?.querySelector('img.cmp-travar-peca')).not.toBeNull();
+    expect(wornLock?.textContent).toContain('no Anel I');
     expect(outside(controls)).toEqual([]);
     expect(covered(controls)).toEqual([]);
     expect(small).toEqual([]);
@@ -2830,6 +2848,8 @@ describe('Comparar itens no navegador (painel no computador, folha em pé)', () 
     expect([box.left >= 0, box.right <= innerWidth + 1, box.bottom <= innerHeight + 1, box.top >= 0]).toEqual([true, true, true, true]);
     expect(document.querySelector('.cmp-fundo')).toBeTruthy();
     expect(cortados(sheet)).toEqual([]);
+    expect(semRotulo(sheet)).toEqual([]);
+    expect(escalaQuebrada(sheet)).toEqual([]);
     expect(palavrasPartidas(sheet, '.cmp-nome, .cmp-af, .cmp-rot, .cmp-veredito li, .cmp-auto')).toEqual([]);
     expect(actions.length).toBe(7);
     expect(actions.every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= box.top; })).toBe(true);
@@ -2860,6 +2880,27 @@ function ringsGame(extra: number, opts: { minutes?: number; longNames?: boolean 
   for (let i = 0; i < extra; i++) c.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2, seed: 1000 + i }));
   game.touch();
   return { game, bag };
+}
+
+/** Arte do painel fora da escala inteira (nem metade exata nem 1×, 2×…): a peça de 44 px reduzida a 32 em 360 borrava. Os
+ *  ícones das ações são do kit (os mesmos da carta) e ficam de fora. */
+function escalaQuebrada(painel: HTMLElement): string[] {
+  return [...painel.querySelectorAll<HTMLImageElement>('img')].flatMap((img) => {
+    if (!visivel(img) || img.closest('.acao-ic') || !img.naturalHeight) return [];
+    const k = img.getBoundingClientRect().height / img.naturalHeight;
+    const ok = Math.abs(k - 0.5) < 0.02 || (k > 0.98 && Math.abs(k - Math.round(k)) < 0.02);
+    return ok ? [] : [`${img.src.split('/').pop()?.split('?')[0]} ${k.toFixed(2)}×`];
+  });
+}
+
+/** Ícones das ações da peça sem o nome escrito à vista dentro do próprio botão (o nome só ao passar o mouse, ou vazando). */
+function semRotulo(painel: HTMLElement): (string | null)[] {
+  return [...painel.querySelectorAll<HTMLElement>('.cmp-mais .acao-ic')].flatMap((b) => {
+    const l = b.querySelector<HTMLElement>('.rotulo');
+    const r = l?.getBoundingClientRect();
+    const box = b.getBoundingClientRect();
+    return l && getComputedStyle(l).visibility === 'visible' && r && r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5 && r.left >= box.left - 0.5 && r.right <= box.right + 0.5 ? [] : [b.getAttribute('aria-label')];
+  });
 }
 
 /** Palavras partidas entre duas linhas: a quebra em qualquer ponto salva a largura, mas "Saqueado / r" não se lê. */
