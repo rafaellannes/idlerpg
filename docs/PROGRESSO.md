@@ -4,6 +4,14 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 
 ## Estado atual
 
+**2026-12-14, comparar itens (F10):** a seta verde e a troca automática olham a build: DPS de cada skill da barra
+contra a zona e o chefe, vida efetiva contra o dano da zona com a recuperação, e vetos (cadeado na peça vestida, skill,
+defesa, recuperação, resistência; limites em `config.json → compare`). Tela lado a lado: passar o mouse abre, clicar fixa,
+Esc fecha; no toque e em 360 px, folha com as ações no fim. Testes: `tests/sim/compareBuild.test.ts` (os 5 casos
+medidos), `tests/ui/panels/compare.test.tsx`, `tests/browser/layout.test.tsx` (1440, 1280, 1024, 360, 412 e 768).
+Capturas do jogo em `docs/propostas/comparar-itens/jogo/`. Em aberto: em 1024 × 768 a comparação fixa rola por dentro
+com um anel grande.
+
 **2026-12-14, "Como você quer jogar?" (F10b):** ao criar o primeiro herói, o jogo pergunta se a heroína joga sozinha
 (liga as cinco automações) ou se o jogador cuida (o guia ensina e as automações vêm por conquista); "Decidir depois" e Esc
 seguem como "eu cuido". Lembrete nas 3 sessões seguintes com "Não mostrar de novo", e Opções → Automações → Modo de jogo

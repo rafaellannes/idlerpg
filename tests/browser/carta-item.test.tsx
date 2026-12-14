@@ -22,9 +22,10 @@ import { makeItem } from '../sim/helpers';
 
 /**
  * Vitrine da carta do item (F8): a moldura de ferro e bronze de cada raridade (■ Comum, ◆ Encantado, ★ Primoroso,
- * ⬟ Abrasado) em todas as telas onde a carta aparece (bolsa com a comparação ao equipar, baú, Bancada, Mercador), em
- * 1440×900 e 360×780, com o CSS de verdade no Chromium. Em cada carta: a peça certa da raridade em escala inteira, a
- * carta dentro da tela sem nada vazando para o lado, e o contraste de cada texto medido contra o que está atrás dele.
+ * ⬟ Abrasado) em todas as telas onde a carta aparece (baú, Bancada, Mercador), em 1440×900 e 360×780, com o CSS de
+ * verdade no Chromium. Em cada carta: a peça certa da raridade em escala inteira, a carta dentro da tela sem nada
+ * vazando para o lado, e o contraste de cada texto medido contra o que está atrás dele. A peça da bolsa abre a
+ * comparação lado a lado (F10): nela, a cor da raridade no cabeçalho da peça, o painel dentro da tela e o contraste.
  * Capturas (fora do git): art/raw/carta-item/<caso>-<largura>.png.
  */
 const OUT = '../../art/raw/carta-item';
@@ -41,45 +42,45 @@ afterEach(() => {
 });
 
 describe('carta do item: moldura por raridade em todas as telas', () => {
-  it.each(TELAS)('bolsa: Primoroso melhor que o equipado, com a comparação ao equipar ($tela)', async ({ tela, w, h }) => {
+  it.each(TELAS)('bolsa: Primoroso melhor que o equipado, na comparação lado a lado ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await arrange(w, h);
-    mountPanel('inventory', bagState());
+    mountPanel('inventory', bagState('carta-primoroso'));
 
     // Act
-    const card = await openCard('[data-item="carta-primoroso"]', w);
-    await shoot(card, `bolsa-primoroso-${tela}`);
+    const panel = await openCompare('[data-item="carta-primoroso"]', w);
+    await shoot(panel, `bolsa-primoroso-${tela}`);
 
     // Assert
-    expect(card.querySelector('.comparar')).not.toBeNull();
-    expect(await cardProblems(card, 2)).toEqual([]);
+    expect(panel.classList.contains('cmp-better')).toBe(true);
+    expect(await panelProblems(panel, 2)).toEqual([]);
   });
 
-  it.each(TELAS)('bolsa: Comum ($tela)', async ({ tela, w, h }) => {
+  it.each(TELAS)('bolsa: Comum, na comparação ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await arrange(w, h);
-    mountPanel('inventory', bagState());
+    mountPanel('inventory', bagState('carta-comum'));
 
     // Act
-    const card = await openCard('[data-item="carta-comum"]', w);
-    await shoot(card, `bolsa-comum-${tela}`);
+    const panel = await openCompare('[data-item="carta-comum"]', w);
+    await shoot(panel, `bolsa-comum-${tela}`);
 
     // Assert
-    expect(await cardProblems(card, 0)).toEqual([]);
+    expect(await panelProblems(panel, 0)).toEqual([]);
   });
 
-  it.each(TELAS)('bolsa: Abrasado desperto ($tela)', async ({ tela, w, h }) => {
+  it.each(TELAS)('bolsa: Abrasado desperto, na comparação ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await arrange(w, h);
-    mountPanel('inventory', bagState());
+    mountPanel('inventory', bagState('abrasado-1'));
 
     // Act
-    const card = await openCard('[data-item="abrasado-1"]', w);
-    await shoot(card, `bolsa-abrasado-${tela}`);
+    const panel = await openCompare('[data-item="abrasado-1"]', w);
+    await shoot(panel, `bolsa-abrasado-${tela}`);
 
     // Assert
-    expect(card.querySelector('.item-unique')).not.toBeNull();
-    expect(await cardProblems(card, 3)).toEqual([]);
+    expect(panel.querySelector('.item-unique')).not.toBeNull();
+    expect(await panelProblems(panel, 3)).toEqual([]);
   });
 
   it.each(TELAS)('baú: Encantado ($tela)', async ({ tela, w, h }) => {
@@ -180,6 +181,18 @@ async function openCard(sel: string, w: number): Promise<HTMLElement> {
   return card;
 }
 
+/** Abre a comparação da peça da bolsa: no computador a prévia com o mouse em cima; em pé o toque abre a folha. */
+async function openCompare(sel: string, w: number): Promise<HTMLElement> {
+  const tile = (await waitFor(() => document.querySelector<HTMLElement>(sel)))!;
+  await fonts();
+  tile.scrollIntoView({ block: 'center' });
+  if (w > 900) await userEvent.hover(tile);
+  else await userEvent.click(tile);
+  const panel = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel')))!;
+  await settle();
+  return panel;
+}
+
 async function hoverCard(sel: string): Promise<HTMLElement> {
   const tile = (await waitFor(() => document.querySelector<HTMLElement>(sel)))!;
   await userEvent.hover(tile);
@@ -188,8 +201,9 @@ async function hoverCard(sel: string): Promise<HTMLElement> {
   return card;
 }
 
-/** Espada Encantada equipada; na bolsa uma Primorosa melhor, uma Comum e um Abrasado desperto; no baú uma Encantada. */
-function bagState(): StateSnapshot {
+/** Espada Encantada equipada; na bolsa uma Primorosa melhor, uma Comum e um Abrasado desperto; no baú uma Encantada.
+ *  `compare`: a peça cuja comparação o worker já fez (o cliente do teste não responde ao `compareItem`). */
+function bagState(compare?: string): StateSnapshot {
   const g = hero();
   g.char!.equipment.weapon = makeItem({ rarity: 1, baseId: 'short_sword', ilvl: 8 });
   const better = { ...makeItem({ rarity: 2, baseId: 'short_sword', ilvl: 30, seed: 7 }), id: 'carta-primoroso' };
@@ -200,6 +214,7 @@ function bagState(): StateSnapshot {
   for (let i = 0; i < 6; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2, seed: 20 + i }));
   if (!g.s.chest.length) g.s.chest.push([]);
   g.s.chest[0]!.push({ ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20, seed: 11 }), id: 'carta-encantado' });
+  if (compare) g.apply({ type: 'compareItem', itemId: compare });
   return buildState(g, []);
 }
 
@@ -268,6 +283,22 @@ async function cardProblems(card: HTMLElement, rarity: number): Promise<string[]
   }
   if (card.scrollWidth > card.clientWidth + 1) out.push(`texto vaza para o lado: ${card.scrollWidth} de ${card.clientWidth} px`);
   for (const m of await textContrasts(card)) if (m.ratio < m.min) out.push(`${m.what}: ${m.color} sobre ${m.behind} = ${m.ratio.toFixed(2)} (mín. ${m.min})`);
+  return out;
+}
+
+/** O que está errado na comparação: o cabeçalho da peça da bolsa sem a cor da raridade, o painel fora da tela ou com
+ *  texto vazando para o lado, e o texto abaixo do contraste (o mesmo pixel atrás da letra que a carta mede). */
+async function panelProblems(panel: HTMLElement, rarity: number): Promise<string[]> {
+  const out: string[] = [];
+  const head = panel.querySelectorAll<HTMLElement>('.cmp-pecas thead th.cmp-th')[1];
+  if (!head?.classList.contains(`r${rarity}`)) out.push(`cabeçalho da peça: esperado r${rarity}, está ${head?.className ?? 'nenhum'}`);
+  const r = panel.getBoundingClientRect();
+  if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) {
+    out.push(`fora da tela: ${Math.round(r.left)},${Math.round(r.top)} a ${Math.round(r.right)},${Math.round(r.bottom)} de ${innerWidth}×${innerHeight}`);
+  }
+  const corpo = panel.querySelector<HTMLElement>('.cmp-corpo')!;
+  if (corpo.scrollWidth > corpo.clientWidth + 1) out.push(`texto vaza para o lado: ${corpo.scrollWidth} de ${corpo.clientWidth} px`);
+  for (const m of await textContrasts(panel)) if (m.ratio < m.min) out.push(`${m.what}: ${m.color} sobre ${m.behind} = ${m.ratio.toFixed(2)} (mín. ${m.min})`);
   return out;
 }
 

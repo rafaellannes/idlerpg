@@ -342,11 +342,13 @@ describe('Equipamento: a bolsa', () => {
   });
 });
 
-describe('Equipamento: a carta do item', () => {
-  it('depois de um toque lento sem o clique atrasado, o toque seguinte em outra peça ainda abre a carta dela', async () => {
-    // Arrange: duas peças; toque lento (segura 400 ms, solta sem andar) e o navegador não manda o clique depois
+describe('Equipamento: a carta do item e a comparação da peça da bolsa', () => {
+  it('depois de um toque lento sem o clique atrasado, o toque seguinte em outra peça ainda abre a comparação dela', async () => {
+    // Arrange: duas peças; toque lento (segura 400 ms, solta sem andar) e o navegador não manda o clique depois. O worker
+    // já mandou a comparação da segunda (no jogo ela chega logo depois do toque)
     const { game } = hero();
     game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), makeItem({ rarity: 2, baseId: 'chainmail', ilvl: 20 }));
+    game.apply({ type: 'compareItem', itemId: game.char!.inventory.at(-1)!.id });
     const state = buildState(game, []);
     const [a, b] = state.inventory.slice(-2);
     mount(state);
@@ -360,64 +362,77 @@ describe('Equipamento: a carta do item', () => {
     fireEvent.click(bagItem(b!.id));
 
     // Assert
-    expect(document.querySelector('.carta.presa')?.getAttribute('aria-label')).toBe(document.querySelector<HTMLElement>(`[data-item="${b!.id}"]`)!.getAttribute('aria-label')!.replace(/ \(.*$/, '').split(' · ')[0]);
+    const title = document.querySelector<HTMLElement>(`[data-item="${b!.id}"]`)!.getAttribute('aria-label')!.replace(/ \(.*$/, '').split(' · ')[0];
+    expect(document.querySelector('#cmp-painel.fixa')?.getAttribute('aria-label')).toBe(`Comparar com a peça vestida: ${title}`);
   });
 
-  it('ao clicar, a carta fica presa com a faixa da raridade, a comparação e as ações da peça', () => {
+  it('ao clicar, a comparação fica fixa: o veredito, a vestida e a da bolsa lado a lado, e as ações da peça', () => {
     // Arrange
     const { game } = hero();
-    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }));
+    const worn = game.char!.equipment.weapon!;
+    const bag = makeItem({ rarity: 1, baseId: worn.baseId, ilvl: 20 });
+    game.char!.inventory.push(bag);
+    game.apply({ type: 'compareItem', itemId: bag.id });
     const state = buildState(game, []);
-    const it = state.inventory.at(-1)!;
     const { client, sent } = fakeClient();
     mount(state, client);
 
     // Act
-    fireEvent.click(bagItem(it.id));
-    const card = document.querySelector<HTMLElement>('.carta')!;
-    fireEvent.click(within(card).getByRole('button', { name: 'Travar' }));
+    fireEvent.click(bagItem(bag.id));
+    const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
+    fireEvent.click(within(panel).getByRole('button', { name: 'Travar' }));
 
     // Assert
-    expect(card.className).toContain('r1');
-    expect(card.querySelector('.faixa')).toBeTruthy();
-    expect(card.querySelector('.comparar')).toBeTruthy();
-    expect(sent).toEqual([{ type: 'lock', itemId: it.id, locked: true }]);
+    expect(panel.classList.contains('fixa')).toBe(true);
+    expect(panel.querySelector('.cmp-veredito h3')?.textContent).not.toBe('');
+    expect([...panel.querySelectorAll('.cmp-pecas thead .cmp-th')].map((h) => h.classList.contains(`r${worn.rarity}`) || h.classList.contains('r1'))).toEqual([true, true]);
+    expect(within(panel).getByRole('button', { name: 'Equipar na Arma' })).toBeTruthy();
+    expect(document.querySelector('.carta')).toBeNull();
+    expect(sent[0]).toEqual({ type: 'compareItem', itemId: bag.id });
+    expect(sent.filter((c) => c.type !== 'compareItem')).toEqual([{ type: 'lock', itemId: bag.id, locked: true }]);
   });
 
-  it('as ações da peça da bolsa são uma fileira de ícones com nome acessível, e cada um pede o seu comando; sem rodapé', () => {
+  it('as ações da comparação: Equipar no espaço, Travar o vestido e a fileira de ícones da peça, cada um com o seu comando', () => {
     // Arrange
     const { game } = hero();
-    game.char!.inventory.push(makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }));
+    const worn = game.char!.equipment.weapon!;
+    const bag = makeItem({ rarity: 1, baseId: worn.baseId, ilvl: 20 });
+    game.char!.inventory.push(bag);
+    game.apply({ type: 'compareItem', itemId: bag.id });
     const state = buildState(game, []);
     const it = state.inventory.at(-1)!;
     const { client, sent } = fakeClient();
     mount(state, client);
     fireEvent.click(bagItem(it.id));
-    const card = document.querySelector<HTMLElement>('.carta')!;
-    const names = [...card.querySelectorAll<HTMLElement>('.carta-acoes button')].map((b) => b.getAttribute('aria-label'));
+    const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
+    const buttons = [...panel.querySelectorAll<HTMLElement>('.cmp-acoes button')];
+    const names = buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
     // Act
-    for (const b of card.querySelectorAll<HTMLElement>('.carta-acoes button')) fireEvent.click(b);
+    for (const b of buttons) fireEvent.click(b);
 
     // Assert
-    expect(names).toEqual(['Equipar', `Vender por ${it.sell} de ouro`, `Desmanchar por ${it.ash} de Cinza Arcana`, 'Travar', 'Guardar no baú', 'Levar à bancada']);
-    expect([...card.querySelectorAll('.carta-acoes button')].every((b) => b.classList.contains('acao-ic') && b.querySelector('img'))).toBe(true);
-    expect(card.querySelector('.carta-teclas')).toBeNull();
-    expect(card.querySelector('.carta-pe')).toBeNull(); // os valores já estão nos ícones de ouro e Cinza
-    expect(sent.map((c) => c.type)).toEqual(['equip', 'sell', 'disenchant', 'lock', 'toChest', 'benchSelect']);
+    expect(names).toEqual(['Equipar na Arma', 'Travar o vestido', `Vender por ${it.sell} de ouro`, `Desmanchar por ${it.ash} de Cinza Arcana`, 'Travar', 'Guardar no baú', 'Levar à bancada']);
+    expect([...panel.querySelectorAll('.cmp-mais button')].every((b) => b.classList.contains('acao-ic') && b.querySelector('img'))).toBe(true);
+    const cmds = sent.filter((c) => c.type !== 'compareItem');
+    expect(cmds.map((c) => c.type)).toEqual(['equip', 'lock', 'sell', 'disenchant', 'lock', 'toChest', 'benchSelect']);
+    expect(cmds[0]).toEqual({ type: 'equip', itemId: it.id, slot: 'weapon' });
+    expect(cmds[1]).toEqual({ type: 'lock', itemId: worn.id, locked: true });
   });
 
   it('peça travada: vender e desmanchar ficam desligados, e o ícone do cadeado diz Destravar', () => {
     // Arrange
     const { game } = hero();
-    game.char!.inventory.push({ ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true });
+    const bag = { ...makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 }), locked: true };
+    game.char!.inventory.push(bag);
+    game.apply({ type: 'compareItem', itemId: bag.id });
     const state = buildState(game, []);
     const it = state.inventory.at(-1)!;
     mount(state);
 
     // Act
     fireEvent.click(bagItem(it.id));
-    const card = document.querySelector<HTMLElement>('.carta')!;
+    const card = document.querySelector<HTMLElement>('#cmp-painel')!;
 
     // Assert
     expect((within(card).getByRole('button', { name: /^Vender por/ }) as HTMLButtonElement).disabled).toBe(true);
@@ -470,7 +485,7 @@ describe('Equipamento em pé ou no toque (achado R1: no toque, a prévia é a se
   it('em pé, passar o "mouse" do toque não abre carta nem prévia', () => {
     // Arrange
     document.documentElement.classList.add('retrato');
-    const { state, item } = withBagItem();
+    const { state, item } = withBagItem(true);
     mount(state);
 
     // Act
@@ -479,20 +494,24 @@ describe('Equipamento em pé ou no toque (achado R1: no toque, a prévia é a se
 
     // Assert
     expect(document.querySelector('.carta')).toBeNull();
+    expect(document.querySelector('#cmp-painel')).toBeNull();
     expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBe(0);
   });
 
-  it('em pé, tocar escolhe a peça: a carta fica presa e os números mostram a prévia dela', () => {
+  it('em pé, tocar escolhe a peça: a comparação abre como folha modal com fundo, e os números mostram a prévia dela', () => {
     // Arrange
     document.documentElement.classList.add('retrato');
-    const { state, item } = withBagItem();
+    const { state, item } = withBagItem(true);
     mount(state);
 
     // Act
     fireEvent.click(bagItem(item));
 
     // Assert
-    expect(document.querySelector('.carta.presa')).toBeTruthy();
+    const sheet = document.querySelector<HTMLElement>('#cmp-painel.cmp-folha.fixa');
+    expect(sheet?.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('.cmp-fundo')).toBeTruthy();
+    expect(sheet?.querySelector('.cmp-acoes .cmp-equipar')).toBeTruthy();
     expect(document.querySelectorAll('.numero .delta:not(.vazia)').length).toBeGreaterThan(0);
   });
 });
@@ -507,10 +526,12 @@ function hero(): { game: Game; state: StateSnapshot } {
   return { game, state: buildState(game, []) };
 }
 
-function withBagItem(): { state: StateSnapshot; item: string; slot: string } {
+/** Uma cota de malha na bolsa; `compare`: o worker já mandou a comparação dela (no jogo, logo depois do toque). */
+function withBagItem(compare = false): { state: StateSnapshot; item: string; slot: string } {
   const { game } = hero();
   const it = makeItem({ rarity: 1, baseId: 'chainmail', ilvl: 20 });
   game.char!.inventory.push(it);
+  if (compare) game.apply({ type: 'compareItem', itemId: it.id });
   const state = buildState(game, []);
   return { state, item: it.id, slot: state.inventory.at(-1)!.cmp!.slot };
 }

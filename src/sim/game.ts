@@ -34,6 +34,7 @@ import { giftInsignia, shelfPick } from './insigniaPreview';
 import { freeRank, grantFreeRanks, openSlots, pointsSpent } from './slots';
 import { resolveTriggers } from './triggers';
 import { treeWhatIf, type WhatIf } from './treeWhatIf';
+import { ELE_TYPES, evalBuild, judge, zoneProfile, type BuildEval, type Gain, type ResCheck, type Veto, type ZoneProfile } from './compare';
 import { classOf, computeEhp, computeStats, effectiveRes, skillDef, type Equipment, type HeroStats } from './stats';
 import {
   EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type GameStateData, type Item, type MapSample, type Rarity,
@@ -47,7 +48,7 @@ export const RECENT_DROPS = 30;
 /** Marca em `seenTips` de que o aviso de bolsa cheia já apareceu (aparece uma vez por conta). */
 const BAG_FULL_TIP = 'invFull';
 /** Comandos que só mudam estado de tela (não precisam disparar save). */
-const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'crucibleSet', 'dismissDeath', 'shopView']);
+const RUNTIME_ONLY_COMMANDS = new Set<Command['type']>(['benchSelect', 'compareItem', 'crucibleSet', 'dismissDeath', 'shopView']);
 
 export interface Toast { id: number; key: string; params?: Record<string, string | number>; kind: 'info' | 'good' | 'warn' | 'tip' }
 
@@ -100,6 +101,16 @@ export function legendXpToNext(level: number): number {
 /** Valor aproximado de um item para decidir o que sai quando o inventário enche (raridade, depois item level). */
 /** Diferenças absolutas dos três números da Tela do Herói (DPS e vida arredondados como a ficha mostra, vida efetiva). */
 export interface AbsDelta { dps: number; life: number; ehp: number }
+
+/**
+ * A peça da bolsa num espaço (docs/propostas/comparar-itens.md): o ganho pelo critério das Opções sobre a conta da build
+ * (cada skill da barra contra a zona e o chefe, vida efetiva contra o dano da zona), os vetos da troca automática, o que
+ * a troca ganha (para o veredito) e, em `abs`, a prévia dos três números da ficha.
+ */
+export interface SlotCompare {
+  slot: EquipSlot; dps: number; ehp: number; gain: number; abs: AbsDelta; vetoes: Veto[]; gains: Gain[];
+  before: BuildEval; after: BuildEval;
+}
 
 function absDelta(a: HeroStats, sa: { dps: number; ehp: number }, b: HeroStats, sb: { dps: number; ehp: number }): AbsDelta {
   return { dps: Math.round(sb.dps) - Math.round(sa.dps), life: Math.round(b.life) - Math.round(a.life), ehp: sb.ehp - sa.ehp };
@@ -169,6 +180,8 @@ export class Game {
   private lateNoticed = 0;
   lastReport: MapReport | null = null;
   benchItem: string | null = null;
+  /** A peça da bolsa na comparação lado a lado (e o espaço escolhido; null: o que a comparação escolhe). Só da sessão. */
+  comparing: { itemId: string; slot: EquipSlot | null } | null = null;
   /** Crisol: seleção da tela (só na sessão, como a peça da Bancada) e o resultado da última fusão. */
   crucibleSel: CrucibleSel = EMPTY_SEL;
   /** Peças marcadas na bolsa para vender ou desmontar de uma vez (só na sessão, como a seleção do Crisol). */
@@ -776,7 +789,7 @@ export class Game {
    */
   private waitsToEquip(c: Character, it: Item): boolean {
     const cmp = this.compare(it);
-    return cmp.gain > 0.005 && c.equipment[cmp.slot]?.rarity !== 3;
+    return this.betterCmp(cmp) && c.equipment[cmp.slot]?.rarity !== 3;
   }
 
   /** Vaga para uma compra automática: com a bolsa cheia, vende a peça que sairia para um drop melhor. */
@@ -1373,28 +1386,78 @@ export class Game {
     }
   }
 
-  /** Simulação "e se": ganho relativo de DPS e vida efetiva equipando o item (melhor slot possível). */
-  /**
-   * Quanto o item muda o herói no melhor espaço para ele: DPS e vida efetiva em fração (critério de "melhor") e, em
-   * `abs`, as diferenças absolutas do que a ficha mostra (DPS e vida arredondados, vida efetiva), para a prévia dos
-   * três números do Equipamento.
-   */
-  compare(item: Item): { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: AbsDelta } {
+  /** A conta da comparação para o conteúdo atual: a zona, a build vestida e as áreas cujos checks a troca não pode furar. */
+  private cmpCtx: { key: string; content: ContentInfo; profile: ZoneProfile; base: BuildEval; areas: ['here' | 'next', ContentInfo][] } | null = null;
+
+  private compareCtx(): NonNullable<Game['cmpCtx']> {
     const c = this.needChar();
-    const baseStats = this.stats();
-    const base = this.score(baseStats);
-    let best: { dps: number; ehp: number; slot: EquipSlot; gain: number; abs: AbsDelta } | null = null;
-    for (const slot of equipSlotsFor(slotOf(item))) {
-      const eq: Equipment = { ...c.equipment, [slot]: item };
-      const st = computeStats(c, { equipment: eq });
-      const sc = this.score(st, eq);
-      const d = base.dps > 0 ? sc.dps / base.dps - 1 : sc.dps > 0 ? 1 : 0;
-      const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
-      const gain = this.criterionGain(d, e);
-      if (!best || gain > best.gain) best = { dps: d, ehp: e, slot, gain, abs: absDelta(baseStats, base, st, sc) };
+    const content = this.currentContent();
+    const key = `${this.rev}|${content.key}`;
+    if (this.cmpCtx?.key === key) return this.cmpCtx;
+    const profile = zoneProfile(content);
+    const next = this.nextArea(c, content);
+    const areas: ['here' | 'next', ContentInfo][] = [['here', content]];
+    if (next && !(next.zone === content.zone.id && next.circle === content.circle)) areas.push(['next', contentFor(next.zone, next.circle, this.s.tick, this.s.seed)]);
+    this.cmpCtx = { key, content, profile, base: evalBuild(c, c.equipment, content, profile), areas };
+    return this.cmpCtx;
+  }
+
+  /** A build vestida na conta da comparação (testes e a tela de comparar). */
+  buildEval(): BuildEval {
+    return this.compareCtx().base;
+  }
+
+  /** Os checks de resistência da área atual e da próxima, com a resistência antes e depois. */
+  private resChecks(areas: ['here' | 'next', ContentInfo][], before: HeroStats, after: HeroStats): ResCheck[] {
+    const out: ResCheck[] = [];
+    for (const [area, content] of areas) {
+      for (const type of ELE_TYPES) {
+        const need = content.checks[type === 'fire' ? 'resFire' : type === 'cold' ? 'resCold' : 'resLight'];
+        if (need === undefined) continue;
+        out.push({ type, need, area, before: effectiveRes(before, type, content.resPenalty), after: effectiveRes(after, type, content.resPenalty) });
+      }
     }
+    return out;
+  }
+
+  /** A peça em cada espaço em que cabe (os dois anéis), com o ganho, os vetos e a prévia dos três números. */
+  compareSlots(item: Item): SlotCompare[] {
+    const c = this.needChar();
+    const ctx = this.compareCtx();
+    const baseStats = this.stats();
+    const baseScore = this.score(baseStats);
+    return equipSlotsFor(slotOf(item)).map((slot) => {
+      const eq: Equipment = { ...c.equipment, [slot]: item };
+      const after = evalBuild(c, eq, ctx.content, ctx.profile);
+      const j = judge(ctx.base, after, this.resChecks(ctx.areas, ctx.base.stats, after.stats));
+      // O cadeado na peça vestida vale também para a troca automática (pedido do usuário, 2026-12-14).
+      const vetoes: Veto[] = c.equipment[slot]?.locked ? [{ key: 'locked' }, ...j.vetoes] : j.vetoes;
+      return {
+        slot, dps: j.dps, ehp: j.ehp, gain: this.criterionGain(j.dps, j.ehp), vetoes, gains: j.gains, before: ctx.base, after,
+        abs: absDelta(baseStats, baseScore, after.stats, this.score(after.stats, eq)),
+      };
+    });
+  }
+
+  /**
+   * A peça no espaço em que ela fica: o de maior ganho entre os sem veto; se todos têm veto, o de maior ganho. `dps` e
+   * `ehp` em fração (a conta da build), `abs` com as diferenças do que a ficha mostra, para a prévia dos três números.
+   */
+  compare(item: Item): SlotCompare {
+    return this.bestSlot(this.compareSlots(item));
+  }
+
+  /** O espaço que vale para a peça: o de mais ganho sem veto; se todos vetam, o de mais ganho. */
+  bestSlot(all: SlotCompare[]): SlotCompare {
+    const pick = (list: SlotCompare[]) => list.reduce<SlotCompare | null>((b, s) => (!b || s.gain > b.gain ? s : b), null);
+    const best = pick(all.filter((s) => s.vetoes.length === 0)) ?? pick(all);
     if (!best) throw new Error('Item sem slot');
     return best;
+  }
+
+  /** "Melhor" de verdade: ganha pelo critério e nada veta (a seta verde, a dica e as compras automáticas). */
+  betterCmp(cmp: SlotCompare): boolean {
+    return cmp.gain > DATA.config.compare.betterMin && cmp.vetoes.length === 0;
   }
 
   /**
@@ -1466,7 +1529,7 @@ export class Game {
   }
 
   isBetter(item: Item): boolean {
-    return this.compare(item).gain > 0.005;
+    return this.betterCmp(this.compare(item));
   }
 
   private findItem(id: string): { item: Item; where: 'inv' | 'equip' | 'chest'; slot?: EquipSlot; tab?: number } | null {
@@ -1514,27 +1577,33 @@ export class Game {
   /**
    * O que "Equipar melhorias" faria agora, sem mexer em nada: os passos em ordem (cada um equipa uma peça num espaço,
    * pelo critério escolhido) e o ganho de cada passo sobre o equipamento até ali. Duas voltas: trocar uma peça pode
-   * tornar outra melhor (anéis). A peça que sai volta para a bolsa e pode servir noutro espaço.
+   * tornar outra melhor (anéis). A peça que sai volta para a bolsa e pode servir noutro espaço. Um passo com veto (a
+   * build perde, contra o equipamento até ali ou contra o do começo) não entra: a soma dos passos nunca fura um limite.
    */
   upgradeSteps(): { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] {
     const c = this.needChar();
+    const ctx = this.compareCtx();
+    const betterMin = DATA.config.compare.betterMin;
     const eq: Equipment = { ...c.equipment };
     const pool = new Map(c.inventory.map((it) => [it.id, it]));
     const steps: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[] = [];
     for (let pass = 0; pass < 2; pass++) {
       for (const slot of EQUIP_SLOTS) {
         // Nunca troca um Abrasado sozinha: não tira o equipado e não equipa o novo (fica como sugestão na dica).
-        if (eq[slot]?.rarity === 3) continue;
-        const base = this.score(computeStats(c, { equipment: eq }), eq);
+        // A peça travada também fica (o cadeado vale para a troca automática).
+        if (eq[slot]?.rarity === 3 || eq[slot]?.locked) continue;
+        const base = evalBuild(c, eq, ctx.content, ctx.profile);
         let best: { it: Item; gain: number; dps: number; ehp: number } | null = null;
         for (const it of pool.values()) {
           if (it.rarity === 3 || !equipSlotsFor(slotOf(it)).includes(slot)) continue;
           const withIt: Equipment = { ...eq, [slot]: it };
-          const sc = this.score(computeStats(c, { equipment: withIt }), withIt);
-          const d = base.dps > 0 ? sc.dps / base.dps - 1 : 0;
-          const e = base.ehp > 0 ? sc.ehp / base.ehp - 1 : 0;
-          const gain = this.criterionGain(d, e);
-          if (gain > 0.005 && (!best || gain > best.gain)) best = { it, gain, dps: d, ehp: e };
+          const after = evalBuild(c, withIt, ctx.content, ctx.profile);
+          const j = judge(base, after, this.resChecks(ctx.areas, base.stats, after.stats));
+          if (j.vetoes.length > 0) continue;
+          const gain = this.criterionGain(j.dps, j.ehp);
+          if (gain <= betterMin || (best && gain <= best.gain)) continue;
+          if (judge(ctx.base, after, this.resChecks(ctx.areas, ctx.base.stats, after.stats)).vetoes.length > 0) continue;
+          best = { it, gain, dps: j.dps, ehp: j.ehp };
         }
         if (!best) continue;
         const old = eq[slot];
@@ -1756,6 +1825,15 @@ export class Game {
         return { ok: true };
       }
       case 'recombine': return this.counted(this.recombine(c, { baseId: cmd.baseId, donorIds: cmd.donorIds, keep: cmd.keep }, cmd.confirm ?? false), 'craft');
+      case 'compareItem': {
+        const it = cmd.itemId === null ? undefined : this.needChar().inventory.find((i) => i.id === cmd.itemId);
+        // a peça que já saiu da bolsa (o filtro vendeu, a troca automática vestiu) só fecha a comparação: sem aviso, porque
+        // o pedido vem de passar o mouse, não de uma ação do jogador
+        if (!it) { this.comparing = null; return { ok: true }; }
+        const slot = cmd.slot && equipSlotsFor(slotOf(it)).includes(cmd.slot) ? cmd.slot : null;
+        this.comparing = { itemId: it.id, slot };
+        return { ok: true };
+      }
       case 'benchSelect': {
         if (this.benchItem !== cmd.itemId) this.benchLast = null;
         this.benchItem = cmd.itemId;
@@ -2067,7 +2145,7 @@ export class Game {
       for (const e of area ? stockOf(this.s, area) : []) {
         if (e.bought || e.price > budget) continue;
         const cmp = this.compare(e.item);
-        if (cmp.gain <= 0.005 || slots.has(cmp.slot)) continue;
+        if (!this.betterCmp(cmp) || slots.has(cmp.slot)) continue;
         if (!apply) return actions + 1;
         if (!area || !this.makeRoom(c) || !this.shopBuy(c, area.key, e.index).ok) continue;
         slots.add(cmp.slot);
@@ -2180,7 +2258,7 @@ export class Game {
     let bought = 0;
     for (const o of w.offers) {
       if (o.bought || o.price > budget) continue;
-      const want = o.item ? this.compare(o.item).gain > 0.005 : this.eco.balance('ash') < L.ashWant;
+      const want = o.item ? this.isBetter(o.item) : this.eco.balance('ash') < L.ashWant;
       if (!want || (o.item && !this.makeRoom(c)) || !this.merchantBuy(c, o.index).ok) continue;
       budget -= o.price;
       bought++;

@@ -7,7 +7,8 @@ import { fmt, names, t, tn } from '../../i18n';
 import { Button, Choice, ItemCarta, MaterialList, Modal, Num, Numero, useEscLayer } from '../kit';
 import { itemSubtitle, itemTitle } from '../format';
 import { isMarkKey, markKeyLabel } from '../hotkeys';
-import { dims, LOCK_ICON, eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { dims, LOCK_ICON, MARK_ICON, eventIcon, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { ComparePanel } from './compare';
 import { HeroSprite, heroScale } from '../heroSprite';
 import { selectTab } from '../nav';
 import { prefs } from '../prefs';
@@ -20,9 +21,10 @@ import { canHover, isTouch } from '../touch';
  * Equipamento (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-equipamento):
  * a heroína grande no centro com os 10 espaços em volta do corpo (silhueta da peça no espaço vazio), os três números
  * grandes à direita (Dano, Vida e Defesa, com a prévia pronta do worker em `cmp.delta`), a bolsa embaixo com o brilho
- * da raridade e a marca de "melhor", e a fornalha e o ouro para soltar peças. Ação direta: arrastar até a heroína ou
- * até o espaço, dois cliques, botão direito; Enter e Delete no teclado. A carta do item segue o mouse e, com um
- * clique, fica presa com as ações da peça (é o caminho no toque).
+ * da raridade e a marca de "melhor" (seta verde) ou de "parece melhor, mas piora a build" (gema de alerta), e a fornalha
+ * e o ouro para soltar peças. Ação direta: arrastar até a heroína ou até o espaço, dois cliques, botão direito; Enter e
+ * Delete no teclado. A peça da bolsa abre a comparação lado a lado com a vestida (`ComparePanel`): passar o mouse abre,
+ * clicar fixa com as ações, Esc fecha; em pé e no toque é uma folha embaixo. A peça vestida e a do baú abrem a carta.
  *
  * Modo Marcar (esqueleto aprovado: docs/auditoria/2026-12-10-ui/prototipo-marcar): botão "Marcar" ou tecla X; no toque,
  * segurar uma peça meio segundo parado entra no modo já com ela marcada (mexer o dedo antes continua sendo o arrasto).
@@ -93,6 +95,13 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   const [chestTab, setChestTab] = useState(0);
   const [hover, setHover] = useState<Hover | null>(null);
   const [pinned, setPinned] = useState<Hover | null>(null);
+  /** A comparação foi fixada pelo teclado (o foco vai para "Equipar"), e o anel escolhido para a peça comparada. */
+  const [pinKey, setPinKey] = useState(false);
+  const [cmpPick, setCmpPick] = useState<{ id: string; slot: EquipSlot } | null>(null);
+  /** O que o worker está comparando (`id|espaço`), para pedir só quando muda e fechar ao sair. */
+  const cmpSent = useRef<string | null>(null);
+  /** O foco volta para a peça ao fechar a comparação fixa: esse foco não reabre a prévia. */
+  const quietFocus = useRef<string | null>(null);
   const [flash, setFlash] = useState<{ slot: EquipSlot | 'forja' | 'ouro'; n: number } | null>(null);
   const [ghost, setGhost] = useState<{ icon: string; x: number; y: number; target: string | null; payload: DragPayload } | null>(null);
   const boneco = useRef<HTMLDivElement | null>(null);
@@ -307,18 +316,71 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
   // ─── carta do item: segue o mouse; com o teclado, abre ao lado da peça em foco ───
   const show = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
     markSeen(item.id);
+    if (quietFocus.current === item.id) { quietFocus.current = null; return; }
     if (!canHover()) return;
     if (!drag.current?.started) setHover({ item, from, at: boxOf(el) });
   };
-  const toggle = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element) => {
+  const toggle = (item: ItemView, from: EquipSlot | 'chest' | null, el: Element, byKey = false) => {
     if (suppressClick.current) return;
     markSeen(item.id);
+    setPinKey(byKey);
     setPinned((cur) => (cur?.item.id === item.id ? null : { item, from, at: boxOf(el) }));
   };
 
-  // prévia dos três números: a peça da bolsa arrastada, sob o mouse (ou em foco) ou escolhida (no toque, a escolha é a prévia)
+  // ─── comparação lado a lado (peça da bolsa): o worker faz a conta a pedido (`compareItem`); a tela só desenha ───
+  // Marcando, a peça da bolsa mostra a carta pequena (o clique marca, e o painel grande piscaria a cada peça).
+  const cmpOn = !marking;
+  const sheet = !canHover();
+  const pinBag = cmpOn && pinShown?.from === null ? pinShown.item.id : null;
+  const hoverBag = cmpOn && !pinShown && !ghost && hover?.from === null ? hover.item.id : null;
+  const cmpId = pinBag ?? hoverBag;
+  const cmpSlot = cmpPick && cmpPick.id === cmpId ? cmpPick.slot : null;
+  // passando de peça em peça, a anterior fica até a nova chegar (um quadro), para o painel não piscar; fixa, só a dela
+  const cv = cmpId && state.compare && (state.compare.itemId === cmpId || !pinBag) ? state.compare : null;
+  useEffect(() => {
+    const key = cmpId ? `${cmpId}|${cmpSlot ?? ''}` : null;
+    if (key === cmpSent.current) return undefined;
+    if (!cmpId) {
+      // sair de uma peça para a vizinha não fecha e reabre no worker: o pedido de fechar espera um instante
+      const timer = setTimeout(() => { cmpSent.current = null; void client.send({ type: 'compareItem', itemId: null }); }, 150);
+      return () => clearTimeout(timer);
+    }
+    cmpSent.current = key;
+    void client.send(cmpSlot ? { type: 'compareItem', itemId: cmpId, slot: cmpSlot } : { type: 'compareItem', itemId: cmpId });
+    return undefined;
+  }, [cmpId, cmpSlot]);
+  useLayoutEffect(() => () => { if (cmpSent.current) void client.send({ type: 'compareItem', itemId: null }); }, []);
+  const closeCmp = () => {
+    const id = pinBag;
+    setPinned(null);
+    setHover(null);
+    // fixa e com o foco dentro dela (teclado, ou o × clicado): o foco volta para a peça, sem reabrir a prévia
+    if (id && document.activeElement?.closest('#cmp-painel')) {
+      quietFocus.current = id;
+      document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${id}"]`)?.focus({ preventScroll: true });
+      quietFocus.current = null;
+    }
+  };
+  useEscLayer(!!cv, closeCmp);
+  // fixa no computador: clicar fora (nem no painel nem numa peça da bolsa) fecha
+  useEffect(() => {
+    if (!pinBag || sheet) return undefined;
+    const down = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('#cmp-painel, .bolsa-grade .item, .modal')) return;
+      setPinned(null);
+    };
+    addEventListener('pointerdown', down, true);
+    return () => removeEventListener('pointerdown', down, true);
+  }, [pinBag, sheet]);
+
+  // prévia dos três números: a peça da bolsa arrastada, sob o mouse (ou em foco) ou escolhida (no toque, a escolha é a prévia);
+  // com a comparação aberta, o espaço escolhido nela (o anel I ou o II)
   const previewId = ghost?.payload.from === null ? ghost.payload.id : hover?.from === null ? hover.item.id : pinShown?.from === null ? pinShown.item.id : null;
-  const preview = previewId ? state.inventory.find((i) => i.id === previewId)?.cmp ?? null : null;
+  const cmpView = cv && cv.itemId === previewId ? cv.slots.find((x) => x.slot === cv.slot) : undefined;
+  const preview: { delta: { dps: number; life: number; ehp: number }; slot: EquipSlot } | null = cmpView
+    ? { delta: cmpView.delta, slot: cmpView.slot }
+    : previewId ? state.inventory.find((i) => i.id === previewId)?.cmp ?? null : null;
   const aim = preview?.slot ?? null;
 
   const bag = state.inventory.filter((i) => rarity === 'all' || String(i.rarity) === rarity);
@@ -422,8 +484,8 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
           {view === 'bag' ? (
             <div class="bolsa-grade">
               {bag.map((it) => (
-                <ItemTile key={it.id} item={it} from={null} fresh={isFresh(it.id)} dragging={ghost?.payload.id === it.id}
-                  described={hover?.item.id === it.id || pinShown?.item.id === it.id} touchPress={touchPress}
+                <ItemTile key={it.id} item={it} from={null} fresh={isFresh(it.id)} dragging={ghost?.payload.id === it.id} open={cv?.itemId === it.id}
+                  describedBy={cv?.itemId === it.id ? 'cmp-veredito' : hover?.item.id === it.id || pinShown?.item.id === it.id ? 'carta-item' : undefined} touchPress={touchPress}
                   onShow={show} onHide={() => setHover(null)}
                   onToggle={toggle} onDrag={startDrag}
                   mark={marking ? { on: marked.has(it.id), shake: shake?.id === it.id ? shake.n : null, toggle: () => toggleMark(it) } : null}
@@ -436,8 +498,8 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
           {view === 'chest' ? (
             <div class="bolsa-grade">
               {(state.chest[chestTab] ?? []).map((it) => (
-                <ItemTile key={it.id} item={it} from="chest" fresh={false} dragging={ghost?.payload.id === it.id}
-                  described={hover?.item.id === it.id || pinShown?.item.id === it.id} touchPress={touchPress}
+                <ItemTile key={it.id} item={it} from="chest" fresh={false} dragging={ghost?.payload.id === it.id} open={false}
+                  describedBy={hover?.item.id === it.id || pinShown?.item.id === it.id ? 'carta-item' : undefined} touchPress={touchPress}
                   onShow={show} onHide={() => setHover(null)}
                   onToggle={toggle} onDrag={startDrag}
                   mark={null} onEquip={() => void run({ type: 'fromChest', itemId: it.id })} onBurn={() => undefined} />
@@ -485,12 +547,19 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
           onSafe={() => void batch(ask, 'safe')} onAll={() => void batch(ask, 'all')} />
       ) : null}
 
-      {pinShown ? (
+      {cv ? (
+        <ComparePanel view={cv} pinned={!!pinBag} sheet={sheet} focusFirst={pinKey} onClose={closeCmp}
+          onSlot={(slot) => { if (cmpId) setCmpPick({ id: cmpId, slot }); }}
+          onEquip={(slot) => void run({ type: 'equip', itemId: cv.itemId, slot })}
+          onLockWorn={(w) => void run({ type: 'lock', itemId: w.id, locked: !w.locked })}>
+          {pinShown && pinBag ? <Actions item={pinShown.item} from={null} chestTab={chestTab} run={run} skipEquip /> : null}
+        </ComparePanel>
+      ) : pinShown && !pinBag ? (
         <ItemCarta item={pinShown.item} equipped={!!pinShown.from && pinShown.from !== 'chest'} compare pinned style={place(pinShown.at)}
           onClose={() => setPinned(null)} value={!!pinShown.from}>
           <Actions item={pinShown.item} from={pinShown.from} chestTab={chestTab} run={run} />
         </ItemCarta>
-      ) : hover && !ghost ? (
+      ) : hover && !ghost && !hoverBag && !pinShown ? (
         <ItemCarta item={hover.item} equipped={!!hover.from && hover.from !== 'chest'} compare style={place(hover.at)} />
       ) : null}
       {ghost?.icon ? <img class="arrasto" src={ghost.icon} alt="" {...dims(ghost.icon)} style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} /> : null}
@@ -534,9 +603,10 @@ function place(b: Box): Record<string, string> {
 
 function ItemTile(p: {
   item: ItemView; from: 'chest' | null; fresh: boolean; dragging: boolean;
+  /** A comparação desta peça está aberta (moldura acesa). */ open: boolean;
   onShow: (it: ItemView, from: 'chest' | null, el: Element) => void; onHide: () => void;
-  onToggle: (it: ItemView, from: 'chest' | null, el: Element) => void; onDrag: (e: PointerEvent, it: ItemView, from: 'chest' | null) => void;
-  onEquip: (byKey: boolean) => void; onBurn: () => void; described: boolean; touchPress: { current: boolean };
+  onToggle: (it: ItemView, from: 'chest' | null, el: Element, byKey: boolean) => void; onDrag: (e: PointerEvent, it: ItemView, from: 'chest' | null) => void;
+  onEquip: (byKey: boolean) => void; onBurn: () => void; describedBy: string | undefined; touchPress: { current: boolean };
   /** Modo Marcar ligado: se a peça está marcada, o balanço da travada recusada (contador) e alternar a marca. */
   mark: { on: boolean; shake: number | null; toggle: () => void } | null;
 }) {
@@ -544,12 +614,13 @@ function ItemTile(p: {
   const icon = itemIcon(it.baseId);
   const sub = itemSubtitle(it);
   const m = p.mark;
-  const label = `${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${sub ? ` · ${sub}` : ''} (${t(`rarity.${it.rarity}`)})${it.locked ? ` · ${t('item.locked')}` : ''}`;
-  const cls = ['item', `r${it.rarity}`, p.dragging ? 'levado' : '', it.locked ? 'travado' : '', m?.on ? 'marcado' : '', m && m.shake !== null ? `nega n${m.shake % 2}` : ''];
+  const verdict = it.cmp?.better ? ` · ${t('cmp.betterLabel')}` : it.cmp?.warn ? ` · ${t('cmp.warnLabel')}` : '';
+  const label = `${p.fresh ? `${t('inv.new')}: ` : ''}${itemTitle(it)}${sub ? ` · ${sub}` : ''} (${t(`rarity.${it.rarity}`)})${verdict}${it.locked ? ` · ${t('item.locked')}` : ''}`;
+  const cls = ['item', `r${it.rarity}`, p.dragging ? 'levado' : '', it.locked ? 'travado' : '', p.open ? 'aberto' : '', m?.on ? 'marcado' : '', m && m.shake !== null ? `nega n${m.shake % 2}` : ''];
   return (
     <button type="button" class={cls.filter(Boolean).join(' ')} data-item={it.id} aria-label={label} aria-pressed={m ? m.on : undefined}
-      aria-describedby={p.described ? 'carta-item' : undefined}
-      onClick={(e) => (m ? m.toggle() : p.onToggle(it, p.from, e.currentTarget))}
+      aria-describedby={p.describedBy}
+      onClick={(e) => (m ? m.toggle() : p.onToggle(it, p.from, e.currentTarget, e.detail === 0))}
       onDblClick={() => { if (!m) p.onEquip(false); }}
       onContextMenu={(e) => { e.preventDefault(); if (!m && !p.touchPress.current) p.onEquip(false); }}
       onKeyDown={(e) => {
@@ -563,7 +634,8 @@ function ItemTile(p: {
       onBlur={p.onHide}>
       {m?.on ? <span class="selo-marca" aria-hidden="true" /> : null}
       {icon ? <img src={icon} alt="" {...dims(icon)} draggable={false} /> : <span class="item-sigla" aria-hidden="true">{names.base(it.baseId).slice(0, 2)}</span>}
-      {it.cmp?.better ? <span class="melhor" aria-hidden="true">▲</span> : null}
+      {it.cmp?.better ? <img class="melhor" src={MARK_ICON.better} alt="" {...dims(MARK_ICON.better)} draggable={false} />
+        : it.cmp?.warn ? <img class="alerta" src={MARK_ICON.warn} alt="" {...dims(MARK_ICON.warn)} draggable={false} /> : null}
       {it.temper > 0 ? <span class="tempera num" aria-hidden="true">+{it.temper}</span> : null}
       {p.fresh ? <span class="novo" aria-hidden="true" /> : null}
       {it.locked ? <img class="cadeado" src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} draggable={false} /> : null}
@@ -577,7 +649,7 @@ function ItemTile(p: {
  * acessível completo; o rótulo curto aparece ao passar o mouse ou focar e, no toque, fica escrito embaixo. Ouro e Cinza
  * mostram quanto a peça rende.
  */
-function Actions({ item, from, chestTab, run }: { item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void> }) {
+function Actions({ item, from, chestTab, run, skipEquip = false }: { item: ItemView; from: EquipSlot | 'chest' | null; chestTab: number; run: (c: Command) => Promise<void>; skipEquip?: boolean }) {
   const bench = () => { void run({ type: 'benchSelect', itemId: item.id }); selectTab('bench'); };
   const toBench = <ActionIcon key="bench" icon={matIcon('anvil')} short={t('act.toBench')} onClick={bench} />;
   if (from === 'chest') return <ActionIcon icon={menuIcon('inventory')} short={t('act.fromChest')} primary onClick={() => void run({ type: 'fromChest', itemId: item.id })} />;
@@ -591,7 +663,8 @@ function Actions({ item, from, chestTab, run }: { item: ItemView; from: EquipSlo
   }
   return (
     <>
-      <ActionIcon icon={menuIcon('character')} short={t('act.equip')} primary onClick={() => void run({ type: 'equip', itemId: item.id })} />
+      {/* na comparação, "Equipar no espaço" já é o botão principal */}
+      {skipEquip ? null : <ActionIcon icon={menuIcon('character')} short={t('act.equip')} primary onClick={() => void run({ type: 'equip', itemId: item.id })} />}
       <ActionIcon icon={matIcon('gold')} short={t('act.sell')} label={t('equip.act.sell', { v: fmt(item.sell) })} value={fmt(item.sell)} disabled={item.locked}
         onClick={() => void run({ type: 'sell', itemId: item.id })} />
       <ActionIcon icon={matIcon('ash')} short={t('act.disenchant')} label={t('equip.act.ash', { v: fmt(item.ash) })} value={fmt(item.ash)} disabled={item.locked}

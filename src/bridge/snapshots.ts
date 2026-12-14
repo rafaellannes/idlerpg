@@ -10,6 +10,7 @@ import type { PotionsView } from '../sim/potionsView';
 import type { AiConfig, AttrKey, EquipSlot, GameSettings } from '../sim/state';
 import type { OriginPart } from '../sim/origin';
 import type { VowWarning, WhatIf } from '../sim/treeWhatIf';
+import type { EleType, Gain, Veto } from '../sim/compare';
 import type { VowDef } from '../data/schemas';
 
 /** Snapshot leve, todo tick (10/s; 1/s com a aba oculta). Arrays planos para não alocar objetos por monstro. */
@@ -108,6 +109,57 @@ export interface RoomView {
 
 export interface AffixView { id: string; stat: StatKey; tier: number; value: number; min: number; max: number; fixed: boolean }
 
+/**
+ * Uma linha da comparação lado a lado: o mesmo atributo na peça vestida e na da bolsa (implícito com implícito, afixo com
+ * afixo), e a diferença (bolsa − vestida). `base`: número da base (dano médio por golpe, armadura, bloqueio, vida).
+ */
+export interface CompareRow { kind: 'base' | 'affix'; stat: string; fixed: boolean; worn: number | null; bag: number | null; diff: number }
+
+/** Uma skill da barra antes → depois: rank, DPS contra os monstros da zona e contra o chefe (null: skill sem dano). */
+export interface CompareSkillRow { id: string; rank: [number, number]; zone: [number, number] | null; boss: [number, number] | null }
+
+/**
+ * A peça da bolsa num espaço (os anéis têm dois). `verdict`: melhor para a build; `warn` parece melhor (a ficha sobe ou
+ * algo ganha) mas a build perde; `worse`; `same`. `auto`: o que "Equipar melhorias" (e a troca automática) faz com ela
+ * aqui: veste (`equip`), veste noutro espaço (`elsewhere`), deixa na bolsa por veto (`keep`), veste outra peça melhor
+ * neste espaço (`other`), não a veste porque as outras trocas da lista já cobrem o ganho (`later`), não tira a vestida
+ * travada (`locked`) nem o Abrasado vestido (`brand`), nunca veste um Abrasado (`unique`) ou não é melhoria (`none`).
+ * `autoSlot`: o espaço do texto (onde ela vai, ou onde vai a outra peça).
+ */
+export interface CompareSlotView {
+  slot: EquipSlot;
+  worn: ItemView | null;
+  verdict: 'better' | 'warn' | 'worse' | 'same';
+  auto: 'equip' | 'elsewhere' | 'keep' | 'other' | 'later' | 'locked' | 'brand' | 'unique' | 'none';
+  autoSlot: EquipSlot | null;
+  vetoes: Veto[];
+  gains: Gain[];
+  rows: CompareRow[];
+  skills: CompareSkillRow[];
+  life: [number, number];
+  /** A Defesa da ficha (vida efetiva média) e a vida efetiva contra o dano da zona, com a recuperação de uma luta. */
+  defense: [number, number];
+  zoneDefense: [number, number];
+  /** Vida recuperada por segundo de luta (regeneração, roubo de vida, vida por abate). */
+  recovery: [number, number];
+  /** Resistência efetiva aqui, com o que a zona pede (null: não pede). */
+  res: { type: EleType; from: number; to: number; need: number | null }[];
+  /** Os três números da ficha (Dano, Vida, Defesa) em diferença absoluta, para a prévia à direita. */
+  delta: { dps: number; life: number; ehp: number };
+}
+
+/** A comparação lado a lado da peça pedida (`compareItem`): um espaço escolhido e todos em que ela cabe. */
+export interface CompareView {
+  itemId: string;
+  item: ItemView;
+  slot: EquipSlot;
+  slots: CompareSlotView[];
+  /** A zona da conta: as famílias, o chefe e os tipos de dano que ela bate (do mais forte ao mais fraco). */
+  zone: { id: string; families: string[]; boss: string | null; dmgTypes: DmgType[] };
+  /** A troca automática está ligada (senão o texto fala de "Equipar melhorias"). */
+  autoOn: boolean;
+}
+
 export interface ItemView {
   id: string;
   baseId: string;
@@ -129,10 +181,10 @@ export interface ItemView {
   heatMax: number;
   clamp: string | null;
   /**
-   * Comparação com o equipado, no melhor espaço para o item: DPS e vida efetiva em fração (o "melhor"), e `delta`, as
-   * diferenças absolutas de DPS, vida e vida efetiva (a Defesa do Equipamento) que a ficha mostraria depois de equipar.
+   * A peça no espaço em que ela fica: `better` (seta verde: ganha e nada veta), `warn` (gema de alerta: a ficha sobe, mas
+   * a build perde e a troca automática não a veste), `dps` e `ehp` da conta da build, `delta` dos três números da ficha.
    */
-  cmp: { dps: number; ehp: number; better: boolean; slot: EquipSlot; delta: { dps: number; life: number; ehp: number } } | null;
+  cmp: { dps: number; ehp: number; better: boolean; warn: boolean; slot: EquipSlot; delta: { dps: number; life: number; ehp: number } } | null;
   /** Abrasado: tudo pronto do worker (a tela só traduz e desenha). */
   unique: UniqueView | null;
 }
@@ -563,6 +615,8 @@ export interface StateSnapshot {
    */
   bagMarked: BagMarkedView | null;
   bench: BenchView | null;
+  /** Comparação lado a lado da peça da bolsa pedida com `compareItem` (null sem pedido ou quando ela sai da bolsa). */
+  compare: CompareView | null;
   /** Crisol (recombinador): seleção, peças que entram, afixos para manter, prévia e o resultado da última fusão. */
   crucible: CrucibleView;
   vendor: { id: 'polish' | 'reforge' | 'ascension'; price: number }[];

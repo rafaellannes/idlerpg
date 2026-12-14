@@ -152,6 +152,24 @@ export const configSchema = z.object({
    * (regeneração, roubo de vida sobre o DPS, vida e cura por abate) com `killsPerSecond` abates por segundo.
    */
   whatIf: z.object({ fightSeconds: z.number().positive(), killsPerSecond: z.number().min(0) }),
+  /**
+   * Comparação de peças pela build (docs/propostas/comparar-itens.md): `skillWeights` por vaga da barra (a principal pesa
+   * mais), `bossWeight` a parte do chefe no dano e na defesa contra a zona, `fightSeconds` a luta em que a recuperação
+   * conta. Vetos da troca automática: skill perdendo mais que `skillLossMax`, defesa contra a zona mais que
+   * `zoneEhpLossMax`, recuperação mais que `sustainLossMax` (só quando o que se perde numa luta passa de `sustainMinLife`
+   * da vida). `betterMin`: ganho mínimo para "melhor"; `gainShow`: ganho mínimo que o veredito cita.
+   */
+  compare: z.object({
+    betterMin: z.number().min(0).max(0.1),
+    skillWeights: z.array(z.number().min(0)).length(4),
+    bossWeight: z.number().min(0).max(1),
+    fightSeconds: z.number().positive(),
+    skillLossMax: z.number().min(0).max(1),
+    zoneEhpLossMax: z.number().min(0).max(1),
+    sustainLossMax: z.number().min(0).max(1),
+    sustainMinLife: z.number().min(0).max(1),
+    gainShow: z.number().min(0).max(1),
+  }),
   deathRestartTicks: z.number().int(),
   roomTransitionTicks: z.number().int(),
   mapEndTicks: z.number().int(),

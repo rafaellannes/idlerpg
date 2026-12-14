@@ -62,22 +62,29 @@ describe('bolsa cheia', () => {
   });
 
   it('não deve contar o item que o filtro já vende (a bolsa não teve nada a ver)', () => {
-    // Arrange
+    // Arrange: vestida, a peça comum não é melhoria (melhoria o filtro guarda sempre)
     const g = fullBag();
+    wearAll(g);
     g.apply({ type: 'setFilter', preset: 'custom', custom: { rules: [], fallback: 'sell' } });
+    const it = makeItem({ rarity: 0, ilvl: 1, baseId: 'broadsword' });
+    expect(g.isBetter(it)).toBe(false);
 
     // Act
-    g.receiveItem(null, makeItem({ rarity: 0, ilvl: 1 }), 0, 0);
+    g.receiveItem(null, it, 0, 0);
 
     // Assert
     expect(buildState(g, []).char?.bagSold).toBe(0);
   });
 
   it('deve guardar a melhoria mesmo com a bolsa só de itens temperados (antes ela era vendida)', () => {
-    // Arrange: as peças trocadas pela forja ficam temperadas e, com o tempo, ocupam a bolsa inteira
+    // Arrange: as peças trocadas pela forja ficam temperadas e, com o tempo, ocupam a bolsa inteira; a heroína vestida
+    // (sem isso cada peça comum enche um espaço vazio e espera para ser vestida, e a bolsa toda fica protegida)
     const g = fullBag();
-    for (const it of g.char!.inventory) it.temper = 1;
-    const upgrade = makeItem({ rarity: 2, ilvl: 40 });
+    wearAll(g);
+    g.char!.inventory = g.char!.inventory.map(() => ({ ...makeItem({ rarity: 0, ilvl: 1, baseId: 'broadsword' }), temper: 1 }));
+    const upgrade = makeItem({ rarity: 2, ilvl: 40, baseId: 'gauntlets' });
+    expect(g.char!.inventory.some((it) => g.isBetter(it))).toBe(false);
+    expect(g.isBetter(upgrade)).toBe(true);
 
     // Act
     g.receiveItem(null, upgrade, 0, 0);
@@ -162,6 +169,14 @@ const helmetBase = DATA.items.bases.find((b) => b.slot === 'helm')!.id;
 const bootsBase = DATA.items.bases.find((b) => b.slot === 'boots')!.id;
 
 /** Herói com a bolsa cheia de Comuns ruins (o filtro guarda tudo). */
+/** Veste a heroína inteira com peças Encantadas de nível 30 (uma espada comum de nível 1 deixa de ser melhoria). */
+function wearAll(g: Game): void {
+  const bases: Record<string, string> = { weapon: 'broadsword', shield: 'buckler', helm: 'iron_helm', chest: 'chainmail', gloves: 'gauntlets',
+    boots: 'greaves', belt: 'leather_belt', amulet: 'onyx_amulet', ring1: 'iron_ring', ring2: 'iron_ring' };
+  for (const [slot, baseId] of Object.entries(bases)) Object.assign(g.char!.equipment, { [slot]: makeItem({ rarity: 1, ilvl: 30, baseId }) });
+  g.touch();
+}
+
 function fullBag(): Game {
   const g = makeGame();
   g.apply({ type: 'setFilter', preset: 'custom', custom: { rules: [], fallback: 'keep' } });

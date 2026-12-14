@@ -2,7 +2,7 @@ import { DATA } from './data';
 import { STAT_KEYS, type DmgType, type InsigniaDef, type SkillDef, type StatKey } from '../data/schemas';
 import { classOf, rankAdds, rankSets, skillDef, type BranchChoices, type HeroStats } from './stats';
 import type { Character } from './state';
-import type { AilmentChances } from './ailments';
+import { mitigate, type AilmentChances, type EleRes } from './ailments';
 import { affixValue, resolveAffix } from './items';
 
 export type DmgPacket = Record<DmgType, number>;
@@ -445,9 +445,26 @@ export function attackTime(stats: HeroStats, s: ResolvedSkill): number {
 
 /** DPS contra alvo único da skill principal (o número que a UI mostra). */
 export function mainDps(stats: HeroStats, s: ResolvedSkill | null): number {
-  if (!s) return 0;
+  return s ? skillDps(stats, s, null) : 0;
+}
+
+/**
+ * Um monstro para a conta de dano de verdade: resistências elementais (fração, antes da penetração da heroína), a
+ * armadura (`dr`, só no físico) e se é chefe (o dano contra chefe vale). É a mesma redução do combate (`combat.ts`).
+ */
+export interface DpsTarget { res: EleRes; dr: number; boss: boolean }
+
+/** DPS da skill contra o monstro `target` (a comparação de peças pela build: docs/propostas/comparar-itens.md). */
+export function dpsAgainst(stats: HeroStats, s: ResolvedSkill, target: DpsTarget): number {
+  return skillDps(stats, s, target);
+}
+
+function skillDps(stats: HeroStats, s: ResolvedSkill, target: DpsTarget | null): number {
   const A = DATA.progression.ailments;
-  const pk = hitDamage(stats, s, { furyHigh: true });
+  const raw = hitDamage(stats, s, { furyHigh: true });
+  const pk = target
+    ? mitigate(raw, target.dr, { fire: target.res.fire - stats.pen.fire, cold: target.res.cold - stats.pen.cold, light: target.res.light - stats.pen.light })
+    : raw;
   const cf = critFactor(stats);
   const hit = packetTotal(pk) * cf;
   const time = attackTime(stats, s);
@@ -456,5 +473,6 @@ export function mainDps(stats: HeroStats, s: ResolvedSkill | null): number {
   const dots = Math.min(1, ch.bleed) * A.bleed.dotFrac * pk.phys * cf + Math.min(1, ch.ignite) * A.ignite.dotFrac * pk.fire * cf;
   // Choque: acúmulos médios num alvo que apanha sem parar.
   const shockStacks = pk.light > 0 ? Math.min(A.shock.maxStacks, (Math.min(1, ch.shock) * A.shock.duration) / time) : 0;
-  return ((hit + dots) * (1 + A.shock.takenPerStack * shockStacks)) / time;
+  const more = target?.boss ? stats.bossDamageMult * (1 + s.bossMore) : 1;
+  return (((hit + dots) * (1 + A.shock.takenPerStack * shockStacks)) / time) * more;
 }

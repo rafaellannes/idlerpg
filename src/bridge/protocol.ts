@@ -21,6 +21,11 @@ export const commandSchema = z.discriminatedUnion('type', [
   /** Grampo: prende (ou solta, com null) 1 afixo do item para a próxima Reforja. Prender é grátis; a Reforja cobra. */
   z.object({ type: z.literal('setClamp'), itemId: z.string(), affixId: z.string().nullable() }),
   z.object({ type: z.literal('benchSelect'), itemId: z.string().nullable() }),
+  /**
+   * Comparar a peça da bolsa com a vestida, lado a lado: o worker monta a comparação (`compare` no snapshot) só para a
+   * peça pedida; `slot` escolhe o espaço (os dois anéis); `itemId: null` fecha. Não muda o jogo.
+   */
+  z.object({ type: z.literal('compareItem'), itemId: z.string().nullable(), slot: equipSlot.optional() }),
   /** Crisol: guarda a seleção (base, até 2 doadoras e os afixos marcados) para a prévia do worker; não muda o jogo. */
   z.object({ type: z.literal('crucibleSet'), baseId: z.string().nullable(), donorIds: z.array(z.string()).max(2),
     keep: z.array(z.object({ itemId: z.string(), affixId: z.string() })).max(5) }),

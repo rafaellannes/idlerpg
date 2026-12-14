@@ -1,6 +1,6 @@
 import { DATA } from './data';
 import { circleRule, lateRule, ruleParams } from './circleRules';
-import type { AffixView, BagMarkedView, BenchView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
+import type { AffixView, BagMarkedView, BenchView, CompareRow, CompareSlotView, CompareView, CrucibleView, FervorView, FilterView, FrameSnapshot, GoalView, ItemView, MapsView, OriginLine, ResCheckKey, RoomPlanView, StateSnapshot, SkillView, StatsView, TextLine, TreeView, UniqueOdds, UniqueView, ZoneCard } from '../bridge/snapshots';
 import type { CircleRuleDef, ClassDef, SkillKind, SlotId, StatKey, TriggerDef, VowDef } from '../data/schemas';
 import type { MapRun } from './combat';
 import { PRESETS } from './bot';
@@ -23,6 +23,7 @@ import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
 import { awakened, awakenLevel, bossUniqueChance, candidatesAt, firstUnique, gambleUniqueChance, nextAwakenKills, sourceFor, uniqueOf, uniqueRules } from './uniques';
 import { EQUIP_SLOTS, type AttrKey, type Character, type EquipSlot, type Item } from './state';
+import { ELE_TYPES, zoneProfile } from './compare';
 import { batchLocked, batchVictims, legendXpToNext, xpToNext, type CheckResult, type Game, type Need } from './game';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -188,7 +189,8 @@ const cmpCaches = new WeakMap<Game, { key: string; map: CmpCache }>();
 
 function cmpKey(g: Game, c: Character): string {
   // O nível do despertar muda a desvantagem do Abrasado (os abates em si não entram, para o cache não cair a cada abate).
-  const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}:${awakenLevel(c.equipment[s]?.unique?.kills ?? 0)}`).join(',');
+  // O cadeado da vestida entra: ele veta a troca automática e muda a seta da bolsa.
+  const eq = EQUIP_SLOTS.map((s) => `${c.equipment[s]?.id ?? '-'}:${c.equipment[s]?.actions ?? 0}:${awakenLevel(c.equipment[s]?.unique?.kills ?? 0)}:${c.equipment[s]?.locked ? 1 : 0}`).join(',');
   return [c.level, eq, JSON.stringify(c.tree), JSON.stringify(c.attrs), c.loadout.join(','), JSON.stringify(c.insignias),
     g.s.settings.equipCriterion, g.currentContent().key].join('|');
 }
@@ -204,6 +206,87 @@ function upgradePlanOf(g: Game, c: Character, anyBetter: boolean): StateSnapshot
   const plan = g.upgradePlan();
   planCaches.set(g, { key, plan });
   return plan;
+}
+
+/** As linhas da comparação: números da base e afixos alinhados por atributo (implícito com implícito). */
+function compareRows(worn: Item | null, bag: Item): CompareRow[] {
+  const rows = new Map<string, CompareRow>();
+  const put = (kind: CompareRow['kind'], stat: string, fixed: boolean, side: 'worn' | 'bag', v: number) => {
+    const k = `${kind}|${stat}|${fixed ? 1 : 0}`;
+    const r = rows.get(k) ?? { kind, stat, fixed, worn: null, bag: null, diff: 0 };
+    r[side] = (r[side] ?? 0) + v;
+    rows.set(k, r);
+  };
+  for (const [side, it] of [['worn', worn], ['bag', bag]] as const) {
+    if (!it) continue;
+    const b = baseStats(it);
+    if (b.dmg) put('base', 'dmg', true, side, Math.round(((b.dmg[0] + b.dmg[1]) / 2) * 10) / 10);
+    if (b.armor) put('base', 'armor', true, side, b.armor);
+    if (b.block) put('base', 'block', true, side, b.block);
+    if (b.life) put('base', 'life', true, side, b.life);
+    for (const a of [...it.implicits, ...it.affixes]) put('affix', resolveAffix(a, it).stat, a.id.startsWith('fx'), side, affixValue(a, it));
+  }
+  for (const r of rows.values()) r.diff = Math.round(((r.bag ?? 0) - (r.worn ?? 0)) * 10) / 10;
+  return [...rows.values()];
+}
+
+/**
+ * A comparação lado a lado (comando `compareItem`): a peça da bolsa em cada espaço em que cabe, com o veredito pela
+ * build, o que a troca automática faz e por quê, as linhas alinhadas, as skills da barra, a defesa e as resistências.
+ */
+function compareView(g: Game, c: Character, plan: StateSnapshot['upgradePlan']): CompareView | null {
+  const want = g.comparing;
+  const item = want ? c.inventory.find((i) => i.id === want.itemId) : undefined;
+  if (!want || !item) return null;
+  const content = g.currentContent();
+  const profile = zoneProfile(content);
+  const C = DATA.config.compare;
+  const planned = plan.find((p) => p.itemId === item.id);
+  const r = Math.round;
+  const raw = g.compareSlots(item);
+  const slots = raw.map((s): CompareSlotView => {
+    const worn = c.equipment[s.slot] ?? null;
+    const build = s.vetoes.filter((v) => v.key !== 'locked');
+    const looks = s.gains.length > 0 || s.abs.dps > 0 || s.abs.life > 0 || s.abs.ehp > 0;
+    const verdict = build.length > 0 ? (looks ? 'warn' : 'worse') : s.gain > C.betterMin ? 'better' : s.gain < -C.betterMin ? 'worse' : 'same';
+    // O que "Equipar melhorias" faz com ela aqui, pelo plano (a mesma conta do botão e da troca automática).
+    const rival = plan.find((p) => p.slot === s.slot);
+    const auto: CompareSlotView['auto'] = item.rarity === 3 ? 'unique' : worn?.locked ? 'locked' : worn?.rarity === 3 ? 'brand'
+      : planned?.slot === s.slot ? 'equip' : planned ? 'elsewhere' : build.length > 0 ? 'keep'
+      : verdict === 'better' ? (rival ? 'other' : 'later') : 'none';
+    const autoSlot = auto === 'elsewhere' ? planned?.slot ?? null : auto === 'equip' || auto === 'other' ? s.slot : null;
+    const ehp = (st: HeroStats) => computeEhp(st, content.level, content.resPenalty).total;
+    return {
+      slot: s.slot,
+      worn: worn ? itemView(g, worn, false) : null,
+      verdict, auto, autoSlot, vetoes: s.vetoes, gains: s.gains,
+      rows: compareRows(worn, item),
+      skills: s.before.skills.flatMap((b, i) => {
+        const a = s.after.skills[i];
+        if (!b || !a) return [];
+        const hit = b.zone > 0 || a.zone > 0;
+        return [{ id: b.id, rank: [b.rank, a.rank] as [number, number], zone: hit ? [r(b.zone), r(a.zone)] as [number, number] : null, boss: hit ? [r(b.boss), r(a.boss)] as [number, number] : null }];
+      }),
+      life: [r(s.before.life), r(s.after.life)],
+      defense: [ehp(s.before.stats), ehp(s.after.stats)],
+      zoneDefense: [r(s.before.ehpZone), r(s.after.ehpZone)],
+      recovery: [Math.round(s.before.recovery * 10) / 10, Math.round(s.after.recovery * 10) / 10],
+      res: ELE_TYPES.map((type) => ({
+        type,
+        from: effectiveRes(s.before.stats, type, content.resPenalty),
+        to: effectiveRes(s.after.stats, type, content.resPenalty),
+        need: content.checks[type === 'fire' ? 'resFire' : type === 'cold' ? 'resCold' : 'resLight'] ?? null,
+      })),
+      delta: s.abs,
+    };
+  });
+  const chosen = want.slot && slots.some((s) => s.slot === want.slot) ? want.slot : planned?.slot ?? g.bestSlot(raw).slot;
+  const dmgTypes = (['phys', 'fire', 'cold', 'light'] as const).filter((t) => profile.mix[t] > 0).toSorted((a, b) => profile.mix[b] - profile.mix[a]);
+  return {
+    itemId: item.id, item: itemView(g, item, true), slot: chosen, slots,
+    zone: { id: content.zone.id, families: profile.families.map((f) => f.id), boss: profile.boss?.id ?? null, dmgTypes },
+    autoOn: g.autoOn('autoEquip'),
+  };
 }
 
 /**
@@ -237,7 +320,10 @@ export function itemView(g: Game, it: Item, withCmp: boolean): ItemView {
     if (cache.map.has(k)) cmp = cache.map.get(k) ?? null;
     else {
       const r = g.compare(it);
-      cmp = { dps: r.dps, ehp: r.ehp, better: r.gain > 0.005, slot: r.slot, delta: r.abs };
+      const better = g.betterCmp(r);
+      // Gema de alerta: a ficha sobe (ou algo ganha), mas a build perde e a troca automática não veste.
+      const looks = r.gains.length > 0 || r.abs.dps > 0 || r.abs.life > 0 || r.abs.ehp > 0;
+      cmp = { dps: r.dps, ehp: r.ehp, better, warn: !better && looks && r.vetoes.some((v) => v.key !== 'locked'), slot: r.slot, delta: r.abs };
       cache.map.set(k, cmp);
     }
   }
@@ -1203,6 +1289,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     trash: g.s.trash.map((t, index) => ({ index, items: t.items.map((it) => itemView(g, it, false)), action: t.action, got: t.got })),
     bagMarked: c ? bagMarkedView(g, c) : null,
     bench: benchView(g),
+    compare: c ? compareView(g, c, plan) : null,
     crucible: crucibleView(g),
     vendor: DATA.economy.vendor.map((v) => ({ id: v.id, price: v.price })),
     disenchantBatch: c ? ([0, 1] as const).map((r) => {

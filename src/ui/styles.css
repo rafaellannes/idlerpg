@@ -1218,7 +1218,6 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .item:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .item.levado { opacity: 0.35; }
 .item.travado { border-style: double; border-width: 4px; }
-.item .melhor { position: absolute; right: 2px; top: 0; font: var(--fs-m)/1 var(--t-titulo); color: #7cf08a; text-shadow: 0 0 6px #7cf08a, 0 1px 0 #000; }
 .item .tempera { position: absolute; left: 3px; bottom: 1px; font: 700 var(--fs-s)/1 var(--t-titulo); color: var(--brasa); text-shadow: 0 1px 0 #000; }
 /* Cadeado do item travado: canto de baixo à direita (▲, Têmpera e novo ficam nos outros); o nome "Travado" está no rótulo do botão. */
 .item .cadeado { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; }
@@ -3002,3 +3001,172 @@ button.ins-encaixe { cursor: pointer; }
 .op-modo .escolha button { flex: 1; min-height: 44px; }
 .op-modo-linha { margin: 0; min-height: 1.3em; font: italic var(--fs-m)/1.3 var(--t-texto); color: var(--pedra-clara); }
 .op-lembrete { padding: 8px 14px; }
+
+/* ══════════════════ Comparar itens: a peça da bolsa lado a lado com a vestida ══════════════════
+   Esqueleto aprovado: docs/esqueletos/comparar-itens.html. No computador o painel fica na fileira de cima do Equipamento,
+   sobre a heroína e os números (ele mostra os mesmos números com a diferença), nunca sobre a bolsa: o mouse segue de peça
+   em peça e nada embaixo se mexe. Em pé e sem mouse é uma folha embaixo, com as ações presas no fim. */
+.cmp-painel { grid-row: 1; grid-column: 1 / -1; justify-self: start; align-self: stretch; position: relative; z-index: 20; min-height: 0;
+  width: min(1080px, calc(100% - 16px)); margin: 4px 8px 8px; display: flex; flex-direction: column; color: var(--osso);
+  border: 19px solid; border-image: url('../assets/ui/celula.png') 19 / 19px / 0 round; background: #191520 padding-box;
+  box-shadow: 0 12px 40px #000d; container-type: inline-size; user-select: text; }
+.cmp-painel:focus { outline: none; }
+/* fixa (o mouse já não precisa passar pela bolsa): cresce até o que tem, por cima do alto da bolsa se faltar lugar; nas telas
+   baixas (1024 × 768, 1280 × 720) a prévia só tinha uns 300 px e as ações comiam o resto. Ela ocupa as duas fileiras da
+   grade sem mexer nelas (um item que cruza uma fileira flexível não entra na conta das fileiras) */
+.cmp-painel.fixa:not(.cmp-folha) { grid-row: 1 / -1; align-self: start; max-height: calc(100% - 12px); }
+.cmp-painel img { image-rendering: pixelated; }
+.cmp-corpo { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 4px 26px; padding: 2px 8px;
+  scrollbar-width: thin; scrollbar-color: #6e5f80 #0e0c12; }
+@container (max-width: 760px) { .cmp-corpo { grid-template-columns: minmax(0, 1fr); } }
+.cmp-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; }
+.cmp-fechar { position: absolute; right: -22px; top: -22px; z-index: 2; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: #15111b; border: 2px solid #4a3d5c; }
+.cmp-fechar img { width: 20px; height: 20px; }
+.cmp-fechar:hover { border-color: var(--bronze); }
+.cmp-fechar:focus-visible, .cmp-painel button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* o veredito: a frase que responde "é melhor para mim?" e por quê */
+.cmp-veredito { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 14px 10px; background: #120e18;
+  border-left: 4px solid var(--pedra); }
+.cmp-veredito > img { justify-self: center; margin-top: 2px; }
+.cmp-veredito > img.cmp-ic-gema { width: 32px; height: 32px; }
+.cmp-veredito > img.cmp-ic-lock { width: 32px; height: 32px; }
+.cmp-veredito h3 { margin: 0; font: 700 var(--fs-xl)/1.2 var(--t-titulo); color: var(--osso); }
+.cmp-veredito ul { grid-column: 2; margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font: var(--fs-l)/1.35 var(--t-texto); }
+.cmp-veredito li::before { content: '▸ ' / ''; color: var(--pedra); }
+.cmp-better .cmp-veredito { border-left-color: #7cf08a; } .cmp-better .cmp-veredito h3 { color: #7cf08a; }
+.cmp-warn .cmp-veredito { border-left-color: var(--brasa); } .cmp-warn .cmp-veredito h3 { color: #ffc04a; }
+.cmp-worse .cmp-veredito { border-left-color: var(--sangue); } .cmp-worse .cmp-veredito h3 { color: #ff8a7a; }
+.cmp-same .cmp-veredito h3, .cmp-painel .cmp-veredito.cmp-travado h3 { color: var(--pedra-clara); }
+.cmp-painel .cmp-veredito.cmp-travado { border-left-color: var(--pedra); }
+
+/* escolher o anel a comparar (a peça cabe nos dois) */
+.cmp-qual { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; font: var(--fs-l) var(--t-titulo); color: var(--pedra-clara); }
+/* o ferro do botão do kit (Choice), aceso no escolhido; o texto fica dentro da moldura de 14 px */
+.cmp-qual .escolha { display: flex; gap: 8px; min-width: 0; }
+.cmp-qual .escolha button { --b: 2px; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 14px; display: grid; align-content: center; text-align: left;
+  line-height: 1.15; border: 2px solid transparent; color: var(--pedra-clara); font: var(--fs-l) var(--t-titulo); }
+.cmp-qual .escolha button.on { color: #ffc04a; }
+.cmp-qual-nome { display: flex; align-items: center; gap: 4px; }
+.cmp-qual-nome img { width: 16px; height: 16px; }
+.cmp-qual small { font: var(--fs-s) var(--t-texto); color: var(--pedra); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* as duas peças: vestida à esquerda, a da bolsa à direita; os afixos alinhados por atributo e a diferença */
+/* o vão entre as colunas é o border-spacing; a margem negativa cai no respiro de 8 px do corpo (nada rola de lado) */
+.cmp-pecas { width: calc(100% + 16px); margin: 0 -8px; border-collapse: separate; border-spacing: 8px 0; table-layout: fixed; }
+.cmp-pecas .cmp-col-dif { width: 64px; }
+.cmp-pecas thead th { padding: 0; vertical-align: bottom; text-align: left; font-weight: 400; border-bottom: 2px solid #2e2440; }
+.cmp-pecas th.cmp-dif-cab { text-align: right; padding-bottom: 6px; font: 700 var(--fs-l) var(--t-titulo); color: var(--pedra); }
+/* a cor da raridade fica na célula do cabeçalho: as duas peças com a mesma altura, mesmo quando um nome quebra */
+.cmp-pecas th.cmp-th { vertical-align: middle; border-left: 3px solid transparent; }
+.cmp-cab { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 8px; align-items: center; min-height: 58px; padding: 6px 8px; }
+.cmp-cab .cmp-peca { grid-row: span 2; justify-self: center; max-width: 44px; max-height: 44px; }
+.cmp-quem { display: flex; align-items: center; gap: 4px; font: var(--fs-m) var(--t-titulo); color: var(--pedra-clara); }
+.cmp-quem img { width: 16px; height: 16px; }
+.cmp-nome { font: 700 var(--fs-l)/1.15 var(--t-titulo); overflow-wrap: anywhere; }
+.cmp-th.r0 { background: #1f1c22; border-left-color: #8a8a8a; } .cmp-th.r0 .cmp-nome { color: #e8e8e8; }
+.cmp-th.r1 { background: #151a38; border-left-color: #5a8cff; } .cmp-th.r1 .cmp-nome { color: #8ab8ff; }
+.cmp-th.r2 { background: #2a200c; border-left-color: #ffd84a; } .cmp-th.r2 .cmp-nome { color: #ffd84a; }
+.cmp-th.r3 { background: #2a1408; border-left-color: #f07a24; } .cmp-th.r3 .cmp-nome { color: #f07a24; }
+.cmp-cab-vazio { display: flex; color: var(--pedra); font-style: italic; }
+.cmp-af { padding: 4px 2px; border-bottom: 1px solid #241d30; font: var(--fs-m)/1.25 var(--t-texto); vertical-align: top; overflow-wrap: anywhere; }
+.cmp-af.cmp-nada { color: var(--pedra); }
+.cmp-af.cmp-fixo, .cmp-af.cmp-base { color: var(--pedra-clara); }
+.cmp-af.cmp-fixo::before { content: '★ ' / ''; color: var(--pedra); font-size: var(--fs-s); }
+.cmp-dif { padding: 4px 0; border-bottom: 1px solid #241d30; text-align: right; vertical-align: top; white-space: nowrap;
+  font: 700 var(--fs-m) var(--t-num); font-variant-numeric: lining-nums tabular-nums; }
+.cmp-painel .sobe { color: #7cf08a; } .cmp-painel .desce { color: #ff8a7a; } .cmp-painel .mesmo { color: var(--pedra); font-weight: 400; }
+.cmp-painel .item-unique { margin: 0; }
+
+/* o que a troca automática faz com ela, e por quê */
+.cmp-auto { margin: 0; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; font: var(--fs-l)/1.35 var(--t-texto);
+  background: #1d140c; border: 1px solid #5a3a1a; }
+.cmp-auto img { width: 24px; height: 24px; margin-top: 1px; }
+.cmp-auto img.cmp-ic-lock { width: 16px; height: 16px; margin: 4px; }
+.cmp-auto-bom { background: #0f1a12; border-color: #2c5a34; }
+.cmp-auto-travado, .cmp-auto-neutro { background: #15111b; border-color: #4a3d5c; }
+
+/* o efeito na build, aqui: as skills da barra contra a zona e o chefe, e o que ela aguenta */
+.cmp-build h4 { margin: 0 0 4px; font: 700 var(--fs-l) var(--t-titulo); color: var(--bronze); }
+.cmp-build h4 small { display: block; font: var(--fs-m) var(--t-texto); color: var(--pedra-clara); }
+.cmp-skills, .cmp-linhas { width: 100%; border-collapse: collapse; }
+.cmp-skills thead th { padding: 0 0 2px 12px; border-bottom: 1px solid #2e2440; font: var(--fs-s) var(--t-texto); color: var(--pedra); text-align: right; }
+.cmp-skills thead th:first-child { padding-left: 0; text-align: left; }
+.cmp-skills tbody th, .cmp-skills td, .cmp-linhas th, .cmp-linhas td { height: 34px; padding: 2px 0; border-bottom: 1px solid #241d30; font-weight: 400; text-align: left; }
+.cmp-skills td, .cmp-linhas td { padding-left: 12px; text-align: right; white-space: nowrap; }
+.cmp-rot { display: flex; align-items: center; gap: 8px; min-width: 0; font: var(--fs-l)/1.15 var(--t-titulo); }
+.cmp-rot img { flex: none; }
+.cmp-ic-caixa { flex: none; width: 24px; display: grid; place-items: center; }
+.cmp-sk { display: grid; min-width: 0; }
+.cmp-rank { font: 700 var(--fs-s) var(--t-titulo); }
+.cmp-fora { color: var(--pedra); }
+.cmp-val { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-variant-numeric: lining-nums tabular-nums; }
+.cmp-val .de { font: var(--fs-m) var(--t-num); color: var(--pedra-clara); }
+.cmp-val .seta-de { color: var(--pedra); }
+.cmp-val .para { font: 700 var(--fs-l) var(--t-num); }
+.cmp-val .delta { min-width: 52px; text-align: right; font: 700 var(--fs-m) var(--t-num); }
+.cmp-res { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cmp-res li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 4px 6px; background: #120e18; border: 1px solid #241d30; }
+.cmp-res .cmp-val { flex: 1; gap: 4px; }
+.cmp-res .cmp-val .delta { min-width: 0; }
+.cmp-pede { flex-basis: 100%; font: var(--fs-s) var(--t-texto); color: var(--pedra); }
+.cmp-pede.falta { color: #ff8a7a; }
+
+/* as ações (fixa) ou como fixar (prévia) */
+.cmp-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 4px 2px; margin-top: 6px; border-top: 2px solid #2e2440; }
+.cmp-travar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-l) var(--t-titulo); }
+.cmp-travar img { width: 16px; height: 16px; }
+.cmp-mais { display: flex; gap: 3px; margin-left: auto; }
+.cmp-explica { flex-basis: 100%; font: var(--fs-s) var(--t-texto); color: var(--pedra); }
+.cmp-dica { margin: 8px 0 0; padding: 6px 4px 0; border-top: 2px solid #2e2440; font: var(--fs-m) var(--t-titulo); color: var(--pedra); }
+
+/* a peça da bolsa: a seta verde (melhor, sem veto) ou a gema de alerta (parece melhor, mas piora a build); a aberta acesa */
+.item .melhor { position: absolute; right: -3px; top: -3px; width: 21px; height: 22px; filter: drop-shadow(0 1px 0 #000); }
+.item .alerta { position: absolute; right: 1px; top: 1px; width: 16px; height: 16px; filter: drop-shadow(0 1px 0 #000); }
+.item.aberto { box-shadow: 0 0 0 2px #ffc04a, 0 0 16px #ffc04aaa; }
+
+/* em pé e sem mouse: a folha embaixo, sobre um fundo escuro (o toque fora fecha) */
+.cmp-fundo { position: fixed; inset: 0; z-index: 40; background: #07060acc; }
+.cmp-painel.cmp-folha { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(600px, 100%); max-height: min(88dvh, 880px);
+  border-width: 19px 12px 0; border-image: url('../assets/ui/celula.png') 19 12 0 / 19px 12px 0 / 0 round; padding-bottom: env(safe-area-inset-bottom); }
+.cmp-alca { flex: none; width: 56px; height: 5px; margin: -6px auto 8px; background: #4a3d5c; }
+.cmp-folha .cmp-fechar { right: -4px; top: -12px; }
+.cmp-folha .cmp-corpo { grid-template-columns: minmax(0, 1fr); padding: 0 8px 4px; }
+.cmp-folha .cmp-veredito { padding-right: 40px; }
+.cmp-folha .cmp-acoes { padding: 10px 2px 12px; background: #191520; }
+.cmp-folha .cmp-acoes > :is(.cmp-equipar, .cmp-travar) { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: nowrap; }
+/* em pé os ícones mostram o nome embaixo (sem passar o mouse): cinco colunas iguais na largura da folha */
+.cmp-folha .cmp-mais { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-left: 0; }
+.cmp-folha .cmp-mais .acao-ic { width: auto; height: auto; min-height: 64px; row-gap: 2px; }
+.cmp-folha .cmp-mais .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 2px 4px; background: none; border: 0;
+  font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.1; }
+@container (max-width: 420px) {
+  .cmp-pecas .cmp-col-dif { width: 52px; }
+  /* o nome desce para a largura toda da coluna (com o ícone ao lado, "Saqueador" partia no meio) */
+  .cmp-cab { grid-template-columns: 32px minmax(0, 1fr); gap: 2px 6px; padding: 4px 6px; }
+  .cmp-cab .cmp-peca { grid-row: auto; max-width: 32px; max-height: 32px; }
+  .cmp-cab .cmp-nome { grid-column: 1 / -1; }
+  .cmp-veredito { grid-template-columns: 24px minmax(0, 1fr); padding: 8px 10px; }
+  .cmp-veredito > img.cmp-ic-gema { width: 24px; height: 24px; }
+  .cmp-qual { grid-template-columns: minmax(0, 1fr); }
+  .cmp-val { gap: 4px; }
+  .cmp-val .delta { min-width: 44px; }
+  /* as skills cabem em 320 px: com dano de três algarismos ("122 → 110 ▼ 10%") a coluna do chefe saía da folha; a
+     diferença desce para baixo do valor */
+  .cmp-skills td, .cmp-linhas td, .cmp-skills thead th { padding-left: 8px; }
+  .cmp-skills .cmp-val { display: inline-grid; grid-template-columns: repeat(3, auto); justify-items: end; align-items: baseline; gap: 0 4px; }
+  .cmp-skills .cmp-val .delta { grid-column: 1 / -1; min-width: 0; line-height: 1.1; }
+  .cmp-rot { gap: 6px; }
+}
+/* computador baixo (1366 × 768, 1024 × 768, 1280 × 720): a comparação mais justa na altura, para a fixa caber inteira */
+@media (max-height: 800px) and (min-width: 901px) {
+  .cmp-col { gap: 6px; }
+  .cmp-veredito { padding: 6px 12px 8px; }
+  .cmp-cab { min-height: 52px; padding: 4px 8px; }
+  .cmp-af, .cmp-dif { padding-block: 2px; }
+  .cmp-auto { padding: 6px 10px; }
+  .cmp-skills tbody th, .cmp-skills td, .cmp-linhas th, .cmp-linhas td { height: 30px; }
+  .cmp-acoes { padding-top: 6px; margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .item.aberto { box-shadow: 0 0 0 2px #ffc04a; } }

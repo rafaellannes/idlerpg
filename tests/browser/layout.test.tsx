@@ -7,7 +7,7 @@ import '../../src/ui/styles.css';
 import type { Command, CommandResult } from '../../src/bridge/protocol';
 import type { GoalView, StateSnapshot } from '../../src/bridge/snapshots';
 import type { MapReport } from '../../src/sim/game';
-import { names, setLang, t } from '../../src/i18n';
+import { names, setLang, t, tList } from '../../src/i18n';
 import { DATA } from '../../src/sim/data';
 import { EQUIP_SLOTS } from '../../src/sim/state';
 import { generateItem } from '../../src/sim/items';
@@ -1189,13 +1189,18 @@ function cortados(raiz: HTMLElement): string[] {
 
 /** Bolsa com metade dos itens (as casas vazias precisam aparecer) e um item novo. */
 function fullBagState(): StateSnapshot {
+  return buildState(fullBagGame(), []);
+}
+
+/** O jogo da bolsa cheia, para montar com o worker de verdade atrás (a comparação de uma peça da bolsa vem dele). */
+function fullBagGame(): Game {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
   g.apply({ type: 'skipOnboarding' });
   // bolsa cheia (60 casas), com as três raridades
   for (let i = 0; i < DATA.config.inventorySize; i++) g.char!.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2 }));
-  return buildState(g, []);
+  return g;
 }
 
 /** Bolsa com só 2 peças (como no começo do jogo: a grade era uma faixa de uma fileira). */
@@ -2108,7 +2113,7 @@ describe('avisos com a Tela do Herói aberta', () => {
     });
 });
 
-function uniqueBagState(): StateSnapshot {
+function uniqueBagGame(): Game {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
@@ -2117,7 +2122,7 @@ function uniqueBagState(): StateSnapshot {
   const u = generateUnique({ id: 'abrasado-1', uniqueId: 'penitent_cilice', seed: 5, level: 30, src: 'test', tick: 0, era: 1 });
   u.unique!.kills = DATA.uniques.awakenKills[1] + 300;
   g.char!.inventory.unshift(u);
-  return buildState(g, []);
+  return g;
 }
 
 function forgeState(setup: (g: Game) => void = () => undefined): StateSnapshot {
@@ -2599,15 +2604,18 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     { tela: 'celular em pé', w: 390, h: 844 },
     { tela: 'tablet em pé (iPad)', w: 768, h: 1024 },
     { tela: 'computador', w: 1280, h: 720 },
-  ])('a carta presa mostra as ações dentro da tela ($tela; auditoria P7.1)', async ({ w, h }) => {
+  ])('a peça da bolsa, presa, mostra as ações da comparação dentro da tela ($tela; auditoria P7.1)', async ({ w, h }) => {
     // Arrange
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
-    mountEquipment(fullBagState());
+    mountEquipmentLive(fullBagGame());
+    const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!;
+    item.scrollIntoView({ block: 'center' });
 
     // Act
-    (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!.click();
-    const actions = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('.carta.presa button')]; return l.length >= 3 ? l : null; });
+    await userEvent.click(item);
+    // Equipar, Travar o vestido e os ícones (Vender, Desmanchar, Travar, Guardar; a Comum não vai à bancada)
+    const actions = await waitFor(() => { const l = [...document.querySelectorAll<HTMLElement>('#cmp-painel.fixa .cmp-acoes button')].filter(visivel); return l.length >= 6 ? l : null; });
 
     // Assert
     expect(outside(actions)).toEqual([]);
@@ -2621,12 +2629,13 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     // Arrange: Cilício do Penitente no despertar 2 (a mecânica ganha a linha da cura) na bolsa
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
-    mountEquipment(uniqueBagState());
+    mountEquipmentLive(uniqueBagGame());
     const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item.r3')))!;
+    item.scrollIntoView({ block: 'center' });
 
-    // Act
-    item.click();
-    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta.r3 .item-unique')))!.closest<HTMLElement>('.carta')!;
+    // Act: a peça da bolsa abre a comparação (F10), com o bloco do Abrasado embaixo das duas peças
+    await userEvent.click(item);
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.fixa .item-unique')))!.closest<HTMLElement>('#cmp-painel')!;
     await new Promise((r) => setTimeout(r, 200));
     await page.screenshot({ path: `../../art/raw/telas2/equipamento-abrasado-${tela}.png` });
 
@@ -2634,15 +2643,17 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     const text = card.textContent ?? '';
     expect(text).toContain('Cilício do Penitente');
     expect(text).toContain('Abrasado');
-    expect(text).not.toMatch(/\{\w+\}|unique\.|trig\.|statNeg\./);
+    expect(text).not.toMatch(/\{\w+\}|unique\.|trig\.|statNeg\.|cmp\./);
     expect(card.querySelectorAll('.unique-mech li').length).toBe(2);
     expect(card.querySelector('.unique-drawback')?.textContent).toContain('carga');
-    expect(getComputedStyle(card.querySelector('.carta-nome')!).color).toBe('rgb(240, 122, 36)');
+    // o nome em brasa no cabeçalho da peça da bolsa (a coluna da vestida fica vazia: a heroína não veste peito)
+    expect(getComputedStyle(card.querySelectorAll('.cmp-pecas thead th')[1]!.querySelector('.cmp-nome')!).color).toBe('rgb(240, 122, 36)');
     expect(outside([card])).toEqual([]);
-    // as ações (fileira de ícones) ficam à vista dentro da carta, sem rolar, e recebem o clique
-    const actions = [...card.querySelectorAll<HTMLElement>('.carta-acoes .acao-ic')];
+    // as ações ficam à vista dentro do painel, sem rolar (fora da parte que rola), e recebem o clique
+    const actions = [...card.querySelectorAll<HTMLElement>('.cmp-acoes button')].filter(visivel);
     const box = card.getBoundingClientRect();
-    expect(actions.length).toBe(6);
+    expect(actions.map((b) => b.textContent ?? '').some((x) => x.startsWith('Equipar'))).toBe(true);
+    expect(actions.length).toBeGreaterThanOrEqual(6); // o Abrasado não vai à bancada
     expect(actions.filter((a) => { const r = a.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom + 1; }).map((a) => a.getAttribute('aria-label'))).toEqual([]);
     expect(covered(actions.filter((a) => !(a as HTMLButtonElement).disabled))).toEqual([]);
   });
@@ -2650,16 +2661,16 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
   it.each([
     { tela: 'computador', w: 1440, h: 900 },
     { tela: 'computador-baixo', w: 1280, h: 720 },
-  ])('com o mouse numa peça, a carta fica dentro da tela sem cobrir a peça e os números mostram a prévia ($tela)', async ({ tela, w, h }) => {
+  ])('com o mouse numa peça, a comparação fica dentro da tela sem cobrir a peça e os números mostram a prévia ($tela)', async ({ tela, w, h }) => {
     // Arrange
     await page.viewport(w, h);
-    mountEquipment(fullBagState());
+    mountEquipmentLive(fullBagGame());
     const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item.r2')))!;
     await new Promise((r) => setTimeout(r, 100));
 
     // Act
     await userEvent.hover(item);
-    const card = (await waitFor(() => document.querySelector<HTMLElement>('.carta')))!;
+    const card = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.previa')))!;
     await new Promise((r) => setTimeout(r, 200));
     await page.screenshot({ path: `../../art/raw/telas2/equipamento-carta-${tela}.png` });
 
@@ -2680,7 +2691,7 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     // Arrange
     await page.viewport(w, h);
     document.documentElement.classList.toggle('retrato', isPortrait(w, h));
-    mountEquipment(fullBagState());
+    mountEquipmentLive(fullBagGame());
     const item = (await waitFor(() => document.querySelector<HTMLElement>('.bolsa-grade .item')))!;
     await new Promise((r) => setTimeout(r, 100));
     // Como quem vai mexer na bolsa: fontes carregadas e a peça à vista (senão o ponteiro do Playwright rola a página para
@@ -2696,11 +2707,12 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     for (let i = 0; i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); tops.push(top()); }
     await userEvent.click(item);
     for (let i = 0; i < 3; i++) { await new Promise((r) => requestAnimationFrame(r)); tops.push(top()); }
-    const actions = [...document.querySelectorAll<HTMLElement>('.carta.presa button')];
+    const actions = [...document.querySelectorAll<HTMLElement>('#cmp-painel.fixa .cmp-acoes button')].filter(visivel);
 
     // Assert
     expect(new Set(tops).size).toBe(1);
-    expect(actions.length).toBeGreaterThanOrEqual(3);
+    expect(actions.map((b) => b.textContent ?? '').some((x) => x.startsWith('Equipar'))).toBe(true);
+    expect(actions.length).toBeGreaterThanOrEqual(6);
     expect(outside(actions)).toEqual([]);
     expect(covered(actions)).toEqual([]);
   });
@@ -2728,6 +2740,162 @@ describe('Equipamento no navegador (heroína, espaços, números, bolsa, fornalh
     expect(sent[1]).toMatchObject({ type: 'equip' });
   });
 });
+
+// Comparar itens (esqueleto aprovado: docs/esqueletos/comparar-itens.html): o painel lado a lado no computador (sobre a
+// heroína e os números, nunca sobre a bolsa) e a folha embaixo em pé. A conta é do worker: aqui um Game de verdade
+// atrás do cliente, como no jogo.
+describe('Comparar itens no navegador (painel no computador, folha em pé)', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'notebook', w: 1280, h: 720 },
+    { tela: 'tablet deitado', w: 1024, h: 768 },
+  ])('passar o mouse abre o painel sem mexer na bolsa e sem cobri-la; fixo, tudo cabe e todo controle recebe o clique ($w×$h)', async ({ w, h }) => {
+    // Arrange: os dois anéis vestidos e um terceiro na bolsa (a escolha do anel aparece), com a bolsa quase cheia
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    toastList.value = [];
+    const { game, bag } = ringsGame(40, { minutes: 20, longNames: true });
+    mountEquipmentLive(game);
+    const item = (await waitFor(() => document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${bag.id}"]`)))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 150));
+    const rects = () => [...document.querySelectorAll<HTMLElement>('.bolsa-grade .item, .fornalha, .ouro')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}`; }).join('|');
+    const before = rects();
+
+    // Act
+    await userEvent.hover(item);
+    const preview = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.previa')))!;
+    await new Promise((r) => setTimeout(r, 100));
+    const during = rects();
+    const bolsa = document.querySelector<HTMLElement>('.bolsa')!.getBoundingClientRect();
+    const panelBox = preview.getBoundingClientRect();
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-previa-${w}x${h}.png` });
+    await userEvent.click(item);
+    const pinned = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.fixa')))!;
+    await new Promise((r) => setTimeout(r, 100));
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-fixa-${w}x${h}.png` });
+    const afterPin = rects();
+    const inner = pinned.querySelector<HTMLElement>('.cmp-corpo')!;
+    const scrolls = inner.scrollHeight > inner.clientHeight + 1;
+    const controls = [...pinned.querySelectorAll<HTMLElement>('button')].filter(visivel);
+    const small = controls.flatMap((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 ? [] : [`${b.getAttribute('aria-label') ?? b.textContent}: ${Math.round(r.width)}×${Math.round(r.height)}`]; });
+
+    // Assert
+    expect(during).toBe(before);
+    expect(afterPin).toBe(before); // fixa, ela cresce por cima do alto da bolsa, que não se mexe
+    expect(scrolls).toBe(false); // e mostra tudo sem rolar
+    expect(panelBox.bottom).toBeLessThanOrEqual(bolsa.top + 1);
+    expect([panelBox.left >= 0, panelBox.right <= innerWidth + 1, panelBox.top >= 0]).toEqual([true, true, true]);
+    expect(cortados(pinned)).toEqual([]);
+    expect(controls.length).toBeGreaterThanOrEqual(9); // ×, Anel I e II, Equipar, Travar o vestido e os 5 ícones
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+    expect(small).toEqual([]);
+  });
+
+  it.each([
+    { tela: 'celular', w: 360, h: 780 },
+    { tela: 'celular grande', w: 412, h: 915 },
+    { tela: 'tablet em pé', w: 768, h: 1024 },
+  ])('em pé, tocar abre a folha embaixo com fundo: as ações ficam no fim, à vista, e recebem o toque ($w×$h)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    toastList.value = [];
+    // vinte minutos de jogo (as quatro skills da barra, dano de três algarismos) e os nomes mais longos que existem:
+    // assim a folha de 360 cortava a coluna do chefe e partia "Saqueado/r"
+    const { game, bag } = ringsGame(12, { minutes: 20, longNames: true });
+    mountEquipmentLive(game);
+    const item = (await waitFor(() => document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${bag.id}"]`)))!;
+    await allFonts();
+    item.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 150));
+
+    // Act
+    await userEvent.click(item);
+    const sheet = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.cmp-folha.fixa')))!;
+    await new Promise((r) => setTimeout(r, 150));
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-folha-${w}x${h}.png` });
+    const box = sheet.getBoundingClientRect();
+    const actions = [...sheet.querySelectorAll<HTMLElement>('.cmp-acoes button')].filter(visivel);
+    const corpo = sheet.querySelector<HTMLElement>('.cmp-corpo')!;
+    corpo.scrollTop = corpo.scrollHeight;
+    await new Promise((r) => setTimeout(r, 50));
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-folha-fim-${w}x${h}.png` });
+
+    // Assert
+    expect([box.left >= 0, box.right <= innerWidth + 1, box.bottom <= innerHeight + 1, box.top >= 0]).toEqual([true, true, true, true]);
+    expect(document.querySelector('.cmp-fundo')).toBeTruthy();
+    expect(cortados(sheet)).toEqual([]);
+    expect(palavrasPartidas(sheet, '.cmp-nome, .cmp-af, .cmp-rot, .cmp-veredito li, .cmp-auto')).toEqual([]);
+    expect(actions.length).toBe(7);
+    expect(actions.every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= box.top; })).toBe(true);
+    expect(covered(actions)).toEqual([]);
+  });
+});
+
+/** Herói com os dois anéis vestidos, um terceiro anel na bolsa e mais `extra` peças; `minutes` de jogo antes (dez ticks por
+ *  segundo), e `longNames` dá às peças as palavras mais longas dos nomes ("do Saqueador", "Estandarte"). */
+function ringsGame(extra: number, opts: { minutes?: number; longNames?: boolean } = {}): { game: Game; bag: ReturnType<typeof makeItem> } {
+  setLang('pt-BR');
+  const game = new Game(newGameState(3));
+  game.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  game.apply({ type: 'skipOnboarding' });
+  for (let i = 0; i < (opts.minutes ?? 0) * 600; i++) game.tick();
+  const c = game.char!;
+  // sementes fixas: sem elas a semente vem do contador do arquivo, e o anel mudava com os testes que rodaram antes
+  c.equipment.ring1 = makeItem({ rarity: 1, baseId: 'iron_ring', ilvl: 20, seed: 11 });
+  c.equipment.ring2 = makeItem({ rarity: 2, baseId: 'iron_ring', ilvl: 24, seed: 23 });
+  const bag = makeItem({ rarity: 2, baseId: 'iron_ring', ilvl: 30, seed: 37 });
+  if (opts.longNames) {
+    // o nome da Encantada vem do primeiro afixo: "Anel de Ferro do Saqueador" (sem repetir o afixo, se já tiver)
+    const ring1 = c.equipment.ring1;
+    ring1.affixes = [{ id: 'itemFind', tier: 3, roll: 0.5 }, ...ring1.affixes.filter((a) => a.id !== 'itemFind')];
+    bag.name = [tList('exq1').indexOf('Estandarte'), tList('exq2').indexOf('Sombrio')];
+  }
+  c.inventory.push(bag);
+  for (let i = 0; i < extra; i++) c.inventory.push(makeItem({ rarity: (i % 3) as 0 | 1 | 2, seed: 1000 + i }));
+  game.touch();
+  return { game, bag };
+}
+
+/** Palavras partidas entre duas linhas: a quebra em qualquer ponto salva a largura, mas "Saqueado / r" não se lê. */
+function palavrasPartidas(raiz: HTMLElement, sel: string): string[] {
+  const out: string[] = [];
+  for (const el of raiz.querySelectorAll<HTMLElement>(sel)) {
+    if (!visivel(el)) continue;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement?.closest('.so-leitor')) continue;
+      for (const m of n.textContent!.matchAll(/\S+/g)) {
+        const at = m.index ?? 0;
+        const r = document.createRange();
+        r.setStart(n, at);
+        r.setEnd(n, at + m[0].length);
+        const lines = new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+        if (lines.size > 1) out.push(m[0]);
+      }
+    }
+  }
+  return out;
+}
+
+/** A Tela do Herói no Equipamento com um Game de verdade atrás do cliente: cada comando muda o jogo e o estado. */
+function mountEquipmentLive(game: Game): void {
+  const snap = signal(buildState(game, []));
+  const c = client();
+  c.send = (cmd) => { const r = game.apply(cmd); snap.value = buildState(game, []); return Promise.resolve(r); };
+  openWindow.value = 'inventory';
+  const Root = () => (
+    <RuntimeProvider value={{ client: c, sfx: null }}>
+      <div class="jogo"><HeroScreen tabs={TAB_ORDER} dots={{}}>{(id) => <PanelOf id={id} state={snap.value} />}</HeroScreen></div>
+    </RuntimeProvider>
+  );
+  render(<Root />, host());
+}
 
 // Passada do tablet (achado da F10b): em pé, a caixa de 32 px dos ícones dos números encolhia a arte de 48 × 48 (dano) e
 // de 22 × 44 (defesa) para 0,67 e 0,73, e o desenho borrava. A F10b corrigiu a Bancada e o Mercador no branch dela; aqui

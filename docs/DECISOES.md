@@ -1724,3 +1724,39 @@ porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso di
     `dados.json`, que `dados.ts` mede numa heroína só). No mouse a comparação ocupa a área da heroína, sem cobrir a bolsa
     nem os três números; no toque e em 360 px é uma folha embaixo, com as ações presas no fim. O cadeado fica na peça
     vestida, porque é ela que a troca automática tiraria.
+
+## 2026-12-14: comparação de itens no jogo (F10, aprovada)
+
+- Usuário: "Aprovar" e, para o cadeado, "Na peça vestida". Feito como no esqueleto (`docs/esqueletos/comparar-itens.html`).
+- A conta é do worker (`src/sim/compare.ts`): o DPS de cada skill da barra contra as famílias de monstros da zona (a
+  resistência deles menos a sua penetração, e a redução de dano) e contra o chefe (`bossDamageMult × (1 + bossMore)`);
+  a vida efetiva contra a mistura de dano que a zona bate, somando as poções e a recuperação de uma luta de
+  `fightSeconds` (30 s): regeneração, roubo de vida × DPS na zona e vida por abate × abates por segundo.
+- "Melhor": a mudança de DPS, média pela posição na barra (`skillWeights` 1; 0,5; 0,5; 0,5) com o chefe pesando
+  `bossWeight` (0,25), passa de `betterMin` (0,5%) e não há veto. Vetos (`config.json → compare`, zod em `schemas.ts`):
+  a peça vestida travada; uma skill perdendo mais de 3% (na zona ou no chefe); a Defesa contra a zona perdendo mais de
+  2%; a recuperação perdendo mais de 15% quando o que se perde numa luta passa de 3% da vida; uma resistência caindo
+  abaixo do que a zona (ou a próxima) pede. A seta verde e a troca automática só com "melhor" sem veto; com ganho e veto,
+  a gema de alerta ("Parece melhor, mas piora a sua build aqui").
+- O cadeado vale na troca automática: a peça vestida travada (e a Abrasada) não sai, e a lista de trocas pula a vaga.
+- `compareItem` só existe em tempo de execução (não vai para o save, que continua 23): a tela pede a comparação de uma
+  peça e o snapshot traz `compare` pronto (veredito, vetos, linhas, skills, o que a troca automática faz e onde). A peça
+  que já saiu da bolsa fecha a comparação sem aviso (a tela pode pedir um quadro atrasado).
+- Medido (`npm run personas`, primeira hora, 8 sementes): parado nível 13,5 → 12,9, mapas 29,8 → 31,0, 0 mortes; ativo
+  nível 13,9 → 13,4, mapas 30,1 → 31,8. `npm run balance -- 10 1 all versao` e a semente 3: horas até o nível 30 iguais
+  dentro do ruído (±0,2 h). Sonda: 129 trocas antigas recusadas (defesa 63, skill 50, ganho abaixo do mínimo 47,
+  recuperação 13). Os limites ficam.
+- Golden atualizado de propósito (`tests/sim/__snapshots__/game.test.ts.snap`, semente 2024, 10 min): a troca
+  automática recusa peças que pioram a build, e a bolsa guarda 10 peças em vez de 12, com 457 abates em vez de 469.
+- `tests/sim/bagFull.test.ts`: a heroína do teste veste tudo antes (`wearAll`); nua, cada peça comum era melhoria, o
+  filtro guardava a bolsa inteira e o teste media outra coisa.
+- Tela (`src/ui/panels/compare.tsx`; CSS com prefixo `cmp-`, porque `.comparar` já é das cartas): no mouse, passar abre
+  a prévia na área reservada acima da bolsa (sem mexer nela, inerte, sem ações); clicar fixa (cresce por cima do alto da
+  bolsa até caber, com as ações); Esc, × ou clicar fora fecha, e o foco volta para a peça. Sem mouse (`canHover()` falso,
+  o que inclui `.retrato`) é uma folha embaixo, modal, com fundo e as ações no fim. Marcando para vender, a peça da bolsa
+  mostra a carta pequena (o painel grande piscaria a cada clique).
+- Em 360 px, com dano de três algarismos, a coluna do chefe saía da folha e o nome ao lado do ícone partia
+  ("Saqueado/r"): no contêiner de até 420 px a diferença desce para baixo do valor e o nome usa a largura toda da
+  coluna. O teste de navegador joga 20 minutos antes, usa os nomes mais longos e confere que nenhuma palavra parte.
+- Em aberto: em 1024 × 768, com um anel de muitos afixos e quatro skills, a comparação fixa rola por dentro (as ações
+  ficam à vista).

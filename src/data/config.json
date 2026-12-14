@@ -18,6 +18,8 @@
   "skillPointsPerLevel": 1,
   "talentPointsPerLevel": 1,
   "whatIf": { "fightSeconds": 10, "killsPerSecond": 0.5 },
+  "compare": { "betterMin": 0.005, "skillWeights": [1, 0.5, 0.5, 0.5], "bossWeight": 0.25, "fightSeconds": 30,
+    "skillLossMax": 0.03, "zoneEhpLossMax": 0.02, "sustainLossMax": 0.15, "sustainMinLife": 0.03, "gainShow": 0.01 },
   "deathRestartTicks": 30,
   "roomTransitionTicks": 10,
   "mapEndTicks": 15,
