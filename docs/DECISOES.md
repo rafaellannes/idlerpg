@@ -1630,3 +1630,4 @@ Formato: data — decisão — por quê.
     Infernais I a X" virou "em umas três horas se chega ao Círculo V", "até o rank 10" virou "o rank sobe com os níveis",
     e os dez Círculos nas cinco zonas ficam na Fase 1. O teste da página falha se o "Agora" citar uma zona além de
     `flags.json → content.zoneLimit`.
+- 2026-12-14 (coordenação, respostas do usuário): **ouro** sem destino fica para depois da versão de teste ("Deixar para depois"; a Oferenda à Brasa precisa de esqueleto); **medir os testadores** não precisa agora ("Não precisa agora"); **abertura** entra direto na arena quando há um herói só ("Entrar direto"; F8); **baú** fica como está (o Baú da Era já existe: "deixa assim"); **Mapas**: direção A, Degraus do poço, e ir para um Círculo que a build não passa continua possível, com aviso de risco (pergunta do usuário: "se a build não passar tem a opção de tentar?"); **aviso de modo de jogo** aprovado como no esqueleto, com as recomendações da F10b.
