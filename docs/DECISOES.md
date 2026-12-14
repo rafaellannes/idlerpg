@@ -1758,5 +1758,8 @@ porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso di
 - Em 360 px, com dano de três algarismos, a coluna do chefe saía da folha e o nome ao lado do ícone partia
   ("Saqueado/r"): no contêiner de até 420 px a diferença desce para baixo do valor e o nome usa a largura toda da
   coluna. O teste de navegador joga 20 minutos antes, usa os nomes mais longos e confere que nenhuma palavra parte.
-- Em aberto: em 1024 × 768, com um anel de muitos afixos e quatro skills, a comparação fixa rola por dentro (as ações
-  ficam à vista).
+- A compactação do computador baixo vale até 800 px de altura (era 760): 1024 × 768 e 1366 × 768, as telas baixas mais
+  comuns, ficavam de fora e a fixa rolava 26 px. No teste de navegador os anéis têm semente fixa: sem ela a semente vinha
+  do contador do arquivo, e o anel (e a altura do painel) mudava com os testes que rodaram antes.
+- Em aberto: em 1024 × 768, com um anel de muitos afixos, quatro skills e três motivos no veredito, a comparação fixa
+  ainda rola um pouco por dentro (as ações ficam à vista).
