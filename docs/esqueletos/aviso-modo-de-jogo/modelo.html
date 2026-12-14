@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto do aviso do modo de jogo</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --claro: #fff2b0; --pedra: #9a8aa6; --pedra-clara: #c8b8d4;
+  --fundo: #0b0910; --ciano: #6fe3ff; --t-display: 'Jacquard 12', serif; --t-titulo: 'Alegreya SC', serif; --t-texto: 'Alegreya', Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.35 var(--t-texto); overflow: hidden; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* a cena: a captura do jogo logo depois de criar a heroína (1440 × 900; em pé, 360 × 780) */
+.cena { position: fixed; inset: 0; background: #0b0910 url('{{local:fundo-1440.webp}}') center top / cover no-repeat; }
+.retrato .cena { background-image: url('{{local:fundo-360.webp}}'); background-size: 100% auto; }
+
+/* peças do jogo: plaqueta de aviso (aviso.png, 2×) e a peça do botão (botao.png, 2×) */
+.plaqueta { border-style: solid; border-width: 8px 12px; border-image: url('{{ui:aviso}}') 4 6 fill / 8px 12px / 0 stretch; image-rendering: pixelated; }
+.peca { position: relative; isolation: isolate; background: none; border: 0; }
+.peca::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 14px solid transparent;
+  border-image: url('{{ui:botao}}') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
+.peca:hover::before { border-image-source: url('{{ui:botao-claro}}'); }
+.peca:active::before { border-image-source: url('{{ui:botao-baixo}}'); }
+.peca.aceso::before { border-image-source: url('{{ui:botao-aceso}}'); }
+.gema { width: 16px; height: 16px; flex: none; }
+
+/* 1. a pergunta: no lugar do aviso de boas-vindas (alto, no meio), longe do centro da arena */
+.modo { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 720px)); min-width: 560px;
+  padding: 10px 14px 10px; display: grid; gap: 10px; z-index: 5; animation: desce .22s ease-out; }
+@keyframes desce { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.modo-topo { display: flex; align-items: center; gap: 10px; }
+.modo h2 { margin: 0; font: 400 24px/1 var(--t-display); color: var(--ouro); letter-spacing: .5px; text-shadow: 0 2px 0 #3a1a10; }
+.modo-sub { margin: 0; font: 15px/1.3 var(--t-texto); color: var(--pedra-clara); }
+.opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opcao { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 4px 10px; min-height: 96px; padding: 12px 16px 12px 12px;
+  text-align: left; color: var(--osso); }
+.opcao b { display: block; font: 700 17px/1.15 var(--t-titulo); color: var(--claro); }
+.opcao span { display: block; margin-top: 4px; font: 14px/1.3 var(--t-texto); color: var(--osso); }
+.opcao .ico { width: 64px; height: 64px; display: grid; place-items: center; overflow: hidden; background: #0e0c12; box-shadow: inset 0 0 0 2px #2e2440; }
+.heroina { width: {{heroiW}}px; height: {{heroiH}}px; background: url('{{heroi}}') 0 0 / calc({{heroiW}}px * {{heroiN}}) {{heroiH}}px;
+  animation: parada 1s steps({{heroiN}}) infinite; image-rendering: pixelated; flex: none; transform: scale(.5); }
+@keyframes parada { to { background-position-x: calc(-{{heroiW}}px * {{heroiN}}); } }
+.ico.duas { grid-template-columns: 1fr 1fr; gap: 0; padding: 0 2px; }
+.ico.duas img { width: 30px; height: auto; }
+.modo-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 14px var(--t-texto); color: var(--pedra-clara); }
+.modo-pe b { color: var(--bronze); font: 700 14px var(--t-titulo); }
+.depois { flex: none; white-space: nowrap; background: none; border: 0; padding: 10px 4px; min-height: 44px; font: 14px var(--t-titulo); color: var(--pedra); text-decoration: underline; }
+.depois:hover { color: var(--osso); }
+
+/* 2. depois da escolha e o lembrete: a plaqueta dos avisos do jogo, no mesmo lugar */
+.aviso { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100vw - 720px)); min-width: 520px; z-index: 5;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 4px 6px; animation: desce .22s ease-out; }
+.aviso p { margin: 0; font: 15px/1.35 var(--t-texto); }
+.aviso p b { font: 700 15px var(--t-titulo); color: var(--claro); }
+.aviso .acoes { display: flex; gap: 6px; }
+.btn { min-height: 40px; padding: 4px 16px; font: 700 15px var(--t-titulo); color: var(--osso); }
+.aviso .chave { grid-column: 2 / -1; }
+.chave { display: inline-flex; align-items: center; gap: 10px; padding: 2px 0; min-height: 36px; background: none; border: 0; color: var(--osso); font: 15px var(--t-texto); text-align: left; }
+.chave-trilho { position: relative; flex: none; width: 50px; height: 28px; background: linear-gradient(#07060a, #15111b); border: 2px solid #4a3d5c;
+  box-shadow: inset 0 2px 0 #000, inset 0 0 0 1px #1d1726, 0 1px 0 #2e2440; }
+.chave-trilho i { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; background: #2e2440 url('{{fx:ember}}') center / 12px 20px no-repeat;
+  box-shadow: inset 2px 2px 0 #6e5f80, inset -2px -2px 0 #1b1424; image-rendering: pixelated; filter: grayscale(1) brightness(.6); transition: left .12s; }
+.chave[aria-checked='true'] .chave-trilho { border-color: var(--bronze); background: linear-gradient(#2a1408, #3a1a0c); box-shadow: inset 0 2px 0 #000, 0 0 8px #f07a2455; }
+.chave[aria-checked='true'] .chave-trilho i { left: 24px; background-color: #6a1a10; box-shadow: inset 2px 2px 0 #b8361a, inset -2px -2px 0 #3a0e08, 0 0 8px #f07a24; filter: none; }
+
+/* o balão do guia (como no jogo): só depois da resposta, para não competir com a pergunta */
+.guia { position: absolute; right: 18px; bottom: 306px; width: 300px; padding: 10px 14px 12px; z-index: 4; background: #1a1210f2; border: 2px solid var(--brasa);
+  box-shadow: 0 0 0 2px #000, 0 6px 18px #000c; animation: desce2 .2s ease-out; }
+@keyframes desce2 { from { opacity: 0; } }
+.guia::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 14px; height: 14px; background: #1a1210; border-right: 2px solid var(--brasa);
+  border-bottom: 2px solid var(--brasa); transform: rotate(45deg); }
+.guia b { font: 700 18px var(--t-titulo); color: var(--ouro); }
+.guia p { margin: 4px 0 0; font: 15px/1.35 var(--t-texto); }
+
+/* 3. Opções → Automações: janela à direita (moldura janela.png, 2×) */
+.opcoes-janela { position: absolute; top: 12px; right: 12px; bottom: 12px; width: 470px; z-index: 6; display: flex; flex-direction: column;
+  border-style: solid; border-width: 28px; border-image: url('{{ui:janela}}') 14 fill / 28px / 0 stretch; image-rendering: pixelated; padding: 0 6px; }
+.oj-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.oj-topo h2 { margin: 0; font: 400 48px/1 var(--t-display); color: var(--ouro); text-shadow: 0 3px 0 #3a1a10; }
+.fechar { width: 44px; height: 44px; background: url('{{ui:fechar}}') center / 20px 20px no-repeat; border: 0; }
+.fechar:hover { background-image: url('{{ui:fechar-claro}}'); }
+.oj-corpo { overflow-y: auto; display: grid; gap: 10px; align-content: start; padding-right: 4px; }
+.oj-corpo h3 { margin: 6px 0 0; font: 400 24px var(--t-display); color: var(--bronze); }
+.oj-sub { margin: 0; font: 14px/1.3 var(--t-texto); color: var(--pedra); }
+.rotulo { font: 700 15px var(--t-titulo); color: var(--osso); }
+.escolha { display: flex; gap: 1px; }
+.escolha .peca { flex: 1; min-height: 44px; padding: 6px 12px; font: 700 15px var(--t-titulo); color: var(--osso); }
+.escolha .peca[aria-checked='true'] { color: var(--claro); }
+.escolha .peca[aria-checked='true']::before { border-image-source: url('{{ui:botao-aceso}}'); }
+.misto { margin: 0; font: italic 14px var(--t-texto); color: var(--pedra-clara); min-height: 19px; }
+.autos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.autos li { display: grid; gap: 0; padding: 6px 8px; background: #0e0c1299; box-shadow: inset 0 0 0 1px #2e2440; }
+.autos .chave { width: 100%; }
+.autos small { display: block; padding-left: 60px; font: 13px/1.3 var(--t-texto); color: var(--pedra); }
+.autos small.trava { color: #c8a070; }
+.autos .chave:disabled { cursor: not-allowed; opacity: .55; }
+
+/* faixa do esqueleto (não é do jogo) */
+.prot { position: fixed; right: 10px; bottom: 10px; z-index: 20; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 250px;
+  padding: 6px; background: #000c; border: 1px dashed #6e5f80; font: 12px var(--t-titulo); color: var(--pedra); }
+.prot b { width: 100%; text-align: right; font-weight: 400; }
+.prot button { padding: 3px 7px; background: #15111b; border: 1px solid #4a3d5c; font-size: 12px; }
+.prot button[aria-pressed='true'] { border-color: var(--bronze); color: var(--ouro); }
+.prot output { width: 100%; text-align: right; color: var(--osso); }
+
+/* em pé (largura ≤ 900 e proporção < 0,8): embaixo da arena, sobre o objetivo e a barra de skills; o menu fica livre */
+.retrato .modo, .retrato .aviso { top: auto; bottom: 86px; left: 8px; right: 8px; transform: none; width: auto; min-width: 0; max-width: 480px; margin: 0 auto; }
+.retrato .modo { gap: 8px; padding: 8px 10px; }
+@keyframes desce-r { from { opacity: 0; transform: translateY(8px); } }
+.retrato .modo, .retrato .aviso { animation-name: desce-r; }
+.retrato .modo h2 { font-size: 24px; }
+.retrato .modo-sub { display: none; }
+.retrato .opcoes { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.retrato .opcao { grid-template-columns: 48px minmax(0, 1fr); min-height: 72px; padding: 8px 12px 8px 8px; }
+.retrato .opcao .ico { width: 48px; height: 48px; overflow: hidden; }
+
+.retrato .ico.duas img { width: 22px; }
+.retrato .opcao b { font-size: 16px; }
+.retrato .opcao span { font-size: 13px; margin-top: 2px; }
+.retrato .modo-pe { font-size: 13px; }
+.retrato .aviso { grid-template-columns: 16px minmax(0, 1fr); }
+.retrato .aviso .acoes { grid-column: 1 / -1; justify-content: flex-end; }
+.retrato .aviso .chave { grid-column: 1 / -1; }
+.retrato .btn { min-height: 44px; }
+.retrato .guia { left: 8px; right: 8px; width: auto; max-width: 480px; margin: 0 auto; top: 84px; bottom: auto; }
+.retrato .guia::after { display: none; }
+.retrato .opcoes-janela { inset: 0; width: auto; border-width: 20px; border-image-width: 20px; }
+.retrato .oj-topo h2 { font-size: 36px; }
+.retrato .prot { top: 8px; bottom: auto; right: 6px; max-width: 220px; }
+.retrato .em-opcoes .prot { top: auto; bottom: 26px; } /* não cobre o X da janela */
+@media (pointer: coarse) { .chave { min-height: 44px; } .depois { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .modo, .aviso, .guia { animation: none; } .heroina { animation: none; } }
+</style>
+</head>
+<body>
+<div class="cena" aria-hidden="true"></div>
+
+<!-- 1. a pergunta -->
+<section class="modo plaqueta" id="pergunta" role="dialog" aria-modal="false" aria-labelledby="modo-t" aria-describedby="modo-pe">
+  <div class="modo-topo">
+    <img class="gema" src="{{ui:gema-dica}}" alt="" width="16" height="16">
+    <h2 id="modo-t">Como você quer jogar?</h2>
+  </div>
+  <p class="modo-sub">Ysra já está lutando. Escolha quem cuida do equipamento e dos pontos.</p>
+  <div class="opcoes" role="group" aria-label="Modo de jogo">
+    <button type="button" class="opcao peca" data-modo="auto">
+      <span class="ico" aria-hidden="true"><i class="heroina"></i></span>
+      <span><b>Deixar a heroína jogar sozinha</b><span>Ela veste o que for melhor e distribui os pontos pela build. Você assiste e mexe quando quiser.</span></span>
+    </button>
+    <button type="button" class="opcao peca" data-modo="manual">
+      <span class="ico duas" aria-hidden="true"><img src="{{menu:inventory}}" alt=""><img src="{{menu:character}}" alt=""></span>
+      <span><b>Eu cuido do equipamento e dos pontos</b><span>O balão do guia ensina. Cada automação libera depois que você fizer a tarefa à mão.</span></span>
+    </button>
+  </div>
+  <div class="modo-pe" id="modo-pe">
+    <span>Dá para mudar a qualquer hora em <b>Opções → Automações</b>.</span>
+    <button type="button" class="depois" id="depois">Decidir depois</button>
+  </div>
+</section>
+
+<!-- 2a. confirmação logo depois de escolher "sozinha" -->
+<section class="aviso plaqueta" id="feito" role="status" hidden>
+  <img class="gema" src="{{ui:gema-bom}}" alt="" width="16" height="16">
+  <p><b>Pronto:</b> Ysra veste as melhorias e distribui os pontos sozinha. Para mudar: Opções → Automações.</p>
+  <div class="acoes"><button type="button" class="btn peca" data-fecha>Entendi</button></div>
+</section>
+
+<!-- 2b. o lembrete (até 3 sessões e a cada herói novo) -->
+<section class="aviso plaqueta" id="lembrete" role="status" aria-labelledby="lem-t" hidden>
+  <img class="gema" src="{{ui:gema-dica}}" alt="" width="16" height="16">
+  <p id="lem-t"><b>Modo de jogo:</b> <span id="lem-modo">a heroína joga sozinha</span>.<br>Para mudar: Opções → Automações.</p>
+  <div class="acoes">
+    <button type="button" class="btn peca" id="abrir-opcoes">Abrir Opções</button>
+    <button type="button" class="btn peca" data-fecha>Entendi</button>
+  </div>
+  <button type="button" class="chave" role="switch" aria-checked="false" id="nunca"><span class="chave-trilho" aria-hidden="true"><i></i></span>Não mostrar de novo</button>
+</section>
+
+<!-- o balão do guia, depois de "Eu cuido" (o primeiro passo de hoje) -->
+<aside class="guia" id="guia" hidden>
+  <b>Item novo</b>
+  <p>Caiu um item melhor que o seu. Abra a bolsa (I) e clique com o botão direito nele para equipar.</p>
+</aside>
+
+<!-- 3. Opções → Automações -->
+<section class="opcoes-janela" id="opcoes" role="dialog" aria-labelledby="oj-t" hidden>
+  <div class="oj-topo"><h2 id="oj-t">Opções</h2><button type="button" class="fechar" aria-label="Fechar Opções" id="fechar-opcoes"></button></div>
+  <div class="oj-corpo">
+    <h3>Automações</h3>
+    <p class="oj-sub">Cada uma é conquistada fazendo a tarefa à mão algumas vezes. Ligue só as que quiser.</p>
+    <span class="rotulo" id="mj-r">Modo de jogo</span>
+    <div class="escolha" role="radiogroup" aria-labelledby="mj-r">
+      <button type="button" class="peca" role="radio" aria-checked="false" data-modo="auto">A heroína joga sozinha</button>
+      <button type="button" class="peca" role="radio" aria-checked="false" data-modo="manual">Eu cuido</button>
+    </div>
+    <p class="misto" id="misto" aria-live="polite"></p>
+    <ul class="autos" id="autos"></ul>
+    <h3>Avisos</h3>
+    <button type="button" class="chave" role="switch" aria-checked="true" id="lembrar"><span class="chave-trilho" aria-hidden="true"><i></i></span>Lembrete do modo de jogo</button>
+  </div>
+</section>
+
+<nav class="prot" aria-label="Estados do esqueleto">
+  <b>esqueleto · estados</b>
+  <button type="button" data-estado="pergunta" aria-pressed="true">Pergunta</button>
+  <button type="button" data-estado="lembrete" aria-pressed="false">Lembrete</button>
+  <button type="button" data-estado="opcoes" aria-pressed="false">Opções</button>
+  <output id="saida">herói novo: nada escolhido</output>
+</nav>
+
+<script>
+// Só o esqueleto: no jogo, a escolha é um comando ao worker (playStyle), que libera e liga; a tela só mostra o snapshot.
+const $ = (s) => document.querySelector(s);
+const AUTOS = [
+  { id: 'autoEquip', nome: 'Equipar melhorias sozinho', desc: 'No fim de cada mapa, veste o que for melhor.', trava: 'equipe uma peça à mão (1 de 3)' },
+  { id: 'autoAllocate', nome: 'Pôr pontos sozinho', desc: 'Distribui atributos e skills pela build escolhida.', trava: 'distribua atributos e suba uma skill à mão (0 de 2)' },
+  { id: 'autoForge', nome: 'Ordens de forja', desc: 'Tempera e afina os equipados no fim do mapa; guarda 40% do ouro.', trava: 'forje à mão na Bancada (0 de 3)' },
+  { id: 'autoHeart', nome: 'Forja do Coração', desc: 'Mantém um Coração da Ruptura pronto quando houver Lascas.', trava: 'forje um Coração à mão em Mapas (0 de 1)' },
+  { id: 'autoShop', nome: 'Lista de compras', desc: 'No fim do mapa, compra e troca no Mercador pelas regras.', trava: 'compre ou troque à mão no Mercador (0 de 2)' },
+];
+const st = { modo: null, liberadas: new Set(), ligadas: new Set(), nunca: false, lembrar: true };
+
+function retrato() { document.documentElement.classList.toggle('retrato', innerWidth <= 900 && innerWidth / innerHeight < 0.8); }
+addEventListener('resize', retrato); retrato();
+
+function mostra(id) {
+  document.body.classList.toggle('em-opcoes', id === 'opcoes');
+  for (const x of ['pergunta', 'feito', 'lembrete', 'guia', 'opcoes']) $('#' + x).hidden = x !== id && !(id === 'opcoes' && x === 'guia' && !$('#guia').hidden);
+  for (const b of document.querySelectorAll('[data-estado]')) b.setAttribute('aria-pressed', String(b.dataset.estado === id || (id === 'feito' && b.dataset.estado === 'pergunta')));
+}
+function saida() {
+  const n = st.ligadas.size;
+  $('#saida').textContent = st.modo === null ? 'herói novo: nada escolhido' : `modo: ${st.modo === 'auto' ? 'sozinha' : st.modo === 'manual' ? 'eu cuido' : 'do seu jeito'} · ${n} de 5 ligadas${st.nunca ? ' · lembrete desligado' : ''}`;
+}
+function escolhe(modo) {
+  st.modo = modo;
+  if (modo === 'auto') for (const a of AUTOS) { st.liberadas.add(a.id); st.ligadas.add(a.id); }
+  if (modo === 'manual') st.ligadas.clear();
+  saida(); desenhaOpcoes();
+}
+// a pergunta: setas trocam de opção (as teclas 1–4 e Q são das skills); Esc = decidir depois
+const ops = [...document.querySelectorAll('.opcao')];
+ops.forEach((b, i) => {
+  b.addEventListener('click', () => {
+    escolhe(b.dataset.modo);
+    if (b.dataset.modo === 'auto') { mostra('feito'); $('#feito .btn').focus(); }
+    else { mostra('guia'); }
+  });
+  b.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); ops[(i + 1) % 2].focus(); }
+  });
+});
+$('#depois').addEventListener('click', () => { st.modo = 'manual'; st.ligadas.clear(); saida(); mostra('guia'); });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('#opcoes').hidden) { $('#fechar-opcoes').click(); return; }
+  if (!$('#pergunta').hidden) $('#depois').click();
+  else for (const s of ['#feito', '#lembrete']) if (!$(s).hidden) $(s).hidden = true;
+});
+for (const b of document.querySelectorAll('[data-fecha]')) b.addEventListener('click', () => { b.closest('section').hidden = true; saida(); });
+$('#nunca').addEventListener('click', (e) => { st.nunca = !st.nunca; st.lembrar = !st.nunca; e.currentTarget.setAttribute('aria-checked', String(st.nunca)); $('#lembrar').setAttribute('aria-checked', String(st.lembrar)); saida(); });
+$('#lembrar').addEventListener('click', (e) => { st.lembrar = !st.lembrar; st.nunca = !st.lembrar; e.currentTarget.setAttribute('aria-checked', String(st.lembrar)); $('#nunca').setAttribute('aria-checked', String(st.nunca)); saida(); });
+$('#abrir-opcoes').addEventListener('click', () => { mostra('opcoes'); $('#fechar-opcoes').focus(); });
+$('#fechar-opcoes').addEventListener('click', () => { $('#opcoes').hidden = true; document.body.classList.remove('em-opcoes'); for (const b of document.querySelectorAll('[data-estado]')) b.setAttribute('aria-pressed', 'false'); });
+
+// Opções: o Choice do modo e as chaves; misturadas = "do seu jeito"
+for (const b of document.querySelectorAll('.escolha .peca')) b.addEventListener('click', () => escolhe(b.dataset.modo));
+function desenhaOpcoes() {
+  const todas = AUTOS.every((a) => st.ligadas.has(a.id));
+  const nenhuma = st.ligadas.size === 0;
+  const modo = st.modo === null ? null : todas ? 'auto' : nenhuma ? 'manual' : 'misto';
+  if (st.modo !== null) st.modo = modo;
+  for (const b of document.querySelectorAll('.escolha .peca')) b.setAttribute('aria-checked', String(b.dataset.modo === modo));
+  $('#misto').textContent = modo === 'misto' ? `Do seu jeito: ${st.ligadas.size} de 5 ligadas.` : modo === null ? 'Ainda não escolhido.' : '';
+  $('#autos').replaceChildren(...AUTOS.map((a) => {
+    const li = document.createElement('li');
+    const livre = st.liberadas.has(a.id);
+    li.innerHTML = `<button type="button" class="chave" role="switch" aria-checked="${st.ligadas.has(a.id)}" ${livre ? '' : 'disabled'}><span class="chave-trilho" aria-hidden="true"><i></i></span>${a.nome}</button>
+      <small class="${livre ? '' : 'trava'}">${livre ? a.desc : 'Para liberar: ' + a.trava}</small>`;
+    li.querySelector('button').addEventListener('click', () => { st.ligadas.has(a.id) ? st.ligadas.delete(a.id) : st.ligadas.add(a.id); desenhaOpcoes(); saida(); });
+    return li;
+  }));
+}
+desenhaOpcoes();
+
+// faixa do esqueleto
+for (const b of document.querySelectorAll('[data-estado]')) b.addEventListener('click', () => {
+  const e = b.dataset.estado;
+  if (e === 'pergunta') { st.modo = null; st.liberadas.clear(); st.ligadas.clear(); desenhaOpcoes(); saida(); mostra('pergunta'); ops[0].focus(); }
+  if (e === 'lembrete') { if (st.modo === null) escolhe('auto'); $('#lem-modo').textContent = st.modo === 'auto' ? 'a heroína joga sozinha' : st.modo === 'manual' ? 'você cuida do equipamento e dos pontos' : `do seu jeito (${st.ligadas.size} de 5 automações ligadas)`; mostra('lembrete'); }
+  if (e === 'opcoes') { mostra('opcoes'); }
+});
+const q = new URLSearchParams(location.search).get('estado');
+if (q) document.querySelector(`[data-estado="${q}"]`)?.click(); else ops[0].focus({ preventScroll: true });
+</script>
+</body>
+</html>

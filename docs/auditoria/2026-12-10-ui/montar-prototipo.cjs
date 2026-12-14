@@ -8,7 +8,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { PNG } = require(path.resolve('node_modules/pngjs'));
+// na worktree o node_modules pode estar só na pasta principal: a resolução normal sobe as pastas
+const { PNG } = fs.existsSync(path.resolve('node_modules/pngjs')) ? require(path.resolve('node_modules/pngjs')) : require('pngjs');
 const [pasta, saida] = process.argv.slice(2);
 if (!pasta || !saida) { console.error('uso: montar-prototipo.cjs <pasta> <saida.html>'); process.exit(1); }
 const DIR = path.resolve('docs/auditoria/2026-12-10-ui', pasta);
@@ -74,7 +75,8 @@ const PASTAS = { item: 'items', menu: 'menu', material: 'materials', ui: 'ui', s
 html = html.replace(/\{\{(item|menu|material|ui|skill|glyph|fx|attr|talent):([a-z0-9_-]+)\}\}/g, (_, kind, id) =>
   b64(fs.readFileSync(path.join(A, PASTAS[kind], `${id}.png`)), 'image/png'));
 // {{local:caminho}}: PNG da própria pasta do esqueleto (arte ainda fora de src/assets).
-html = html.replace(/\{\{local:([a-zA-Z0-9_./-]+)\}\}/g, (_, rel) => b64(fs.readFileSync(path.join(DIR, rel)), 'image/png'));
+const MIME = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
+html = html.replace(/\{\{local:([a-zA-Z0-9_./-]+)\}\}/g, (_, rel) => b64(fs.readFileSync(path.join(DIR, rel)), MIME[path.extname(rel)] ?? 'image/png'));
 html = html.replace(/\{\{font:([a-z0-9-]+)\}\}/g, (_, id) => b64(fs.readFileSync(path.join(A, 'fonts', `${id}.woff2`)), 'font/woff2'));
 const sobra = html.match(/\{\{[^}]+\}\}/);
 if (sobra) { console.error('marcador sem arte:', sobra[0]); process.exit(1); }
