@@ -2783,7 +2783,7 @@ describe('Comparar itens no navegador (painel no computador, folha em pé)', () 
     const small = controls.flatMap((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 ? [] : [`${b.getAttribute('aria-label') ?? b.textContent}: ${Math.round(r.width)}×${Math.round(r.height)}`]; });
     // um fechar por nível (captura da F10: o × da fixa ficava sob o × da janela e, em 1440, sobre a moldura): o da fixa é
     // "Fechar" no pé, dentro da moldura, longe do × da janela
-    const closers = controls.filter((b) => /^Fechar/.test(b.getAttribute('aria-label') ?? b.textContent ?? ''));
+    const closers = controls.filter((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').startsWith('Fechar'));
     const frame = (() => { const r = pinned.getBoundingClientRect(); const cs = getComputedStyle(pinned); return { l: r.left + parseFloat(cs.borderLeftWidth), t: r.top + parseFloat(cs.borderTopWidth), r: r.right - parseFloat(cs.borderRightWidth), b: r.bottom - parseFloat(cs.borderBottomWidth) }; })();
     const closeBox = closers[0]?.getBoundingClientRect();
     const winClose = document.querySelector<HTMLElement>('.fechar')!.getBoundingClientRect();
