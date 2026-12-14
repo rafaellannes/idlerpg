@@ -1640,3 +1640,10 @@ Formato: data — decisão — por quê.
   mouse, ciano no foco), e nenhuma apaga a outra. O ícone de cada regra (`RULE_GLYPH` em `maps.tsx`) é apresentação, não
   número de jogo. Grupos de abas e rádios feitos à mão usam `src/ui/roving.ts` (setas que dão a volta, Home, End, uma
   parada de Tab).
+- 2026-12-14 (F8, abertura; decisão do usuário: "Entrar direto"): abrir o jogo com um herói só leva direto à arena; sem
+    herói, a abertura da primeira vez (criação); com dois ou mais, a abertura com a lista, para escolher quem joga. A
+    decisão sai uma vez, do primeiro estado do worker, que já chega com o save carregado (`openTitleOnFirstState` em
+    `src/ui/title.ts`): o jogo não pisca antes da abertura, e restaurar um save da quarentena depois não abre a abertura
+    de novo. Caminho de volta com um herói: Opções → "Heróis da Era" → "Ir para a abertura" (é dali que se cria o segundo
+    herói). O modo de teste (`?test=1`) continua indo direto ao jogo; a trava de aba vem antes de tudo, como antes; sem
+    herói ativo (save apagado, herói excluído) o App mostra a abertura, como antes.

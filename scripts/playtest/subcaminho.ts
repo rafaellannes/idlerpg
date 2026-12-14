@@ -1,7 +1,8 @@
 /**
  * O build publicado num subcaminho (GitHub Pages: usuario.github.io/idlerpg/). Serve `dist/` só em `/idlerpg/`, com 404
  * em todo o resto, e joga por cima no Chromium: criar o herói, arena, arte em segundo plano, worker, fontes e o save no
- * IndexedDB depois de recarregar. Depois abre o roadmap (public/roadmap, em /idlerpg/roadmap/) de 1440 a 360 px, com
+ * IndexedDB depois de recarregar ("Entrar direto": com um herói, recarregar vai à arena; com dois, à abertura), e a trava
+ * de aba numa segunda aba. Depois abre o roadmap (public/roadmap, em /idlerpg/roadmap/) de 1440 a 360 px, com
  * as fontes, a arte e o caminho de volta para o jogo. Falha com qualquer pedido fora do lugar ou erro no console.
  *
  *   npm run build
@@ -96,16 +97,43 @@ async function checkGame(browser: Browser, log: Log): Promise<void> {
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await page.waitForTimeout(1500);
   checks.push(['o save chega ao IndexedDB', (await saved(page)) > 0]);
+  // "Entrar direto": com um herói só, recarregar leva direto à arena, sem a abertura
   await page.reload();
-  await page.getByRole('button', { name: 'Jogar' }).click();
   await arenaReady(page);
+  checks.push(['com um herói, recarregar entra direto na arena', (await page.locator('.abertura').count()) === 0]);
   checks.push(['depois de recarregar, o herói continua', (await page.getByText('Subcaminho').count()) > 0]);
   await page.screenshot({ path: process.env.SHOT ?? join('test-results', 'subcaminho.png') });
+
+  // a trava de aba: uma segunda aba do mesmo jogo não simula junto
+  const other = await context.newPage();
+  watch(context, other, log);
+  await other.goto(`http://localhost:${PORT}${BASE}`);
+  checks.push(['a segunda aba mostra a trava', await other.locator('.lock-screen').waitFor({ timeout: 15000 }).then(() => true, () => false)]);
+  await other.close();
+
+  // dois heróis: Opções → "Ir para a abertura" → criar outro; recarregar abre a abertura com os dois, e Jogar entra
+  await page.locator('nav.menu button[aria-label^="Opções"]').click();
+  await page.getByRole('button', { name: 'Ir para a abertura' }).click();
+  await page.locator('.abertura .ab-novo').click();
+  await page.locator('.abertura .campo input').fill('Segunda');
+  await page.getByRole('button', { name: 'Criar herói' }).click();
+  await page.waitForSelector('.abertura', { state: 'detached', timeout: 30000 });
+  await arenaReady(page);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.waitForSelector('.abertura .ab-heroi', { timeout: 60000 });
+  const heroes = await page.locator('.abertura .ab-heroi b').allTextContents();
+  checks.push([`com dois heróis, recarregar abre a abertura com a lista (${heroes.join(', ')})`, heroes.length === 2]);
+  await page.locator('.abertura .ab-jogar').click();
+  await page.waitForSelector('.abertura', { state: 'detached', timeout: 30000 });
+  await arenaReady(page);
+  checks.push(['da abertura, Jogar entra na arena', true]);
   await context.close();
 }
 
-/** A arte que o roadmap pede ao abrir (as peças de passar o mouse e de apertar o botão só vêm depois). */
-const ROADMAP_ART = ['abertura-fundo', 'abertura-heroina', 'abertura-braseiro', 'abertura-logo', 'janela', 'celula', 'botao-brasa'];
+/** A arte que o roadmap pede ao abrir (as peças de passar o mouse e de apertar o botão vêm junto, para não piscar). */
+const ROADMAP_ART = ['abertura-fundo', 'abertura-heroina', 'abertura-braseiro', 'abertura-logo', 'janela', 'celula', 'botao-brasa', 'botao-brasa-claro', 'botao-brasa-baixo'];
 
 /**
  * O roadmap estático (public/roadmap) em 1440, 1024, 768 e 360 px: o endereço sem barra chega na pasta, as três fontes e a arte

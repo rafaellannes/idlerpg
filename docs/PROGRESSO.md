@@ -2122,3 +2122,11 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   - **axe-core 4.13:** nenhuma violação nos Mapas de 1440 a 360. O `@axe-core/cli` não roda aqui (ChromeDriver × Chrome
     158).
   - Detalhes, capturas de antes e depois, e o que fica para depois: `docs/auditoria/2026-12-14-mapas/README.md`.
+- **F8, entrar direto (2026-12-14, branch `claude/f8-entrar-direto`):** com um herói, abrir o jogo leva à arena; sem herói,
+  a criação; com dois ou mais, a abertura com a lista. A volta é Opções → "Ir para a abertura".
+  - Testes: `tests/ui/title.test.ts` (a regra e a decisão única) e `tests/browser/entrar-direto.test.tsx` (0, 1 e 2
+    heróis e o caminho de volta, em 1440 e 360 px; o modo de teste com dois heróis entra direto).
+  - O subcaminho recarrega com um herói (arena), abre uma segunda aba (trava), cria o segundo herói pela Opções e
+    recarrega (abertura com os dois; Jogar volta à arena). A cena "abertura" do README passa por Opções.
+  - O roadmap já carrega as peças de passar o mouse e de apertar o botão (o clique em "Jogar no navegador" cortava esses
+    pedidos, e o subcaminho contava como falha). Capturas em `docs/auditoria/2026-12-14-entrar-direto/`.

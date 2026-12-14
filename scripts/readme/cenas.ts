@@ -111,6 +111,12 @@ async function horda(cap: Cap): Promise<void> {
 
 async function abertura(cap: Cap): Promise<void> {
   await cap.page.reload();
+  // "Entrar direto": com um herói só o jogo abre na arena; a abertura vem por Opções → "Ir para a abertura"
+  await cap.page.waitForSelector('.abertura .ab-cena, .arena-host');
+  if (!(await cap.page.locator('.abertura').count())) {
+    await cap.page.locator('nav.menu button[aria-label^="Opções"]').click();
+    await cap.page.getByRole('button', { name: 'Ir para a abertura' }).click();
+  }
   await cap.page.waitForSelector('.abertura .ab-cena');
   await cap.wait(2500);
   await cap.shot('abertura');

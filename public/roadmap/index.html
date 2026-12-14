@@ -80,6 +80,8 @@ h1 { font: 48px/1 var(--t-titulo); color: var(--chama); text-shadow: 0 3px 0 #2a
 .botao:hover { color: #fff0dc; border-image-source: url('arte/botao-brasa-claro.png'); }
 .botao:active { border-image-source: url('arte/botao-brasa-baixo.png'); }
 .botao:focus-visible { outline-offset: 0; }
+/* as peças de passar o mouse e de apertar já vêm com a página: sem isso o botão perde a moldura no primeiro toque */
+body::after { content: url('arte/botao-brasa-claro.png') url('arte/botao-brasa-baixo.png'); position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- a trilha de braseiros ---------- */
 .trilha { list-style: none; margin: 32px 0 0; padding: 0; }
