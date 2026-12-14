@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CompareRow, CompareSlotView, CompareView, ItemView } from '../../bridge/snapshots';
 import type { EquipSlot } from '../../sim/state';
 import { fmt, names, t } from '../../i18n';
@@ -15,11 +15,17 @@ import { CLOSE_ICON, dims, glyphIcon, GEM_ICON, itemIcon, LOCK_ICON, MARK_ICON, 
  *
  * No computador ela abre ao passar o mouse (prévia, sem ações) sobre a heroína e os números, nunca sobre a bolsa, e um
  * clique a fixa com as ações. Em pé e no toque é uma folha embaixo, com as ações presas no fim.
+ *
+ * No computador baixo (até 800 px de altura: 1024 × 768, 1366 × 768, 1280 × 720) as duas colunas não cabiam: o veredito e
+ * as ações ficam, e o meio vira duas abas, "Peças" e "Na sua build". Fora da folha a tela manda as abas e as duas partes, e
+ * o CSS mostra as abas só no computador baixo (na tela larga as partes ficam lado a lado). A folha não tem abas.
  */
 
 type Veto = CompareSlotView['vetoes'][number];
 type Gain = CompareSlotView['gains'][number];
 type Mode = 'pct' | 'abs' | 'dec';
+type Tab = 'pieces' | 'build';
+const TABS: readonly Tab[] = ['pieces', 'build'];
 
 export function ComparePanel(p: {
   view: CompareView;
@@ -40,6 +46,8 @@ export function ComparePanel(p: {
   const v = p.view;
   const s = v.slots.find((x) => x.slot === v.slot) ?? v.slots[0];
   const box = useRef<HTMLDivElement | null>(null);
+  // a aba escolhida vale para a peça em que foi escolhida (trocar de anel a mantém); outra peça volta à aba do veredito
+  const [picked, setPicked] = useState<{ id: string; tab: Tab } | null>(null);
   // fixada pelo teclado, o foco vai para "Equipar"; a folha (modal) recebe o foco ao abrir, para o leitor de tela entrar
   useEffect(() => {
     if (!p.pinned) return;
@@ -70,6 +78,17 @@ export function ComparePanel(p: {
     : s.verdict === 'worse' ? losses.slice(0, 3) : [t('cmp.nothing')];
   const auto = autoText(v, s, losses[0] ?? '');
   const sheet = p.sheet;
+  // a aba de partida é a de que o veredito fala: o que a build perde, ou as peças (o cadeado da vestida é das peças)
+  const tab: Tab = picked?.id === v.itemId ? picked.tab : s.vetoes.some((x) => x.key !== 'locked') ? 'build' : 'pieces';
+  const on = (k: Tab) => (sheet || tab === k ? 'on' : '');
+  // o que a troca automática faz é decidido pela build: no computador ela fecha a parte da build (na tela larga essa coluna
+  // tinha lugar sobrando, e a das peças rolava no caso difícil); na folha fica depois das peças, como era
+  const autoBox = auto ? (
+    <p class={`cmp-auto cmp-auto-${auto.tone}`}>
+      <img class={auto.icon === LOCK_ICON ? 'cmp-ic-lock' : ''} src={auto.icon} alt="" {...dims(auto.icon)} draggable={false} />
+      <span>{auto.text}</span>
+    </p>
+  ) : null;
   const cls = ['cmp-painel', `cmp-${s.verdict}`, p.pinned ? 'fixa' : 'previa', sheet ? 'cmp-folha' : ''].filter(Boolean).join(' ');
   return (
     <>
@@ -85,44 +104,50 @@ export function ComparePanel(p: {
           </button>
         ) : null}
         <div class="cmp-corpo">
-          <div class="cmp-col">
+          <div class="cmp-col cmp-col-pecas">
             <section id="cmp-veredito" class={`cmp-veredito ${lockedWorn ? 'cmp-travado' : ''}`}>
               <img class={icon === MARK_ICON.better ? 'cmp-ic-seta' : icon === LOCK_ICON ? 'cmp-ic-lock' : 'cmp-ic-gema'} src={icon} alt="" {...dims(icon)} draggable={false} />
               <h3>{verdict}</h3>
               {reasons.length ? <ul>{reasons.map((r) => <li key={r}>{r}</li>)}</ul> : null}
             </section>
-            {v.slots.length > 1 ? (
-              <div class="cmp-qual">
-                <span aria-hidden="true">{t('cmp.with')}</span>
-                <Choice label={t('cmp.with')} value={s.slot} options={v.slots.map((x) => x.slot)} onChange={p.onSlot}
-                  name={(k) => `${t(`slot.${k}`)}: ${wornShort(v.slots.find((x) => x.slot === k))}`}
-                  text={(k) => {
-                    const x = v.slots.find((y) => y.slot === k);
-                    return <><span class="cmp-qual-nome">{t(`slot.${k}`)}{x?.worn?.locked ? <img src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} /> : null}</span><small>{wornShort(x)}</small></>;
-                  }} />
+            {!sheet || v.slots.length > 1 ? (
+              <div class="cmp-guia">
+                {sheet ? null : (
+                  <div class="cmp-abas">
+                    <Choice label={t('cmp.tabs')} value={tab} options={TABS} text={(k) => <span>{t(`cmp.tab.${k}`)}</span>} onChange={(k) => setPicked({ id: v.itemId, tab: k })} />
+                  </div>
+                )}
+                {v.slots.length > 1 ? (
+                  <div class="cmp-qual">
+                    <span aria-hidden="true">{t('cmp.with')}</span>
+                    <Choice label={t('cmp.with')} value={s.slot} options={v.slots.map((x) => x.slot)} onChange={p.onSlot}
+                      name={(k) => `${t(`slot.${k}`)}: ${wornShort(v.slots.find((x) => x.slot === k))}`}
+                      text={(k) => {
+                        const x = v.slots.find((y) => y.slot === k);
+                        return <><span class="cmp-qual-nome">{t(`slot.${k}`)}{x?.worn?.locked ? <img src={LOCK_ICON} alt="" {...dims(LOCK_ICON)} /> : null}</span><small>{wornShort(x)}</small></>;
+                      }} />
+                  </div>
+                ) : null}
               </div>
             ) : null}
-            <table class="cmp-pecas">
-              <caption class="so-leitor">{t('cmp.title')}</caption>
-              <colgroup><col /><col /><col class="cmp-col-dif" /></colgroup>
-              <thead>
-                <tr>
-                  <th scope="col" class={`cmp-th ${s.worn ? `r${s.worn.rarity}` : ''}`}><Head item={s.worn} who={t('cmp.worn', { slot: t(`slot.${s.slot}`) })} empty={t('cmp.empty', { slot: t(`slot.${s.slot}`) })} /></th>
-                  <th scope="col" class={`cmp-th r${v.item.rarity}`}><Head item={v.item} who={t('cmp.bag')} empty="" /></th>
-                  <th scope="col" class="cmp-dif-cab"><span aria-hidden="true">±</span><span class="so-leitor">{t('cmp.diff')}</span></th>
-                </tr>
-              </thead>
-              <tbody>{orderRows(s.rows).map((r) => <Row key={`${r.kind}|${r.stat}|${r.fixed ? 1 : 0}`} r={r} />)}</tbody>
-            </table>
-            {v.item.unique ? <UniqueBlock u={v.item.unique} /> : null}
-            {auto ? (
-              <p class={`cmp-auto cmp-auto-${auto.tone}`}>
-                <img class={auto.icon === LOCK_ICON ? 'cmp-ic-lock' : ''} src={auto.icon} alt="" {...dims(auto.icon)} draggable={false} />
-                <span>{auto.text}</span>
-              </p>
-            ) : null}
+            <div id="cmp-aba-pecas" class={`cmp-aba cmp-aba-pecas ${on('pieces')}`}>
+              <table class="cmp-pecas">
+                <caption class="so-leitor">{t('cmp.title')}</caption>
+                <colgroup><col /><col /><col class="cmp-col-dif" /></colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class={`cmp-th ${s.worn ? `r${s.worn.rarity}` : ''}`}><Head item={s.worn} who={t('cmp.worn', { slot: t(`slot.${s.slot}`) })} empty={t('cmp.empty', { slot: t(`slot.${s.slot}`) })} /></th>
+                    <th scope="col" class={`cmp-th r${v.item.rarity}`}><Head item={v.item} who={t('cmp.bag')} empty="" /></th>
+                    <th scope="col" class="cmp-dif-cab"><span aria-hidden="true">±</span><span class="so-leitor">{t('cmp.diff')}</span></th>
+                  </tr>
+                </thead>
+                <tbody>{orderRows(s.rows).map((r) => <Row key={`${r.kind}|${r.stat}|${r.fixed ? 1 : 0}`} r={r} />)}</tbody>
+              </table>
+              {v.item.unique ? <UniqueBlock u={v.item.unique} /> : null}
+              {sheet ? autoBox : null}
+            </div>
           </div>
-          <div class="cmp-col cmp-build">
+          <div id="cmp-aba-build" class={`cmp-col cmp-build cmp-aba cmp-aba-build ${on('build')}`}>
             <section aria-labelledby="cmp-build-h">
               <h4 id="cmp-build-h">{t('cmp.build')}
                 <small>{v.zone.boss
@@ -180,6 +205,7 @@ export function ComparePanel(p: {
                 ))}
               </ul>
             </section>
+            {sheet ? null : autoBox}
           </div>
         </div>
         {p.pinned ? (

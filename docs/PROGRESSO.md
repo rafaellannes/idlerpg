@@ -11,7 +11,9 @@ Esc fecha; no toque e em 360 px, folha com as ações no fim. Testes: `tests/sim
 medidos), `tests/ui/panels/compare.test.tsx`, `tests/browser/layout.test.tsx` (1440, 1280, 1024, 360, 412 e 768).
 Capturas do jogo em `docs/propostas/comparar-itens/jogo/`. Ajustes depois das capturas: um fechar por nível ("Fechar Esc"
 no pé da fixa; o × só na folha), os dois cadeados com o nome da peça, os ícones com o nome embaixo também no computador.
-Em aberto: em 1024 × 768 a comparação fixa rola por dentro com um anel grande (139 px no caso real; pede outro arranjo).
+No computador baixo (até 800 px de altura) o meio da fixa vira as abas "Peças" e "Na sua build" (a do veredito
+primeiro): o anel que rolava 139 px em 1024 × 768 cabe, e o pior caso (11 linhas) cabe em 1024 × 768, 1280 × 720,
+1366 × 768 e 1440 × 900. Os ícones das ações estão no tamanho nativo (antes: ouro a 0,92× e bigorna a 0,86×).
 
 **2026-12-14, "Como você quer jogar?" (F10b):** ao criar o primeiro herói, o jogo pergunta se a heroína joga sozinha
 (liga as cinco automações) ou se o jogador cuida (o guia ensina e as automações vêm por conquista); "Decidir depois" e Esc
@@ -2159,3 +2161,13 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
     tocar). Nada sai da tela nem fica cortado nas três larguras; em 1440 a comparação cabe sem rolar.
   - Próximo, se aprovado: os números novos no worker (`compareItem`, vetos na troca automática), com um teste que falha
     por caso, e depois a tela.
+- **F10, comparação no computador baixo e ícones das ações (2026-12-14, branch `claude/f10-comparar-1024-icones`):**
+  até 800 px de altura, a comparação fixa mantém o veredito e as ações, e o meio vira as abas "Peças" e "Na sua build"
+  (kit `Choice`, setas e Tab). As duas abas têm a mesma altura, então trocar não mexe nas ações. A caixa da troca
+  automática fecha a parte da build no computador. Os ícones das ações da peça estão no tamanho nativo. Decisões e
+  números: `docs/DECISOES.md`.
+  - Testes:
+    - `tests/ui/panels/compare.test.tsx`: a aba de partida, setas e foco, troca de anel e de peça, a folha sem abas;
+    - `tests/browser/layout.test.tsx`: o caso difícil cabe sem rolar em 1024 × 768, 1280 × 720, 1366 × 768 e 1440 × 900,
+      com foco à vista e as ações paradas; a escala inteira dos ícones nas cartas e na comparação.
+  - Capturas do jogo em `docs/propostas/comparar-itens/jogo/`: 1440, 1366 e 1024, com as duas abas, e 360.

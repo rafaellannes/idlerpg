@@ -179,7 +179,7 @@ describe('Comparar itens: o anel I ou o II, e o cadeado da vestida', () => {
     const first = game.comparing;
 
     // Act
-    const radio = within(panel()).getAllByRole('radio').find((r) => r.getAttribute('aria-checked') === 'false')!;
+    const radio = within(ringGroup()).getAllByRole('radio').find((r) => r.getAttribute('aria-checked') === 'false')!;
     const other = radio.getAttribute('aria-label')!.startsWith('Anel I:') ? 'ring1' : 'ring2';
     fireEvent.click(radio);
     await wait(0);
@@ -191,7 +191,7 @@ describe('Comparar itens: o anel I ou o II, e o cadeado da vestida', () => {
     expect(sent.at(-1)).toEqual({ type: 'compareItem', itemId: bag.id, slot: other });
     expect(view.slot).toBe(other);
     expect(within(panel()).getByRole('button', { name: other === 'ring1' ? 'Equipar no Anel I' : 'Equipar no Anel II' })).toBeTruthy();
-    expect(within(panel()).getAllByRole('radio').map((r) => r.getAttribute('aria-checked'))).toEqual(view.slots.map((s) => String(s.slot === other)));
+    expect(within(ringGroup()).getAllByRole('radio').map((r) => r.getAttribute('aria-checked'))).toEqual(view.slots.map((s) => String(s.slot === other)));
     expect(deltaText('vida')).toBe(expectedDelta(chosen.delta.life));
     expect(deltaText('defesa')).toBe(expectedDelta(chosen.delta.ehp));
   });
@@ -308,7 +308,7 @@ describe('Comparar itens: o veredito, as marcas da bolsa e os textos', () => {
       ...EQUIP_SLOTS.flatMap((s) => [`cmp.in.${s}`, `cmp.of.${s}`, `slot.${s}`]),
       ...['better', 'warn', 'worse', 'same', 'locked'].map((v) => `cmp.verdict.${v}`),
       ...(['equip', 'elsewhere', 'keep', 'other', 'later', 'locked', 'brand', 'unique'] satisfies Exclude<CompareSlotView['auto'], 'none'>[]).map((a) => `cmp.auto.${a}`),
-      'cmp.loss.res.here', 'cmp.loss.res.next', 'cmp.loss.skill.zone', 'cmp.loss.skill.boss',
+      'cmp.loss.res.here', 'cmp.loss.res.next', 'cmp.loss.skill.zone', 'cmp.loss.skill.boss', 'cmp.tab.pieces', 'cmp.tab.build',
       ...['phys', 'fire', 'cold', 'light'].map((d) => `dmg.${d}`),
     ];
 
@@ -317,6 +317,91 @@ describe('Comparar itens: o veredito, as marcas da bolsa e os textos', () => {
 
     // Assert
     expect(missing).toEqual([]);
+  });
+});
+
+// Computador baixo (1024 × 768, 1366 × 768: a comparação rolava 139 px dentro da fixa): o meio vira duas abas, "Peças" e
+// "Na sua build", com o veredito e as ações fixos. A aba de partida é a de que o veredito fala. Na tela larga o CSS esconde
+// as abas e mostra as duas partes; a folha (em pé ou sem mouse) nem as tem.
+describe('Comparar itens: as abas do computador baixo', () => {
+  it('a aba de partida é a de que o veredito fala: "Na sua build" quando a build veta, "Peças" quando nada veta ou só o cadeado', () => {
+    // Arrange
+    const { game, bag } = heroWithBag();
+    game.apply({ type: 'compareItem', itemId: bag.id });
+    const vetoed = buildState(game, []);
+    const s = vetoed.compare!.slots[0]!;
+    vetoed.compare!.slots[0] = { ...s, verdict: 'warn', vetoes: [{ key: 'defense', loss: 0.12 }], gains: [{ key: 'life', n: 6 }] };
+    const clean = buildState(game, []);
+    clean.compare!.slots[0] = { ...s, verdict: 'better', vetoes: [], gains: [{ key: 'life', n: 6 }] };
+    const locked = buildState(game, []);
+    locked.compare!.slots[0] = { ...s, verdict: 'same', vetoes: [{ key: 'locked' }], worn: { ...s.worn!, locked: true } };
+
+    // Act
+    const picked = [vetoed, clean, locked].map((state) => {
+      mountStatic(state);
+      fireEvent.click(tile(bag.id), { detail: 1 });
+      const out = tabs();
+      cleanup();
+      return out;
+    });
+
+    // Assert
+    expect(picked).toEqual([
+      { names: ['Peças', 'Na sua build'], checked: 'Na sua build', shown: ['build'] },
+      { names: ['Peças', 'Na sua build'], checked: 'Peças', shown: ['pecas'] },
+      { names: ['Peças', 'Na sua build'], checked: 'Peças', shown: ['pecas'] }, // o veredito fala do cadeado da vestida
+    ]);
+  });
+
+  it('as setas trocam a aba e levam o foco; a aba escolhida fica ao trocar de anel, e outra peça volta à aba do veredito', async () => {
+    // Arrange: a aba de partida da segunda peça, para escolher a outra na primeira
+    const { game, bag } = heroWithRings();
+    const second = makeItem({ rarity: 2, baseId: 'iron_ring', ilvl: 30, seed: 5 });
+    game.char!.inventory.push(second);
+    game.touch();
+    game.apply({ type: 'compareItem', itemId: second.id });
+    const cv = buildState(game, []).compare!;
+    const secondStart = cv.slots.find((x) => x.slot === cv.slot)!.vetoes.length ? 'Na sua build' : 'Peças';
+    game.apply({ type: 'compareItem', itemId: null });
+    live(game);
+    fireEvent.click(tile(bag.id), { detail: 1 });
+    await wait(0);
+    const press = () => fireEvent.keyDown(within(tabGroup()).getAllByRole('radio').find((r) => r.getAttribute('aria-checked') === 'true')!, { key: 'ArrowRight' });
+
+    // Act
+    press();
+    if (tabs().checked === secondStart) press();
+    const chosen = { ...tabs(), focus: document.activeElement?.textContent };
+    fireEvent.click(within(ringGroup()).getAllByRole('radio').find((r) => r.getAttribute('aria-checked') === 'false')!);
+    await wait(0);
+    const afterRing = tabs().checked;
+    fireEvent.click(within(document.querySelector<HTMLElement>('#cmp-painel')!).getByRole('button', { name: /^Fechar/ }));
+    fireEvent.click(tile(second.id), { detail: 1 });
+    await wait(0);
+    const other = tabs().checked;
+
+    // Assert
+    expect(chosen.checked).not.toBe(secondStart);
+    expect(chosen.focus).toBe(chosen.checked);
+    expect(chosen.shown).toEqual([chosen.checked === 'Peças' ? 'pecas' : 'build']);
+    expect(afterRing).toBe(chosen.checked);
+    expect(other).toBe(secondStart);
+  });
+
+  it('a folha (em pé ou sem mouse) não tem abas: as peças e a build, uma embaixo da outra', () => {
+    // Arrange
+    document.documentElement.classList.add('retrato');
+    const { game, bag } = heroWithBag();
+    live(game);
+
+    // Act
+    fireEvent.click(tile(bag.id), { detail: 1 });
+
+    // Assert
+    const panel = document.querySelector<HTMLElement>('#cmp-painel.cmp-folha')!;
+    expect(within(panel).queryByRole('radiogroup', { name: t('cmp.tabs') })).toBeNull();
+    expect([...panel.querySelectorAll('.cmp-aba')].map((e) => e.classList.contains('on'))).toEqual([true, true]);
+    expect([!!panel.querySelector('.cmp-pecas'), !!panel.querySelector('.cmp-skills')]).toEqual([true, true]);
   });
 });
 
@@ -380,6 +465,25 @@ function clientFor(sent: Command[], apply: (cmd: Command) => CommandResult): Gam
     send: (cmd: Command): Promise<CommandResult> => { sent.push(cmd); return Promise.resolve(apply(cmd)); },
     onFrame: () => () => undefined, save: () => undefined, wipe: () => undefined, report: () => Promise.resolve(''),
   };
+}
+
+/** As abas da fixa: os nomes, a marcada e as partes acesas (`on`: as que o computador baixo mostra). */
+function tabs(): { names: string[]; checked: string | undefined; shown: string[] } {
+  const radios = within(tabGroup()).getAllByRole('radio');
+  const panel = document.querySelector<HTMLElement>('#cmp-painel')!;
+  return {
+    names: radios.map((r) => r.textContent ?? ''),
+    checked: radios.find((r) => r.getAttribute('aria-checked') === 'true')?.textContent ?? undefined,
+    shown: ['pecas', 'build'].filter((k) => panel.querySelector(`.cmp-aba-${k}`)?.classList.contains('on')),
+  };
+}
+
+function tabGroup(): HTMLElement {
+  return within(document.querySelector<HTMLElement>('#cmp-painel')!).getByRole('radiogroup', { name: t('cmp.tabs') });
+}
+
+function ringGroup(): HTMLElement {
+  return within(document.querySelector<HTMLElement>('#cmp-painel')!).getByRole('radiogroup', { name: t('cmp.with') });
 }
 
 function tile(id: string): HTMLElement {

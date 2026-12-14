@@ -1339,13 +1339,14 @@ html.hud-baixo:not(.retrato) .guia-balao::after, html.hud-baixo:not(.retrato) .h
 .comparar b { flex-basis: 100%; color: #7cf08a; font-weight: 600; }
 .carta-pe { padding: 6px 14px; border-top: 1px solid #2e2440; font-size: var(--fs-s); color: var(--pedra); }
 .carta-acoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-top: 1px solid #2e2440; }
-/* ações da peça: fileira de ícones de ferro (arte nativa, sem escala fracionada); o rótulo curto aparece ao passar o
-   mouse ou focar; no toque fica escrito embaixo, numa grade de 3 colunas (6 quando a carta é larga) */
+/* ações da peça: fileira de ícones de ferro (arte no tamanho nativo: o teto de 36 px encolhia o ouro a 0,92× e a bigorna a
+   0,86×, e a pixel art borrava); a fileira do ícone tem a altura do mais alto (a bigorna, 42 px) e o botão cresce com ela. O
+   rótulo curto aparece ao passar o mouse ou focar; no toque fica escrito embaixo, numa grade de 3 colunas (6 quando larga) */
 .carta-acoes:has(.acao-ic) { flex-wrap: nowrap; gap: 3px; padding: 8px 6px; }
-.acao-ic { position: relative; flex: none; width: 48px; height: 56px; padding: 2px 0 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center;
+.acao-ic { position: relative; flex: none; width: 48px; height: auto; min-height: 56px; padding: 2px 0 0; display: grid; grid-template-rows: 42px auto; place-items: center;
   cursor: pointer; color: var(--osso); background: #120e18; border: 2px solid #3b3248; box-shadow: inset 0 0 0 1px #07060a, inset 0 0 10px #000;
   touch-action: manipulation; }
-.acao-ic img { width: auto; max-height: 36px; image-rendering: pixelated; pointer-events: none; }
+.acao-ic img { image-rendering: pixelated; pointer-events: none; }
 .acao-ic img.metade { width: 32px; height: 32px; image-rendering: auto; } /* o baú (64 px) pela metade exata */
 .acao-ic b { font: 700 var(--fs-s)/1 var(--t-titulo); color: var(--osso); padding-bottom: 3px; }
 .acao-ic .rotulo { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 2; white-space: nowrap; pointer-events: none;
@@ -3020,6 +3021,13 @@ button.ins-encaixe { cursor: pointer; }
   scrollbar-width: thin; scrollbar-color: #6e5f80 #0e0c12; }
 @container (max-width: 760px) { .cmp-corpo { grid-template-columns: minmax(0, 1fr); } }
 .cmp-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; }
+/* as abas "Peças" e "Na sua build" são do computador baixo (no fim): na tela larga as duas partes ficam lado a lado, as abas
+   somem e o embrulho das peças e a fileira das abas não entram no arranjo da coluna (ela fica como era) */
+.cmp-abas { display: none; }
+.cmp-guia, .cmp-aba-pecas { display: contents; }
+.cmp-abas .escolha { display: flex; gap: 6px; }
+.cmp-abas .escolha button { --b: 2px; min-height: 44px; padding: 0 18px; border: 2px solid transparent; color: var(--pedra-clara); font: var(--fs-l) var(--t-titulo); }
+.cmp-abas .escolha button.on { color: #ffc04a; }
 .cmp-fechar { position: absolute; right: -22px; top: -22px; z-index: 2; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer;
   background: #15111b; border: 2px solid #4a3d5c; }
 .cmp-fechar img { width: 20px; height: 20px; }
@@ -3128,6 +3136,17 @@ button.ins-encaixe { cursor: pointer; }
 .cmp-painel.fixa .cmp-mais .acao-ic { width: 74px; height: auto; min-height: 64px; row-gap: 2px; }
 .cmp-painel.fixa .cmp-mais .acao-ic .rotulo { position: static; transform: none; visibility: visible; padding: 0 0 4px; background: none; border: 0;
   font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.1; }
+/* no computador a nota do cadeado fica embaixo de Equipar e Travar, ao lado dos ícones (numa linha só dela, a fileira
+   gastava 24 px a mais e a fixa rolava no computador baixo) */
+.cmp-painel:not(.cmp-folha) .cmp-acoes { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: 'eq tr . mais sair' 'ex ex . mais sair';
+  gap: 4px 8px; align-items: center; }
+.cmp-painel:not(.cmp-folha) .cmp-equipar { grid-area: eq; }
+.cmp-painel:not(.cmp-folha) .cmp-travar { grid-area: tr; }
+.cmp-painel:not(.cmp-folha) .cmp-mais { grid-area: mais; margin-left: 0; }
+.cmp-painel:not(.cmp-folha) .cmp-sair { grid-area: sair; }
+.cmp-painel:not(.cmp-folha) .cmp-explica { grid-area: ex; align-self: start; }
+/* a caixa da troca automática fecha a parte da build no computador (nas abas, na largura toda) */
+.cmp-build > .cmp-auto { grid-column: 1 / -1; }
 /* fechar no pé, com a tecla escrita (como o "Sair" do modo de marcar) */
 .cmp-sair { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
 .cmp-sair kbd { font: var(--fs-s) var(--t-titulo); color: var(--pedra); border: 1px solid #4a3d5c; padding: 0 4px; }
@@ -3180,5 +3199,23 @@ button.ins-encaixe { cursor: pointer; }
   .cmp-auto { padding: 6px 10px; }
   .cmp-skills tbody th, .cmp-skills td, .cmp-linhas th, .cmp-linhas td { height: 30px; }
   .cmp-acoes { padding-top: 6px; margin-top: 4px; }
+  /* as duas colunas não cabiam (o caso difícil rolava 139 px em 1024 × 768): o meio vira as abas. O veredito e a fileira das
+     abas (com a escolha do anel) ficam; só a aba aberta rola, se um dia precisar. A folha não tem abas */
+  .cmp-painel:not(.cmp-folha) .cmp-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px; overflow: hidden; }
+  .cmp-painel:not(.cmp-folha) .cmp-col-pecas { display: contents; }
+  .cmp-painel:not(.cmp-folha) .cmp-guia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; }
+  .cmp-painel:not(.cmp-folha) .cmp-abas { display: block; flex: none; }
+  .cmp-painel:not(.cmp-folha) .cmp-qual { flex: 1 1 360px; }
+  /* as duas abas na mesma casa da grade, a fechada escondida sem sair do arranjo: a fixa tem a altura da maior e trocar de
+     aba não mexe nas ações (com display: none a fileira subia 99 px em 1024 × 768 ao abrir "Peças") */
+  .cmp-painel:not(.cmp-folha) .cmp-aba { grid-row: 3; grid-column: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #6e5f80 #0e0c12; }
+  .cmp-painel:not(.cmp-folha) .cmp-aba:not(.on) { visibility: hidden; }
+  /* a tabela das peças passa 8 px de cada lado (o espaçamento das bordas): a aba ocupa o respiro do corpo para não rolar de lado */
+  .cmp-painel:not(.cmp-folha) .cmp-aba-pecas { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; margin-inline: -8px; padding-inline: 8px; }
+  /* o caso difícil (11 linhas) em 1280 × 720: a escolha do anel na altura das abas e as linhas um pouco mais justas */
+  .cmp-painel:not(.cmp-folha) .cmp-qual .escolha button { min-height: 44px; padding-block: 2px; }
+  .cmp-painel:not(.cmp-folha) :is(.cmp-af, .cmp-dif) { line-height: 1.15; }
+  /* na build, o dano das skills e o "para aguentar" lado a lado */
+  .cmp-painel:not(.cmp-folha) .cmp-aba-build { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .item.aberto { box-shadow: 0 0 0 2px #ffc04a; } }

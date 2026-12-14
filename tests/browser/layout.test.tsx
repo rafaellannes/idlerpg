@@ -2850,12 +2850,174 @@ describe('Comparar itens no navegador (painel no computador, folha em pé)', () 
     expect(cortados(sheet)).toEqual([]);
     expect(semRotulo(sheet)).toEqual([]);
     expect(escalaQuebrada(sheet)).toEqual([]);
+    expect(sheet.querySelectorAll('.acao-ic img').length).toBeGreaterThanOrEqual(5); // os ícones das ações entram na conta
     expect(palavrasPartidas(sheet, '.cmp-nome, .cmp-af, .cmp-rot, .cmp-veredito li, .cmp-auto')).toEqual([]);
+    expect([medirAbas(sheet).abas, medirAbas(sheet).pecas, medirAbas(sheet).build]).toEqual([[], true, true]); // em pé, sem abas
     expect(actions.length).toBe(7);
     expect(actions.every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= box.top; })).toBe(true);
     expect(covered(actions)).toEqual([]);
   });
+
+  // Computador baixo (até 800 px de altura): o caso difícil medido no jogo (dois vetos, quatro skills, sete linhas por peça)
+  // rolava 139 px dentro da fixa em 1024 × 768. O veredito e as ações ficam; o meio vira as abas "Peças" e "Na sua build"
+  // (a do veredito primeiro), trocadas pelas setas com o foco à vista, e o Tab segue para a escolha do anel.
+  it.each([
+    { tela: 'tablet deitado', w: 1024, h: 768 },
+    { tela: 'notebook', w: 1280, h: 720 },
+    { tela: 'notebook comum', w: 1366, h: 768 },
+  ])('computador baixo: o caso difícil cabe sem rolar; o meio vira duas abas, a do veredito primeiro, trocadas pelas setas ($w×$h)', async ({ w, h }) => {
+    // Arrange
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    toastList.value = [];
+    const { game, bag } = hardRingsGame();
+    mountEquipmentLive(game);
+    const item = (await waitFor(() => document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${bag.id}"]`)))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 150));
+    await userEvent.hover(item);
+    await userEvent.click(item);
+    const pinned = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.fixa')))!;
+    await new Promise((r) => setTimeout(r, 150));
+    const start = medirAbas(pinned);
+    const actionsAt = () => Math.round(pinned.querySelector<HTMLElement>('.cmp-acoes')!.getBoundingClientRect().top);
+    const actionsBefore = actionsAt();
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-baixo-build-${w}x${h}.png` });
+
+    // Act
+    pinned.querySelector<HTMLElement>(`[role="radiogroup"][aria-label="${t('cmp.tabs')}"] [aria-checked="true"]`)!.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await new Promise((r) => setTimeout(r, 50));
+    const focused = document.activeElement as HTMLElement;
+    const ring = (({ outlineStyle, outlineWidth }) => ({ outlineStyle, outlineWidth }))(getComputedStyle(focused)); // o estilo vivo mudaria com o Tab
+    const pieces = medirAbas(pinned);
+    const actionsAfter = actionsAt();
+    await page.screenshot({ path: `../../art/raw/telas2/comparar-baixo-pecas-${w}x${h}.png` });
+    await userEvent.tab();
+    const next = document.activeElement as HTMLElement;
+    const controls = [...pinned.querySelectorAll<HTMLElement>('button')].filter(visivel);
+
+    // Assert
+    expect(start).toEqual({ abas: ['Peças', 'Na sua build'], marcada: 'Na sua build', pecas: false, build: true, rola: [] });
+    expect(pieces).toEqual({ abas: ['Peças', 'Na sua build'], marcada: 'Peças', pecas: true, build: false, rola: [] });
+    expect(actionsAfter).toBe(actionsBefore); // trocar de aba não mexe nas ações
+    expect(focused.textContent).toBe('Peças');
+    expect([ring.outlineStyle, parseFloat(ring.outlineWidth) >= 2]).toEqual(['solid', true]);
+    expect(next.closest('.cmp-qual')).not.toBeNull(); // o Tab sai das abas para a escolha do anel
+    expect(visivel(pinned.querySelector('#cmp-veredito')!)).toBe(true);
+    expect(pinned.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight + 1); // fixa, ela pode crescer sobre o alto da bolsa
+    expect(cortados(pinned)).toEqual([]);
+    expect(escalaQuebrada(pinned)).toEqual([]);
+    expect(outside(controls)).toEqual([]);
+    expect(covered(controls)).toEqual([]);
+  });
+
+  it('computador largo (1440×900): o caso difícil mostra as peças e a build lado a lado, sem abas e sem rolar', async () => {
+    // Arrange
+    await page.viewport(1440, 900);
+    await waitFor(() => (innerWidth === 1440 && innerHeight === 900 ? true : null));
+    toastList.value = [];
+    const { game, bag } = hardRingsGame();
+    mountEquipmentLive(game);
+    const item = (await waitFor(() => document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${bag.id}"]`)))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 150));
+
+    // Act
+    await userEvent.hover(item);
+    await userEvent.click(item);
+    const pinned = (await waitFor(() => document.querySelector<HTMLElement>('#cmp-painel.fixa')))!;
+    await new Promise((r) => setTimeout(r, 150));
+    await page.screenshot({ path: '../../art/raw/telas2/comparar-dificil-1440x900.png' });
+
+    // Assert
+    expect(medirAbas(pinned)).toEqual({ abas: [], marcada: 'Na sua build', pecas: true, build: true, rola: [] });
+  });
 });
+
+// Os ícones das ações da peça (ouro, Cinza, cadeado, baú, bancada, bolsa, heroína) desenhados fora da escala inteira: o teto
+// de 36 px encolhia o ouro (39 px) a 0,92× e a bigorna (42 px) a 0,86×. Cada janela que os usa entra: a carta da peça vestida
+// e a do baú (presa no computador, folha em pé); a comparação, fixa e folha, nos testes de cima.
+describe('ícones das ações da peça em escala inteira, em toda janela que os usa', () => {
+  afterEach(() => { openWindow.value = null; document.documentElement.classList.remove('retrato'); });
+
+  it.each([
+    { tela: 'computador', w: 1440, h: 900 },
+    { tela: 'tablet deitado', w: 1024, h: 768 },
+    { tela: 'celular', w: 360, h: 780 },
+    { tela: 'tablet em pé', w: 768, h: 1024 },
+  ])('a carta da peça vestida e a do baú ($w×$h)', async ({ w, h }) => {
+    // Arrange: um anel Encantado vestido (Tirar e Levar à bancada) e uma peça no baú (Pegar)
+    await page.viewport(w, h);
+    await waitFor(() => (innerWidth === w && innerHeight === h ? true : null));
+    document.documentElement.classList.toggle('retrato', isPortrait(w, h));
+    toastList.value = [];
+    const { game } = ringsGame(6);
+    const stored = game.char!.inventory.at(-1)!;
+    game.apply({ type: 'toChest', itemId: stored.id, tab: 0 });
+    mountEquipmentLive(game);
+    const slot = (await waitFor(() => document.querySelector<HTMLElement>('.espaco[data-slot="ring1"]')))!;
+    await allFonts();
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Act
+    await userEvent.click(slot);
+    const worn = await acoesCarregadas(`.carta.presa .acao-ic[aria-label="${t('act.unequip')}"]`);
+    const wornScale = { n: worn.querySelectorAll('.acao-ic img').length, bad: escalaQuebrada(worn) };
+    await userEvent.click(worn.querySelector<HTMLElement>('.carta-fechar')!); // em pé, a folha da carta cobre a bolsa
+    await userEvent.click(document.querySelectorAll<HTMLElement>('.bolsa-vistas .vista')[1]!);
+    const chestTile = (await waitFor(() => document.querySelector<HTMLElement>(`.bolsa-grade .item[data-item="${stored.id}"]`)))!;
+    await userEvent.click(chestTile);
+    const chest = await acoesCarregadas(`.carta.presa .acao-ic[aria-label="${t('act.fromChest')}"]`);
+    const chestScale = { n: chest.querySelectorAll('.acao-ic img').length, bad: escalaQuebrada(chest) };
+
+    // Assert
+    expect(wornScale).toEqual({ n: 2, bad: [] });
+    expect(chestScale).toEqual({ n: 1, bad: [] });
+  });
+});
+
+/** O caso difícil (no jogo, a fixa rolava 139 px em 1024 × 768), no pior que o jogo faz: os dois anéis vestidos Primorosos
+ *  com os 5 afixos de defesa e um Primoroso com 5 de ataque na bolsa, nenhum atributo em comum (11 linhas com o implícito),
+ *  no tier que o ilvl 30 dá (T2). O veredito é "parece melhor, mas piora" com dois vetos (defesa e recuperação), as quatro
+ *  skills da barra e os nomes mais longos. */
+function hardRingsGame(): { game: Game; bag: ReturnType<typeof makeItem> } {
+  const { game, bag } = ringsGame(40, { minutes: 20, longNames: true });
+  const c = game.char!;
+  const guard = ['life', 'resFire', 'resCold', 'resLight', 'lifeRegen'];
+  for (const [slot, seed] of [['ring1', 11], ['ring2', 23]] as const) {
+    const ring = makeItem({ rarity: 2, baseId: 'iron_ring', ilvl: 30, seed });
+    ring.affixes = guard.map((id) => ({ id, tier: 2, roll: 0.9 }));
+    ring.name = [tList('exq1').indexOf('Estandarte'), tList('exq2').indexOf('Sombrio')];
+    c.equipment[slot] = ring;
+  }
+  bag.affixes = ['physAdd', 'attackSpeed', 'critChance', 'eleInc', 'fireAdd'].map((id) => ({ id, tier: 2, roll: 0.9 }));
+  game.touch();
+  return { game, bag };
+}
+
+/** As abas da comparação como se veem: os nomes (vazio se escondidas), a marcada, se as peças e a build estão à vista, e o
+ *  que rola dentro da fixa (o corpo e as abas). */
+function medirAbas(painel: HTMLElement): { abas: (string | null)[]; marcada: string | null; pecas: boolean; build: boolean; rola: string[] } {
+  const grupo = painel.querySelector<HTMLElement>(`[role="radiogroup"][aria-label="${t('cmp.tabs')}"]`);
+  const radios = grupo ? [...grupo.querySelectorAll<HTMLElement>('[role="radio"]')] : [];
+  const caixas = [painel.querySelector<HTMLElement>('.cmp-corpo'), ...painel.querySelectorAll<HTMLElement>('.cmp-aba')];
+  return {
+    abas: grupo && visivel(grupo) ? radios.map((r) => r.textContent) : [],
+    marcada: radios.find((r) => r.getAttribute('aria-checked') === 'true')?.textContent ?? null,
+    pecas: visivel(painel.querySelector('.cmp-pecas')!),
+    build: visivel(painel.querySelector('.cmp-skills')!),
+    rola: caixas.filter((e): e is HTMLElement => !!e && visivel(e) && e.scrollHeight > e.clientHeight + 1).map((e) => `${e.className} ${e.scrollHeight - e.clientHeight}`),
+  };
+}
+
+/** A carta presa que tem o botão `sel`, depois que a arte dos ícones dela carregou (sem a arte, a escala não se mede). */
+async function acoesCarregadas(sel: string): Promise<HTMLElement> {
+  const btn = (await waitFor(() => document.querySelector<HTMLElement>(sel)))!;
+  const card = btn.closest<HTMLElement>('.carta')!;
+  await waitFor(() => ([...card.querySelectorAll<HTMLImageElement>('.acao-ic img')].every((i) => i.complete && i.naturalHeight > 0) ? true : null));
+  return card;
+}
 
 /** Herói com os dois anéis vestidos, um terceiro anel na bolsa e mais `extra` peças; `minutes` de jogo antes (dez ticks por
  *  segundo), e `longNames` dá às peças as palavras mais longas dos nomes ("do Saqueador", "Estandarte"). */
@@ -2882,11 +3044,11 @@ function ringsGame(extra: number, opts: { minutes?: number; longNames?: boolean 
   return { game, bag };
 }
 
-/** Arte do painel fora da escala inteira (nem metade exata nem 1×, 2×…): a peça de 44 px reduzida a 32 em 360 borrava. Os
- *  ícones das ações são do kit (os mesmos da carta) e ficam de fora. */
+/** Arte do painel fora da escala inteira (nem metade exata nem 1×, 2×…): a peça de 44 px reduzida a 32 em 360 borrava, e os
+ *  ícones das ações do kit (os mesmos da carta) encolhiam o ouro a 0,92× e a bigorna a 0,86×. */
 function escalaQuebrada(painel: HTMLElement): string[] {
   return [...painel.querySelectorAll<HTMLImageElement>('img')].flatMap((img) => {
-    if (!visivel(img) || img.closest('.acao-ic') || !img.naturalHeight) return [];
+    if (!visivel(img) || !img.naturalHeight) return [];
     const k = img.getBoundingClientRect().height / img.naturalHeight;
     const ok = Math.abs(k - 0.5) < 0.02 || (k > 0.98 && Math.abs(k - Math.round(k)) < 0.02);
     return ok ? [] : [`${img.src.split('/').pop()?.split('?')[0]} ${k.toFixed(2)}×`];

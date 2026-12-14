@@ -1783,3 +1783,38 @@ porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso di
   recolhem), uma decisão de desenho. As ações ficam sempre à vista.
 - Achado de passagem, fora desta frente: os ícones de ação do kit (`.acao-ic img { max-height: 36px }`, os mesmos da
   carta em todas as janelas) desenham o ouro (44 × 39) a 0,92× e a bigorna (44 × 42) a 0,86×.
+
+## 2026-12-14: comparação no computador baixo em abas; ícones das ações no tamanho nativo (F10)
+
+- Pedido da coordenação, aprovado pelo usuário ("Sim, corrigir"). No computador baixo (até 800 px de altura, mais de 900
+  de largura: 1024 × 768, 1366 × 768, 1280 × 720) a comparação fixa mantém o veredito e as ações, e o meio vira duas abas:
+  "Peças" (as duas peças lado a lado) e "Na sua build" (as skills e o "Para aguentar", lado a lado). As abas são o `Choice`
+  do kit (setas e Tab, foco à vista). A aba de partida é a de que o veredito fala: "Na sua build" quando a build veta
+  (skill, defesa, recuperação, resistência); "Peças" quando nada veta ou só o cadeado da vestida. A aba escolhida vale
+  para a peça (trocar de anel a mantém); outra peça volta à aba do veredito. Em 1440 e em pé o arranjo não muda; a folha
+  não tem abas.
+- As duas abas ficam na mesma casa da grade, e a fechada fica escondida sem sair do arranjo (`visibility`). A fixa tem a
+  altura da maior e trocar de aba não mexe nas ações: com `display: none` a fileira das ações subia 99 px no anel das
+  capturas em 1024 × 768.
+- No computador (largo e baixo) a caixa da troca automática fecha a parte da build, e a nota do cadeado fica embaixo de
+  Equipar e Travar, ao lado dos ícones. A troca automática é decidida pela build. Na tela larga a coluna da build tinha
+  lugar sobrando e a das peças rolava 29 px no caso difícil; a nota numa linha só dela gastava 24 px. Na folha as duas
+  ficam como eram.
+- O caso difícil do teste de navegador (`hardRingsGame`) é o pior que o jogo faz com um anel: dois Primorosos vestidos com
+  5 afixos de defesa e um Primoroso com 5 de ataque na bolsa, sem atributo em comum (11 linhas com o implícito), no tier
+  que o ilvl 30 dá (T2), com dois vetos e as quatro skills. Ele cabe sem rolar em 1024 × 768, 1280 × 720, 1366 × 768 e
+  1440 × 900. Para caber em 1280 × 720, no computador baixo a escolha do anel tem 44 px de altura e as linhas dos afixos
+  entrelinha de 1,15.
+- Medido no jogo (o anel "parece melhor, mas piora" das capturas): rolava 139 px em 1024 × 768. Agora rola 0 nas duas abas
+  em 1024 × 768 e 1366 × 768, e 0 em 1440 × 900. Com o texto maior (tamanho do texto nas Opções) pode faltar lugar: aí só
+  a aba aberta rola, com o veredito e as ações à vista.
+- Ícones das ações da peça (kit, `.acao-ic`) no tamanho nativo. O teto de 36 px desenhava o ouro (44 × 39) a 0,92× e a
+  bigorna (44 × 42) a 0,86× em toda janela que os usa. A fileira do ícone tem 42 px (a bigorna, o mais alto) e o botão
+  cresce com ela. O cadeado fica em 16 px (1×), porque a 2× misturaria densidades de pixel; o baú segue pela metade exata
+  (64 → 32).
+- O teste de escala inteira do navegador agora inclui esses ícones:
+  - na comparação fixa, em 1440, 1366, 1280 e 1024;
+  - na folha, em 360, 412 e 768;
+  - na carta da peça vestida e na do baú, em 1440, 1024, 360 e 768.
+- Instável, fora desta frente: `tests/browser/manchas.test.ts` ("pico: a horda caindo em levas…", máquina carregada)
+  falhou uma vez no test:all e passa sozinho (7 de 7). Não toca na interface.
