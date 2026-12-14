@@ -4,6 +4,12 @@ Atualize este arquivo ao terminar cada sistema (o que foi feito, testes, o que f
 
 ## Estado atual
 
+**2026-12-14, "Como você quer jogar?" (F10b):** ao criar o primeiro herói, o jogo pergunta se a heroína joga sozinha
+(liga as cinco automações) ou se o jogador cuida (o guia ensina e as automações vêm por conquista); "Decidir depois" e Esc
+seguem como "eu cuido". Lembrete nas 3 sessões seguintes com "Não mostrar de novo", e Opções → Automações → Modo de jogo
+para trocar. Save 23. Testes: `tests/sim/playStyle.test.ts`, `tests/browser/modo-jogo.test.tsx` (1440 e 360, teclado,
+ponteiro, Opções), `tests/browser-toque/modo-jogo.test.tsx` (toque). Capturas em `art/raw/aviso-modo/`.
+
 **2026-12-13, tensão (F1, achado D8):** golpes com aviso no chão batem o dobro (salto do cavaleiro ×3,1). 0,10–0,11 susto
 por mapa (antes 0,01) e mortes dentro da meta. Em aberto: jogar ativo não põe à frente (D2); proposta e medidas em
 `docs/propostas/tensao.md`.

@@ -633,6 +633,14 @@ export interface StateSnapshot {
   shopListLimits: { insigniaKeep: number; shardReserve: number; ascension: number; reforge: number; polish: number; spendPct: number; shelfPrice: number; shelfGain: number };
   /** Automações conquistadas: travada até N ações à mão. */
   automation: Record<Automation, { unlocked: boolean; have: number; need: number }>;
+  /**
+   * Modo de jogo: o escolhido (`null` = nunca perguntado), se a pergunta está na tela (`ask`), se o lembrete está
+   * (`reminder`), "Não mostrar de novo" (`never`) e como as chaves estão agora (`current`, `on` de `total`).
+   */
+  playStyle: {
+    mode: 'auto' | 'manual' | 'undecided' | null; ask: boolean; reminder: boolean; never: boolean;
+    current: 'auto' | 'manual' | 'mixed'; on: number; total: number;
+  };
   seenTips: string[];
 }
 

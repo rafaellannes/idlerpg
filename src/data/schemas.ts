@@ -1014,6 +1014,11 @@ export const onboardingSchema = z.object({
    * em outras coisas: liga a automação dela, com aviso (o jogador ativo não ficava com Lascas aos milhares).
    */
   taskAuto: z.object({ maps: z.number().int().min(1) }),
+  /**
+   * Modo de jogo (docs/propostas/aviso-modo-de-jogo.md): `reminders` = sessões em que o lembrete aparece depois da
+   * escolha; `autoSkipSteps` = passos do guia que "a heroína joga sozinha" dá por feitos (o que a automação já faz).
+   */
+  playStyle: z.object({ reminders: z.number().int().min(0), autoSkipSteps: z.array(z.string()) }),
   automation: z.object({
     autoEquip: z.array(z.object({ counter: onboardingCounter, min: z.number().int().min(0) })).min(1),
     // Alocar automaticamente gasta atributos E skills: só libera depois de o jogador fazer os dois à mão.
@@ -1038,6 +1043,8 @@ export const onboardingSchema = z.object({
     target: z.enum(['inventory', 'character', 'skills', 'bench', 'filter']),
     done: z.object({ counter: onboardingCounter, min: z.number().int().min(1) }),
   })).min(1),
+}).refine((o) => o.playStyle.autoSkipSteps.every((id) => o.steps.some((st) => st.id === id)), {
+  message: 'playStyle.autoSkipSteps cita um passo que não existe em steps', path: ['playStyle', 'autoSkipSteps'],
 });
 export type OnboardingStep = z.infer<typeof onboardingSchema>['steps'][number];
 

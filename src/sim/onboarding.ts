@@ -124,6 +124,8 @@ export function noteIdleMap(h: OnboardingHost): void {
   o.idleMaps++;
   const need = DATA.onboarding.idleAuto.maps;
   if (o.idleMaps < need) return;
+  // quem nem respondeu "Como você quer jogar?" e deixou correr: a heroína joga sozinha (a pergunta sai da tela)
+  if (o.playStyle === null) o.playStyle = 'auto';
   const missing = AUTOMATIONS.filter((k) => !o.unlocked.includes(k));
   if (missing.length === 0) return;
   for (const key of missing) {
@@ -156,6 +158,55 @@ export function noteTaskMaps(h: OnboardingHost): void {
     h.s.settings[key] = true;
     h.toast(`onb.task.${key}`, 'tip', { n });
   }
+}
+
+export type PlayStyle = 'auto' | 'manual' | 'undecided';
+
+/**
+ * "Como você quer jogar?" (docs/propostas/aviso-modo-de-jogo.md), na pergunta ou em Opções → Automações.
+ * - `auto`: libera e liga as 5 automações; na primeira resposta, os passos do guia que a automação já faz contam como
+ *   feitos (onboarding.json → playStyle.autoSkipSteps). As janelas continuam abrindo pelo gatilho.
+ * - `manual`: desliga todas (as liberadas continuam liberadas); é a jornada conquistada de sempre.
+ * - `undecided` ("Decidir depois"): só na pergunta; joga como `manual`, sem mexer em nada.
+ * Devolve falso se o pedido não vale (`undecided` depois de já ter respondido).
+ */
+export function choosePlayStyle(s: GameStateData, mode: PlayStyle): boolean {
+  const o = s.onboarding;
+  const first = o.playStyle === null;
+  if (mode === 'undecided' && !first) return false;
+  o.playStyle = mode;
+  if (mode === 'auto') {
+    for (const key of AUTOMATIONS) {
+      if (!o.unlocked.includes(key)) o.unlocked.push(key);
+      s.settings[key] = true;
+    }
+    if (first) for (const id of DATA.onboarding.playStyle.autoSkipSteps) if (!o.done.includes(id)) o.done.push(id);
+  }
+  if (mode === 'manual') for (const key of AUTOMATIONS) s.settings[key] = false;
+  return true;
+}
+
+/** A pergunta está na tela: herói ativo, conta nunca perguntada e sem "Já conheço ARPG". */
+export function playStyleAsk(s: GameStateData, hasChar: boolean): boolean {
+  return hasChar && s.onboarding.playStyle === null && !s.onboarding.skipped;
+}
+
+/** Como as chaves estão agora: todas ligadas = sozinha, nenhuma = eu cuido, o resto = do seu jeito. */
+export function playStyleNow(s: GameStateData): { current: 'auto' | 'manual' | 'mixed'; on: number; total: number } {
+  const on = AUTOMATIONS.filter((k) => automationUnlocked(s, k) && s.settings[k]).length;
+  const total = AUTOMATIONS.length;
+  return { current: on === total ? 'auto' : on === 0 ? 'manual' : 'mixed', on, total };
+}
+
+/**
+ * Começo de sessão (o jogo abriu com o save): o lembrete do modo aparece se a conta já escolheu, não pediu "Não mostrar
+ * de novo" e ainda não o viu em `playStyle.reminders` sessões. Conta a sessão. O herói novo mostra o lembrete sem contar.
+ */
+export function sessionReminder(s: GameStateData): boolean {
+  const o = s.onboarding;
+  if (o.playStyle === null || o.playNotice.never || o.playNotice.shown >= DATA.onboarding.playStyle.reminders) return false;
+  o.playNotice.shown++;
+  return true;
 }
 
 /** "Já conheço ARPG": tudo liberado, automações como o padrão antigo (ligadas). */

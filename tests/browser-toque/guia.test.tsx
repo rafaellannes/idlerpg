@@ -82,6 +82,7 @@ async function setup(): Promise<StateSnapshot> {
   setLang('pt-BR');
   const g = new Game(newGameState(3));
   g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+  g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
   g.char!.level = 3;
   g.char!.skillPoints = 1;
   g.char!.talentPoints = 1;

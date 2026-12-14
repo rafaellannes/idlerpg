@@ -68,11 +68,13 @@ export function Choice<K extends string>(p: { label: string; value: K; options: 
     p.onChange(k);
     refs.current[next]?.focus();
   };
+  // nenhuma marcada (o modo de jogo "do seu jeito"): a primeira recebe o Tab, senão o grupo ficava fora do teclado
+  const none = !p.options.includes(p.value);
   return (
     <div class="escolha" role="radiogroup" aria-label={p.label}>
       {p.options.map((k, i) => (
         <button key={k} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={p.value === k}
-          tabIndex={p.value === k ? 0 : -1} class={`${p.value === k ? 'on' : ''} escolha-${k}`} aria-label={p.name?.(k)} title={p.name?.(k)} onClick={() => p.onChange(k)}
+          tabIndex={p.value === k || (none && i === 0) ? 0 : -1} class={`${p.value === k ? 'on' : ''} escolha-${k}`} aria-label={p.name?.(k)} title={p.name?.(k)} onClick={() => p.onChange(k)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(i, 1); }
             else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }

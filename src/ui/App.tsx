@@ -9,6 +9,7 @@ import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, Z
 import { HeroScreen } from './heroScreen';
 import { subtitleOf } from './heroSubtitle';
 import { DeathCard, SaveNoticeCard, SaveWarning, Toasts, pushToasts } from './hud';
+import { PlayStyleNotice } from './playStyle';
 import { hudLayout } from './layout';
 import { primeSeen } from './seen';
 import { TAB_ORDER, openWindow, type TabId } from './nav';
@@ -248,7 +249,7 @@ function GameScreen({ state }: { state: StateSnapshot }) {
         <SaveNoticeCard />
       </div>
       <HeroScreen tabs={visibleTabs} dots={dots} counts={counts} subtitle={(id) => subtitleOf(id, state)}>{(id) => <TabContent tab={visibleTabs.includes(id) ? id : 'inventory'} state={state} />}</HeroScreen>
-      <Toasts />
+      <Toasts lead={<PlayStyleNotice state={state} />} />
       <ConfirmHost />
     </main>
   );

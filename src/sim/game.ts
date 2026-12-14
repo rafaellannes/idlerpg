@@ -24,7 +24,8 @@ import type { MapEvent } from './events/types';
 import { MerchantEvent, type MerchantOffer } from './events/merchant';
 import { currentAreaKey, gamblePrice, noteGamble, noteShopMap, rollGamble, shelfOffers, shopAreas, stockOf } from './shop';
 import {
-  AUTOMATIONS, activeStep, automationUnlocked, bump, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, refreshOnboarding, skipOnboarding,
+  AUTOMATIONS, activeStep, automationUnlocked, bump, choosePlayStyle, noteCommand, noteIdleMap, noteTaskMaps, onboardingTabs, playStyleAsk,
+  refreshOnboarding, sessionReminder, skipOnboarding,
   type Automation, type OnboardingHost,
 } from './onboarding';
 import { PRESETS, planAttrSequence, spendAttrs, spendSkills, type BuildPreset } from './bot';
@@ -148,7 +149,7 @@ export function newGameState(seed: number): GameStateData {
     pity: {},
     uniqueLog: {},
     seenTips: [],
-    onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {} },
+    onboarding: { counters: {}, done: [], unlocked: [], skipped: false, idleMaps: 0, pending: {}, playStyle: null, playNotice: { shown: 0, never: false } },
     pendingLair: false,
     shop: { maps: 0, gen: 0, bought: {}, gambles: {}, shelfAt: -1 },
     wanderer: null,
@@ -180,6 +181,8 @@ export class Game {
   shopArea: string | null = null;
   /** Laboratório de teste ligado (o worker liga no npm run dev e no modo de teste). */
   lab = false;
+  /** O lembrete do modo de jogo está na tela nesta sessão (não vai para o save; a contagem de sessões vai). */
+  playReminder = false;
   /** Pontos livres quando o mapa atual começou: só esses a distribuição automática pode gastar no fim dele. */
   private pointsAtMapStart = { skill: 0, talent: 0, attr: 0 };
   /** Última forja no item da bancada (só da sessão, não vai para o save): como era antes e o ganho. */
@@ -1441,6 +1444,11 @@ export class Game {
   }
 
   /** Passo da primeira hora a mostrar agora (ou null). */
+  /** Começo de sessão (o worker chama ao abrir o save): decide se o lembrete do modo aparece. */
+  startSession(): void {
+    if (this.char && sessionReminder(this.s)) this.playReminder = true;
+  }
+
   onboardingStep(): ReturnType<typeof activeStep> {
     const c = this.char;
     return c ? activeStep(this.onbHost(), c) : null;
@@ -1608,6 +1616,21 @@ export class Game {
       }
       case 'skipOnboarding': {
         skipOnboarding(this.s);
+        return { ok: true };
+      }
+      case 'playStyle': {
+        const asked = playStyleAsk(this.s, this.char !== null);
+        if (!choosePlayStyle(this.s, cmd.mode)) return { ok: false, err: 'err.unknown' };
+        const c = this.char;
+        // "Sozinha" é a decisão do jogador: a heroína veste e distribui já, sem esperar o fim do mapa (o aviso diz "Pronto")
+        if (c && cmd.mode === 'auto') { this.equipUpgrades(); this.suggestAllocation(); }
+        if (asked && cmd.mode === 'auto') this.toast('tip.modeAuto', 'tip');
+        if (c) refreshOnboarding(this.onbHost(), c);
+        return { ok: true };
+      }
+      case 'playStyleNotice': {
+        this.s.onboarding.playNotice.never = cmd.never;
+        if (cmd.dismiss || cmd.never) this.playReminder = false;
         return { ok: true };
       }
       case 'setFilter': {
@@ -1876,7 +1899,10 @@ export class Game {
     this.run = null;
     this.death = null;
     this.recentDrops = [];
-    this.toast('tip.start', 'tip');
+    // a conta ainda não escolheu o modo: a pergunta "Como você quer jogar?" faz as vezes da boas-vindas; já escolheu: o
+    // herói novo herda o modo e o lembrete diz qual é (sem contar sessão); "Já conheço ARPG": a boas-vindas de sempre
+    if (this.s.onboarding.skipped) this.toast('tip.start', 'tip');
+    else if (this.s.onboarding.playStyle !== null && !this.s.onboarding.playNotice.never) this.playReminder = true;
     return { ok: true };
   }
 

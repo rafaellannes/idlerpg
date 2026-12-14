@@ -17,7 +17,7 @@ import { gainOf, insigniaNeed, measure, NO_GAIN, referenceLife } from './insigni
 import { currentAreaKey, exquisiteIn, gambleChances, gamblePrice, shelfOffers, shopAreas, stockOf } from './shop';
 import { armorReduction, classOf, computeEhp, computeStats, effectiveRes, skillDef, type HeroStats } from './stats';
 import { equipSlotsFor, slotOf } from './items';
-import { automationProgress, automationUnlocked, type Automation } from './onboarding';
+import { automationProgress, automationUnlocked, playStyleAsk, playStyleNow, type Automation } from './onboarding';
 import { potionsView } from './potionsView';
 import { checkCrucible, pieceReason, rerollFamilies } from './crucible';
 import { branchProgress, vowWarnings, withRank } from './treeWhatIf';
@@ -877,6 +877,8 @@ export function attention(g: Game, c: Character, hasUpgrade: boolean): StateSnap
 }
 
 function guideView(g: Game): StateSnapshot['guide'] {
+  // o balão espera a resposta de "Como você quer jogar?" (uma coisa por vez no começo)
+  if (playStyleAsk(g.s, g.char !== null)) return null;
   const st = g.onboardingStep();
   if (!st) return null;
   const first = g.s.onboarding.done.length === 0;
@@ -1227,6 +1229,10 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
     attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
     guide: guideView(g),
     automation: automationView(g),
+    playStyle: {
+      mode: g.s.onboarding.playStyle, ask: playStyleAsk(g.s, g.char !== null), reminder: g.playReminder && g.char !== null,
+      never: g.s.onboarding.playNotice.never, ...playStyleNow(g.s),
+    },
     shopListLimits: {
       insigniaKeep: DATA.economy.shopList.insigniaKeep, shardReserve: DATA.economy.shopList.shardReserve,
       ...DATA.economy.shopList.materialKeep, spendPct: Math.round((1 - DATA.economy.shopList.keepGold) * 100),

@@ -3,6 +3,7 @@
   "idleAuto": { "maps": 2 },
   "insigniaGift": { "insignia": "fuse" },
   "taskAuto": { "maps": 5 },
+  "playStyle": { "reminders": 3, "autoSkipSteps": ["equip", "attrs"] },
   "automation": {
     "autoEquip": [{ "counter": "equip", "min": 3 }],
     "autoAllocate": [{ "counter": "attr", "min": 1 }, { "counter": "skill", "min": 1 }],

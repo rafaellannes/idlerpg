@@ -224,6 +224,13 @@ export const gameStateSchema = z.object({
     idleMaps: z.number().int().min(0),
     /** Mapas seguidos com a tarefa de cada automação travada pendente (onboarding.json → taskAuto). */
     pending: z.record(z.string(), z.number().int().min(0)),
+    /**
+     * Modo de jogo da conta, perguntado ao criar o primeiro herói: `null` = ainda não perguntado (a pergunta está na tela),
+     * `undecided` = "Decidir depois" (joga como "Eu cuido").
+     */
+    playStyle: z.enum(['auto', 'manual', 'undecided']).nullable(),
+    /** Lembrete do modo: sessões em que já apareceu e "Não mostrar de novo". */
+    playNotice: z.object({ shown: z.number().int().min(0), never: z.boolean() }),
   }),
   pendingLair: z.boolean(),
   /** Estoque do Mercador (src/sim/shop.ts): mapas desde a última renovação, renovação atual e índices comprados por área. */

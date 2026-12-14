@@ -29,17 +29,40 @@ const LANG_NAME: Record<Lang, string> = { 'pt-BR': 'Português', en: 'English' }
 const WIPE_WORD = 'APAGAR';
 
 export function SettingsPanel({ state }: { state: StateSnapshot }) {
+  const act = useAct();
   return (
     <div class="opcoes">
       <section class="op-coluna" aria-labelledby="op-auto">
         <h3 id="op-auto">{t('settings.autos')}</h3>
         <p class="op-sub">{t('settings.autos.sub')}</p>
+        <PlayMode state={state} />
         <div class="op-selos">
           {(Object.keys(state.automation) as AutoKey[]).map((key) => <Seal key={key} id={key} state={state} />)}
+        </div>
+        <div class="op-lembrete">
+          <Toggle label={<><b>{t('settings.mode.reminder')}</b><small>{t('settings.mode.reminder.desc')}</small></>} checked={!state.playStyle.never}
+            onChange={(on) => void act({ type: 'playStyleNotice', never: !on, dismiss: false })} />
         </div>
       </section>
       <SoundAndScreen />
       <Era state={state} />
+    </div>
+  );
+}
+
+/** O modo de jogo escolhido na pergunta "Como você quer jogar?"; com as chaves misturadas, nenhum aceso ("do seu jeito"). */
+const MODE_OPTIONS: readonly ('auto' | 'manual' | 'mixed')[] = ['auto', 'manual'];
+function PlayMode({ state }: { state: StateSnapshot }) {
+  const act = useAct();
+  const p = state.playStyle;
+  const value = p.mode === null ? 'mixed' : p.current;
+  const line = p.mode === null ? t('settings.mode.none') : p.current === 'mixed' ? t('settings.mode.mixed', { on: p.on, total: p.total }) : '';
+  return (
+    <div class="op-modo">
+      <span class="op-modo-rot" aria-hidden="true">{t('settings.mode')}</span>
+      <Choice label={t('settings.mode')} value={value} options={MODE_OPTIONS} text={(k) => t(`settings.mode.${k}`)}
+        onChange={(k) => { if (k !== 'mixed') void act({ type: 'playStyle', mode: k }); }} />
+      <p class="op-modo-linha" aria-live="polite">{line}</p>
     </div>
   );
 }

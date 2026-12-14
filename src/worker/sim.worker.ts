@@ -153,6 +153,7 @@ async function init(seed: number): Promise<void> {
   }
   game = new Game(state);
   game.lab = lab;
+  game.startSession();
   lastReal = performance.now();
   lastSaveAt = lastReal;
   post({ type: 'ready', testMode });

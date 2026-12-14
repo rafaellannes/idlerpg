@@ -89,6 +89,10 @@ export const commandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('suggest'), only: z.literal('attrs').optional() }),
   z.object({ type: z.literal('markTip'), id: z.string() }),
   z.object({ type: z.literal('skipOnboarding') }),
+  /** "Como você quer jogar?" (pergunta ou Opções); `undecided` = "Decidir depois", só na pergunta. */
+  z.object({ type: z.literal('playStyle'), mode: z.enum(['auto', 'manual', 'undecided']) }),
+  /** Lembrete do modo: `never` = "Não mostrar de novo" (Opções religa); `dismiss` fecha o desta sessão. */
+  z.object({ type: z.literal('playStyleNotice'), never: z.boolean(), dismiss: z.boolean() }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 

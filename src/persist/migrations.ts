@@ -6,7 +6,7 @@ import type { SkillKind } from '../data/schemas';
 import { gameStateSchema, type GameStateData } from '../sim/state';
 
 /** Versão atual do save. Ao mudar o formato: incremente e adicione a migração `versão anterior → nova`. */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface SaveFile {
   version: number;
@@ -211,6 +211,12 @@ export const MIGRATIONS: Record<number, Migration> = {
       return { ...c, progress: { ...(c.progress as Json), circleMaps: {} } };
     }),
   }),
+  // Modo de jogo (aviso "Como você quer jogar?"): quem já tem herói não é perguntado; joga como escolheu ("Eu cuido")
+  22: (state) => {
+    const o = (state.onboarding ?? {}) as Json;
+    const has = Array.isArray(state.characters) && state.characters.length > 0;
+    return { ...state, onboarding: { ...o, playStyle: has ? 'manual' : null, playNotice: { shown: 0, never: false } } };
+  },
 };
 
 function migrateTalents(c: Json): Json {

@@ -168,6 +168,7 @@ describe('pointSink e o guia: para onde o ponto de skill pode ir agora (teste do
     const fresh = (setup: (x: Game) => void) => {
       const g = new Game(newGameState(3));
       g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
       setup(g);
       return g;
     };

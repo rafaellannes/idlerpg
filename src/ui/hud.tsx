@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import type { StateSnapshot } from '../bridge/snapshots';
 import { fmt, lang, names, t, tn } from '../i18n';
 import { Bar, Button } from './kit';
@@ -140,7 +141,8 @@ export { pushToasts, toastList } from './toasts';
  * o de cima do altar some: no alto ele cobria o título, o subtítulo e o começo da tela (o aviso nunca fica sobre uma
  * janela aberta). Lá dentro ele também fica na região viva do diálogo, que o leitor de tela anuncia.
  */
-export function Toasts({ inWindow = false }: { inWindow?: boolean }) {
+/** `lead`: o que vai no alto da pilha, antes dos avisos (a pergunta do modo de jogo e o lembrete dele). */
+export function Toasts({ inWindow = false, lead }: { inWindow?: boolean; lead?: ComponentChildren }) {
   const [, force] = useState(0);
   useEffect(() => {
     const id = setInterval(() => {
@@ -154,6 +156,7 @@ export function Toasts({ inWindow = false }: { inWindow?: boolean }) {
   if (!inWindow && openWindow.value) return null;
   return (
     <div class={inWindow ? 'toasts toasts-tela' : 'toasts'} aria-live="polite">
+      {inWindow ? null : lead}
       {list.map((x) => <ToastItem key={x.id} x={x} />)}
     </div>
   );

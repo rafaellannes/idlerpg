@@ -234,6 +234,7 @@ describe('GuideBubble', () => {
     setLang('pt-BR');
     const g = new Game(newGameState(3));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
     g.char!.attrPoints = 5;
     const state = buildState(g, []);
     const sent: Command[] = [];
@@ -256,6 +257,7 @@ describe('GuideBubble', () => {
       setLang('pt-BR');
       const g = new Game(newGameState(3));
       g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
       g.char!.attrPoints = 5;
       const state = buildState(g, []);
       render(<RuntimeProvider value={{ client: idleClient([]), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
@@ -294,6 +296,7 @@ describe('GuideBubble', () => {
       setLang('pt-BR');
       const g = new Game(newGameState(3));
       g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+      g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
       g.char!.attrPoints = 5;
       const state = buildState(g, []);
       const view = render(<RuntimeProvider value={{ client: idleClient([]), sfx: null }}><GuideBubble state={state} /></RuntimeProvider>);
@@ -341,6 +344,7 @@ describe('GuideBubble', () => {
     window.matchMedia = ((q: string) => ({ matches: q.includes('coarse') || q.includes('hover: none'), media: q, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
     const g = new Game(newGameState(3));
     g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'playStyle', mode: 'manual' }); // a resposta de "Como você quer jogar?" (o balão espera por ela)
     g.char!.level = 3;
     g.char!.skillPoints = 1;
     g.char!.talentPoints = 1; // F11: o ponto de skill espera o teto; o de Talento leva o guia aos Talentos

@@ -1647,3 +1647,43 @@ Formato: data — decisão — por quê.
     de novo. Caminho de volta com um herói: Opções → "Heróis da Era" → "Ir para a abertura" (é dali que se cria o segundo
     herói). O modo de teste (`?test=1`) continua indo direto ao jogo; a trava de aba vem antes de tudo, como antes; sem
     herói ativo (save apagado, herói excluído) o App mostra a abertura, como antes.
+
+## 2026-12-14: "Como você quer jogar?" no jogo (F10b; esqueleto aprovado pelo usuário como está)
+
+Pedido do usuário: "ao início colocar um aviso se quer que o jogo jogue sozinho ou o player mexe, aparecer algumas vezes o
+aviso falando que pode ser alterado nas opções e a opção de não exibir novamente a msg". Proposta em
+`docs/propostas/aviso-modo-de-jogo.md`, esqueleto em `docs/esqueletos/aviso-modo-de-jogo.html`. As quatro perguntas em
+aberto foram respondidas com as recomendações da proposta:
+1. A pergunta não diz quantas vezes é preciso fazer cada tarefa para liberar a automação; isso fica só no guia.
+2. Com "Eu cuido", as automações continuam ligando sozinhas depois de 2 mapas parado (`idleAuto`, como antes).
+3. Herói novo herda o modo da conta e mostra o lembrete (sem gastar uma das sessões contadas).
+4. "Sozinha" liga tudo: equipar, pontos, forja, Coração e compras.
+
+- O modo é da conta (`onboarding.playStyle`: `auto`, `manual`, `undecided` ou nulo; `onboarding.playNotice`: `shown`,
+  `never`), porque `settings` e `onboarding` já são da conta inteira. Save 23; a migração põe `manual` em quem já tem
+  herói (já joga do jeito de hoje; nada liga sozinho) e nulo na conta vazia (ganha a pergunta). Os saves de dev são
+  descartáveis, mas a migração é de uma linha e evita a pergunta para quem já está no meio do jogo.
+- Comandos `playStyle { mode }` e `playStyleNotice { never, dismiss }` (zod no protocolo). Números em
+  `onboarding.json → playStyle`: `reminders` (3 sessões com o lembrete) e `autoSkipSteps` (`equip`, `attrs`: os passos do
+  guia que a heroína faz sozinha ficam dados por feitos ao escolher "Sozinha" na pergunta).
+- "Decidir depois" (e Esc) só vale enquanto nada foi escolhido; joga como "eu cuido". Quem não responde e deixa 2 mapas
+  correrem sem comando cai na regra de sempre (`noteIdleMap`), que agora também marca o modo como `auto`.
+- A pergunta substitui a dica de boas-vindas (`tip.start`) e segura o balão do guia até a resposta; quem toca em "Já
+  conheço ARPG" não é perguntado e continua vendo a boas-vindas no herói novo.
+- O lembrete conta no início da sessão (`Game.startSession`, chamado pelo worker no `init`), até 3; "Não mostrar de novo"
+  vale para a conta, e Opções → Automações tem a chave "Lembrete do modo de jogo" para religar.
+- Em Opções, "Modo de jogo" é um `Choice` de duas opções: "Sozinha" liga e libera as cinco; "Eu cuido" desliga as cinco e
+  as deixa liberadas. Chaves misturadas aparecem como "Do seu jeito: N de 5 ligadas", sem opção marcada. O `Choice` do
+  kit dá o Tab à primeira opção quando nenhuma está marcada (antes o grupo ficava fora do teclado).
+- "Sozinha" veste as melhorias e põe os pontos na hora (`equipUpgrades` + `suggestAllocation` no comando), sem esperar o
+  fim do mapa: nas capturas o aviso dizia "Pronto: a heroína veste as melhorias" com o botão "Equipar melhorias 1"
+  ainda aceso. A espera de um mapa da distribuição automática existe para dar tempo ao jogador; aqui ele já decidiu.
+- Lugar na tela: na pilha de avisos (`Toasts`, como primeiro filho), no alto e no meio deitado. Em tela deitada baixa ou
+  estreita (até 820 px de altura ou 1180 de largura: 1366×768, 1280×720, 1024×768) a pergunta usa o arranjo de em pé
+  (uma coluna, ícone de 48 px, sem a linha de abertura): com duas colunas ela descia além do centro da arena (376 px com
+  o centro em 360 a 1280×720; 425 com 384 a 1024×768). Em pé, a pergunta desce sobre a barra de skills até a linha do
+  ouro, como no esqueleto aprovado (acima da barra o topo caía no centro da arena, onde a câmera põe a heroína); o
+  lembrete, baixo, desce só até o topo da barra de skills, cobrindo a faixa do objetivo inteira (sobrava uma linha dela).
+  O teste de navegador mede o centro da arena em 1440, 1366, 1280, 1024 e 360.
+- `onboarding.json → playStyle.autoSkipSteps` só aceita ids que existem em `steps` (refine no schema).
+- `scripts/playtest/jornada.ts`: o jogador guiado responde "Eu cuido"; o passivo não responde (cai no `idleAuto`).

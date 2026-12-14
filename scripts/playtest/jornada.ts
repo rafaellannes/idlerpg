@@ -24,6 +24,7 @@ for (const p of ['passivo', 'guiado', 'veterano'] as Persona[]) {
   const g = new Game(newGameState(seed));
   g.apply({ type: 'createChar', name: p, skipCampaign: false });
   if (p === 'veterano') g.apply({ type: 'skipOnboarding' });
+  if (p === 'guiado') g.apply({ type: 'playStyle', mode: 'manual' }); // "Eu cuido" na pergunta; o passivo não responde
   const tps = DATA.config.tickRate; const marcos = new Map<string, number>(); let mortes = 0;
   const marca = (k: string, t: number) => { if (!marcos.has(k)) marcos.set(k, t / tps / 60); };
   for (let t = 1; t <= minutos * 60 * tps; t++) {
