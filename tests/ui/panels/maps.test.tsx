@@ -226,7 +226,7 @@ describe('MapsPanel: Covil e Rupturas (antiga janela da Ruptura)', () => {
     renderMaps(state, fakeClient().client);
 
     // Assert
-    expect(screen.getByText(/pode voltar sozinha daqui a 7 mapa/)).toBeTruthy();
+    expect(screen.getByText(/volta em 7 mapa/)).toBeTruthy();
   });
 
   it('deve dizer que no modo repetir a heroína só entra à mão', () => {

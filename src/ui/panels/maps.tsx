@@ -267,6 +267,9 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
   const fervor = circle && m.fervor.unlocked ? m.fervor.byCircle.find((b) => b.n === circle.n) ?? null : null;
   return (
     <section class="mp-destino" aria-labelledby="mp-destino-titulo">
+      {/* o corpo rola por dentro e o botão fica embaixo dele, fora da rolagem: nada do destino passa por trás do botão
+          (antes ele ficava preso no pé por cima do conteúdo e cobria a chave do Fervor em 1440 × 900 no Círculo X) */}
+      <div class="mp-destino-corpo">
       <div class="mp-cab" aria-live="polite">
         <BossPortrait boss={card.boss} />
         <div>
@@ -300,6 +303,7 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
       {circle && !m.circlesUnlocked ? <p class="mp-nota">{t(m.circlesSoon ? 'maps.circlesSoon' : 'maps.dest.circlesLocked')}</p> : null}
       {!circle ? <p class="mp-nota">{destNote(card)}</p> : null}
       {circle && fervor ? <FervorBlock m={m} n={circle.n} f={fervor} /> : null}
+      </div>
       <button type="button" class={`mp-ir ${here ? 'aqui' : failed && !closed ? 'aviso' : ''}`} disabled={here || closed} onClick={go}>
         {risk ? <><span>{goText}</span><small class="mp-ir-risco">{risk}</small></> : goText}
       </button>
@@ -438,7 +442,7 @@ function Base({ state, m }: { state: StateSnapshot; m: MapsView }) {
             </div>
             <Button primary disabled={l.hearts <= 0 || l.pending} onClick={enter}
               title={`${lairFailed ? t('maps.ring.fail', { n: lairFailed }) : t('maps.checksOk')} ${t('league.rewards')}`}>{t('maps.lair.enter', { level: l.level })}</Button>
-            <p class="mp-nota mp-covil-nota" title={note}>{note}</p>
+            <p class="mp-nota mp-covil-nota">{note}</p>
           </div>
         ) : <p class="mp-nota">{t('maps.lair.locked')}</p>}
       </div>

@@ -32,7 +32,7 @@ describe('Mapas no navegador: segunda regra do Círculo valendo', () => {
     await waitFor(() => document.querySelector('.mp-destino h3'));
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, 200));
-    const dest = document.querySelector<HTMLElement>('.mp-destino')!;
+    const dest = document.querySelector<HTMLElement>('.mp-destino-corpo')!;
     const portrait = document.documentElement.classList.contains('retrato');
     // em pé o destino fica abaixo da dobra: a captura mostra a linha das regras
     document.querySelector<HTMLElement>('.mp-regra')?.scrollIntoView({ block: 'center' });
@@ -73,7 +73,7 @@ describe('Mapas no navegador (rota, poço, destino, Covil)', () => {
     const goVisible = portrait || (go.top >= dest.top && go.bottom <= dest.bottom + 1 && go.bottom <= innerHeight);
     // ...e nada do destino fica escondido atrás dele: deitado, o destino cabe inteiro sem rolar (em 1366 × 768 a chave do
     // Fervor ficava atrás do botão preso)
-    const destEl = document.querySelector<HTMLElement>('.mp-destino')!;
+    const destEl = document.querySelector<HTMLElement>('.mp-destino-corpo')!;
     const destOverflow = portrait ? 0 : destEl.scrollHeight - destEl.clientHeight;
 
     // Assert

@@ -2136,3 +2136,7 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
     recarrega (abertura com os dois; Jogar volta à arena). A cena "abertura" do README passa por Opções.
   - O roadmap já carrega as peças de passar o mouse e de apertar o botão (o clique em "Jogar no navegador" cortava esses
     pedidos, e o subcaminho contava como falha). Capturas em `docs/auditoria/2026-12-14-entrar-direto/`.
+- **F10c, destino dos Mapas (2026-12-14, branch `claude/f10c-destino-ajustes`):** a chave "Fervor automático" ficava
+  atrás do botão "Tentar mesmo assim" (1440 no Círculo X, 1024 do III ao X), e a nota do Covil saía cortada em 1366 e 1024.
+  Agora o botão fica fora da área que rola e a nota aparece inteira. O teste `tests/browser/mapas-destino.test.tsx`
+  cobre seis telas, os dez Círculos e a campanha. Detalhes e capturas: `docs/auditoria/2026-12-14-mapas-destino/`.

@@ -1687,3 +1687,8 @@ aberto foram respondidas com as recomendações da proposta:
   O teste de navegador mede o centro da arena em 1440, 1366, 1280, 1024 e 360.
 - `onboarding.json → playStyle.autoSkipSteps` só aceita ids que existem em `steps` (refine no schema).
 - `scripts/playtest/jornada.ts`: o jogador guiado responde "Eu cuido"; o passivo não responde (cai no `idleAuto`).
+- **Botão de ir dos Mapas fora da rolagem (2026-12-14, F10c, pedido da coordenação: "nada pode ficar coberto, mesmo com
+  rolagem"):** o destino rola por dentro (`.mp-destino-corpo`) e o botão fica embaixo dele, não mais preso no pé por cima
+  do conteúdo. Quando sobra conteúdo, aparecem a barra fina e uma sombra de brasa no pé. Textos não se cortam com
+  reticências nos Mapas. A nota do Covil quebra a linha e ficou mais curta, para caber numa linha no computador sem
+  apertar o destino.
