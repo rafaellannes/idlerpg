@@ -1,0 +1,33 @@
+
+Caso 1. Na zona 5 (imps e Senhor das Brasas batem com fogo): anel de resistência ao fogo trocado por um de frio e raio
+   o jogo diz: MELHOR (DPS +0.0%, vida efetiva +1.7%), espaço ring1; "Equipar melhorias" TROCA
+   resistências fogo/frio/raio                  45/32/39 -> 30/47/54
+   vida efetiva média (a conta do "melhor")         4176 ->     4245
+   vida efetiva contra fogo (o dano da zona)        4849 ->     3827
+   efeito: a média pesa os três elementos por igual; na zona do fogo a heroína fica mais frágil.
+
+Caso 2. Build de fogo (Insígnia de conversão em fogo): amuleto com penetração de fogo trocado por mais dano
+   o jogo diz: MELHOR (DPS +4.8%, vida efetiva +0.0%); "Equipar melhorias" TROCA
+   DPS da ficha (sem resistência do monstro)         122 ->      127
+   DPS contra imp (40% de resistência ao fogo)        76 ->       75
+   DPS contra o Senhor das Brasas (50%)               69 ->       68
+   efeito: a ficha sobe, mas o dano de verdade na zona cai (a penetração não entra na conta do "melhor").
+
+Caso 3. Anel de roubo de vida e vida por abate trocado por um anel de +vida
+   o jogo diz: MELHOR (DPS +0.0%, vida efetiva +1.5%), espaço ring1; "Equipar melhorias" TROCA
+   vida                                             1287 ->     1307
+   vida recuperada por segundo de luta              10.0 ->      7.3
+   vida efetiva com o sustento de 10 s (a conta dos Votos)     4455 ->     4462
+   vida + recuperada numa luta de 60 s (chefe)      1885 ->     1742
+   efeito: o "melhor" usa a vida efetiva sem sustento nenhum; em 10 s empata, numa luta longa a heroína perde.
+
+Caso 4. Elmo com +1 rank da skill de área trocado por um elmo com um pouco de vida (Redemoinho na vaga de área)
+   o jogo diz: MELHOR (DPS +0.0%, vida efetiva +1.6%); "Equipar melhorias" TROCA
+   rank do Redemoinho                                  5 ->        4
+   DPS do Redemoinho (alvo único)                     52 ->       49
+   efeito: o "melhor" mede só a skill da vaga principal; a segunda skill da barra perde dano sem aparecer.
+
+Caso 5. Anel travado (cadeado) no corpo e um anel "melhor" na bolsa
+   "Equipar melhorias": o anel travado FOI PARA A BOLSA (o cadeado só protege da venda e do desmanche em lote)
+
+(zona z5: nível 14, penalidade de resistência 0, fogo da ficha neutra 36)

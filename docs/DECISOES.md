@@ -1707,3 +1707,20 @@ porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso di
 - Quem diz se a automação está agindo é o worker: `StateSnapshot.upgradesAuto` (`Game.autoOn('autoEquip')`: liberada e
   ligada). Testes: `tests/ui/frame.test.tsx` (UpgradeButton com "Sozinha" e com "Eu cuido"), `tests/browser/modo-jogo.test.tsx`
   (1440 e 360: texto, sem brilho, recebe o clique, lista dentro da tela).
+
+
+## 2026-12-14: comparação lado a lado e o "melhor" que olha a build (F10, proposta, nada mudou no jogo)
+
+  - Pedido do usuário: "nem sempre é melhor pra build específica". Diagnóstico em `docs/propostas/comparar-itens.md`:
+    o "melhor" (seta verde, "▲ Melhor" e a troca automática) usa só o DPS da vaga principal contra alvo sem resistência e
+    a vida efetiva com 50% físico e 50% elemental. Fora da conta: resistência dos monstros, penetração, o dano que a zona
+    bate, as outras skills da barra, o sustento e o cadeado. Cinco casos medidos com o simulador
+    (`docs/propostas/comparar-itens/casos.ts`): o jogo diz "melhor" e troca sozinho, e a build piora.
+  - Proposta, à espera do usuário: o worker conta o DPS de cada skill da barra e a vida efetiva contra a zona, com o
+    sustento; a troca automática ganha vetos (cadeado, resistência abaixo do check, skill perdendo mais de 3%, Defesa
+    contra a zona perdendo mais de 2%, recuperação perdendo mais de 15%; limites em `config.json → compare`); a
+    comparação detalhada sai por um comando `compareItem`, sob pedido, para a bolsa não pagar a conta a cada snapshot.
+  - Esqueleto clicável em `docs/esqueletos/comparar-itens.html` (montado por `montar.cjs` a partir de `modelo.html` e de
+    `dados.json`, que `dados.ts` mede numa heroína só). No mouse a comparação ocupa a área da heroína, sem cobrir a bolsa
+    nem os três números; no toque e em 360 px é uma folha embaixo, com as ações presas no fim. O cadeado fica na peça
+    vestida, porque é ela que a troca automática tiraria.

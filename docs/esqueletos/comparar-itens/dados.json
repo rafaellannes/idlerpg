@@ -1,0 +1,1473 @@
+{
+ "zona": {
+  "nome": "Altar das Brasas",
+  "nivel": 14,
+  "familias": [
+   {
+    "id": "imp",
+    "nome": "Diabrete",
+    "dano": "fire",
+    "res": {
+     "fire": 0.4,
+     "cold": 0,
+     "light": 0
+    }
+   },
+   {
+    "id": "knight",
+    "nome": "Cavaleiro Amaldiçoado",
+    "dano": "phys",
+    "res": {
+     "fire": 0,
+     "cold": 0,
+     "light": 0
+    }
+   }
+  ],
+  "chefe": {
+   "id": "ember_lord",
+   "nome": "Senhor das Brasas",
+   "dano": "fire",
+   "res": {
+    "fire": 0.5,
+    "cold": 0,
+    "light": 0
+   }
+  },
+  "pede": {
+   "life": 560,
+   "dps": 140,
+   "resFire": 30
+  }
+ },
+ "espacoNome": {
+  "weapon": "Arma",
+  "shield": "Escudo",
+  "helm": "Elmo",
+  "chest": "Peito",
+  "gloves": "Luvas",
+  "boots": "Botas",
+  "belt": "Cinto",
+  "amulet": "Amuleto",
+  "ring1": "Anel I",
+  "ring2": "Anel II"
+ },
+ "vestidos": {
+  "weapon": {
+   "id": "v-arma",
+   "base": "broadsword",
+   "nome": "Espada Larga",
+   "raridade": 2,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "critChanceInc",
+     "v": 17,
+     "texto": "+17% de chance de crítico aumentada",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "physInc",
+     "v": 33,
+     "texto": "+33% de dano físico aumentado",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "physAdd",
+     "v": 3,
+     "texto": "+3 de dano físico adicionado",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "fireInc",
+     "v": 13,
+     "texto": "+13% de dano de fogo aumentado",
+     "pct": true,
+     "fixo": false
+    }
+   ]
+  },
+  "shield": {
+   "id": "v-escudo",
+   "base": "buckler",
+   "nome": "Broquel",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "life",
+     "v": 7,
+     "texto": "+7 de vida máxima",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resLight",
+     "v": 4,
+     "texto": "+4% de resistência a raio",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "life",
+     "v": 19,
+     "texto": "+19 de vida máxima",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "armor",
+     "v": 17,
+     "texto": "+17 de armadura",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "helm": {
+   "id": "v-elmo",
+   "base": "iron_helm",
+   "nome": "Elmo de Ferro",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "armor",
+     "v": 11,
+     "texto": "+11 de armadura",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resCold",
+     "v": 7,
+     "texto": "+7% de resistência a frio",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "rankArea",
+     "v": 1,
+     "texto": "+1 nas skills de área",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "armor",
+     "v": 17,
+     "texto": "+17 de armadura",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "chest": {
+   "id": "v-peito",
+   "base": "chainmail",
+   "nome": "Cota de Malha",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "armor",
+     "v": 9,
+     "texto": "+9 de armadura",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resFire",
+     "v": 7,
+     "texto": "+7% de resistência a fogo",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "life",
+     "v": 19,
+     "texto": "+19 de vida máxima",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "armor",
+     "v": 17,
+     "texto": "+17 de armadura",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "gloves": {
+   "id": "v-luvas",
+   "base": "gauntlets",
+   "nome": "Manoplas",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "armor",
+     "v": 9,
+     "texto": "+9 de armadura",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resLight",
+     "v": 7,
+     "texto": "+7% de resistência a raio",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "life",
+     "v": 19,
+     "texto": "+19 de vida máxima",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "armor",
+     "v": 17,
+     "texto": "+17 de armadura",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "boots": {
+   "id": "v-botas",
+   "base": "greaves",
+   "nome": "Grevas",
+   "raridade": 2,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "armor",
+     "v": 8,
+     "texto": "+8 de armadura",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resFire",
+     "v": 7,
+     "texto": "+7% de resistência a fogo",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "life",
+     "v": 19,
+     "texto": "+19 de vida máxima",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "resCold",
+     "v": 13,
+     "texto": "+13% de resistência a frio",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "resLight",
+     "v": 13,
+     "texto": "+13% de resistência a raio",
+     "pct": true,
+     "fixo": false
+    }
+   ]
+  },
+  "belt": {
+   "id": "v-cinto",
+   "base": "leather_belt",
+   "nome": "Cinto de Couro",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "life",
+     "v": 20,
+     "texto": "+20 de vida máxima",
+     "pct": false,
+     "fixo": true
+    },
+    {
+     "stat": "resCold",
+     "v": 7,
+     "texto": "+7% de resistência a frio",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "life",
+     "v": 19,
+     "texto": "+19 de vida máxima",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "armor",
+     "v": 17,
+     "texto": "+17 de armadura",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "amulet": {
+   "id": "v-amuleto",
+   "base": "onyx_amulet",
+   "nome": "Amuleto de Ônix",
+   "raridade": 2,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "resAll",
+     "v": 7,
+     "texto": "+7% em todas as resistências",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "firePen",
+     "v": 7,
+     "texto": "ignora 7% da resistência a fogo",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "fireInc",
+     "v": 13,
+     "texto": "+13% de dano de fogo aumentado",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "resAll",
+     "v": 6,
+     "texto": "+6% em todas as resistências",
+     "pct": true,
+     "fixo": false
+    }
+   ]
+  },
+  "ring1": {
+   "id": "v-anel1",
+   "base": "iron_ring",
+   "nome": "Anel de Ferro",
+   "raridade": 1,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "resFire",
+     "v": 5,
+     "texto": "+5% de resistência a fogo",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "resFire",
+     "v": 15,
+     "texto": "+15% de resistência a fogo",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "life",
+     "v": 16,
+     "texto": "+16 de vida máxima",
+     "pct": false,
+     "fixo": false
+    }
+   ]
+  },
+  "ring2": {
+   "id": "v-anel2",
+   "base": "iron_ring",
+   "nome": "Anel de Ferro",
+   "raridade": 2,
+   "nivel": 14,
+   "afixos": [
+    {
+     "stat": "resFire",
+     "v": 9,
+     "texto": "+9% de resistência a fogo",
+     "pct": true,
+     "fixo": true
+    },
+    {
+     "stat": "lifeLeech",
+     "v": 0.8,
+     "texto": "0,8% do dano de ataque vira vida",
+     "pct": true,
+     "fixo": false
+    },
+    {
+     "stat": "lifeOnKill",
+     "v": 4,
+     "texto": "+4 de vida a cada abate",
+     "pct": false,
+     "fixo": false
+    },
+    {
+     "stat": "resCold",
+     "v": 13,
+     "texto": "+13% de resistência a frio",
+     "pct": true,
+     "fixo": false
+    }
+   ]
+  }
+ },
+ "antes": {
+  "dano": 110,
+  "vida": 1247,
+  "defesa": 4237,
+  "skills": [
+   {
+    "id": "cleave",
+    "nome": "Golpe Cortante",
+    "vaga": 0,
+    "rank": 5,
+    "ficha": 110,
+    "zona": 82,
+    "chefe": 64
+   },
+   {
+    "id": "whirlwind",
+    "nome": "Redemoinho",
+    "vaga": 1,
+    "rank": 5,
+    "ficha": 43,
+    "zona": 43,
+    "chefe": 43
+   },
+   {
+    "id": "warcry",
+    "nome": "Grito de Guerra",
+    "vaga": 2,
+    "rank": 2,
+    "ficha": null,
+    "zona": null,
+    "chefe": null
+   },
+   {
+    "id": null,
+    "nome": null,
+    "vaga": 3,
+    "rank": 0,
+    "ficha": null,
+    "zona": null,
+    "chefe": null
+   }
+  ],
+  "res": {
+   "fire": 56,
+   "cold": 53,
+   "light": 37
+  },
+  "ehpZona": 4759,
+  "recupera": 10.1
+ },
+ "pecas": [
+  {
+   "item": {
+    "id": "b-anel-frio",
+    "base": "iron_ring",
+    "nome": "Anel de Ferro",
+    "raridade": 2,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "resFire",
+      "v": 5,
+      "texto": "+5% de resistência a fogo",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "life",
+      "v": 22,
+      "texto": "+22 de vida máxima",
+      "pct": false,
+      "fixo": false
+     },
+     {
+      "stat": "resCold",
+      "v": 15,
+      "texto": "+15% de resistência a frio",
+      "pct": true,
+      "fixo": false
+     },
+     {
+      "stat": "resLight",
+      "v": 15,
+      "texto": "+15% de resistência a raio",
+      "pct": true,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": true,
+    "slot": "ring2",
+    "dps": 0,
+    "ehp": 0.10691527023837621,
+    "trocaAutomatica": true
+   },
+   "contra": [
+    {
+     "slot": "ring1",
+     "vestido": {
+      "id": "v-anel1",
+      "base": "iron_ring",
+      "nome": "Anel de Ferro",
+      "raridade": 1,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "resFire",
+        "v": 5,
+        "texto": "+5% de resistência a fogo",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "resFire",
+        "v": 15,
+        "texto": "+15% de resistência a fogo",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "life",
+        "v": 16,
+        "texto": "+16 de vida máxima",
+        "pct": false,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1253,
+      "defesa": 4423,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 43,
+        "zona": 43,
+        "chefe": 43
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 41,
+       "cold": 68,
+       "light": 52
+      },
+      "ehpZona": 4193,
+      "recupera": 10.1
+     }
+    },
+    {
+     "slot": "ring2",
+     "vestido": {
+      "id": "v-anel2",
+      "base": "iron_ring",
+      "nome": "Anel de Ferro",
+      "raridade": 2,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "resFire",
+        "v": 9,
+        "texto": "+9% de resistência a fogo",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "lifeLeech",
+        "v": 0.8,
+        "texto": "0,8% do dano de ataque vira vida",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "lifeOnKill",
+        "v": 4,
+        "texto": "+4 de vida a cada abate",
+        "pct": false,
+        "fixo": false
+       },
+       {
+        "stat": "resCold",
+        "v": 13,
+        "texto": "+13% de resistência a frio",
+        "pct": true,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1269,
+      "defesa": 4690,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 43,
+        "zona": 43,
+        "chefe": 43
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 52,
+       "cold": 55,
+       "light": 52
+      },
+      "ehpZona": 4668,
+      "recupera": 7.3
+     }
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "b-amuleto",
+    "base": "onyx_amulet",
+    "nome": "Amuleto de Ônix",
+    "raridade": 2,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "resAll",
+      "v": 7,
+      "texto": "+7% em todas as resistências",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "fireInc",
+      "v": 15,
+      "texto": "+15% de dano de fogo aumentado",
+      "pct": true,
+      "fixo": false
+     },
+     {
+      "stat": "physInc",
+      "v": 11,
+      "texto": "+11% de dano físico aumentado",
+      "pct": true,
+      "fixo": false
+     },
+     {
+      "stat": "resAll",
+      "v": 6,
+      "texto": "+6% em todas as resistências",
+      "pct": true,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": true,
+    "slot": "amulet",
+    "dps": 0.05091814293966346,
+    "ehp": 0,
+    "trocaAutomatica": true
+   },
+   "contra": [
+    {
+     "slot": "amulet",
+     "vestido": {
+      "id": "v-amuleto",
+      "base": "onyx_amulet",
+      "nome": "Amuleto de Ônix",
+      "raridade": 2,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "resAll",
+        "v": 7,
+        "texto": "+7% em todas as resistências",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "firePen",
+        "v": 7,
+        "texto": "ignora 7% da resistência a fogo",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "fireInc",
+        "v": 13,
+        "texto": "+13% de dano de fogo aumentado",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "resAll",
+        "v": 6,
+        "texto": "+6% em todas as resistências",
+        "pct": true,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 115,
+      "vida": 1247,
+      "defesa": 4237,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 115,
+        "zona": 82,
+        "chefe": 63
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 46,
+        "zona": 46,
+        "chefe": 46
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 56,
+       "cold": 53,
+       "light": 37
+      },
+      "ehpZona": 4759,
+      "recupera": 10.2
+     }
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "b-elmo",
+    "base": "iron_helm",
+    "nome": "Elmo de Ferro",
+    "raridade": 1,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "armor",
+      "v": 11,
+      "texto": "+11 de armadura",
+      "pct": false,
+      "fixo": true
+     },
+     {
+      "stat": "resCold",
+      "v": 7,
+      "texto": "+7% de resistência a frio",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "life",
+      "v": 20,
+      "texto": "+20 de vida máxima",
+      "pct": false,
+      "fixo": false
+     },
+     {
+      "stat": "armor",
+      "v": 17,
+      "texto": "+17 de armadura",
+      "pct": false,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": true,
+    "slot": "helm",
+    "dps": 0,
+    "ehp": 0.016049091338210975,
+    "trocaAutomatica": true
+   },
+   "contra": [
+    {
+     "slot": "helm",
+     "vestido": {
+      "id": "v-elmo",
+      "base": "iron_helm",
+      "nome": "Elmo de Ferro",
+      "raridade": 1,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "armor",
+        "v": 11,
+        "texto": "+11 de armadura",
+        "pct": false,
+        "fixo": true
+       },
+       {
+        "stat": "resCold",
+        "v": 7,
+        "texto": "+7% de resistência a frio",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "rankArea",
+        "v": 1,
+        "texto": "+1 nas skills de área",
+        "pct": false,
+        "fixo": false
+       },
+       {
+        "stat": "armor",
+        "v": 17,
+        "texto": "+17 de armadura",
+        "pct": false,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1267,
+      "defesa": 4305,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 4,
+        "ficha": 40,
+        "zona": 40,
+        "chefe": 40
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 56,
+       "cold": 53,
+       "light": 37
+      },
+      "ehpZona": 4836,
+      "recupera": 10.1
+     }
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "b-anel-vida",
+    "base": "iron_ring",
+    "nome": "Anel de Ferro",
+    "raridade": 1,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "resFire",
+      "v": 9,
+      "texto": "+9% de resistência a fogo",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "life",
+      "v": 21,
+      "texto": "+21 de vida máxima",
+      "pct": false,
+      "fixo": false
+     },
+     {
+      "stat": "resCold",
+      "v": 13,
+      "texto": "+13% de resistência a frio",
+      "pct": true,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": true,
+    "slot": "ring2",
+    "dps": 0,
+    "ehp": 0.016757139485485073,
+    "trocaAutomatica": false
+   },
+   "contra": [
+    {
+     "slot": "ring1",
+     "vestido": {
+      "id": "v-anel1",
+      "base": "iron_ring",
+      "nome": "Anel de Ferro",
+      "raridade": 1,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "resFire",
+        "v": 5,
+        "texto": "+5% de resistência a fogo",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "resFire",
+        "v": 15,
+        "texto": "+15% de resistência a fogo",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "life",
+        "v": 16,
+        "texto": "+16 de vida máxima",
+        "pct": false,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1252,
+      "defesa": 4266,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 43,
+        "zona": 43,
+        "chefe": 43
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 45,
+       "cold": 66,
+       "light": 37
+      },
+      "ehpZona": 4332,
+      "recupera": 10.1
+     }
+    },
+    {
+     "slot": "ring2",
+     "vestido": {
+      "id": "v-anel2",
+      "base": "iron_ring",
+      "nome": "Anel de Ferro",
+      "raridade": 2,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "resFire",
+        "v": 9,
+        "texto": "+9% de resistência a fogo",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "lifeLeech",
+        "v": 0.8,
+        "texto": "0,8% do dano de ataque vira vida",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "lifeOnKill",
+        "v": 4,
+        "texto": "+4 de vida a cada abate",
+        "pct": false,
+        "fixo": false
+       },
+       {
+        "stat": "resCold",
+        "v": 13,
+        "texto": "+13% de resistência a frio",
+        "pct": true,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1268,
+      "defesa": 4308,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 43,
+        "zona": 43,
+        "chefe": 43
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 56,
+       "cold": 53,
+       "light": 37
+      },
+      "ehpZona": 4839,
+      "recupera": 7.3
+     }
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "b-arma",
+    "base": "broadsword",
+    "nome": "Espada Larga",
+    "raridade": 2,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "critChanceInc",
+      "v": 17,
+      "texto": "+17% de chance de crítico aumentada",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "physInc",
+      "v": 39,
+      "texto": "+39% de dano físico aumentado",
+      "pct": true,
+      "fixo": false
+     },
+     {
+      "stat": "physAdd",
+      "v": 3.6,
+      "texto": "+3,6 de dano físico adicionado",
+      "pct": false,
+      "fixo": false
+     },
+     {
+      "stat": "fireInc",
+      "v": 14,
+      "texto": "+14% de dano de fogo aumentado",
+      "pct": true,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": true,
+    "slot": "weapon",
+    "dps": 0.06084196829616495,
+    "ehp": 0,
+    "trocaAutomatica": true
+   },
+   "contra": [
+    {
+     "slot": "weapon",
+     "vestido": {
+      "id": "v-arma",
+      "base": "broadsword",
+      "nome": "Espada Larga",
+      "raridade": 2,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "critChanceInc",
+        "v": 17,
+        "texto": "+17% de chance de crítico aumentada",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "physInc",
+        "v": 33,
+        "texto": "+33% de dano físico aumentado",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "physAdd",
+        "v": 3,
+        "texto": "+3 de dano físico adicionado",
+        "pct": false,
+        "fixo": false
+       },
+       {
+        "stat": "fireInc",
+        "v": 13,
+        "texto": "+13% de dano de fogo aumentado",
+        "pct": true,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 116,
+      "vida": 1247,
+      "defesa": 4237,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 116,
+        "zona": 87,
+        "chefe": 68
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 46,
+        "zona": 46,
+        "chefe": 46
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 56,
+       "cold": 53,
+       "light": 37
+      },
+      "ehpZona": 4759,
+      "recupera": 10.2
+     }
+    }
+   ]
+  },
+  {
+   "item": {
+    "id": "b-botas",
+    "base": "greaves",
+    "nome": "Grevas",
+    "raridade": 1,
+    "nivel": 14,
+    "afixos": [
+     {
+      "stat": "armor",
+      "v": 8,
+      "texto": "+8 de armadura",
+      "pct": false,
+      "fixo": true
+     },
+     {
+      "stat": "resFire",
+      "v": 7,
+      "texto": "+7% de resistência a fogo",
+      "pct": true,
+      "fixo": true
+     },
+     {
+      "stat": "life",
+      "v": 15,
+      "texto": "+15 de vida máxima",
+      "pct": false,
+      "fixo": false
+     },
+     {
+      "stat": "resCold",
+      "v": 11,
+      "texto": "+11% de resistência a frio",
+      "pct": true,
+      "fixo": false
+     }
+    ]
+   },
+   "jogoHoje": {
+    "melhor": false,
+    "slot": "boots",
+    "dps": 0,
+    "ehp": -0.07269294312013219,
+    "trocaAutomatica": false
+   },
+   "contra": [
+    {
+     "slot": "boots",
+     "vestido": {
+      "id": "v-botas",
+      "base": "greaves",
+      "nome": "Grevas",
+      "raridade": 2,
+      "nivel": 14,
+      "afixos": [
+       {
+        "stat": "armor",
+        "v": 8,
+        "texto": "+8 de armadura",
+        "pct": false,
+        "fixo": true
+       },
+       {
+        "stat": "resFire",
+        "v": 7,
+        "texto": "+7% de resistência a fogo",
+        "pct": true,
+        "fixo": true
+       },
+       {
+        "stat": "life",
+        "v": 19,
+        "texto": "+19 de vida máxima",
+        "pct": false,
+        "fixo": false
+       },
+       {
+        "stat": "resCold",
+        "v": 13,
+        "texto": "+13% de resistência a frio",
+        "pct": true,
+        "fixo": false
+       },
+       {
+        "stat": "resLight",
+        "v": 13,
+        "texto": "+13% de resistência a raio",
+        "pct": true,
+        "fixo": false
+       }
+      ]
+     },
+     "depois": {
+      "dano": 110,
+      "vida": 1243,
+      "defesa": 3929,
+      "skills": [
+       {
+        "id": "cleave",
+        "nome": "Golpe Cortante",
+        "vaga": 0,
+        "rank": 5,
+        "ficha": 110,
+        "zona": 82,
+        "chefe": 64
+       },
+       {
+        "id": "whirlwind",
+        "nome": "Redemoinho",
+        "vaga": 1,
+        "rank": 5,
+        "ficha": 43,
+        "zona": 43,
+        "chefe": 43
+       },
+       {
+        "id": "warcry",
+        "nome": "Grito de Guerra",
+        "vaga": 2,
+        "rank": 2,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       },
+       {
+        "id": null,
+        "nome": null,
+        "vaga": 3,
+        "rank": 0,
+        "ficha": null,
+        "zona": null,
+        "chefe": null
+       }
+      ],
+      "res": {
+       "fire": 56,
+       "cold": 51,
+       "light": 24
+      },
+      "ehpZona": 4744,
+      "recupera": 10.1
+     }
+    }
+   ]
+  }
+ ]
+}

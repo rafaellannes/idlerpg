@@ -2141,3 +2141,12 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   atrás do botão "Tentar mesmo assim" (1440 no Círculo X, 1024 do III ao X), e a nota do Covil saía cortada em 1366 e 1024.
   Agora o botão fica fora da área que rola e a nota aparece inteira. O teste `tests/browser/mapas-destino.test.tsx`
   cobre seis telas, os dez Círculos e a campanha. Detalhes e capturas: `docs/auditoria/2026-12-14-mapas-destino/`.
+- **F10, comparar itens (2026-12-14, branch `claude/f10-comparar`):** diagnóstico do "melhor" e esqueleto da
+  comparação lado a lado, para o usuário aprovar antes de qualquer código. Nada do jogo mudou.
+  - Diagnóstico e proposta: `docs/propostas/comparar-itens.md`; casos medidos em `docs/propostas/comparar-itens/casos.ts`
+    (saída em `casos-saida.txt`).
+  - Esqueleto: `docs/esqueletos/comparar-itens.html` (abre sem servidor); capturas em 1440, 1024 e 360 px em
+    `docs/esqueletos/comparar-itens/capturas/`, feitas por `capturar.cjs` com o ponteiro do Playwright (passar, clicar,
+    tocar). Nada sai da tela nem fica cortado nas três larguras; em 1440 a comparação cabe sem rolar.
+  - Próximo, se aprovado: os números novos no worker (`compareItem`, vetos na troca automática), com um teste que falha
+    por caso, e depois a tela.
