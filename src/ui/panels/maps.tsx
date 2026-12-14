@@ -6,13 +6,14 @@ import { fmt, names, t } from '../../i18n';
 import { MONSTER_ART } from '../../render/zoneArt';
 import { Bar, Brasas, Button, Choice, Numero, Toggle } from '../kit';
 import { dec1, roman } from '../format';
-import { dims, glyphIcon, itemIcon, matIcon, menuIcon, skillIcon } from '../icons';
+import { dims, GEM_ICON, glyphIcon, itemIcon, LOCK_ICON, matIcon, menuIcon, skillIcon } from '../icons';
+import { rovingIndex } from '../roving';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover } from '../touch';
 
 /**
  * Mapas (Tela do Herói), no desenho do esqueleto aprovado (docs/auditoria/2026-12-10-ui/prototipo-mapas): a rota do
- * Ato I no alto, o poço dos Círculos (10 anéis que descem) no centro, o destino escolhido à direita (chefe, ganhos,
+ * Ato I no alto, o poço dos Círculos (10 degraus que descem, esqueleto de 2026-12-14) no centro, o destino escolhido à direita (chefe, ganhos,
  * zonas do Círculo, checks em três ícones, Fervor em brasas e "Ir para cá"), os três números e, embaixo, o automático,
  * o Covil da Ruptura e a escolha das Rupturas (a antiga janela da Ruptura mora aqui). Tudo vem pronto do worker
  * (`maps`, com a pior resistência e o limite do Fervor por Círculo); a tela só desenha, escolhe o que mostrar e manda
@@ -26,8 +27,6 @@ const RUPTURE = ['enter', 'ignore'] as const;
 /** Posição das zonas na estrada (caixa de 620 × 150 do esqueleto), em fração da caixa. */
 const ROAD: readonly [number, number][] = [[50, 95], [170, 75], [290, 100], [410, 75], [530, 95]];
 const ROAD_PATH = 'M50 95 C110 60, 120 60, 170 75 S 250 120, 290 100 S 370 55, 410 75 S 490 115, 530 95';
-/** O poço: centro e tamanho de cada anel (I na borda, X no fundo), caixa de 620 × 432. */
-const PIT = { cx: 310, cy: 250, rx0: 290, drx: 25, ry: 0.42, dy: 13 };
 const RES_GLYPH: Record<string, string> = { resFire: 'fire', resCold: 'cold', resLight: 'light' };
 
 /** Onde a heroína está (o texto ao lado do nome da tela). */
@@ -171,19 +170,24 @@ function ringState(m: MapsView, n: number, checks: readonly CheckResult[]): 'atu
   return m.circlesUnlocked && checks.every((c) => c.ok) ? 'passa' : 'falha';
 }
 
+/** O ícone da regra de cada Círculo no degrau (glifos de src/assets/glyphs); o teste confere que toda regra tem um. */
+export const RULE_GLYPH: Readonly<Record<string, string>> = {
+  vengeful: 'fury', embers: 'fire', frost: 'cold', volatile: 'area', warded: 'shield', swift: 'speed', storm: 'light', inferno: 'fire', hunt: 'targets', doom: 'time',
+};
+
+/**
+ * O poço em degraus (esqueleto aprovado em 2026-12-14, docs/auditoria/2026-12-14-mapas/prototipo-poco, direção A): dez
+ * patamares que estreitam para baixo, um alvo inteiro por Círculo. Os anéis de antes se cobriam e o clique na frente de um
+ * escolhia outro. Cores separadas: brasa onde a heroína está, dourado no escolhido, bronze com o mouse, ciano no foco.
+ */
 function Pit({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (s: Sel) => void; tip: Tip }) {
-  const refs = useRef<(SVGEllipseElement | null)[]>([]);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const total = m.circles.length;
   const choose = (n: number) => onPick({ circle: n, zone: defaultZone(m, n, sel) });
-  const move = (n: number, dir: number) => {
-    const next = ((n - 1 + dir + m.circles.length) % m.circles.length) + 1;
-    choose(next);
-    refs.current[next - 1]?.focus();
+  const go = (n: number) => {
+    choose(n);
+    refs.current[n - 1]?.focus();
   };
-  const geo = (i: number) => {
-    const rx = PIT.rx0 - i * PIT.drx;
-    return { rx, ry: rx * PIT.ry, y: PIT.cy - 60 + i * PIT.dy };
-  };
-  const cur = m.choice.circle > 0 && !m.lair.pending ? geo(m.choice.circle - 1) : null;
   const card = (c: MapsView['circles'][number], at: DOMRect): Hover => {
     const best = m.fervor.byCircle.find((b) => b.n === c.n)?.best ?? 0;
     const failed = c.checks.filter((k) => !k.ok).length;
@@ -196,47 +200,36 @@ function Pit({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (s: Sel) 
   return (
     <section class={`mp-poco ${m.circlesUnlocked ? '' : 'fechado'}`} aria-labelledby="mp-poco-titulo">
       <h3 id="mp-poco-titulo">{t('maps.circles')}</h3>
-      <div class="mp-poco-arte">
-        <svg viewBox="0 0 620 432">
-          <defs>
-            <radialGradient id="mp-brilho"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55" /><stop offset=".5" stop-color="#b8361a" stop-opacity=".25" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
-          </defs>
-          <ellipse class="mp-fundo" cx={PIT.cx} cy={PIT.cy + 40} rx={90} ry={36} />
-          <g role="radiogroup" aria-label={t('maps.circles')}>
-            {m.circles.map((c, i) => {
-              const g = geo(i);
-              const on = sel.circle === c.n;
-              return (
-                <ellipse key={c.n} ref={(el) => { refs.current[i] = el; }} class={`mp-anel ${ringState(m, c.n, c.checks)} ${on ? 'on' : ''}`}
-                  cx={PIT.cx} cy={g.y} rx={g.rx} ry={g.ry} role="radio" aria-checked={on} tabIndex={on || (sel.circle === 0 && i === 0) ? 0 : -1}
-                  aria-label={t('maps.ring.aria', { n: roman(c.n), level: c.level })}
-                  onClick={() => choose(c.n)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(c.n, 1); }
-                    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(c.n, -1); }
-                    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(c.n); }
-                  }}
-                  {...hoverProps(tip, (at) => card(c, at))} />
-              );
-            })}
-          </g>
-          {/* os números por cima de todos os anéis, na borda esquerda de cada um, para não se esconderem */}
-          {m.circles.map((c, i) => {
-            const g = geo(i);
-            return <text key={c.n} class={`mp-romano ${ringState(m, c.n, c.checks)} ${sel.circle === c.n ? 'on' : ''}`} x={PIT.cx - g.rx} y={g.y + 5} aria-hidden="true">{roman(c.n)}</text>;
-          })}
-        </svg>
-        {cur ? (
-          <img class="mp-elmo" src={menuIcon('character')} alt="" {...dims(menuIcon('character'))} title={t('maps.pit.here')}
-            style={{ left: `${((PIT.cx + 60) / 620) * 100}%`, top: `${((cur.y + cur.ry - 2) / 432) * 100}%` }} />
-        ) : null}
-      </div>
-      {/* no celular em pé, os anéis ficam finos demais para o dedo: uma fileira de botões com os mesmos Círculos */}
-      <div class="mp-poco-dedo">
-        {m.circles.map((c) => (
-          <button key={c.n} type="button" class={`${ringState(m, c.n, c.checks)} ${sel.circle === c.n ? 'on' : ''}`} aria-pressed={sel.circle === c.n}
-            aria-label={t('maps.ring.aria', { n: roman(c.n), level: c.level })} onClick={() => choose(c.n)}>{roman(c.n)}</button>
-        ))}
+      <div class="mp-degraus" role="radiogroup" aria-labelledby="mp-poco-titulo" style={{ '--n': String(total) }}>
+        {m.circles.map((c, i) => {
+          const on = sel.circle === c.n;
+          const state = ringState(m, c.n, c.checks);
+          const failed = c.checks.filter((k) => !k.ok).length;
+          const status = !m.circlesUnlocked ? 'locked' : state === 'atual' ? 'here' : failed ? 'fail' : 'pass';
+          const glyph = c.rule ? glyphIcon(RULE_GLYPH[c.rule] ?? '') : undefined;
+          const rule = c.rule ? t(`rule.${c.rule}`) : '';
+          return (
+            <button key={c.n} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={on}
+              tabIndex={on || (sel.circle === 0 && i === 0) ? 0 : -1} class={`mp-degrau ${state} ${on ? 'on' : ''}`} style={{ '--i': String(i) }}
+              aria-label={[t('maps.circle', { n: roman(c.n) }), t('maps.step.level', { level: c.level }), ...(rule ? [rule] : []), t(`maps.step.aria.${status}`, { n: failed })].join(', ')}
+              onClick={() => choose(c.n)}
+              onKeyDown={(e) => {
+                const next = rovingIndex(e.key, i, total);
+                if (next !== null) { e.preventDefault(); go(next + 1); }
+              }}
+              {...hoverProps(tip, (at) => card(c, at))}>
+              <span class="mp-degrau-rom" aria-hidden="true">{roman(c.n)}</span>
+              <span class="mp-degrau-nv num" aria-hidden="true">{t('maps.step.level', { level: c.level })}</span>
+              {glyph ? <img class="mp-degrau-gl" src={glyph} alt="" {...dims(glyph)} /> : <span aria-hidden="true" />}
+              <span class="mp-degrau-regra" aria-hidden="true">{rule}</span>
+              <span class={`mp-degrau-est ${status}`} aria-hidden="true">
+                <img src={status === 'locked' ? LOCK_ICON : status === 'fail' ? GEM_ICON.alerta : GEM_ICON.bom} alt="" />
+                {t(`maps.step.${status}`, { n: failed })}
+              </span>
+              {status === 'here' ? <img class="mp-elmo" src={menuIcon('character')} alt="" {...dims(menuIcon('character'))} /> : null}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -264,11 +257,13 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
   const closed = circle ? !m.circlesUnlocked : card.state === 'locked' || card.state === 'soon';
   const go = () => {
     const send = async () => { const r = await act({ type: 'selectMap', zone: card.zone, circle: sel.circle }); if (r.ok) sfx?.play('click'); };
-    if (failed > 0) askConfirm(t('maps.risk', { n: failed }), () => void send()); // RF-42: aviso antes de entrar sem o check
+    // RF-42: aviso antes de entrar sem o check; o jogador sempre pode tentar, e a confirmação diz o que o automático faz depois das mortes
+    if (failed > 0) askConfirm(t('maps.risk', { n: failed, auto: t(`maps.risk.${m.autoMode}`, { k: m.fallbackAfter }) }), () => void send());
     else void send();
   };
   const goText = closed ? t(card.state === 'soon' || m.circlesSoon ? 'maps.go.soon' : 'maps.go.locked') : here ? t('maps.go.here')
-    : failed === 1 ? t('maps.go.fail1') : failed > 1 ? t('maps.go.failN', { n: failed }) : t('maps.go');
+    : failed > 0 ? t('maps.go.try') : t('maps.go');
+  const risk = failed > 0 && !closed && !here ? t(failed === 1 ? 'maps.go.risk1' : 'maps.go.riskN', { n: failed }) : null;
   const fervor = circle && m.fervor.unlocked ? m.fervor.byCircle.find((b) => b.n === circle.n) ?? null : null;
   return (
     <section class="mp-destino" aria-labelledby="mp-destino-titulo">
@@ -305,7 +300,9 @@ function Destination({ m, sel, onPick, tip }: { m: MapsView; sel: Sel; onPick: (
       {circle && !m.circlesUnlocked ? <p class="mp-nota">{t(m.circlesSoon ? 'maps.circlesSoon' : 'maps.dest.circlesLocked')}</p> : null}
       {!circle ? <p class="mp-nota">{destNote(card)}</p> : null}
       {circle && fervor ? <FervorBlock m={m} n={circle.n} f={fervor} /> : null}
-      <button type="button" class={`mp-ir ${here ? 'aqui' : failed && !closed ? 'aviso' : ''}`} disabled={here || closed} onClick={go}>{goText}</button>
+      <button type="button" class={`mp-ir ${here ? 'aqui' : failed && !closed ? 'aviso' : ''}`} disabled={here || closed} onClick={go}>
+        {risk ? <><span>{goText}</span><small class="mp-ir-risco">{risk}</small></> : goText}
+      </button>
     </section>
   );
 }
@@ -419,7 +416,7 @@ function Base({ state, m }: { state: StateSnapshot; m: MapsView }) {
     <section class="mp-base" aria-label={t('maps.autoTitle')}>
       <div class="mp-coluna mp-auto">
         <h3>{t('maps.autoTitle')}</h3>
-        <Choice label={t('maps.autoTitle')} value={m.autoMode} options={AUTO_MODES} text={(k) => t(`maps.autoShort.${k}`)} name={(k) => t(`maps.autoDesc.${k}`)}
+        <Choice label={t('maps.autoTitle')} value={m.autoMode} options={AUTO_MODES} text={(k) => t(`maps.autoShort.${k}`)} name={(k) => t(`maps.autoDesc.${k}`, { k: m.fallbackAfter })}
           onChange={(mode) => void act({ type: 'setAutoMode', mode })} />
       </div>
       <div class="mp-coluna mp-covil">

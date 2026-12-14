@@ -9,7 +9,8 @@ import { roman } from '../../../src/ui/format';
 import { DATA } from '../../../src/sim/data';
 import { Game, newGameState } from '../../../src/sim/game';
 import { buildState } from '../../../src/sim/snapshot';
-import { MapsPanel, mapsSubtitle } from '../../../src/ui/panels/maps';
+import { GLYPH_ICON } from '../../../src/ui/icons';
+import { MapsPanel, mapsSubtitle, RULE_GLYPH } from '../../../src/ui/panels/maps';
 import { RuntimeProvider, type GameClient } from '../../../src/ui/runtime';
 
 afterEach(() => cleanup());
@@ -110,7 +111,7 @@ describe('MapsPanel: destino', () => {
 
     // Assert
     expect(screen.getByRole('heading', { name: 'Círculo X' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Ir para cá \(\d checks? falhando\)/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Tentar mesmo assim.*A build falha em \d+ checks?: risco de morrer/ })).toBeTruthy();
   });
 
   it('mostra a chance de Abrasado do chefe do destino que vem do worker', () => {
@@ -240,6 +241,35 @@ describe('MapsPanel: Covil e Rupturas (antiga janela da Ruptura)', () => {
   });
 });
 
+describe('MapsPanel: poço em degraus', () => {
+  it('toda regra de Círculo dos dados tem ícone no degrau, e o ícone existe', () => {
+    // Arrange
+    const rules = DATA.circleRules.byCircle;
+
+    // Act
+    const missing = rules.filter((r) => !RULE_GLYPH[r] || !GLYPH_ICON[RULE_GLYPH[r]]);
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
+  it('cada degrau diz no nome o Círculo, o nível, a regra e o estado da build, e só o escolhido fica marcado', () => {
+    // Arrange
+    const { state } = hero({ circles: true });
+    renderMaps(state, fakeClient().client);
+
+    // Act
+    const radios = screen.getAllByRole('radio', { name: /^Círculo / });
+
+    // Assert
+    expect(radios).toHaveLength(10);
+    expect(radios.filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.getAttribute('aria-label'))).toEqual([
+      expect.stringMatching(/^Círculo II, nível \d+, .+, a heroína está aqui$/),
+    ]);
+    expect(radios.every((r) => /^Círculo [IVX]+, nível \d+, [^,]+, (a heroína está aqui|a build passa nos checks|a build falha em \d+ check\(s\))$/.test(r.getAttribute('aria-label') ?? ''))).toBe(true);
+  });
+});
+
 describe('textos montados em tempo de execução', () => {
   it('toda chave de estado, check, modo e escolha da tela existe em pt-BR', () => {
     // Arrange
@@ -251,6 +281,8 @@ describe('textos montados em tempo de execução', () => {
       'maps.checkHelp.life', 'maps.checkHelp.dps',
       ...['advance', 'repeat'].flatMap((k) => [`maps.autoShort.${k}`, `maps.autoDesc.${k}`]),
       ...['enter', 'ignore'].flatMap((k) => [`maps.rupture.${k}`, `maps.rupture.desc.${k}`]),
+      ...['here', 'pass', 'fail', 'locked'].flatMap((k) => [`maps.step.${k}`, `maps.step.aria.${k}`]),
+      ...['advance', 'repeat'].map((k) => `maps.risk.${k}`),
     ];
 
     // Act / Assert

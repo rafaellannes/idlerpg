@@ -2334,31 +2334,51 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mp-zona:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .mp-zona-nome { position: absolute; top: 62px; white-space: nowrap; font: var(--fs-m) var(--t-titulo); color: var(--pedra); pointer-events: none; }
 .mp-zona .mp-elmo { left: 52px; top: 10px; width: 28px; }
-/* o poço: dez anéis que descem; o elmo marca onde a heroína está */
-.mp-poco { grid-area: poco; min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.mp-poco-arte { position: relative; min-height: 0; aspect-ratio: 620 / 432; max-height: 100%; max-width: 100%; justify-self: center; height: 100%; }
-.mp-poco-arte svg { display: block; width: 100%; height: 100%; }
-.mp-fundo { fill: url(#mp-brilho); }
-.mp-anel { fill: none; stroke: #2e2440; stroke-width: 15; cursor: pointer; transition: stroke 0.15s; }
-.mp-anel.passa { stroke: #6a2a10; }
-.mp-anel.atual { stroke: var(--brasa); filter: drop-shadow(0 0 8px #f07a24); }
-.mp-anel.falha { stroke: #1d1726; }
-.mp-anel.on { stroke: #ffc04a; }
-.mp-anel:hover { stroke: var(--bronze); }
-.mp-anel:focus-visible { outline: none; stroke: var(--cyan); }
-.mp-romano { font: 700 var(--fs-m) var(--t-titulo); fill: var(--pedra); pointer-events: none; text-anchor: middle; paint-order: stroke; stroke: #0e0c12; stroke-width: 4px; }
-.mp-romano.passa { fill: var(--bronze); } .mp-romano.atual, .mp-romano.on { fill: #ffc04a; }
-.mp-poco.fechado .mp-anel:not(.on) { stroke: #1d1726; stroke-dasharray: 3 9; }
+/* o poço em degraus (esqueleto de 2026-12-14, direção A): dez patamares que estreitam para baixo, um alvo inteiro por
+   Círculo. Brasa onde a heroína está, dourado no escolhido (fica com o mouse em cima e com o foco), bronze com o mouse,
+   ciano no foco. À direita sobra lugar para o elmo. */
+.mp-poco { grid-area: poco; min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+  container: mp-poco / inline-size; }
+.mp-degraus { position: relative; min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-rows: repeat(var(--n), minmax(28px, 40px));
+  align-content: start; gap: 3px; padding: 4px 32px 34px 4px; }
+.mp-degraus::after { content: ''; position: absolute; left: 28%; right: 32%; bottom: 0; height: 48px; pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 50% 30%, #ffb04a77, #b8361a33 55%, transparent 75%); }
+.mp-degrau { --b: 2px; position: relative; min-width: 0; margin-inline: calc(var(--i) * 1.8%); display: grid; align-items: center; column-gap: 8px;
+  grid-template-columns: 2.6em 4.6em 28px minmax(0, 1fr) auto; padding: 0 10px 0 4px; text-align: left; cursor: pointer; color: var(--osso);
+  background: linear-gradient(#1a1422, #110d17); border: 2px solid #3b3248; border-top-color: #4a3d5c; border-radius: 0; transition: border-color 0.12s; }
+.mp-degrau-rom { font: 700 var(--fs-l)/1 var(--t-titulo); color: var(--pedra); text-align: center; }
+.mp-degrau-nv { font: var(--fs-m) var(--t-titulo); color: var(--pedra); white-space: nowrap; }
+.mp-degrau-gl { width: auto; height: 28px; max-height: 100%; justify-self: center; image-rendering: pixelated; opacity: 0.8; }
+.mp-degrau-regra { font: var(--fs-m) var(--t-titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-degrau-est { display: flex; align-items: center; gap: 6px; font: var(--fs-s) var(--t-titulo); white-space: nowrap; }
+.mp-degrau-est img { width: 16px; height: 16px; image-rendering: pixelated; }
+.mp-degrau-est.pass { color: #7cf08a; } .mp-degrau-est.fail { color: #ff8a7a; } .mp-degrau-est.here { color: #ffb070; } .mp-degrau-est.locked { color: var(--pedra); }
+.mp-degrau.atual { border-color: var(--brasa); box-shadow: 0 0 10px #f07a2455, inset 0 0 14px #f07a2433; }
+.mp-degrau.atual .mp-degrau-rom { color: var(--brasa); }
+.mp-degrau:hover:not(.on) { border-color: var(--bronze); }
+.mp-degrau:hover .mp-degrau-gl { opacity: 1; }
+.mp-degrau.on { border-color: #ffc04a; background: linear-gradient(#3a2410, #1d120a); box-shadow: 0 0 14px #ffc04a66, inset 0 0 0 2px #ffc04a44; }
+.mp-degrau.on .mp-degrau-rom, .mp-degrau.on .mp-degrau-nv { color: #ffc04a; }
+.mp-degrau:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mp-poco.fechado .mp-degrau:not(.on) { border-style: dashed; }
 .mp-elmo { position: absolute; width: 36px; height: auto; transform: translate(-50%, -100%); pointer-events: none; image-rendering: pixelated;
   filter: drop-shadow(0 0 6px #ffc04a); animation: mp-flutua 1.2s ease-in-out infinite alternate; }
 @keyframes mp-flutua { to { transform: translate(-50%, -112%); } }
-@media (prefers-reduced-motion: reduce) { .mp-elmo { animation: none; } .mp-anel { transition: none; } }
+.mp-degrau .mp-elmo { left: calc(100% + 4px); top: 50%; width: 24px; transform: translateY(-50%); filter: drop-shadow(0 0 6px #f07a24); animation-name: mp-flutua-lado; }
+@keyframes mp-flutua-lado { to { transform: translateY(-62%); } }
+@media (pointer: coarse) { .mp-degraus { grid-template-rows: repeat(var(--n), 44px); } }
+/* poço estreito (tablet deitado, celular): o funil afina menos e o nome da regra sai (o ícone fica; o nome está na carta e no
+   destino), senão "falha em 5" passava da borda do degrau em 1024 × 768 */
+@container mp-poco (max-width: 440px) {
+  .mp-degrau { margin-inline: calc(var(--i) * 0.8%); grid-template-columns: 2.2em 4.2em 28px minmax(0, 1fr) auto; column-gap: 6px; padding-right: 8px; }
+  .mp-degrau-regra { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .mp-elmo { animation: none; } .mp-degrau { transition: none; } }
 /* o subtítulo (onde a heroína está) corta com reticências em vez de empurrar o Fechar para fora da tela */
 .tela-maps .tela-topo h2 { flex: none; overflow: visible; }
 .tela-maps .tela-sub { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* em pé, o nome da tela fica inteiro; o subtítulo quebra em até duas linhas menores */
 .retrato .tela-maps .tela-sub { white-space: normal; font-size: var(--fs-s); line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.mp-poco-dedo { display: none; }
 /* o destino escolhido */
 .mp-destino { grid-area: destino; align-self: center; height: min(100%, 660px); min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
   background: #120e18; border: 2px solid #3b3248; }
@@ -2403,7 +2423,8 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .mp-regra { margin: 0; padding: 4px 8px; font: var(--fs-m)/1.3 var(--t-texto); color: #ffd9b8; background: #2a1408; border-left: 3px solid var(--brasa); }
 .mp-ir { position: sticky; bottom: 0; z-index: 1; margin-top: auto; flex: none; min-height: 50px; padding: 6px 12px; cursor: pointer; font: 700 var(--fs-xl) var(--t-titulo); color: #ffc04a; background: #2a1408;
   border: 2px solid var(--brasa); box-shadow: 0 0 12px #f07a2455; }
-.mp-ir.aviso { border-color: #ff7a6a; }
+.mp-ir.aviso { border-color: #ff7a6a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.1; }
+.mp-ir-risco { font: 400 var(--fs-s)/1.2 var(--t-titulo); color: #ffb0a6; }
 .mp-ir:hover:not(:disabled) { background: #3a1c0c; }
 .mp-ir:disabled { cursor: default; color: var(--pedra); background: #15111b; border-color: #3b3248; box-shadow: none; }
 .retrato .mp-ir { position: static; }
@@ -2462,7 +2483,7 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
   .mapas { grid-template-columns: minmax(0, 1fr) 220px; }
   .mp-mesa { grid-template-columns: minmax(0, 1fr) 330px; padding-left: 12px; }
 }
-/* em pé: números numa fileira, a rota, o poço com a fileira de Círculos para o dedo, o destino e a base em coluna */
+/* em pé: números numa fileira, a rota, o poço em degraus de 44 px, o destino e a base em coluna */
 .retrato .tela-corpo.tela-cheia.janela-maps > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
 .retrato .mapas { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "numeros" "mesa" "base"; }
 .retrato .mp-mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "rota" "poco" "destino"; padding: 6px 8px; row-gap: 10px; }
@@ -2470,18 +2491,25 @@ button.cr-afixo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 
 .retrato .mp-zona b { font-size: var(--fs-l); }
 .retrato .mp-zona-nome { display: none; }
 .retrato .mp-zona .mp-elmo { left: 40px; top: 8px; width: 22px; }
-.retrato .mp-poco-arte { height: auto; width: 100%; max-width: 520px; }
 .retrato .mp-estrada { margin-inline: auto; }
-.retrato .mp-poco-dedo { width: 100%; max-width: 520px; justify-self: center; }
-.retrato .mp-elmo { width: 28px; }
-.retrato .mp-poco-dedo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
-.retrato .mp-poco-dedo button { --b: 2px; position: relative; min-height: 44px; font: 700 var(--fs-l) var(--t-titulo); color: var(--pedra); border: 2px solid transparent; }
-.retrato .mp-poco-dedo button.passa { color: var(--bronze); }
-.retrato .mp-poco-dedo button.atual, .retrato .mp-poco-dedo button.on { color: #ffc04a; }
-.retrato .mp-poco-dedo button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.retrato .mp-degraus { grid-template-rows: repeat(var(--n), 44px); overflow: visible; padding-right: 30px; }
 .retrato .mp-destino { height: auto; overflow: visible; }
 .retrato .mp-base { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 8px 14px; }
 .retrato .mp-covil-grade { grid-template-columns: minmax(0, 1fr); }
+/* celular deitado (até 900 px de largura, sem ser .retrato): as colunas fixas do computador (números 300 px, destino
+   370 px) deixavam uns 40 px para o poço e os degraus ficavam com 16 px. A janela rola, o poço e o destino ficam lado a
+   lado embaixo da rota, e os números e a base vêm depois. */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root:not(.retrato) .tela-corpo.tela-cheia.janela-maps > .janela-corpo { overflow-y: auto; overflow-x: hidden; }
+  :root:not(.retrato) .mapas { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "mesa" "numeros" "base"; }
+  :root:not(.retrato) .mp-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "rota rota" "poco destino";
+    padding: 6px 8px; column-gap: 10px; }
+  :root:not(.retrato) .mp-estrada { max-width: 460px; margin-inline: auto; }
+  :root:not(.retrato) .mp-degraus { overflow: visible; }
+  :root:not(.retrato) .mp-destino { height: auto; overflow: visible; align-self: start; }
+  :root:not(.retrato) .mp-ir { position: static; }
+  :root:not(.retrato) .mapas .numeros { flex-direction: row; justify-content: space-around; padding: 6px 4px; }
+}
 
 /* ══════════════════ Filtro (Tela do Herói), no desenho do esqueleto aprovado ══════════════════
    docs/auditoria/2026-12-10-ui/prototipo-filtro: os filtros prontos ao lado do título, as regras como portões, os
@@ -2887,13 +2915,13 @@ button.ins-encaixe { cursor: pointer; }
    Choice e Stepper do kit, os Círculos para o dedo dos Mapas e as fichas das Opções: o mesmo ferro do lote C a 2×, numa
    camada atrás (::before) que cobre a caixa toda, borda transparente incluída (--b). O tamanho fica o de antes: onde havia
    borda de 2 px ela ficou transparente; a divisória de 1 px da escolha virou vão. O escolhido fica aceso (botao-aceso). */
-:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha) { isolation: isolate; background: none; border-color: transparent; border-radius: 0; }
-:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha)::before {
+:is(.escolha button, .passo button, .op-ficha) { isolation: isolate; background: none; border-color: transparent; border-radius: 0; }
+:is(.escolha button, .passo button, .op-ficha)::before {
   content: ''; position: absolute; inset: calc(-1 * var(--b, 0px)); z-index: -1; pointer-events: none;
   border: 14px solid transparent; border-image: url('../assets/ui/botao.png') 7 fill / 14px / 0 stretch; image-rendering: pixelated; }
-:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha):hover:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-claro.png'); }
-:is(.escolha button, .passo button, .mp-poco-dedo button, .op-ficha):active:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
-:is(.escolha button.on, .mp-poco-dedo button.on, .op-ficha.on)::before { border-image-source: url('../assets/ui/botao-aceso.png'); }
+:is(.escolha button, .passo button, .op-ficha):hover:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-claro.png'); }
+:is(.escolha button, .passo button, .op-ficha):active:not(:disabled, .on)::before { border-image-source: url('../assets/ui/botao-baixo.png'); }
+:is(.escolha button.on, .op-ficha.on)::before { border-image-source: url('../assets/ui/botao-aceso.png'); }
 .passo button:disabled::before { border-image-source: url('../assets/ui/botao-off.png'); }
 /* no toque, as zonas do Círculo nos Mapas também com 44 px (a regra própria de 38 e 32 px ganhava da regra geral da escolha) */
 @media (pointer: coarse) { .mp-zonas .escolha button { min-height: 44px; } }

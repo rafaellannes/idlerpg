@@ -402,6 +402,8 @@ export interface MapsView {
   bonusGain: { quant: number; rarity: number };
   choice: { zone: string; circle: number };
   autoMode: 'repeat' | 'advance';
+  /** Mortes seguidas no mesmo destino até o modo avançar recuar (Fervor, depois Círculo); no repetir ela fica. */
+  fallbackAfter: number;
   /** `auto`: o modo avançar entra sozinho no Covil (quando passa nos checks); `wait`: mapas até ele poder voltar. */
   lair: { shards: number; hearts: number; cost: number; pending: boolean; level: number; checks: CheckResult[]; auto: boolean; wait: number; unique: UniqueOdds | null };
   bonusZone: string;

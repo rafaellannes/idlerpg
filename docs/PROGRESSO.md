@@ -2106,3 +2106,19 @@ Branch `claude/f10-equip-baixo`, sobre o master `32934eff`. Evidência em `docs/
   - Manter: quando uma etapa mudar, editar o HTML (`docs/PUBLICAR.md` → Roadmap).
   - "Agora" conferido contra o que a versão de teste entrega em 1 a 3 h (`alcance.ts`, na pasta das capturas): só os
     Círculos até o V e o rank de skill mudaram de texto; o resto da lista aparece nas primeiras horas.
+- **F10c, escolha do Círculo nos Mapas (2026-12-14, branch `claude/f10c-mapas-piso`):**
+  - **Causa:**
+    - os anéis do poço se cobriam: a 1440 px, 63 de 240 pontos caíam no Círculo errado;
+    - o dourado da escolha sumia com o mouse em cima ou com o foco;
+    - em 1024×768 o poço cobria o destino (a coluna não tinha `grid-template-columns`);
+    - em pé, cada Círculo aparecia em dois controles.
+  - **Mudou:**
+    - o poço virou dez degraus (esqueleto aprovado, direção A), com teclado completo e 44 px no toque;
+    - com a build falhando, o botão diz "Tentar mesmo assim" e o risco de morrer, e a confirmação conta o recuo do
+      automático (o número de mortes vem do worker);
+    - o celular deitado ganhou um arranjo próprio (o poço tinha 40 px).
+  - **Varredura dos seletores:** `tests/browser/selecao.test.tsx`, 9 telas em 1440 e 360. Achou as vistas da Bolsa e os
+    ramos dos Talentos sem setas e com uma parada de Tab por aba; os dois foram corrigidos.
+  - **axe-core 4.13:** nenhuma violação nos Mapas de 1440 a 360. O `@axe-core/cli` não roda aqui (ChromeDriver × Chrome
+    158).
+  - Detalhes, capturas de antes e depois, e o que fica para depois: `docs/auditoria/2026-12-14-mapas/README.md`.

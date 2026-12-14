@@ -32,8 +32,8 @@ const TELAS = [
   { tela: '768', w: 768, h: 1024 },
   { tela: '360', w: 360, h: 780 },
 ];
-/** Tudo o que leva a peça: as escolhas e os passos do kit, os Círculos para o dedo dos Mapas e as fichas das Opções. */
-const PECAS = '.escolha button, .passo button, .mp-poco-dedo button, .op-ficha';
+/** Tudo o que leva a peça: as escolhas e os passos do kit e as fichas das Opções (os degraus dos Mapas não usam a peça). */
+const PECAS = '.escolha button, .passo button, .op-ficha';
 
 const TELAS_DO_JOGO: { nome: string; id: TabId; Panel: ComponentType<{ state: StateSnapshot }>; state: () => StateSnapshot; min: number }[] = [
   { nome: 'mapas', id: 'maps', Panel: MapsPanel, state: circlesState, min: 4 },

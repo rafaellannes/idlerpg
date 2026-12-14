@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oathbrand: esqueleto do Poço dos Círculos</title>
+<style>
+@font-face { font-family: 'Jacquard 12'; src: url('{{font:jacquard12}}') format('woff2'); }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-400}}') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Alegreya SC'; src: url('{{font:alegreya-sc-700}}') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Alegreya'; src: url('{{font:alegreya-400}}') format('woff2'); }
+:root { --osso: #e8d8bc; --bronze: #c4894a; --brasa: #f07a24; --ouro: #ffc04a; --pedra: #9a8aa6; --fundo: #0e0c12;
+  --bom: #7cf08a; --ruim: #ff7a6a; --foco: #6fe3ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--fundo); color: var(--osso); font: 16px/1.3 'Alegreya', Georgia, serif; }
+body { background: radial-gradient(ellipse 40% 50% at 30% 70%, #3a160c 0%, #1b1012 45%, var(--fundo) 80%) fixed; }
+img { image-rendering: pixelated; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 18px 28px 6px; }
+header h1 { margin: 0; font: 400 48px/1 'Jacquard 12'; color: var(--ouro); text-shadow: 0 3px 0 #3a1a10, 0 0 18px #f07a2455; }
+.direcoes { display: flex; gap: 6px; }
+.direcoes button { height: 40px; padding: 0 16px; background: #0e0c12; border: 2px solid #3b3248; font: 16px 'Alegreya SC'; cursor: pointer; }
+.direcoes button[aria-pressed='true'] { border-color: var(--ouro); color: var(--ouro); box-shadow: inset 0 0 10px #ffc04a33; }
+.direcoes button:hover { border-color: var(--bronze); }
+.direcoes button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.nota { font: 14px 'Alegreya'; color: var(--pedra); max-width: 520px; }
+
+main { display: grid; grid-template-columns: minmax(0, 620px) 370px; gap: 20px; padding: 10px 28px 28px; align-items: start; }
+h2 { margin: 0 0 8px; font: 400 26px 'Jacquard 12'; color: var(--bronze); }
+
+/* ===== A · Degraus: dez patamares que estreitam para baixo, um alvo por Círculo ===== */
+.degraus { position: relative; display: grid; gap: 3px; padding: 6px 0 46px; }
+.degraus::after { /* o fundo do poço: só luz, o brilho que já existe na tela */
+  content: ''; position: absolute; left: 25%; right: 25%; bottom: 0; height: 60px; pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 50% 30%, #ffb04a88, #b8361a33 55%, transparent 75%); }
+.degrau { position: relative; height: 40px; margin-inline: calc(var(--i) * 2%); display: grid; align-items: center; gap: 10px;
+  grid-template-columns: 46px 74px 28px minmax(0, 1fr) auto; padding: 0 12px 0 6px; text-align: left; cursor: pointer;
+  background: linear-gradient(#1a1422, #110d17); border: 2px solid #3b3248; border-top-color: #4a3d5c; }
+.degrau .rom { font: 700 20px/1 'Alegreya SC'; color: var(--pedra); text-align: center; }
+.degrau .nv { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.degrau .gl { width: 28px; height: 28px; object-fit: contain; object-position: center; opacity: .75; }
+.degrau .regra { font: 15px 'Alegreya SC'; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.degrau .est { display: flex; align-items: center; gap: 6px; font: 14px 'Alegreya SC'; white-space: nowrap; }
+.degrau .est img { width: 16px; height: 16px; }
+.degrau.passa .est { color: var(--bom); }
+.degrau.falha .est { color: var(--ruim); }
+.degrau.falha .rom, .degrau.falha .nv { color: #6e5f80; }
+/* onde a heroína está: brasa (cor e brilho próprios, nunca o dourado da escolha) */
+.degrau.atual { border-color: var(--brasa); box-shadow: 0 0 10px #f07a2455, inset 0 0 14px #f07a2433; }
+.degrau.atual .rom { color: var(--brasa); }
+/* o escolhido: dourado, e a borda dupla segue visível com o mouse em cima ou com o foco */
+.degrau[aria-checked='true'] { border-color: var(--ouro); background: linear-gradient(#3a2410, #1d120a); box-shadow: 0 0 14px #ffc04a66, inset 0 0 0 2px #ffc04a44; }
+.degrau[aria-checked='true'] .rom, .degrau[aria-checked='true'] .nv { color: var(--ouro); }
+.degrau[aria-checked='true']::before { content: ''; position: absolute; left: -14px; top: 50%; translate: 0 -50%;
+  border: 8px solid transparent; border-left-color: var(--ouro); filter: drop-shadow(0 0 4px #ffc04a); }
+.degrau:hover:not([aria-checked='true']) { border-color: var(--bronze); }
+.degrau:hover .gl { opacity: 1; }
+/* foco: contorno ciano por fora, separado da cor da escolha */
+.degrau:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+.elmo { position: absolute; right: -40px; top: 50%; width: 24px; height: 36px; translate: 0 -55%; pointer-events: none;
+  filter: drop-shadow(0 0 6px #f07a24); animation: flutua 1.2s ease-in-out infinite alternate; }
+@keyframes flutua { to { translate: 0 -68%; } }
+@media (prefers-reduced-motion: reduce) { .elmo, .anel-elmo { animation: none; } }
+
+/* ===== B · Anéis separados: o mesmo poço, com os anéis afastados (nenhum cobre o outro) ===== */
+.anel-arte { position: relative; aspect-ratio: 620 / 370; width: 100%; }
+.anel-arte svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
+.b-anel { fill: none; stroke: #2e2440; stroke-width: 9; pointer-events: none; }
+.b-anel.passa { stroke: #5a2a14; } .b-anel.falha { stroke: #1d1726; }
+.b-anel.atual { stroke: var(--brasa); filter: drop-shadow(0 0 6px #f07a24); }
+.b-hover { fill: none; stroke: var(--bronze); stroke-width: 9; pointer-events: none; opacity: 0; }
+.b-sel { fill: none; stroke: var(--ouro); stroke-width: 5; pointer-events: none; filter: drop-shadow(0 0 5px #ffc04a); }
+.b-foco { fill: none; stroke: var(--foco); stroke-width: 2; stroke-dasharray: 6 5; pointer-events: none; opacity: 0; }
+.b-grupo:hover .b-hover { opacity: 1; }
+.b-grupo:focus { outline: none; }
+.b-grupo:focus-visible .b-foco { opacity: 1; }
+.placa { position: absolute; translate: -50% -50%; height: 26px; min-width: 34px; padding: 0 6px; display: grid; place-items: center;
+  background: #120e18; border: 2px solid #3b3248; font: 700 15px/1 'Alegreya SC'; color: var(--pedra); cursor: pointer; }
+.placa.passa { border-color: #6a2a10; color: var(--bronze); }
+.placa.atual { border-color: var(--brasa); color: var(--brasa); }
+.placa.on { border-color: var(--ouro); color: var(--ouro); box-shadow: 0 0 10px #ffc04a66; }
+.anel-elmo { position: absolute; width: 24px; height: 36px; translate: -50% -100%; pointer-events: none; filter: drop-shadow(0 0 6px #f07a24);
+  animation: flutua2 1.2s ease-in-out infinite alternate; }
+@keyframes flutua2 { to { translate: -50% -112%; } }
+.b-dedo { display: none; }
+
+/* ===== o destino (resumo do painel que já existe) ===== */
+.destino { padding: 14px 16px; background: #120e18; border: 2px solid #3b3248; display: grid; gap: 10px; }
+.destino h3 { margin: 0; font: 700 24px/1.1 'Alegreya SC'; color: var(--ouro); }
+.destino .sub { font: 15px 'Alegreya SC'; color: var(--pedra); }
+.destino .regra { padding: 8px 10px; background: #2a160a; border-left: 3px solid var(--brasa); font: 15px 'Alegreya'; }
+.destino .estado { display: flex; align-items: center; gap: 8px; font: 15px 'Alegreya SC'; }
+.destino .estado img { width: 16px; height: 16px; }
+.destino .estado.passa { color: var(--bom); } .destino .estado.falha { color: var(--ruim); }
+.ir { height: 50px; background: #2a1408; border: 2px solid var(--brasa); color: var(--ouro); font: 700 19px 'Alegreya SC'; cursor: pointer; box-shadow: 0 0 12px #f07a2455; }
+.ir:disabled { background: #15111b; border-color: #3b3248; color: var(--pedra); box-shadow: none; cursor: default; }
+.ir:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.worker { font: 13px 'Alegreya'; color: var(--pedra); min-height: 2.6em; }
+.worker b { color: var(--osso); font-family: 'Alegreya SC'; }
+
+/* toque: alvo de 44 px */
+@media (pointer: coarse) { .degrau { height: 44px; } }
+/* celular e tablet em pé (no jogo, .retrato) */
+@media (max-width: 900px) {
+  header { padding: 12px 14px 4px; } header h1 { font-size: 36px; }
+  main { grid-template-columns: minmax(0, 1fr); padding: 8px 14px 20px; }
+  .degrau { margin-inline: calc(var(--i) * 1.4%); grid-template-columns: 34px 62px 28px minmax(0, 1fr) auto; gap: 6px; height: 44px; }
+  .elmo { right: auto; left: -2px; translate: -100% -55%; }
+  .degrau.atual { margin-left: calc(var(--i) * 1.4% + 22px); }
+  .anel-arte { display: none; } .b-dedo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .b-dedo button { height: 44px; background: #120e18; border: 2px solid #3b3248; font: 700 16px 'Alegreya SC'; color: var(--pedra); }
+  .b-dedo button.on { border-color: var(--ouro); color: var(--ouro); }
+  .b-dedo button.atual { border-color: var(--brasa); }
+}
+@media (max-width: 420px) { .degrau .regra { display: none; } .degrau { grid-template-columns: 34px 62px 28px 1fr auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mapas</h1>
+  <div class="direcoes" role="group" aria-label="Direção do esqueleto">
+    <button type="button" data-dir="a" aria-pressed="true">A · Degraus do poço</button>
+    <button type="button" data-dir="b" aria-pressed="false">B · Anéis separados</button>
+  </div>
+  <p class="nota" id="nota"></p>
+</header>
+<main>
+  <section aria-labelledby="poco-titulo">
+    <h2 id="poco-titulo">Círculos Infernais</h2>
+    <div id="palco"></div>
+  </section>
+  <aside class="destino" aria-live="polite" id="destino"></aside>
+</main>
+<script>
+const G = { fury: '{{glyph:fury}}', fire: '{{glyph:fire}}', cold: '{{glyph:cold}}', area: '{{glyph:area}}', shield: '{{glyph:shield}}',
+  speed: '{{glyph:speed}}', light: '{{glyph:light}}', targets: '{{glyph:targets}}', time: '{{glyph:time}}' };
+const ELMO = '{{menu:character}}', OK = '{{ui:gema-bom}}', ALERTA = '{{ui:gema-alerta}}';
+// Círculos de src/data/zones.json e circleRules.json; estado da build de mentira (heroína no III, checks falham do V em diante).
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const NIVEL = [8, 12, 16, 20, 24, 28, 32, 36, 40, 44], RES = [0, 2, 4, 5, 7, 9, 11, 13, 15, 17];
+const REGRA = [['Vingança', 'fury'], ['Brasas', 'fire'], ['Toque gelado', 'cold'], ['Instáveis', 'area'], ['Guarda', 'shield'],
+  ['Pressa', 'speed'], ['Tempestade', 'light'], ['Inferno', 'fire'], ['Caçada', 'targets'], ['Ruína', 'time']];
+const FALHAS = [0, 0, 0, 0, 1, 2, 3, 3, 3, 3];
+let atual = 3, sel = 3, dir = 'a', ultimo = '';
+const estado = (n) => (n === atual ? 'atual' : FALHAS[n - 1] ? 'falha' : 'passa');
+const estTxt = (n) => (FALHAS[n - 1] ? `falha em ${FALHAS[n - 1]}` : 'passa');
+const palco = document.getElementById('palco');
+
+function escolher(n, focar) { sel = n; desenhar(); if (focar) palco.querySelector(`[data-n="${n}"]`)?.focus(); }
+function teclas(e, n) {
+  const k = e.key, total = 10;
+  let alvo = null;
+  if (k === 'ArrowDown' || k === 'ArrowRight') alvo = n % total + 1;
+  else if (k === 'ArrowUp' || k === 'ArrowLeft') alvo = (n + total - 2) % total + 1;
+  else if (k === 'Home') alvo = 1; else if (k === 'End') alvo = total;
+  else if (k === 'Enter' || k === ' ') { e.preventDefault(); escolher(n, true); return; }
+  if (alvo) { e.preventDefault(); escolher(alvo, true); }
+}
+
+function degraus() {
+  const g = document.createElement('div');
+  g.className = 'degraus'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-labelledby', 'poco-titulo');
+  for (let n = 1; n <= 10; n++) {
+    const b = document.createElement('div');
+    const e = estado(n);
+    b.className = `degrau ${e}`; b.style.setProperty('--i', n - 1); b.dataset.n = n;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel === n)); b.tabIndex = sel === n ? 0 : -1;
+    b.setAttribute('aria-label', `Círculo ${ROM[n - 1]}, nível ${NIVEL[n - 1]}, ${REGRA[n - 1][0]}, ${n === atual ? 'a heroína está aqui' : estTxt(n)}`);
+    b.innerHTML = `<span class="rom">${ROM[n - 1]}</span><span class="nv num">nível ${NIVEL[n - 1]}</span>`
+      + `<img class="gl" src="${G[REGRA[n - 1][1]]}" alt=""><span class="regra">${REGRA[n - 1][0]}</span>`
+      + `<span class="est"><img src="${FALHAS[n - 1] ? ALERTA : OK}" alt="">${n === atual ? 'aqui' : estTxt(n)}</span>`
+      + (n === atual ? `<img class="elmo" src="${ELMO}" alt="">` : '');
+    b.onclick = () => escolher(n, true);
+    b.onkeydown = (ev) => teclas(ev, n);
+    g.append(b);
+  }
+  return g;
+}
+
+function aneis() {
+  const W = 620, H = 370, cx = 310;
+  const geo = (i) => { const rx = 290 - 25 * i; return { rx, ry: 0.3 * rx, cy: 96 + 23.5 * i }; };
+  const box = document.createElement('div');
+  box.className = 'anel-arte';
+  let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="false"><defs><radialGradient id="brilho"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55"/><stop offset=".5" stop-color="#b8361a" stop-opacity=".25"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>`;
+  const f = geo(9);
+  s += `<ellipse cx="${cx}" cy="${f.cy + 6}" rx="60" ry="22" fill="url(#brilho)"/>`;
+  s += `<g role="radiogroup" aria-labelledby="poco-titulo">`;
+  for (let n = 1; n <= 10; n++) {
+    const { rx, ry, cy } = geo(n - 1);
+    const el = `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`;
+    s += `<g class="b-grupo" data-n="${n}" role="radio" aria-checked="${sel === n}" tabindex="${sel === n ? 0 : -1}" aria-label="Círculo ${ROM[n - 1]}, nível ${NIVEL[n - 1]}, ${n === atual ? 'a heroína está aqui' : estTxt(n)}">`
+      + `<ellipse class="b-anel ${estado(n)}" ${el}/><ellipse class="b-hover" ${el}/><ellipse class="b-foco" cx="${cx}" cy="${cy}" rx="${rx + 9}" ry="${ry + 9}"/>`
+      + `<ellipse class="b-hit" ${el}/></g>`;
+  }
+  s += `</g>`;
+  const sg = geo(sel - 1);
+  s += `<ellipse class="b-sel" cx="${cx}" cy="${sg.cy}" rx="${sg.rx}" ry="${sg.ry}"/></svg>`;
+  box.innerHTML = s;
+  for (let n = 1; n <= 10; n++) {
+    const { rx, cy } = geo(n - 1);
+    const p = document.createElement('div');
+    p.className = `placa ${estado(n)} ${sel === n ? 'on' : ''}`; p.setAttribute('aria-hidden', 'true'); p.textContent = ROM[n - 1];
+    p.style.left = `${((cx - rx) / W) * 100}%`; p.style.top = `${(cy / H) * 100}%`;
+    p.onclick = () => escolher(n, true);
+    box.append(p);
+  }
+  const a = geo(atual - 1), elmo = document.createElement('img');
+  elmo.className = 'anel-elmo'; elmo.src = ELMO; elmo.alt = '';
+  elmo.style.left = `${((cx - a.rx) / W) * 100}%`; elmo.style.top = `${((a.cy - 16) / H) * 100}%`;
+  box.append(elmo);
+  box.querySelectorAll('.b-grupo').forEach((g) => { const n = +g.dataset.n; g.onclick = () => escolher(n, true); g.onkeydown = (e) => teclas(e, n); });
+  // celular em pé: os anéis ficam finos demais para o dedo, então cai numa fileira de botões
+  const dedo = document.createElement('div');
+  dedo.className = 'b-dedo'; dedo.setAttribute('role', 'radiogroup'); dedo.setAttribute('aria-label', 'Círculos (toque)');
+  for (let n = 1; n <= 10; n++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = `${estado(n)} ${sel === n ? 'on' : ''}`; b.textContent = ROM[n - 1];
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(sel === n)); b.onclick = () => escolher(n, false);
+    dedo.append(b);
+  }
+  const wrap = document.createElement('div'); wrap.append(box, dedo);
+  return wrap;
+}
+
+function destino() {
+  const d = document.getElementById('destino'), e = estado(sel);
+  d.innerHTML = `<h3>Círculo ${ROM[sel - 1]}</h3>`
+    + `<div class="sub num">Pátio em Cinzas · nível ${NIVEL[sel - 1]} · resistências −${RES[sel - 1]}%</div>`
+    + `<div class="regra">Regra: <b>${REGRA[sel - 1][0]}</b></div>`
+    + `<div class="estado ${FALHAS[sel - 1] ? 'falha' : 'passa'}"><img src="${FALHAS[sel - 1] ? ALERTA : OK}" alt="">${sel === atual ? 'A heroína está aqui' : FALHAS[sel - 1] ? `A build falha em ${FALHAS[sel - 1]} check(s)` : 'A build passa nos checks'}</div>`
+    + `<button type="button" class="ir" ${sel === atual ? 'disabled' : ''}>${sel === atual ? 'A heroína está aqui' : `Ir para o Círculo ${ROM[sel - 1]}`}</button>`
+    + `<div class="worker">${ultimo}</div>`;
+  const ir = d.querySelector('.ir');
+  ir.onclick = () => { ultimo = `Comando enviado ao worker: <b>selectMap { zone: 'z1', circle: ${sel} }</b>`; atual = sel; desenhar(); d.querySelector('.ir').focus(); };
+}
+
+function desenhar() {
+  const foco = document.activeElement?.dataset?.n;
+  palco.replaceChildren(dir === 'a' ? degraus() : aneis());
+  destino();
+  if (foco) palco.querySelector(`[data-n="${foco}"]`)?.focus();
+  document.getElementById('nota').textContent = dir === 'a'
+    ? 'Dez patamares que estreitam para baixo: um alvo inteiro por Círculo, com o nome da regra, o estado da build e o elmo onde a heroína está.'
+    : 'O poço atual com os anéis afastados: nenhum cobre o outro, o número numa placa, o dourado da escolha por cima de tudo. No celular em pé vira botões.';
+}
+document.querySelectorAll('.direcoes button').forEach((b) => b.onclick = () => {
+  dir = b.dataset.dir;
+  document.querySelectorAll('.direcoes button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  desenhar();
+});
+desenhar();
+</script>
+</body>
+</html>

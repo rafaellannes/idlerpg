@@ -4,10 +4,14 @@
  * Sem ícone, a interface mostra a sigla.
  */
 import cadeadoUrl from '../assets/ui/cadeado.png';
+import gemaAlertaUrl from '../assets/ui/gema-alerta.png';
+import gemaBomUrl from '../assets/ui/gema-bom.png';
 import tamanhos from '../assets/tamanhos.json';
 
 /** Cadeado da peça travada (16 × 16 px, desenhado pela F8): bolsa, peças da Bancada e do Crisol, desmanche do Mercador e Travar/Destravar. */
 export const LOCK_ICON: string = cadeadoUrl;
+/** Gemas de estado (8 × 8 px, F8): passa (bom) ou falha (alerta), no degrau de cada Círculo dos Mapas. */
+export const GEM_ICON = { bom: gemaBomUrl, alerta: gemaAlertaUrl } as const;
 const items = import.meta.glob<string>('../assets/items/*.png', { eager: true, query: '?url', import: 'default' });
 const skills = import.meta.glob<string>('../assets/skills/*.png', { eager: true, query: '?url', import: 'default' });
 const menu = import.meta.glob<string>('../assets/menu/*.png', { eager: true, query: '?url', import: 'default' });

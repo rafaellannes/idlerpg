@@ -7,6 +7,7 @@ import { dims, glyphIcon, itemIcon, skillIcon, talentIcon } from '../icons';
 import { attrHintText, numParams } from '../format';
 import { askConfirm, useAct, useRuntime } from '../runtime';
 import { canHover, isTouch } from '../touch';
+import { focusSibling, rovingIndex } from '../roving';
 import { BRANCHES, MESA, MESA_UM, bandOf, nodeXY, radiusOf, ringLines, type Branch } from '../talentLayout';
 import { AiPanel, paramText } from './skills';
 import emberUrl from '../../assets/fx/ember.png';
@@ -217,8 +218,17 @@ export function TalentsScreen({ state }: { state: StateSnapshot }) {
         <>
           {fit.single ? (
             <div class="tal-abas" role="tablist" aria-label={t('tal.branches')}>
-              {BRANCHES.map((b) => (
-                <button key={b} type="button" role="tab" aria-selected={branch === b} class={branch === b ? 'on' : ''} style={{ '--cor': COLOR[b] }} onClick={() => setBranch(b)}>
+              {BRANCHES.map((b, i) => (
+                <button key={b} type="button" role="tab" aria-selected={branch === b} tabIndex={branch === b ? 0 : -1} class={branch === b ? 'on' : ''}
+                  style={{ '--cor': COLOR[b] }} onClick={() => setBranch(b)}
+                  onKeyDown={(e) => {
+                    const next = rovingIndex(e.key, i, BRANCHES.length);
+                    const to = next === null ? undefined : BRANCHES[next];
+                    if (next === null || !to) return;
+                    e.preventDefault();
+                    setBranch(to);
+                    focusSibling(e.currentTarget, next);
+                  }}>
                   {t(`tree.branch.${b}`)}
                 </button>
               ))}

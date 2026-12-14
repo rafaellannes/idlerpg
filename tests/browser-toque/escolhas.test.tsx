@@ -23,7 +23,7 @@ import { makeItem } from '../sim/helpers';
  * Escolhas, passos e abas internas com a peça do botão (F10b), com ponteiro grosso: no toque cada um tem alvo de pelo
  * menos 44 × 44 px em 1024, 768 e 360 (a peça é uma camada atrás e não pode encolher o alvo).
  */
-const PECAS = '.escolha button, .passo button, .mp-poco-dedo button, .op-ficha';
+const PECAS = '.escolha button, .passo button, .mp-degrau, .op-ficha';
 const TELAS = [{ tela: '1024', w: 1024, h: 768 }, { tela: '768', w: 768, h: 1024 }, { tela: '360', w: 360, h: 780 }];
 const TELAS_DO_JOGO: { nome: string; id: TabId; Panel: ComponentType<{ state: StateSnapshot }>; state: () => StateSnapshot; min: number }[] = [
   { nome: 'mapas', id: 'maps', Panel: MapsPanel, state: circlesState, min: 4 },

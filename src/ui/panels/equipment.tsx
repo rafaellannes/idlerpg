@@ -13,6 +13,7 @@ import { selectTab } from '../nav';
 import { prefs } from '../prefs';
 import { askConfirm, confirmRequest, useAct, useRuntime } from '../runtime';
 import { isFresh, markSeen } from '../seen';
+import { focusSibling, rovingIndex } from '../roving';
 import { canHover, isTouch } from '../touch';
 
 /**
@@ -126,6 +127,11 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
     markingNow.current = false;
     setMarking(false); setNote(null); setAsk(null);
     void client.send({ type: 'bagMark', itemIds: [] });
+  };
+  /** Trocar de vista (bolsa, baú, lixeira, materiais) sai do modo Marcar, que só vale na bolsa. */
+  const pickView = (v: View) => {
+    if (v !== 'bag') exitMarking();
+    setView(v);
   };
   const toggleMark = (it: ItemView) => {
     if (it.locked) {
@@ -365,9 +371,18 @@ export function EquipmentPanel({ state }: { state: StateSnapshot }) {
       <section class="bolsa" aria-label={t('equip.bag')} data-drop="bag">
         <div class="bolsa-topo">
           <div class="bolsa-vistas" role="tablist" aria-label={t('equip.views')}>
-            {VIEWS.map((v) => (
-              <button key={v} type="button" role="tab" aria-selected={view === v} class={`vista ${view === v ? 'on' : ''} ${v === 'chest' && ghost?.target === 'bau' ? 'alvo' : ''}`}
-                data-drop={v === 'chest' ? 'bau' : undefined} onClick={() => { if (v !== 'bag') exitMarking(); setView(v); }}>
+            {VIEWS.map((v, i) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} tabIndex={view === v ? 0 : -1}
+                class={`vista ${view === v ? 'on' : ''} ${v === 'chest' && ghost?.target === 'bau' ? 'alvo' : ''}`}
+                data-drop={v === 'chest' ? 'bau' : undefined} onClick={() => pickView(v)}
+                onKeyDown={(e) => {
+                  const next = rovingIndex(e.key, i, VIEWS.length);
+                  const to = next === null ? undefined : VIEWS[next];
+                  if (next === null || !to) return;
+                  e.preventDefault();
+                  pickView(to);
+                  focusSibling(e.currentTarget, next);
+                }}>
                 {v === 'bag' ? t('inv.bag', { n: state.inventory.length, max: state.inventorySize }) : t(`inv.tab.${v}`)}
               </button>
             ))}

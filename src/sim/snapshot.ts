@@ -700,6 +700,7 @@ function mapsView(g: Game, c: Character): MapsView {
     bonusGain: { quant: DATA.zones.bonusZone.quant, rarity: DATA.zones.bonusZone.rarity },
     choice: { ...c.mapChoice },
     autoMode: c.autoMode,
+    fallbackAfter: DATA.config.autoProgress.fallbackAfter,
     lair: {
       shards: g.eco.balance('shard'), hearts: g.eco.balance('heart'), cost: DATA.events.rupture.heartCost, pending: g.s.pendingLair,
       level: lair.level, checks: g.evaluateChecks(lairContent), auto: c.autoMode === 'advance', wait: c.lairWait,
