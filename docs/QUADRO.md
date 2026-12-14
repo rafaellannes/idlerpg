@@ -193,3 +193,11 @@ Depois: lote C da F8 (nove-fatias de botões, avisos, modal, faixa de morte; apr
 - Checagens no 1e950f67: typecheck ok, build no orçamento, 2597 testes + 1 falha esperada, personas 8 sementes sem mortes (Pátio 7 min, campanha 17 min).
 - Esperando o usuário: tensão (F4 parte C antes do teste ou aviso), opção B do ouro, telemetria local, "Jogar" a cada carga.
 - Para depois do teste: só T5 na versão (tiers), prateleira do Mercador ≤ 1366, axe-core, cores dos monstros comuns, abas com peça de botão, dicas tingidas, celular densidade ≥ 2,5.
+
+## 2026-12-14 — pedidos do usuário entregues (master 2b504f36, no site)
+
+- **Mapas (F10c):** poço vira dez Degraus (direção A); clique, foco e dourado certos em seis telas; "Tentar mesmo assim" com aviso de risco; abas da Bolsa e ramos dos Talentos com setas; painel de destino sem nada atrás do botão e sem texto cortado. axe sem violações (injetado no jogo; o `@axe-core/cli` não casa com o Chrome 158).
+- **Entrar direto (F8):** um herói vai à arena; zero, à criação; dois ou mais, à lista. Volta: Opções → Heróis da Era → Ir para a abertura.
+- **Aviso de modo (F10b):** "Como você quer jogar?", lembrete em 3 sessões com "Não mostrar de novo", Opções → Automações; save 23. Em "Sozinha" o botão de melhorias vira "Veste no fim do mapa".
+- **Comparação de itens (F10):** lado a lado, efeito por skill da barra e no aguentar, vetos da troca automática (`config.json → compare`), cadeado na peça vestida; um só "Fechar", cadeados nomeados, rótulos no computador.
+- **Pendente (menor):** em 1024×768 a comparação "parece melhor, mas piora" rola ~139 px por dentro (caber pede outro arranjo, decisão de desenho); ícones de ouro e bigorna do kit em escala quebrada (borrados).
