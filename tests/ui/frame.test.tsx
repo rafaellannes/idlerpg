@@ -474,6 +474,46 @@ describe('UpgradeButton', () => {
     expect(sent).toEqual([{ type: 'equipUpgrades' }]);
   });
 
+  it('com "a heroína joga sozinha" o botão diz que ela veste no fim do mapa, sem o verde de ação pendente, e o clique ainda veste agora', () => {
+    // Arrange: escolheu "Sozinha" e caiu um peito melhor no meio do mapa (a automação veste no fim do mapa)
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'playStyle', mode: 'auto' });
+    g.char!.inventory.push(makeItem({ baseId: 'cuirass', rarity: 2, ilvl: 30 }));
+    const sent: Command[] = [];
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(sent), sfx: null }}><UpgradeButton state={state} /></RuntimeProvider>);
+    const button = screen.getByRole('button', { name: /Veste no fim do mapa/ });
+    fireEvent.click(button);
+
+    // Assert
+    expect(state.upgradesAuto).toBe(true);
+    expect(button.classList.contains('auto')).toBe(true);
+    expect(button.textContent).toContain('1');
+    expect(button.textContent).toMatch(/clique para vestir agora/); // para o leitor de tela (so-leitor)
+    expect(sent).toEqual([{ type: 'equipUpgrades' }]);
+  });
+
+  it('com a automação de equipar desligada o botão continua "Equipar melhorias" (eu cuido)', () => {
+    // Arrange
+    setLang('pt-BR');
+    const g = new Game(newGameState(3));
+    g.apply({ type: 'createChar', name: 'Ysra', skipCampaign: false });
+    g.apply({ type: 'playStyle', mode: 'manual' });
+    g.char!.inventory.push(makeItem({ baseId: 'cuirass', rarity: 2, ilvl: 30 }));
+    const state = buildState(g, []);
+
+    // Act
+    render(<RuntimeProvider value={{ client: idleClient(), sfx: null }}><UpgradeButton state={state} /></RuntimeProvider>);
+
+    // Assert
+    expect(state.upgradesAuto).toBe(false);
+    expect(screen.getByRole('button', { name: /Equipar melhorias/ }).classList.contains('auto')).toBe(false);
+  });
+
   it('sem melhoria não deve aparecer', () => {
     // Arrange
     setLang('pt-BR');

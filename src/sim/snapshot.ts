@@ -1225,6 +1225,7 @@ export function buildState(g: Game, toasts: StateSnapshot['toasts']): StateSnaps
       samples: recent.length,
     },
     upgrades: plan.length,
+    upgradesAuto: g.autoOn('autoEquip'),
     upgradePlan: plan,
     attention: c ? attention(g, c, inventory.some((i) => i.cmp?.better)) : {},
     guide: guideView(g),

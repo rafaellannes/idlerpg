@@ -9,6 +9,7 @@ import { setLang } from '../../src/i18n';
 import { Game, newGameState } from '../../src/sim/game';
 import { AUTOMATIONS } from '../../src/sim/onboarding';
 import { buildState } from '../../src/sim/snapshot';
+import { makeItem } from '../sim/helpers';
 import { BottomBlock, Chronicle, GuideBubble, HeroCard, MenuDock, RightColumn, ZoneBoss } from '../../src/ui/frame';
 import { HeroScreen } from '../../src/ui/heroScreen';
 import { Toasts } from '../../src/ui/hud';
@@ -171,6 +172,38 @@ describe('O lembrete do modo de jogo', () => {
     expect([...line.querySelectorAll('[role=radio]')].map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'false']);
     expect(line.querySelector('[role=radio]')!.getAttribute('tabindex')).toBe('0'); // nenhuma marcada: a primeira recebe o Tab
     expect(document.querySelector('.op-modo-linha')!.textContent).toMatch(/4 de 5/);
+  });
+});
+
+describe('"Sozinha" e uma melhoria que cai no meio do mapa', () => {
+  it.each(TELAS)('o botão diz "Veste no fim do mapa", sem o verde aceso, recebe o clique e a lista fica na tela ($tela)', async ({ w, h }) => {
+    // Arrange: escolheu "Sozinha" e caiu um peito melhor (a automação veste no fim do mapa)
+    const g = firstHero();
+    g.apply({ type: 'playStyle', mode: 'auto' });
+    g.char!.inventory.push(makeItem({ baseId: 'cuirass', rarity: 2, ilvl: 30 }));
+    const h0 = await harness(w, h, g);
+    const button = await waitFor(() => document.querySelector<HTMLElement>('.melhorias'));
+
+    // Act
+    await userEvent.hover(button);
+    const list = await waitFor(() => document.querySelector<HTMLElement>('.melhorias-lista'));
+    await fonts();
+    await page.screenshot({ path: `../../art/raw/aviso-modo/teste-melhorias-auto-${w}.png` });
+    const shadow = getComputedStyle(button).boxShadow; // lido antes do clique: depois dele o botão sai da tela
+    const listWidth = list.getBoundingClientRect().width; // a lista abriu (mouse em cima)
+    const srOnly = button.querySelector<HTMLElement>('.so-leitor')!.getBoundingClientRect().width;
+    const listOut = outside([list]);
+    const hidden = covered([button]);
+    await userEvent.click(button);
+
+    // Assert
+    expect(button.textContent).toMatch(/Veste no fim do mapa/);
+    expect(shadow).toBe('none');
+    expect(listWidth).toBeGreaterThan(0);
+    expect(srOnly).toBeLessThanOrEqual(1); // "clique para vestir agora" só para o leitor de tela
+    expect(listOut).toEqual([]);
+    expect(hidden).toEqual([]);
+    expect(h0.sent).toEqual([{ type: 'equipUpgrades' }]);
   });
 });
 

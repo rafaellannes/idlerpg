@@ -2236,5 +2236,7 @@
   "settings.mode.mixed": "Do seu jeito: {on} de {total} ligadas.",
   "settings.mode.none": "Ainda não escolhido.",
   "settings.mode.reminder": "Lembrete do modo de jogo",
-  "settings.mode.reminder.desc": "Ao abrir o jogo, nas primeiras sessões, diz o modo e onde mudar."
+  "settings.mode.reminder.desc": "Ao abrir o jogo, nas primeiras sessões, diz o modo e onde mudar.",
+  "hud.upgradesAuto": "Veste no fim do mapa",
+  "hud.upgradesAuto.now": "(clique para vestir agora)"
 }

@@ -1692,3 +1692,18 @@ aberto foram respondidas com as recomendações da proposta:
   do conteúdo. Quando sobra conteúdo, aparecem a barra fina e uma sombra de brasa no pé. Textos não se cortam com
   reticências nos Mapas. A nota do Covil quebra a linha e ficou mais curta, para caber numa linha no computador sem
   apertar o destino.
+
+## 2026-12-14: "Sozinha" e o botão "Equipar melhorias" no meio do mapa (F10b, achado da coordenação)
+
+Na captura do lembrete, "a heroína joga sozinha" aparecia com o botão verde "Equipar melhorias 1" aceso no meio do mapa,
+porque a automação veste no fim do mapa. Para quem escolheu "Sozinha", isso dizia o contrário do aviso.
+- Ajuste na UI, não na regra: com a automação de equipar ligada, o botão vira uma plaqueta discreta (pedra, sem o verde e
+  sem o brilho) com "Veste no fim do mapa" e o número; o clique continua vestindo na hora ("clique para vestir agora"
+  vai no nome do botão para o leitor de tela). É o mesmo texto da automação em Opções ("No fim de cada mapa, veste o que
+  for melhor"). Uma frase a mais dentro da lista das peças foi tentada e saiu: a linha extra tirava a lista da tela no
+  arranjo baixo (1366×641, 844×390; `tests/browser/layout.test.tsx` pegou).
+- Descartado: vestir ao cair o item. Mudaria a força da heroína no meio do mapa, os números do simulador (que joga com
+  as automações ligadas) e o texto da automação; o pedido era o menor ajuste.
+- Quem diz se a automação está agindo é o worker: `StateSnapshot.upgradesAuto` (`Game.autoOn('autoEquip')`: liberada e
+  ligada). Testes: `tests/ui/frame.test.tsx` (UpgradeButton com "Sozinha" e com "Eu cuido"), `tests/browser/modo-jogo.test.tsx`
+  (1440 e 360: texto, sem brilho, recebe o clique, lista dentro da tela).

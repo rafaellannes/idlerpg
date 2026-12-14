@@ -523,12 +523,17 @@ export function UpgradeButton({ state }: { state: StateSnapshot }) {
   const byId = new Map(state.inventory.map((i) => [i.id, i]));
   return (
     <div class={`acoes ${shut ? 'fechada' : ''}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <button ref={btn} type="button" class="melhorias" aria-describedby="melhorias-lista" onClick={() => void act({ type: 'equipUpgrades' })}
-        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
-        {t('hud.equipUpgrades')}<b class="num">{state.upgrades}</b>
+      {/* com a automação de equipar ligada ("a heroína joga sozinha") não é uma ação pendente: ela veste no fim do mapa;
+          o botão fica discreto e o clique ainda veste agora (dito ao leitor de tela; na lista, a linha a mais a tirava da
+          tela no arranjo baixo, tests/browser/layout) */}
+      <button ref={btn} type="button" class={state.upgradesAuto ? 'melhorias auto' : 'melhorias'} aria-describedby="melhorias-lista"
+        onClick={() => void act({ type: 'equipUpgrades' })} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+        {t(state.upgradesAuto ? 'hud.upgradesAuto' : 'hud.equipUpgrades')}<b class="num">{state.upgrades}</b>
+        {state.upgradesAuto ? <span class="so-leitor">{t('hud.upgradesAuto.now')}</span> : null}
       </button>
       {/* a dica é um div: role=tooltip não cabe num <ul> (axe, achado da F10c); a lista vai dentro */}
-      <div id="melhorias-lista" class="melhorias-lista" role="tooltip"><ul>
+      <div id="melhorias-lista" class="melhorias-lista" role="tooltip">
+        <ul>
         {state.upgradePlan.map((p) => {
           const it = byId.get(p.itemId);
           return (
@@ -539,7 +544,8 @@ export function UpgradeButton({ state }: { state: StateSnapshot }) {
             </li>
           );
         })}
-      </ul></div>
+        </ul>
+      </div>
     </div>
   );
 }

@@ -470,6 +470,10 @@ button.toast-texto { cursor: pointer; }
 .melhorias { font: 600 var(--fs-m) var(--t-titulo); padding: 6px 14px; background: #142218ee; border: 1px solid #4f9a60; color: #d4f5da; box-shadow: 0 0 12px #4f9a6044; cursor: pointer; }
 .melhorias:hover, .melhorias:focus-visible { border-color: #7cf08a; outline: none; }
 .melhorias b { margin-left: 8px; color: #7cf08a; }
+/* a heroína joga sozinha: o plano é o que ela veste no fim do mapa, não uma ação pendente (sem o verde aceso) */
+.melhorias.auto { background: #1b1424e6; border-color: var(--line-hi); color: var(--pedra-clara); box-shadow: none; font-weight: 400; }
+.melhorias.auto:hover, .melhorias.auto:focus-visible { border-color: var(--pedra); color: var(--osso); }
+.melhorias.auto b { color: inherit; }
 
 /* miolo das telas antigas dentro da Tela do Herói (ver "Tela do Herói" mais abaixo) */
 /* altura do conteúdo, com teto no espaço entre o topo e a barra de skills (antes ocupava sempre a altura toda e

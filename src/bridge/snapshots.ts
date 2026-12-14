@@ -618,6 +618,8 @@ export interface StateSnapshot {
   telemetry: { killsPerHour: number; xpPerHour: number; goldPerHour: number; avgMapSeconds: number; deathRate: number; samples: number };
   /** Quantos espaços "Equipar melhorias" vai trocar (não quantos itens têm seta de melhor). */
   upgrades: number;
+  /** A automação de equipar está ligada: ela veste o plano no fim do mapa (o botão vira "Veste no fim do mapa"). */
+  upgradesAuto: boolean;
   /** O que o botão vai equipar, por espaço, com o ganho de cada troca (o mesmo cálculo do comando). */
   upgradePlan: { slot: EquipSlot; itemId: string; dps: number; ehp: number }[];
   /** Selo no menu de janelas: algo a fazer naquela janela (vem do worker; a UI só desenha). */

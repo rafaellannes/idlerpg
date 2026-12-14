@@ -76,5 +76,7 @@
   "settings.mode.mixed": "Your way: {on} of {total} on.",
   "settings.mode.none": "Not chosen yet.",
   "settings.mode.reminder": "Play mode reminder",
-  "settings.mode.reminder.desc": "When the game opens, in the first sessions, says the mode and where to change it."
+  "settings.mode.reminder.desc": "When the game opens, in the first sessions, says the mode and where to change it.",
+  "hud.upgradesAuto": "Equips at map end",
+  "hud.upgradesAuto.now": "(click to equip now)"
 }
